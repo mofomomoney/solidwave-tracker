@@ -563,7 +563,7 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .op-row.two{box-shadow:inset 4px 0 0 var(--accent)}
 .op-row.miss{box-shadow:inset 4px 0 0 var(--danger);background:var(--danger-soft)}
 .op-row.todo{box-shadow:inset 4px 0 0 var(--amber);background:var(--amber-soft)}
-.op-row.off{background:var(--surface-2)}
+.op-row.off,.op-row.pre{background:var(--surface-2)}
 .op-who{display:flex;align-items:center;gap:10px;min-width:0}
 .op-who > span{min-width:0}
 .op-who b{display:block;font-weight:700;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -593,7 +593,7 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .op-none{font-size:15px;color:var(--text-dim);padding:6px 2px}
 .op-wk .r .d{text-align:center}
 .op-wk .r.h .today{color:var(--accent-strong)}
-.op-c{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:66px;height:32px;padding:0 10px;border-radius:16px;font:700 14px var(--sans);border:1.5px solid transparent;font-variant-numeric:tabular-nums}
+.op-c{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:66px;min-height:32px;padding:3px 10px;line-height:1.15;text-align:center;border-radius:16px;font:700 14px var(--sans);border:1.5px solid transparent;font-variant-numeric:tabular-nums}
 .op-c svg.i{width:14px;height:14px}
 @media (hover:hover){ button.op-c:hover{border-color:var(--accent)} }
 .op-c.done{background:var(--green-soft);color:var(--green)}
@@ -2109,6 +2109,14 @@ body:has(.selbar) .toast{bottom:84px}
   "use strict";
   var log = [
   {
+    "version": "1.25.1",
+    "date": "2026-11-26",
+    "notes": [
+      "Operations follows each driver’s start date. Before it, their line says when they start, and those days aren’t expected in Financials, pay or invoices. Swap who drove still counts a day someone else covered.",
+      "Each marked day remembers who drove it, so moving a route to a new driver doesn’t change past days, pay or invoices."
+    ]
+  },
+  {
     "version": "1.25.0",
     "date": "2026-11-26",
     "notes": [
@@ -2472,7 +2480,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.25.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.25.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -3286,7 +3294,7 @@ function load(){
   try{ d=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(err){ d=null; }
   /* the stages first, so a record in one of the owner's own stages is read as being in it */
   useFlows(d && d.flows);
-  S=migrate(d); splitTrash();
+  S=migrate(d); splitTrash(); opsFillWho();
 }
 /* everything in one file, shaped like a backup (the desktop app's daily copies use it) */
 function deskText(){
@@ -3680,10 +3688,10 @@ function onRecords(snap){
     S=migrate(d); S.ui=ui; S.lastBackup=lb; S.company=co; splitTrash();
     fixStages();
     CL.shadow.clear(); records().forEach(([id, j])=>CL.shadow.set(id, j));
-    const unsent=outboxReplay();
+    const unsent=outboxReplay(), filled=opsFillWho();
     CL.ready=true; gateOn(false);
     render(); applyRemote(); cloudStatus(); backupNow();
-    if(unsent) save();
+    if(unsent || filled) save();
     purgeTrash();
     setTimeout(()=>sweepFiles(false), 30000);   /* files left behind by deleted documents */
     if(snap.empty) setTimeout(offerOldData, 400);
@@ -8408,7 +8416,7 @@ function routeFacts(r, mon, notBefore){
   if(!dates.length) return null;
   const d=byId("driver", r.driverId), tk=byId("truck", r.truckId), tl=tk ? trailerOf(tk) : null, c=tk ? tk.cost||{} : {};
   return {route:r.id, num:String(r.num||""), store:r.storeId||"", payer:String(r.company||"").trim(), rate:routeDayRate(r), dates:dates, n:n,
-    driver:d ? d.id : "", driverName:d ? d.name : "", driverDay:driverDayPay(d, r), driverBasis:d ? ((d.pay||{}).basis||"day") : "",
+    driver:d ? d.id : "", driverName:d ? d.name : "", driverStart:d && parseISO(d.start) ? d.start : "", driverDay:driverDayPay(d, r), driverBasis:d ? ((d.pay||{}).basis||"day") : "",
     truck:tk ? tk.id : "", unit:tk ? title("truck", tk) : "", truckVendor:tk ? String(tk.vendor||"").trim() : "",
     fuelDay:num(c.fuel), insWeek:perWeek(c.ins, c.insPer, n), rentWeek:perWeek(c.monthly, c.per, n),
     trailer:tl ? tl.id : "", trailerNum:tl ? tl.num : "", trailerVendor:tl ? String(tl.vendor||"").trim() : "", trailerWeek:tl ? perWeek(tl.rent, tl.rentPer, n) : 0};
@@ -8463,10 +8471,12 @@ function ledger(mon, coming){
     const days={}, nd=f.dates.length||1;
     f.dates.forEach(iso=>{
       /* a day marked in Operations: missed, it didn't run; a second trip earns twice; the driver who drove it is the
-         one paid (a second trip by their own rule); the gas put in is its fuel */
-      const rd=runDay(f.route, iso), why=dayOff(mon, f.route, iso) || (rd && rd.st==="miss" ? "missed" : ""), ran=!why;
+         one paid (a second trip by their own rule); the gas put in is its fuel. A day before the route's driver starts
+         (their Start date) isn't expected at all, unless it's marked or someone else drove it: only the truck still costs */
+      const rd=runDay(f.route, iso), off=dayOff(mon, f.route, iso), pre=!!f.driverStart && iso<f.driverStart && !(rd && (rd.st || rd.by || rd.who));
+      const why=off==="closed" ? off : pre ? "notstarted" : off || (rd && rd.st==="miss" ? "missed" : ""), ran=!why;
       const gas=rd && rd.gas!=null && String(rd.gas).trim()!=="" ? num(rd.gas) : null;
-      const plan={in:f.rate, driver:f.driverDay, fuel:f.fuelDay, insurance:f.insWeek/nd, truckRent:f.rentWeek/nd, trailerRent:f.trailerWeek/nd};
+      const plan={in:pre ? 0 : f.rate, driver:pre ? 0 : f.driverDay, fuel:pre ? 0 : f.fuelDay, insurance:f.insWeek/nd, truckRent:f.rentWeek/nd, trailerRent:f.trailerWeek/nd};
       const est={in:ran ? f.rate*(rd && rd.st==="two" ? 2 : 1) : 0, driver:ran ? dayPayOf(f, rd) : 0, fuel:ran ? (gas!=null ? gas : f.fuelDay) : 0,
         insurance:plan.insurance, truckRent:plan.truckRent, trailerRent:plan.trailerRent};
       days[iso]={why:why, plan:plan, est:est, act:Object.assign({}, est)};
@@ -8513,23 +8523,25 @@ function tally(L, flt, from, to){
   from=from && from>L.mon ? from : L.mon; to=to && to<L.sun ? to : L.sun;
   const ok=r=>(!flt.store || r.f.store===flt.store) && (!flt.payer || payerKey(r.f.payer)===flt.payer);
   const whole=!flt.store && !flt.payer;
-  const T={plan:{}, act:{}, est:{}, day:{}, routes:[], surprise:[], offs:[], idle:0, idlePlan:0, loose:0, unplaced:0, recorded:L.recorded};
+  const T={plan:{}, act:{}, est:{}, day:{}, routes:[], surprise:[], offs:[], pre:[], idle:0, idlePlan:0, loose:0, unplaced:0, recorded:L.recorded};
   const add=(o, k, v)=>{ if(v) o[k]=(o[k]||0)+v; };
   const dayOf=iso=>T.day[iso] || (T.day[iso]={plan:{}, act:{}});
   let earnedAll=0, earnedHere=0;
   L.rows.forEach(r=>{ const e=Object.values(r.days).reduce((n, c)=>n+c.act.in, 0); earnedAll+=e; if(ok(r)) earnedHere+=e; });
   L.rows.forEach(r=>{
     if(!ok(r)) return;
-    const R={f:r.f, ran:0, sched:0, plan:{}, act:{}, surprise:0};
+    const R={f:r.f, ran:0, sched:0, pre:0, plan:{}, act:{}, surprise:0};
     Object.keys(r.days).forEach(iso=>{
       if(iso<from || iso>to) return;
       const c=r.days[iso];
-      R.sched++; if(c.why) T.offs.push({f:r.f, iso:iso, why:c.why, c:c}); else R.ran++;
+      /* a day before the driver starts isn't one the route was meant to run */
+      if(c.why==="notstarted"){ R.pre++; T.pre.push({f:r.f, iso:iso}); }
+      else{ R.sched++; if(c.why) T.offs.push({f:r.f, iso:iso, why:c.why, c:c}); else R.ran++; }
       MN_KEYS.forEach(k=>{ add(R.plan, k, c.plan[k]); add(R.act, k, c.act[k]); add(T.plan, k, c.plan[k]); add(T.act, k, c.act[k]); add(T.est, k, c.est[k]); add(dayOf(iso).plan, k, c.plan[k]); add(dayOf(iso).act, k, c.act[k]); });
       add(T.plan, "truckRent|"+r.f.truckVendor, c.plan.truckRent); add(T.act, "truckRent|"+r.f.truckVendor, c.act.truckRent);
       add(T.plan, "trailerRent|"+r.f.trailerVendor, c.plan.trailerRent); add(T.act, "trailerRent|"+r.f.trailerVendor, c.act.trailerRent);
     });
-    if(R.sched) T.routes.push(R);
+    if(R.sched || R.pre) T.routes.push(R);
   });
   if(whole){
     const ds=[0,1,2,3,4,5].map(i=>addDays(L.mon, i)).filter(iso=>iso>=from && iso<=to), frac=ds.length/6;
@@ -8572,8 +8584,8 @@ function tallyRange(from, to, flt, coming){
     sum(out.plan, T.plan); sum(out.act, T.act); sum(out.est, T.est);
     Object.keys(T.day).forEach(iso=>{ out.day[iso]=T.day[iso]; });
     T.routes.forEach(R=>{
-      const x=out.routes.get(R.f.route) || {f:R.f, ran:0, sched:0, in:0, out:0, left:0, surprise:0, weeks:0, plan:{}, act:{}};
-      x.f=R.f; x.ran+=R.ran; x.sched+=R.sched; x.in+=R.in; x.out+=R.out; x.left+=R.left; x.surprise+=R.surprise; x.weeks++; sum(x.plan, R.plan); sum(x.act, R.act);
+      const x=out.routes.get(R.f.route) || {f:R.f, ran:0, sched:0, pre:0, in:0, out:0, left:0, surprise:0, weeks:0, plan:{}, act:{}};
+      x.f=R.f; x.ran+=R.ran; x.sched+=R.sched; x.pre+=R.pre||0; x.in+=R.in; x.out+=R.out; x.left+=R.left; x.surprise+=R.surprise; x.weeks++; sum(x.plan, R.plan); sum(x.act, R.act);
       out.routes.set(R.f.route, x);
     });
     out.surprise=out.surprise.concat(T.surprise); out.offs=out.offs.concat(T.offs);
@@ -8784,10 +8796,10 @@ function vMoneyWeek(){
       if(soon) while(lead<days.length && !r.days[days[lead]] && days[lead]<f.dates[0]) lead++;
       const cells=days.slice(lead).map(iso=>{
         const c=r.days[iso]; if(!c) return '<span class="c dim" aria-label="Not a work day">–</span>';
-        const fut=iso>today, word=c.why==="closed" ? "Closed" : c.why==="missed" ? "✗ Missed" : c.why ? "✗ Called off" : usd(c.est.in);
-        return '<button type="button" class="c mw-cell'+(c.why==="closed" ? " closed" : c.why ? " off" : soon ? " soon" : fut ? " fut" : "")+'" data-act="mn-day" data-v="'+f.route+'|'+iso+'"'
-          +' aria-label="'+esc("Route "+f.num+", "+fmtDay(iso)+": "+(c.why==="closed" ? "closed" : c.why==="missed" ? "missed (marked in Operations)" : c.why ? "called off" : soon ? "expected, not running yet" : fut ? "expected" : "ran")
-            +". Click to "+(c.why==="missed" ? "change it in Operations" : c.why ? "mark it ran" : "mark a call-off"))+'">'+esc(word)+'</button>';
+        const fut=iso>today, ns=c.why==="notstarted", word=c.why==="closed" ? "Closed" : ns ? "Not started" : c.why==="missed" ? "✗ Missed" : c.why ? "✗ Called off" : usd(c.est.in);
+        return '<button type="button" class="c mw-cell'+(c.why==="closed" || ns ? " closed" : c.why ? " off" : soon ? " soon" : fut ? " fut" : "")+'" data-act="mn-day" data-v="'+f.route+'|'+iso+'"'
+          +' aria-label="'+esc("Route "+f.num+", "+fmtDay(iso)+": "+(c.why==="closed" ? "closed" : ns ? "not counted, "+(f.driverName || "the driver")+" starts "+fmtDay(f.driverStart) : c.why==="missed" ? "missed (marked in Operations)" : c.why ? "called off" : soon ? "expected, not running yet" : fut ? "expected" : "ran")
+            +". Click to "+(ns ? "see why" : c.why==="missed" ? "change it in Operations" : c.why ? "mark it ran" : "mark a call-off"))+'">'+esc(word)+'</button>';
       });
       if(lead) cells.unshift('<span class="c mw-soon" style="grid-column:span '+lead+'"><span class="soon-tag">'+esc(soonWord(f, lead))+'</span></span>');
       const who=[f.unit, f.driverName ? shortName({name:f.driverName}) : "No driver"].filter(Boolean).join(" · ");
@@ -8829,9 +8841,16 @@ function mnWeekDiff(L, T, flt){
         : "They’re counted from their start dates"+(late ? ", or from today where that has passed" : ""))
       +'. <button type="button" class="hlink" data-act="mn-routes" data-v="">Count only running routes</button>');
   }
+  /* a route's driver starts partway through: its days before then aren't counted */
+  const preR=T.routes.filter(R=>R.pre);
+  if(preR.length>3) li("i", "calendar", '<b>'+preR.length+' drivers start partway through</b> (routes '+esc(listNums(preR.map(R=>R.f.num)))+'): their routes’ days before then aren’t counted.');
+  else preR.forEach(R=>li("i", "calendar", '<b>'+esc((R.f.driverName ? shortName({name:R.f.driverName}) : "The driver")+" starts "+fmtDay(R.f.driverStart, {weekday:"long", month:"short", day:"numeric"}))+'</b>: '
+    +'route '+esc(R.f.num)+'’s '+plural(R.pre, "day")+' before then '+(R.pre===1 ? "isn’t" : "aren’t")+' counted. '
+    +(R.f.driver ? '<button type="button" class="hlink" data-act="drv-start" data-v="'+R.f.driver+'">Change the start date</button>' : '')));
   /* days that didn't run: a whole day off for every route, or a route's call-offs */
   const byDay=new Map(); T.offs.forEach(o=>{ if(!byDay.has(o.iso)) byDay.set(o.iso, []); byDay.get(o.iso).push(o); });
-  const closedDays=[...byDay.keys()].filter(iso=>byDay.get(iso).length===T.routes.filter(R=>R.f.dates.indexOf(iso)>=0).length && byDay.get(iso).every(o=>o.why==="closed")).sort();
+  const preOn=iso=>(T.pre||[]).filter(p=>p.iso===iso).length;
+  const closedDays=[...byDay.keys()].filter(iso=>byDay.get(iso).length===T.routes.filter(R=>R.f.dates.indexOf(iso)>=0).length-preOn(iso) && byDay.get(iso).every(o=>o.why==="closed")).sort();
   closedDays.forEach(iso=>{ const os=byDay.get(iso); li("x", "xCircle", '<b>No routes '+esc(longDay(iso))+'</b> (closed): '+usd(os.reduce((n, o)=>n+o.c.plan.in, 0))+' less in.'); });
   const byRoute=new Map(); T.offs.filter(o=>closedDays.indexOf(o.iso)<0).forEach(o=>{ if(!byRoute.has(o.f.route)) byRoute.set(o.f.route, []); byRoute.get(o.f.route).push(o); });
   byRoute.forEach(os=>{
@@ -9042,7 +9061,7 @@ function vMoneyReports(){
   h+='<div class="mw-t rr" role="table" aria-label="Each route"><div class="r h"><span>Route</span><span>Truck and driver</span><span class="c">Days ran</span><span class="c">Brought in</span><span class="c">Spent</span><span class="c">Left over</span><span class="c">A week</span></div>'
     +(list.length ? list.map(x=>{ const wk=x.left/(x.weeks||1), cls=x.left<0 ? "neg" : wk<200 ? "low" : "pos";
         return rr('<button type="button" class="mw-route" data-open="route:'+x.f.route+'">'+esc(x.f.num)+'</button>', (x.f.coming ? '<span class="soon-tag">Coming</span>' : '')+esc([x.f.unit, x.f.trailerNum, x.f.driverName ? shortName({name:x.f.driverName}) : ""].filter(Boolean).join(" · ")),
-          x.ran+" of "+x.sched, usd(x.in), usd(x.out), usdSigned(x.left), usdSigned(wk), cls); }).join("") : '<p class="mw-note">No routes ran in this time.</p>')
+          x.sched || !x.pre ? x.ran+" of "+x.sched : "Not started", usd(x.in), usd(x.out), usdSigned(x.left), usdSigned(wk), cls); }).join("") : '<p class="mw-note">No routes ran in this time.</p>')
     +(whole && (R.idle || R.loose || R.unplaced) ? rr("–", "Not on a route: trucks and trailers on rent, and costs that go with no route", "", "", usd(R.idle+R.loose+R.unplaced), usdSigned(-(R.idle+R.loose+R.unplaced)), "", "neg") : '')
     +'<div class="r sum"><span><b>All</b></span><span></span><span class="c">'+list.reduce((n, x)=>n+x.ran, 0)+' of '+list.reduce((n, x)=>n+x.sched, 0)+'</span><span class="c">'+usd(R.actIn)+'</span><span class="c">'+usd(R.actOut)+'</span>'
     +'<span class="c '+(la<0 ? "neg" : "pos")+'">'+usdSigned(la)+'</span><span class="c '+(la<0 ? "neg" : "pos")+'">'+usdSigned(la/weeks)+'</span></div></div>';
@@ -9591,36 +9610,61 @@ function runId(mon, rid){ return mon+"-"+rid; }
 function runRec(mon, rid){ const id=runId(mon, rid); return S.runs.find(x=>x.id===id)||null; }
 function runDay(rid, iso){ const x=runRec(mondayOf(iso), rid); return (x && x.days[iso]) || null; }
 /* a day changed (st: done, two or miss; by: who drove it, when not the route's own driver; gas; note): its record is
-   made when it's needed and goes once there's nothing in it */
+   made when it's needed and goes once there's nothing in it. A day marked keeps who the route's driver was right then
+   (who), so putting a new driver on the route later doesn't change the days gone by, their pay or the invoices */
 function setRunDay(rid, iso, ch){
-  const mon=mondayOf(iso), id=runId(mon, rid);
+  const mon=mondayOf(iso), id=runId(mon, rid), cur=routeDriverOn(rid, mon);
   let x=S.runs.find(y=>y.id===id);
   if(!x){ x={id:id, mon:mon, route:rid, days:{}, created:Date.now(), updated:Date.now()}; S.runs.push(x); }
   const d=Object.assign({}, x.days[iso]||{}, ch);
   delete d.at;
-  ["st","by","gas","note"].forEach(k=>{ if(d[k]==null || String(d[k]).trim()==="") delete d[k]; });
+  ["st","by","who","gas","note"].forEach(k=>{ if(d[k]==null || String(d[k]).trim()==="") delete d[k]; });
+  if(d.st && !d.by && !d.who && cur) d.who=cur;
+  else if(!d.st && d.who===cur) delete d.who;
   if(Object.keys(d).length){ d.at=Date.now(); x.days[iso]=d; } else delete x.days[iso];
   if(Object.keys(x.days).length) touch(x); else S.runs=S.runs.filter(y=>y!==x);
 }
+/* a route's driver for a week: the one it was locked with, or the one on it now */
+function routeDriverOn(rid, mon){
+  const w=weekRec(mon), lf=w && w.locked && (w.locked.routes||[]).find(f=>f.route===rid);
+  if(lf) return lf.driver || "";
+  const rt=byId("route", rid); return (rt && rt.driverId) || "";
+}
+/* days marked before marks kept their driver: they keep the route's driver as it is now (done once, so a new
+   driver on the route later doesn't change them) */
+function opsFillWho(){
+  let n=0;
+  S.runs.forEach(x=>{
+    const cur=routeDriverOn(x.route, x.mon); if(!cur) return;
+    let ch=false;
+    Object.values(x.days||{}).forEach(d=>{ if(d && d.st && !d.by && !d.who){ d.who=cur; ch=true; } });
+    if(ch){ touch(x); n++; }
+  });
+  return n;
+}
 /* what a driver's second trip pays: the same as a day, unless their page says nothing extra, or an amount */
 function secondTripPay(d, day){ const p=(d && d.pay)||{}; return p.second==="none" ? 0 : p.second==="amount" ? num(p.secondAmt) : day; }
+/* who drove a day: someone covering (by), else the route's driver when it was marked (who), else the route's driver now */
+function dayDriverId(f, rd){ return (rd && (rd.by || rd.who)) || f.driver || ""; }
 /* the pay for a day on a route: the driver who drove it (the route's own, unless someone else did), a second trip too */
 function dayPayOf(f, rd){
-  const other=rd && rd.by && rd.by!==f.driver ? byId("driver", rd.by) : null, d=other || byId("driver", f.driver);
+  const id=dayDriverId(f, rd), other=id && id!==f.driver ? byId("driver", id) : null, d=other || byId("driver", f.driver);
   const day=other ? driverDayPay(other, byId("route", f.route) || {days:String(f.n||6), stops:"0"}) : f.driverDay;
   return day+(rd && rd.st==="two" ? secondTripPay(d, day) : 0);
 }
-/* the routes that work a day, each with how it went: {f, c, rd, st} (st: done, two, miss, off, or "" not marked) */
+/* how a day stands: off (called off or closed in Financials), pre (before the driver's start date), or its mark */
+function opsSt(c, rd){ return c.why==="notstarted" ? "pre" : c.why && c.why!=="missed" ? "off" : (rd && rd.st) || ""; }
+/* the routes that work a day, each with how it went: {f, c, rd, st} (st: done, two, miss, off, pre, or "" not marked) */
 function opsRows(iso){
   const mon=mondayOf(iso), L=ledger(mon), out=[];
   L.rows.forEach(r=>{
     const c=r.days[iso]; if(!c) return;
     const rd=runDay(r.f.route, iso);
-    out.push({f:r.f, c:c, rd:rd||{}, st:dayOff(mon, r.f.route, iso) ? "off" : (rd && rd.st) || "", iso:iso});
+    out.push({f:r.f, c:c, rd:rd||{}, st:opsSt(c, rd), iso:iso});
   });
   return out;
 }
-function opsDriver(x){ return byId("driver", x.rd.by || x.f.driver); }
+function opsDriver(x){ return byId("driver", dayDriverId(x.f, x.rd)); }
 function opsName(x){ const d=opsDriver(x); return d ? d.name : "No driver"; }
 function opsNames(list){ const n=list.map(opsName); return n.length>3 ? n.slice(0, 3).join(", ")+" and "+(n.length-3)+" more" : niceList(n); }
 /* what some days come to, counting only the ones marked */
@@ -9645,7 +9689,7 @@ function opsTop(){
   const u=OU();
   if(u.tab==="week"){ const mon=opsWeek(), o=opsSum(opsWeekRows(mon).all); return ["Week of "+weekRange(mon), plural(o.routes, "route")+" marked", usd(o.billed)+" billed"].join(" · "); }
   const day=opsDay(), rows=opsRows(day), o=opsSum(rows);
-  return [fmtDay(day, {weekday:"long", month:"long", day:"numeric"}), plural(rows.filter(x=>x.st!=="off").length, "driver")+" out"].concat(o.todo ? [o.todo+" not marked yet"] : []).join(" · ");
+  return [fmtDay(day, {weekday:"long", month:"long", day:"numeric"}), plural(rows.filter(x=>x.st!=="off" && x.st!=="pre").length, "driver")+" out"].concat(o.todo ? [o.todo+" not marked yet"] : []).join(" · ");
 }
 function opsBar(){ return '<div class="mw-bar" id="lFilters" role="group" aria-label="Show">'+opsBarInner()+'</div>'; }
 function opsBarInner(){
@@ -9699,7 +9743,7 @@ function vOpsToday(){
     +mnHead("green", "checkCircle", "Done", plural(o.routes, "route"), done.length ? esc(opsNames(done)) : "None yet",
       two.length ? esc(two.length===1 ? shortName(opsDriver(two[0]) || {name:"A driver"})+" went back for a second trip" : two.length+" second trips")+": +"+usd(two.reduce((n, x)=>n+x.f.rate, 0)) : "", "good")
     +mnHead("red", "xCircle", "Missed", String(miss.length), miss.length ? esc(opsNames(miss)) : "Nobody", miss.length ? usd(o.missIn)+" "+(who ? esc(who)+" won’t pay" : "not paid") : "", "bad")
-    +mnHead("amber", "clock", "Not marked yet", String(todo.length), todo.length ? esc(opsNames(todo)) : "Everyone’s marked", todo.length && day===today && new Date().getHours()<19 ? "You’ll get a reminder at 7 pm" : "", "")
+    +mnHead("amber", "clock", "Not marked yet", String(todo.length), todo.length ? esc(opsNames(todo)) : rows.some(x=>x.st && x.st!=="off" && x.st!=="pre") ? "Everyone’s marked" : "Nobody to mark", todo.length && day===today && new Date().getHours()<19 ? "You’ll get a reminder at 7 pm" : "", "")
     +'</div>';
   const groups=new Map();
   rows.forEach(x=>{ const k=x.f.store||""; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
@@ -9726,17 +9770,19 @@ function opsRow(x, day){
   let pay="";
   if(st==="miss") pay='$0<small>didn’t work</small>';
   else if(!st) pay='<span class="op-tag">'+ic("clock")+'Not marked</span>';
-  else if(st!=="off"){
+  else if(st==="done" || st==="two"){
     const base=dayPayOf(f, Object.assign({}, rd, {st:"done"})), extra=x.c.est.driver-base;
     pay=usd(x.c.est.driver)+'<small>'+esc(st==="two" ? (Math.abs(extra-base)<0.5 ? "2 × "+usd(base) : extra<0.5 ? "second trip not paid extra" : usd(base)+" + "+usd(extra)) : base ? "a day" : "no pay rate yet")+'</small>';
   }
   const sub=[f.unit, other ? "for "+(f.driverName ? shortName({name:f.driverName}) : "this route") : rt ? title("route", rt) : ""].filter(Boolean).join(" · ");
   return '<div class="op-row '+(st || "todo")+'">'
     +'<div class="op-who">'+(d ? avatar(d, 38) : '<span class="av" style="width:38px;height:38px" aria-hidden="true"></span>')+'<span><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></span></div>'
-    +(st==="off" ? '<div class="op-offnote">'+ic("xCircle")+esc(dayOff(mondayOf(day), f.route, day)==="closed" ? "Closed: no routes this day" : "Called off in Financials")+'</div>'
+    +(st==="pre" ? '<div class="op-offnote">'+ic("calendar")+'<span>'+esc("Starts "+fmtDay(f.driverStart, {weekday:"short", month:"short", day:"numeric"}))+'</span>'
+        +(f.driver ? '<button type="button" class="hlink" data-act="drv-start" data-v="'+f.driver+'" aria-label="'+esc("Change "+name+"’s start date")+'">Change</button>' : '')+'</div>'
+      : st==="off" ? '<div class="op-offnote">'+ic("xCircle")+esc(dayOff(mondayOf(day), f.route, day)==="closed" ? "Closed: no routes this day" : "Called off in Financials")+'</div>'
       : '<div class="op-seg" role="group" aria-label="How '+esc(name)+'’s day went">'+btn("done", "Done", "check")+btn("two", "Second trip", "repeat")+btn("miss", "Missed", "x")+'</div>')
     +'<div class="op-pay">'+pay+'</div>'
-    +'<div class="op-extra"><span class="money"><input class="inp" inputmode="decimal" autocomplete="off" data-ops-gas="'+key+'" aria-label="Gas for '+esc(name)+'" placeholder="Gas" value="'+esc(rd.gas||"")+'"'+(st==="miss" || st==="off" ? " disabled" : "")+'></span>'
+    +'<div class="op-extra"><span class="money"><input class="inp" inputmode="decimal" autocomplete="off" data-ops-gas="'+key+'" aria-label="Gas for '+esc(name)+'" placeholder="Gas" value="'+esc(rd.gas||"")+'"'+(st==="miss" || st==="off" || st==="pre" ? " disabled" : "")+'></span>'
     +'<input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="Note for '+esc(name)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div>'
     +'</div>';
 }
@@ -9763,7 +9809,7 @@ function opsAlerts(){
   const miss=new Map();
   S.runs.forEach(r=>Object.keys(r.days).forEach(iso=>{
     const d=r.days[iso]; if(d.st!=="miss" || iso>today || iso<addDays(today, -30)) return;
-    const rt=byId("route", r.route), id=d.by || (rt && rt.driverId); if(!id) return;
+    const rt=byId("route", r.route), id=d.by || d.who || (rt && rt.driverId); if(!id) return;
     if(!miss.has(id)) miss.set(id, []); miss.get(id).push(iso);
   }));
   miss.forEach((ds, id)=>{ const dv=byId("driver", id); if(!dv || ds.length<2) return;
@@ -9791,13 +9837,15 @@ function opsSwapDialog(day, sk){
   const ds=S.drivers.filter(d=>!isClosed(d)).sort(SORT.driver);
   dialog({title:"Who drove "+(day===todayISO() ? "today" : fmtDay(day, {weekday:"long", month:"short", day:"numeric"})), ok:"Save", kind:"ops-swap", wide:true,
     body:'<p class="fhelp">Pick who drove each route. It changes only this day: each route keeps its own driver.</p>'
-      +rows.map((x, i)=>{ const rt=byId("route", x.f.route), cur=x.rd.by || x.f.driver;
-        return mnFld("sw_"+i, esc([x.f.unit, rt ? title("route", rt) : ""].filter(Boolean).join(" · "))+(x.f.driverName ? ' <span class="fhelp">usually '+esc(x.f.driverName)+'</span>' : ''),
+      +rows.map((x, i)=>{ const rt=byId("route", x.f.route), cur=x.st==="pre" ? "" : dayDriverId(x.f, x.rd);
+        return mnFld("sw_"+i, esc([x.f.unit, rt ? title("route", rt) : ""].filter(Boolean).join(" · "))
+          +(x.f.driverName ? ' <span class="fhelp">'+esc(x.st==="pre" ? shortName({name:x.f.driverName})+" starts "+fmtDay(x.f.driverStart, {month:"short", day:"numeric"}) : "usually "+x.f.driverName)+'</span>' : ''),
           '<select id="sw_'+i+'" name="sw_'+i+'" class="inp"><option value=""'+(cur ? '' : ' selected')+'>No one</option>'+ds.concat(cur && !ds.some(d=>d.id===cur) && byId("driver", cur) ? [byId("driver", cur)] : [])
             .map(d=>'<option value="'+d.id+'"'+(d.id===cur ? ' selected' : '')+'>'+esc(d.name)+'</option>').join("")+'</select>'); }).join(""),
     onOk:f=>{
       const before=snap(); let n=0;
-      rows.forEach((x, i)=>{ const v=f.elements["sw_"+i].value, by=v===x.f.driver ? "" : v; if((x.rd.by||"")!==by){ setRunDay(x.f.route, day, {by:by}); n++; } });
+      /* before the driver starts, picking anyone (them too) says who drove; after, the route's own driver is no swap */
+      rows.forEach((x, i)=>{ const v=f.elements["sw_"+i].value, by=x.st==="pre" || v!==(x.rd.who || x.f.driver) ? v : ""; if((x.rd.by||"")!==by){ setRunDay(x.f.route, day, {by:by}); n++; } });
       if(!n) return;
       save(); render();
       return ()=>toast(n===1 ? "Who drove is saved for that day" : plural(n, "route")+" changed for that day", {undo:()=>restore(before)});
@@ -9818,7 +9866,7 @@ function opsWeekRows(mon, pk){
   const sunday=rows.some(r=>r.days[addDays(mon, 6)]), days=[0,1,2,3,4,5].concat(sunday ? [6] : []).map(i=>addDays(mon, i));
   const out=rows.map(r=>({r:r, xs:days.map(iso=>{
     const c=r.days[iso]; if(!c) return null;
-    const rd=runDay(r.f.route, iso)||{}, x={f:r.f, c:c, rd:rd, st:dayOff(mon, r.f.route, iso) ? "off" : rd.st||"", iso:iso};
+    const rd=runDay(r.f.route, iso)||{}, x={f:r.f, c:c, rd:rd, st:opsSt(c, rd), iso:iso};
     all.push(x); return x;
   })}));
   return {rows:out, all:all, days:days};
@@ -9837,9 +9885,11 @@ function vOpsWeek(){
   const cell=x=>{
     if(!x) return '<span class="c d dim" aria-label="Not a work day">–</span>';
     if(x.st==="off") return '<span class="c d"><span class="op-c off">'+(dayOff(mon, x.f.route, x.iso)==="closed" ? "Closed" : "Off")+'</span></span>';
-    const d=opsDriver(x), other=!!(x.rd.by && x.rd.by!==x.f.driver), fut=x.iso>today;
+    if(x.st==="pre"){ const said=(x.f.driverName || "The driver")+" starts "+fmtDay(x.f.driverStart, {weekday:"long", month:"short", day:"numeric"})+", so this day isn’t counted.";
+      return '<span class="c d"><span class="op-c off" title="'+esc(said)+'">Not started<span class="sr">. '+esc(said)+'</span></span></span>'; }
+    const d=opsDriver(x), cover=!!(x.rd.by && x.rd.by!==x.f.driver), other=dayDriverId(x.f, x.rd)!==x.f.driver, fut=x.iso>today;
     const look=x.st==="done" ? ["done", ic("check")+"1"] : x.st==="two" ? ["two", ic("repeat")+"2"] : x.st==="miss" ? ["miss", ic("x")+"Missed"] : fut ? ["fut", "·"] : ["todo", "Not marked"];
-    const said=(d ? d.name : "No driver")+", "+fmtDay(x.iso)+": "+(x.st ? OPS_WORD[x.st] : fut ? "not yet" : "not marked")+(other ? " (covering)" : "")+". Click for the next: done, second trip, missed, not marked.";
+    const said=(d ? d.name : "No driver")+", "+fmtDay(x.iso)+": "+(x.st ? OPS_WORD[x.st] : fut ? "not yet" : "not marked")+(cover ? " (covering)" : "")+". Click for the next: done, second trip, missed, not marked.";
     return '<span class="c d"><button type="button" class="op-c '+look[0]+'" data-act="ops-cell" data-r="'+x.f.route+'" data-d="'+x.iso+'" aria-label="'+esc(said)+'" title="'+esc(said)+'">'+look[1]
       +(other && d ? '<span class="sw">'+esc(initials(d.name))+'</span>' : '')+'</button></span>';
   };
@@ -9882,8 +9932,9 @@ function payRows(from, to){
       if(iso<from || iso>to) return;
       const c=r.days[iso], rd=runDay(r.f.route, iso);
       if(c.why) return;
-      if(!rd || !rd.st){ if(iso<=today && r.f.driver) get(r.f.driver).todo++; return; }
-      const id=rd.by || r.f.driver; if(!id) return;
+      const id=dayDriverId(r.f, rd);
+      if(!rd || !rd.st){ if(iso<=today && id) get(id).todo++; return; }
+      if(!id) return;
       const x=get(id); x.days++; if(rd.st==="two") x.two++; x.pay+=c.est.driver; x.weeks[mon]=(x.weeks[mon]||0)+c.est.driver;
     }));
   }
@@ -9992,8 +10043,9 @@ function invoiceLines(pk, mon){
     days.push(iso);
     const c=r.days[iso], rd=runDay(r.f.route, iso);
     if(c.why) return;
-    if(!rd || !rd.st){ if(iso<=today) todo.push({f:r.f, iso:iso, name:r.f.driverName}); return; }
-    const n=rd.st==="two" ? 2 : 1, d=byId("driver", rd.by || r.f.driver), rate=Math.round(r.f.rate*100)/100;
+    const d=byId("driver", dayDriverId(r.f, rd));
+    if(!rd || !rd.st){ if(iso<=today) todo.push({f:r.f, iso:iso, name:d ? d.name : r.f.driverName}); return; }
+    const n=rd.st==="two" ? 2 : 1, rate=Math.round(r.f.rate*100)/100;
     lines.push({date:iso, driver:d ? d.name : "", unit:r.f.unit, routes:n, rate:rate, amount:Math.round(rate*n*100)/100, note:n===2 ? "Second trip" : ""});
   }));
   lines.sort((a, b)=>a.date.localeCompare(b.date) || natural(a.driver, b.driver));
@@ -10175,6 +10227,10 @@ function toggleDay(rid, iso){
   const mon=mondayOf(iso), w=weekRec(mon);
   if(w && w.locked){ toast("This week is locked. Unlock it (next to the week at the top) to change it."); return; }
   const r=byId("route", rid), was=dayOff(mon, rid, iso), before=snap(), rd=runDay(rid, iso);
+  /* a day before the route's driver starts isn't counted: their start date is what changes it */
+  const lr=ledger(mon).rows.find(x=>x.f.route===rid), lc=lr && lr.days[iso];
+  if(lc && lc.why==="notstarted"){ const f=lr.f;
+    toast((f.driverName || "The driver")+" starts "+fmtDay(f.driverStart, {weekday:"long", month:"short", day:"numeric"})+", so this day isn’t counted.", f.driver && byId("driver", f.driver) ? {action:{label:"Change the start date", fn:()=>openSheet("driver", f.driver, {focus:"f_start"})}} : {}); return; }
   /* a no-show marked in Operations is changed there */
   if(!was && rd && rd.st==="miss"){ toast("Marked missed in Operations. Change it there.", {action:{label:"Open Operations", fn:()=>opsShow("week", iso)}}); return; }
   const wk=weekOf(mon, true); wk.off=wk.off||{};
@@ -12171,6 +12227,7 @@ function onAct(el, ev){
     case "ops-paid": opsPaidDialog(v, el.dataset.w); break;
     case "ops-paysched": opsPaySchedDialog(); break;
     case "ops-goweek": opsShow("week", v); break;
+    case "drv-start": if(byId("driver", v)) openSheet("driver", v, {focus:"f_start"}); break;
     case "copy-details": if(e) copyDialog(t, e.id, v); break;
     case "photo-remove": if(e){ setPhoto(e.id, ""); touch(e); save(); render(); refreshSheet(); toast("Photo removed"); } break;
     case "focus": focusTarget(v); break;
