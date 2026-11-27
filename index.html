@@ -615,6 +615,69 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .op-warn svg.i{width:17px;height:17px;color:var(--amber);flex:0 0 auto;margin-top:1px}
 .dlg.opinv{width:min(880px,100%)}
 #ivPaper{border-radius:8px;box-shadow:0 2px 12px rgba(10,20,40,.10)}
+/* Operations › Settlements: each company's statements next to what was billed (since 1.26) */
+.op-stw{overflow-x:auto;border-radius:var(--radius-lg)}
+.op-st{min-width:1060px}
+.op-st .r{grid-template-columns:104px 116px minmax(118px,1fr) 100px 88px 80px 98px 104px minmax(230px,1.7fr);gap:10px;min-height:56px}
+.op-st .r.h{min-height:38px}
+.op-st button.r{font:inherit;cursor:pointer}
+@media (hover:hover){ .op-st button.r:hover{background:var(--surface-2)} }
+.op-st .r .stc{font-size:14px;line-height:1.4;padding:6px 0;white-space:normal}
+.op-st .r .stc b{font-weight:700}
+.op-st .ok{color:var(--green)} .op-st .over{color:var(--amber)} .op-st .bad{color:var(--danger)} .op-st .due{color:var(--text-dim)}
+.op-st .r.sel{background:var(--danger-soft)}
+/* Operations › Tolls: each tag's week day by day, a tag's tolls, every week (since 1.26) */
+.zp-gw{overflow-x:auto}
+.zp-g{display:grid;grid-template-columns:minmax(220px,1.3fr) repeat(6,minmax(84px,1fr)) 60px 112px;gap:10px;align-items:center;min-height:60px;min-width:980px;padding:6px 16px;border-top:1px solid var(--border-soft);font-size:15px;color:var(--text)}
+.zp-g.h{min-height:36px;padding:0 16px;background:var(--header-bg);font:600 13px var(--sans);color:var(--text-dim);border-top:0}
+.zp-g .c{text-align:right;font-variant-numeric:tabular-nums}
+.zp-g .c b{display:block;font-weight:700}
+.zp-g .c small{display:block;font-size:13px;color:var(--text-dim)}
+.zp-g .dim{color:var(--text-muted)}
+.zp-g.sel{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+.zp-g.sum{background:var(--surface-2);font-weight:600;min-height:46px}
+.zp-g button.c{font:inherit;color:inherit;min-height:40px;padding:0 4px;border-radius:7px;cursor:pointer}
+@media (hover:hover){ .zp-g button.c:hover{background:var(--surface-2)} }
+.zp-tag{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.zp-tagb{display:inline-flex;align-items:center;min-height:32px;font:700 15px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--text);padding:0;cursor:pointer}
+@media (hover:hover){ .zp-tagb:hover{color:var(--accent-strong);text-decoration:underline} }
+.zp-tag small{font-size:13px;color:var(--text-dim)}
+.zp-tag .inp{height:36px;max-width:240px}
+.zp-tag.need .inp,.zp-pick.need .inp{border-color:var(--amber)}
+.zp-l{display:grid;grid-template-columns:118px 150px minmax(220px,2fr) 130px minmax(100px,1fr) 96px minmax(170px,1.4fr);gap:12px;align-items:center;min-height:44px;min-width:1040px;width:100%;padding:0 16px;border-top:1px solid var(--border-soft);font-size:15px;color:var(--text);text-align:left}
+.zp-l.h{min-height:36px;background:var(--header-bg);font:600 13px var(--sans);color:var(--text-dim);border-top:0}
+button.zp-l{font:inherit;cursor:pointer}
+@media (hover:hover){ button.zp-l:hover{background:var(--surface-2)} }
+.zp-l.nd{border-top-color:transparent}
+.zp-l .c{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.zp-l .dim,.zp-l .tm{color:var(--text-dim)}
+.zp-l .tm{font-variant-numeric:tabular-nums}
+.zp-l .w{color:var(--amber);font-weight:600;font-size:14px}
+.zp-l .x{color:var(--text-dim);font-size:14px}
+.zp-l.off .c{color:var(--text-dim);text-decoration:line-through}
+.zp-w{min-width:900px}
+.zp-w .r{grid-template-columns:110px 66px 56px 116px minmax(200px,1.4fr) minmax(200px,1.4fr);gap:10px 22px;min-height:52px}
+.zp-w button.r{font:inherit;cursor:pointer}
+@media (hover:hover){ .zp-w button.r:hover{background:var(--surface-2)} }
+.zp-w .r.cur{background:var(--accent-soft)}
+.zp-w .r > span:nth-child(5),.zp-w .r > span:nth-child(6){font-size:14px;line-height:1.4;padding:6px 0;white-space:normal}
+.zp-ok{color:var(--green);font-weight:700} .zp-bad{color:var(--danger);font-weight:700} .zp-over{color:var(--amber);font-weight:700} .zp-due{color:var(--text-dim)}
+.zp-dt{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin:6px 0 12px}
+.zp-d{display:grid;grid-template-columns:minmax(120px,150px) 56px minmax(110px,150px) 104px minmax(180px,1fr);gap:12px;align-items:center;min-height:56px;padding:6px 14px;border-top:1px solid var(--border-soft);font-size:15px;color:var(--text)}
+.zp-d.h{min-height:36px;background:var(--header-bg);font:600 13px var(--sans);color:var(--text-dim);border-top:0}
+.zp-d .c{text-align:right;font-variant-numeric:tabular-nums}
+.zp-docs{display:flex;flex-wrap:wrap;gap:8px}
+.zp-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin:0 0 14px;font-size:15px;color:var(--text)}
+.zp-facts div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.zp-facts i{font-style:normal;font-size:13px;font-weight:600;color:var(--text-dim)}
+.op-drop{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text-dim);padding:6px 10px;border:1.5px dashed transparent;border-radius:10px}
+.op-drop svg.i{width:16px;height:16px}
+#page.st-drop .op-drop{border-color:var(--accent);color:var(--accent-strong);background:var(--accent-soft)}
+#page.st-drop .op{outline:2px dashed var(--accent);outline-offset:6px;border-radius:12px}
+.op-band .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.st-check{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:14px;line-height:1.45;color:var(--text);margin:2px 0 4px}
+.st-check.bad{background:var(--danger-soft)} .st-check.over{background:var(--amber-soft)} .st-check.ok{background:var(--green-soft)}
+.st-check svg.i{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
 .ct .r{display:grid;grid-template-columns:minmax(0,1.4fr) 92px 92px 96px;gap:10px;align-items:center;min-height:50px;padding:4px 16px;border-bottom:1px solid var(--border-soft);font-size:15px;color:var(--text)}
 .ct .r.h{min-height:36px;background:var(--header-bg);font-weight:600;color:var(--text-dim);font-size:13px}
 .ct .r.t{font-weight:700;border-bottom:0;background:var(--surface-2);min-height:44px}
@@ -1909,12 +1972,28 @@ body:has(.selbar) .toast{bottom:84px}
   .op-foot{gap:4px 14px;font-size:14px}
   .op-wkw{overflow-x:auto;position:relative}
   .op-wkw .mw-t{width:max-content;min-width:100%;--op-lw:150px}
+  .op-drop{display:none}
   #ivPaper .op-paper{zoom:.56}
+  .zp-facts{grid-template-columns:1fr}
+  /* a phone: a tag's line is its truck, its tolls and its total; a toll is where and how much, then the day and time */
+  .zp-g{min-width:0;grid-template-columns:minmax(0,1fr) 44px 92px !important;padding:8px 12px}
+  .zp-g > *:nth-child(n+2):nth-last-child(n+3){display:none}
+  .zp-g.h{padding:0 12px}
+  .zp-tag .inp{max-width:100%}
+  .zp-l{min-width:0;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"w w c" "d t t" "k k k";gap:2px 10px;padding:8px 12px}
+  .zp-l.h,.zp-l .zt,.zp-l .zv{display:none}
+  .zp-l .zw{grid-area:w} .zp-l .c{grid-area:c} .zp-l .zd{grid-area:d} .zp-l .tm{grid-area:t} .zp-l .zk{grid-area:k}
+  .zp-l .zk:empty{display:none}
+  .zp-l.nd{border-top-color:var(--border-soft)}
+  .zp-d{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .zp-d.h{display:none}
+  .zp-d > span:nth-child(2),.zp-d > span:nth-child(3){font-size:13px;color:var(--text-dim)}
+  .zp-d > span:nth-child(5){grid-column:1 / -1}
   .op-pl .r{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px}
   .op-pl .r > span:nth-child(1){grid-column:1;grid-row:1}
   .op-pl .r > span:nth-child(4){grid-column:2;grid-row:1}
   .op-pl .r > span:nth-child(2),.op-pl .r > span:nth-child(3),.op-pl .r > span:nth-child(5){grid-column:1 / -1}
-  .navbtn[data-nav="trucks"],.navbtn[data-nav="docs"]{display:none}
+  .navbtn[data-nav="docs"]{display:none}
   .cp-cols{grid-template-columns:1fr}
   .cp-list{max-height:min(320px,42vh)}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -1934,7 +2013,7 @@ body:has(.selbar) .toast{bottom:84px}
   /* clear of an iPhone's notch and clock when it's opened from the home screen */
   .top{padding-top:calc(10px + env(safe-area-inset-top))}
   .sheet{padding-top:env(safe-area-inset-top)}
-  /* the bottom bar: Home, Routes, Drivers, Fleet, Documents and More (Financials, Settings, the tutorial) */
+  /* the bottom bar: Operations, Routes, Drivers, Fleet and More (Documents, Financials, Settings, the tutorial) */
   .navbtn.nav-fin,.navbtn.nav-tut{display:none}
   .nav-more-w{position:relative;display:flex;flex:1 1 0;min-width:0}
   .nav-more-w > .navbtn{width:100%}
@@ -2108,6 +2187,15 @@ body:has(.selbar) .toast{bottom:84px}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.26.0",
+    "date": "2026-11-26",
+    "notes": [
+      "Home is gone: the app opens on Operations, and on a phone Fleet is back in the bottom bar.",
+      "Settlements, in Operations: drop a company’s statement PDF in and it’s read for you, then checked against what you billed, with an email for a short week. Financials and Pay days count it.",
+      "Tolls, in Operations: drop your E-ZPass PDF in and the tolls are split by tag and truck. Make each week’s toll report as a PDF or Excel file, and see which weeks the company has paid back."
+    ]
+  },
   {
     "version": "1.25.1",
     "date": "2026-11-26",
@@ -2480,7 +2568,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.25.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.26.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -3051,7 +3139,10 @@ const FIELDS={
       {k:"plate", l:"Plate", mono:1, upper:1},
       {k:"plateState", l:"Plate state", t:"state"},
       {k:"regExp", l:"Registration expires", t:"date", exp:1},
-      {k:"inspExp", l:"Inspection expires", t:"date", exp:1}]},
+      {k:"inspExp", l:"Inspection expires", t:"date", exp:1},
+      /* its E-ZPass tag: the tolls read from the account's PDF go with this truck (Operations › Tolls, since 1.26) */
+      {k:"ezpass", l:"E-ZPass tag", mono:1, ph:"The number on its tag"},
+      {t:"calc", l:"Tolls", calc:t=>tollTruckText(t)}]},
     {g:"Assigned", tone:"blue", f:[
       {t:"link-routes"},
       {t:"derived-drivers"}]}
@@ -3081,7 +3172,7 @@ const SORT={
 };
 function blank(){
   return {v:1, company:"", stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], trash:[], folders:[], tasks:[], flows:[],
-          runs:[], settings:[], invoices:[], lastBackup:null, ui:{showClosed:{}, secClosed:{}}};
+          runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], lastBackup:null, ui:{showClosed:{}, secClosed:{}}};
 }
 /* a store isn't one of the three boards (no stages), but it opens in the same window */
 function all(t){ return t==="store" ? S.stores : S[LIST[t]]; }
@@ -3241,7 +3332,20 @@ function migrate(d){
   const b=blank();
   if(!d || typeof d!=="object") return b;
   for(const k in b) if(d[k]==null) d[k]=b[k];
-  ["stores","routes","drivers","trucks","trailers","money","weeks","payers","scenarios","docs","trash","folders","tasks","runs","settings","invoices"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+  ["stores","routes","drivers","trucks","trailers","money","weeks","payers","scenarios","docs","trash","folders","tasks","runs","settings","invoices","settlements","tolls","tollreps"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+  /* a company's statement (since 1.26): what it really paid for a week, with its fee, escrow and what it took out, and
+     the tolls it paid back */
+  d.settlements=d.settlements.filter(x=>x && x.id);
+  d.settlements.forEach(x=>{ ["payer","no","weekEnd","mon","paid","billed","gross","fee","escrow","other","net","tolls","detail","trucks","file","docId","settled","note"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); if(!parseISO(x.mon) && parseISO(x.weekEnd)) x.mon=mondayOf(x.weekEnd); });
+  /* tolls (since 1.26): a tag's week of E-ZPass tolls, and each company's toll report for a week */
+  d.tolls=d.tolls.filter(x=>x && x.id && parseISO(x.mon) && x.tag);
+  d.tolls.forEach(x=>{
+    x.tag=String(x.tag); if(typeof x.truck!=="string") x.truck=""; if(!Array.isArray(x.docs)) x.docs=[];
+    x.list=(Array.isArray(x.list) ? x.list : []).filter(t=>t && t.k && parseISO(t.day));
+    x.list.forEach(t=>{ ["at","in","ag","from","to","lane","posted","pay","drv","rep"].forEach(k=>{ if(typeof t[k]!=="string") t[k]=t[k]==null ? "" : String(t[k]); }); t.amt=Math.round(num(t.amt)*100)/100; if(t.pay!=="us" && t.pay!=="driver") t.pay=""; });
+  });
+  d.tollreps=d.tollreps.filter(x=>x && x.id);
+  d.tollreps.forEach(x=>{ ["payer","mon","no","billTo","total","count","late"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); x.made=+x.made||0; });
   /* Operations (since 1.25): a route's marked days for a week, a setting, an invoice made */
   d.runs=d.runs.filter(x=>x && x.id && x.route && parseISO(x.mon));
   d.runs.forEach(x=>{ if(!x.days || typeof x.days!=="object") x.days={}; });
@@ -3429,12 +3533,15 @@ function records(){
   S.runs.forEach(e=>out.push(["run_"+e.id, JSON.stringify(e)]));
   S.settings.forEach(e=>out.push(["setting_"+e.id, JSON.stringify(e)]));
   S.invoices.forEach(e=>out.push(["invoice_"+e.id, JSON.stringify(e)]));
+  S.settlements.forEach(e=>out.push(["settlement_"+e.id, JSON.stringify(e)]));
+  S.tolls.forEach(e=>out.push(["tollweek_"+e.id, JSON.stringify(e)]));
+  S.tollreps.forEach(e=>out.push(["tollrep_"+e.id, JSON.stringify(e)]));
   return out;
 }
 /* where each kind of record lives in the data (stores, documents, tasks and the owner's stages sit
    beside the three boards). Versions before 1.10 don't know "flow" records, so they leave them be */
 function listKey(t){ return t==="store" ? "stores" : t==="doc" ? "docs" : t==="folder" ? "folders" : t==="task" ? "tasks" : t==="flow" ? "flows" : t==="trailer" ? "trailers" : t==="money" ? "money" : t==="week" ? "weeks" : t==="payer" ? "payers" : t==="scenario" ? "scenarios"
-  : t==="run" ? "runs" : t==="setting" ? "settings" : t==="invoice" ? "invoices" : LIST[t]; }
+  : t==="run" ? "runs" : t==="setting" ? "settings" : t==="invoice" ? "invoices" : t==="settlement" ? "settlements" : t==="tollweek" ? "tolls" : t==="tollrep" ? "tollreps" : LIST[t]; }
 /* fill in anything a record from an older version of the app left out */
 function fixRecord(t, e){ const d={}, k=listKey(t); d[k]=[e]; migrate(d); return d[k][0]||null; }
 /* a document in the trash is a "doc" record too (trashed set: a computer on an older version keeps it, and its file,
@@ -3681,7 +3788,7 @@ function onRecords(snap){
     /* An empty copy on this computer proves nothing (it may never have synced), so then wait
        for the server's answer. Otherwise build the data from what arrived. */
     if(snap.empty && snap.metadata.fromCache) return;
-    const d={stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], folders:[], tasks:[], flows:[], runs:[], settings:[], invoices:[]};
+    const d={stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], folders:[], tasks:[], flows:[], runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[]};
     snap.forEach(x=>{ const r=x.data(), k=listKey(r.t); try{ if(k) d[k].push(JSON.parse(r.j)); }catch(err){} });
     const ui=S.ui, lb=S.lastBackup, co=S.company;
     useFlows(d.flows);
@@ -3963,8 +4070,9 @@ function restore(json){ const d=JSON.parse(json); useFlows(d.flows); S=migrate(d
 /* ============================================================
    VIEWS
    ============================================================ */
-let VIEW="home";
-const VIEWS=["ops","home","routes","drivers","trucks","money","docs","settings"];
+/* Home is off the tabs (the owner, 2026-11-26: "Remove the home tab. I don't use it"): the app opens on Operations */
+let VIEW="ops";
+const VIEWS=["ops","routes","drivers","trucks","money","docs","settings"];
 const TAB_TYPE={routes:"route", drivers:"driver", trucks:"truck"};
 
 function issuesOfType(t){ return all(t).filter(e=>!isClosed(e)).reduce((n,e)=>n+openIssues(e).length, 0); }
@@ -3977,7 +4085,7 @@ function render(){ MNC=null; renderRail(); renderTop(); renderPage(); noteTopHei
 
 function renderRail(){
   /* Operations first: the command center for the day (2026-11-26) */
-  const nav=[["ops","Operations","pulse"],["home","Home","home"],["routes","Routes","route"],["drivers","Drivers","driver"],["trucks","Fleet","truck"],["money","Financials","dollar"]];
+  const nav=[["ops","Operations","pulse"],["routes","Routes","route"],["drivers","Drivers","driver"],["trucks","Fleet","truck"],["money","Financials","dollar"]];
   let h='<div class="brand" aria-hidden="true"><img src="brand/logo-dark.png" alt=""></div>';
   nav.forEach(n=>{
     const c=TAB_TYPE[n[0]] ? issuesOfType(TAB_TYPE[n[0]])+(n[0]==="routes" ? storeIssues() : 0) : 0;
@@ -3991,21 +4099,20 @@ function renderRail(){
     +'<button type="button" class="navbtn nav-set" data-nav="settings"'+(VIEW==="settings"?' aria-current="page"':'')+'>'
     +ic("settings")+'<span>Settings</span>'
     +(updReady() ? '<span class="upd" aria-hidden="true"></span><span class="sr">, a new version is ready</span>' : '')+'</button>'
-    /* a phone's bottom bar has room for five: Operations, Home, Routes, Drivers; Fleet, Documents, Financials,
-       Settings and the tutorial are under More */
-    +'<span class="pm nav-more-w phone-only"><button type="button" class="navbtn nav-more" data-act="pm" data-v="nav:more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Fleet, Documents, Financials, Settings, Tutorial"'
-    +(["money","settings","trucks","docs"].indexOf(VIEW)>=0 ? ' aria-current="page"' : '')+'>'+ic("dots")+'<span>More</span></button></span>';
+    /* a phone's bottom bar has room for five: Operations, Routes, Drivers, Fleet; Documents, Financials, Settings
+       and the tutorial are under More */
+    +'<span class="pm nav-more-w phone-only"><button type="button" class="navbtn nav-more" data-act="pm" data-v="nav:more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Documents, Financials, Settings, Tutorial"'
+    +(["money","settings","docs"].indexOf(VIEW)>=0 ? ' aria-current="page"' : '')+'>'+ic("dots")+'<span>More</span></button></span>';
   $("#rail").innerHTML=h;
 }
 
 function renderTop(){
   const live=t=>all(t).filter(e=>!isClosed(e));
   let h1="", sub="", acts="";
-  if(VIEW==="home"){
-    h1="Home";
-    sub=[fmtDay(todayISO(), {weekday:"long", month:"long", day:"numeric"})].concat(homeNumbers()).join(" · ");
-  }else if(VIEW==="ops"){
+  if(VIEW==="ops"){
     h1="Operations"; sub=opsTop();
+    if(OU().tab==="settle") acts='<button type="button" class="btn primary" data-act="st-add">'+ic("upload")+'Add a statement</button>';
+    else if(OU().tab==="tolls") acts='<button type="button" class="btn" data-act="zp-add">'+ic("upload")+'Add tolls</button>';
   }else if(TAB_TYPE[VIEW]){
     const t=TAB_TYPE[VIEW], f=FLOWS[t], L=live(t), last=f.stages[f.stages.length-1];
     /* the trucks' page is called Fleet (the owner, 2026-10-19): its trucks and trailers, each on a tab */
@@ -4048,7 +4155,7 @@ function renderPage(){
   const p=$("#page");
   if(FP && p.contains(FP.sel)) fpClose(false);
   const t=TAB_TYPE[VIEW];
-  p.innerHTML = VIEW==="home" ? vHome() : VIEW==="ops" ? vOps() : trailersOn() ? vTrucksTabs()+vTrailers() : t ? (t==="truck" ? vTrucksTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : vSettings();
+  p.innerHTML = VIEW==="ops" ? vOps() : trailersOn() ? vTrucksTabs()+vTrailers() : t ? (t==="truck" ? vTrucksTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : vSettings();
   markMixed(p); fpEnhance(p);
 }
 /* and any list a part of the page brings when it's drawn on its own (the ticked bar under a list) */
@@ -4310,8 +4417,9 @@ function lanes(list){
 
 /* ---------- Home (the owner's pick, 2026-10-16, from three mockups for "lots of routes, drivers and trucks"):
    Needs attention and Today side by side across the top, each a flat section in its own color, then the
-   calendar under them the whole width, so what's on a day has room. The headline numbers are in the top bar,
-   under "Home" ---------- */
+   calendar under them the whole width, so what's on a day has room. The headline numbers were in the top bar,
+   under "Home". OFF THE TABS since 2026-11-26 (the owner: "Remove the home tab. I don't use it"): nothing opens
+   it now; it's kept here in case it comes back ---------- */
 function vHome(){
   const v=calView(), d=calDate();
   const seg=['month','week','day'].map(k=>'<button type="button" class="seg-b" data-act="cal-view" data-v="'+k+'" aria-pressed="'+(v===k)+'">'+k[0].toUpperCase()+k.slice(1)+'</button>').join("");
@@ -4793,7 +4901,7 @@ function listKeyOf(t, e){ if(t==="truck") return vendorKey(e)||"__none"; const s
 function qWords(t){ return LU(t).q.trim().toLowerCase().split(/\s+/).filter(Boolean); }
 function qHit(words, text){ const x=String(text||"").toLowerCase(); return words.every(k=>x.indexOf(k)>=0); }
 function listText(t, e){
-  if(t==="truck"){ const tr=trailerOf(e); return [e.unit, e.ymm, e.vendor, e.branch, e.account, e.vin, e.plate, e.location, configLabel(e), routesOfTruck(e).map(r=>title("route",r)).join(" "), tr && tr.num, tr && tr.vin, tr && tr.plate].join(" "); }
+  if(t==="truck"){ const tr=trailerOf(e); return [e.unit, e.ymm, e.vendor, e.branch, e.account, e.vin, e.plate, e.ezpass, e.location, configLabel(e), routesOfTruck(e).map(r=>title("route",r)).join(" "), tr && tr.num, tr && tr.vin, tr && tr.plate].join(" "); }
   if(t==="driver"){ const s=driverStore(e); return [e.name, e.phone, fmtPhone(e.phone), phoneDigits(e.phone), e.email, e.city, e.source, (e.cdl||{}).num, s && "#"+s.num, s && s.city, routesOfDriver(e).map(r=>title("route",r)).join(" ")].join(" "); }
   const d=driverOf(e), tk=truckOf(e); return [title("route",e), e.company, e.contact, d && d.name, tk && tk.unit].join(" ");
 }
@@ -5566,7 +5674,7 @@ function applyTheme(k){
   if(k) document.documentElement.setAttribute("data-theme", k); else document.documentElement.removeAttribute("data-theme");
   try{ localStorage.setItem(THEME_KEY, k||""); }catch(err){}
 }
-function hasExample(){ return S.stores.some(s=>s.ex) || TYPES.some(t=>all(t).some(e=>e.ex)) || S.tasks.some(t=>t.ex) || S.trailers.some(x=>x.ex) || S.money.some(x=>x.ex) || S.payers.some(x=>x.ex) || S.scenarios.some(x=>x.ex) || S.runs.some(x=>x.ex); }
+function hasExample(){ return S.stores.some(s=>s.ex) || TYPES.some(t=>all(t).some(e=>e.ex)) || S.tasks.some(t=>t.ex) || S.trailers.some(x=>x.ex) || S.money.some(x=>x.ex) || S.payers.some(x=>x.ex) || S.scenarios.some(x=>x.ex) || S.runs.some(x=>x.ex) || S.settlements.some(x=>x.ex); }
 function vSettings(){
   if(SANDBOX) return '<section class="panel welcome" aria-labelledby="setOff"><h2 id="setOff">Settings are off during the tutorial</h2>'
     +'<p>Settings change your real list, so they’re turned off while you practice.</p>'
@@ -5616,7 +5724,7 @@ function vSettings(){
       '<div class="help-list"><p><b>Routes tie it all together.</b> A route has one driver and one truck. Put a driver on a route from the route’s page or the driver’s page, and both pages show it.</p>'
       +'<p><b>A truck’s driver comes from its route.</b> You never type it twice, so it’s never out of date.</p>'
       +'<p><b>A store keeps its routes together.</b> Click a store’s card to open it: its contacts and activity, with each of its routes in a tab on the left.</p>'
-      +'<p><b>Problems show up everywhere.</b> An open issue on a truck puts a red dot on that truck wherever it appears, and it shows on Home under Needs attention.</p>'
+      +'<p><b>Problems show up everywhere.</b> An open issue on a truck puts a red dot on that truck wherever it appears, and a count on its tab.</p>'
       +'<p><b>Want a walkthrough?</b> The Tutorial button '+(PHONE.matches?"at the bottom":"on the left")+' runs a short practice. Nothing in it is saved.</p></div>')
     +panel("setZ","trash","Start over",
       '<p>Erase every store, route, driver, truck, task, photo and document '+HERE+'. Export a backup first if there’s any chance you’ll want it. Documents can’t come back.</p>'
@@ -6246,7 +6354,7 @@ function fieldDef(t, k){
    in here goes; what's one's own (a name, phone, number, VIN, plate, its own dates) and the links (a route's driver and
    truck, a truck's trailer) never do. A store's details are all its own, so a store has none of this. Undo after ---------- */
 const NO_COPY={route:["num", "storeId"], driver:["name", "phone", "email", "city", "applied", "cdl.num", "cdl.exp", "cdl.med", "bonusApproved"],
-  truck:["unit", "vin", "plate", "regExp", "inspExp"]};
+  truck:["unit", "vin", "plate", "regExp", "inspExp", "ezpass"]};
 const COPY_KEEPS={route:"Its route #, store, driver and truck stay as they are.", driver:"Their name, phone, email, CDL # and their own dates stay as they are.",
   truck:"Its unit #, VIN, plate, expiry dates and trailer stay as they are."};
 function copyGroups(t){
@@ -6701,7 +6809,7 @@ function tdTasks(t, e){
   const doneN=mine.filter(k=>!k.repeat && doneOn(k, k.date)).length, stepN=mine.filter(k=>onStep(k) && nextOpen(k)).length;
   let h='<section class="td-sec tasks" aria-labelledby="tdT">'+tdHead("Tasks", "tdT", '<span class="td-n">'+(open.length ? open.length+" to do"
     : stepN ? (stepN===1 ? "1 is on a checklist step above" : stepN+" are on checklist steps above") : doneN ? "All done" : "None yet")+'</span>')
-    +'<p class="td-why"><b>To-dos with a day and time.</b> They show on Home’s calendar too. A checklist step can become one with Add to my tasks.</p>';
+    +'<p class="td-why"><b>To-dos with a day and time.</b> A checklist step can become one with Add to my tasks.</p>';
   if(open.length) h+='<ul class="td-list">'+open.map(o=>{
     const id="pt_"+o.t.id;
     return '<li class="td-row task'+(isLate(o.t) ? " late" : "")+'">'
@@ -6779,7 +6887,7 @@ function pmItems(v){
     const sc=fcById(p[1]); if(!sc) return "";
     return pmItem("fc-rename", sc.id, "edit", "Rename")+pmItem("fc-copy", sc.id, "copy", "Make a copy")+pmItem("fc-del", sc.id, "trash", "Delete", true);
   }
-  if(p[0]==="nav") return pmItem("nav-go", "trucks", "truck", "Fleet")+pmItem("nav-go", "docs", "docs", "Documents")+pmItem("nav-go", "money", "dollar", "Financials")
+  if(p[0]==="nav") return pmItem("nav-go", "docs", "docs", "Documents")+pmItem("nav-go", "money", "dollar", "Financials")
     +pmItem("nav-go", "settings", "settings", "Settings")+pmItem("tutorial", "", "cap", TUT.on ? "Stop the tutorial" : "Tutorial");
   if(p[0]==="doc"){
     const d=docById(p[1]); if(!d) return "";
@@ -7289,7 +7397,7 @@ function activityHTML(t, e){
     +'<div class="composer-row"><div class="typepick" role="radiogroup" aria-label="Entry type">'
     +LOG_TYPES.map(l=>'<button type="button" role="radio" class="tp tone-'+l[3]+'" data-act="log-type" data-v="'+l[0]+'" aria-checked="'+(sheet.logType===l[0])+'">'+ic(l[2])+l[1]+'</button>').join("")
     +'</div><span class="grow"></span><button type="submit" class="btn primary">Save entry</button></div>'
-    +'<span class="fhelp">Ctrl + Enter saves. An issue stays open, and shows on Home, until you resolve it.</span></form>';
+    +'<span class="fhelp">Ctrl + Enter saves. An issue stays open, and shows in red, until you resolve it.</span></form>';
   if(log.length){
     h+='<div class="filters" role="group" aria-label="Show">'
       +[["all","All",log.length],["call","Calls",count("call")],["issue","Issues",openI.length?openI.length+" open":count("issue")],["note","Notes",count("note")]]
@@ -7421,7 +7529,7 @@ function submitLog(){
   const wasIssue=sheet.logType==="issue";
   sheet.draft=""; sheet.logFilter="all";
   save(); render(); refreshSheet();
-  if(wasIssue) toast("Issue logged. It shows on Home until it’s resolved.");
+  if(wasIssue) toast("Issue logged. It shows in red until it’s resolved.");
   setTimeout(()=>{ const n=$("#logText"); if(n) n.focus({preventScroll:true}); }, 30);
 }
 /* a note, call or problem changed (the owner, 2026-10-22: "let me be able to edit a note"): its words in a box where they
@@ -8467,6 +8575,10 @@ function ledger(mon, coming){
   if(MNC.has(key)) return MNC.get(key);
   const sun=addDays(mon, 6), w=weekRec(mon), data=w && w.locked ? w.locked : liveWeek(mon, !!coming);
   const L={mon:mon, sun:sun, locked:!!(w && w.locked), coming:!!coming && !(w && w.locked), rows:[], idle:[], surprise:[], loose:[], recorded:{}};
+  /* a company whose statement for the week is in, and who has days marked in Operations that week: its routes' days
+     not marked weren't billed, so they didn't run */
+  const stPks=new Set(S.settlements.filter(x=>x.mon===mon).map(x=>payerKey(x.payer))), markedPk=new Set();
+  if(stPks.size) (data.routes||[]).forEach(f=>{ const k=payerKey(f.payer); if(stPks.has(k) && f.dates.some(iso=>{ const rd=runDay(f.route, iso); return !!(rd && rd.st); })) markedPk.add(k); });
   (data.routes||[]).forEach(f=>{
     const days={}, nd=f.dates.length||1;
     f.dates.forEach(iso=>{
@@ -8474,7 +8586,8 @@ function ledger(mon, coming){
          one paid (a second trip by their own rule); the gas put in is its fuel. A day before the route's driver starts
          (their Start date) isn't expected at all, unless it's marked or someone else drove it: only the truck still costs */
       const rd=runDay(f.route, iso), off=dayOff(mon, f.route, iso), pre=!!f.driverStart && iso<f.driverStart && !(rd && (rd.st || rd.by || rd.who));
-      const why=off==="closed" ? off : pre ? "notstarted" : off || (rd && rd.st==="miss" ? "missed" : ""), ran=!why;
+      const nb=!pre && !off && !(rd && rd.st) && markedPk.has(payerKey(f.payer));
+      const why=off==="closed" ? off : pre ? "notstarted" : off || (rd && rd.st==="miss" ? "missed" : "") || (nb ? "notbilled" : ""), ran=!why;
       const gas=rd && rd.gas!=null && String(rd.gas).trim()!=="" ? num(rd.gas) : null;
       const plan={in:pre ? 0 : f.rate, driver:pre ? 0 : f.driverDay, fuel:pre ? 0 : f.fuelDay, insurance:f.insWeek/nd, truckRent:f.rentWeek/nd, trailerRent:f.trailerWeek/nd};
       const est={in:ran ? f.rate*(rd && rd.st==="two" ? 2 : 1) : 0, driver:ran ? dayPayOf(f, rd) : 0, fuel:ran ? (gas!=null ? gas : f.fuelDay) : 0,
@@ -8515,6 +8628,11 @@ function ledger(mon, coming){
     wide.forEach(e=>{ if(!rest.length || !spread(num(e.amount), rest)) L.loose.push(e); });
   });
   costs.filter(e=>!isPlanType(e.type) && e.date>=mon && e.date<=sun).forEach(e=>L.surprise.push({e:e, rows:costRows(e, L.rows)}));
+  /* each company's statement for the week (Operations › Settlements), its numbers added up when there's more than one */
+  const sm=new Map(); S.settlements.forEach(x=>{ if(x.mon!==mon) return; const k=payerKey(x.payer); if(!k) return; if(!sm.has(k)) sm.set(k, []); sm.get(k).push(x); });
+  L.settle=[...sm.entries()].map(([pk, list])=>({pk:pk, name:payerName(pk), list:list, s:stmtSum(list)}));
+  /* the week's tolls (Operations › Tolls), each with its truck, the truck's route and the company that pays it back */
+  L.tolls=tollOfWeek(mon, L.rows);
   MNC.set(key, L);
   return L;
 }
@@ -8566,10 +8684,51 @@ function tally(L, flt, from, to){
     const base=rows.reduce((n, R)=>n+(R.act.in||0), 0);
     rows.forEach(R=>{ R.surprise+=s.rows===null && base ? amt*(R.act.in||0)/base : amt/rows.length; });
   });
-  T.planIn=T.plan.in||0; T.actIn=T.act.in||0;
-  T.planOut=MN_OUT.reduce((n, k)=>n+(T.plan[k]||0), 0);
-  T.actOut=MN_OUT.reduce((n, k)=>n+(T.act[k]||0), 0)+(T.act.surprise||0);
-  T.routes.forEach(R=>{ R.in=R.act.in||0; R.out=MN_OUT.reduce((n, k)=>n+(R.act[k]||0), 0)+R.surprise; R.left=R.in-R.out; });
+  /* tolls: money out on their day and their truck's route. What the company pays back is money in: all of it, until a
+     week sent on a report isn't paid back a statement after it was due, then what its statements paid. A toll left off
+     the report isn't paid back, and one taken out of a driver's pay comes back through their pay */
+  T.tollsLoose=0;
+  (L.tolls||[]).forEach(x=>{
+    const iso=x.t.day; if(iso<from || iso>to) return;
+    if(x.row ? !ok(x.row) : !(whole || (!flt.store && flt.payer && x.pk===flt.payer))) return;
+    const a=x.t.amt, co=x.t.pay ? 0 : a, got=x.t.rep ? co*tollShare(x.pk, x.t.rep) : co;
+    add(T.plan, "tolls", a); add(T.act, "tolls", a); add(T.est, "tolls", a); add(dayOf(iso).plan, "tolls", a); add(dayOf(iso).act, "tolls", a);
+    add(T.plan, "tollsBack", co); add(T.act, "tollsBack", got); add(T.est, "tollsBack", co); add(dayOf(iso).plan, "tollsBack", co); add(dayOf(iso).act, "tollsBack", got);
+    const R=x.row && T.routes.find(y=>y.f.route===x.row.f.route);
+    if(R){ add(R.plan, "tolls", a); add(R.act, "tolls", a); add(R.plan, "tollsBack", co); add(R.act, "tollsBack", got); } else T.tollsLoose+=a-got;
+  });
+  /* each company's fee: its share of what it pays, as its statements show it (RAS: 2.75%). Then its statement for
+     the week: what it really paid (over or under the days is money in), its fee, what it took out (the rent for its
+     own trucks and trailers, so the app's guess for those goes), and escrow (held by the company, not spent) */
+  T.settle=[]; T.settleIn=0; T.held=0; T.settleBill=0; T.settleOver=0; T.settleDays=0;
+  const byPk=new Map();
+  T.routes.forEach(R=>{ const k=payerKey(R.f.payer); if(!k) return; const o=byPk.get(k)||{plan:0, act:0}; o.plan+=R.plan.in||0; o.act+=R.act.in||0; byPk.set(k, o); });
+  const stPk=new Set((L.settle||[]).map(g=>g.pk));
+  byPk.forEach((o, k)=>{ const rate=feeRate(k); if(!rate) return; add(T.plan, "fee", o.plan*rate); add(T.est, "fee", o.act*rate); if(!stPk.has(k)) add(T.act, "fee", o.act*rate); });
+  (L.settle||[]).forEach(g=>{
+    if(flt.payer && flt.payer!==g.pk) return;
+    const all=L.rows.filter(r=>payerKey(r.f.payer)===g.pk).reduce((n, r)=>n+Object.values(r.days).reduce((m, c)=>m+(c.act.in||0), 0), 0);
+    const here=(byPk.get(g.pk)||{act:0}).act, share=all>0 ? here/all : !flt.store && from===L.mon ? 1 : 0;
+    if(share<=0) return;
+    /* the tolls it paid back on it aren't the routes' money: they pay the toll weeks back (above) */
+    const s=g.s, adj=(s.gross-s.tolls-all)*share, mine=v=>!!v && sameCo(v, g.name), b=billedOf(g.pk, L.mon, g.list);
+    add(T.act, "in", adj); T.settleIn+=adj; T.held+=s.escrow*share;
+    /* split for the page: what was billed next to the days here, and the statement next to what was billed */
+    if(b.amt){ T.settleBill+=(b.amt-all)*share; T.settleOver+=(s.gross-s.tolls-b.amt)*share; } else T.settleDays+=adj;
+    add(T.act, "fee", s.fee*share); add(T.act, "taken", s.other*share);
+    T.routes.forEach(R=>[["truckRent", R.f.truckVendor], ["trailerRent", R.f.trailerVendor]].forEach(([k, v])=>{
+      const a=R.act[k]||0; if(a && mine(v)){ R.act[k]=0; add(T.act, k, -a); add(T.act, k+"|"+v, -a); }
+    }));
+    if(whole){
+      const frac=[0,1,2,3,4,5].map(i=>addDays(L.mon, i)).filter(iso=>iso>=from && iso<=to).length/6;
+      L.idle.forEach(x=>{ if(!mine(x.it.vendor)) return; ["truckRent","trailerRent"].forEach(k=>{ const a=(x.act[k]||0)*frac; if(a){ add(T.act, k, -a); add(T.act, k+"|"+x.it.vendor, -a); T.idle-=a; } }); });
+    }
+    T.settle.push({pk:g.pk, name:g.name, list:g.list, s:s, share:share, adj:adj, billed:b, all:all});
+  });
+  T.planIn=(T.plan.in||0)+(T.plan.tollsBack||0); T.actIn=(T.act.in||0)+(T.act.tollsBack||0);
+  T.planOut=MN_OUT.reduce((n, k)=>n+(T.plan[k]||0), 0)+(T.plan.fee||0)+(T.plan.tolls||0);
+  T.actOut=MN_OUT.reduce((n, k)=>n+(T.act[k]||0), 0)+(T.act.surprise||0)+(T.act.fee||0)+(T.act.taken||0)+(T.act.tolls||0);
+  T.routes.forEach(R=>{ R.in=(R.act.in||0)+(R.act.tollsBack||0); R.out=MN_OUT.reduce((n, k)=>n+(R.act[k]||0), 0)+R.surprise+(R.act.tolls||0); R.left=R.in-R.out; });
   /* the routes that are only coming, when they're counted */
   const soon=T.routes.filter(R=>R.f.coming);
   T.soon={n:soon.length, in:soon.reduce((n, R)=>n+R.in, 0), out:soon.reduce((n, R)=>n+R.out, 0)};
@@ -8577,7 +8736,7 @@ function tally(L, flt, from, to){
 }
 /* the same over any days (a month, a year), week by week */
 function tallyRange(from, to, flt, coming){
-  const out={plan:{}, act:{}, est:{}, day:{}, routes:new Map(), surprise:[], offs:[], idle:0, idlePlan:0, loose:0, unplaced:0, weeks:[]};
+  const out={plan:{}, act:{}, est:{}, day:{}, routes:new Map(), surprise:[], offs:[], idle:0, idlePlan:0, loose:0, unplaced:0, tollsLoose:0, weeks:[], settle:[], settleIn:0, held:0};
   const sum=(a, b)=>Object.keys(b).forEach(k=>{ a[k]=(a[k]||0)+b[k]; });
   for(let m=mondayOf(from); m<=to; m=addDays(m, 7)){
     const T=tally(ledger(m, coming), flt, from, to);
@@ -8589,25 +8748,30 @@ function tallyRange(from, to, flt, coming){
       out.routes.set(R.f.route, x);
     });
     out.surprise=out.surprise.concat(T.surprise); out.offs=out.offs.concat(T.offs);
-    out.idle+=T.idle; out.idlePlan+=T.idlePlan; out.loose+=T.loose; out.unplaced+=T.unplaced;
+    out.idle+=T.idle; out.idlePlan+=T.idlePlan; out.loose+=T.loose; out.unplaced+=T.unplaced; out.tollsLoose+=T.tollsLoose||0;
+    out.settleIn+=T.settleIn; out.held+=T.held; out.settle=out.settle.concat(T.settle);
     out.weeks.push({mon:m, T:T});
   }
   const soon=[...out.routes.values()].filter(x=>x.f.coming);
   out.soon={n:soon.length, in:soon.reduce((n, x)=>n+x.in, 0), out:soon.reduce((n, x)=>n+x.out, 0)};
-  out.planIn=out.plan.in||0; out.actIn=out.act.in||0;
-  out.planOut=MN_OUT.reduce((n, k)=>n+(out.plan[k]||0), 0);
-  out.actOut=MN_OUT.reduce((n, k)=>n+(out.act[k]||0), 0)+(out.act.surprise||0);
+  out.planIn=(out.plan.in||0)+(out.plan.tollsBack||0); out.actIn=(out.act.in||0)+(out.act.tollsBack||0);
+  out.planOut=MN_OUT.reduce((n, k)=>n+(out.plan[k]||0), 0)+(out.plan.fee||0)+(out.plan.tolls||0);
+  out.actOut=MN_OUT.reduce((n, k)=>n+(out.act[k]||0), 0)+(out.act.surprise||0)+(out.act.fee||0)+(out.act.taken||0)+(out.act.tolls||0);
   return out;
 }
 
 /* ---------- pay days: what each company should pay, and when, against what came in ---------- */
 function sumIn(key){ const list=S.money.filter(e=>e.kind==="in" && e.forKey===key); return {list:list, amt:list.reduce((n, e)=>n+num(e.amount), 0)}; }
 function nextPayDay(iso, off){ const d=addDays(mondayOf(iso), off); return d>=iso ? d : addDays(d, 7); }
-/* what a company should pay for a week: what its routes earned, less the rent for its own trucks and trailers
-   when it takes that out */
-function payExpected(T, t, pk){
-  let exp=T.actIn;
-  if(t.deducts) Object.keys(T.act).forEach(k=>{ const v=k.split("|"); if(v.length===2 && (v[0]==="truckRent" || v[0]==="trailerRent") && v[1] && payerKey(v[1]).indexOf(pk)>=0) exp-=T.act[k]; });
+/* what a company should pay for a week: what its routes earned, less its fee (as its statements show it) and the
+   rent for its own trucks and trailers when it takes that out. With its statement for the week: what was billed, less
+   the fee, escrow and what it took out, so what's left over or short is what it paid over or under the bill */
+function payExpected(T, t, pk, sts, mon){
+  /* the tolls a statement pays back come on top of what was billed; with no statement, the week's tolls are expected
+     on it (the owner: "Should be on weekly") */
+  if(sts && sts.length){ const s=stmtSum(sts), b=billedOf(pk, mon, sts), base=b.amt || ((T.act.in||0)-(T.settleIn||0)); return Math.round((base+s.tolls-s.fee-s.escrow-s.other)*100)/100; }
+  let exp=(T.act.in||0)+(T.plan.tollsBack||0)-(T.settleIn||0)-(T.act.fee||0);
+  if(t.deducts) Object.keys(T.act).forEach(k=>{ const v=k.split("|"); if(v.length===2 && (v[0]==="truckRent" || v[0]==="trailerRent") && v[1] && sameCo(v[1], payerName(pk))) exp-=T.act[k]; });
   return Math.round(exp*100)/100;
 }
 function paySchedule(pk){
@@ -8619,11 +8783,13 @@ function paySchedule(pk){
   for(let m=start, i=0; i<520; m=addDays(m, 7), i++){
     const date=addDays(m, 7*t.lag+off);
     if(date>stop) break;
-    const T=tally(ledger(m), {payer:pk}), p=sumIn("pay:"+pk+":"+m), exp=payExpected(T, t, pk);
-    if(!T.routes.length && !p.amt) continue;   /* a week before any route started: nothing to pay */
-    const rates=[...new Set(T.routes.map(R=>Math.round(R.f.rate*100)))];
-    P.items.push({kind:"pay", key:"pay:"+pk+":"+m, mon:m, date:date, expected:Math.round(exp*100)/100, paid:p.amt, entries:p.list, held:worked<t.hold,
-      ran:T.routes.reduce((n, R)=>n+R.ran, 0), rate:rates.length===1 ? rates[0]/100 : 0});
+    const T=tally(ledger(m), {payer:pk}), p=sumIn("pay:"+pk+":"+m), sts=stmts(pk, m), exp=payExpected(T, t, pk, sts, m);
+    if(!T.routes.length && !p.amt && !sts.length) continue;   /* a week before any route started: nothing to pay */
+    const rates=[...new Set(T.routes.map(R=>Math.round(R.f.rate*100)))], rate=rates.length===1 ? rates[0]/100 : 0, b=sts.length ? billedOf(pk, m, sts) : null;
+    /* with its statement: paid what it deposited, on the day it says, and never held */
+    P.items.push({kind:"pay", key:"pay:"+pk+":"+m, mon:m, date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : date, expected:Math.round(exp*100)/100,
+      paid:Math.round((p.amt+(sts.length ? stmtSum(sts).net : 0))*100)/100, entries:p.list, st:sts.length ? sts : null, tolls:sts.length ? stmtSum(sts).tolls : 0, held:worked<t.hold && !sts.length,
+      ran:b && b.amt && rate ? Math.round(b.amt/rate) : T.routes.reduce((n, R)=>n+R.ran, 0), rate:rate});
     worked++;
   }
   if(t.bonus>0){
@@ -8657,6 +8823,9 @@ function payStatus(it, P){
   if(it.kind==="pay" && it.held) return {cls:"held", icon:"clock", text:"Held by "+P.name};
   if(it.kind==="held") return it.paid && diff>-1 ? {cls:"ok", icon:"checkCircle", text:"Paid back"} : it.paid ? {cls:"bad", icon:"alert", text:usd(-diff)+" still held"} : {cls:"held", icon:"clock", text:"Ask when it comes back"};
   if(!it.paid) return it.date>today ? {cls:"due", icon:"", text:daysUntil(it.date)<=6 ? "Due "+longDay(it.date) : "Due"} : {cls:"bad", icon:"alert", text:"Not paid yet"};
+  /* from its statement: what it paid over or under what was billed */
+  if(it.st && Math.abs(diff)<1) return {cls:"ok", icon:"checkCircle", text:"Matches what you billed"+(it.tolls>=0.01 ? ", plus "+money2(it.tolls)+" in tolls" : "")};
+  if(it.st && diff>0) return {cls:"more", icon:"info", text:money2(diff)+" more than you billed"};
   if(Math.abs(diff)<1) return {cls:"ok", icon:"checkCircle", text:"Matches"};
   if(diff<0){
     const n=it.rate ? Math.round(-diff/it.rate) : 0, days=n && Math.abs(-diff-n*it.rate)<1;
@@ -8796,10 +8965,10 @@ function vMoneyWeek(){
       if(soon) while(lead<days.length && !r.days[days[lead]] && days[lead]<f.dates[0]) lead++;
       const cells=days.slice(lead).map(iso=>{
         const c=r.days[iso]; if(!c) return '<span class="c dim" aria-label="Not a work day">–</span>';
-        const fut=iso>today, ns=c.why==="notstarted", word=c.why==="closed" ? "Closed" : ns ? "Not started" : c.why==="missed" ? "✗ Missed" : c.why ? "✗ Called off" : usd(c.est.in);
-        return '<button type="button" class="c mw-cell'+(c.why==="closed" || ns ? " closed" : c.why ? " off" : soon ? " soon" : fut ? " fut" : "")+'" data-act="mn-day" data-v="'+f.route+'|'+iso+'"'
-          +' aria-label="'+esc("Route "+f.num+", "+fmtDay(iso)+": "+(c.why==="closed" ? "closed" : ns ? "not counted, "+(f.driverName || "the driver")+" starts "+fmtDay(f.driverStart) : c.why==="missed" ? "missed (marked in Operations)" : c.why ? "called off" : soon ? "expected, not running yet" : fut ? "expected" : "ran")
-            +". Click to "+(ns ? "see why" : c.why==="missed" ? "change it in Operations" : c.why ? "mark it ran" : "mark a call-off"))+'">'+esc(word)+'</button>';
+        const fut=iso>today, ns=c.why==="notstarted", nb=c.why==="notbilled", word=c.why==="closed" ? "Closed" : ns ? "Not started" : nb ? "Not billed" : c.why==="missed" ? "✗ Missed" : c.why ? "✗ Called off" : usd(c.est.in);
+        return '<button type="button" class="c mw-cell'+(c.why==="closed" || ns || nb ? " closed" : c.why ? " off" : soon ? " soon" : fut ? " fut" : "")+'" data-act="mn-day" data-v="'+f.route+'|'+iso+'"'
+          +' aria-label="'+esc("Route "+f.num+", "+fmtDay(iso)+": "+(c.why==="closed" ? "closed" : ns ? "not counted, "+(f.driverName || "the driver")+" starts "+fmtDay(f.driverStart) : nb ? "not marked in Operations, and not on the statement" : c.why==="missed" ? "missed (marked in Operations)" : c.why ? "called off" : soon ? "expected, not running yet" : fut ? "expected" : "ran")
+            +". Click to "+(ns || nb ? "see why" : c.why==="missed" ? "change it in Operations" : c.why ? "mark it ran" : "mark a call-off"))+'">'+esc(word)+'</button>';
       });
       if(lead) cells.unshift('<span class="c mw-soon" style="grid-column:span '+lead+'"><span class="soon-tag">'+esc(soonWord(f, lead))+'</span></span>');
       const who=[f.unit, f.driverName ? shortName({name:f.driverName}) : "No driver"].filter(Boolean).join(" · ");
@@ -8810,10 +8979,19 @@ function vMoneyWeek(){
   const dsum=fn=>days.map(iso=>{ const d=T.day[iso]; return d ? fn(d.act) : 0; });
   /* the routes' own costs here; trucks and trailers on no route have their own line */
   const rsum=ks=>T.routes.reduce((n, R)=>n+ks.reduce((m, k)=>m+(R.act[k]||0), 0), 0);
-  g+=row("Brought in", dsum(a=>a.in||0).map(n=>v(n)), usd(T.actIn), "sum")
+  /* a company's statement: over or under the days, its fee, and what it took out (for the week, not a day) */
+  const one=xs=>xs.length===1 ? xs[0] : "", stN=one([...new Set((T.settle||[]).map(x=>x.name))]), feeN=one([...new Set(T.routes.map(R=>payerKey(R.f.payer)).filter(k=>k && feeRate(k)).map(payerName))]);
+  g+=row("Brought in", dsum(a=>a.in||0).map(n=>v(n)), usd((T.act.in||0)-(T.settleIn||0)), "sum")
+    +(Math.abs(T.settleBill||0)>=1 ? row("Billed "+(T.settleBill<0 ? "less" : "more")+" than these days", days.map(()=>v(0)), usdSigned(T.settleBill), "sum") : '')
+    +(Math.abs(T.settleOver||0)>=1 ? row(T.settleOver>0 ? "Extra on the statement" : "Not paid on the statement", days.map(()=>v(0)), usdSigned(T.settleOver), "sum") : '')
+    +(Math.abs(T.settleDays||0)>=1 ? row("The statement, next to these days", days.map(()=>v(0)), usdSigned(T.settleDays), "sum") : '')
+    +(T.plan.tollsBack || T.act.tollsBack ? row("Tolls paid back", dsum(a=>a.tollsBack||0).map(n=>v(n)), usd(T.act.tollsBack||0), "sum") : '')
     +row("Drivers, fuel, insurance", dsum(a=>(a.driver||0)+(a.fuel||0)+(a.insurance||0)).map(n=>v(n)), usd(rsum(["driver","fuel","insurance"])), "sum")
     +row("Weekly rentals", days.map(()=>v(0)), usd(rsum(["truckRent","trailerRent"])), "sum")
+    +(T.act.tolls ? row("Tolls", dsum(a=>a.tolls||0).map(n=>v(n)), usd(T.act.tolls), "sum") : '')
     +(whole && (T.idle || T.loose) ? row("Not on a route", days.map(()=>v(0)), usd(T.idle+T.loose), "sum") : '')
+    +(T.act.fee || T.plan.fee ? row(esc(feeN || stN ? (feeN || stN)+"’s fee" : "Companies’ fees"), days.map(()=>v(0)), usd(T.act.fee||0), "sum") : '')
+    +(T.act.taken ? row(esc("Taken out by "+(stN || "the companies")), days.map(()=>v(0)), usd(T.act.taken), "sum") : '')
     +row("Surprise costs", dsum(a=>a.surprise||0).map(n=>v(n, "sur")), usd(T.act.surprise||0), "sum")
     +row("Left over", days.map(()=>v(0)), usd(T.actIn-T.actOut), "left"+(T.actIn-T.actOut<0 ? " neg" : ""))+'</div>';
   return h+g+mnWeekDiff(L, T, flt);
@@ -8841,6 +9019,33 @@ function mnWeekDiff(L, T, flt){
         : "They’re counted from their start dates"+(late ? ", or from today where that has passed" : ""))
       +'. <button type="button" class="hlink" data-act="mn-routes" data-v="">Count only running routes</button>');
   }
+  /* each company's statement for the week: what it paid, over or under the bill, and why when it says */
+  (T.settle||[]).forEach(x=>{
+    const s=x.s, nm=esc(x.name), nos=x.list.map(y=>y.no).filter(Boolean), b=billedOf(x.pk, L.mon, x.list), ex=stmtExtras(x.list), tk=stmtTaken(x.list);
+    li("i", "note", '<b>'+nm+'’s statement'+(nos.length ? " "+esc(nos.join(", ")) : "")+'</b>: '+money2(s.gross)+' gross'+(s.tolls ? ' (with '+money2(s.tolls)+' in tolls paid back)' : '')+', '+money2(s.fee)+' fee'
+      +(s.escrow ? ', '+money2(s.escrow)+' escrow (held by '+nm+', not counted as spent)' : '')+(s.other ? ', '+money2(s.other)+' taken out'+(tk ? ' ('+esc(tk)+')' : '') : '')
+      +', '+money2(s.net)+' deposited. <button type="button" class="hlink" data-act="ops-settle" data-v="'+esc(x.pk)+'">Open Settlements</button>');
+    const d=b.amt ? s.gross-s.tolls-b.amt : 0, r=stRate(x.pk), gap=b.amt ? b.amt-x.all : 0;
+    /* a week not marked in Operations: the days here are a guess, and the bill says otherwise */
+    if(b.amt && Math.abs(gap)>=1) li("i", "info", '<b>You billed '+money2(b.amt)+', '+money2(Math.abs(gap))+(gap<0 ? " less" : " more")+' than these days</b> ('+money2(x.all)+')'
+      +(gap<0 ? ': mark the week in Operations, so the days that didn’t run come off. <button type="button" class="hlink" data-act="ops-goweek" data-v="'+L.mon+'">Open the week</button>' : '.'));
+    if(b.amt && Math.abs(d)>=1) li(d>0 ? "i" : "x", d>0 ? "info" : "alert", '<b>'+nm+' paid '+money2(Math.abs(d))+(d>0 ? " more" : " less")+' than you billed</b> ('+money2(b.amt)+')'
+      +(d>0 ? (ex.text ? ': '+esc(ex.text) : '')+'.' : r ? ': about '+plural(Math.max(1, Math.round(-d/r)), "route")+'.' : '.'));
+    /* RAS pays Ryder for a truck and takes it out: the same truck's rent in Fleet would count it twice */
+    if(/ryder/i.test(x.list.map(y=>y.detail).join(" "))){
+      const run=runKey(), rv=S.trucks.filter(t=>!isClosed(t) && /ryder/i.test(t.vendor||"") && truckMonthly(t)>0 && (truckOnRent(t) || S.routes.some(r=>r.truckId===t.id && r.stage===run)));
+      if(rv.length) li("w", "alert", '<b>'+nm+' took out Ryder truck charges, and Fleet has rent for '+esc(rv.length===1 ? title("truck", rv[0]) : plural(rv.length, "Ryder truck"))+' too</b>: it may be counted twice. If '+nm+' pays Ryder for you, make '+nm+' the truck’s vendor (its page, Details).');
+    }
+  });
+  /* the week's tolls, and whether the company has paid them back */
+  if(T.act.tolls>=0.01){
+    const xs=(L.tolls||[]).filter(y=>y.row ? T.routes.some(R=>R.f.route===y.row.f.route) : whole || (flt.payer && y.pk===flt.payer)), pks=[...new Set(xs.map(y=>y.pk).filter(Boolean))];
+    const st=pks.map(pk=>{ const s=tollState(pk, L.mon); return s ? (pks.length>1 ? payerName(pk)+": " : "")+lowFirst(s.text) : ""; }).filter(Boolean).join("; "), bad=pks.some(pk=>{ const s=tollState(pk, L.mon); return s && s.cls==="bad"; });
+    const back=(T.act.tollsBack||0), off=(T.act.tolls||0)-(T.plan.tollsBack||0);
+    li(bad ? "x" : "i", bad ? "alert" : "map", '<b>'+money2(T.act.tolls)+' in tolls</b> ('+plural(xs.length, "toll")+')'+(st ? ': '+esc(st) : '')+'.'
+      +(off>=0.01 ? ' '+money2(off)+' of it isn’t on a toll report (left off, or out of a driver’s pay).' : '')+(bad && back<(T.plan.tollsBack||0)-0.01 ? ' Counted as not paid back.' : '')
+      +' <button type="button" class="hlink" data-act="ops-tolls" data-v="'+L.mon+'">Open Tolls</button>');
+  }
   /* a route's driver starts partway through: its days before then aren't counted */
   const preR=T.routes.filter(R=>R.pre);
   if(preR.length>3) li("i", "calendar", '<b>'+preR.length+' drivers start partway through</b> (routes '+esc(listNums(preR.map(R=>R.f.num)))+'): their routes’ days before then aren’t counted.');
@@ -8856,7 +9061,8 @@ function mnWeekDiff(L, T, flt){
   byRoute.forEach(os=>{
     const f=os[0].f, saved=os.reduce((n, o)=>n+o.c.plan.driver+o.c.plan.fuel, 0), inn=os.reduce((n, o)=>n+o.c.plan.in, 0);
     const who=f.driverName ? shortName({name:f.driverName}) : "the driver";
-    const when=os.map(o=>longDay(o.iso)).join(" and "), why=os.every(o=>o.why==="closed") ? "closed" : os.every(o=>o.why==="missed") ? capFirst(who)+" didn’t show" : f.driverName ? who+" called off" : "called off";
+    const when=niceList(os.map(o=>longDay(o.iso))), why=os.every(o=>o.why==="closed") ? "closed" : os.every(o=>o.why==="missed") ? capFirst(who)+" didn’t show"
+      : os.every(o=>o.why==="notbilled") ? "not marked in Operations, and not on "+payerName(payerKey(f.payer))+"’s statement" : f.driverName ? who+" called off" : "called off";
     li("x", "xCircle", '<b>Route '+esc(f.num)+' didn’t run '+esc(when)+'</b>: '+esc(why)+'. '+usd(inn)+' less in'+(saved ? ', '+usd(saved)+' less driver pay and fuel' : '')+'.');
   });
   T.surprise.forEach(s=>{
@@ -8880,7 +9086,7 @@ function mnWeekDiff(L, T, flt){
       const off=(P.t.payDay+6)%7, first=P.first || T.routes.filter(R=>R.f.coming && payerKey(R.f.payer)===pk).map(R=>R.f.start).sort()[0], idx=first ? weeksBetween(mondayOf(first), L.mon) : 0;
       it={kind:"pay", key:"", mon:L.mon, date:addDays(L.mon, 7*P.t.lag+off), expected:payExpected(tally(L, {payer:pk}), P.t, pk), paid:0, held:!P.first && idx>=0 && idx<P.t.hold};
     }
-    if(!it) return;
+    if(!it || it.st) return;   /* with its statement, the lines above say it */
     const st=payStatus(it, P);
     if(it.held) li("w", "clock", '<b>Held by '+nm+'</b>: this is one of the first '+plural(P.t.hold, "week")+' they hold.');
     else if(!it.paid) li(it.date>today ? "i" : "x", it.date>today ? "calendar" : "alert", it.date>today ? nm+' pays for this week on '+esc(fmtDay(it.date, {weekday:"long", month:"short", day:"numeric"}))+': '+usd(it.expected)+' expected.'
@@ -8911,10 +9117,14 @@ function vMoneyPay(){
   const done=P.items.filter(it=>it.kind!=="held" && !(it.kind==="pay" && it.held) && it.date<=today);
   const paid=done.reduce((n, it)=>n+it.paid, 0), exp=done.reduce((n, it)=>n+it.expected, 0), short=done.filter(it=>it.paid && it.paid<it.expected-0.5);
   const held=P.items.find(it=>it.kind==="held"), next=P.items.find(it=>it.kind!=="held" && !(it.kind==="pay" && it.held) && it.date>today);
+  const escrows=stmts(pk).filter(x=>num(x.escrow)>0), escrowSum=escrows.reduce((n, x)=>n+num(x.escrow), 0), escrowN=escrows.length;
   const diff=paid-exp;
   h+='<div class="mw-heads">'
-    +mnHead("green", "download", "Paid so far", usd(paid), "of "+usd(exp)+" expected", !done.length ? "Nothing due yet" : Math.abs(diff)<1 ? "All matches" : diff<0 ? usd(-diff)+" short"+(short.length ? " on "+plural(short.length, "payment") : " (not paid yet)") : usd(diff)+" more", Math.abs(diff)<1 || !done.length ? "good" : "bad")
-    +(held ? mnHead("amber", "clock", "Held by "+P.name, usd(Math.max(0, held.expected-held.paid)), "your first "+plural(held.weeks, "week"), held.paid ? "Some paid back" : "Ask when it comes back", "")
+    +mnHead("green", "download", "Paid so far", usd(paid), "of "+usd(exp)+" expected", !done.length ? "Nothing due yet" : Math.abs(diff)<1 ? "All matches" : diff<0 ? usd(-diff)+" short"+(short.length ? " on "+plural(short.length, "payment") : " (not paid yet)") : usd(diff)+" more", Math.abs(diff)<1 || !done.length || diff>0 ? "good" : "bad")
+    /* held: the first weeks they keep, and the escrow their statements take (not counted as spent) */
+    +(held || escrowSum ? mnHead("amber", "clock", "Held by "+P.name, usd((held ? Math.max(0, held.expected-held.paid) : 0)+escrowSum),
+        esc([held ? "your first "+plural(held.weeks, "week") : "", escrowSum ? "escrow from "+plural(escrowN, "statement") : ""].filter(Boolean).join(" · ")),
+        escrowSum ? "Not counted as spent" : held.paid ? "Some paid back" : "Ask when it comes back", "")
       : mnHead("amber", "clock", "Held by "+P.name, usd(0), "they don’t hold any weeks", "", ""))
     +(next ? mnHead("blue", "calendar", "Next pay day", usd(next.expected), esc(fmtDay(next.date, {weekday:"long", month:"short", day:"numeric"}))+" · "+esc(payItemFor(next)), "", "")
       : mnHead("blue", "calendar", "Next pay day", "–", "none coming up", "", ""))
@@ -8954,6 +9164,11 @@ function vMoneyCosts(){
   });
   COST_TYPES.filter(c=>!c[2]).forEach(c=>{ const a=R.act["s|"+c[0]]||0; if(a) rows.push({k:c[0], name:c[1], plan:0, act:a}); });
   PLAN_TYPES.forEach(tp=>{ const a=R.act[tp]||0, b=rows.filter(x=>x.k===tp).reduce((n, x)=>n+x.act, 0); if(a-b>0.5) rows.push({k:tp, name:costLabel(tp), sub:"not on a route", plan:0, act:a-b, planned:1}); });
+  /* what the companies keep: their fee, and what their statements took out for their own trucks and trailers */
+  if((R.plan.fee||0)>0.5 || (R.act.fee||0)>0.5) rows.push({k:"fee", name:"Company fees", sub:"their share of what they pay", plan:R.plan.fee||0, act:R.act.fee||0, planned:1});
+  if(Math.abs(R.act.taken||0)>0.5) rows.push({k:"taken", name:"Taken out by companies", sub:"their trucks and trailers, from their statements", plan:0, act:R.act.taken||0, planned:1});
+  /* E-ZPass tolls (Operations › Tolls): the companies pay them back, so they're expected */
+  if((R.act.tolls||0)>0.5) rows.push({k:"tolls", name:"Tolls", sub:"E-ZPass, "+usd(R.act.tollsBack||0)+" paid back", plan:R.plan.tolls||0, act:R.act.tolls||0, planned:1});
   const shownRows=u.type ? rows.filter(x=>x.k===u.type) : rows.filter(x=>x.plan>0.5 || x.act>0.5);
   const spent=R.actOut, sur=R.surprise, surSum=sur.reduce((n, s)=>n+s.amt, 0);
   const big=rows.reduce((a, x)=>x.act>(a ? a.act : 0) ? x : a, null);
@@ -9062,7 +9277,9 @@ function vMoneyReports(){
     +(list.length ? list.map(x=>{ const wk=x.left/(x.weeks||1), cls=x.left<0 ? "neg" : wk<200 ? "low" : "pos";
         return rr('<button type="button" class="mw-route" data-open="route:'+x.f.route+'">'+esc(x.f.num)+'</button>', (x.f.coming ? '<span class="soon-tag">Coming</span>' : '')+esc([x.f.unit, x.f.trailerNum, x.f.driverName ? shortName({name:x.f.driverName}) : ""].filter(Boolean).join(" · ")),
           x.sched || !x.pre ? x.ran+" of "+x.sched : "Not started", usd(x.in), usd(x.out), usdSigned(x.left), usdSigned(wk), cls); }).join("") : '<p class="mw-note">No routes ran in this time.</p>')
-    +(whole && (R.idle || R.loose || R.unplaced) ? rr("–", "Not on a route: trucks and trailers on rent, and costs that go with no route", "", "", usd(R.idle+R.loose+R.unplaced), usdSigned(-(R.idle+R.loose+R.unplaced)), "", "neg") : '')
+    +(whole && (R.idle || R.loose || R.unplaced || Math.abs(R.tollsLoose||0)>=0.5) ? rr("–", "Not on a route: trucks and trailers on rent, and costs that go with no route", "", "", usd(R.idle+R.loose+R.unplaced+(R.tollsLoose||0)), usdSigned(-(R.idle+R.loose+R.unplaced+(R.tollsLoose||0))), "", "neg") : '')
+    +(Math.abs(R.settleIn||0)>=1 || (R.act.fee||0)>=1 || Math.abs(R.act.taken||0)>=1 ? (()=>{ const fo=(R.act.fee||0)+(R.act.taken||0), lf=(R.settleIn||0)-fo;
+      return rr("–", "Company fees and statements: extra or not paid on them, fees, and what they took out", "", Math.abs(R.settleIn||0)>=1 ? usdSigned(R.settleIn) : "", usd(fo), usdSigned(lf), "", lf<0 ? "neg" : "pos"); })() : '')
     +'<div class="r sum"><span><b>All</b></span><span></span><span class="c">'+list.reduce((n, x)=>n+x.ran, 0)+' of '+list.reduce((n, x)=>n+x.sched, 0)+'</span><span class="c">'+usd(R.actIn)+'</span><span class="c">'+usd(R.actOut)+'</span>'
     +'<span class="c '+(la<0 ? "neg" : "pos")+'">'+usdSigned(la)+'</span><span class="c '+(la<0 ? "neg" : "pos")+'">'+usdSigned(la/weeks)+'</span></div></div>';
   return h;
@@ -9071,16 +9288,22 @@ function vMoneyReports(){
 function moneyExport(){
   if(offInTutorial()) return;
   const P=moneyPeriod(), flt=moneyFilter(), coming=mnComing(), q=v=>{ const s=String(v==null ? "" : v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g, '""')+'"' : s; };
-  const r2=n=>Math.round((+n||0)*100)/100, lines=[["Week of","Store","Route","Company","Truck","Trailer","Driver","Days planned","Days ran","Brought in","Driver pay","Fuel","Insurance","Truck rent","Trailer rent","Surprise costs","Spent","Left over"]];
+  const r2=n=>Math.round((+n||0)*100)/100, lines=[["Week of","Store","Route","Company","Truck","Trailer","Driver","Days planned","Days ran","Brought in","Tolls paid back","Driver pay","Fuel","Insurance","Truck rent","Trailer rent","Tolls","Surprise costs","Spent","Left over"]];
   for(let m=mondayOf(P.from); m<=P.to; m=addDays(m, 7)){
     const T=tally(ledger(m, coming), flt, P.from, P.to);
     T.routes.forEach(R=>{ const s=storeById(R.f.store);
-      lines.push([m, s ? storeName(s) : "", R.f.num+(R.f.coming ? " (coming)" : ""), R.f.payer, R.f.unit, R.f.trailerNum, R.f.driverName, R.sched, R.ran, r2(R.in), r2(R.act.driver), r2(R.act.fuel), r2(R.act.insurance), r2(R.act.truckRent), r2(R.act.trailerRent), r2(R.surprise), r2(R.out), r2(R.left)]); });
-    if(!flt.store && !flt.payer && (T.idle || T.loose || T.unplaced)) lines.push([m, "", "Not on a route", "", "", "", "", "", "", 0, 0, 0, 0, 0, 0, r2(T.unplaced), r2(T.idle+T.loose+T.unplaced), r2(-(T.idle+T.loose+T.unplaced))]);
+      lines.push([m, s ? storeName(s) : "", R.f.num+(R.f.coming ? " (coming)" : ""), R.f.payer, R.f.unit, R.f.trailerNum, R.f.driverName, R.sched, R.ran, r2(R.act.in), r2(R.act.tollsBack), r2(R.act.driver), r2(R.act.fuel), r2(R.act.insurance), r2(R.act.truckRent), r2(R.act.trailerRent), r2(R.act.tolls), r2(R.surprise), r2(R.out), r2(R.left)]); });
+    if(!flt.store && !flt.payer && (T.idle || T.loose || T.unplaced || Math.abs(T.tollsLoose||0)>=0.01)) lines.push([m, "", "Not on a route", "", "", "", "", "", "", 0, 0, 0, 0, 0, 0, 0, r2(T.tollsLoose), r2(T.unplaced), r2(T.idle+T.loose+T.unplaced+(T.tollsLoose||0)), r2(-(T.idle+T.loose+T.unplaced+(T.tollsLoose||0)))]);
+    const fo=(T.act.fee||0)+(T.act.taken||0);
+    if(fo || T.settleIn) lines.push([m, "", "Company fees and statements", (T.settle||[]).map(x=>x.name).join(", "), "", "", "", "", "", r2(T.settleIn), 0, 0, 0, 0, 0, 0, 0, 0, r2(fo), r2(T.settleIn-fo)]);
   }
   lines.push([], ["Date","Money in or cost","What for","Amount","Goes with","Paid to or from","Paid with","For the week of","Note"]);
   S.money.filter(e=>e.date>=P.from && e.date<=P.to).sort((a, b)=>a.date.localeCompare(b.date)).forEach(e=>{
     lines.push([e.date, e.kind==="in" ? "Money in" : "Cost", e.kind==="in" ? inForText(e) : costLabel(e.type), r2(e.amount), goesWithText(e), e.kind==="in" ? e.payer : e.paidTo, e.paidWith||"", e.week||"", e.note||""]);
+  });
+  /* the companies' statements: what they deposited, and how they got there */
+  S.settlements.filter(x=>(x.paid || x.weekEnd)>=P.from && (x.paid || x.weekEnd)<=P.to && (!flt.payer || payerKey(x.payer)===flt.payer)).sort((a, b)=>(a.paid||a.weekEnd).localeCompare(b.paid||b.weekEnd)).forEach(x=>{
+    lines.push([x.paid || x.weekEnd, "Statement", "Statement "+(x.no||"")+" · week ending "+x.weekEnd, r2(x.net), "", x.payer, "", x.mon, "gross "+r2(x.gross)+", fee "+r2(x.fee)+", escrow "+r2(x.escrow)+", taken out "+r2(x.other)+(num(x.tolls) ? ", tolls paid back "+r2(x.tolls) : "")]);
   });
   const blob=new Blob(["﻿"+lines.map(l=>l.map(q).join(",")).join("\r\n")], {type:"text/csv"});
   const a=document.createElement("a");
@@ -9589,8 +9812,8 @@ function fcRealDialog(sc){
    ============================================================ */
 function OU(){
   const u=S.ui.ops=S.ui.ops && typeof S.ui.ops==="object" ? S.ui.ops : {};
-  ["tab","day","week","store","payer"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
-  if(["today","week"].indexOf(u.tab)<0) u.tab="today";
+  ["tab","day","week","store","payer","tag"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  if(["today","week","tolls","settle"].indexOf(u.tab)<0) u.tab="today";
   if(u.store && !storeById(u.store)) u.store="";
   return u;
 }
@@ -9598,8 +9821,8 @@ function opsDay(){ const d=OU().day; return parseISO(d) ? d : todayISO(); }
 function opsWeek(){ const w=OU().week; return mondayOf(parseISO(w) ? w : todayISO()); }
 /* Operations opened on a tab at a day (from Financials, a heads-up, a reminder) */
 function opsShow(tab, iso){
-  const u=OU(); u.tab=tab==="week" ? "week" : "today";
-  if(iso){ if(u.tab==="week") u.week=mondayOf(iso); else u.day=iso; }
+  const u=OU(); u.tab=tab==="week" || tab==="settle" || tab==="tolls" ? tab : "today";
+  if(iso){ if(u.tab==="week" || u.tab==="tolls") u.week=mondayOf(iso); else u.day=iso; }
   save();
   if(VIEW==="ops"){ renderPage(); renderTop(); window.scrollTo(0, 0); } else go("ops");
 }
@@ -9653,7 +9876,7 @@ function dayPayOf(f, rd){
   return day+(rd && rd.st==="two" ? secondTripPay(d, day) : 0);
 }
 /* how a day stands: off (called off or closed in Financials), pre (before the driver's start date), or its mark */
-function opsSt(c, rd){ return c.why==="notstarted" ? "pre" : c.why && c.why!=="missed" ? "off" : (rd && rd.st) || ""; }
+function opsSt(c, rd){ return c.why==="notstarted" ? "pre" : c.why && c.why!=="missed" && c.why!=="notbilled" ? "off" : (rd && rd.st) || ""; }
 /* the routes that work a day, each with how it went: {f, c, rd, st} (st: done, two, miss, off, pre, or "" not marked) */
 function opsRows(iso){
   const mon=mondayOf(iso), L=ledger(mon), out=[];
@@ -9682,23 +9905,33 @@ function opsSum(xs){
 /* ---------- the page ---------- */
 function vOps(){
   const u=OU();
-  return '<div class="ptabs" role="group" aria-label="Operations">'+[["today","Today"],["week","Week"]].map(t=>'<button type="button" class="ptab" data-act="ops-tab" data-v="'+t[0]+'" aria-pressed="'+(u.tab===t[0])+'">'+t[1]+'</button>').join("")+'</div>'
-    +'<div class="op">'+(u.tab==="week" ? vOpsWeek() : vOpsToday())+'</div>';
+  return '<div class="ptabs" role="group" aria-label="Operations">'+[["today","Today"],["week","Week"],["tolls","Tolls"],["settle","Settlements"]].map(t=>'<button type="button" class="ptab" data-act="ops-tab" data-v="'+t[0]+'" aria-pressed="'+(u.tab===t[0])+'">'+t[1]+'</button>').join("")+'</div>'
+    +'<div class="op">'+(u.tab==="week" ? vOpsWeek() : u.tab==="tolls" ? vOpsTolls() : u.tab==="settle" ? vOpsSettle() : vOpsToday())+'</div>';
 }
 function opsTop(){
   const u=OU();
   if(u.tab==="week"){ const mon=opsWeek(), o=opsSum(opsWeekRows(mon).all); return ["Week of "+weekRange(mon), plural(o.routes, "route")+" marked", usd(o.billed)+" billed"].join(" · "); }
+  if(u.tab==="tolls"){ const mon=opsWeek(), xs=ledger(mon).tolls; return ["Week of "+weekRange(mon), plural(xs.length, "toll"), money2(zp2(xs.reduce((n, x)=>n+x.t.amt, 0)))].join(" · "); }
+  if(u.tab==="settle"){
+    const pk=stPayer(); if(!pk) return "Settlements: what each company paid, next to what you billed";
+    const nx=paySchedule(pk).items.find(it=>it.kind==="pay" && !it.st && !it.held && it.date>=todayISO());
+    return ["Paid by "+payerName(pk), plural(stmts(pk).length, "statement")].concat(nx ? ["next one "+fmtDay(nx.date, {weekday:"long", month:"short", day:"numeric"})] : []).join(" · ");
+  }
   const day=opsDay(), rows=opsRows(day), o=opsSum(rows);
   return [fmtDay(day, {weekday:"long", month:"long", day:"numeric"}), plural(rows.filter(x=>x.st!=="off" && x.st!=="pre").length, "driver")+" out"].concat(o.todo ? [o.todo+" not marked yet"] : []).join(" · ");
 }
 function opsBar(){ return '<div class="mw-bar" id="lFilters" role="group" aria-label="Show">'+opsBarInner()+'</div>'; }
 function opsBarInner(){
   const u=OU(), today=todayISO();
-  if(u.tab==="week"){
+  if(u.tab==="settle"){ const pk=stPayer();
+    return stPayerPicker()+'<span class="op-drop">'+ic("upload")+esc("Drop "+(pk ? payerName(pk)+"’s" : "a")+" statement PDF anywhere here, and it’s read for you")+'</span>'
+      +'<button type="button" class="hlink" data-act="st-type" data-v="">Or type one in</button>'; }
+  if(u.tab==="week" || u.tab==="tolls"){
     const mon=opsWeek(), cur=mondayOf(today);
     return '<div class="mw-week"><button type="button" class="btn icon" data-act="ops-week" data-v="-1" aria-label="Week before">'+ic("chevL")+'</button><span class="mw-wk">'+esc(weekRange(mon))+'</span>'
       +'<button type="button" class="btn icon" data-act="ops-week" data-v="1" aria-label="Next week">'+ic("chevR")+'</button>'
-      +(mon!==cur ? '<button type="button" class="btn sm" data-act="ops-week" data-v="0">This week</button>' : '')+'</div>'+opsPayerPicker(mon)+opsInvoiceBtns(mon);
+      +(mon!==cur ? '<button type="button" class="btn sm" data-act="ops-week" data-v="0">This week</button>' : '')+'</div>'
+      +(u.tab==="tolls" ? tollReportBtns(mon)+(S.tolls.length ? '<span class="op-drop">'+ic("upload")+'Drop the E-ZPass PDF anywhere here, and it’s read for you</span>' : '') : opsPayerPicker(mon)+opsInvoiceBtns(mon));
   }
   const day=opsDay();
   return '<div class="mw-week"><button type="button" class="btn icon" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button>'
@@ -9814,12 +10047,30 @@ function opsAlerts(){
   }));
   miss.forEach((ds, id)=>{ const dv=byId("driver", id); if(!dv || ds.length<2) return;
     li("x", "xCircle", '<b>'+esc(dv.name)+' has missed '+ds.length+' days</b> in the last 30: '+esc(ds.sort().map(iso=>fmtDay(iso, {month:"short", day:"numeric"})).join(", "))+'.'); });
+  /* a company's statement short of what was billed, not settled (the last two months) */
+  stPayers().forEach(pk=>{
+    [...new Set(stmts(pk).map(x=>x.mon))].filter(m=>m>=addDays(today, -60)).sort().forEach(m=>{
+      const l=stmts(pk, m); if(!stCheck(pk, m, l).short) return;
+      const b=billedOf(pk, m, l), s=stmtSum(l);
+      li("x", "alert", '<b>'+esc(payerName(pk))+' paid '+money2(b.amt-s.gross+s.tolls)+' less than you billed</b> for the week ending '+esc(fmtDay(l[0].weekEnd || addDays(m, 5), {month:"short", day:"numeric"}))+'. '
+        +'<button type="button" class="hlink" data-act="ops-settle" data-v="'+esc(pk)+'">Open Settlements</button>');
+    });
+  });
   const lastMon=addDays(mondayOf(today), -7);
   opsPayers(lastMon).forEach(pk=>{
     if(invoiceRec(pk, lastMon)) return;
     const inv=invoiceLines(pk, lastMon); if(!inv.lines.length) return;
     li("w", "note", '<b>Last week isn’t invoiced yet</b> for '+esc(payerName(pk))+' ('+esc(weekRange(lastMon))+'): '+plural(inv.routes, "route")+', '+usd(inv.total)+'. '
       +'<button type="button" class="hlink" data-act="ops-invoice" data-v="'+esc(pk)+'" data-w="'+lastMon+'">Make the invoice</button>');
+  });
+  /* tolls: last week's not on a report yet, and weeks sent and not paid back */
+  tollPayersAll().forEach(pk=>{
+    const R=tollItems(pk, lastMon);
+    if(R.n && !tollRepRec(pk, lastMon)) li("w", "map", '<b>Last week’s tolls aren’t on a report yet</b> for '+esc(payerName(pk))+' ('+esc(weekRange(lastMon))+'): '+plural(R.n, "toll")+', '+money2(R.total)+'. '
+      +'<button type="button" class="hlink" data-act="zp-report" data-v="'+esc(pk)+'" data-w="'+lastMon+'">Make the toll report</button>');
+    const late=[...tollPayback(pk).weeks.values()].filter(w=>w.made && w.late && w.left>=0.01);
+    if(late.length) li("x", "alert", '<b>'+esc(payerName(pk))+' hasn’t paid back '+money2(zp2(late.reduce((n, w)=>n+w.left, 0)))+' in tolls</b> for the '+(late.length===1 ? "week" : "weeks")+' ending '
+      +esc(niceList(late.map(w=>fmtDay(addDays(w.mon, 5), {month:"short", day:"numeric"}))))+'. <button type="button" class="hlink" data-act="ops-tolls" data-v="'+late[0].mon+'">Open Tolls</button>');
   });
   const pay=payPlan() ? nextPayday(today) : "";
   if(pay && dayDiff(today, pay)<=7){
@@ -9943,6 +10194,8 @@ function payRows(from, to){
     if(e.type==="driver" && e.period===from){ const x=get(e.driverId); x.paid+=num(e.amount); if(!x.paidOn || e.date>x.paidOn) x.paidOn=e.date; }
     else if(e.paidWith==="Taken out of pay" && e.date>=from && e.date<=to) get(e.driverId).take.push(e);
   });
+  /* a toll that comes out of a driver's pay (Operations › Tolls) */
+  S.tolls.forEach(r=>r.list.forEach(t=>{ if(t.pay==="driver" && t.drv && t.day>=from && t.day<=to) get(t.drv).take.push({type:"tolls", amount:String(t.amt), date:t.day}); }));
   return [...m.values()].filter(x=>x.d && (x.days || x.todo || x.take.length || x.paid)).sort((a, b)=>natural(a.d.name, b.d.name));
 }
 function payOwed(x){ return Math.max(0, Math.round((x.pay-x.take.reduce((n, e)=>n+num(e.amount), 0))*100)/100); }
@@ -10092,12 +10345,16 @@ function invoiceDoc(inv){
 }
 function invFileName(inv){ return safeFileName("Invoice "+inv.no+" - "+(inv.billTo || inv.name)+" - "+invPeriodText(inv)); }
 /* the invoice as an Excel workbook: the owner's own sheet's layout, with its sums as formulas */
-function invoiceXlsx(inv){
-  const enc=new TextEncoder(), x=s=>String(s==null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const serial=iso=>{ const d=parseISO(iso); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())-Date.UTC(1899, 11, 30))/864e5); };
-  const rows=[], merges=[], cells={};
+/* a workbook's cells, put in one at a time: words (str) or a number (nm, its sum as a formula when it has one); a day
+   is a number Excel counts (serial). The toll report (since 1.26) is made the same way */
+function xlsxCells(){
+  const cells={}, merges=[];
   const put=(ref, v, s, f)=>{ const m=/^([A-Z]+)(\d+)$/.exec(ref), r=+m[2]; (cells[r]=cells[r]||[]).push({ref:ref, col:m[1], v:v, s:s||0, f:f||""}); };
-  const str=(ref, t, s)=>put(ref, String(t), s), nm=(ref, n, s, f)=>put(ref, +n, s, f);
+  return {cells:cells, merges:merges, put:put, str:(ref, t, s)=>put(ref, String(t), s), nm:(ref, n, s, f)=>put(ref, +n, s, f),
+    serial:iso=>{ const d=parseISO(iso); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())-Date.UTC(1899, 11, 30))/864e5); }};
+}
+function invoiceXlsx(inv){
+  const W=xlsxCells(), merges=W.merges, str=W.str, nm=W.nm, serial=W.serial;
   str("A1", inv.title, 1); str("E1", "INVOICE", 2); merges.push("A1:D2", "E1:G2");
   str("A3", "Route completion billing · "+(inv.billTo || "They")+" can match these dates, drivers and units to its own records.", 3); merges.push("A3:G3");
   str("A5", "INVOICE NUMBER", 4); str("C5", inv.no, 5); str("E5", "ISSUE DATE", 4); nm("F5", serial(inv.issued), 6);
@@ -10114,14 +10371,22 @@ function invoiceXlsx(inv){
   str("A"+r, "TOTAL COMPLETED ROUTES", 13); merges.push("A"+r+":E"+r); nm("F"+r, inv.routes, 15, "SUM(D12:D"+last+")"); r++;
   str("A"+r, "TOTAL AMOUNT BILLED", 13); merges.push("A"+r+":E"+r); nm("F"+r, inv.total, 14, "SUM(F12:F"+last+")"); r+=2;
   str("A"+r, "Rates and payment are subject to the parties’ agreed carrier contract and settlement reconciliation.", 3); merges.push("A"+r+":G"+r);
+  return xlsxBlob("Invoice", W.cells, merges, [16, 22, 14, 10, 13, 14, 22], [1, 2]);
+}
+/* the workbook itself: one sheet (name), its cells and merged cells, its columns' widths, its tall rows, and the
+   invoice's styles (1 the title, 2 the word at the right, 3 small print, 4 a label, 5 a value, 6 a date, 7 a section's
+   heading, 8 a column's heading, 9 a line, 10 a line's date, 11 a centered line, 12 a line's money, 13 a total's words,
+   14 a total's money, 15 a centered total, 16 money on its own) */
+function xlsxBlob(name, cells, merges, widths, tall){
+  const enc=new TextEncoder(), x=s=>String(s==null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), rows=[];
   Object.keys(cells).map(Number).sort((a, b)=>a-b).forEach(n=>{
-    rows.push('<row r="'+n+'"'+(n===1 || n===2 ? ' ht="20" customHeight="1"' : '')+'>'+cells[n].sort((a, b)=>a.col.localeCompare(b.col)).map(c=>typeof c.v==="number"
+    rows.push('<row r="'+n+'"'+(tall.indexOf(n)>=0 ? ' ht="20" customHeight="1"' : '')+'>'+cells[n].sort((a, b)=>a.col.localeCompare(b.col)).map(c=>typeof c.v==="number"
       ? '<c r="'+c.ref+'" s="'+c.s+'">'+(c.f ? '<f>'+x(c.f)+'</f>' : '')+'<v>'+c.v+'</v></c>'
       : '<c r="'+c.ref+'" s="'+c.s+'" t="inlineStr"><is><t xml:space="preserve">'+x(c.v)+'</t></is></c>').join("")+'</row>');
   });
   const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', REL="http://schemas.openxmlformats.org/officeDocument/2006/relationships", PK="http://schemas.openxmlformats.org/package/2006/relationships";
   const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet '+NS+' xmlns:r="'+REL+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>'
-    +'<sheetFormatPr defaultRowHeight="15"/><cols>'+[16, 22, 14, 10, 13, 14, 22].map((w, i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+'</cols>'
+    +'<sheetFormatPr defaultRowHeight="15"/><cols>'+widths.map((w, i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+'</cols>'
     +'<sheetData>'+rows.join("")+'</sheetData><mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join("")+'</mergeCells>'
     +'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
   const font=(sz, bold, color)=>'<font>'+(bold ? '<b/>' : '')+'<sz val="'+sz+'"/>'+(color ? '<color rgb="'+color+'"/>' : '')+'<name val="Calibri"/><family val="2"/></font>';
@@ -10143,7 +10408,7 @@ function invoiceXlsx(inv){
       +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
       +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
     ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+PK+'"><Relationship Id="rId1" Type="'+REL+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-    ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook '+NS+' xmlns:r="'+REL+'"><sheets><sheet name="Invoice" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook '+NS+' xmlns:r="'+REL+'"><sheets><sheet name="'+x(name)+'" sheetId="1" r:id="rId1"/></sheets></workbook>'],
     ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+PK+'"><Relationship Id="rId1" Type="'+REL+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+REL+'/styles" Target="styles.xml"/></Relationships>'],
     ["xl/styles.xml", styles],
     ["xl/worksheets/sheet1.xml", sheet]];
@@ -10221,6 +10486,886 @@ async function invoiceOut(kind, inv){
   else toast("Couldn’t attach it for you. The file’s folder is open, so drag it into the email.", {long:true});
 }
 
+/* ---------- Settlements (since 1.26, the owner: "Build Settlements" after "how outdated is the financials tab?"):
+   each company's statements (RAS's come from Centro Group as "Carrier Transaction Receipt" PDFs), read from the PDF
+   or typed in, next to what was billed for that week. Financials counts them: the gross over or under the days is
+   money in, the fee and what they took out (their own trucks and trailers) are money out, escrow is held ---------- */
+function stmts(pk, mon){ return S.settlements.filter(x=>payerKey(x.payer)===pk && (!mon || x.mon===mon)); }
+function stmtSum(list){
+  const o={gross:0, fee:0, escrow:0, other:0, net:0, tolls:0};
+  (list||[]).forEach(x=>Object.keys(o).forEach(k=>{ o[k]+=num(x[k]); }));
+  Object.keys(o).forEach(k=>{ o[k]=Math.round(o[k]*100)/100; });
+  return o;
+}
+/* what was billed for a week: what was typed with its statement, else the invoice made here, else the days marked */
+function billedOf(pk, mon, list){
+  const typed=(list || stmts(pk, mon)).map(x=>String(x.billed||"").trim()).find(Boolean);
+  if(typed) return {amt:num(typed), routes:0, from:"typed"};
+  const inv=invoiceRec(pk, mon); if(inv && num(inv.total)) return {amt:num(inv.total), routes:inv.routes||0, from:"invoice", no:inv.no};
+  const c=invoiceLines(pk, mon); return c.lines.length ? {amt:c.total, routes:c.routes, from:"marks"} : {amt:0, routes:0, from:""};
+}
+/* a company's fee: the share of the gross its last statement took (RAS: 2.75%) */
+function feeRate(pk){
+  const l=stmts(pk).filter(x=>num(x.gross)>0 && num(x.fee)>0).sort((a, b)=>b.mon.localeCompare(a.mon))[0];
+  return l ? num(l.fee)/num(l.gross) : 0;
+}
+/* a company's day rate: what most of its routes are paid a day */
+function stRate(pk){
+  const m=new Map(); S.routes.filter(r=>payerKey(r.company)===pk).forEach(r=>{ const v=Math.round(routeDayRate(r)*100)/100; if(v) m.set(v, (m.get(v)||0)+1); });
+  const top=[...m.entries()].sort((a, b)=>b[1]-a[1])[0]; return top ? top[0] : 0;
+}
+/* two ways of writing one company ("RAS", "R.A.S. Logistics, LLC") */
+function sameCo(a, b){ const k=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g, ""), p=k(a), q=k(b); return p.length>=2 && q.length>=2 && (p.indexOf(q)===0 || q.indexOf(p)===0); }
+/* what a statement says it paid for beyond the routes: fuel surcharge by the mile, extra stops */
+function stmtExtras(list){
+  let miles=0, fuel=0; const other=[];
+  (list||[]).forEach(x=>String(x.detail||"").split("|").map(s=>s.trim()).filter(Boolean).forEach(s=>{
+    const f=s.match(/fuel surcharge\s*\$?([\d.]+)\s*per mile\s*-?\s*([\d.,]+)\s*miles?/i);
+    if(f){ miles+=num(f[2]); fuel+=num(f[1])*num(f[2]); return; }
+    if(/^base pay$/i.test(s) || /escrow|admin fee|ryder|trailer|moffett|rental|balance due|facilitation|\btolls?\b|e-?z-?pass/i.test(s)) return;
+    const st=s.match(/^addition(?:al)? stops? (?:for|in|at) (.+?)(?: for (.+))?$/i);
+    other.push(st ? "an extra stop in "+st[1]+(st[2] ? " ("+st[2]+")" : "") : s);
+  }));
+  fuel=Math.round(fuel*100)/100; miles=Math.round(miles*10)/10;
+  return {fuel:fuel, miles:miles, other:other, text:[fuel ? "fuel surcharge "+money2(fuel)+" ("+miles+" miles)" : ""].concat([...new Set(other)]).filter(Boolean).join(", ")};
+}
+/* what a statement took out, in a few words: "Ryder truck 713342, trailer and Moffett" */
+function stmtTaken(list){
+  const out=[];
+  (list||[]).forEach(x=>String(x.detail||"").split("|").map(s=>s.trim()).forEach(s=>{
+    const r=s.match(/ryder\b.*?truck\s*#?\s*([A-Za-z0-9-]+)/i);
+    if(r) out.push("Ryder truck "+r[1]);
+    else if(/moffett/i.test(s) && /trailer/i.test(s)) out.push("trailer and Moffett");
+    else if(/trailer/i.test(s) && /rent|lease/i.test(s)) out.push("trailer");
+    else if(/moffett/i.test(s)) out.push("Moffett");
+  }));
+  return [...new Set(out)].join(", ");
+}
+function lagText(n){ return n===0 ? "the same week" : n===1 ? "a week after each week" : n+" weeks after each week"; }
+
+/* the PDF: its words, unpacked from the page's streams (made by dompdf: plain fonts, WinAnsi letters) */
+const WIN_ANSI={128:"€",130:"‚",131:"ƒ",132:"„",133:"…",134:"†",135:"‡",136:"ˆ",137:"‰",138:"Š",139:"‹",140:"Œ",142:"Ž",145:"‘",146:"’",147:"“",148:"”",149:"•",150:"–",151:"—",152:"˜",153:"™",154:"š",155:"›",156:"œ",158:"ž",159:"Ÿ"};
+const latin1=b=>{ let s=""; for(let i=0; i<b.length; i+=8192) s+=String.fromCharCode.apply(null, b.subarray(i, i+8192)); return s; };
+async function pdfText(file){
+  const b=new Uint8Array(await file.arrayBuffer()), s=latin1(b);
+  if(s.slice(0, 5)!=="%PDF-" || !window.DecompressionStream) return "";
+  const out=[], re=/stream\r?\n/g; let m;
+  while((m=re.exec(s))){
+    const head=s.slice(Math.max(0, s.lastIndexOf("obj", m.index)), m.index), start=re.lastIndex, end=s.indexOf("endstream", start);
+    if(end<0) break;
+    re.lastIndex=end+9;
+    /* a picture is skipped; a page drawn in a form (E-ZPass's) lists pictures it may hold (/ImageB), and is read */
+    if(!/FlateDecode/.test(head) || /\/Subtype\s*\/Image|DCTDecode/.test(head)) continue;
+    const len=(head.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/)||[])[1];
+    let stop=len && start+(+len)<=end ? start+(+len) : end;
+    if(!len){ if(s[stop-1]==="\n") stop--; if(s[stop-1]==="\r") stop--; }
+    try{ out.push(pdfWords(latin1(new Uint8Array(await new Response(new Blob([b.subarray(start, stop)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer())))); }catch(err){}
+  }
+  return out.join("\n");
+}
+/* the words a page draws: Tj, ' and " show a string, TJ a list of them (a wide gap is a space); a move is a new line */
+function pdfWords(cs){
+  const lines=[], dec=t=>t.replace(/[\x80-\x9f]/g, c=>WIN_ANSI[c.charCodeAt(0)]||"");
+  let line="", ops=[], arr=null, i=0;
+  const brk=()=>{ if(line.trim()) lines.push(line.replace(/\s+/g, " ").trim()); line=""; };
+  while(i<cs.length){
+    const c=cs[i];
+    if(c==="("){
+      let d=1, j=i+1, t="";
+      while(j<cs.length){
+        const ch=cs[j];
+        if(ch==="\\"){
+          const n=cs[j+1];
+          if(n>="0" && n<="7"){ let k=j+1, o=""; while(k<j+4 && cs[k]>="0" && cs[k]<="7"){ o+=cs[k]; k++; } t+=String.fromCharCode(parseInt(o, 8)&255); j=k; continue; }
+          t+=n==="n" ? "\n" : n==="t" ? " " : n==="r" || n==="b" || n==="f" || n==="\n" || n==="\r" ? "" : n; j+=2; continue;
+        }
+        if(ch==="(") d++; else if(ch===")" && !--d) break;
+        t+=ch; j++;
+      }
+      (arr || ops).push(dec(t)); i=j+1; continue;
+    }
+    if(c==="<" && cs[i+1]!=="<"){
+      const j=cs.indexOf(">", i); if(j<0) break;
+      const hx=cs.slice(i+1, j).replace(/[^0-9a-fA-F]/g, ""); let t="";
+      for(let k=0; k<hx.length; k+=2) t+=String.fromCharCode(parseInt((hx.substr(k, 2)+"0").slice(0, 2), 16));
+      (arr || ops).push(dec(t)); i=j+1; continue;
+    }
+    if(c==="["){ arr=[]; i++; continue; }
+    if(c==="]"){ ops.push(arr || []); arr=null; i++; continue; }
+    if(c==="%"){ while(i<cs.length && cs[i]!=="\n" && cs[i]!=="\r") i++; continue; }
+    if(/\s/.test(c)){ i++; continue; }
+    let j=i+1; while(j<cs.length && !/[\s()<>\[\]\/%]/.test(cs[j])) j++;
+    const w=cs.slice(i, j); i=j;
+    if(arr){ const n=parseFloat(w); if(!isNaN(n) && n<-180) arr.push(" "); continue; }
+    if(w==="Tj" || w==="'" || w==="\""){ const v=ops.pop(); if(typeof v==="string") line+=v; ops=[]; }
+    else if(w==="TJ"){ const v=ops.pop(); if(Array.isArray(v)) line+=v.join(""); ops=[]; }
+    else if(w==="BT" || w==="ET" || w==="Td" || w==="TD" || w==="T*" || w==="Tm"){ brk(); ops=[]; }
+    else if(/^[A-Za-z*'"]+$/.test(w) && w!=="R") ops=[];
+    else ops.push(w);
+  }
+  brk();
+  return lines.join("\n");
+}
+const MONTHS_RE="(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, \\d{4}";
+/* a statement's numbers from its words (and its number from the file's name: "…LLC_1935.pdf") */
+function readStatement(text, fileName){
+  const lines=String(text||"").split("\n").map(s=>s.trim()).filter(Boolean), flat=lines.join(" ");
+  const amt=re=>{ const m=flat.match(re); return m ? num(m[1]).toFixed(2) : ""; };
+  const day=t=>{ const d=t ? new Date(t) : null; return d && !isNaN(d) ? isoOf(d) : ""; };
+  const wk=(flat.match(new RegExp("Week ended ("+MONTHS_RE+")", "i"))||[])[1]||"";
+  const paid=(flat.match(new RegExp(MONTHS_RE, "g"))||[]).find(x=>x!==wk)||"";
+  const ci=lines.findIndex(x=>/Carrier Transaction Receipt/i.test(x)), cl=ci<0 ? "" : lines[ci].replace(/\s*Carrier Transaction Receipt.*$/i, "").trim() || (ci>0 && !new RegExp("^"+MONTHS_RE+"$").test(lines[ci-1]) ? lines[ci-1] : "");
+  const o={company:cl, no:(String(fileName||"").match(/_(\d+)(?:[-_ (]+\d+\)?)?\.pdf$/i)||[])[1]||"", weekEnd:day(wk), paid:day(paid),
+    gross:amt(/Gross Settlement\s*\$?\s*([\d,]+\.\d{2})/i), fee:amt(/Admin Fee\s*-?\s*\$?\s*([\d,]+\.\d{2})/i), escrow:amt(/Escrow\s*-\s*\$?\s*([\d,]+\.\d{2})/i),
+    other:amt(/Other Deductions\s*-?\s*\$?\s*([\d,]+\.\d{2})/i), net:"", trucks:(flat.match(/(\d+)\s+uncovered truck/i)||[])[1]||"",
+    tolls:amt(/(?:\btolls?\b|e-?z-?pass)[^|$]{0,60}?\$\s?([\d,]+\.\d{2})/i),
+    detail:((flat.match(new RegExp("Week ended "+MONTHS_RE+"\\s*(.*?)\\s*(?:Centro Group|DESCRIPTION|Gross Settlement|$)", "i"))||[])[1]||"").trim()};
+  /* what was deposited: the amount that's the gross less the rest, else the last one on the page */
+  const all=(flat.match(/\$\s?[\d,]+\.\d{2}/g)||[]).map(num), calc=Math.round((num(o.gross)-num(o.fee)-num(o.escrow)-num(o.other))*100)/100;
+  const hit=all.find(n=>Math.abs(n-calc)<0.02);
+  o.net=(hit!=null ? hit : all.length ? all[all.length-1] : calc).toFixed(2);
+  return o;
+}
+async function stmtFromFiles(files){
+  if(offInTutorial()) return;
+  const f=[...(files||[])].find(x=>/\.pdf$/i.test(x.name) || x.type==="application/pdf");
+  if(!f){ toast("Add the statement’s PDF, or type it in.", {long:true}); return; }
+  let pre={unread:"Couldn’t read the numbers in this PDF, so type them in from it.", file:f.name};
+  try{ const r=readStatement(await pdfText(f), f.name); if(num(r.gross) || num(r.net)) pre=r; }catch(err){}
+  stmtDialog(null, pre, f);
+}
+function stmtPick(){
+  if(offInTutorial()) return;
+  const inp=document.createElement("input"); inp.type="file"; inp.accept="application/pdf,.pdf"; inp.hidden=true;
+  inp.addEventListener("change", ()=>{ const fs=inp.files; inp.remove(); if(fs && fs.length) stmtFromFiles(fs); });
+  document.body.appendChild(inp); inp.click();
+}
+
+/* ---------- the tab ---------- */
+function stPayers(){
+  const run=runKey(), ks=new Set(S.settlements.map(x=>payerKey(x.payer)).filter(Boolean));
+  payerNames().forEach(([k])=>{ if(S.routes.some(r=>r.stage===run && payerKey(r.company)===k)) ks.add(k); });
+  return [...ks].sort((a, b)=>natural(payerName(a), payerName(b)));
+}
+/* the company shown: the one picked, else the one with the latest statement, else the first */
+function stPayer(){
+  const ks=stPayers(), pk=OU().payer; if(ks.indexOf(pk)>=0) return pk;
+  const last=S.settlements.filter(x=>ks.indexOf(payerKey(x.payer))>=0).sort((a, b)=>(b.paid||b.mon).localeCompare(a.paid||a.mon))[0];
+  return last ? payerKey(last.payer) : ks[0] || "";
+}
+function stPayerPicker(){
+  const ks=stPayers(); if(ks.length<2) return "";
+  return listPicker("opayer", "Paid by", ks.map(k=>({v:k, name:payerName(k), n:stmts(k).length})), stPayer());
+}
+/* the weeks shown: each with a statement, and the recent ones after the last statement still to be paid */
+function stWeeks(pk){
+  const P=paySchedule(pk), cur=mondayOf(todayISO()), wk=new Map();
+  stmts(pk).forEach(x=>{ if(!wk.has(x.mon)) wk.set(x.mon, []); wk.get(x.mon).push(x); });
+  const last=[...wk.keys()].sort().pop() || "";
+  P.items.forEach(it=>{ if(it.kind==="pay" && !it.st && it.mon>last && it.mon<=cur && it.mon>=addDays(cur, -35) && !wk.has(it.mon)) wk.set(it.mon, null); });
+  return [...wk.keys()].sort().reverse().map(m=>({mon:m, list:wk.get(m), it:P.items.find(x=>x.kind==="pay" && x.mon===m)||null}));
+}
+/* a week's statement next to what was billed: matches, over (and why, when it says), or short */
+function stCheck(pk, mon, list){
+  const s=stmtSum(list), b=billedOf(pk, mon, list), r=stRate(pk), d=b.amt ? Math.round((s.gross-s.tolls-b.amt)*100)/100 : 0, tl=s.tolls>=0.01 ? ', plus '+money2(s.tolls)+' in tolls' : '';
+  if(!b.amt) return {html:'<span class="due">What you billed isn’t in the app: click to put it in</span>'};
+  if(Math.abs(d)<1) return {html:'<b class="ok">Matches what you billed</b>'+tl};
+  if(d>0){ const ex=stmtExtras(list); return {html:'<b class="over">'+money2(d)+' over what you billed</b>'+(ex.text ? ': '+esc(ex.text) : ': not listed')+tl}; }
+  const settled=list.some(x=>x.settled);
+  if(settled) return {html:'<span class="due">'+money2(-d)+' short · settled</span>'};
+  const paidN=r ? Math.round(s.gross/r) : 0, billN=b.routes || (r ? Math.round(b.amt/r) : 0);
+  return {short:true, html:'<b class="bad">'+money2(-d)+' short</b>'+(r && billN ? ': '+esc(payerName(pk))+' paid '+paidN+' of your '+plural(billN, "route") : '')};
+}
+function stBand(pk, w){
+  const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=stRate(pk), n=r ? Math.max(1, Math.round((b.amt-s.gross)/r)) : 0;
+  const inv=invoiceRec(pk, w.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, w.mon).lines, wkEnd=w.list[0].weekEnd || addDays(w.mon, 5);
+  /* later weeks paid over what was billed: maybe these, paid late */
+  const over=[...new Set(stmts(pk).filter(x=>x.mon>w.mon).map(x=>x.mon))].reduce((t, m)=>{ const l=stmts(pk, m), bb=billedOf(pk, m, l), d=bb.amt ? stmtSum(l).gross-bb.amt : 0; return t+(d>0 ? d : 0); }, 0);
+  return '<section class="ovb red mw-diff op-band"><div class="ovb-h"><span class="ovb-i" aria-hidden="true">'+ic("alert")+'</span><h3>'+esc("Week ending "+fmtDay(wkEnd, {month:"short", day:"numeric"})+": "+(n ? plural(n, "route")+" not on "+name+"’s statement" : money2(b.amt-s.gross)+" short"))+'</h3></div><ul>'
+    +'<li class="x">'+ic("xCircle")+'<span>You billed '+(lines.length ? lines.map(l=>'<b>'+esc(fmtDay(l.date)+" "+l.driver)+'</b>'+(l.routes>1 ? " (2 routes)" : "")).join(", ")+': ' : '')+money2(b.amt)+'. '+esc(name)+' paid '+money2(s.gross)+(r ? ' ('+plural(Math.round(s.gross/r), "route")+')' : '')+'.</span></li>'
+    +(over>=1 ? '<li class="w">'+ic("alert")+'<span>Later statements came in '+money2(over)+' over what you billed, so they may have paid '+(n===1 ? "it" : "these")+' late. Their statements don’t list routes, so ask them to show which.</span></li>' : '')
+    +'</ul><div class="acts"><button type="button" class="btn sm" data-act="st-email" data-v="'+w.list[0].id+'">'+ic("mail")+'Write '+esc(name)+' an email about it</button>'
+    +'<button type="button" class="btn sm" data-act="st-settled" data-v="'+w.list[0].id+'">'+ic("check")+'Mark it settled</button></div></section>';
+}
+/* the statements show when a company really pays: offered when its terms (Financials › Pay days) say otherwise */
+function stTermsHint(pk){
+  const x=stmts(pk).filter(y=>parseISO(y.paid)).sort((a, b)=>b.mon.localeCompare(a.mon))[0]; if(!x) return "";
+  const name=payerName(pk), t=payerTerms(name), lag=Math.floor(dayDiff(x.mon, x.paid)/7), d=dow(x.paid);
+  if(lag<0 || lag>3 || (t.payDay===d && t.lag===lag)) return "";
+  return '<p class="mw-terms">'+ic("info")+'<span>'+esc(name+"’s statements come on "+WDAY[d]+"s, "+lagText(lag)+". Pay days expects "+WDAY[t.payDay]+"s, "+lagText(t.lag)+".")+'</span>'
+    +'<button type="button" class="hlink" data-act="st-terms" data-v="'+esc(pk)+'">Use what the statements show</button></p>';
+}
+function vOpsSettle(){
+  const pk=stPayer(), today=todayISO();
+  let h=opsBar();
+  if(!pk) return h+'<div class="board-hint">'+ic("note")+'<span><b>No statements yet.</b> When a company pays you, add its statement here: drop its PDF on this page and it’s read for you. Each one is checked against what you billed, and Financials counts it.</span>'
+    +'<button type="button" class="btn sm" data-act="st-add">'+ic("upload")+'Add a statement</button></div>';
+  const name=payerName(pk), all=stmts(pk), s=stmtSum(all), W=stWeeks(pk), rate=feeRate(pk);
+  const billed=W.filter(w=>w.list).reduce((n, w)=>n+billedOf(pk, w.mon, w.list).amt, 0);
+  const tr=all.filter(x=>num(x.trucks)>0 && num(x.escrow)>0).sort((a, b)=>b.mon.localeCompare(a.mon))[0], per=tr ? num(tr.escrow)/num(tr.trucks) : 0, tk=stmtTaken(all);
+  h+='<div class="mw-heads">'
+    +mnHead("green", "download", "Deposited", usd(s.net), "from "+plural(all.length, "statement"), billed ? usd(billed)+" billed for those weeks" : "", "")
+    +mnHead("amber", "lock", "Held by "+name, usd(s.escrow), "escrow"+(per ? ", "+usd(per)+" an uncovered truck a week" : ""), s.escrow ? "Not counted as spent" : "", "")
+    +mnHead("red", "upload", "Taken out", usd(s.fee+s.other), s.fee ? (rate ? (Math.round(rate*10000)/100)+"% " : "")+"fee "+money2(s.fee) : "", s.other ? esc(tk ? capFirst(tk) : "Trucks and trailers")+": "+money2(s.other) : "", "")
+    +'</div>';
+  h+=stTermsHint(pk);
+  W.forEach(w=>{ if(w.list && stCheck(pk, w.mon, w.list).short) h+=stBand(pk, w); });
+  const row=w=>{
+    const l=w.list, b=billedOf(pk, w.mon, l||[]), end=l && l[0].weekEnd ? l[0].weekEnd : addDays(w.mon, 5), bt=b.amt ? money2(b.amt)+(b.routes ? " · "+plural(b.routes, "route") : "") : "–";
+    if(l){
+      const x=stmtSum(l), ck=stCheck(pk, w.mon, l), neg=n=>n ? "−"+money2(n) : "–";
+      return '<button type="button" class="r'+(ck.short ? " sel" : "")+'" data-act="st-open" data-v="'+l[0].id+'" aria-label="'+esc("Week ending "+fmtDay(end)+": open the statement")+'"><span><b>'+esc(fmtDay(end, {month:"short", day:"numeric"}))+'</b></span>'
+        +'<span class="dim">'+esc(l[0].paid ? fmtDay(l[0].paid) : "–")+'</span><span>'+esc(bt)+'</span><span class="c">'+money2(x.gross)+'</span><span class="c dim">'+neg(x.fee)+'</span><span class="c dim">'+neg(x.escrow)+'</span>'
+        +'<span class="c dim">'+neg(x.other)+'</span><span class="c wk">'+money2(x.net)+'</span><span class="stc">'+ck.html+'</span></button>';
+    }
+    /* a week with no statement yet: still going, paid by hand, past its pay day, or what's coming */
+    const due=w.it ? w.it.date : "", cur=w.mon===mondayOf(today), late=due && due<today, hand=w.it && w.it.paid>0;
+    const ck=cur ? ["due", "This week, still going"] : hand ? ["due", "Paid "+money2(w.it.paid)+", put in by hand: no statement yet"]
+      : late ? ["bad", "Not paid yet: it was due "+fmtDay(due)+". Add its statement when it comes"]
+      : b.amt ? ["due", "About "+usd(b.amt*(1-rate))+" coming"+(due ? " "+longDay(due) : "")+", before escrow and what they take out"] : ["due", "Nothing billed yet: mark the days in the Week tab"];
+    return '<button type="button" class="r" data-act="st-type" data-v="'+w.mon+'" aria-label="'+esc("Week ending "+fmtDay(end)+": put in its statement")+'"><span><b>'+esc(fmtDay(end, {month:"short", day:"numeric"}))+'</b></span>'
+      +'<span class="dim">'+esc(due ? (late ? "Was due " : "Due ")+fmtDay(due) : "–")+'</span><span>'+esc(bt)+'</span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c">'+(hand ? money2(w.it.paid) : "")+'</span>'
+      +'<span class="stc"><span class="'+ck[0]+'">'+esc(ck[1])+'</span></span></button>';
+  };
+  h+='<div class="op-stw"><div class="mw-t op-st" role="table" aria-label="Statements"><div class="r h"><span>Week ending</span><span>Paid</span><span>You billed</span><span class="c">Gross</span><span class="c">Fee</span><span class="c">Escrow</span><span class="c">Taken out</span><span class="c">Deposited</span><span>Check</span></div>'
+    +(W.length ? W.map(row).join("") : '<p class="op-none" style="padding:12px 16px">No weeks yet.</p>')+'</div></div>';
+  return h+'<p class="op-meta">Click a week to open its statement, or to put one in. Financials counts each statement: the gross as money in, the fee and what was taken out as money out, and escrow as held.</p>';
+}
+/* a statement, read from its PDF (pre) or typed in, checked against what was billed before it's kept */
+function stmtDialog(st, pre, file){
+  if(offInTutorial()) return;
+  pre=pre||{};
+  const isNew=!st, names=payerNames();
+  if(!names.length){ toast("Put the company on a route first (the route’s page, Details, “Company contracted with”), then add its statements.", {long:true}); return; }
+  const d=st || Object.assign({payer:"", no:"", weekEnd:"", paid:"", billed:"", gross:"", fee:"", escrow:"", other:"", net:"", tolls:"", detail:"", trucks:"", settled:""}, pre);
+  const guess=st ? payerKey(st.payer) : ((names.find(x=>pre.company && sameCo(x[1], pre.company))||[])[0] || stPayer() || names[0][0]);
+  const opts=names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===guess ? " selected" : "")+'>'+esc(x[1])+'</option>').join("");
+  const box=(id, nm, label, v, help)=>mnFld(id, label, '<span class="money"><input id="'+id+'" name="'+nm+'" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" placeholder="0.00"></span>'+(help!=null ? '<span class="fhelp" id="'+id+'_h">'+help+'</span>' : ''));
+  const keepOk=!!file && CLOUD && CL.user;
+  dialog({title:isNew ? (pre.gross ? "Statement read from the PDF" : "Add a statement") : payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+st.no : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-add" : "st-edit", wide:true,
+    extra:isNew ? '' : '<button type="button" class="btn danger left" data-st-del>'+ic("trash")+'Delete</button>',
+    body:(pre.unread ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(pre.unread)+'</span></p>' : pre.gross ? '<p class="fhelp">'+esc("Read from "+(file ? file.name : "the PDF")+". Check the numbers, then add it.")+'</p>' : '')
+      +'<div class="two">'+mnFld("sd_payer", "Paid by", '<select id="sd_payer" name="payer" class="inp">'+opts+'</select>')
+      +mnFld("sd_no", "Statement number", '<input id="sd_no" name="no" class="inp" autocomplete="off" value="'+esc(d.no)+'" placeholder="1935">')+'</div>'
+      +'<div class="two">'+mnFld("sd_week", 'Week ended <span class="req" aria-hidden="true">*</span>', '<input id="sd_week" name="weekEnd" type="date" class="inp" value="'+esc(d.weekEnd)+'" required aria-required="true">')
+      +mnFld("sd_paid", "Paid on", '<input id="sd_paid" name="paid" type="date" class="inp" value="'+esc(d.paid)+'">')+'</div>'
+      +box("sd_billed", "billed", "You billed for that week", d.billed, "")
+      +'<div class="two">'+box("sd_gross", "gross", 'Gross <span class="req" aria-hidden="true">*</span>', d.gross)+box("sd_fee", "fee", "Admin fee", d.fee)+'</div>'
+      +'<div class="two">'+box("sd_esc", "escrow", "Escrow", d.escrow, num(d.trucks) ? esc(plural(num(d.trucks), "uncovered truck")) : null)+box("sd_other", "other", "Other deductions", d.other, null)+'</div>'
+      +'<div class="two">'+box("sd_tolls", "tolls", "Tolls paid back on it", d.tolls, "")+box("sd_net", "net", "Deposited", d.net)+'</div>'
+      +'<div id="sd_check" aria-live="polite"></div>'
+      +mnFld("sd_det", "What it lists", '<textarea id="sd_det" name="detail" class="inp" rows="3" placeholder="Base pay, fuel surcharge, extra stops…">'+esc(d.detail)+'</textarea>')
+      +'<div id="sd_manual"></div>'
+      +(keepOk ? '<label class="ck-line" for="sd_keep"><input type="checkbox" id="sd_keep" name="keep" checked> Keep the PDF with your documents</label>' : '')
+      +(isNew ? '' : '<label class="ck-line" for="sd_set"><input type="checkbox" id="sd_set" name="settled"'+(st.settled ? ' checked' : '')+'> Settled: nothing more to ask about this week</label>'),
+    init:(f, close)=>{
+      const E=f.elements;
+      f._typed=String(d.billed||"").trim()!=="";
+      /* what was billed comes from the app (the invoice made, or the days marked) until it's typed over */
+      const fill=()=>{
+        const pk=E.payer.value, wk=E.weekEnd.value, h=$("#sd_billed_h", f);
+        if(!parseISO(wk)){ h.textContent="Put in the week first."; return; }
+        const b=billedOf(pk, mondayOf(wk), []);
+        if(!f._typed) E.billed.value=b.amt ? b.amt.toFixed(2) : "";
+        h.textContent=f._typed ? "Typed in." : b.from==="invoice" ? "From invoice "+b.no+", made in the app." : b.from==="marks" ? "From the days marked in Operations." : "Not in the app: type it from your invoice.";
+        const man=S.money.filter(e=>e.kind==="in" && e.forKey==="pay:"+pk+":"+mondayOf(wk)), amt=man.reduce((n, e)=>n+num(e.amount), 0);
+        $("#sd_manual", f).innerHTML=man.length && !st ? '<label class="ck-line" for="sd_rep"><input type="checkbox" id="sd_rep" name="replace" checked> '+esc("Take out the "+money2(amt)+" you put in by hand for that week: the statement counts instead")+'</label>' : '';
+      };
+      /* the tolls it paid back: the toll reports sent and not paid back yet are offered, and filled in when what it paid
+         over the bill is just that */
+      f._tolls=String(d.tolls||"").trim()!=="";
+      const check=()=>{
+        const g=num(E.gross.value), fe=num(E.fee.value), es=num(E.escrow.value), ot=num(E.other.value), calc=Math.round((g-fe-es-ot)*100)/100, net=String(E.net.value).trim()==="" ? calc : num(E.net.value);
+        const b=num(E.billed.value), W=tollWaiting(E.payer.value, st), wait=W.total, th=$("#sd_tolls_h", f);
+        const hit=g && b ? W.steps.find(x=>Math.abs(g-b-x.run)<1) : null;
+        if(!f._tolls && hit) E.tolls.value=hit.run.toFixed(2);
+        const tl=num(E.tolls.value), dd=Math.round((g-tl-b)*100)/100, r=stRate(E.payer.value), out=[];
+        th.innerHTML=wait>=0.01 ? esc("Toll reports sent and not paid back: "+W.steps.map(x=>"report "+x.no+" "+money2(x.left)).join(", ")+".")+(Math.abs(tl-wait)>=0.01 ? ' <button type="button" class="hlink" data-sd-tolls="'+wait.toFixed(2)+'">Use '+money2(wait)+'</button>' : '') : esc(tl ? "" : "No toll reports waiting to be paid back.");
+        if(g && Math.abs(calc-net)>0.02) out.push(["bad", "alert", "These don’t add up: "+money2(g)+" less the fee, escrow and deductions is "+money2(calc)+", and it says "+money2(net)+" deposited."]);
+        if(g && b) out.push(Math.abs(dd)<1 ? ["ok", "checkCircle", "Matches what you billed"+(tl ? ", plus "+money2(tl)+" in tolls" : "")+"."] : dd>0 ? ["over", "info", money2(dd)+" over what you billed"+(stmtExtras([{detail:E.detail.value}]).text ? ": "+stmtExtras([{detail:E.detail.value}]).text : "")+(tl ? ", plus "+money2(tl)+" in tolls" : "")+"."]
+          : ["bad", "alert", money2(-dd)+" short of what you billed"+(r ? ": about "+plural(Math.max(1, Math.round(-dd/r)), "route")+" not paid" : "")+"."]);
+        $("#sd_check", f).innerHTML=out.map(x=>'<p class="st-check '+x[0]+'">'+ic(x[1])+'<span>'+esc(x[2])+'</span></p>').join("");
+      };
+      f.addEventListener("click", ev=>{ const u=ev.target.closest("[data-sd-tolls]"); if(!u) return; E.tolls.value=u.dataset.sdTolls; f._tolls=true; check(); E.tolls.focus(); });
+      E.tolls.addEventListener("input", ()=>{ f._tolls=String(E.tolls.value).trim()!==""; check(); });
+      E.billed.addEventListener("input", ()=>{ f._typed=String(E.billed.value).trim()!==""; fill(); check(); });
+      ["payer","weekEnd"].forEach(k=>E[k].addEventListener("change", ()=>{ fill(); check(); }));
+      ["gross","fee","escrow","other","net","detail"].forEach(k=>E[k].addEventListener("input", check));
+      fill(); check();
+      const del=$("[data-st-del]", f.closest(".dlg") || f);
+      if(del) del.addEventListener("click", ()=>{ close(); const before=snap(); S.settlements=S.settlements.filter(x=>x!==st); MNC=null; save(); render(); toast("Statement deleted", {undo:()=>restore(before)}); });
+    },
+    onOk:f=>{
+      const E=f.elements, pk=E.payer.value, wk=E.weekEnd.value, g=num(E.gross.value), fe=num(E.fee.value), es=num(E.escrow.value), ot=num(E.other.value);
+      if(!pk){ E.payer.focus(); return "Pick who paid it."; }
+      if(!parseISO(wk)){ E.weekEnd.focus(); return "Put in the week it’s for: the day it ended."; }
+      if(!(g>0)){ E.gross.focus(); return "Put in the gross."; }
+      const calc=Math.round((g-fe-es-ot)*100)/100, net=String(E.net.value).trim()==="" ? calc : num(E.net.value);
+      if(Math.abs(calc-net)>0.02){ E.net.focus(); return "These don’t add up: "+money2(g)+" less the fee, escrow and deductions is "+money2(calc)+", not "+money2(net)+"."; }
+      const mon=mondayOf(wk), no=E.no.value.trim(), name=payerName(pk), now=Date.now(), before=snap();
+      const id=st ? st.id : "st"+(pk.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x")+"-"+(no.replace(/[^A-Za-z0-9]+/g, "") || mon);
+      let x=st || S.settlements.find(y=>y.id===id);
+      const again=!st && !!x;
+      if(!x){ x={id:id, created:now}; S.settlements.push(x); }
+      const det=E.detail.value.trim();
+      Object.assign(x, {payer:name, no:no, weekEnd:wk, mon:mon, paid:parseISO(E.paid.value) ? E.paid.value : "", billed:f._typed ? num(E.billed.value).toFixed(2) : "",
+        gross:g.toFixed(2), fee:fe.toFixed(2), escrow:es.toFixed(2), other:ot.toFixed(2), net:net.toFixed(2), tolls:num(E.tolls.value) ? num(E.tolls.value).toFixed(2) : "", detail:det, trucks:(det.match(/(\d+)\s+uncovered truck/i)||[])[1]||String(x.trucks||""),
+        file:x.file || (file ? file.name : "")});
+      if(E.settled) x.settled=E.settled.checked ? (x.settled || todayISO()) : "";
+      /* money put in by hand for that week: the statement takes its place */
+      if(E.replace && E.replace.checked) S.money=S.money.filter(e=>!(e.kind==="in" && e.forKey==="pay:"+pk+":"+mon));
+      touch(x); MNC=null; save(); render();
+      const keep=keepOk && E.keep && E.keep.checked, b=billedOf(pk, mon, [x]), dd=b.amt ? num(x.gross)-num(x.tolls)-b.amt : 0;
+      return ()=>{
+        toast((again ? "Statement "+no+" was already here, so it’s updated" : isNew ? "Statement added" : "Statement saved")+": "+money2(num(x.net))+" deposited"
+          +(b.amt && Math.abs(dd)>=1 ? ", "+money2(Math.abs(dd))+(dd>0 ? " over" : " short of")+" what you billed" : ""), {long:true, undo:()=>restore(before)});
+        if(keep) attachMnFile(x.id, file, name+" statement"+(no ? " "+no : "")+" · week ending "+fmtDay(wk, {month:"short", day:"numeric"}), "", "Statement", true);
+      };
+    }});
+}
+/* a week paid short: an email to the company about it (on the computer, with that week's invoice attached) */
+async function stmtEmail(id){
+  const st=S.settlements.find(x=>x.id===id); if(!st) return;
+  const pk=payerKey(st.payer), name=payerName(pk), list=stmts(pk, st.mon), sm=stmtSum(list), s=Object.assign({}, sm, {gross:sm.gross-sm.tolls}), b=billedOf(pk, st.mon, list), r=stRate(pk);
+  const n=r && b.amt>s.gross ? Math.max(1, Math.round((b.amt-s.gross)/r)) : 0, inv=invoiceRec(pk, st.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, st.mon).lines;
+  const s0=setting("invoice")||{}, co=s0.company || S.company || "SolidWave Logistics", wk=fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"long", day:"numeric", year:"numeric"});
+  const subject="Week ending "+wk+": "+(n ? plural(n, "route")+" missing from statement "+st.no : "statement "+st.no+" is short").replace(/\s+$/, "");
+  const body="Hello,\n\nYour statement "+(st.no ? st.no+" " : "")+"for the week ending "+wk+" paid "+money2(s.gross)+(r ? " ("+plural(Math.round(s.gross/r), "route")+")" : "")+". We billed "+money2(b.amt)
+    +(lines.length ? ":\n\n"+lines.map(l=>"- "+fmtDay(l.date)+": "+l.driver+(l.routes>1 ? " (2 routes)" : "")).join("\n")+"\n" : ".\n")
+    +"\nCould you check "+(n ? "the "+plural(n, "route")+" that "+(n===1 ? "wasn't" : "weren't")+" paid" : "the difference")+", and tell us which statement "+(n===1 ? "it's" : "they're")+" on?\n\nThank you,\n"+co;
+  const to=(payerRec(name)||{}).email||"";
+  if(inv && DESK && DESK.emailFile && DESK.pdf){
+    const full=Object.assign({}, invoiceLines(pk, st.mon), inv, {title:String(s0.title || S.company || "SolidWave Logistics").toUpperCase(), lines:inv.lines, routes:inv.routes, total:inv.total});
+    const pdf=await DESK.pdf(invoiceDoc(full));
+    if(pdf && pdf.ok){
+      const res=await DESK.emailFile({name:invFileName(full)+".pdf", mime:"application/pdf", to:to, subject:subject, body:body, data:pdf.data instanceof Uint8Array ? pdf.data : new Uint8Array(pdf.data)});
+      if(res && res.ok){ toast("A new email to "+name+" with invoice "+inv.no+" attached is opening in Outlook.", {long:true}); return; }
+    }
+  }
+  window.open("mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body));
+  toast("Opening a new email to "+name+".", {long:true});
+}
+
+/* ---------- Tolls (since 1.26; the owner, 2026-11-26, with two E-ZPass PDFs: "Any way we can build a section that
+   will track this. You see how they've got tags. I want to be able to separate them by tags when I upload this pdf.
+   Need to send this to Ras weekly for reimbursement", then "Every toll. Apps report and pdf. Don't worry about email
+   I'll download and send. Should be on weekly"). An E-ZPass account's transactions PDF (its "Transaction View") is read
+   here, and its tolls kept a week and a tag at a time: "tollweek" records {mon, tag, truck, list, docs}; a toll is
+   {k: the same toll in two downloads, day, at: when it was charged, in: when it got on (a turnpike), ag: who charged it,
+   from, to, lane, amt, posted, added, pay: "" the company pays it back, "us" it's left off the report, "driver" it
+   comes out of drv's pay, rep: the report it went on}. A tag goes with a truck (the truck's page, Registration), so
+   with that truck's route in the week, its company and the day's driver. A company's week goes on a toll report
+   ("tollrep" records) made here and downloaded: the owner sends it with the E-ZPass PDF. Tolls that come in after
+   their week's report go on the next one. The company pays every toll back on its weekly statement (Settlements, "Tolls
+   paid back on it"), and that money pays the oldest weeks sent first. Financials counts a toll as money out on its day
+   and route, and its payback as money in: all of it, until a week sent isn't paid back a statement after it was due.
+   Versions before 1.26 skip both kinds of record ---------- */
+const TOLL_WHO={PANYNJ:"Port Authority", "MTAB&T":"MTA", MTA:"MTA", NJTP:"NJ Turnpike", GSP:"Garden State Pkwy", NJHA:"Garden State Pkwy", SJTA:"Atlantic City Expy",
+  NYSTA:"NY Thruway", NYSBA:"NY Bridges", DRPA:"DRPA", DRJTBC:"Delaware River Bridges", DRBA:"Delaware Memorial", PTC:"PA Turnpike", MDTA:"Maryland", DELDOT:"Delaware"};
+/* the places on an E-ZPass statement, cut short and broken over lines there ("OUTERBRID|GE", "GSP/WO|ODBRIDG"), by name */
+const TOLL_PLACES=[[/OUTERBRID/, "Outerbridge Crossing"], [/VERRAZ/, "Verrazzano Bridge"], [/GWB/, "George Washington Bridge"], [/GOETHALS/, "Goethals Bridge"],
+  [/BAYONNE/, "Bayonne Bridge"], [/HOLLAND/, "Holland Tunnel"], [/LINCOLN/, "Lincoln Tunnel"], [/THROGS/, "Throgs Neck Bridge"], [/WHITESTON/, "Bronx-Whitestone Bridge"],
+  [/RFK|TRIBORO/, "RFK Bridge"], [/QUEENSMID/, "Queens-Midtown Tunnel"], [/HUGHL|BROOKLYNBAT/, "Hugh L. Carey Tunnel"], [/HENRYHUD/, "Henry Hudson Bridge"],
+  [/GEOWASH/, "G.W. Bridge"], [/WOODB/, "Woodbridge"], [/SPRTSPL|SPORTSC/, "Sports Complex"], [/APRT|AIRPORT/, "Newark Airport"], [/I-?287|METUC/, "Metuchen (I-287)"],
+  [/I-?280/, "Newark (I-280)"], [/I-?278/, "Elizabeth (I-278)"], [/I-?78/, "Newark (I-78)"], [/NEWARK\/?JE/, "Newark / Jersey City"]];
+const TOLL_CSS='.op-paper .iv-sec.zp{margin-top:14px}.op-paper tr.zp-sub td{font-weight:700;background:#f2f5f9;color:#0b1f44}';
+document.head.appendChild(Object.assign(document.createElement("style"), {textContent:TOLL_CSS}));
+const zpTag=v=>String(v==null ? "" : v).replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+const zp2=n=>Math.round((+n||0)*100)/100;
+function tollPlace(parts){
+  const raw=parts.join(" ").replace(/\s+/g, " ").trim(), k=raw.replace(/\s+/g, "").toUpperCase(); if(!k) return "";
+  const p=TOLL_PLACES.find(x=>x[0].test(k)); return p ? p[1] : raw.toLowerCase().replace(/(^|[\s\/(-])([a-z])/g, (m, a, b)=>a+b.toUpperCase());
+}
+function tollWho(ag){ return TOLL_WHO[String(ag||"").toUpperCase()] || ag || ""; }
+function tollTime(hms){ const m=/^(\d{1,2}):(\d{2})/.exec(hms||""); if(!m) return ""; let h=+m[1]; const ap=h<12 ? "AM" : "PM"; h=h%12||12; return h+":"+m[2]+" "+ap; }
+function tollWhen(t){ const b=tollTime(t.at), a=tollTime(t.in); return !a ? b : !b ? a : (a.slice(-2)===b.slice(-2) ? a.slice(0, -3) : a)+" – "+b; }
+function tollWhere(t){ return t.from ? t.from+" → "+(t.to || "?") : t.to || "A toll"; }
+function tollId(mon, tag){ return "tw"+mon+"-"+tag; }
+
+/* an E-ZPass "Transaction View" PDF's words (pdfText): each cell is a line, and a toll's row starts with two dates
+   (posted, then the day it happened) and the tag or plate. Then who charged it, "TOLL", where it got on and when (a
+   turnpike), when and where it was charged, the lane, the amount (a charge is in brackets) and the balance */
+function tollRead(text){
+  const t=String(text||"").split("\n").map(s=>s.trim()).filter(Boolean);
+  const D=/^\d{2}\/\d{2}\/\d{4}$/, TAG=/^[A-Z0-9-]{4,16}$/i, TM=/^\d{1,2}:\d{2}(:\d{2})?$/, MONEY=/^\(?-?\$[\d,]*\.\d{2}\)?$/, LANE=/^\d{1,3}[A-Z]?$/;
+  const iso=d=>{ const p=d.split("/"); return p[2]+"-"+p[0]+"-"+p[1]; };
+  const start=i=>D.test(t[i]||"") && D.test(t[i+1]||"") && TAG.test(t[i+2]||"") && !D.test(t[i+2]||"");
+  const out=[]; let skipped=0;
+  for(let i=0; i<t.length; i++){
+    if(!start(i)) continue;
+    let j=i+3; while(j<t.length && !start(j) && !/^Vector eCustomer$|^\d+ of \d+$|^TRANSACTION VIEW$/i.test(t[j])) j++;
+    const c=t.slice(i, j); i=j-1;
+    if(!/TOLL/i.test(c[4]||"")){ skipped++; continue; }
+    const rest=c.slice(5), mi=rest.findIndex(x=>MONEY.test(x));
+    if(mi<0){ skipped++; continue; }
+    const times=rest.slice(0, mi).map((x, k)=>TM.test(x) ? k : -1).filter(k=>k>=0);
+    let li=mi-1; const lane=li>=0 && LANE.test(rest[li]) && times.indexOf(li)<0 ? rest[li] : (li=mi, "");
+    let inT="", from=[], at="", to=[];
+    if(times.length>=2){ inT=rest[times[0]]; from=rest.slice(times[0]+1, times[1]); at=rest[times[1]]; to=rest.slice(times[1]+1, li); }
+    else if(times.length===1){ at=rest[times[0]]; from=rest.slice(0, times[0]); to=rest.slice(times[0]+1, li); }
+    else to=rest.slice(0, li);
+    const m=rest[mi], n=num(m.replace(/[()$,-]/g, "")), amt=zp2(/^\(|-/.test(m) ? n : -n), tag=zpTag(c[2]), day=iso(c[1]);
+    out.push({tag:tag, posted:iso(c[0]), day:day, ag:String(c[3]||"").toUpperCase(), in:inT, at:at, from:tollPlace(from), to:tollPlace(to), lane:lane, amt:amt,
+      k:[tag, day, inT, at, amt.toFixed(2), to.join("").replace(/\s+/g, "").toUpperCase()].join("~")});
+  }
+  return {acct:(String(text||"").match(/#\s?(\d{6,})/)||[])[1]||"", tolls:out, skipped:skipped};
+}
+
+/* ---------- a tag's truck, route, company and driver ---------- */
+function zpTruckOf(tag){
+  if(!tag) return null;
+  const m=S.trucks.filter(t=>zpTag(t.ezpass)===tag);
+  return m.find(t=>!isClosed(t)) || m[0] || S.trucks.find(t=>!isClosed(t) && t.plate && zpTag(t.plate)===tag) || null;
+}
+function tollTruck(r){ return (r.truck && byId("truck", r.truck)) || zpTruckOf(r.tag); }
+function tollSolePayer(){ const n=payerNames(); return n.length===1 ? n[0][0] : ""; }
+/* a week's tolls (ledger), each with its truck, the truck's route that week, and the company that pays it back (the
+   route's, or the one company there is) */
+function tollOfWeek(mon, rows){
+  const out=[], sole=tollSolePayer();
+  S.tolls.forEach(r=>{
+    if(r.mon!==mon) return;
+    const tk=tollTruck(r), row=tk ? rows.find(x=>x.f.truck===tk.id) || null : null, pk=(row && payerKey(row.f.payer)) || sole;
+    r.list.forEach(t=>out.push({t:t, rec:r, tk:tk, row:row, pk:pk}));
+  });
+  return out;
+}
+/* a toll worth a look: on a day its truck's route didn't work (the owner: every toll is paid back, so it's only said) */
+function tollFlag(x){
+  if(!x.tk) return "";
+  if(!x.row) return "Its truck wasn’t on a running route this week";
+  const c=x.row.days[x.t.day], n=x.row.f.num || "";
+  if(!c) return "Not a work day for route "+n;
+  if(c.why==="missed") return "Route "+n+" was missed that day";
+  if(c.why==="notstarted") return "Before the driver’s start date";
+  if(c.why==="off" || c.why==="closed") return "Route "+n+" didn’t run that day";
+  return "";
+}
+function tollDriverId(x){ return x.row && x.row.days[x.t.day] ? dayDriverId(x.row.f, runDay(x.row.f.route, x.t.day)) : ""; }
+/* a tag put on a truck, from a week on: that week and the ones after go with it, and earlier ones with no truck too.
+   The truck's own tag before (if another) leaves it from that week on, and so does this tag from any other truck */
+function tollLink(tag, tid, fromMon){
+  const tk=tid ? byId("truck", tid) : null, old=tk ? zpTag(tk.ezpass) : "";
+  S.trucks.forEach(t=>{ if(t!==tk && zpTag(t.ezpass)===tag){ t.ezpass=""; touch(t); } });
+  if(tk && old!==tag){ tk.ezpass=tag; touch(tk); }
+  S.tolls.forEach(r=>{
+    let v=r.truck;
+    if(r.tag===tag) v=r.mon>=fromMon ? (tk ? tk.id : "") : (r.truck || (tk ? tk.id : ""));
+    else if(tk && old && old!==tag && r.tag===old && r.mon>=fromMon && r.truck===tk.id) v="";
+    if(v!==r.truck){ r.truck=v; touch(r); }
+  });
+}
+/* the truck's page: its tag typed in, changed or taken off, from this week on */
+function tollTagSet(tk, tag){
+  const old=zpTag(tk.ezpass), from=mondayOf(todayISO());
+  if(tag){ tollLink(tag, tk.id, from); return; }
+  tk.ezpass=""; touch(tk);
+  if(old) S.tolls.forEach(r=>{ if(r.tag===old && r.mon>=from && r.truck===tk.id){ r.truck=""; touch(r); } });
+}
+/* Tolls: a tag's truck picked, from the week shown on */
+function tollLinkPick(tag, tid, mon){
+  const before=snap(), tk=tid ? byId("truck", tid) : null;
+  tollLink(tag, tid, parseISO(mon) ? mon : mondayOf(todayISO())); MNC=null; save(); renderPage(); renderTop();
+  refocus('[data-zptag="'+CSS.escape(tag)+'"]');
+  toast(tk ? "Tag "+tag+" is on "+title("truck", tk)+" from the week of "+weekRange(mon) : "Tag "+tag+": no truck from the week of "+weekRange(mon), {undo:()=>restore(before)});
+}
+/* the truck's page: its tolls lately */
+function tollTruckText(tk){
+  const cur=mondayOf(todayISO()), wk=m=>zp2(S.tolls.filter(r=>r.mon===m && tollTruck(r)===tk).reduce((n, r)=>n+r.list.reduce((a, t)=>a+t.amt, 0), 0));
+  const a=wk(addDays(cur, -7)), b=wk(cur);
+  return !tk.ezpass && !a && !b ? "Put in its E-ZPass tag, and its tolls show here" : money2(a)+" last week · "+money2(b)+" this week";
+}
+
+/* ---------- paid back: each company's statements pay its toll reports, the oldest first; a week is paid back as its
+   tolls' reports are ---------- */
+function tollPayback(pk){
+  if(!MNC) MNC=new Map();
+  const key="toll|"+pk; if(MNC.has(key)) return MNC.get(key);
+  const t=payerTerms(payerName(pk)), off=(t.payDay+6)%7, today=todayISO(), reps=new Map(), weeks=new Map(), sent=[];
+  S.tollreps.filter(x=>payerKey(x.payer)===pk).sort((a, b)=>a.mon.localeCompare(b.mon) || a.made-b.made).forEach(x=>reps.set(x.id, {rec:x, due:0, paid:0, ratio:1, on:false, late:false, date:""}));
+  const wk=m=>{ if(!weeks.has(m)) weeks.set(m, {mon:m, due:0, paid:0, open:0, left:0, made:0, on:false, late:false, date:""}); return weeks.get(m); };
+  [...new Set(S.tolls.map(r=>r.mon))].sort().forEach(m=>ledger(m).tolls.forEach(x=>{
+    if(x.pk!==pk || x.t.pay) return;
+    const rp=x.t.rep ? reps.get(x.t.rep) : null, w=wk(m);
+    if(rp){ rp.due+=x.t.amt; sent.push([x, rp, w]); } else w.open+=x.t.amt;
+  }));
+  let pool=zp2(S.settlements.filter(x=>payerKey(x.payer)===pk).reduce((n, x)=>n+num(x.tolls), 0));
+  const paid=pool;
+  reps.forEach(rp=>{
+    rp.due=zp2(rp.due); rp.paid=Math.min(rp.due, pool); pool=zp2(pool-rp.paid); rp.ratio=rp.due>0 ? rp.paid/rp.due : 1;
+    /* the statement it should be on: its own week's, or, when it was sent later, the one for the week before it went */
+    const dm=[rp.rec.mon, addDays(mondayOf(isoOf(new Date(rp.rec.made || Date.now()))), -7)].sort().pop(), st=stmts(pk, dm);
+    rp.date=st.map(y=>y.paid).filter(parseISO).sort()[0] || addDays(dm, 7*t.lag+off);
+    rp.on=st.length>0; rp.late=stmts(pk, addDays(dm, 7)).length>0 || addDays(rp.date, 7)<today;
+  });
+  sent.forEach(([x, rp, w])=>{
+    w.due+=x.t.amt; w.paid+=x.t.amt*rp.ratio; w.made=Math.max(w.made, rp.rec.made||1);
+    if(rp.ratio<0.9999){ if(rp.late) w.late=true; if(rp.on) w.on=true; if(!w.date || rp.date<w.date) w.date=rp.date; }
+  });
+  weeks.forEach(w=>{ w.due=zp2(w.due); w.paid=zp2(w.paid); w.open=zp2(w.open); w.left=zp2(w.due-w.paid); });
+  const o={weeks:weeks, reps:reps, paid:paid, extra:pool};
+  MNC.set(key, o); return o;
+}
+/* the share of a toll on a report that Financials counts as paid back: all of it, until the report's payback is late */
+function tollShare(pk, rep){ const rp=pk && rep ? tollPayback(pk).reps.get(rep) : null; return rp && rp.late ? rp.ratio : 1; }
+/* the toll reports sent and not paid back, oldest first, beside the statement st (its own tolls aside) */
+function tollWaiting(pk, st){
+  const steps=[]; if(!pk) return {total:0, steps:steps};
+  let pool=S.settlements.filter(x=>payerKey(x.payer)===pk && x!==st).reduce((n, x)=>n+num(x.tolls), 0), run=0;
+  tollPayback(pk).reps.forEach(rp=>{ const use=Math.min(rp.due, pool), left=zp2(rp.due-use); pool-=use; if(left>=0.01){ run=zp2(run+left); steps.push({no:rp.rec.no, left:left, run:run}); } });
+  return {total:run, steps:steps};
+}
+function tollState(pk, mon){
+  const w=pk ? tollPayback(pk).weeks.get(mon) : null; if(!w) return null;
+  const D=d=>fmtDay(d, {month:"short", day:"numeric"});
+  if(!w.made) return {cls:"due", text:"Not sent yet"};
+  if(w.left<0.01) return {cls:"ok", text:"Paid back"+(w.open>=0.01 ? ", but not "+money2(w.open)+" that came in after the report" : "")};
+  const part=w.paid>=0.01 ? money2(w.paid)+" of "+money2(w.due)+" paid back" : "";
+  if(w.late) return {cls:"bad", text:(part ? part+". " : "")+money2(w.left)+" not paid back: it was due "+D(w.date)};
+  if(w.on) return {cls:"over", text:(part ? part+". The rest isn’t" : "Not")+" on the "+D(w.date)+" statement: maybe on the next one"};
+  return {cls:"due", text:part || "Due "+D(w.date)+", on that statement"};
+}
+
+/* ---------- reports ---------- */
+function tollRepId(pk, mon){ return "tr"+mon+"-"+(String(pk).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x"); }
+function tollRepRec(pk, mon){ const id=tollRepId(pk, mon); return S.tollreps.find(x=>x.id===id)||null; }
+/* what a company's report for a week has: its tolls that week (not on another report), and the ones from earlier
+   weeks that came in after their week's report was made */
+function tollItems(pk, mon){
+  const id=tollRepId(pk, mon), reps=new Set(S.tollreps.map(x=>x.id)), own=[], late=[];
+  [...new Set(S.tolls.filter(r=>r.mon<=mon).map(r=>r.mon))].sort().forEach(m=>{
+    const earlier=m<mon && !!tollRepRec(pk, m);
+    ledger(m).tolls.forEach(x=>{
+      if(x.pk!==pk || x.t.pay) return;
+      const rep=x.t.rep && reps.has(x.t.rep) ? x.t.rep : "";
+      if(m===mon){ if(!rep || rep===id) own.push(x); }
+      else if(rep===id || (!rep && earlier)) late.push(x);
+    });
+  });
+  const all=own.concat(late);
+  return {id:id, pk:pk, mon:mon, own:own, late:late, n:all.length, total:zp2(all.reduce((n, x)=>n+x.t.amt, 0))};
+}
+function tollPayersAll(){ const ks=new Set(); [...new Set(S.tolls.map(r=>r.mon))].forEach(m=>ledger(m).tolls.forEach(x=>{ if(x.pk) ks.add(x.pk); })); return [...ks].sort((a, b)=>natural(payerName(a), payerName(b))); }
+function tollPayersOf(mon){ return tollPayersAll().filter(pk=>tollItems(pk, mon).n); }
+function tollReportBtns(mon){
+  const cur=mondayOf(todayISO()), when=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"});
+  return tollPayersOf(mon).map(pk=>{
+    const rr=tollRepRec(pk, mon), R=tollItems(pk, mon), since=rr ? R.own.concat(R.late).filter(x=>x.t.rep!==R.id).length : 0;
+    return '<button type="button" class="btn'+(mon<cur && (!rr || since) ? " primary" : "")+'" data-act="zp-report" data-v="'+esc(pk)+'" data-w="'+mon+'">'+ic("note")+'Make '+esc(payerName(pk))+'’s toll report</button>'
+      +'<span class="op-meta">'+esc(rr ? "Report "+rr.no+", made "+when(rr.made)+(since ? ", and "+plural(since, "toll")+" since" : "") : "Not made yet")+'</span>';
+  }).join("");
+}
+/* the E-ZPass PDFs kept for a report's weeks */
+function tollDocsOf(R){ return [...new Set(R.own.concat(R.late).reduce((a, x)=>a.concat(x.rec.docs||[]), []))].map(docById).filter(Boolean); }
+function tollReportDialog(pk, mon){
+  if(offInTutorial()) return;
+  const R=tollItems(pk, mon), name=payerName(pk);
+  if(!R.n){ toast("No tolls for "+name+" in the week of "+weekRange(mon)+".", {long:true}); return; }
+  const s=setting("tolls")||{}, s0=setting("invoice")||{}, py=payerRec(name)||{}, had=tollRepRec(pk, mon), desk=!!(DESK && DESK.pdf && DESK.saveFile), docs=tollDocsOf(R);
+  const no=had ? had.no : String(Math.max(1, parseInt(s.next, 10) || 1));
+  const read=f=>({R:R, no:f.elements.no.value.trim(), billTo:f.elements.billTo.value.trim() || name, issued:todayISO(),
+    title:String(s0.title || S.company || "SolidWave Logistics").toUpperCase(), company:s0.company || ""});
+  dialog({title:name+"’s toll report · week of "+weekRange(mon), ok:desk ? "Save as PDF" : "Print or save as PDF", cancel:"Close", kind:"zp-report", cls:"opinv",
+    extra:'<button type="button" class="btn left" data-zpr="xlsx">'+ic("download")+'Save as Excel</button>',
+    body:(R.late.length ? '<p class="fhelp">'+esc(plural(R.late.length, "toll")+" from earlier weeks came in after "+(R.late.length===1 ? "its week’s report was" : "their weeks’ reports were")+" made, so "+(R.late.length===1 ? "it’s" : "they’re")+" on this one.")+'</p>' : '')
+      +(had ? '<p class="fhelp">'+esc("Report "+had.no+" was made "+fmtDay(isoOf(new Date(had.made)), {month:"short", day:"numeric"})+". Saving it again keeps its number.")+'</p>' : '')
+      +'<div class="two">'+mnFld("zr_no", "Report number", '<input id="zr_no" name="no" class="inp" autocomplete="off" value="'+esc(no)+'">')
+      +mnFld("zr_to", "Bill to", '<input id="zr_to" name="billTo" class="inp" autocomplete="off" value="'+esc(py.billTo || name)+'" placeholder="Their company’s name">')+'</div>'
+      +(docs.length ? '<div class="fld"><span class="fl">The E-ZPass PDF to send with it</span><div class="zp-docs">'+docs.map(d=>'<button type="button" class="btn sm" data-zpdoc="'+d.id+'">'+ic("download")+esc(docFileName(d))+'</button>').join("")+'</div></div>'
+        : '<p class="fhelp">Send it with the E-ZPass PDF you downloaded.</p>')
+      +'<div id="ivPaper" aria-label="The toll report"></div>',
+    init:(f, close)=>{
+      const draw=()=>{ $("#ivPaper", f).innerHTML=tollReportHTML(read(f)); };
+      ["no","billTo"].forEach(k=>f.elements[k].addEventListener("input", draw)); draw();
+      $$("[data-zpr]", f.closest(".dlg") || f).forEach(b=>b.addEventListener("click", ()=>{
+        const o=read(f); if(!o.no){ $("#dlgErr").textContent="Put in the report number."; f.elements.no.focus(); return; }
+        const before=snap(); tollReportKeep(o); close(); render(); tollReportOut("xlsx", o, before);
+      }));
+      $$("[data-zpdoc]", f).forEach(b=>b.addEventListener("click", ()=>{ const d=docById(b.dataset.zpdoc); if(d) docDownload(d); }));
+    },
+    onOk:f=>{
+      const o=read(f); if(!o.no){ f.elements.no.focus(); return "Put in the report number."; }
+      const before=snap(); tollReportKeep(o); render();
+      return ()=>tollReportOut(desk ? "pdf" : "print", o, before);
+    }});
+}
+/* a report made: kept with its number (the next one follows it), its tolls marked as on it */
+function tollReportKeep(o){
+  const R=o.R, id=R.id, now=Date.now();
+  let x=S.tollreps.find(y=>y.id===id);
+  if(!x){ x={id:id, created:now}; S.tollreps.push(x); }
+  Object.assign(x, {payer:payerName(R.pk), mon:R.mon, no:o.no, billTo:o.billTo, made:now, total:R.total.toFixed(2), count:String(R.n), late:String(R.late.length)});
+  touch(x);
+  const recs=new Set();
+  R.own.concat(R.late).forEach(it=>{ if(it.t.rep!==id){ it.t.rep=id; recs.add(it.rec); } });
+  recs.forEach(r=>touch(r));
+  const s=settingOf("tolls"), n=parseInt(o.no, 10); if(isFinite(n) && n+1>(parseInt(s.next, 10)||0)){ s.next=String(n+1); touch(s); }
+  const py=payerRec(payerName(R.pk)); if(py && o.billTo && py.billTo!==o.billTo){ py.billTo=o.billTo; touch(py); }
+  MNC=null; save();
+}
+function tollPeriod(o){ return fmtDay(o.R.mon, {month:"short", day:"numeric"})+" – "+fmtDay(addDays(o.R.mon, 5), {month:"short", day:"numeric", year:"numeric"}); }
+function tollFileName(o){ return safeFileName("Tolls "+o.no+" - "+o.billTo+" - "+tollPeriod(o)); }
+/* the tolls of a report, a section for each tag (its truck and route), and the late ones together */
+function tollGroups(o){
+  const by=new Map();
+  o.R.own.forEach(x=>{ const k=x.rec.tag; if(!by.has(k)) by.set(k, []); by.get(k).push(x); });
+  const sort=a=>a.sort((p, q)=>(p.t.day+(p.t.in||p.t.at)).localeCompare(q.t.day+(q.t.in||q.t.at)));
+  return {tags:[...by.keys()].sort(natural).map(k=>{ const xs=sort(by.get(k)), tk=xs[0].tk, row=xs.find(x=>x.row); return {tag:k, xs:xs, head:"E-ZPass tag "+k+(tk ? " · "+title("truck", tk) : "")+(row ? " · route "+row.row.f.num : "")}; }), late:sort(o.R.late.slice())};
+}
+function tollReportHTML(o){
+  const G=tollGroups(o), drv=o.R.own.some(x=>tollDriverId(x)), dn=x=>{ const d=byId("driver", tollDriverId(x)); return d ? d.name : ""; };
+  const tr=(x, extra)=>'<tr><td>'+esc(fmtDay(x.t.day, {weekday:"short", month:"short", day:"numeric"}))+'</td><td>'+esc(tollWhen(x.t))+'</td><td>'+esc(tollWhere(x.t))+'</td><td>'+esc(tollWho(x.t.ag))+'</td>'+extra+'<td class="n">'+money2(x.t.amt)+'</td></tr>';
+  const tags=new Set(o.R.own.concat(o.R.late).map(x=>x.rec.tag)).size;
+  return '<div class="op-paper">'
+    +'<div class="iv-ph"><b>'+esc(o.title)+'</b><span>TOLLS</span></div>'
+    +'<p class="iv-sub">Toll reimbursement · each E-ZPass toll on '+esc(o.billTo)+' routes, by tag and day, as E-ZPass charged it.</p>'
+    +'<div class="iv-meta"><div><i>Report number</i>'+esc(o.no)+'</div><div><i>Issue date</i>'+esc(fmtDay(o.issued, {month:"short", day:"numeric", year:"numeric"}))+'</div>'
+    +'<div><i>Bill to</i>'+esc(o.billTo)+'</div><div><i>Tolls</i>'+esc(o.R.n+" on "+plural(tags, "tag"))+'</div>'
+    +'<div><i>Period</i>'+esc(tollPeriod(o))+'</div><div><i>Billing company</i>'+esc(o.company || "—")+'</div></div>'
+    +G.tags.map(g=>'<p class="iv-sec zp">'+esc(g.head)+'</p><table><thead><tr><th>Date</th><th>Time</th><th>Where</th><th>Paid to</th>'+(drv ? '<th>Driver</th>' : '')+'<th class="n">Amount</th></tr></thead><tbody>'
+      +g.xs.map(x=>tr(x, drv ? '<td>'+esc(dn(x))+'</td>' : '')).join("")
+      +'<tr class="zp-sub"><td colspan="'+(drv ? 5 : 4)+'">'+esc("Tag "+g.tag+": "+plural(g.xs.length, "toll"))+'</td><td class="n">'+money2(zp2(g.xs.reduce((n, x)=>n+x.t.amt, 0)))+'</td></tr></tbody></table>').join("")
+    +(G.late.length ? '<p class="iv-sec zp">Tolls from earlier weeks, in after their report</p><table><thead><tr><th>Date</th><th>Time</th><th>Where</th><th>Paid to</th><th>Tag</th><th class="n">Amount</th></tr></thead><tbody>'
+      +G.late.map(x=>tr(x, '<td>'+esc(x.rec.tag)+'</td>')).join("")
+      +'<tr class="zp-sub"><td colspan="5">'+esc("Earlier weeks: "+plural(G.late.length, "toll"))+'</td><td class="n">'+money2(zp2(G.late.reduce((n, x)=>n+x.t.amt, 0)))+'</td></tr></tbody></table>' : '')
+    +'<div class="iv-tot"><span>Tolls: '+o.R.n+'</span><span>Total to pay back: '+money2(o.R.total)+'</span></div>'
+    +'<p class="iv-fine">The E-ZPass statement for these tags is attached.</p></div>';
+}
+/* the report as its own document, for the PDF and for printing (closing tags written "<\/", as for invoices) */
+function tollReportDoc(o){
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(tollFileName(o))+'<\/title><style>body{margin:0;background:#fff}'+INV_CSS+TOLL_CSS
+    +'.op-paper{border:0;border-radius:0;padding:0}@page{size:letter;margin:0.55in}<\/style><\/head><body>'+tollReportHTML(o)+'<\/body><\/html>';
+}
+/* the report as an Excel workbook, laid out like the invoice, its sums as formulas */
+function tollReportXlsx(o){
+  const W=xlsxCells(), str=W.str, nm=W.nm, merges=W.merges, G=tollGroups(o), drv=o.R.own.some(x=>tollDriverId(x)), dn=x=>{ const d=byId("driver", tollDriverId(x)); return d ? d.name : ""; };
+  const tags=new Set(o.R.own.concat(o.R.late).map(x=>x.rec.tag)).size;
+  str("A1", o.title, 1); str("E1", "TOLLS", 2); merges.push("A1:D2", "E1:F2");
+  str("A3", "Toll reimbursement · each E-ZPass toll on "+o.billTo+" routes, by tag and day, as E-ZPass charged it.", 3); merges.push("A3:F3");
+  str("A5", "REPORT NUMBER", 4); str("B5", o.no, 5); str("D5", "ISSUE DATE", 4); nm("E5", W.serial(o.issued), 6);
+  str("A6", "BILL TO", 4); str("B6", o.billTo, 5); str("D6", "TOLLS", 4); str("E6", o.R.n+" on "+plural(tags, "tag"), 5);
+  str("A7", "PERIOD START", 4); nm("B7", W.serial(o.R.mon), 6); str("D7", "PERIOD END", 4); nm("E7", W.serial(addDays(o.R.mon, 5)), 6);
+  str("A8", "BILLING COMPANY", 4); str("B8", o.company || "", 5);
+  merges.push("B5:C5", "E5:F5", "B6:C6", "E6:F6", "B7:C7", "E7:F7", "B8:F8");
+  let r=10; const subs=[];
+  const section=(head, xs, fifth, five, label)=>{
+    str("A"+r, head, 7); merges.push("A"+r+":F"+r); r++;
+    ["DATE", "TIME", "WHERE", "PAID TO", fifth, "AMOUNT"].forEach((h, i)=>str(String.fromCharCode(65+i)+r, h, 8)); r++;
+    const top=r;
+    xs.forEach(x=>{ nm("A"+r, W.serial(x.t.day), 10); str("B"+r, tollWhen(x.t), 9); str("C"+r, tollWhere(x.t), 9); str("D"+r, tollWho(x.t.ag), 9); str("E"+r, five(x), 9); nm("F"+r, x.t.amt, 12); r++; });
+    str("A"+r, label+": "+plural(xs.length, "toll"), 13); merges.push("A"+r+":E"+r);
+    nm("F"+r, zp2(xs.reduce((n, x)=>n+x.t.amt, 0)), 14, "SUM(F"+top+":F"+(r-1)+")"); subs.push("F"+r); r+=2;
+  };
+  G.tags.forEach(g=>section(g.head, g.xs, drv ? "DRIVER" : "", x=>drv ? dn(x) : "", "Tag "+g.tag));
+  if(G.late.length) section("Tolls from earlier weeks, in after their report", G.late, "TAG", x=>x.rec.tag, "Earlier weeks");
+  str("A"+r, "TOTAL TO PAY BACK", 13); merges.push("A"+r+":E"+r); nm("F"+r, o.R.total, 14, subs.join("+")); r+=2;
+  str("A"+r, "The E-ZPass statement for these tags is attached.", 3); merges.push("A"+r+":F"+r);
+  return xlsxBlob("Tolls", W.cells, merges, [15, 17, 36, 16, 20, 13], [1, 2]);
+}
+async function tollReportOut(kind, o, before){
+  const name=tollFileName(o), undo=before ? {undo:()=>restore(before)} : {};
+  if(kind==="print"){
+    const fr=document.createElement("iframe"); fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    fr.srcdoc=tollReportDoc(o); document.body.appendChild(fr);
+    fr.onload=()=>{ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(err){ toast("Couldn’t print it here. Use Save as Excel instead."); } setTimeout(()=>fr.remove(), 60000); };
+    toast("Toll report "+o.no+" made: "+plural(o.R.n, "toll")+", "+money2(o.R.total), Object.assign({long:true}, undo));
+    return;
+  }
+  if(kind==="xlsx"){
+    const blob=tollReportXlsx(o);
+    if(DESK && DESK.saveFile){ const r=await DESK.saveFile(name+".xlsx", new Uint8Array(await blob.arrayBuffer())); if(r && r.ok) savedToast(r.path, name+".xlsx"); return; }
+    fileOut(blob, name+".xlsx"); toast("Saved “"+name+".xlsx”", undo); return;
+  }
+  const pdf=await DESK.pdf(tollReportDoc(o));
+  if(!pdf || !pdf.ok){ toast("Couldn’t make the PDF. Save it as Excel instead.", {long:true}); return; }
+  const r=await DESK.saveFile(name+".pdf", pdf.data instanceof Uint8Array ? pdf.data : new Uint8Array(pdf.data));
+  if(r && r.ok) savedToast(r.path, name+".pdf");
+}
+
+/* ---------- reading the PDFs in ---------- */
+async function tollFromFiles(files){
+  if(offInTutorial()) return;
+  const pdfs=[...(files||[])].filter(x=>/\.pdf$/i.test(x.name) || x.type==="application/pdf");
+  if(!pdfs.length){ toast("Add the E-ZPass PDF: your account’s transactions, downloaded as a PDF.", {long:true}); return; }
+  const found=[], read=[], bad=[];
+  for(const f of pdfs){
+    let r=null; try{ r=tollRead(await pdfText(f)); }catch(err){ r=null; }
+    if(r && r.tolls.length){ read.push(f); r.tolls.forEach(t=>{ t.file=f.name; found.push(t); }); } else bad.push(f.name);
+  }
+  if(!found.length){ toast("Couldn’t find tolls in "+(bad.length===1 ? "“"+bad[0]+"”" : "these PDFs")+". Use the PDF of your E-ZPass transactions (the Transaction View).", {long:true}); return; }
+  tollReadDialog(found, read, bad);
+}
+function tollPick(){
+  if(offInTutorial()) return;
+  const inp=document.createElement("input"); inp.type="file"; inp.accept="application/pdf,.pdf"; inp.multiple=true; inp.hidden=true;
+  inp.addEventListener("change", ()=>{ const fs=inp.files; inp.remove(); if(fs && fs.length) tollFromFiles(fs); });
+  document.body.appendChild(inp); inp.click();
+}
+/* what was read, split by tag, each tag's truck picked (the one it's on is picked already), before it's kept */
+function tollReadDialog(found, files, bad){
+  const have=new Set(); S.tolls.forEach(r=>r.list.forEach(t=>have.add(t.k)));
+  const seen=new Set(), fresh=found.filter(t=>{ if(have.has(t.k) || seen.has(t.k)) return false; seen.add(t.k); return true; }), dupes=found.filter(t=>have.has(t.k)).length;
+  const D=d=>fmtDay(d, {month:"short", day:"numeric"}), all=found.map(t=>t.day).sort(), days=fresh.map(t=>t.day).sort();
+  if(!fresh.length){ toast((found.length===1 ? "This toll is" : "All "+found.length+" tolls in "+(files.length===1 ? "this PDF" : "these PDFs")+" are")+" already here.", {long:true, action:{label:"Open Tolls", fn:()=>opsShow("tolls", all[all.length-1])}}); return; }
+  const tags=[...new Set(fresh.map(t=>t.tag))].sort(natural), trucks=S.trucks.filter(t=>!isClosed(t)).sort(SORT.truck), keepOk=!!(CLOUD && CL.user);
+  const rows=tags.map(tag=>{
+    const x=fresh.filter(t=>t.tag===tag), ds=x.map(t=>t.day).sort(), cur=zpTruckOf(tag);
+    return '<div class="zp-d" role="row"><span><b>'+esc(tag)+'</b></span><span class="c">'+esc(plural(x.length, "toll"))+'</span><span>'+esc(D(ds[0])+(ds[0]!==ds[ds.length-1] ? " – "+D(ds[ds.length-1]) : ""))+'</span>'
+      +'<span class="c"><b>'+money2(zp2(x.reduce((n, t)=>n+t.amt, 0)))+'</b></span>'
+      +'<span class="zp-pick'+(cur ? "" : " need")+'"><select class="inp" name="tk_'+esc(tag)+'" aria-label="'+esc("Truck for tag "+tag)+'"><option value="">No truck yet</option>'
+      +trucks.concat(cur && trucks.indexOf(cur)<0 ? [cur] : []).map(t=>'<option value="'+t.id+'"'+(cur && cur.id===t.id ? " selected" : "")+'>'+esc(title("truck", t))+'</option>').join("")+'</select></span></div>';
+  }).join("");
+  dialog({title:"Tolls read from "+(files.length===1 ? "the E-ZPass PDF" : files.length+" E-ZPass PDFs"), ok:"Add "+plural(fresh.length, "toll"), kind:"zp-add", cls:"opinv",
+    body:'<p class="fhelp">'+esc(plural(fresh.length, "toll")+" from "+D(days[0])+" to "+D(days[days.length-1])+", "+money2(zp2(fresh.reduce((n, t)=>n+t.amt, 0)))+", split by tag."
+        +(dupes ? " "+(dupes===1 ? "1 toll is" : dupes+" tolls are")+" already here, so "+(dupes===1 ? "it’s" : "they’re")+" left out." : "")+" Pick the truck each tag is on: the app remembers it.")+'</p>'
+      +(bad.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("No tolls found in "+niceList(bad.map(n=>"“"+n+"”"))+".")+'</span></p>' : '')
+      +'<div class="zp-dt" role="table" aria-label="Each tag"><div class="zp-d h" role="row"><span>Tag</span><span class="c">Tolls</span><span>Days</span><span class="c">Amount</span><span>On truck</span></div>'+rows+'</div>'
+      +(keepOk ? '<label class="ck-line" for="zp_keep"><input type="checkbox" id="zp_keep" name="keep" checked> Keep the PDF'+(files.length>1 ? "s" : "")+' with your documents</label>' : ''),
+    init:f=>{ $$("select[name^='tk_']", f).forEach(s=>s.addEventListener("change", ()=>s.closest(".zp-pick").classList.toggle("need", !s.value))); },
+    onOk:f=>{
+      const before=snap(), picks={};
+      tags.forEach(tag=>{ const el=f.elements["tk_"+tag]; picks[tag]=el ? el.value : ""; });
+      const byFile=tollAdd(fresh, picks, Date.now());
+      MNC=null; save(); render();
+      const keep=keepOk && f.elements.keep && f.elements.keep.checked, done=[...new Set(days.map(mondayOf))].filter(m=>addDays(m, 5)<todayISO()), show=done.length ? done[done.length-1] : mondayOf(days[days.length-1]);
+      return ()=>{
+        opsShow("tolls", show);
+        toast(plural(fresh.length, "toll")+" added: "+plural(tags.length, "tag")+", "+D(days[0])+" – "+D(days[days.length-1]), {long:true, undo:()=>restore(before)});
+        if(keep) files.forEach(file=>{ const ids=byFile[file.name]; if(ids && ids.length) tollKeepPdf(file, ids); });
+      };
+    }});
+}
+/* the tolls kept, a week and a tag at a time; returns the records each file's tolls went in */
+function tollAdd(list, picks, now){
+  const byFile={}, recs=new Set(), first=list.map(t=>mondayOf(t.day)).sort()[0];
+  Object.keys(picks).forEach(tag=>{ const cur=zpTruckOf(tag); if(picks[tag]!==(cur ? cur.id : "")) tollLink(tag, picks[tag], first); });
+  list.forEach(t=>{
+    const mon=mondayOf(t.day), id=tollId(mon, t.tag);
+    let r=S.tolls.find(x=>x.id===id);
+    if(!r){ const tk=zpTruckOf(t.tag); r={id:id, mon:mon, tag:t.tag, truck:tk ? tk.id : "", list:[], docs:[], created:now, updated:now}; S.tolls.push(r); }
+    else if(!r.truck){ const tk=zpTruckOf(t.tag); if(tk) r.truck=tk.id; }
+    r.list.push({k:t.k, day:t.day, at:t.at, in:t.in, ag:t.ag, from:t.from, to:t.to, lane:t.lane, amt:t.amt, posted:t.posted, added:now, pay:"", drv:"", rep:""});
+    recs.add(r);
+    const b=byFile[t.file]=byFile[t.file]||[]; if(b.indexOf(id)<0) b.push(id);
+  });
+  recs.forEach(r=>{ r.list.sort((a, b)=>(a.day+(a.in||a.at)).localeCompare(b.day+(b.in||b.at))); touch(r); });
+  return byFile;
+}
+/* the PDF kept with the documents (online), and with the weeks its tolls went in */
+async function tollKeepPdf(file, ids){
+  if(!CLOUD || !CL.user) return;
+  try{
+    const ts=S.tolls.filter(r=>ids.indexOf(r.id)>=0).reduce((a, r)=>a.concat(r.list), []).map(t=>t.day).sort(), D=d=>fmtDay(d, {month:"short", day:"numeric"});
+    const bytes=new Uint8Array(await file.arrayBuffer()), fileId=uid("f"), parts=await putFile(fileId, bytes, ()=>{});
+    const d={id:uid("d"), name:"E-ZPass tolls"+(ts.length ? " "+D(ts[0])+" – "+D(ts[ts.length-1]) : ""), ext:extOf(file.name) || "pdf", mime:file.type||"application/pdf", kind:docKindOf(file.name, file.type),
+      size:bytes.length, file:fileId, parts:parts, storeId:"", driverId:"", tags:["E-ZPass"], created:Date.now(), updated:Date.now()};
+    fillDocType(d, bytes);
+    docCache.set(fileId, new Blob([bytes], {type:d.mime}));
+    S.docs.push(d);
+    ids.forEach(id=>{ const r=S.tolls.find(x=>x.id===id); if(r && r.docs.indexOf(d.id)<0){ r.docs.push(d.id); touch(r); } });
+    save(); render();
+  }catch(err){ toast("Couldn’t keep “"+file.name+"” with your documents"+(navigator.onLine ? ". Try again." : ": no internet."), {long:true}); }
+}
+
+/* ---------- the tab ---------- */
+function vOpsTolls(){
+  const mon=opsWeek(), u=OU(), today=todayISO(), D=d=>fmtDay(d, {weekday:"short", month:"short", day:"numeric"});
+  let h=opsBar();
+  if(!S.tolls.length) return h+'<div class="board-hint">'+ic("map")+'<span><b>No tolls yet.</b> Download your E-ZPass transactions as a PDF and drop it on this page, or use Add tolls. Its tolls are split by tag, each tag goes with its truck, and each week’s toll report for the company is made here.</span>'
+    +'<button type="button" class="btn sm" data-act="zp-add">'+ic("upload")+'Add tolls</button></div>';
+  const xs=ledger(mon).tolls, tags=[...new Set(xs.map(x=>x.rec.tag))].sort(natural), sum=a=>zp2(a.reduce((n, x)=>n+x.t.amt, 0));
+  /* every company's tolls: still to pay back (sent or not), and paid back */
+  const pks=tollPayersAll(); let sent=0, open=0, late=0, paid=0, stN=0, stAny=0;
+  pks.forEach(pk=>{ const P=tollPayback(pk); paid+=P.paid; P.weeks.forEach(w=>{ sent+=w.left; open+=w.open; if(w.late) late+=w.left; }); stN+=stmts(pk).filter(x=>num(x.tolls)>0).length; stAny+=stmts(pk).length; });
+  const owed=zp2(sent+open), name=pks.length===1 ? payerName(pks[0]) : "the companies";
+  h+='<div class="mw-heads">'
+    +mnHead("amber", "map", "This week’s tolls", money2(sum(xs)), esc(plural(xs.length, "toll")+" on "+plural(tags.length, "tag")), "", "")
+    +mnHead("red", "clock", "Not paid back yet", money2(owed), esc(owed>=0.01 ? [open>=0.01 ? money2(open)+" not sent yet" : "", sent>=0.01 ? money2(sent)+" sent" : ""].filter(Boolean).join(" · ") : "every toll sent is paid back"),
+      late>=0.01 ? esc(money2(late)+" was due and isn’t paid back") : !stN && stAny ? esc("None of "+name+"’s statements has tolls on it yet") : "", late>=0.01 || (!stN && stAny) ? "bad" : "")
+    +mnHead("green", "download", "Paid back", money2(paid), esc(stN ? "on "+plural(stN, "statement") : "on "+name+"’s statements"), "", "")
+    +'</div>';
+  const end=addDays(mon, 5);
+  if(mon<=mondayOf(today) && addDays(end, 7)>=today) h+='<p class="mw-terms">'+ic("info")+'<span>Port Authority tolls (Outerbridge, Goethals, G.W. Bridge) can take up to 6 days to show up. One that comes in after its week’s report goes on the next report.</span></p>';
+  if(!xs.length) h+='<p class="op-none">No tolls in the week of '+esc(weekRange(mon))+'.</p>';
+  else{
+    const sel=tags.indexOf(u.tag)>=0 ? u.tag : tags[0], sunday=xs.some(x=>x.t.day===addDays(mon, 6)), days=[0,1,2,3,4,5].concat(sunday ? [6] : []).map(i=>addDays(mon, i));
+    const cols=' style="grid-template-columns:minmax(220px,1.3fr) repeat('+days.length+',minmax(84px,1fr)) 60px 112px"', trucks=S.trucks.filter(t=>!isClosed(t)).sort(SORT.truck);
+    const opts=tk=>'<option value="">No truck yet</option>'+trucks.concat(tk && trucks.indexOf(tk)<0 ? [tk] : []).map(t=>'<option value="'+t.id+'"'+(tk===t ? " selected" : "")+'>'+esc(title("truck", t))+'</option>').join("");
+    h+='<section class="op-box" aria-labelledby="zpGrid"><div class="op-box-h"><h2 id="zpGrid">Each tag, day by day</h2><span class="n">Pick each tag’s truck once. Click a tag to see its tolls.</span></div><div class="zp-gw" role="table" aria-labelledby="zpGrid">'
+      +'<div class="zp-g h" role="row"'+cols+'><span>Tag and truck</span>'+days.map(d=>'<span class="c">'+esc(D(d))+'</span>').join("")+'<span class="c">Tolls</span><span class="c">Total</span></div>'
+      +tags.map(tag=>{
+        const rs=xs.filter(x=>x.rec.tag===tag), tk=rs[0].tk, row=rs[0].row, nf=rs.filter(x=>!x.t.pay && tollFlag(x)).length;
+        const who=row ? "Route "+row.f.num+(row.f.driverName ? " · "+shortName({name:row.f.driverName}) : "") : tk ? "Not on a running route" : "";
+        return '<div class="zp-g'+(tag===sel ? " sel" : "")+'" role="row"'+cols+'><span class="zp-tag'+(tk ? "" : " need")+'"><button type="button" class="zp-tagb" data-act="zp-tag" data-v="'+esc(tag)+'" aria-pressed="'+(tag===sel)+'">'+esc(tag)+'</button>'
+          +'<select class="inp" data-zptag="'+esc(tag)+'" data-w="'+mon+'" aria-label="'+esc("Truck for tag "+tag)+'">'+opts(tk)+'</select>'
+          +(who || nf ? '<small>'+esc(who+(nf ? (who ? " · " : "")+plural(nf, "toll")+" to look at" : ""))+'</small>' : '')+'</span>'
+          +days.map(d=>{ const x=rs.filter(y=>y.t.day===d); return x.length ? '<button type="button" class="c" data-act="zp-tag" data-v="'+esc(tag)+'" aria-label="'+esc(tag+", "+D(d)+": "+plural(x.length, "toll")+", "+money2(sum(x)))+'"><b>'+money2(sum(x))+'</b><small>'+esc(plural(x.length, "toll"))+'</small></button>' : '<span class="c dim">–</span>'; }).join("")
+          +'<span class="c">'+rs.length+'</span><span class="c"><b>'+money2(sum(rs))+'</b></span></div>';
+      }).join("")
+      +(tags.length>1 ? '<div class="zp-g sum" role="row"'+cols+'><span>The week</span>'+days.map(d=>{ const x=xs.filter(y=>y.t.day===d); return '<span class="c">'+(x.length ? money2(sum(x)) : '<span class="dim">–</span>')+'</span>'; }).join("")
+        +'<span class="c">'+xs.length+'</span><span class="c"><b>'+money2(sum(xs))+'</b></span></div>' : '')
+      +'</div></section>';
+    /* the tag picked: every toll, who drove that day, and anything worth a look */
+    const rs=xs.filter(x=>x.rec.tag===sel).sort((p, q)=>(p.t.day+(p.t.in||p.t.at)).localeCompare(q.t.day+(q.t.in||q.t.at))), tk=rs[0].tk, row=rs.find(x=>x.row); let prev="";
+    h+='<section class="op-box" aria-labelledby="zpList"><div class="op-box-h"><h2 id="zpList">'+esc("Tag "+sel+": every toll")+'</h2><span class="n">'+esc([plural(rs.length, "toll"), money2(sum(rs)), tk ? title("truck", tk) : "No truck yet", row ? "route "+row.row.f.num : ""].filter(Boolean).join(" · "))+'</span></div>'
+      +'<div class="zp-gw"><div class="zp-l h"><span>Day</span><span>Time</span><span>Where</span><span>Paid to</span><span>Driver</span><span class="c">Amount</span><span>Look at</span></div>'
+      +rs.map(x=>{
+        const t=x.t, same=t.day===prev, dv=byId("driver", tollDriverId(x)), fl=tollFlag(x), dd=t.pay==="driver" ? byId("driver", t.drv) : null; prev=t.day;
+        const chk=t.pay==="us" ? '<span class="x">Left off the report</span>' : t.pay==="driver" ? '<span class="w">'+esc("Out of "+(dd ? shortName(dd) : "a driver")+"’s pay")+'</span>'
+          : fl ? '<span class="w">'+esc(fl)+'</span>' : t.posted>end ? '<span class="x">'+esc("Showed up "+fmtDay(t.posted, {month:"short", day:"numeric"}))+'</span>' : '';
+        return '<button type="button" class="zp-l'+(same ? " nd" : "")+(t.pay==="us" ? " off" : "")+'" data-act="zp-toll" data-v="'+esc(x.rec.id+"|"+t.k)+'" aria-label="'+esc(D(t.day)+", "+tollWhen(t)+", "+tollWhere(t)+", "+money2(t.amt)+(fl ? ". "+fl : "")+". Open it")+'">'
+          +'<span class="zd">'+(same ? "" : '<b>'+esc(D(t.day))+'</b>')+'</span><span class="tm">'+esc(tollWhen(t))+'</span><span class="zw">'+esc(tollWhere(t))+'</span><span class="dim zt">'+esc(tollWho(t.ag))+'</span>'
+          +'<span class="dim zv">'+esc(dv ? shortName(dv) : "")+'</span><span class="c">'+money2(t.amt)+'</span><span class="zk">'+chk+'</span></button>';
+      }).join("")+'</div></section>';
+  }
+  /* every week: its report and whether it's paid back */
+  const mons=[...new Set(S.tolls.map(r=>r.mon))].sort().reverse(), cur=mondayOf(today), when=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"});
+  h+='<div class="mw-h2"><h2>Every week</h2></div><div class="op-stw"><div class="mw-t zp-w" role="table" aria-label="Every week"><div class="r h"><span>Week ending</span><span class="c">Tolls</span><span class="c">Tags</span><span class="c">Amount</span><span>Toll report</span><span>Paid back</span></div>'
+    +mons.map(m=>{
+      const ys=ledger(m).tolls, n=new Set(ys.map(x=>x.rec.tag)).size, ps=[...new Set(ys.filter(x=>!x.t.pay).map(x=>x.pk).filter(Boolean))], nm=pk=>ps.length>1 ? payerName(pk)+": " : "";
+      const rep=m>=cur ? '<span class="zp-due">This week, still going</span>' : ps.map(pk=>{ const rr=tollRepRec(pk, m), since=rr ? ys.filter(x=>x.pk===pk && !x.t.pay && !x.t.rep).length : 0;
+          return rr ? '<span class="'+(since ? "zp-over" : "zp-ok")+'">'+esc(nm(pk)+"Report "+rr.no+", made "+when(rr.made)+(since ? ". "+plural(since, "toll")+" came in after it: "+(since===1 ? "it goes" : "they go")+" on the next one" : ""))+'</span>'
+            : '<span class="zp-over">'+esc(nm(pk)+"Not made yet")+'</span>'; }).join("<br>") || '<span class="zp-due">'+(ys.length && ys.every(x=>x.t.pay) ? "None on a report" : "No company yet: put its truck on a route")+'</span>';
+      const pb=ps.map(pk=>{ const s=tollState(pk, m); return s && s.text!=="Not sent yet" ? '<span class="zp-'+s.cls+'">'+esc(nm(pk)+s.text)+'</span>' : ''; }).filter(Boolean).join("<br>") || '<span class="zp-due">–</span>';
+      return '<button type="button" class="r'+(m===mon ? " cur" : "")+'" data-act="zp-week" data-v="'+m+'" aria-label="'+esc("Week ending "+fmtDay(addDays(m, 5))+": open it")+'"><span><b>'+esc(fmtDay(addDays(m, 5), {month:"short", day:"numeric"}))+'</b></span>'
+        +'<span class="c">'+ys.length+'</span><span class="c">'+n+'</span><span class="c wk">'+money2(sum(ys))+'</span><span>'+rep+'</span><span>'+pb+'</span></button>';
+    }).join("")+'</div></div>';
+  return h+'<p class="op-meta">Click a week to open it. A company pays its tolls back on its weekly statement: put what a statement paid back in it (Settlements, “Tolls paid back on it”), and it pays the oldest weeks sent first.</p>';
+}
+/* a toll: what it was, who drove that day, and who pays it back */
+function tollDialog(rid, k){
+  if(offInTutorial()) return;
+  const r=S.tolls.find(x=>x.id===rid), t=r && r.list.find(y=>y.k===k); if(!t) return;
+  const x=ledger(r.mon).tolls.find(y=>y.t===t) || {t:t, rec:r, tk:tollTruck(r), row:null, pk:tollSolePayer()};
+  const dv=byId("driver", tollDriverId(x)), fl=tollFlag(x), co=x.pk ? payerName(x.pk) : "", rp=t.rep ? S.tollreps.find(y=>y.id===t.rep) : null;
+  const drivers=S.drivers.filter(d=>isHiredish(d) || d.id===t.drv || (dv && d.id===dv.id)).sort(SORT.driver), pickD=t.drv || (dv ? dv.id : "");
+  const fact=(l, v)=>v ? '<div><i>'+esc(l)+'</i><span>'+esc(v)+'</span></div>' : '';
+  dialog({title:tollWhere(t)+" · "+fmtDay(t.day, {weekday:"short", month:"short", day:"numeric"}), ok:"Save", kind:"zp-toll",
+    extra:'<button type="button" class="btn danger left" data-zp-del>'+ic("trash")+'Delete</button>',
+    body:'<div class="zp-facts">'+fact("Amount", money2(t.amt))+fact("When", tollWhen(t))+fact("Paid to", tollWho(t.ag)+(t.lane ? ", lane "+t.lane : ""))+fact("E-ZPass tag", r.tag)
+      +fact("Truck", x.tk ? title("truck", x.tk) : "No truck yet")+fact("Route", x.row ? x.row.f.num : "")+fact("Driver that day", dv ? dv.name : "")
+      +fact("Showed up", t.posted && t.posted!==t.day ? fmtDay(t.posted, {weekday:"short", month:"short", day:"numeric"}) : "")+fact("On a toll report", rp ? "Report "+rp.no+", made "+fmtDay(isoOf(new Date(rp.made)), {month:"short", day:"numeric"}) : "")+'</div>'
+      +(fl ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(fl)+'.</span></p>' : '')
+      +mnFld("zt_pay", "Who pays it back", '<select id="zt_pay" name="pay" class="inp"><option value="">'+esc((co || "The company")+": it goes on the toll report")+'</option>'
+        +'<option value="us"'+(t.pay==="us" ? " selected" : "")+'>Nobody: leave it off the toll report</option><option value="driver"'+(t.pay==="driver" ? " selected" : "")+'>A driver: take it out of their pay</option></select>')
+      +'<div id="zt_dbox">'+mnFld("zt_drv", "Whose pay", '<select id="zt_drv" name="drv" class="inp"><option value="">Pick the driver</option>'+drivers.map(d=>'<option value="'+d.id+'"'+(d.id===pickD ? " selected" : "")+'>'+esc(d.name)+'</option>').join("")+'</select>')+'</div>'
+      +(rp ? '<p class="fhelp">'+esc("It’s on report "+rp.no+" already: if it comes off, tell "+(co || "them")+".")+'</p>' : ''),
+    init:(f, close)=>{
+      const sync=()=>{ $("#zt_dbox", f).hidden=f.elements.pay.value!=="driver"; };
+      f.elements.pay.addEventListener("change", sync); sync();
+      const del=$("[data-zp-del]", f.closest(".dlg") || f);
+      if(del) del.addEventListener("click", ()=>{ close(); const before=snap(); r.list=r.list.filter(y=>y!==t); if(r.list.length) touch(r); else S.tolls=S.tolls.filter(y=>y!==r); MNC=null; save(); render(); toast("Toll deleted", {undo:()=>restore(before)}); });
+    },
+    onOk:f=>{
+      const pay=f.elements.pay.value==="us" || f.elements.pay.value==="driver" ? f.elements.pay.value : "", drv=pay==="driver" ? f.elements.drv.value : "";
+      if(pay==="driver" && !drv){ f.elements.drv.focus(); return "Pick whose pay it comes out of."; }
+      if(pay===t.pay && drv===t.drv) return;
+      const before=snap(), d=byId("driver", drv);
+      t.pay=pay; t.drv=drv; touch(r); MNC=null; save(); render();
+      return ()=>toast(pay==="us" ? "Left off the toll report: "+money2(t.amt) : pay==="driver" ? money2(t.amt)+" comes out of "+(d ? d.name : "the driver")+"’s pay" : "Back on the toll report: "+money2(t.amt), {undo:()=>restore(before)});
+    }});
+}
+
 /* ---------- days that didn't run, and locking a week ---------- */
 function moneyRedraw(){ MNC=null; save(); renderPage(); renderTop(); }
 function toggleDay(rid, iso){
@@ -10229,6 +11374,8 @@ function toggleDay(rid, iso){
   const r=byId("route", rid), was=dayOff(mon, rid, iso), before=snap(), rd=runDay(rid, iso);
   /* a day before the route's driver starts isn't counted: their start date is what changes it */
   const lr=ledger(mon).rows.find(x=>x.f.route===rid), lc=lr && lr.days[iso];
+  /* the week's statement is in and this day wasn't marked, so it wasn't billed: Operations is where it's marked */
+  if(lc && lc.why==="notbilled"){ toast("Not marked in Operations, and "+payerName(payerKey(lr.f.payer))+"’s statement for this week is in. If it ran, mark it there.", {long:true, action:{label:"Open Operations", fn:()=>opsShow("week", iso)}}); return; }
   if(lc && lc.why==="notstarted"){ const f=lr.f;
     toast((f.driverName || "The driver")+" starts "+fmtDay(f.driverStart, {weekday:"long", month:"short", day:"numeric"})+", so this day isn’t counted.", f.driver && byId("driver", f.driver) ? {action:{label:"Change the start date", fn:()=>openSheet("driver", f.driver, {focus:"f_start"})}} : {}); return; }
   /* a no-show marked in Operations is changed there */
@@ -10285,20 +11432,21 @@ function wireMnFile(f, px){
   });
 }
 /* the file goes up after the form closes, then the entry points at it */
-async function attachMnFile(entryId, file, name, owner, tag){
+/* quiet: no word about it unless it fails (a statement's own message stays up, with its Undo) */
+async function attachMnFile(entryId, file, name, owner, tag, quiet){
   if(!CLOUD || !CL.user){ toast("Receipts and statements are kept online, so they need you signed in to the desktop app.", {long:true}); return; }
   try{
     const bytes=new Uint8Array(await file.arrayBuffer()), fileId=uid("f");
-    toast("Adding the "+tag.toLowerCase()+"…", {long:true});
-    const parts=await putFile(fileId, bytes, p=>toast("Adding the "+tag.toLowerCase()+" · "+Math.round(p*100)+"%", {long:true}));
+    if(!quiet) toast("Adding the "+tag.toLowerCase()+"…", {long:true});
+    const parts=await putFile(fileId, bytes, p=>{ if(!quiet) toast("Adding the "+tag.toLowerCase()+" · "+Math.round(p*100)+"%", {long:true}); });
     const d={id:uid("d"), name:name, ext:extOf(file.name), mime:file.type||"", kind:docKindOf(file.name, file.type), size:bytes.length, file:fileId, parts:parts, storeId:"", driverId:"", tags:[tag], created:Date.now(), updated:Date.now()};
     fillDocType(d, bytes);
     setDocOwner(d, owner);
     docCache.set(fileId, new Blob([bytes], {type:d.mime||"application/octet-stream"}));
     S.docs.push(d);
-    const e=S.money.find(x=>x.id===entryId); if(e){ e.docId=d.id; touch(e); }
+    const e=S.money.find(x=>x.id===entryId) || S.settlements.find(x=>x.id===entryId); if(e){ e.docId=d.id; touch(e); }
     save(); render();
-    toast(tag+" added. It’s with your documents too.");
+    if(!quiet) toast(tag+" added. It’s with your documents too.");
   }catch(err){ toast("Couldn’t add the "+tag.toLowerCase()+(navigator.onLine ? ". Try again." : ": no internet."), {long:true}); }
 }
 /* hire: a hiring cost (a drug test, a background check…), for a driver who's often still being hired: the drivers come
@@ -11366,7 +12514,7 @@ function searchAll(q){
       out.push({type:"driver", e:d, label:title("driver",d), sub:[stageOf("driver",d.stage).name, s ? storeName(s) : "", fmtPhone(d.phone)].filter(Boolean).join(" · ")});
   });
   S.trucks.slice().sort(SORT.truck).forEach(tk=>{
-    if(hit([tk.unit, tk.ymm, tk.vendor, tk.branch, tk.vin, tk.plate, tk.location, tk.state, tk.state&&stateName(tk.state), configLabel(tk)].join(" ")))
+    if(hit([tk.unit, tk.ymm, tk.vendor, tk.branch, tk.vin, tk.plate, tk.ezpass, tk.location, tk.state, tk.state&&stateName(tk.state), configLabel(tk)].join(" ")))
       out.push({type:"truck", e:tk, label:title("truck",tk), sub:[configLabel(tk), stageOf("truck",tk.stage).name].filter(Boolean).join(" · ")});
   });
   S.stores.slice().sort((a,b)=>natural(a.num,b.num)).forEach(s=>{
@@ -11507,6 +12655,7 @@ function clearExample(){
   S.weeks.forEach(w=>{ Object.keys(w.off||{}).forEach(rid=>{ if(gone[rid]) delete w.off[rid]; }); if(w.locked && w.locked.routes) w.locked.routes=w.locked.routes.filter(f=>!gone[f.route]); });
   S.weeks=S.weeks.filter(w=>Object.keys(w.off||{}).length || (w.locked && w.locked.routes && w.locked.routes.length));
   S.runs=S.runs.filter(x=>!x.ex && !gone[x.route]);
+  S.settlements=S.settlements.filter(x=>!x.ex);
   save(); render();
   toast("Example data cleared", {undo:()=>restore(before)});
 }
@@ -11588,7 +12737,7 @@ function loadExample(){
   const r1142=S.routes.find(r=>r.ex && r.num==="1142");
   if(r1142){ for(let d=r1142.start; d<todayISO(); d=addDays(d, 1)) if(dow(d)!==0) setRunDay(r1142.id, d, {st:"done"}); S.runs.forEach(x=>{ if(x.route===r1142.id) x.ex=true; }); }
 
-  /* a few tasks, so the planner on Home has something on it */
+  /* a few tasks, so the pages they're linked to have something on them */
   const tk=o=>S.tasks.push(Object.assign({id:uid("k"), ex:true, done:{}, created:now, updated:now, details:"", time:"", end:"", link:"", repeat:"", until:"", remind:""}, o));
   const who=n=>{ const d=S.drivers.find(x=>x.ex && x.name===n); return d ? "driver:"+d.id : ""; }, today=todayISO();
   /* two of them were put on the list from a checklist step, so they tick it off too */
@@ -11613,7 +12762,7 @@ function loadExample(){
    ends. A guide card points at one thing at a time, says what it is in
    plain words, and moves on by itself once that thing has been done.
    ============================================================ */
-const TUT={on:false, i:0, real:null, realView:"home", filled:false, shown:"", missSince:0, scroll:false};
+const TUT={on:false, i:0, real:null, realView:"ops", filled:false, shown:"", missSince:0, scroll:false};
 const PARTS=["Your route","Your driver","Your truck","Put it together"];
 function tapWord(){ return matchMedia("(pointer:coarse)").matches ? "Tap" : "Click"; }
 function tapLow(){ return tapWord().toLowerCase(); }
@@ -11647,7 +12796,7 @@ const TSTEPS=[
 
   {id:"routes-tab", part:0,
     title:()=>"First, go to Routes",
-    text:()=>"Home is your planner, with your tasks on a calendar. Stores and their routes are added on the Routes tab. "+tapWord()+" "+bold("Routes")+" "+navWhere()+".",
+    text:()=>"Operations is where you mark each day’s work once routes are running. Stores and their routes are added on the Routes tab. "+tapWord()+" "+bold("Routes")+" "+navWhere()+".",
     target:()=>!sheet.open && !dialog.active ? $('#rail [data-nav="routes"]') : null,
     when:()=>VIEW==="routes" || dlgIs("store") || S.stores.length>0,
     doIt:()=>go("routes"),
@@ -11784,7 +12933,7 @@ const TSTEPS=[
   {id:"route-log", part:3, info:true, needs:["route"],
     title:()=>"Last thing: calls and problems",
     text:()=>sheetTab("route")==="notes"
-      ? "Write down calls and problems in this box. Pick "+bold("Issue")+" for a problem, like a truck company that won’t release a truck, and it shows in red on Home until you mark it fixed."
+      ? "Write down calls and problems in this box. Pick "+bold("Issue")+" for a problem, like a truck company that won’t release a truck, and it shows in red until you mark it fixed."
       : "Calls and problems are written down under "+bold("Notes and calls")+". Open it to see where.",
     target:()=>!sheetOn("route", tRoute()) ? null : sheetTab("route")==="notes" ? $("#sheet .composer") : $("#shTab-notes"),
     fix:()=>{ if(dialog.active) dialog.active.close(); openSheet("route", tRoute().id); setSheetTab("notes"); }},
@@ -11804,8 +12953,8 @@ function tutStart(){
   TUT.real=S; TUT.realView=VIEW; TUT.on=true; SANDBOX=true;
   /* the practice runs on the stages the app came with, so its steps (and the tutorial's words) match */
   S=blank(); useFlows(S.flows);
-  VIEW="home";
-  if(location.hash!=="#home") history.replaceState(null, "", "#home");
+  VIEW="ops";
+  if(location.hash!=="#ops") history.replaceState(null, "", "#ops");
   window.scrollTo(0,0);
   render();
   tutGo(0);
@@ -11819,7 +12968,7 @@ function tutEnd(msg){
   S.drivers.forEach(d=>{ delete PHOTOS[d.id]; });
   S=TUT.real; TUT.real=null; TUT.on=false; SANDBOX=false; useFlows(S.flows);
   $("#tutPop").hidden=true; $("#tutRing").hidden=true; $("#dlg").classList.remove("tut-room");
-  VIEW=VIEWS.indexOf(TUT.realView)>=0 ? TUT.realView : "home";
+  VIEW=VIEWS.indexOf(TUT.realView)>=0 ? TUT.realView : "ops";
   history.replaceState(null, "", "#"+VIEW);
   render(); window.scrollTo(0,0);
   toast(msg || "Tutorial closed. Your own list is back, just as you left it.");
@@ -11841,7 +12990,7 @@ function tutAction(a){
     if(sheet.open) closeSheet();
     hideToast();
     S.drivers.forEach(d=>{ delete PHOTOS[d.id]; });
-    S=blank(); useFlows(S.flows); VIEW="home"; history.replaceState(null, "", "#home");
+    S=blank(); useFlows(S.flows); VIEW="ops"; history.replaceState(null, "", "#ops");
     render(); window.scrollTo(0,0);
     return tutGo(1);
   }
@@ -11999,14 +13148,14 @@ document.addEventListener("scroll", ()=>{
    EVENTS
    ============================================================ */
 function go(v){
-  if(VIEWS.indexOf(v)<0) v="home";
+  if(VIEWS.indexOf(v)<0) v="ops";
   if(sheet.open) closeSheet();
   if(v===VIEW){ window.scrollTo({top:0, behavior:smooth()}); return; }
   if(location.hash!=="#"+v) location.hash=v;
   else { VIEW=v; render(); }
 }
 addEventListener("hashchange", ()=>{
-  const v=location.hash.slice(1)||"home";
+  const v=location.hash.slice(1)||"ops";
   if(VIEWS.indexOf(v)<0) return;
   if(sheet.open) closeSheet();
   Object.keys(NEED).forEach(k=>{ if(k!==TAB_TYPE[v]) NEED[k]=""; });
@@ -12166,6 +13315,7 @@ function onAct(el, ev){
     }
     case "mn-pay": {
       const pk=String(v||"").split(":")[1]||"", P=paySchedule(pk), it=P.items.find(x=>x.key===v); if(!it) break;
+      if(it.st && it.st.length){ stmtDialog(it.st[0]); break; }   /* paid by a statement: open it */
       if(it.entries && it.entries.length===1 && it.paid>=it.expected-0.5) moneyInDialog(it.entries[0]);
       else moneyInDialog(null, {payer:P.name, forKey:it.kind==="pay" && it.held ? "held:"+pk : it.key});
       break;
@@ -12213,7 +13363,7 @@ function onAct(el, ev){
     case "advance": { if(!e) break; const nx=nextStage(t, e.stage); if(nx) setStage(t, e, nx.k); break; }
     case "photo": if(e && t==="driver") photoDialog(e); break;
     /* Operations */
-    case "ops-tab": OU().tab=v==="week" ? "week" : "today"; lpClose(false); save(); renderPage(); renderTop(); refocus('[data-act="ops-tab"][data-v="'+OU().tab+'"]'); break;
+    case "ops-tab": OU().tab=v==="week" || v==="settle" || v==="tolls" ? v : "today"; lpClose(false); save(); renderPage(); renderTop(); refocus('[data-act="ops-tab"][data-v="'+OU().tab+'"]'); break;
     case "ops-day": OU().day=+v ? addDays(opsDay(), +v) : ""; save(); renderPage(); renderTop(); refocus('[data-act="ops-day"][data-v="'+(+v ? v : "1")+'"]'); break;
     case "ops-week": OU().week=+v ? addDays(opsWeek(), 7*(+v)) : ""; save(); renderPage(); renderTop(); refocus('[data-act="ops-week"][data-v="'+(+v ? v : "1")+'"]'); break;
     case "ops-set": { const r=el.dataset.r, d=el.dataset.d, rd=runDay(r, d)||{}; opsMark(r, d, rd.st===v ? "" : v, '[data-act="ops-set"][data-r="'+r+'"][data-d="'+d+'"][data-v="'+v+'"]'); break; }
@@ -12228,6 +13378,27 @@ function onAct(el, ev){
     case "ops-paysched": opsPaySchedDialog(); break;
     case "ops-goweek": opsShow("week", v); break;
     case "drv-start": if(byId("driver", v)) openSheet("driver", v, {focus:"f_start"}); break;
+    /* Operations › Settlements: a company's statements */
+    case "ops-settle": if(v) OU().payer=v; opsShow("settle"); break;
+    case "st-add": stmtPick(); break;
+    case "st-type": stmtDialog(null, parseISO(v) ? {weekEnd:addDays(v, 5)} : {}); break;
+    case "st-open": { const st=S.settlements.find(x=>x.id===v); if(st) stmtDialog(st); break; }
+    case "st-email": stmtEmail(v); break;
+    case "st-settled": { const st=S.settlements.find(x=>x.id===v); if(!st) break;
+      const before=snap(); stmts(payerKey(st.payer), st.mon).forEach(x=>{ x.settled=todayISO(); touch(x); }); save(); render();
+      toast("Week ending "+fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"short", day:"numeric"})+" marked settled", {undo:()=>restore(before)}); break; }
+    case "st-terms": {
+      const x=stmts(v).filter(y=>parseISO(y.paid)).sort((a, b)=>b.mon.localeCompare(a.mon))[0]; if(!x) break;
+      const before=snap(), name=payerName(v), lag=Math.floor(dayDiff(x.mon, x.paid)/7);
+      let py=payerRec(name); if(!py){ py={id:uid("py"), name:name, payDay:"", lag:"", hold:"", start:"", bonus:"", deducts:"", created:Date.now()}; S.payers.push(py); }
+      py.payDay=String(dow(x.paid)); py.lag=String(lag); touch(py); MNC=null; save(); render();
+      toast("Pay days now expects "+name+" on "+WDAY[dow(x.paid)]+"s, "+lagText(lag), {undo:()=>restore(before)}); break; }
+    /* Operations › Tolls: E-ZPass tolls by tag, and each company's toll report */
+    case "zp-add": tollPick(); break;
+    case "zp-report": tollReportDialog(v, el.dataset.w || opsWeek()); break;
+    case "zp-tag": OU().tag=v; save(); renderPage(); refocus('[data-act="zp-tag"][data-v="'+CSS.escape(v)+'"]'); break;
+    case "zp-toll": { const i=v.indexOf("|"); if(i>0) tollDialog(v.slice(0, i), v.slice(i+1)); break; }
+    case "zp-week": case "ops-tolls": opsShow("tolls", v); break;
     case "copy-details": if(e) copyDialog(t, e.id, v); break;
     case "photo-remove": if(e){ setPhoto(e.id, ""); touch(e); save(); render(); refreshSheet(); toast("Photo removed"); } break;
     case "focus": focusTarget(v); break;
@@ -12357,6 +13528,8 @@ document.addEventListener("change", ev=>{
   const el=ev.target;
   if(el.id==="photoInput" || el.id==="importInput" || el.id==="setCompany") return;
   if(el.id==="docInput"){ if(el.files && el.files.length) addDocsDialog(el.files, docPickFor); return; }
+  /* Operations › Tolls: the truck a tag is on, from the week shown on */
+  if(el.dataset.zptag!=null){ tollLinkPick(el.dataset.zptag, el.value, el.dataset.w); return; }
   /* a document ticked on the Documents page, or every one shown */
   if(el.dataset.dsel!=null || el.dataset.dselAll){
     if(el.dataset.dselAll) docView().list.forEach(d=>{ if(el.checked) DSEL.add(d.id); else DSEL.delete(d.id); });
@@ -12470,6 +13643,16 @@ function commitField(el, final){
     e.storeId=v; touch(e); routeStoreFollow(e, old); save(); render(); refreshSheet(); return;
   }
   if(final && el.dataset.upper) v=v.toUpperCase();
+  /* a truck's E-ZPass tag: its tolls go with it from this week on (Operations › Tolls) */
+  if(t==="truck" && k==="ezpass"){
+    if(!final) return;
+    const before=snap(), had=zpTag(e.ezpass), tag=zpTag(v); el.value=tag;
+    if(tag===had) return;
+    const other=tag ? S.trucks.find(x=>x!==e && zpTag(x.ezpass)===tag) : null;
+    tollTagSet(e, tag); MNC=null; save(); render(); refreshSheet();
+    if(other) toast("Tag "+tag+" was on "+title("truck", other)+": it’s on this truck now", {undo:()=>restore(before)});
+    return;
+  }
   setPath(e, k, v); touch(e);
   if(final && t==="driver" && k==="name") followOwnerName("driver:"+e.id);
   save();
@@ -12808,9 +13991,12 @@ $("#importInput").addEventListener("change", ev=>{ const f=ev.target.files && ev
 const hasFiles=ev=>!!ev.dataTransfer && [...ev.dataTransfer.types].indexOf("Files")>=0;
 /* on the Documents page, a folder (in the folder list, a folder's line, the path) takes them into it */
 const fileFolder=ev=>ev.target.closest && !dialog.active ? ev.target.closest("[data-fdrop]") : null;
+/* on Operations › Settlements, a statement's PDF dropped anywhere on the page is read; on Tolls, an E-ZPass PDF */
+const stDrop=()=>!dialog.active && VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls");
 document.addEventListener("dragover", ev=>{
   if(!hasFiles(ev)) return;
   ev.preventDefault();
+  if(stDrop()){ ev.dataTransfer.dropEffect="copy"; $("#page").classList.add("st-drop"); return; }
   const fz=fileFolder(ev), z=ev.target.closest && !dialog.active ? ev.target.closest("[data-drop-docs]") : null;
   ev.dataTransfer.dropEffect=fz || z ? "copy" : "none";
   $$("[data-fdrop].fdrop-on").forEach(x=>{ if(x!==fz) x.classList.remove("fdrop-on"); });
@@ -12818,6 +14004,7 @@ document.addEventListener("dragover", ev=>{
   if(fz) fz.classList.add("fdrop-on"); else if(z) z.classList.add("drop");
 });
 document.addEventListener("dragleave", ev=>{
+  if(!ev.relatedTarget) $("#page").classList.remove("st-drop");   /* out of the window */
   const z=ev.target.closest ? ev.target.closest("[data-drop-docs]") : null; if(z && !z.contains(ev.relatedTarget)) z.classList.remove("drop");
   const fz=ev.target.closest ? ev.target.closest("[data-fdrop]") : null; if(fz && !fz.contains(ev.relatedTarget)) fz.classList.remove("fdrop-on");
 });
@@ -12826,6 +14013,8 @@ document.addEventListener("drop", ev=>{
   ev.preventDefault();
   $$("[data-drop-docs].drop").forEach(x=>x.classList.remove("drop"));
   $$("[data-fdrop].fdrop-on").forEach(x=>x.classList.remove("fdrop-on"));
+  $("#page").classList.remove("st-drop");
+  if(stDrop()){ if(ev.dataTransfer.files.length){ if(OU().tab==="tolls") tollFromFiles(ev.dataTransfer.files); else stmtFromFiles(ev.dataTransfer.files); } return; }
   const fz=fileFolder(ev), z=ev.target.closest && !dialog.active ? ev.target.closest("[data-drop-docs]") : null;
   if(!ev.dataTransfer.files.length) return;
   if(fz) addDocsDialog(ev.dataTransfer.files, "", fz.dataset.fdrop==="root" ? "" : fz.dataset.fdrop);
@@ -13019,7 +14208,9 @@ function updChanged(s){
     setTimeout(offerUpdate, 1500);
   }
   const h=location.hash.slice(1);
-  VIEW=VIEWS.indexOf(h)>=0 ? h : "home";
+  VIEW=VIEWS.indexOf(h)>=0 ? h : "ops";
+  /* an old link to a page that's gone (Home's #home) opens Operations, and says so in the address */
+  if(h && h!==VIEW) history.replaceState(null, "", "#"+VIEW);
   render();
 })();
 </script>
