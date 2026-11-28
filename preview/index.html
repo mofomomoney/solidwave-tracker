@@ -2253,6 +2253,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.26.3",
+    "date": "2026-11-28",
+    "notes": [
+      "Tolls aren’t counted as money in or out in Financials any more. They stay in Operations › Tolls, and Pay days still counts the tolls a company pays back."
+    ]
+  },
+  {
     "version": "1.26.2",
     "date": "2026-11-28",
     "notes": [
@@ -9019,10 +9026,12 @@ function tally(L, flt, from, to){
     }
     T.settle.push({pk:g.pk, name:g.name, list:g.list, s:s, share:share, adj:adj, billed:b, all:all});
   });
-  T.planIn=(T.plan.in||0)+(T.plan.tollsBack||0); T.actIn=(T.act.in||0)+(T.act.tollsBack||0);
-  T.planOut=MN_OUT.reduce((n, k)=>n+(T.plan[k]||0), 0)+(T.plan.fee||0)+(T.plan.tolls||0);
-  T.actOut=MN_OUT.reduce((n, k)=>n+(T.act[k]||0), 0)+(T.act.surprise||0)+(T.act.fee||0)+(T.act.taken||0)+(T.act.tolls||0);
-  T.routes.forEach(R=>{ R.in=(R.act.in||0)+(R.act.tollsBack||0); R.out=MN_OUT.reduce((n, k)=>n+(R.act[k]||0), 0)+R.surprise+(R.act.tolls||0); R.left=R.in-R.out; });
+  /* tolls aren't money in or out here (the owner, 2026-11-28: "I don't want tolls showing up as a cost well do that
+     tolls cost math somewhere else"): they're in Operations › Tolls, and Pay days counts what RAS pays back */
+  T.planIn=T.plan.in||0; T.actIn=T.act.in||0;
+  T.planOut=MN_OUT.reduce((n, k)=>n+(T.plan[k]||0), 0)+(T.plan.fee||0);
+  T.actOut=MN_OUT.reduce((n, k)=>n+(T.act[k]||0), 0)+(T.act.surprise||0)+(T.act.fee||0)+(T.act.taken||0);
+  T.routes.forEach(R=>{ R.in=R.act.in||0; R.out=MN_OUT.reduce((n, k)=>n+(R.act[k]||0), 0)+R.surprise; R.left=R.in-R.out; });
   /* the routes that are only coming, when they're counted */
   const soon=T.routes.filter(R=>R.f.coming);
   T.soon={n:soon.length, in:soon.reduce((n, R)=>n+R.in, 0), out:soon.reduce((n, R)=>n+R.out, 0)};
@@ -9048,9 +9057,9 @@ function tallyRange(from, to, flt, coming){
   }
   const soon=[...out.routes.values()].filter(x=>x.f.coming);
   out.soon={n:soon.length, in:soon.reduce((n, x)=>n+x.in, 0), out:soon.reduce((n, x)=>n+x.out, 0)};
-  out.planIn=(out.plan.in||0)+(out.plan.tollsBack||0); out.actIn=(out.act.in||0)+(out.act.tollsBack||0);
-  out.planOut=MN_OUT.reduce((n, k)=>n+(out.plan[k]||0), 0)+(out.plan.fee||0)+(out.plan.tolls||0);
-  out.actOut=MN_OUT.reduce((n, k)=>n+(out.act[k]||0), 0)+(out.act.surprise||0)+(out.act.fee||0)+(out.act.taken||0)+(out.act.tolls||0);
+  out.planIn=out.plan.in||0; out.actIn=out.act.in||0;
+  out.planOut=MN_OUT.reduce((n, k)=>n+(out.plan[k]||0), 0)+(out.plan.fee||0);
+  out.actOut=MN_OUT.reduce((n, k)=>n+(out.act[k]||0), 0)+(out.act.surprise||0)+(out.act.fee||0)+(out.act.taken||0);
   return out;
 }
 
@@ -9274,10 +9283,9 @@ function vMoneyWeek(){
   const st1=(T.settle||[]).length===1 && T.settle[0].share===1 ? T.settle[0] : null, sr=st1 ? stRate(st1.pk) : 0, dN=sr ? Math.round(st1.all/sr) : 0;
   inn+=item(st1 && st1.billed.routes && dN ? "Ran "+plural(st1.billed.routes, "route")+", not "+dN : "Ran "+(T.settleBill<0 ? "fewer" : "more")+" routes than these days", T.settleBill||0, true)
     +item(T.settleOver>0 ? "Extra on the statement" : "Not paid on the statement", T.settleOver||0, true)
-    +item("The statement, next to these days", T.settleDays||0, true)
-    +item("Tolls paid back", T.act.tollsBack||0);
+    +item("The statement, next to these days", T.settleDays||0, true);
   /* Money out: the routes' own costs; trucks and trailers on no route have their own line */
-  const out=item("Driver pay", rsum(["driver"]))+item("Fuel", rsum(["fuel"]))+item("Insurance", rsum(["insurance"]))+item("Tolls", T.act.tolls||0)
+  const out=item("Driver pay", rsum(["driver"]))+item("Fuel", rsum(["fuel"]))+item("Insurance", rsum(["insurance"]))
     +item("Weekly rentals", rsum(["truckRent","trailerRent"]))+(whole ? item("Not on a route", T.idle+T.loose) : '')
     +item(esc((feeN || stN ? (feeN || stN)+"’s fee" : "Companies’ fees")+(feeK ? " ("+(Math.round(feeRate(feeK)*10000)/100)+"%)" : "")), T.act.fee||0)
     +item(esc("Taken out by "+(stN || "the companies")), T.act.taken||0)
@@ -9355,15 +9363,6 @@ function mnWeekDiff(L, T, flt){
       if(rv.length) li("w", "alert", '<b>'+nm+' took out Ryder truck charges, and Fleet has rent for '+esc(rv.length===1 ? title("truck", rv[0]) : plural(rv.length, "Ryder truck"))+' too</b>: it may be counted twice. If '+nm+' pays Ryder for you, make '+nm+' the truck’s vendor (its page, Details).');
     }
   });
-  /* the week's tolls, and whether the company has paid them back */
-  if(T.act.tolls>=0.01){
-    const xs=(L.tolls||[]).filter(y=>y.row ? T.routes.some(R=>R.f.route===y.row.f.route) : whole || (flt.payer && y.pk===flt.payer)), pks=[...new Set(xs.map(y=>y.pk).filter(Boolean))];
-    const st=pks.map(pk=>{ const s=tollState(pk, L.mon); return s ? (pks.length>1 ? payerName(pk)+": " : "")+lowFirst(s.text) : ""; }).filter(Boolean).join("; "), bad=pks.some(pk=>{ const s=tollState(pk, L.mon); return s && s.cls==="bad"; });
-    const back=(T.act.tollsBack||0), off=(T.act.tolls||0)-(T.plan.tollsBack||0);
-    li(bad ? "x" : "i", bad ? "alert" : "map", '<b>'+money2(T.act.tolls)+' in tolls</b> ('+plural(xs.length, "toll")+')'+(st ? ': '+esc(st) : '')+'.'
-      +(off>=0.01 ? ' '+money2(off)+' of it isn’t on a toll report (left off, or out of a driver’s pay).' : '')+(bad && back<(T.plan.tollsBack||0)-0.01 ? ' Counted as not paid back.' : '')
-      +' <button type="button" class="hlink" data-act="ops-tolls" data-v="'+L.mon+'">Open Tolls</button>');
-  }
   /* a route's driver starts partway through: its days before then aren't counted */
   const preR=T.routes.filter(R=>R.pre);
   if(preR.length>3) li("i", "calendar", '<b>'+preR.length+' drivers start partway through</b> (routes '+esc(listNums(preR.map(R=>R.f.num)))+'): their routes’ days before then aren’t counted.');
@@ -9489,8 +9488,6 @@ function vMoneyCosts(){
   /* what the companies keep: their fee, and what their statements took out for their own trucks and trailers */
   if((R.plan.fee||0)>0.5 || (R.act.fee||0)>0.5) rows.push({k:"fee", name:"Company fees", sub:"their share of what they pay", plan:R.plan.fee||0, act:R.act.fee||0, planned:1});
   if(Math.abs(R.act.taken||0)>0.5) rows.push({k:"taken", name:"Taken out by companies", sub:"their trucks and trailers, from their statements", plan:0, act:R.act.taken||0, planned:1});
-  /* E-ZPass tolls (Operations › Tolls): the companies pay them back, so they're expected */
-  if((R.act.tolls||0)>0.5) rows.push({k:"tolls", name:"Tolls", sub:"E-ZPass, "+usd(R.act.tollsBack||0)+" paid back", plan:R.plan.tolls||0, act:R.act.tolls||0, planned:1});
   const shownRows=u.type ? rows.filter(x=>x.k===u.type) : rows.filter(x=>x.plan>0.5 || x.act>0.5);
   const spent=R.actOut, sur=R.surprise, surSum=sur.reduce((n, s)=>n+s.amt, 0);
   const big=rows.reduce((a, x)=>x.act>(a ? a.act : 0) ? x : a, null);
@@ -9607,7 +9604,7 @@ function vMoneyReports(){
     +(list.length ? list.map(x=>{ const wk=x.left/(x.weeks||1), cls=x.left<0 ? "neg" : wk<200 ? "low" : "pos";
         return rr('<button type="button" class="mw-route" data-open="route:'+x.f.route+'">'+esc(x.f.num)+'</button>', (x.f.coming ? '<span class="soon-tag">Coming</span>' : '')+esc([x.f.unit, x.f.trailerNum, x.f.driverName ? shortName({name:x.f.driverName}) : ""].filter(Boolean).join(" · ")),
           x.sched || !x.pre ? x.ran+" of "+x.sched : "Not started", usd(x.in), usd(x.out), usdSigned(x.left), usdSigned(wk), cls); }).join("") : '<p class="mw-note">No routes ran in this time.</p>')
-    +(whole && (R.idle || R.loose || R.unplaced || Math.abs(R.tollsLoose||0)>=0.5) ? rr("–", "Not on a route: trucks and trailers on rent, and costs that go with no route", "", "", usd(R.idle+R.loose+R.unplaced+(R.tollsLoose||0)), usdSigned(-(R.idle+R.loose+R.unplaced+(R.tollsLoose||0))), "", "neg") : '')
+    +(whole && (R.idle || R.loose || R.unplaced) ? rr("–", "Not on a route: trucks and trailers on rent, and costs that go with no route", "", "", usd(R.idle+R.loose+R.unplaced), usdSigned(-(R.idle+R.loose+R.unplaced)), "", "neg") : '')
     +(Math.abs(R.settleIn||0)>=1 || (R.act.fee||0)>=1 || Math.abs(R.act.taken||0)>=1 ? (()=>{ const fo=(R.act.fee||0)+(R.act.taken||0), lf=(R.settleIn||0)-fo;
       return rr("–", "Company fees and statements: extra or not paid on them, fees, and what they took out", "", Math.abs(R.settleIn||0)>=1 ? usdSigned(R.settleIn) : "", usd(fo), usdSigned(lf), "", lf<0 ? "neg" : "pos"); })() : '')
     +'<div class="r sum"><span><b>All</b></span><span></span><span class="c">'+list.reduce((n, x)=>n+x.ran, 0)+' of '+list.reduce((n, x)=>n+x.sched, 0)+'</span><span class="c">'+usd(R.actIn)+'</span><span class="c">'+usd(R.actOut)+'</span>'
@@ -9619,15 +9616,15 @@ function vMoneyReports(){
 function moneyExport(){
   if(offInTutorial()) return;
   const P=moneyPeriod(), flt=moneyFilter(), coming=mnComing(), q=v=>{ const s=String(v==null ? "" : v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g, '""')+'"' : s; };
-  const r2=n=>Math.round((+n||0)*100)/100, lines=[["Week of","Store","Route","Company","Truck","Trailer","Driver","Days planned","Days ran","Brought in","Tolls paid back","Driver pay","Fuel","Insurance","Truck rent","Trailer rent","Tolls","Surprise costs","Spent","Left over"]];
+  const r2=n=>Math.round((+n||0)*100)/100, lines=[["Week of","Store","Route","Company","Truck","Trailer","Driver","Days planned","Days ran","Brought in","Driver pay","Fuel","Insurance","Truck rent","Trailer rent","Surprise costs","Spent","Left over"]];
   /* what’s happened, up to today, like the page */
   for(let m=mondayOf(P.from); m<=P.end; m=addDays(m, 7)){
     const T=tally(ledger(m, coming), flt, P.from, P.end);
     T.routes.forEach(R=>{ const s=storeById(R.f.store);
-      lines.push([m, s ? storeName(s) : "", R.f.num+(R.f.coming ? " (coming)" : ""), R.f.payer, R.f.unit, R.f.trailerNum, R.f.driverName, R.sched, R.ran, r2(R.act.in), r2(R.act.tollsBack), r2(R.act.driver), r2(R.act.fuel), r2(R.act.insurance), r2(R.act.truckRent), r2(R.act.trailerRent), r2(R.act.tolls), r2(R.surprise), r2(R.out), r2(R.left)]); });
-    if(!flt.store && !flt.payer && (T.idle || T.loose || T.unplaced || Math.abs(T.tollsLoose||0)>=0.01)) lines.push([m, "", "Not on a route", "", "", "", "", "", "", 0, 0, 0, 0, 0, 0, 0, r2(T.tollsLoose), r2(T.unplaced), r2(T.idle+T.loose+T.unplaced+(T.tollsLoose||0)), r2(-(T.idle+T.loose+T.unplaced+(T.tollsLoose||0)))]);
+      lines.push([m, s ? storeName(s) : "", R.f.num+(R.f.coming ? " (coming)" : ""), R.f.payer, R.f.unit, R.f.trailerNum, R.f.driverName, R.sched, R.ran, r2(R.act.in), r2(R.act.driver), r2(R.act.fuel), r2(R.act.insurance), r2(R.act.truckRent), r2(R.act.trailerRent), r2(R.surprise), r2(R.out), r2(R.left)]); });
+    if(!flt.store && !flt.payer && (T.idle || T.loose || T.unplaced)) lines.push([m, "", "Not on a route", "", "", "", "", "", "", 0, 0, 0, 0, 0, 0, r2(T.unplaced), r2(T.idle+T.loose+T.unplaced), r2(-(T.idle+T.loose+T.unplaced))]);
     const fo=(T.act.fee||0)+(T.act.taken||0);
-    if(fo || T.settleIn) lines.push([m, "", "Company fees and statements", (T.settle||[]).map(x=>x.name).join(", "), "", "", "", "", "", r2(T.settleIn), 0, 0, 0, 0, 0, 0, 0, 0, r2(fo), r2(T.settleIn-fo)]);
+    if(fo || T.settleIn) lines.push([m, "", "Company fees and statements", (T.settle||[]).map(x=>x.name).join(", "), "", "", "", "", "", r2(T.settleIn), 0, 0, 0, 0, 0, 0, r2(fo), r2(T.settleIn-fo)]);
   }
   lines.push([], ["Date","Money in or cost","What for","Amount","Goes with","Paid to or from","Paid with","For the week of","Note"]);
   S.money.filter(e=>e.date>=P.from && e.date<=P.end).sort((a, b)=>a.date.localeCompare(b.date)).forEach(e=>{
