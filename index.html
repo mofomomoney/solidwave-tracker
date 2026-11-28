@@ -824,6 +824,7 @@ button.zp-l{font:inherit;cursor:pointer}
 .mw-t .rt.has-tag{display:flex;align-items:center;gap:8px}
 .mw-t .rt.has-tag .mw-route{min-width:0;overflow:hidden}
 .rr .soon-tag{margin-right:8px}
+.rr-sub{display:none}
 @media (max-width:1100px){ .mw-heads,.mw-two{grid-template-columns:1fr} }
 /* ---------- lists: Routes, Drivers and Trucks as slim rows, so hundreds still fit ---------- */
 .lpage{display:flex;flex-direction:column;gap:12px;container-type:inline-size}
@@ -2166,6 +2167,15 @@ body:has(.selbar) .toast{bottom:84px}
   .rc-tip{display:block;margin:10px 0 0;text-align:center;font-size:13px;color:var(--text-muted)}
   /* Financials' tables: wide enough that no column is squeezed to nothing (a route's "T-01" came out as "T-" over "01") */
   .mw-t.rr .r{min-width:860px}
+  /* Reports’ routes (the owner’s phone, 2026-11-28: the money columns were off to the side): a route is its number
+     and left over, its truck and driver under them, then “Ran 22 of 25 days · $17,050 in · $12,000 spent” */
+  .mw-t.rr{overflow:hidden}
+  .mw-t.rr .r{min-width:0;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id left" "who who" "sub sub";gap:2px 12px;padding:10px 14px}
+  .mw-t.rr .r.h,.mw-t.rr .r > span:nth-child(3),.mw-t.rr .r > span:nth-child(4),.mw-t.rr .r > span:nth-child(5),.mw-t.rr .r > span:nth-child(7),.mw-t.rr .r > span:nth-child(2):empty{display:none}
+  .mw-t.rr .r > span:nth-child(1){grid-area:id}
+  .mw-t.rr .r > span:nth-child(2){grid-area:who;font-size:14px}
+  .mw-t.rr .r > span:nth-child(6){grid-area:left}
+  .mw-t.rr .rr-sub{grid-area:sub;display:block;font-size:13.5px;color:var(--text-dim)}
   .mw-t.mb .r{min-width:820px}
   .mw-t.mp .r{min-width:740px}
   /* Home's calendar like Google Calendar's on a phone (the owner, 2026-10-21, beside a picture of it: "I can't see
@@ -2244,6 +2254,14 @@ body:has(.selbar) .toast{bottom:84px}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.26.2",
+    "date": "2026-11-28",
+    "notes": [
+      "Financials only counts what’s happened, up to today. Reports, Costs, the Week page and Export to Excel no longer count days still to come.",
+      "Reports’ list of routes fits a phone: each route’s left over, then its days, money in and money spent."
+    ]
+  },
   {
     "version": "1.26.1",
     "date": "2026-11-27",
@@ -2633,7 +2651,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.26.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.26.2", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -8535,11 +8553,19 @@ function MU(){
 }
 function moneyFilter(){ const u=MU(); return {store:u.store, payer:u.payer}; }
 function moneyWeek(){ const u=MU(); return mondayOf(u.week || todayISO()); }
+/* the week, month or year picked; "end" is the last day that's happened (the owner, 2026-11-28, of a year that
+   counted all of December as expected: "I don't care about what's to come. I care about what's happened") */
 function moneyPeriod(){
-  const u=MU(), at=u.at || todayISO(), d=parseISO(at);
-  if(u.span==="week"){ const m=mondayOf(at); return {from:m, to:addDays(m, 6), label:"Week of "+weekRange(m)}; }
-  if(u.span==="year"){ const y=d.getFullYear(); return {from:y+"-01-01", to:y+"-12-31", label:String(y)}; }
-  return {from:isoOf(new Date(d.getFullYear(), d.getMonth(), 1)), to:isoOf(new Date(d.getFullYear(), d.getMonth()+1, 0)), label:d.toLocaleDateString("en-US", {month:"long", year:"numeric"})};
+  const u=MU(), today=todayISO(), at=u.at || today, d=parseISO(at);
+  const P=u.span==="week" ? (m=>({from:m, to:addDays(m, 6), label:"Week of "+weekRange(m)}))(mondayOf(at))
+    : u.span==="year" ? {from:d.getFullYear()+"-01-01", to:d.getFullYear()+"-12-31", label:String(d.getFullYear())}
+    : {from:isoOf(new Date(d.getFullYear(), d.getMonth(), 1)), to:isoOf(new Date(d.getFullYear(), d.getMonth()+1, 0)), label:d.toLocaleDateString("en-US", {month:"long", year:"numeric"})};
+  P.end=P.to<today ? P.to : today;
+  return P;
+}
+/* a week, month or year that hasn't started: nothing to count yet */
+function mnNotYet(what){
+  return '<div class="board-hint">'+ic("calendar")+'<span><b>'+esc(what)+' hasn’t started yet.</b> Financials counts what’s happened, up to today.</span></div>';
 }
 function moveMoneyPeriod(n){
   const u=MU();
@@ -8577,7 +8603,9 @@ function firstRunStart(pk){ const run=runKey(); return S.routes.filter(r=>r.stag
 /* a route that isn't running yet but is on its way: won (accepted or being set up) and with a start date. Money
    counts these too when asked (Routes: Running and coming, on the Week and Reports tabs), from that date */
 function comingRoute(r){ return !!r && !isClosed(r) && r.stage!==runKey() && !earlyRoute(r) && !!parseISO(r.start); }
-function mnComing(){ const u=MU(); return u.routes==="coming" && (u.tab==="week" || u.tab==="reports"); }
+/* routes that are coming aren't counted on the Week and Reports tabs any more: they only count what's happened
+   (2026-11-28). The Forecast tab is for what's to come */
+function mnComing(){ return false; }
 
 /* ---------- a week's numbers ---------- */
 /* what a route was set to earn and cost in a week (these are what a locked week keeps); one that's only coming
@@ -8930,7 +8958,7 @@ function moneyBarInner(){
     return '<div class="mw-week"><button type="button" class="btn icon" data-act="mn-week" data-v="-1" aria-label="Week before">'+ic("chevL")+'</button>'
       +'<span class="mw-wk">'+esc(weekRange(mon))+'</span><button type="button" class="btn icon" data-act="mn-week" data-v="1" aria-label="Next week">'+ic("chevR")+'</button>'
       +(mon!==cur ? '<button type="button" class="btn sm" data-act="mn-week" data-v="0">This week</button>' : '')+'</div>'
-      +mnStorePicker()+mnPayerPicker(true)+mnRoutesPicker()
+      +mnStorePicker()+mnPayerPicker(true)
       /* a week that's over is locked from "What's different from expected" (Lock this week), not from up here */
       +(w && w.locked ? '<span class="mw-lock">'+ic("lock")+'Locked</span><button type="button" class="hlink" data-act="mn-lock">Unlock</button>' : '');
   }
@@ -8941,7 +8969,7 @@ function moneyBarInner(){
     +'<span class="mw-wk">'+esc(P.label)+'</span><button type="button" class="btn icon" data-act="mn-move" data-v="1" aria-label="Next '+word+'">'+ic("chevR")+'</button>'
     +(u.at ? '<button type="button" class="btn sm" data-act="mn-move" data-v="0">This '+word+'</button>' : '')+'</div>'
     +'<div class="seg" role="group" aria-label="Show a">'+[["week","Week"],["month","Month"],["year","Year"]].map(x=>'<button type="button" class="seg-b" data-act="mn-span" data-v="'+x[0]+'" aria-pressed="'+(u.span===x[0])+'">'+x[1]+'</button>').join("")+'</div>'
-    +mnStorePicker()+mnPayerPicker(true)+(u.tab==="reports" ? mnRoutesPicker() : "")
+    +mnStorePicker()+mnPayerPicker(true)
     +(u.tab==="costs" ? mnTypePicker() : '<button type="button" class="btn sm" data-act="mn-export">'+ic("download")+'Export to Excel</button>');
 }
 function mnStorePicker(){
@@ -8960,12 +8988,6 @@ function mnPayerPicker(any){
   if(any && names.filter(x=>n(x[0])>0).length<2 && !u.payer) return '';
   const cur=any ? u.payer : (u.payer && names.some(x=>x[0]===u.payer) ? u.payer : names[0][0]);
   return listPicker("mpayer", "Paid by", (any ? [{v:"", name:"Every company", n:n("")}] : []).concat(names.map(x=>({v:x[0], name:x[1], n:n(x[0])}))), cur);
-}
-/* Routes: only the running ones (what's real), or the ones coming too, from their start dates */
-function mnRoutesPicker(){
-  const run=runKey(), a=S.routes.filter(r=>r.stage===run).length, b=S.routes.filter(comingRoute).length;
-  if(!b && MU().routes!=="coming") return '';
-  return listPicker("mroutes", "Routes", [{v:"", name:"Running only", n:a}, {v:"coming", name:"Running and coming", n:a+b}], MU().routes);
 }
 function mnTypePicker(){
   const u=MU();
@@ -8992,15 +9014,17 @@ function goesWithText(e){
 
 /* ---------- Week: day by day, and what's different ---------- */
 function vMoneyWeek(){
-  const coming=mnComing(), mon=moneyWeek(), L=ledger(mon, coming), flt=moneyFilter(), T=tally(L, flt), today=todayISO(), whole=!flt.store && !flt.payer;
-  const sunday=T.routes.some(R=>R.f.dates.indexOf(addDays(mon, 6))>=0), days=[0,1,2,3,4,5].concat(sunday ? [6] : []).map(i=>addDays(mon, i));
+  /* only the days that have happened count (the owner, 2026-11-28: "I care about what's happened"): this week's
+     days after today are dashed squares with no money on them, and a week still to come has nothing yet */
+  const coming=mnComing(), mon=moneyWeek(), today=todayISO();
   let h=moneyBar();
+  if(mon>today) return h+mnNotYet("The week of "+weekRange(mon));
+  const L=ledger(mon, coming), flt=moneyFilter(), T=tally(L, flt, null, today), whole=!flt.store && !flt.payer, sofar=today<L.sun;
+  const sunday=T.routes.some(R=>R.f.dates.indexOf(addDays(mon, 6))>=0), days=[0,1,2,3,4,5].concat(sunday ? [6] : []).map(i=>addDays(mon, i));
   if(!T.routes.length && !(whole && (T.idle || T.act.surprise || T.loose))){
-    const any=S.routes.some(r=>r.stage===runKey()), soon=S.routes.filter(comingRoute).length;
-    return h+'<div class="board-hint">'+ic("dollar")+'<span><b>No '+(coming ? "running or coming" : "running")+' routes '+(any || (coming && soon) ? "here this week" : "yet")+'.</b> This page counts the routes in '+esc(stageOf("route", runKey()).name)
-      +(coming ? ', and the ones coming from their start dates' : '')+': what each one is paid a day, and its driver, truck and trailer.'
-      +(!coming && soon ? ' '+plural(soon, "route is", "routes are")+' coming, with a start date.' : '')+'</span>'
-      +(!coming && soon ? '<button type="button" class="btn sm" data-act="mn-routes" data-v="coming">Count the ones coming</button>' : '')
+    const any=S.routes.some(r=>r.stage===runKey());
+    return h+'<div class="board-hint">'+ic("dollar")+'<span><b>No running routes '+(any ? "here this week" : "yet")+'.</b> This page counts the routes in '+esc(stageOf("route", runKey()).name)
+      +': what each one is paid a day, and its driver, truck and trailer.</span>'
       +'<button type="button" class="btn sm" data-nav="routes">'+ic("route")+'Open Routes</button></div>';
   }
   /* (the owner, 2026-11-27: a picture of the old day-by-day table on their phone, slid sideways with its names gone,
@@ -9021,7 +9045,7 @@ function vMoneyWeek(){
     const fut=iso>today, ns=c.why==="notstarted", nb=c.why==="notbilled", two=!c.why && f.rate && c.est.in>f.rate+0.01;
     const st=c.why==="closed" || ns ? "shut" : nb ? "nb" : c.why ? "miss" : f.coming ? "soon" : fut ? "fut" : two ? "two" : "ran";
     const say=c.why==="closed" ? "closed" : ns ? "not counted, "+(f.driverName || "the driver")+" starts "+fmtDay(f.driverStart) : nb ? "not marked in Operations, and not on the statement"
-      : c.why==="missed" ? "missed (marked in Operations)" : c.why ? "called off" : f.coming ? "expected, not running yet" : fut ? "expected, "+usd(c.est.in) : two ? "2 trips, "+usd(c.est.in) : "ran, "+usd(c.est.in);
+      : c.why==="missed" ? "missed (marked in Operations)" : c.why ? "called off" : f.coming ? "expected, not running yet" : fut ? "still to come, not counted yet" : two ? "2 trips, "+usd(c.est.in) : "ran, "+usd(c.est.in);
     const tip=fmtDay(iso, {weekday:"short", month:"short", day:"numeric"})+": "+say+". Click to "+(ns || nb ? "see why" : c.why==="missed" ? "change it in Operations" : c.why ? "mark it ran" : "mark a call-off");
     return '<button type="button" class="dm '+st+'" data-act="mn-day" data-v="'+f.route+'|'+iso+'" title="'+esc(tip)+'" aria-label="'+esc("Route "+f.num+", "+tip)+'">'+esc(fmtDay(iso, {weekday:"short"}).charAt(0))+'</button>';
   }).join("");
@@ -9060,7 +9084,7 @@ function vMoneyWeek(){
   const sec=(ttl, total, x, body)=>'<section class="ws-sec"><div class="ws-h"><h3>'+ttl+'</h3><b>'+usd(total)+'</b></div><p class="ws-x">'+x+'</p>'
     +'<div class="ws-list">'+(body || '<p class="ws-none">Nothing this week.</p>')+'</div></section>';
   return h+'<div class="ws">'
-    +'<div class="ws-top"><div><span class="ws-tl">Left over</span><b class="ws-big'+(left<0 ? " bad" : "")+'">'+usd(left)+'</b></div>'
+    +'<div class="ws-top"><div><span class="ws-tl">Left over'+(sofar ? " so far" : "")+'</span><b class="ws-big'+(left<0 ? " bad" : "")+'">'+usd(left)+'</b></div>'
     +'<div class="ws-k2"><p class="ws-x">'+usd(T.actIn)+' came in, '+usd(T.actOut)+' went out</p><p class="ws-x">'+gap(left, T.planIn-T.planOut, true)+'</p></div></div>'
     +'<div class="ws-cols">'+sec("Money in", T.actIn, gap(T.actIn, T.planIn, true), inn)+sec("Money out", T.actOut, gap(T.actOut, T.planOut, false), out)+'</div>'
     +mnWeekDiff(L, T, flt)+'</div>';
@@ -9246,8 +9270,12 @@ function vMoneyPay(){
 
 /* ---------- Costs ---------- */
 function vMoneyCosts(){
-  const u=MU(), P=moneyPeriod(), flt=moneyFilter(), R=tallyRange(P.from, P.to, flt), whole=!flt.store && !flt.payer, today=todayISO();
+  const u=MU(), P=moneyPeriod(), today=todayISO();
   let h=moneyBar();
+  /* only what's happened, up to today (2026-11-28) */
+  if(P.from>today) return h+mnNotYet(P.label);
+  const flt=moneyFilter(), R=tallyRange(P.from, P.end, flt), whole=!flt.store && !flt.payer;
+  if(P.to>today) h+='<p class="mw-hint">Up to today, '+esc(fmtDay(today, {month:"short", day:"numeric"}))+'.</p>';
   /* every kind of cost: planned ones (rent by who it's rented from), then the surprises */
   const rows=[];
   [["driver","Driver pay"],["fuel","Fuel"],["insurance","Insurance"]].forEach(x=>rows.push({k:x[0], name:x[1], plan:R.plan[x[0]]||0, act:R.act[x[0]]||0, planned:1}));
@@ -9287,7 +9315,7 @@ function vMoneyCosts(){
     const ok=r=>(!flt.store || r.f.store===flt.store) && (!flt.payer || payerKey(r.f.payer)===flt.payer);
     return R.weeks.some(w=>{ const t2=costRows(e, ledger(w.mon).rows); return t2 && t2.some(ok); });
   };
-  S.money.filter(e=>e.kind==="cost" && e.date>=P.from && e.date<=P.to && (!u.type || e.type===u.type) && inScope(e)).forEach(e=>lines.push({e:e, date:e.date, plan:isPlanType(e.type)}));
+  S.money.filter(e=>e.kind==="cost" && e.date>=P.from && e.date<=P.end && (!u.type || e.type===u.type) && inScope(e)).forEach(e=>lines.push({e:e, date:e.date, plan:isPlanType(e.type)}));
   R.weeks.forEach(w=>{
     const T=w.T, end=[...Object.keys(T.day)].sort().pop() || w.mon;
     if(w.mon>today) return;   /* weeks still to come have nothing to put in yet */
@@ -9335,8 +9363,12 @@ function mnBuckets(P, span){
   return out;
 }
 function vMoneyReports(){
-  const u=MU(), P=moneyPeriod(), flt=moneyFilter(), coming=mnComing(), R=tallyRange(P.from, P.to, flt, coming), whole=!flt.store && !flt.payer, today=todayISO();
+  const u=MU(), P=moneyPeriod(), today=todayISO();
   let h=moneyBar();
+  /* only what's happened, up to today (the owner, 2026-11-28, of a year counting all of December as expected: "I
+     don't care about what's to come. I care about what's happened") */
+  if(P.from>today) return h+mnNotYet(P.label);
+  const flt=moneyFilter(), coming=mnComing(), R=tallyRange(P.from, P.end, flt, coming), whole=!flt.store && !flt.payer;
   const offs=R.offs.length, bonus=S.money.filter(e=>e.kind==="in" && String(e.forKey||"").indexOf("bonus:")===0 && e.date>=P.from && e.date<=P.to && (!flt.payer || e.forKey.indexOf("bonus:"+flt.payer+":")===0)).reduce((n, e)=>n+num(e.amount), 0);
   const other=S.money.filter(e=>e.kind==="in" && e.forKey==="other" && e.date>=P.from && e.date<=P.to && (!flt.payer || payerKey(e.payer)===flt.payer)).reduce((n, e)=>n+num(e.amount), 0);
   const la=R.actIn-R.actOut, lp=R.planIn-R.planOut, din=R.actIn-R.planIn, dout=R.actOut-R.planOut;
@@ -9346,9 +9378,9 @@ function vMoneyReports(){
     +mnHead("amber", "upload", "Spent", usd(R.actOut), "of "+usd(R.planOut)+" expected", Math.abs(dout)<1 ? "As expected" : dout>0 ? usd(dout)+" more" : usd(-dout)+" less", Math.abs(dout)<1 || dout<0 ? "good" : "bad", sl[1])
     +mnHead("blue", "dollar", "Left over", usd(la), "of "+usd(lp)+" expected", Math.abs(la-lp)<1 ? "As expected" : usdSigned(la-lp), Math.abs(la-lp)<1 || la>lp ? "good" : "bad", extra+sl[2])
     +'</div>';
-  if(P.to>today || R.soon.n) h+='<p class="mw-hint">'+[P.to>today ? "Days after today count as expected until they happen." : "", R.soon.n ? "Routes that are coming count from their start dates." : ""].filter(Boolean).join(" ")+'</p>';
-  /* left over each day, week or month, with what was expected marked on each */
-  const bs=mnBuckets(P, u.span).map(b=>{ const x=tallyRange(b.from, b.to, flt, coming); return Object.assign(b, {act:x.actIn-x.actOut, plan:x.planIn-x.planOut, offs:x.offs.length, sur:x.surprise.reduce((n, s)=>n+s.amt, 0)}); });
+  if(P.to>today) h+='<p class="mw-hint">Up to today, '+esc(fmtDay(today, {month:"short", day:"numeric"}))+'.</p>';
+  /* left over each day, week or month that's happened, with what was expected marked on each */
+  const bs=mnBuckets(P, u.span).filter(b=>b.from<=today).map(b=>{ const x=tallyRange(b.from, b.to<today ? b.to : today, flt, coming); return Object.assign(b, {act:x.actIn-x.actOut, plan:x.planIn-x.planOut, offs:x.offs.length, sur:x.surprise.reduce((n, s)=>n+s.amt, 0)}); });
   /* room under the plot for the amount of the lowest bar when it's below zero (it sat on its own red bar) */
   const top=Math.max(1, ...bs.map(b=>Math.max(b.act, b.plan, 0))), low=Math.max(0, ...bs.map(b=>Math.max(-b.act, -b.plan, 0))), H=170, sc=H/(top+low), padB=low>0 ? 24 : 0, base=padB+low*sc;
   const word={week:"day", month:"week", year:"month"}[u.span], lbls=bs.map(b=>usd(b.act));
@@ -9364,8 +9396,12 @@ function vMoneyReports(){
       +(u.span!=="year" && (b.offs || b.sur>0.5) ? '<small>'+esc([b.offs ? plural(b.offs, "day")+" off" : "", b.sur>0.5 ? usd(b.sur)+" surprise" : ""].filter(Boolean).join(" · "))+'</small>' : '')+'</span>').join("")+'</div>'+rcTip()+'</div></section>';
   /* each route */
   const list=[...R.routes.values()].sort((a, b)=>cmpStores(storeById(a.f.store), storeById(b.f.store)) || natural(a.f.num, b.f.num));
-  const weeks=R.weeks.length||1;
-  const rr=(id, who, days, inn, out, left, wk, cls)=>'<div class="r"><span><b>'+id+'</b></span><span class="dim">'+who+'</span><span class="c">'+days+'</span><span class="c">'+inn+'</span><span class="c">'+out+'</span><span class="c '+cls+'">'+left+'</span><span class="c '+cls+'">'+wk+'</span></div>';
+  /* "A week" for them all: over the weeks routes ran, not every week of the year since January */
+  const weeks=R.weeks.filter(w=>w.T.routes.length).length||1;
+  /* on a phone a route is its number and left over, its truck and driver under them, then the rest in words (no
+     table sliding sideways) */
+  const rrSub=(days, inn, out)=>'<span class="rr-sub">'+[days ? 'Ran '+days+' days' : '', inn ? inn+' in' : '', out ? out+' spent' : ''].filter(Boolean).join(' · ')+'</span>';
+  const rr=(id, who, days, inn, out, left, wk, cls)=>'<div class="r"><span><b>'+id+'</b></span><span class="dim">'+who+'</span><span class="c">'+days+'</span><span class="c">'+inn+'</span><span class="c">'+out+'</span><span class="c '+cls+'">'+left+'</span><span class="c '+cls+'">'+wk+'</span>'+rrSub(/ of /.test(days) ? days : '', inn, out)+'</div>';
   h+='<div class="mw-t rr" role="table" aria-label="Each route"><div class="r h"><span>Route</span><span>Truck and driver</span><span class="c">Days ran</span><span class="c">Brought in</span><span class="c">Spent</span><span class="c">Left over</span><span class="c">A week</span></div>'
     +(list.length ? list.map(x=>{ const wk=x.left/(x.weeks||1), cls=x.left<0 ? "neg" : wk<200 ? "low" : "pos";
         return rr('<button type="button" class="mw-route" data-open="route:'+x.f.route+'">'+esc(x.f.num)+'</button>', (x.f.coming ? '<span class="soon-tag">Coming</span>' : '')+esc([x.f.unit, x.f.trailerNum, x.f.driverName ? shortName({name:x.f.driverName}) : ""].filter(Boolean).join(" · ")),
@@ -9374,7 +9410,8 @@ function vMoneyReports(){
     +(Math.abs(R.settleIn||0)>=1 || (R.act.fee||0)>=1 || Math.abs(R.act.taken||0)>=1 ? (()=>{ const fo=(R.act.fee||0)+(R.act.taken||0), lf=(R.settleIn||0)-fo;
       return rr("–", "Company fees and statements: extra or not paid on them, fees, and what they took out", "", Math.abs(R.settleIn||0)>=1 ? usdSigned(R.settleIn) : "", usd(fo), usdSigned(lf), "", lf<0 ? "neg" : "pos"); })() : '')
     +'<div class="r sum"><span><b>All</b></span><span></span><span class="c">'+list.reduce((n, x)=>n+x.ran, 0)+' of '+list.reduce((n, x)=>n+x.sched, 0)+'</span><span class="c">'+usd(R.actIn)+'</span><span class="c">'+usd(R.actOut)+'</span>'
-    +'<span class="c '+(la<0 ? "neg" : "pos")+'">'+usdSigned(la)+'</span><span class="c '+(la<0 ? "neg" : "pos")+'">'+usdSigned(la/weeks)+'</span></div></div>';
+    +'<span class="c '+(la<0 ? "neg" : "pos")+'">'+usdSigned(la)+'</span><span class="c '+(la<0 ? "neg" : "pos")+'">'+usdSigned(la/weeks)+'</span>'
+    +rrSub(list.reduce((n, x)=>n+x.ran, 0)+' of '+list.reduce((n, x)=>n+x.sched, 0), usd(R.actIn), usd(R.actOut))+'</div></div>';
   return h;
 }
 /* the period as a spreadsheet: each route's week, then every entry */
@@ -9382,8 +9419,9 @@ function moneyExport(){
   if(offInTutorial()) return;
   const P=moneyPeriod(), flt=moneyFilter(), coming=mnComing(), q=v=>{ const s=String(v==null ? "" : v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g, '""')+'"' : s; };
   const r2=n=>Math.round((+n||0)*100)/100, lines=[["Week of","Store","Route","Company","Truck","Trailer","Driver","Days planned","Days ran","Brought in","Tolls paid back","Driver pay","Fuel","Insurance","Truck rent","Trailer rent","Tolls","Surprise costs","Spent","Left over"]];
-  for(let m=mondayOf(P.from); m<=P.to; m=addDays(m, 7)){
-    const T=tally(ledger(m, coming), flt, P.from, P.to);
+  /* what’s happened, up to today, like the page */
+  for(let m=mondayOf(P.from); m<=P.end; m=addDays(m, 7)){
+    const T=tally(ledger(m, coming), flt, P.from, P.end);
     T.routes.forEach(R=>{ const s=storeById(R.f.store);
       lines.push([m, s ? storeName(s) : "", R.f.num+(R.f.coming ? " (coming)" : ""), R.f.payer, R.f.unit, R.f.trailerNum, R.f.driverName, R.sched, R.ran, r2(R.act.in), r2(R.act.tollsBack), r2(R.act.driver), r2(R.act.fuel), r2(R.act.insurance), r2(R.act.truckRent), r2(R.act.trailerRent), r2(R.act.tolls), r2(R.surprise), r2(R.out), r2(R.left)]); });
     if(!flt.store && !flt.payer && (T.idle || T.loose || T.unplaced || Math.abs(T.tollsLoose||0)>=0.01)) lines.push([m, "", "Not on a route", "", "", "", "", "", "", 0, 0, 0, 0, 0, 0, 0, r2(T.tollsLoose), r2(T.unplaced), r2(T.idle+T.loose+T.unplaced+(T.tollsLoose||0)), r2(-(T.idle+T.loose+T.unplaced+(T.tollsLoose||0)))]);
@@ -9391,11 +9429,11 @@ function moneyExport(){
     if(fo || T.settleIn) lines.push([m, "", "Company fees and statements", (T.settle||[]).map(x=>x.name).join(", "), "", "", "", "", "", r2(T.settleIn), 0, 0, 0, 0, 0, 0, 0, 0, r2(fo), r2(T.settleIn-fo)]);
   }
   lines.push([], ["Date","Money in or cost","What for","Amount","Goes with","Paid to or from","Paid with","For the week of","Note"]);
-  S.money.filter(e=>e.date>=P.from && e.date<=P.to).sort((a, b)=>a.date.localeCompare(b.date)).forEach(e=>{
+  S.money.filter(e=>e.date>=P.from && e.date<=P.end).sort((a, b)=>a.date.localeCompare(b.date)).forEach(e=>{
     lines.push([e.date, e.kind==="in" ? "Money in" : "Cost", e.kind==="in" ? inForText(e) : costLabel(e.type), r2(e.amount), goesWithText(e), e.kind==="in" ? e.payer : e.paidTo, e.paidWith||"", e.week||"", e.note||""]);
   });
   /* the companies' statements: what they deposited, and how they got there */
-  S.settlements.filter(x=>(x.paid || x.weekEnd)>=P.from && (x.paid || x.weekEnd)<=P.to && (!flt.payer || payerKey(x.payer)===flt.payer)).sort((a, b)=>(a.paid||a.weekEnd).localeCompare(b.paid||b.weekEnd)).forEach(x=>{
+  S.settlements.filter(x=>(x.paid || x.weekEnd)>=P.from && (x.paid || x.weekEnd)<=P.end && (!flt.payer || payerKey(x.payer)===flt.payer)).sort((a, b)=>(a.paid||a.weekEnd).localeCompare(b.paid||b.weekEnd)).forEach(x=>{
     lines.push([x.paid || x.weekEnd, "Statement", "Statement "+(x.no||"")+" · week ending "+x.weekEnd, r2(x.net), "", x.payer, "", x.mon, "gross "+r2(x.gross)+", fee "+r2(x.fee)+", escrow "+r2(x.escrow)+", taken out "+r2(x.other)+(num(x.tolls) ? ", tolls paid back "+r2(x.tolls) : "")]);
   });
   const blob=new Blob(["﻿"+lines.map(l=>l.map(q).join(",")).join("\r\n")], {type:"text/csv"});
