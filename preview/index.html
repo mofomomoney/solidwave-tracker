@@ -663,6 +663,7 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
 .op-pl .note{padding:12px 16px;font-size:14px;color:var(--text-dim);margin:0}
 .op-paid{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--green)}
 .op-paid svg.i{width:16px;height:16px}
+.op-pst{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .op-warn{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--amber-soft);color:var(--text);font-size:14px;line-height:1.45}
 .op-warn svg.i{width:17px;height:17px;color:var(--amber);flex:0 0 auto;margin-top:1px}
 .dlg.opinv{width:min(880px,100%)}
@@ -2264,6 +2265,13 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.28.5",
+    "date": "2026-11-28",
+    "notes": [
+      "Extra pay goes with the pay period you add it from, not the day you typed. Click an extra on a driver’s pay line to move it to another pay period, change it or delete it. Extra pay added after a period was paid shows as still to pay, with Mark paid for just the extra."
+    ]
+  },
   {
     "version": "1.28.4",
     "date": "2026-11-28",
@@ -10858,7 +10866,7 @@ function opsAlerts(){
   });
   const pay=payPlan() ? nextPayday(today) : "";
   if(pay && dayDiff(today, pay)<=7){
-    const per=periodOfPay(pay), rows=payRows(per.from, per.to), owe=rows.filter(x=>!x.paidN), amt=owe.reduce((n, x)=>n+payOwed(x), 0), hol=holidayOf(pay);
+    const per=periodOfPay(pay), rows=payRows(per.from, per.to), owe=rows.filter(x=>!x.paidN || payDue(x)>0), amt=owe.reduce((n, x)=>n+payDue(x), 0), hol=holidayOf(pay);
     if(owe.length) li("i", "calendar", '<b>Payday '+esc(dayWord(pay)==="Today" ? "today" : fmtDay(pay, {weekday:"long", month:"short", day:"numeric"}))+'</b>: '+usd(amt)+' to '+plural(owe.length, "driver")+' for '+esc(periodLabel(per))+'.'
       +(hol ? ' It’s '+esc(hol)+': pay '+esc(fmtDay(addDays(pay, -1), {weekday:"long"}))+'?' : '')+' <button type="button" class="hlink" data-act="ops-goweek" data-v="'+per.to+'">See who gets what</button>');
   }
@@ -11052,7 +11060,7 @@ function periodLabel(per){
 /* each driver's days in a pay period (only the ones marked), what they come to week by week, what's taken out of
    their pay, and what they've been paid for it */
 function payRows(from, to){
-  const today=todayISO(), m=new Map(), get=id=>{ if(!m.has(id)) m.set(id, {d:byId("driver", id), days:0, two:0, pay:0, weeks:{}, todo:0, take:[], extra:[], paid:0, paidN:0, paidOn:""}); return m.get(id); };
+  const today=todayISO(), m=new Map(), get=id=>{ if(!m.has(id)) m.set(id, {d:byId("driver", id), days:0, two:0, pay:0, weeks:{}, todo:0, take:[], extra:[], paid:0, paidN:0, paidOn:"", paidAt:0, due:[]}); return m.get(id); };
   for(let mon=mondayOf(from); mon<=to; mon=addDays(mon, 7)){
     ledger(mon).rows.forEach(r=>Object.keys(r.days).forEach(iso=>{
       if(iso<from || iso>to) return;
@@ -11066,17 +11074,22 @@ function payRows(from, to){
   }
   S.money.forEach(e=>{
     if(e.kind!=="cost" || !e.driverId) return;
-    if(e.type==="driver" && e.period===from){ const x=get(e.driverId); x.paid+=num(e.amount); x.paidN++; if(!x.paidOn || e.date>x.paidOn) x.paidOn=e.date; }
-    /* extra pay (a bonus, a long day…) for a day in the period: added to what they're owed */
-    else if(e.type==="extra" && e.date>=from && e.date<=to) get(e.driverId).extra.push(e);
+    if(e.type==="driver" && e.period===from){ const x=get(e.driverId); x.paid+=num(e.amount); x.paidN++; if(!x.paidOn || e.date>x.paidOn) x.paidOn=e.date; x.paidAt=Math.max(x.paidAt, e.created||0); }
+    /* extra pay (a bonus, a long day…) with their pay for this period: the period it was added with (1.28.5), or for one
+       from before that or added in Financials, the period its day is in. It's added to what they're owed */
+    else if(e.type==="extra" && (e.period ? e.period>=from && e.period<=to : e.date>=from && e.date<=to)) get(e.driverId).extra.push(e);
     else if(e.paidWith==="Taken out of pay" && e.date>=from && e.date<=to) get(e.driverId).take.push(e);
   });
   /* a toll that comes out of a driver's pay (Operations › Tolls) */
   S.tolls.forEach(r=>r.list.forEach(t=>{ if(t.pay==="driver" && t.drv && t.day>=from && t.day<=to) get(t.drv).take.push({type:"tolls", amount:String(t.amt), date:t.day}); }));
+  /* extra pay added (or moved here) after their pay for the period was marked paid, and not marked paid on its own: still to pay */
+  m.forEach(x=>{ x.due=x.paidN ? x.extra.filter(e=>!e.paidOn && (e.moved||e.created||0)>x.paidAt) : []; });
   return [...m.values()].filter(x=>x.d && (x.days || x.todo || x.take.length || x.extra.length || x.paidN)).sort((a, b)=>natural(a.d.name, b.d.name));
 }
 function payExtra(x){ return (x.extra||[]).reduce((n, e)=>n+num(e.amount), 0); }
 function payOwed(x){ return Math.max(0, Math.round((x.pay+payExtra(x)-x.take.reduce((n, e)=>n+num(e.amount), 0))*100)/100); }
+/* what's still to pay a driver for a period: all of it, or once their pay is marked paid, the extra pay added after */
+function payDue(x){ return x.paidN ? Math.round((x.due||[]).reduce((n, e)=>n+num(e.amount), 0)*100)/100 : payOwed(x); }
 function payRule(d){
   const p=d.pay||{}, b=DRIVER_PAY.find(x=>x[0]===(p.basis||"day")), r=num(p.rate);
   return (r ? usd(r)+(b ? " "+b[1] : "") : "No pay rate yet")+" · second trips "+(p.second==="none" ? "not paid extra" : p.second==="amount" ? usd(num(p.secondAmt))+" extra" : "paid the same");
@@ -11090,16 +11103,19 @@ function vOpsPay(mon){
     +'<span class="ss-acts"><button type="button" class="hlink" data-act="ops-paysched">'+ic("edit")+'Change</button></span></div>';
   if(!rows.length) return h+'<p class="note">Nobody has a day marked in this pay period yet.</p></section>';
   rows.forEach(x=>{
-    const take=x.take.reduce((n, e)=>n+num(e.amount), 0), ext=payExtra(x);
+    const take=x.take.reduce((n, e)=>n+num(e.amount), 0), due=payDue(x), late=x.paidN && due>0;
+    /* each extra pay is a link: change its amount, what it's for or the pay period it goes with, or delete it */
+    const exts=x.extra.map(e=>'<button type="button" class="hlink" data-act="ops-extra-e" data-v="'+esc(e.id)+'" title="Change or delete this extra pay">'+esc(usd(num(e.amount))+" extra"+(String(e.note||"").trim() ? " ("+String(e.note).trim()+")" : ""))+'</button>').join(", ");
     h+='<div class="r"><span><b>'+esc(x.d.name)+'</b></span>'
       +'<span class="dim">'+esc(plural(x.days, "day")+(x.two ? " · "+plural(x.two, "second trip") : ""))+(x.todo ? ' <span class="op-tag">'+ic("clock")+esc(plural(x.todo, "day"))+' not marked</span>' : '')+'</span>'
-      +'<span class="dim">'+esc(payRule(x.d)+(ext ? " · plus "+usd(ext)+" extra ("+niceList(x.extra.map(e=>String(e.note||"").trim() || "extra pay"))+")" : "")+(take ? " · less "+usd(take)+" taken out of pay" : ""))
+      +'<span class="dim">'+esc(payRule(x.d))+(exts ? " · plus "+exts : "")+(take ? esc(" · less "+usd(take)+" taken out of pay") : "")
+        +(late ? ' <span class="op-tag">'+ic("clock")+esc(usd(due)+" extra still to pay")+'</span>' : '')
         +' <button type="button" class="hlink" data-act="ops-extra" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("plus")+'Extra pay</button></span>'
       +'<span class="c">'+usd(payOwed(x))+'</span>'
-      +'<span>'+(x.paidN ? '<span class="op-paid">'+ic("checkCircle")+'Paid '+esc(fmtDay(x.paidOn, {month:"short", day:"numeric"}))+'</span>'
-        : '<button type="button" class="btn sm" data-act="ops-paid" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("check")+'Mark paid</button>')+'</span></div>';
+      +'<span'+(late ? ' class="op-pst"' : '')+'>'+(x.paidN ? '<span class="op-paid">'+ic("checkCircle")+'Paid '+esc(fmtDay(x.paidOn, {month:"short", day:"numeric"}))+'</span>' : '')
+        +(!x.paidN || late ? '<button type="button" class="btn sm" data-act="ops-paid" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("check")+'Mark paid</button>' : '')+'</span></div>';
   });
-  const tot=rows.reduce((n, x)=>n+payOwed(x), 0), owed=rows.filter(x=>!x.paidN).reduce((n, x)=>n+payOwed(x), 0);
+  const tot=rows.reduce((n, x)=>n+payOwed(x), 0), owed=rows.reduce((n, x)=>n+payDue(x), 0);
   return h+'<div class="op-foot"><span class="lbl">Everyone</span><span><b>'+usd(tot)+'</b> for '+esc(periodLabel(per))+'</span>'+(owed>0.5 ? '<span><b>'+usd(owed)+'</b> still to pay</span>' : '<span>All paid</span>')+'</div></section>';
 }
 function opsPaySchedDialog(){
@@ -11125,7 +11141,8 @@ function opsPaySchedDialog(){
 function opsPaidDialog(did, from){
   const d=byId("driver", did); if(!d || !payPlan()) return;
   const per=payPeriodOf(from), x=payRows(per.from, per.to).find(y=>y.d.id===did); if(!x) return;
-  const take=x.take.reduce((n, e)=>n+num(e.amount), 0), ext=payExtra(x), owe=payOwed(x), today=todayISO();
+  if(x.paidN){ if(x.due.length) opsExtraPaidDialog(d, per, x); return; }
+  const take=x.take.reduce((n, e)=>n+num(e.amount), 0), ext=payExtra(x), owe=payOwed(x), today=todayISO(), extIds=x.extra.map(e=>e.id);
   dialog({title:"Pay "+d.name, ok:"Mark paid", kind:"ops-paid",
     body:'<p>'+esc(periodLabel(per))+': '+esc(plural(x.days, "day")+(x.two ? ", "+plural(x.two, "second trip") : ""))+', '+usd(x.pay)
       +(ext ? ', plus '+usd(ext)+' extra ('+esc(niceList(x.extra.map(e=>String(e.note||"").trim() || "extra pay")))+')' : '')
@@ -11149,31 +11166,75 @@ function opsPaidDialog(did, from){
         S.money.push({id:uid("m"), kind:"cost", type:"driver", amount:String(a), date:on, week:m, routeId:"", truckId:"", trailerId:"", driverId:did, storeId:"",
           paidTo:d.name, paidWith:f.elements.how.value, note:"Pay for "+periodLabel(per), docId:"", period:per.from, created:now, updated:now});
       });
+      /* the extra pay went with it */
+      S.money.forEach(e=>{ if(extIds.indexOf(e.id)>=0 && !e.paidOn){ e.paidOn=on; touch(e); } });
       save(); render();
       return ()=>toast(d.name+" paid "+usd(amt)+" for "+periodLabel(per), {undo:()=>restore(before)});
     }});
 }
-/* extra pay for a driver (the owner, 2026-11-28: "sometimes we give driver extra pay where do I put that"): an amount,
-   what it's for and the day, kept as an "Extra driver pay" cost with the driver. It's added to what they're owed for the
-   pay period that day is in, and Financials counts it as extra driver pay, apart from their day pay */
-function opsExtraDialog(did, from){
-  const d=byId("driver", did); if(!d) return;
-  const today=todayISO(), per=payPlan() && parseISO(from) ? payPeriodOf(from) : null, day0=per ? (per.to<today ? per.to : today) : today;
-  dialog({title:"Extra pay for "+d.name, ok:"Add extra pay", kind:"ops-extra",
-    body:'<div class="two">'+mnFld("ox_amt", "Amount", '<span class="money"><input id="ox_amt" name="amount" class="inp" inputmode="decimal" autocomplete="off" placeholder="0"></span>')
-      +mnFld("ox_day", "For the day", '<input id="ox_day" name="date" type="date" class="inp" value="'+day0+'">')+'</div>'
-      +mnFld("ox_why", "What it’s for", '<input id="ox_why" name="why" class="inp" list="dl-oxwhy" autocomplete="off" placeholder="e.g. Bonus, long day, holiday">')
-      +'<datalist id="dl-oxwhy">'+uniqVals(S.money.filter(e=>e.type==="extra").map(e=>e.note), ["Bonus","Long day","Holiday","Extra stop","Training"]).map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
-      +'<p class="fhelp">It’s added to what '+esc(shortName(d))+' is owed for the pay period that day is in, and Financials counts it as extra driver pay.</p>',
+/* extra pay added after a driver's pay for the period was marked paid: marked paid on its own (their days stay paid) */
+function opsExtraPaidDialog(d, per, x){
+  const sum=payDue(x), ids=x.due.map(e=>e.id), today=todayISO();
+  dialog({title:"Pay "+d.name, ok:"Mark paid", kind:"ops-paid-extra",
+    body:'<p>'+esc(periodLabel(per)+": "+usd(sum)+" extra ("+niceList(x.due.map(e=>String(e.note||"").trim() || "extra pay"))+") still to pay. "+shortName(d)+"’s pay for the days was marked paid "+fmtDay(x.paidOn, {month:"short", day:"numeric"})+".")+'</p>'
+      +mnFld("op_on", "Paid on", '<input id="op_on" name="date" type="date" class="inp" value="'+esc(today)+'">'),
     onOk:f=>{
-      const amt=num(f.elements.amount.value), on=f.elements.date.value, why=f.elements.why.value.trim();
-      if(!(amt>0)){ f.elements.amount.focus(); return "Put in how much extra."; }
-      if(!parseISO(on)){ f.elements.date.focus(); return "Put in the day it’s for."; }
-      const before=snap(), now=Date.now();
-      S.money.push({id:uid("m"), kind:"cost", type:"extra", amount:String(amt), date:on, week:"", routeId:"", truckId:"", trailerId:"", driverId:did, storeId:"",
-        paidTo:d.name, paidWith:"With their pay", note:why, docId:"", created:now, updated:now});
+      const on=f.elements.date.value;
+      if(!parseISO(on)){ f.elements.date.focus(); return "Put in the day you paid."; }
+      const before=snap();
+      S.money.forEach(e=>{ if(ids.indexOf(e.id)>=0){ e.paidOn=on; touch(e); } });
       save(); render();
-      return ()=>toast(usd(amt)+" extra for "+shortName(d)+(why ? " ("+why+")" : "")+", "+fmtDay(on, {month:"short", day:"numeric"}), {undo:()=>restore(before)});
+      return ()=>toast(shortName(d)+"’s "+usd(sum)+" extra marked paid", {undo:()=>restore(before)});
+    }});
+}
+/* extra pay for a driver (the owner, 2026-11-28: "sometimes we give driver extra pay where do I put that"): an amount and
+   what it's for, with their pay for one pay period, kept as an "Extra driver pay" cost with the driver and added to what
+   they're owed for that period. 1.28.5: it goes with the pay period it's added from, or the one picked, not a day typed
+   (the owner put the day they paid a bonus for Nov 2 – 14, Nov 27, and it went to the next period: "Why is the 150
+   showing up there when I added extra pay on previous weeks?"). Its day is that period's last day, or today while the
+   period's still going, so Financials counts it in those weeks. Opened from an extra on the pay list, it's changed,
+   moved to another period or deleted */
+function payPeriodsBack(keep){
+  const len=7*payPlan().every, now=payPeriodOf(todayISO()), out=[];
+  for(let i=0; i<13; i++) out.push(payPeriodOf(addDays(now.from, -i*len)));
+  if(keep && !out.some(p=>p.from===keep)) out.push(payPeriodOf(keep));
+  return out;
+}
+function extraDay(per){ const today=todayISO(); return per.to<today ? per.to : per.from>today ? per.from : today; }
+function opsExtraDialog(did, from, e){
+  const d=byId("driver", did); if(!d || !payPlan()) return;
+  const isNew=!e, cur=isNew ? payPeriodOf(parseISO(from) ? from : todayISO()) : payPeriodOf(e.period || e.date), pers=payPeriodsBack(cur.from);
+  const paidFor=p=>S.money.some(m=>m.kind==="cost" && m.type==="driver" && m.driverId===did && m.period===p);
+  dialog({title:"Extra pay for "+d.name, ok:isNew ? "Add extra pay" : "Save", kind:isNew ? "ops-extra" : "ops-extra-edit",
+    extra:isNew ? '' : '<button type="button" class="btn danger left" data-ox-del>'+ic("trash")+'Delete</button>',
+    body:'<div class="two">'+mnFld("ox_amt", "Amount", '<span class="money"><input id="ox_amt" name="amount" class="inp" inputmode="decimal" autocomplete="off" placeholder="0" value="'+esc(isNew ? "" : e.amount)+'"></span>')
+      +mnFld("ox_per", "With their pay for", '<select id="ox_per" name="per" class="inp" aria-describedby="ox_say">'+pers.map(p=>'<option value="'+p.from+'"'+(p.from===cur.from ? ' selected' : '')+'>'+esc(periodLabel(p)+" · payday "+fmtDay(p.pay, {month:"short", day:"numeric"}))+'</option>').join("")+'</select>')+'</div>'
+      +mnFld("ox_why", "What it’s for", '<input id="ox_why" name="why" class="inp" list="dl-oxwhy" autocomplete="off" placeholder="e.g. Bonus, long day, holiday" value="'+esc(isNew ? "" : e.note||"")+'">')
+      +'<datalist id="dl-oxwhy">'+uniqVals(S.money.filter(m=>m.type==="extra").map(m=>m.note), ["Bonus","Long day","Holiday","Extra stop","Training"]).map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
+      +'<p class="fhelp" id="ox_say"></p>',
+    init:(f, close)=>{
+      const say=()=>{
+        const p=payPeriodOf(f.elements.per.value), moved=isNew || p.from!==cur.from;
+        $("#ox_say", f).textContent="It’s added to what "+shortName(d)+" is owed for "+periodLabel(p)+" (payday "+fmtDay(p.pay, {weekday:"long", month:"short", day:"numeric"})+")."
+          +(moved && paidFor(p.from) && !(e && e.paidOn) ? " Their pay for those days is already marked paid, so this shows as still to pay until you mark it paid." : "");
+      };
+      f.elements.per.addEventListener("change", say); say();
+      const del=$("[data-ox-del]", f.closest(".dlg") || f);
+      if(del) del.addEventListener("click", ()=>{ close(); const before=snap(); S.money=S.money.filter(m=>m.id!==e.id); save(); render(); toast("Extra pay deleted", {undo:()=>restore(before)}); });
+    },
+    onOk:f=>{
+      const amt=num(f.elements.amount.value), why=f.elements.why.value.trim(), p=payPeriodOf(f.elements.per.value);
+      if(!(amt>0)){ f.elements.amount.focus(); return "Put in how much extra."; }
+      const before=snap(), now=Date.now(), x=isNew ? null : S.money.find(m=>m.id===e.id);
+      if(isNew) S.money.push({id:uid("m"), kind:"cost", type:"extra", amount:String(amt), date:extraDay(p), week:"", routeId:"", truckId:"", trailerId:"", driverId:did, storeId:"",
+        paidTo:d.name, paidWith:"With their pay", note:why, docId:"", period:p.from, paidOn:"", created:now, updated:now});
+      else if(x){
+        x.amount=String(amt); x.note=why;
+        if(p.from!==cur.from){ x.period=p.from; x.date=extraDay(p); x.moved=now; } else if(!x.period) x.period=p.from;
+        touch(x);
+      }
+      save(); render();
+      return ()=>toast(usd(amt)+" extra for "+shortName(d)+(why ? " ("+why+")" : "")+", with their pay for "+periodLabel(p), {undo:()=>restore(before)});
     }});
 }
 /* 7 pm: drivers not marked for today (once a day, on this computer) */
@@ -12507,9 +12568,11 @@ function costDialog(e, pre){
       const E=f.elements, amt=num(E.amount.value);
       if(!(amt>0)){ E.amount.focus(); return "Put in how much it was."; }
       if(!E.date.value){ E.date.focus(); return "Put in the day."; }
-      const before=snap(), x=e || {id:uid("m"), kind:"cost", created:Date.now()}, tp=E.type.value, g=E.goes.value.split(":");
+      const before=snap(), x=e || {id:uid("m"), kind:"cost", created:Date.now()}, tp=E.type.value, g=E.goes.value.split(":"), was=e ? e.date : "";
       Object.assign(x, {kind:"cost", type:tp, amount:String(amt), date:E.date.value, week:isPlanType(tp) ? E.week.value : "", paidTo:E.paidTo.value.trim(), paidWith:E.paidWith.value, note:E.note.value.trim(),
         routeId:g[0]==="route" ? g[1] : "", truckId:g[0]==="truck" ? g[1] : "", trailerId:g[0]==="trailer" ? g[1] : "", driverId:g[0]==="driver" ? g[1] : "", storeId:g[0]==="store" ? g[1] : ""});
+      /* extra pay given a new day here goes with the pay period that day is in */
+      if(tp==="extra" && x.period && x.date!==was && payPlan()){ x.period=payPeriodOf(x.date).from; x.moved=Date.now(); }
       if(f._unfile) x.docId="";
       if(!e) S.money.push(x);
       touch(x); save(); render();
@@ -14309,6 +14372,7 @@ function onAct(el, ev){
     case "ops-invoice": invoiceDialog(v, el.dataset.w || opsWeek()); break;
     case "ops-paid": opsPaidDialog(v, el.dataset.w); break;
     case "ops-extra": opsExtraDialog(v, el.dataset.w); break;
+    case "ops-extra-e": { const x=S.money.find(m=>m.id===v && m.type==="extra"); if(x) opsExtraDialog(x.driverId, "", x); break; }
     case "mn-drv": { const w=el.dataset.w; if(parseISO(w)) driverReport(v, w, addDays(w, 6), "Week of "+weekRange(w)); else { const P=moneyPeriod(); driverReport(v, P.from, P.end, P.label); } break; }
     case "st-unpaid": stUnpaidDialog(v, el.dataset.p||""); break;
     case "st-late": stLateDialog(v, el.dataset.p||""); break;
