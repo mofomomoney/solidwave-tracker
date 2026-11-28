@@ -1755,6 +1755,8 @@ button.td-t:hover{color:var(--accent-strong);text-decoration:underline}
 .fe-to-s{width:auto;min-width:170px;height:32px;font-size:13px}
 .fe-out-n{font-size:13px;color:var(--text-muted)}
 .fe-closed{margin-top:8px}
+.ow-mark{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer}
+.ow-mark input{width:18px;height:18px;margin:0;flex:none}
 .flowset{display:flex;flex-direction:column;gap:8px}
 .flowset li{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
 .fs-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0}
@@ -2252,6 +2254,15 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.27.0",
+    "date": "2026-11-28",
+    "notes": [
+      "A driver who stops driving for you: Mark as left on their page, instead of deleting. They come off the Drivers list into a Left tab, and the days they drove stay theirs, with their pay.",
+      "When a route gets a new driver, the days before stay with the driver who drove them.",
+      "Operations › Week has Swap who drove: pick a route, who drove it and the days, for days gone by or someone who covered. Drivers who left are in the list too."
+    ]
+  },
   {
     "version": "1.26.3",
     "date": "2026-11-28",
@@ -3330,7 +3341,7 @@ function fixStages(){
   ["route","driver","truck"].forEach(t=>{
     const ks=new Set(FLOWS[t].stages.map(s=>s.k));
     all(t).forEach(e=>{ if(e.stage!=="closed" && !ks.has(e.stage)){ e.stage=FLOWS[t].stages[0].k; n++; } });
-    const u=S.ui.lists && S.ui.lists[t]; if(u && u.stage && u.stage!=="closed" && !ks.has(u.stage)) u.stage="";
+    const u=S.ui.lists && S.ui.lists[t]; if(u && u.stage && u.stage!=="closed" && !(t==="driver" && u.stage==="left") && !ks.has(u.stage)) u.stage="";
   });
   if(sheet.view && sheet.view!=="closed" && FLOWS[sheet.type] && !FLOWS[sheet.type].stages.some(s=>s.k===sheet.view)) sheet.view="";
   return n;
@@ -3487,6 +3498,20 @@ function trucksOfDriver(d){
   return out;
 }
 function isHiredish(d){ return reached("driver", d, ["hired","active"]); }
+/* a driver who drove for us and stopped (the owner, 2026-11-28, after deleting three who'd driven a few weeks: "how would
+   I have added their works on the operations tabs"): Not hired, with the last day they drove (left). Off the Drivers list
+   (its Left tab) and their routes, but kept: the days they drove stay theirs, with their pay, and they can still be picked
+   as who drove, up to that day. Versions before 1.27 see them as Not hired */
+function isLeft(d){ return !!d && d.stage==="closed" && !!parseISO(d.left); }
+const LEFT={k:"left", name:"Left", tone:"muted", hint:"Drove for us and stopped", items:[]};
+/* a record's stage as it's shown: a driver who left is in Left */
+function stageOfE(t, e){ return t==="driver" && isLeft(e) ? LEFT : stageOf(t, e ? e.stage : ""); }
+/* the days in Operations said to be a driver's (marked, covered, or kept when their route changed), on any route */
+function droveDays(d){ let n=0; if(d) S.runs.forEach(x=>Object.values(x.days||{}).forEach(y=>{ if(y && (y.by===d.id || y.who===d.id)) n++; })); return n; }
+/* the way out for a driver who's hired, on a route or has driven is Left; for the rest, Not hired */
+function leftFirst(d){ return !!d && !isClosed(d) && (isHiredish(d) || routesOfDriver(d).length>0 || droveDays(d)>0); }
+/* a list's tab (or a board's column) a record is in: drivers who left have their own, apart from Not hired */
+function inStage(t, e, k){ return k==="left" ? t==="driver" && isLeft(e) : k==="closed" && t==="driver" ? isClosed(e) && !isLeft(e) : e.stage===k; }
 function truckReady(t){ return reached("truck", t, ["service"]); }
 function readiness(r){
   const d=driverOf(r), t=truckOf(r), dOk=isHiredish(d), tOk=truckReady(t);
@@ -4463,7 +4488,7 @@ function avatar(d, size, cls){
 }
 function driverChip(d, r){
   if(!d) return '<button type="button" class="chip empty" data-open="route:'+r.id+'" data-focus="f_driverId">'+ic("plus")+'<span>Driver</span></button>';
-  const ok=isHiredish(d), st=stageOf("driver",d.stage), n=openIssues(d).length;
+  const ok=isHiredish(d), st=stageOfE("driver", d), n=openIssues(d).length;
   return '<button type="button" class="chip'+(n?" flagged":"")+'" data-open="driver:'+d.id+'" title="'
     +esc(d.name+" · "+st.name+(n?" · "+plural(n,"open issue"):""))+'">'+avatar(d,22)
     +'<span>'+esc(shortName(d))+'</span><i class="sd'+(ok?" ok":"")+'" aria-hidden="true"></i>'
@@ -4471,14 +4496,14 @@ function driverChip(d, r){
 }
 function truckChip(t, r){
   if(!t) return '<button type="button" class="chip empty" data-open="route:'+r.id+'" data-focus="f_truckId">'+ic("plus")+'<span>Truck</span></button>';
-  const ok=truckReady(t), st=stageOf("truck",t.stage), n=openIssues(t).length;
+  const ok=truckReady(t), st=stageOfE("truck", t), n=openIssues(t).length;
   return '<button type="button" class="chip'+(n?" flagged":"")+'" data-open="truck:'+t.id+'" title="'
     +esc(title("truck",t)+" · "+st.name+(n?" · "+plural(n,"open issue"):""))+'"><span class="ci">'+ic("truck")+'</span>'
     +'<span class="mono">'+esc(title("truck",t))+'</span><i class="sd'+(ok?" ok":"")+'" aria-hidden="true"></i>'
     +'<span class="sr">, '+(ok?"on a route":"still in "+esc(st.name))+(n?", "+plural(n,"open issue"):"")+'</span></button>';
 }
 function routeChip(r){
-  const n=openIssues(r).length, st=stageOf("route",r.stage);
+  const n=openIssues(r).length, st=stageOfE("route", r);
   return '<button type="button" class="chip'+(n?" flagged":"")+'" data-open="route:'+r.id+'" title="'
     +esc(title("route",r)+" · "+storeName(storeOf(r))+" · "+st.name+(n?" · "+plural(n,"open issue"):""))+'">'
     +'<span class="ci">'+ic("route")+'</span><span class="mono">'+esc(title("route",r))+'</span>'
@@ -4827,12 +4852,12 @@ function attentionGroups(){
   S.trailers.forEach(x=>expiries("truck", x).forEach(y=>(y.level==="bad" ? expired : soon).push({ts:-y.n, who:trailerTitle(x), what:y.text, label:y.label, open:"trailer:"+x.id})));
   /* the routes still in play: won ones first (they "need" a driver or truck), ones still being offered last */
   const R=S.routes.filter(r=>!isClosed(r)), N=NEEDS.route;
-  const rItem=(r, what, open, focus)=>({ts:stageIdx("route", r.stage), r:r, who:title("route", r), what:what, when:stageOf("route", r.stage).name+" · "+storeName(storeOf(r)), open:open||"route:"+r.id, focus:focus});
+  const rItem=(r, what, open, focus)=>({ts:stageIdx("route", r.stage), r:r, who:title("route", r), what:what, when:stageOfE("route", r).name+" · "+storeName(storeOf(r)), open:open||"route:"+r.id, focus:focus});
   const needD=R.filter(N.driver.hit).map(r=>rItem(r, "Needs a driver", "", "f_driverId"));
   const needT=R.filter(N.truck.hit).map(r=>rItem(r, "Needs a truck", "", "f_truckId"));
   const crew=R.filter(N.crew.hit).map(r=>{
     const rd=readiness(r), dNo=!!rd.d && !rd.dOk, tNo=!!rd.t && !rd.tOk;
-    return rItem(r, [dNo ? shortName(rd.d)+" isn’t hired yet ("+stageOf("driver", rd.d.stage).name+")" : "", tNo ? title("truck", rd.t)+" isn’t on the road yet ("+stageOf("truck", rd.t.stage).name+")" : ""].filter(Boolean).join(" · "),
+    return rItem(r, [dNo ? shortName(rd.d)+" isn’t hired yet ("+stageOfE("driver", rd.d).name+")" : "", tNo ? title("truck", rd.t)+" isn’t on the road yet ("+stageOfE("truck", rd.t).name+")" : ""].filter(Boolean).join(" · "),
       dNo ? "driver:"+rd.d.id : "truck:"+rd.t.id);
   });
   const early=R.filter(N.early.hit).map(r=>{
@@ -4841,9 +4866,9 @@ function attentionGroups(){
       "", !rd.d ? "f_driverId" : !rd.t ? "f_truckId" : "");
   });
   const idleT=S.trucks.filter(NEEDS.truck.idletruck.hit).map(t=>{ const m=truckMonthly(t);
-    return {ts:m, m:m, who:title("truck", t), what:"On rent, not on a route"+(m ? " ("+money(m)+"/mo)" : ""), when:stageOf("truck", t.stage).name+(t.vendor ? " · "+t.vendor : ""), open:"truck:"+t.id, focus:"f__routes"}; });
+    return {ts:m, m:m, who:title("truck", t), what:"On rent, not on a route"+(m ? " ("+money(m)+"/mo)" : ""), when:stageOfE("truck", t).name+(t.vendor ? " · "+t.vendor : ""), open:"truck:"+t.id, focus:"f__routes"}; });
   const idleD=S.drivers.filter(NEEDS.driver.idledriver.hit).sort(SORT.driver).map(d=>{ const s=driverStore(d);
-    return {ts:0, who:d.name || title("driver", d), short:shortName(d), what:"Hired, not on a route", when:stageOf("driver", d.stage).name+(s ? " · "+storeName(s) : ""), open:"driver:"+d.id, focus:"f__routes"}; });
+    return {ts:0, who:d.name || title("driver", d), short:shortName(d), what:"Hired, not on a route", when:stageOfE("driver", d).name+(s ? " · "+storeName(s) : ""), open:"driver:"+d.id, focus:"f__routes"}; });
   [issues, expired, soon, needD, needT, crew, early, idleT].forEach(byTs);
   /* "12 running, 20 setting up, 10 accepted": how many of them are in each stage, furthest along first */
   const stages=list=>{ const c={}; list.forEach(x=>c[x.r.stage]=(c[x.r.stage]||0)+1);
@@ -5212,7 +5237,7 @@ function listBase(t, skip){
   });
 }
 /* the stage tab picked: All is everything still in play */
-function listShown(t, base){ const u=LU(t); return (u.stage ? base.filter(e=>e.stage===u.stage) : base.filter(e=>!isClosed(e))).sort(SORT[t]); }
+function listShown(t, base){ const u=LU(t); return (u.stage ? base.filter(e=>inStage(t, e, u.stage)) : base.filter(e=>!isClosed(e))).sort(SORT[t]); }
 function markMixed(root){ $$("input[data-mixed]", root).forEach(x=>{ x.indeterminate=true; }); }
 
 function vList(t){
@@ -5230,11 +5255,12 @@ function vNeedBar(t){
     +'<button type="button" class="linkbtn" data-act="need-clear">Show all '+esc(f.many)+'</button></div>';
 }
 function vListTabs(t){
-  const u=LU(t), f=FLOWS[t], base=listBase(t), closed=base.filter(isClosed).length;
+  const u=LU(t), f=FLOWS[t], base=listBase(t), closed=base.filter(e=>inStage(t, e, "closed")).length, left=t==="driver" ? base.filter(isLeft).length : 0;
   const tab=(k, label, n, tone)=>'<button type="button" class="ltab'+(k ? ' tone-'+tone : ' all')+'" data-act="list-stage" data-v="'+k+'" aria-pressed="'+(u.stage===k)+'">'
     +esc(label)+' <b>'+n+'</b><span class="sr"> '+(n===1 ? f.one : f.many)+'</span></button>';
   return tab("", "All", base.filter(e=>!isClosed(e)).length)
     +f.stages.map(s=>tab(s.k, s.name, base.filter(e=>e.stage===s.k).length, s.tone)).join("")
+    +(left || (t==="driver" && u.stage==="left") ? tab("left", LEFT.name, left, "muted") : '')
     +(closed || u.stage==="closed" ? tab("closed", f.closed.name, closed, "muted") : '');
 }
 function vListFilters(t){
@@ -5378,7 +5404,7 @@ function stateCell(t, e){
 }
 /* one driver or truck: its tick box, then the rest opens it */
 function vRow(t, e){
-  const st=stageOf(t, e.stage), n=openIssues(e).length, on=SEL[t].has(e.id);
+  const st=stageOfE(t, e), n=openIssues(e).length, on=SEL[t].has(e.id);
   const rs=t==="driver" ? routesOfDriver(e) : routesOfTruck(e);
   /* a truck's cost: the month (rent and insurance) and what the vendor charges a mile, side by side to compare vendors */
   const tc=t==="truck" ? e.cost||{} : {}, m=t==="truck" ? truckMonthly(e) : 0, mi=num(tc.mile);
@@ -5447,7 +5473,7 @@ function selBar(t){
   return '<div class="selbar" role="region" aria-label="'+esc("Ticked "+f.many)+'"><span class="sb-n">'+plural(list.length, f.one, f.many)+' ticked</span><button type="button" class="hlink" data-act="sel-clear">Untick all</button>'
     +toStore
     +'<select class="inp" id="bkStage" data-act="bulk-stage" aria-label="'+esc("Move the ticked "+f.many+" to a stage")+'"><option value="">Move to stage…</option>'
-    +f.stages.map(s=>'<option value="'+s.k+'">'+esc(s.name)+'</option>').join("")+'<option value="closed">'+esc(f.closed.name)+'</option></select>'
+    +f.stages.map(s=>'<option value="'+s.k+'">'+esc(s.name)+'</option>').join("")+(t==="driver" ? '<option value="left">'+esc(LEFT.name)+'</option>' : '')+'<option value="closed">'+esc(f.closed.name)+'</option></select>'
     +'<select class="inp" id="bkTick" data-act="bulk-tick" aria-label="'+esc("Tick a step on the ticked "+f.many)+'"><option value="">Tick a step…</option>'+steps+'</select>'
     +'<button type="button" class="btn sm" data-act="bulk-set">'+ic("edit")+'Fill in…</button>'
     +'<button type="button" class="btn sm danger" data-act="bulk-del">'+ic("trash")+'Delete</button>'
@@ -5466,13 +5492,17 @@ function listSelect(el){
   const bd=$("#lBody"); if(bd){ bd.innerHTML=t==="trailer" ? vTrailerBody() : vListBody(t); markMixed(bd); }
   refocus("#lBody input"+sel);
 }
-function bulkStage(t, k){
-  const f=FLOWS[t], list=picked(t).filter(e=>e.stage!==k); if(!list.length) return;
+function bulkStage(t, k, last, only){
+  const f=FLOWS[t], left=t==="driver" && k==="closed" && parseISO(last) ? last : "";
+  const list=(only || picked(t)).filter(e=>e.stage!==k || (t==="driver" && (isLeft(e) ? e.left : "")!==left)); if(!list.length) return;
   const before=snap(), key=t==="driver" ? "driverId" : "truckId";
-  /* a driver or truck marked Not hired or Returned comes off its routes, as it does one at a time */
-  list.forEach(e=>{ e.stage=k; touch(e); if(k==="closed" && t!=="route") S.routes.forEach(r=>{ if(r[key]===e.id){ r[key]=""; touch(r); } }); });
+  /* a driver or truck marked Not hired, Left or Returned comes off its routes, as it does one at a time; a driver keeps
+     the days they drove there (keepDays) */
+  list.forEach(e=>{ e.stage=k; touch(e);
+    if(t==="driver"){ if(left) e.left=left; else delete e.left; }
+    if(k==="closed" && t!=="route") S.routes.forEach(r=>{ if(r[key]===e.id){ if(t==="driver") keepDays(r, e.id, left || addDays(todayISO(), -1)); r[key]=""; touch(r); } }); });
   save(); render();
-  toast("Moved "+plural(list.length, f.one, f.many)+" to "+stageOf(t, k).name, {undo:()=>restore(before)});
+  toast("Moved "+plural(list.length, f.one, f.many)+" to "+(left ? LEFT.name : stageOf(t, k).name), {undo:()=>restore(before)});
 }
 /* ticked routes moved to a store (or to none): a driver on one goes along, as when it's moved on its
    page. They leave their group, so they're unticked */
@@ -5575,6 +5605,7 @@ function bulkDelete(t){
     "Their checklists and activity go with "+them+"."+(ds.length ? " Their "+plural(ds.length, "document")+(ds.length===1 ? " goes" : " go")+" to the trash, kept "+TRASH_DAYS+" days." : "")
     +(rs.length ? " "+plural(rs.length, "route")+(rs.length===1 ? " loses its " : " lose their ")+(t==="driver" ? "driver" : "truck")+"." : "")
     +(ks.length ? " "+(ks.length>1 ? ks.length+" tasks linked to "+them+" stay" : "The task linked to "+them+" stays")+" on your calendar, no longer linked." : "")
+    +(t==="driver" && list.some(d=>droveDays(d)>0) ? " The days they drove in Operations lose their driver. To keep them, mark them as left instead." : "")
     +" You can undo right after.", "Delete", ()=>{
     const before=snap();
     rs.forEach(r=>{ r[key]=""; touch(r); });
@@ -5836,15 +5867,15 @@ function vStoreGroup(s, rs){
 /* one route: its number, stage, driver, truck, pay, and any open problems. A missing driver or
    truck is "Needs" once the route's won, gentler while it's still offered or being worked out */
 function vRouteRow(r){
-  const st=stageOf("route", r.stage), rd=readiness(r), n=openIssues(r).length, early=isClosed(r) || earlyRoute(r);
+  const st=stageOfE("route", r), rd=readiness(r), n=openIssues(r).length, early=isClosed(r) || earlyRoute(r);
   const gap=k=>early ? "No "+k+" yet" : "Needs a "+k, cls=(x, ok)=>x && ok ? '' : early && !x ? ' class="lc-dim"' : ' class="lc-need"';
   const pay=[payText(r.pay, ROUTE_PAY, true), r.company].filter(Boolean).join(" · "), on=SEL.route.has(r.id);
   return '<li class="'+(on ? "on" : "")+(FRESH.has(r.id) ? " fresh" : "")+'"><label class="lr-ck"><input type="checkbox" data-sel="'+r.id+'"'+(on ? ' checked' : '')+' aria-label="Select '+esc(title("route", r))+'"></label>'
     +'<button type="button" class="lr-main" data-open="route:'+r.id+'">'
     +'<span class="lc-id mono">'+esc(title("route", r))+'</span>'
     +'<span><span class="pill tone-'+st.tone+'">'+esc(st.name)+'</span></span>'
-    +'<span'+cls(rd.d, rd.dOk)+'>'+esc(rd.d ? shortName(rd.d)+(rd.dOk ? "" : " · "+stageOf("driver", rd.d.stage).name) : gap("driver"))+'</span>'
-    +'<span'+cls(rd.t, rd.tOk)+'>'+esc(rd.t ? title("truck", rd.t)+(rd.tOk ? "" : " · "+stageOf("truck", rd.t.stage).name) : gap("truck"))+'</span>'
+    +'<span'+cls(rd.d, rd.dOk)+'>'+esc(rd.d ? shortName(rd.d)+(rd.dOk ? "" : " · "+stageOfE("driver", rd.d).name) : gap("driver"))+'</span>'
+    +'<span'+cls(rd.t, rd.tOk)+'>'+esc(rd.t ? title("truck", rd.t)+(rd.tOk ? "" : " · "+stageOfE("truck", rd.t).name) : gap("truck"))+'</span>'
     +'<span'+(pay ? '' : ' class="lc-dim"')+'>'+esc(pay||"No pay yet")+'</span>'
     +noteCell(r)
     +'<span class="lc-is">'+(n ? '<span class="iss">'+ic("alert")+n+'<span class="sr"> open issues</span></span>' : '')+'</span>'
@@ -5869,24 +5900,24 @@ function vBoard(t){
   if(t==="route") return vList(t);
   const f=FLOWS[t], every=all(t), list=every.filter(e=>passesState(t, e));
   const showC=!!S.ui.showClosed[t], nClosed=list.filter(isClosed).length;
-  const lanes=f.stages.concat(showC ? [{k:"closed", name:f.closed.name, tone:"muted", hint:f.closed.hint}] : []);
+  const lanes=f.stages.concat(showC ? (t==="driver" ? [LEFT] : []).concat([{k:"closed", name:f.closed.name, tone:"muted", hint:f.closed.hint}]) : []);
   let h='<div class="state-filter" id="sfWrap">'+vStateFilter(t)+'</div>';
   if(!every.length) h+='<div class="board-hint">'+ic(f.icon)+'<span><b>No '+f.many+' yet.</b> '+esc(emptyHint(t))+'</span><span class="grow"></span>'
     +'<button type="button" class="btn primary sm" data-act="new" data-type="'+t+'">'+ic("plus")+'Add '+f.many+'</button></div>';
   h+='<div class="boardbar"><span class="meta">Drag a card to another column to move it along, or open it to make changes. Some steps move it to the next column when they’re ticked; they say so beside them.</span>'
     +'<span class="grow"></span>'
     +(nClosed?'<button type="button" class="btn sm" data-act="toggle-closed" data-type="'+t+'" aria-pressed="'+showC+'">'
-      +(showC?"Hide ":"Show ")+esc(f.closed.name.toLowerCase())+' ('+nClosed+')</button>':'')+listSwitch(t)+'</div>';
+      +(showC?"Hide ":"Show ")+esc((t==="driver" ? "left and " : "")+f.closed.name.toLowerCase())+' ('+nClosed+')</button>':'')+listSwitch(t)+'</div>';
   h+='<div class="boardwrap"><div class="board" style="--n:'+lanes.length+'">';
   lanes.forEach(st=>{
-    const cards=list.filter(e=>e.stage===st.k).sort(SORT[t]);
+    const cards=list.filter(e=>inStage(t, e, st.k)).sort(SORT[t]);
     const hid="ln-"+t+"-"+st.k;
     h+='<section class="lane tone-'+st.tone+'" data-lane="'+st.k+'" data-type="'+t+'" aria-labelledby="'+hid+'">'
       +'<header class="lane-h"><div class="lane-t"><h2 class="nm" id="'+hid+'">'+esc(st.name)+'</h2>'
       +'<span class="ct">'+cards.length+'<span class="sr"> '+(cards.length===1?f.one:f.many)+'</span></span></div>'
       +'<div class="hint">'+esc(st.hint)+'</div></header>'
       +'<div class="lane-b">'+cards.map(e=>vCard(t,e)).join("")
-      +(st.k==="closed" ? (cards.length ? '' : '<div class="lane-empty">None</div>') : ghostCard(t, st))+'</div>'
+      +(st.k==="closed" || st.k==="left" ? (cards.length ? '' : '<div class="lane-empty">None</div>') : ghostCard(t, st))+'</div>'
       +'</section>';
   });
   return h+'</div></div>';
@@ -5921,7 +5952,7 @@ function cornerTag(t, e){
     +'<span>No store</span>'+(own ? '<b class="st-abbr">'+esc(own)+'</b>' : '')+'</div>';
 }
 function vCard(t, e){
-  const st=stageOf(t,e.stage), pr=progress(t,e), n=openIssues(e).length, exp=expiries(t,e);
+  const st=stageOfE(t, e), pr=progress(t,e), n=openIssues(e).length, exp=expiries(t,e);
   let top="", body="";
   if(t==="route"){
     const rd=readiness(e), pay=[e.company, payText(e.pay,ROUTE_PAY,true)].filter(Boolean).join(" · ");
@@ -6102,7 +6133,7 @@ function renderSheet(fresh){
   const oldRail=$(".sh-rail", el), railScroll=oldRail ? oldRail.scrollTop : 0, railLeft=oldRail ? oldRail.scrollLeft : 0;
   const rs=railStore();
   PMB=null;
-  el.className="sheet "+(t==="store" ? brandOf(e.retailer)||"tone-slate" : "tone-"+stageOf(t,e.stage).tone)+(rs ? " has-rail" : "");
+  el.className="sheet "+(t==="store" ? brandOf(e.retailer)||"tone-slate" : "tone-"+stageOfE(t, e).tone)+(rs ? " has-rail" : "");
   const page=(t==="store" ? storeHead(e) : sheetHead(t,e))
     +'<div class="sh-body tabbed" data-tab="'+tab+'" id="shPanel" role="tabpanel" aria-labelledby="shTab-'+tab+'">'+sheetPanel(t, e, tab)+'</div>';
   el.innerHTML=(rs ? sheetRail(rs) : '')+'<div class="sh-main">'+page+'</div>';
@@ -6138,7 +6169,7 @@ function sheetRail(s){
     +issues(openIssues(s).length)+'</button>'
     +'<p class="rail-lbl">Routes'+(rs.length ? ' · '+rs.length : '')+'</p>';
   rs.forEach(r=>{
-    const st=stageOf("route", r.stage);
+    const st=stageOfE("route", r);
     h+='<button type="button" class="rail-tab rail-route" data-open="route:'+r.id+'"'+cur("route:"+r.id)+'>'
       +'<span class="rt-name">'+esc(title("route",r))+'</span>'
       +'<span class="rt-row"><span class="pill tone-'+st.tone+'">'+esc(st.name)+'</span>'+issues(openIssues(r).length)+'</span></button>';
@@ -6260,7 +6291,7 @@ function storeRoutesBlock(s){
   let h='<section class="td-sec" aria-labelledby="ovsR">'+tdHead("Routes", "ovsR", '<span class="td-n">'+(rs.length ? ready+" of "+rs.length+" ready" : "None yet")+'</span>');
   if(rs.length) h+='<div class="sv-list">'+rs.map(r=>{
     const d=driverOf(r), tk=truckOf(r), early=earlyRoute(r), need=w=>early ? "" : '<span class="sv-warn">no '+w+'</span>';
-    const sub=[esc(stageOf("route", r.stage).name), d ? esc(shortName(d)) : need("driver"), tk ? esc(title("truck", tk)) : need("truck")].filter(Boolean).join(" · ");
+    const sub=[esc(stageOfE("route", r).name), d ? esc(shortName(d)) : need("driver"), tk ? esc(title("truck", tk)) : need("truck")].filter(Boolean).join(" · ");
     return '<button type="button" class="sv-row" data-open="route:'+r.id+'">'+linkLead("route", r)
       +'<span class="sv-tx"><span class="sv-t">'+esc(title("route", r))+'</span><span class="sv-s">'+sub+'</span></span></button>';
   }).join("")+'</div>';
@@ -6281,7 +6312,7 @@ function storeDriversBlock(s){
   if(list.length) h+='<div class="sv-list">'+list.map(x=>{
     const d=x.d;
     return '<div class="sv-line"><button type="button" class="sv-row" data-open="driver:'+d.id+'">'+avatar(d, 26)
-      +'<span class="sv-tx"><span class="sv-t">'+esc(title("driver", d))+'</span><span class="sv-s">'+esc([stageOf("driver", d.stage).name, x.via.length ? "on "+x.via.map(r=>title("route", r)).join(", ") : ""].filter(Boolean).join(" · "))+'</span></span></button>'
+      +'<span class="sv-tx"><span class="sv-t">'+esc(title("driver", d))+'</span><span class="sv-s">'+esc([stageOfE("driver", d).name, x.via.length ? "on "+x.via.map(r=>title("route", r)).join(", ") : ""].filter(Boolean).join(" · "))+'</span></span></button>'
       +(x.via.length ? '' : '<button type="button" class="btn sm icon ghost" data-act="store-untie" data-v="'+d.id+'" aria-label="Take '+esc(title("driver", d))+' off this store" title="Take them off this store">'+ic("x")+'</button>')
       +'</div>';
   }).join("")+'</div>';
@@ -6437,9 +6468,9 @@ function capFirst(s){ s=String(s||""); return s.charAt(0).toUpperCase()+s.slice(
 function lowFirst(s){ s=String(s||""); return /^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase()+s.slice(1); }
 /* "Offer, stage 4 of 6", or "Not hired" */
 function stageLine(t, e){
-  if(isClosed(e)) return FLOWS[t].closed.name;
+  if(isClosed(e)) return stageOfE(t, e).name;
   const st=FLOWS[t].stages, i=stageIdx(t, e.stage);
-  return i<0 ? stageOf(t, e.stage).name : st[i].name+", stage "+(i+1)+" of "+st.length;
+  return i<0 ? stageOfE(t, e).name : st[i].name+", stage "+(i+1)+" of "+st.length;
 }
 /* under the name: the stage, and a route's company and pay or a truck's kind and vendor. The store, route,
    driver and truck have their own buttons under it (headKeys) */
@@ -6489,9 +6520,9 @@ function whereChip(kind, x){
   const chip=(cls, open, icon, top, sub)=>'<button type="button" class="wchip '+cls+'" data-open="'+open+'">'+icon
     +'<span class="wc-tx"><span class="wc-t">'+esc(top)+'</span>'+(sub ? '<span class="wc-s">'+esc(sub)+'</span>' : '')+'</span></button>';
   if(kind==="store") return chip(brandOf(x.retailer)||"tone-slate", "store:"+x.id, ic("store"), (x.retailer ? x.retailer+" " : "Store ")+"#"+x.num, [x.city, x.state].filter(Boolean).join(", "));
-  if(kind==="route") return chip("tone-blue", "route:"+x.id, ic("route"), title("route", x), [payText(x.pay, ROUTE_PAY, true), stageOf("route", x.stage).name].filter(Boolean).join(" · "));
-  if(kind==="driver") return chip("tone-slate", "driver:"+x.id, avatar(x, 26), title("driver", x), [stageOf("driver", x.stage).name, fmtPhone(x.phone)].filter(Boolean).join(" · "));
-  return chip("tone-slate", "truck:"+x.id, ic("truck"), title("truck", x), stageOf("truck", x.stage).name);
+  if(kind==="route") return chip("tone-blue", "route:"+x.id, ic("route"), title("route", x), [payText(x.pay, ROUTE_PAY, true), stageOfE("route", x).name].filter(Boolean).join(" · "));
+  if(kind==="driver") return chip("tone-slate", "driver:"+x.id, avatar(x, 26), title("driver", x), [stageOfE("driver", x).name, fmtPhone(x.phone)].filter(Boolean).join(" · "));
+  return chip("tone-slate", "truck:"+x.id, ic("truck"), title("truck", x), stageOfE("truck", x).name);
 }
 function addChip(what, focusId){ return '<button type="button" class="wchip add" data-act="focus" data-v="'+focusId+'">'+ic("plus")+'<span class="wc-tx"><span class="wc-t">'+what+'</span></span></button>'; }
 /* a phone number or email copied for pasting elsewhere; its button turns to a green tick for a moment */
@@ -6578,7 +6609,7 @@ function stageBar(t, e){
     /* the way out (Returned, Not hired, Declined) is not a next step (the owner, 2026-10-20: after In service it read as
        "expecting the truck to fail"): it sits apart at the far right, said as an action, or as where it is once there */
     +'<button type="button" class="stb-out'+(closed?" on":"")+'" data-act="stage-view" data-v="closed" aria-pressed="'+(view==="closed")+'">'+ic("xCircle")
-    +(closed ? esc(f.closed.name)+'<span class="sr">, '+here+'</span>' : 'Mark as '+esc(lowFirst(f.closed.name)))+'</button>'
+    +(closed ? esc(stageOfE(t, e).name)+'<span class="sr">, '+here+'</span>' : 'Mark as '+esc(t==="driver" && leftFirst(e) ? "left" : lowFirst(f.closed.name)))+'</button>'
     +'</div>';
 }
 function tabBar(t, e){
@@ -6662,7 +6693,7 @@ function copyDialog(t, id, only){
   const gname=g=>(GROUP_NAME[t]||{})[g] || g, cut=s=>s.length>48 ? s.slice(0, 46).trim()+"…" : s;
   const vtext=fd=>{ const v=getPath(src, fd.k); return hasVal(v) ? fieldText(fd, String(v)) : fd.ph; };
   const where=x=>t==="route" ? storeLabel(storeOf(x)) : t==="truck" ? configLabel(x) : storeById(x.storeId) ? storeLabel(storeById(x.storeId)) : "";
-  const sub=x=>[stageOf(t, x.stage).name, where(x), [...statesOf(t, x)].join(", ")].filter(Boolean).join(" · ");
+  const sub=x=>[stageOfE(t, x).name, where(x), [...statesOf(t, x)].join(", ")].filter(Boolean).join(" · ");
   /* the ones still going first, the closed ones (declined, not hired, returned) after */
   const others=all(t).filter(x=>x.id!==id).sort((a, b)=>(isClosed(a)-isClosed(b)) || SORT[t](a, b));
   const what=groups.map(x=>{ const s=copyShown(src, x);
@@ -6845,7 +6876,7 @@ function linkField(t, e, fd, solo){
     const kind=fd.t==="link-driver" ? "driver" : "truck", x=kind==="driver" ? driverOf(e) : truckOf(e), id=kind==="driver" ? "f_driverId" : "f_truckId";
     const ready=x && (kind==="driver" ? isHiredish(x) : truckReady(x));
     return '<div class="df w2"><span class="'+lc+'" id="'+id+'_l">'+(kind==="driver" ? "Driver" : "Truck")+'</span>'
-      +'<div class="lk-w">'+linkBox(id, kind, x ? linkLead(kind, x)+linkText(title(kind, x), stageOf(kind, x.stage).name+(kind==="truck" && trailerOf(x) ? " · with "+trailerOf(x).num : ""), kind==="truck") : "", x ? "" : "Choose a "+kind, id+"_l")+'</div>'
+      +'<div class="lk-w">'+linkBox(id, kind, x ? linkLead(kind, x)+linkText(title(kind, x), stageOfE(kind, x).name+(kind==="truck" && trailerOf(x) ? " · with "+trailerOf(x).num : ""), kind==="truck") : "", x ? "" : "Choose a "+kind, id+"_l")+'</div>'
       +(x && !ready ? '<span class="fwarn">'+ic("alert")+(kind==="driver" ? "Not hired yet, so this route isn’t staffed." : "Not ready for the road yet, so this route isn’t staffed.")+'</span>' : '')
       +'</div>';
   }
@@ -6859,7 +6890,7 @@ function linkField(t, e, fd, solo){
   if(fd.t==="link-routes"){
     const rs=t==="driver" ? routesOfDriver(e) : routesOfTruck(e);
     return '<div class="df '+(t==="driver" ? "full" : "w2")+'"><span class="'+lc+'" id="f__routes_l">'+(t==="driver" ? "Routes" : "Route")+'</span><div class="lk-list">'
-      +rs.map(r=>'<div class="lk-w">'+linkBox("lk_r_"+r.id, "on:"+r.id, linkLead("route", r)+linkText(title("route", r), [storeLabel(storeOf(r)), stageOf("route", r.stage).name].join(" · ")), "", "")+'</div>').join("")
+      +rs.map(r=>'<div class="lk-w">'+linkBox("lk_r_"+r.id, "on:"+r.id, linkLead("route", r)+linkText(title("route", r), [storeLabel(storeOf(r)), stageOfE("route", r).name].join(" · ")), "", "")+'</div>').join("")
       +'<div class="lk-w">'+linkBox("f__routes", "route", "", rs.length ? "Add another route" : "Choose a route", "f__routes_l")+'</div></div></div>';
   }
   /* a truck's driver comes from its route: a box that opens their page */
@@ -6896,28 +6927,28 @@ function pkGroups(kind, t, e){
   /* a store's Add a driver: one with no store yet, or one with another store (moving them here) */
   if(kind==="storedriver"){
     const here=new Set(driversOfStore(e).map(x=>x.d.id)), live=S.drivers.filter(d=>!isClosed(d) && !here.has(d.id)).sort(SORT.driver);
-    const item=d=>{ const o=storeById(d.storeId); return {v:d.id, lead:avatar(d, 24), t:title("driver", d), m:[stageOf("driver", d.stage).name, o ? "now with "+storeLabel(o) : ""].filter(Boolean).join(" · ")}; };
+    const item=d=>{ const o=storeById(d.storeId); return {v:d.id, lead:avatar(d, 24), t:title("driver", d), m:[stageOfE("driver", d).name, o ? "now with "+storeLabel(o) : ""].filter(Boolean).join(" · ")}; };
     return [{l:"No store yet", its:live.filter(d=>!storeById(d.storeId)).map(item)}, {l:"With another store (picking one moves them here)", its:live.filter(d=>storeById(d.storeId)).map(item)}].filter(g=>g.its.length);
   }
   if(kind==="driver"){
     const live=S.drivers.filter(d=>!isClosed(d) && d.id!==e.driverId).sort(SORT.driver);
     const s=storeOf(e), mine=d=>!!s && d.storeId===s.id, rest=live.filter(d=>!mine(d));
     const item=d=>{ const o=routesOfDriver(d);
-      return {v:d.id, lead:avatar(d, 24), t:title("driver", d), m:[isHiredish(d) ? "" : stageOf("driver", d.stage).name, o.length ? "on "+o.map(x=>title("route", x)).join(", ") : ""].filter(Boolean).join(" · ")}; };
+      return {v:d.id, lead:avatar(d, 24), t:title("driver", d), m:[isHiredish(d) ? "" : stageOfE("driver", d).name, o.length ? "on "+o.map(x=>title("route", x)).join(", ") : ""].filter(Boolean).join(" · ")}; };
     return [s ? {l:"With store #"+s.num, its:live.filter(mine).map(item)} : null, {l:"Hired", its:rest.filter(isHiredish).map(item)},
       {l:"Still hiring", its:rest.filter(d=>!isHiredish(d)).map(item)}].filter(g=>g && g.its.length);
   }
   if(kind==="truck"){
     const live=S.trucks.filter(x=>!isClosed(x) && x.id!==e.truckId).sort(SORT.truck);
     const item=x=>{ const o=routesOfTruck(x);
-      return {v:x.id, lead:linkLead("truck", x), mono:1, t:title("truck", x), m:[configLabel(x), truckReady(x) ? "" : stageOf("truck", x.stage).name, o.length ? "on "+o.map(y=>title("route", y)).join(", ") : ""].filter(Boolean).join(" · ")}; };
+      return {v:x.id, lead:linkLead("truck", x), mono:1, t:title("truck", x), m:[configLabel(x), truckReady(x) ? "" : stageOfE("truck", x).name, o.length ? "on "+o.map(y=>title("route", y)).join(", ") : ""].filter(Boolean).join(" · ")}; };
     return [{l:"On a route", its:live.filter(truckReady).map(item)}, {l:"Still coming", its:live.filter(x=>!truckReady(x)).map(item)}].filter(g=>g.its.length);
   }
   /* the routes, for a driver or a truck */
   const key=t==="driver" ? "driverId" : "truckId";
   const live=S.routes.filter(r=>!isClosed(r) && r[key]!==e.id).sort(SORT.route);
   const now=r=>{ const x=t==="driver" ? driverOf(r) : truckOf(r); return x ? "now "+(t==="driver" ? shortName(x) : title("truck", x)) : ""; };
-  const item=r=>({v:r.id, lead:linkLead("route", r), t:title("route", r), m:[storeLabel(storeOf(r)), stageOf("route", r.stage).name, now(r)].filter(Boolean).join(" · ")});
+  const item=r=>({v:r.id, lead:linkLead("route", r), t:title("route", r), m:[storeLabel(storeOf(r)), stageOfE("route", r).name, now(r)].filter(Boolean).join(" · ")});
   return [{l:"Needs a "+t, its:live.filter(r=>!r[key]).map(item)}, {l:"Already has one (picking one replaces it)", its:live.filter(r=>r[key]).map(item)}].filter(g=>g.its.length);
 }
 /* the list's rows for what's typed: every word has to match */
@@ -7040,15 +7071,26 @@ function tdAttention(t, e){
    move to the next stage. Another stage picked says where it is now, with the move to this one */
 function tdSteps(t, e){
   const f=FLOWS[t], k=sheetView(t, e), closed=isClosed(e), them=t==="driver" ? "them" : "it", They=t==="driver" ? "They’re" : "It’s";
-  const now=stageOf(t, e.stage).name;
+  const now=stageOfE(t, e).name;
   if(k==="closed"){
-    const nm=f.closed.name;
+    const nm=f.closed.name, dr=t==="driver", lf=dr && isLeft(e), first=dr && leftFirst(e), rs=dr && !closed ? routesOfDriver(e) : [];
+    const back='<button type="button" class="linkbtn" data-act="stage-view" data-v="">Back to '+esc(now)+'</button>';
+    /* a driver who drove for us: Left, with their last day (Not hired is for the ones who never started) */
+    if(lf || first) return '<section class="td-sec" aria-labelledby="tdS">'+tdHead(LEFT.name, "tdS")
+      +(lf
+        ? '<p class="td-line">Left. Their last day was '+esc(fmtDay(e.left, {weekday:"long", month:"short", day:"numeric"}))+'. <button type="button" class="linkbtn" data-act="mark-left">Change it</button></p>'
+          +'<p class="td-line">The days they drove stay theirs, with their pay, in Operations and Financials. To bring them back, pick a stage above and move them there.</p>'
+        : '<p class="td-line">Stopped driving for you? Mark them as left: they come off the Drivers list'+(rs.length ? ' and '+esc(niceList(rs.map(r=>title("route", r)))) : '')+', and the days they drove stay theirs, with their pay. You can undo it.</p>'
+          +'<div class="td-acts"><button type="button" class="btn sm danger" data-act="mark-left">'+ic("xCircle")+'Mark as left</button>'
+          +'<button type="button" class="linkbtn" data-act="move-here" data-v="closed">Never started? Mark as not hired</button>'+back+'</div>')
+      +'</section>';
     return '<section class="td-sec" aria-labelledby="tdS">'+tdHead(nm, "tdS")
       +(closed
         ? '<p class="td-line">Marked '+esc(lowFirst(nm))+' ('+esc(lowFirst(f.closed.hint))+'). To bring '+them+' back, pick a stage above and move '+them+' there.</p>'
+          +(dr ? '<p class="td-line">Drove for you and stopped? <button type="button" class="linkbtn" data-act="mark-left">Mark them as left</button> to keep the days they drove.</p>' : '')
         : '<p class="td-line">'+esc(f.closed.hint)+'? Mark '+them+' '+esc(lowFirst(nm))+(t==="route" ? "" : ": it takes "+them+" off any route")+'. You can undo it.</p>'
           +'<div class="td-acts"><button type="button" class="btn sm danger" data-act="move-here" data-v="closed">'+ic("xCircle")+'Mark as '+esc(lowFirst(nm))+'</button>'
-          +'<button type="button" class="linkbtn" data-act="stage-view" data-v="">Back to '+esc(now)+'</button></div>')
+          +(dr ? '<button type="button" class="linkbtn" data-act="mark-left">Drove for you? Mark as left</button>' : '')+back+'</div>')
       +'</section>';
   }
   const st=stageOf(t, k), i=stageIdx(t, k), here=!closed && k===e.stage, nx=f.stages[i+1];
@@ -7068,8 +7110,8 @@ function tdSteps(t, e){
     +(items.length ? '<div class="td-bar" role="progressbar" aria-label="'+esc(st.name+" steps done")+'" aria-valuemin="0" aria-valuemax="'+items.length+'" aria-valuenow="'+done.length+'">'
       +'<span style="width:'+Math.round(done.length/items.length*100)+'%"></span></div>' : '')
     +(why ? '<p class="td-why">'+why+'</p>' : '');
-  if(!here) h+='<p class="td-line">'+(closed ? "Marked "+esc(lowFirst(f.closed.name))+"." : They+' in '+esc(now)+' now.')
-    +' <button type="button" class="linkbtn" data-act="stage-view" data-v="">Show '+esc(closed ? f.closed.name : now)+'</button>'
+  if(!here) h+='<p class="td-line">'+(closed ? "Marked "+esc(lowFirst(stageOfE(t, e).name))+"." : They+' in '+esc(now)+' now.')
+    +' <button type="button" class="linkbtn" data-act="stage-view" data-v="">Show '+esc(closed ? stageOfE(t, e).name : now)+'</button>'
     +' <button type="button" class="btn sm" data-act="move-here" data-v="'+esc(k)+'">Move '+them+' to '+esc(st.name)+'</button></p>';
   else if(!first) h+='<p class="td-line ok">'+ic("checkCircle")+'<span>'+esc(!items.length ? st.name+" has no steps." : !nx ? "All done. Nothing left to do." : items.length===1 ? "The "+st.name+" step is done." : "All "+items.length+" "+st.name+" steps are done.")+'</span>'
     +(nx ? '<button type="button" class="btn sm" data-act="advance">Move '+them+' to '+esc(nx.name)+ic("next")+'</button>' : '')+'</p>';
@@ -7246,7 +7288,8 @@ function ctxItems(it, sub){
     return '<p class="pm-head">'+esc(many ? "Move "+plural(many.length, f.one, f.many)+" to" : "Move "+title(it.t, e)+" to")+'</p>'
       +f.stages.map(s=>'<button type="button" role="menuitem" class="pm-i" data-ctx="go:'+s.k+'" tabindex="-1"'+(s.k===cur ? ' aria-current="true"' : '')+'>'
         +(s.k===cur ? ic("check") : '<span class="pm-sp" aria-hidden="true"></span>')+esc(s.name)+'</button>').join("")
-      +sep+'<button type="button" role="menuitem" class="pm-i danger" data-ctx="go:closed" tabindex="-1"'+(cur==="closed" ? ' aria-current="true"' : '')+'>'+ic("xCircle")+esc(f.closed.name)+'</button>'
+      +sep+(it.t==="driver" ? '<button type="button" role="menuitem" class="pm-i danger" data-ctx="left" tabindex="-1"'+(list.length===1 && isLeft(e) ? ' aria-current="true"' : '')+'>'+ic("xCircle")+esc(LEFT.name)+'</button>' : '')
+      +'<button type="button" role="menuitem" class="pm-i danger" data-ctx="go:closed" tabindex="-1"'+(cur==="closed" && !(it.t==="driver" && isLeft(e)) ? ' aria-current="true"' : '')+'>'+ic("xCircle")+esc(f.closed.name)+'</button>'
       +sep+I("back", "back", "Back");
   }
   if(many && it.t==="doc") return '<p class="pm-head">'+esc(plural(many.length, "document")+" ticked")+'</p>'
@@ -7325,6 +7368,7 @@ function ctxRun(act){
     case "dup": routesDialog({}, FLOWS.route.stages[0].k, FLOWS.route.stages[0].name, e); break;
     case "copyto": copyDialog(t, it.id); break;
     case "returned": setStage(t, e, "closed"); break;
+    case "left": if(t==="driver") askLeft(many || e); break;
     case "addroute": newDialog("route", {storeId:it.id}); break;
     case "adddriver": newDialog("driver", {storeId:it.id}); break;
     case "maps": window.open(mapsUrl(e), "_blank", "noopener"); break;
@@ -7340,7 +7384,7 @@ function ctxRun(act){
       if(t==="doc") deleteDocs([it.id]);
       else if(t==="task") deleteTask(e);
       else if(t==="store") deleteStore(e);
-      else confirmBox("Delete "+title(t, e)+"?", deleteText(t, e), "Delete", ()=>deleteEntity(t, e), true);
+      else askDelete(t, e);
       break;
   }
 }
@@ -7557,7 +7601,7 @@ function feHTML(){
           +'<button type="button" class="btn sm" data-fe="keep" data-i="'+i+'">Keep it</button></li>';
       }).join("")+'</ul></div>';
   }
-  return h+'<p class="fhelp fe-closed">'+esc(f.closed.name)+' is always there too, for any '+f.one+' that drops out.</p>';
+  return h+'<p class="fhelp fe-closed">'+esc(t==="driver" ? LEFT.name+" and "+f.closed.name+" are always there too, for any driver who stops driving for you or drops out." : f.closed.name+" is always there too, for any "+f.one+" that drops out.")+'</p>';
 }
 /* draw the form again and put the keyboard back: the first of these that's there and showing */
 function feRender(sels){
@@ -7732,18 +7776,24 @@ function createEntity(t, init){
   all(t).push(e);
   return e;
 }
-function setStage(t, e, k){
-  if(!e || e.stage===k) return;
-  const before=snap(), from=stageOf(t,e.stage).name;
+function setStage(t, e, k, last){
+  if(!e) return;
+  /* a driver marked as left keeps their last day; moved anywhere else (Not hired too), it goes */
+  const left=t==="driver" && k==="closed" && parseISO(last) ? last : "";
+  if(e.stage===k && (t!=="driver" || (isLeft(e) ? e.left : "")===left)) return;
+  const before=snap(), from=stageOfE(t, e).name;
   e.stage=k; touch(e);
+  if(t==="driver"){ if(left) e.left=left; else delete e.left; }
   let extra="";
   if(k==="closed" && t!=="route"){
     const key=t==="driver" ? "driverId" : "truckId", rs=S.routes.filter(r=>r[key]===e.id);
+    /* a driver taken off their routes keeps the days they drove there: up to their last day, or yesterday */
+    if(t==="driver") rs.forEach(r=>keepDays(r, e.id, left || addDays(todayISO(), -1)));
     if(rs.length){ rs.forEach(r=>{ r[key]=""; touch(r); }); extra=", taken off "+rs.map(r=>title("route",r)).join(", "); }
   }
   sheet.openStages={}; sheet.view="";
   save(); render(); if(sheet.open) refreshSheet();
-  toast(title(t,e)+": "+from+" → "+stageOf(t,k).name+extra, {undo:()=>restore(before)});
+  toast(title(t,e)+": "+from+" → "+stageOfE(t, e).name+extra, {undo:()=>restore(before)});
 }
 function toggleCheck(t, e, itemId, on){
   const was=e.stage, id=e.id, to=setCheck(t, e, itemId, on);
@@ -7756,12 +7806,21 @@ function toggleCheck(t, e, itemId, on){
   }});
 }
 function assignDriver(r, d){
-  const before=snap(), s=storeOf(r), was=d ? storeById(d.storeId) : null;
+  const before=snap(), s=storeOf(r), was=d ? storeById(d.storeId) : null, old=r.driverId||"", od=byId("driver", old);
+  /* the driver it had keeps the days gone by, up to the day before the change: the new driver's start date when they
+     joined after the old one (or it's still to come), else today */
+  let kept=0, on="";
+  if(old && old!==(d ? d.id : "")){
+    const today=todayISO(), ns=d && parseISO(d.start) ? d.start : "", os=od && parseISO(od.start) ? od.start : routeFrom(r);
+    on=ns && (ns>today || !os || ns>os) ? ns : today;
+    kept=keepDays(r, old, addDays(on, -1));
+  }
   r.driverId=d ? d.id : ""; touch(r);
   /* a driver put on a route goes with its store (the owner's call, 2026-10-06); taken off, they keep it */
   if(d){ if(s) d.storeId=s.id; touch(d); }
   save(); render(); if(sheet.open) refreshSheet();
-  toast(d ? shortName(d)+" is on "+title("route",r)+(was && s && was!==s ? ", and now with store #"+s.num : "") : "Driver taken off "+title("route",r), {undo:()=>restore(before)});
+  toast((d ? shortName(d)+" is on "+title("route",r)+(was && s && was!==s ? ", and now with store #"+s.num : "") : "Driver taken off "+title("route",r))
+    +(kept && od ? ". The days before "+fmtDay(on, {month:"short", day:"numeric"})+" stay "+shortName(od)+"’s" : ""), {undo:()=>restore(before)});
 }
 /* a route moved to another store takes its driver along, when they went with the old store or with none */
 function routeStoreFollow(r, old){
@@ -7794,8 +7853,45 @@ function deleteText(t, e){
   const key=t==="driver" ? "driverId" : "truckId", rs=S.routes.filter(r=>r[key]===e.id), tr=t==="truck" ? trailerOf(e) : null;
   /* a driver's documents go with them, like a store's */
   const nd=t==="driver" ? docsOf("driver:"+e.id).length : 0;
+  /* the days they drove lose their driver (a driver who left keeps them: Mark as left) */
+  const dd=t==="driver" ? droveDays(e) : 0;
   return (rs.length ? "This "+t+" comes off "+rs.map(r=>title("route",r)).join(", ")+". " : "")
-    +"Its checklist and activity go with it."+(nd ? " Its "+plural(nd, "document")+(nd===1 ? " goes" : " go")+" to the trash, kept "+TRASH_DAYS+" days." : "")+(tr ? " "+trailerTitle(tr)+" stays, on no truck." : "")+tasks+" You can undo right after.";
+    +"Its checklist and activity go with it."+(nd ? " Its "+plural(nd, "document")+(nd===1 ? " goes" : " go")+" to the trash, kept "+TRASH_DAYS+" days." : "")+(tr ? " "+trailerTitle(tr)+" stays, on no truck." : "")
+    +(dd ? " The "+plural(dd, "day")+" they drove in Operations lose their driver, and their pay goes from Financials."+(isLeft(e) ? "" : " If they stopped driving for you, mark them as left instead: they come off the list and keep their days.") : "")
+    +tasks+" You can undo right after.";
+}
+/* Delete: a driver who's hired, on a route or has driven is offered Mark as left instead, which keeps their days */
+function askDelete(t, e){
+  if(t==="driver" && !isLeft(e) && (droveDays(e) || leftFirst(e))){
+    dialog({title:"Delete "+title(t, e)+"?", kind:"confirm", danger:true, ok:"Delete", body:'<p>'+esc(deleteText(t, e))+'</p>',
+      extra:'<button type="button" class="btn" data-dlg-left>'+ic("xCircle")+'Mark as left instead</button>',
+      init:(f, close)=>{ $("[data-dlg-left]", f).addEventListener("click", ()=>{ close(); askLeft(e); }); },
+      onOk:()=>()=>deleteEntity(t, e)});
+    return;
+  }
+  confirmBox("Delete "+title(t, e)+"?", deleteText(t, e), "Delete", ()=>deleteEntity(t, e), true);
+}
+/* Mark as left: the last day they drove (today or a day before). They come off the Drivers list and their routes, and the
+   days they drove up to then stay theirs (keepDays). For a driver who's left already, it's their last day changed */
+function askLeft(list){
+  list=(Array.isArray(list) ? list : [list]).filter(d=>d && all("driver").indexOf(d)>=0); if(!list.length) return;
+  const one=list.length===1 ? list[0] : null, today=todayISO(), ids=new Set(list.map(d=>d.id)), again=!!one && isLeft(one);
+  const rs=S.routes.filter(r=>ids.has(r.driverId) && !isClosed(r));
+  dialog({title:again ? title("driver", one)+"’s last day" : "Mark "+(one ? title("driver", one) : plural(list.length, "driver"))+" as left", ok:again ? "Save" : "Mark as left", kind:"left",
+    body:mnFld("lf_day", "Last day they drove", '<input id="lf_day" name="day" type="date" class="inp" max="'+today+'" value="'+(again ? one.left : today)+'">')
+      +'<p class="fhelp">'+esc(again ? "The days they drove stay theirs. To put a day on them, use Swap who drove in Operations."
+        : (one ? "They come" : "They each come")+" off the Drivers list"+(rs.length ? " and "+niceList(rs.map(r=>title("route", r))) : "")+". The days they drove up to then stay theirs, with their pay, in Operations and Financials, and they can still be picked as who drove for those days.")+'</p>',
+    onOk:f=>{
+      const v=f.elements.day.value;
+      if(!parseISO(v)) return "Pick the last day they drove.";
+      if(v>today) return "Pick today or a day before. Still driving? Mark them as left on their last day.";
+      if(again){
+        if(v===one.left) return;
+        const before=snap(); one.left=v; touch(one); save(); render(); if(sheet.open) refreshSheet();
+        return ()=>toast(shortName(one)+"’s last day is now "+fmtDay(v, {weekday:"long", month:"short", day:"numeric"}), {undo:()=>restore(before)});
+      }
+      return ()=>{ if(one) setStage("driver", one, "closed", v); else bulkStage("driver", "closed", v, list); };
+    }});
 }
 function deleteEntity(t, e){
   const before=snap(), name=title(t,e);
@@ -8546,7 +8642,7 @@ function driversDialog(link, startAt, startName){
       if(!people.length){ $('[name="name"]', f).focus(); return "A name is required."; }
       const storeId=onRoute ? onRoute.storeId||"" : E.store ? E.store.value : "", before=snap();
       const made=people.map(p=>createEntity("driver", {name:p.name, stage:startAt, phone:p.phone, source:E.source.value.trim(), state:E.state.value, storeId:storeId, applied:isoOf(new Date())}));
-      if(onRoute){ onRoute.driverId=made[0].id; touch(onRoute); }
+      if(onRoute){ if(onRoute.driverId && onRoute.driverId!==made[0].id) keepDays(onRoute, onRoute.driverId, addDays(todayISO(), -1)); onRoute.driverId=made[0].id; touch(onRoute); }
       if(made.length>1) showNew("driver", made);
       save(); render();
       const s=storeById(storeId), who=made.length===1 ? made[0].name : plural(made.length, "driver");
@@ -8834,7 +8930,7 @@ function liveWeek(mon, coming){
   const run=runKey(), sun=addDays(mon, 6), today=todayISO();
   const routes=S.routes.filter(r=>r.stage===run).sort(SORT.route).map(r=>routeFacts(r, mon)).filter(Boolean);
   if(coming) S.routes.filter(comingRoute).sort(SORT.route).forEach(r=>{
-    const f=routeFacts(r, mon, today); if(f) routes.push(Object.assign(f, {coming:true, stageName:stageOf("route", r.stage).name, start:r.start}));
+    const f=routeFacts(r, mon, today); if(f) routes.push(Object.assign(f, {coming:true, stageName:stageOfE("route", r).name, start:r.start}));
   });
   /* trucks and trailers on rent but on no running route still cost money: they count in "All stores" */
   const used=new Set(routes.map(f=>f.truck).filter(Boolean)), usedTl=new Set(routes.map(f=>f.trailer).filter(Boolean)), idle=[];
@@ -9272,7 +9368,7 @@ function vMoneyWeek(){
       /* a route that's coming: no squares before it starts; the words say when */
       let lead=0;
       if(soon) while(lead<days.length && !r.days[days[lead]] && days[lead]<f.dates[0]) lead++;
-      inn+='<div class="ws-r ws-route'+(soon ? " soon" : "")+'"><button type="button" class="ws-n mw-route" data-open="route:'+f.route+'"><b>'+esc(f.num)+'</b><span>'+esc(f.driverName ? shortName({name:f.driverName}) : "No driver")+'</span></button>'
+      inn+='<div class="ws-r ws-route'+(soon ? " soon" : "")+'"><button type="button" class="ws-n mw-route" data-open="route:'+f.route+'"><b>'+esc(f.num)+'</b><span>'+esc((n=>n ? shortName({name:n}) : "No driver")(weekDriverName(f, r.days)))+'</span></button>'
         +'<span class="ws-note">'+(soon && !lead ? '<span class="soon-tag">'+esc(f.stageName||"Coming")+'</span>' : '')+mnDaysWords(f, r, days, today, lead)+'</span>'
         +'<span class="ws-days" role="group" aria-label="'+esc("Route "+f.num+"’s days")+'">'+marks(f, r, lead)+'</span><span class="ws-a">'+usd(R.act.in||0)+'</span></div>';
     });
@@ -10176,6 +10272,38 @@ function setRunDay(rid, iso, ch){
   if(Object.keys(d).length){ d.at=Date.now(); x.days[iso]=d; } else delete x.days[iso];
   if(Object.keys(x.days).length) touch(x); else S.runs=S.runs.filter(y=>y!==x);
 }
+/* a route's driver changes (another driver, none, or they left): the days gone by stay the old driver's (the owner,
+   2026-11-28: three drivers who'd driven a few weeks were taken off the list, and their days went to whoever had the
+   route after, or to no one). Each of the route's work days from its first day (or the driver's start date) up to the day
+   given keeps who drove it, unless the day says someone already, is called off or closed, or its week is locked (the lock
+   keeps its driver). The number of days kept */
+function keepDays(r, id, upTo){
+  if(!r || !id || !parseISO(upTo)) return 0;
+  const d=byId("driver", id);
+  let from=routeFrom(r); if(d && parseISO(d.start) && (!from || d.start>from)) from=d.start;
+  if(!parseISO(from) || from>upTo) return 0;
+  let n=0;
+  for(let mon=mondayOf(from); mon<=upTo; mon=addDays(mon, 7)){
+    const w=weekRec(mon); if(w && w.locked) continue;
+    const rid=runId(mon, r.id);
+    for(let i=0; i<routeDaysN(r); i++){
+      const iso=addDays(mon, i); if(iso<from || iso>upTo || dayOff(mon, r.id, iso)) continue;
+      let x=S.runs.find(y=>y.id===rid); const was=x && x.days[iso];
+      if(was && (was.by || was.who)) continue;
+      if(!x){ x={id:rid, mon:mon, route:r.id, days:{}, created:Date.now(), updated:Date.now()}; S.runs.push(x); }
+      x.days[iso]=Object.assign({}, was||{}, {who:id, at:Date.now()}); touch(x); n++;
+    }
+  }
+  return n;
+}
+/* who drove a route most of a week (its days as marked, covered or kept), so a week gone by is named for who drove it */
+function weekDriverOf(f, days){
+  const n=new Map(); let best="", m=0;
+  Object.keys(days||{}).forEach(iso=>{ const c=days[iso]; if(c && c.why && c.why!=="missed" && c.why!=="notbilled") return; const id=dayDriverId(f, runDay(f.route, iso)); if(id) n.set(id, (n.get(id)||0)+1); });
+  n.forEach((v, k)=>{ if(v>m){ m=v; best=k; } });
+  return best || f.driver || "";
+}
+function weekDriverName(f, days){ const id=weekDriverOf(f, days), d=byId("driver", id); return d ? d.name : id===f.driver ? f.driverName||"" : ""; }
 /* a route's driver for a week: the one it was locked with, or the one on it now */
 function routeDriverOn(rid, mon){
   const w=weekRec(mon), lf=w && w.locked && (w.locked.routes||[]).find(f=>f.route===rid);
@@ -10260,7 +10388,8 @@ function opsBarInner(){
     return '<div class="mw-week"><button type="button" class="btn icon" data-act="ops-week" data-v="-1" aria-label="Week before">'+ic("chevL")+'</button><span class="mw-wk">'+esc(weekRange(mon))+'</span>'
       +'<button type="button" class="btn icon" data-act="ops-week" data-v="1" aria-label="Next week">'+ic("chevR")+'</button>'
       +(mon!==cur ? '<button type="button" class="btn sm" data-act="ops-week" data-v="0">This week</button>' : '')+'</div>'
-      +(u.tab==="tolls" ? tollReportBtns(mon)+(S.tolls.length ? '<span class="op-drop">'+ic("upload")+'Drop the E-ZPass PDF anywhere here, and it’s read for you</span>' : '') : opsPayerPicker(mon)+opsInvoiceBtns(mon));
+      +(u.tab==="tolls" ? tollReportBtns(mon)+(S.tolls.length ? '<span class="op-drop">'+ic("upload")+'Drop the E-ZPass PDF anywhere here, and it’s read for you</span>' : '')
+        : (ledger(mon).rows.length ? '<button type="button" class="btn sm" data-act="ops-who" data-v="'+mon+'">'+ic("repeat")+'Swap who drove</button>' : '')+opsPayerPicker(mon)+opsInvoiceBtns(mon));
   }
   const day=opsDay();
   return '<div class="mw-week"><button type="button" class="btn icon" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button>'
@@ -10414,14 +10543,14 @@ function holidayOf(iso){ return HOLIDAYS[String(iso).slice(5)] || ""; }
 /* someone else drove some of a store's routes on a day: who, for that day only */
 function opsSwapDialog(day, sk){
   const rows=opsRows(day).filter(x=>(x.f.store||"")===sk && x.st!=="off"); if(!rows.length) return;
-  const ds=S.drivers.filter(d=>!isClosed(d)).sort(SORT.driver);
+  const ds=S.drivers.filter(d=>!isClosed(d) || (isLeft(d) && d.left>=day)).sort(SORT.driver);
   dialog({title:"Who drove "+(day===todayISO() ? "today" : fmtDay(day, {weekday:"long", month:"short", day:"numeric"})), ok:"Save", kind:"ops-swap", wide:true,
     body:'<p class="fhelp">Pick who drove each route. It changes only this day: each route keeps its own driver.</p>'
       +rows.map((x, i)=>{ const rt=byId("route", x.f.route), cur=x.st==="pre" ? "" : dayDriverId(x.f, x.rd);
         return mnFld("sw_"+i, esc([x.f.unit, rt ? title("route", rt) : ""].filter(Boolean).join(" · "))
           +(x.f.driverName ? ' <span class="fhelp">'+esc(x.st==="pre" ? shortName({name:x.f.driverName})+" starts "+fmtDay(x.f.driverStart, {month:"short", day:"numeric"}) : "usually "+x.f.driverName)+'</span>' : ''),
           '<select id="sw_'+i+'" name="sw_'+i+'" class="inp"><option value=""'+(cur ? '' : ' selected')+'>No one</option>'+ds.concat(cur && !ds.some(d=>d.id===cur) && byId("driver", cur) ? [byId("driver", cur)] : [])
-            .map(d=>'<option value="'+d.id+'"'+(d.id===cur ? ' selected' : '')+'>'+esc(d.name)+'</option>').join("")+'</select>'); }).join(""),
+            .map(d=>'<option value="'+d.id+'"'+(d.id===cur ? ' selected' : '')+'>'+esc(d.name+(isLeft(d) ? " · left "+fmtDay(d.left, {month:"short", day:"numeric"}) : ""))+'</option>').join("")+'</select>'); }).join(""),
     onOk:f=>{
       const before=snap(); let n=0;
       /* before the driver starts, picking anyone (them too) says who drove; after, the route's own driver is no swap */
@@ -10429,6 +10558,44 @@ function opsSwapDialog(day, sk){
       if(!n) return;
       save(); render();
       return ()=>toast(n===1 ? "Who drove is saved for that day" : plural(n, "route")+" changed for that day", {undo:()=>restore(before)});
+    }});
+}
+/* the week's Swap who drove (the owner, 2026-11-28: drivers who drove a few weeks before Operations, or before they were
+   taken off the list): a route, who drove it, from and to. Each of the route's work days then is that driver's (not the
+   ones called off or closed), and the ones not marked yet are marked done. Only those days change: the route keeps its
+   own driver. Drivers who left are there too, up to their last day */
+function opsWhoDialog(mon, rid){
+  const today=todayISO(), rows=ledger(mon).rows; if(!rows.length) return;
+  const ds=S.drivers.filter(d=>!isClosed(d) || isLeft(d)).sort(SORT.driver), end=addDays(mon, 6)<today ? addDays(mon, 6) : today;
+  const pick=rows.some(r=>r.f.route===rid) ? rid : rows[0].f.route;
+  const optR=rows.map(r=>{ const rt=byId("route", r.f.route);
+    return '<option value="'+r.f.route+'"'+(r.f.route===pick ? ' selected' : '')+'>'+esc([rt ? title("route", rt) : "Route "+r.f.num, r.f.unit, r.f.driverName ? "now "+shortName({name:r.f.driverName}) : "no driver now"].filter(Boolean).join(" · "))+'</option>'; }).join("");
+  const optD='<option value="">Pick who drove</option>'+ds.map(d=>'<option value="'+d.id+'">'+esc(d.name+(isLeft(d) ? " · left "+fmtDay(d.left, {month:"short", day:"numeric"}) : ""))+'</option>').join("");
+  dialog({title:"Who drove a route", ok:"Save", kind:"ops-who",
+    body:'<p class="fhelp">For days gone by, or a day someone covered. Only those days change: the route keeps its own driver.</p>'
+      +mnFld("ow_r", "Route", '<select id="ow_r" name="route" class="inp">'+optR+'</select>')
+      +mnFld("ow_d", "Who drove it", '<select id="ow_d" name="driver" class="inp">'+optD+'</select>', "Drivers who left are here too.")
+      +'<div class="two">'+mnFld("ow_from", "From", '<input id="ow_from" name="from" type="date" class="inp" max="'+today+'" value="'+(mon<=today ? mon : today)+'">')
+      +mnFld("ow_to", "To", '<input id="ow_to" name="to" type="date" class="inp" max="'+today+'" value="'+(end<mon ? today : end)+'">')+'</div>'
+      +'<label class="ow-mark"><input type="checkbox" name="mark" checked><span>Mark those days done (the ones not marked yet)</span></label>',
+    onOk:f=>{
+      const E=f.elements, r=byId("route", E.route.value), d=byId("driver", E.driver.value), from=E.from.value, to=E.to.value;
+      if(!r) return "Pick the route.";
+      if(!d) return "Pick who drove it.";
+      if(!parseISO(from) || !parseISO(to)) return "Pick the first and the last day.";
+      if(from>to) return "The first day has to come before the last.";
+      if(to>today) return "Pick days up to today.";
+      if(isLeft(d) && to>d.left) return d.name+"’s last day was "+fmtDay(d.left, {weekday:"long", month:"short", day:"numeric"})+". Pick days up to then, or change it on their page.";
+      const days=[];
+      for(let m=mondayOf(from); m<=to; m=addDays(m, 7)){
+        const R=ledger(m).rows.find(x=>x.f.route===r.id); if(!R) continue;
+        Object.keys(R.days).sort().forEach(iso=>{ if(iso>=from && iso<=to && !dayOff(m, r.id, iso)) days.push(iso); });
+      }
+      if(!days.length) return title("route", r)+" didn’t work any days then.";
+      const before=snap(); let marked=0;
+      days.forEach(iso=>{ const rd=runDay(r.id, iso)||{}, ch={by:"", who:d.id}; if(E.mark.checked && !rd.st){ ch.st="done"; marked++; } setRunDay(r.id, iso, ch); });
+      save(); render();
+      return ()=>toast(shortName(d)+" drove "+title("route", r)+" on "+plural(days.length, "day")+(marked ? ", "+marked+" marked done" : ""), {undo:()=>restore(before)});
     }});
 }
 /* a mark set from the day (a button) or the week (a box, each click the next: done, second trip, missed, not marked) */
@@ -10462,12 +10629,12 @@ function vOpsWeek(){
     +mnHead("blue", "dollar", "Kept", usd(o.left), "after pay and gas", "Before truck rent and "+(pks.length===1 ? esc(payerName(pks[0]))+"’s fees" : "fees"), "")
     +'</div>';
   const cols='grid-template-columns:var(--op-lw,230px) repeat('+W.days.length+',minmax(78px,1fr)) 70px 96px 90px 80px';
-  const cell=x=>{
+  const cell=(x, main)=>{
     if(!x) return '<span class="c d dim" aria-label="Not a work day">–</span>';
     if(x.st==="off") return '<span class="c d"><span class="op-c off">'+(dayOff(mon, x.f.route, x.iso)==="closed" ? "Closed" : "Off")+'</span></span>';
     if(x.st==="pre"){ const said=(x.f.driverName || "The driver")+" starts "+fmtDay(x.f.driverStart, {weekday:"long", month:"short", day:"numeric"})+", so this day isn’t counted.";
       return '<span class="c d"><span class="op-c off" title="'+esc(said)+'">Not started<span class="sr">. '+esc(said)+'</span></span></span>'; }
-    const d=opsDriver(x), cover=!!(x.rd.by && x.rd.by!==x.f.driver), other=dayDriverId(x.f, x.rd)!==x.f.driver, fut=x.iso>today;
+    const d=opsDriver(x), cover=!!(x.rd.by && x.rd.by!==x.f.driver), other=dayDriverId(x.f, x.rd)!==(main || x.f.driver), fut=x.iso>today;
     const look=x.st==="done" ? ["done", ic("check")+"1"] : x.st==="two" ? ["two", ic("repeat")+"2"] : x.st==="miss" ? ["miss", ic("x")+"Missed"] : fut ? ["fut", "·"] : ["todo", "Not marked"];
     const said=(d ? d.name : "No driver")+", "+fmtDay(x.iso)+": "+(x.st ? OPS_WORD[x.st] : fut ? "not yet" : "not marked")+(cover ? " (covering)" : "")+". Click for the next: done, second trip, missed, not marked.";
     return '<span class="c d"><button type="button" class="op-c '+look[0]+'" data-act="ops-cell" data-r="'+x.f.route+'" data-d="'+x.iso+'" aria-label="'+esc(said)+'" title="'+esc(said)+'">'+look[1]
@@ -10477,13 +10644,13 @@ function vOpsWeek(){
     +'<div class="r h" style="'+cols+'"><span>Driver</span>'+W.days.map(iso=>'<span class="c d'+(iso===today ? " today" : "")+'">'+esc(fmtDay(iso, {weekday:"short"})+" "+parseISO(iso).getDate()+(iso===today ? " · today" : ""))+'</span>').join("")
     +'<span class="c">Routes</span><span class="c">Billed</span><span class="c">Pay</span><span class="c">Gas</span></div>';
   W.rows.forEach(R=>{
-    const s=opsSum(R.xs.filter(Boolean)), f=R.r.f;
-    g+='<div class="r" style="'+cols+'"><span class="rt"><button type="button" class="mw-route" data-open="route:'+f.route+'" title="'+esc([f.driverName, f.unit, f.num ? "Route "+f.num : ""].filter(Boolean).join(" · "))+'"><b>'+esc(f.driverName || "No driver")+'</b><span>'+esc(f.unit || (f.num ? "Route "+f.num : ""))+'</span></button></span>'
-      +R.xs.map(cell).join("")+'<span class="c">'+s.routes+'</span><span class="c wk">'+usd(s.billed)+'</span><span class="c">'+usd(s.pay)+'</span><span class="c">'+usd(s.gas)+'</span></div>';
+    const s=opsSum(R.xs.filter(Boolean)), f=R.r.f, main=weekDriverOf(f, R.r.days), nm=weekDriverName(f, R.r.days);
+    g+='<div class="r" style="'+cols+'"><span class="rt"><button type="button" class="mw-route" data-open="route:'+f.route+'" title="'+esc([nm, f.unit, f.num ? "Route "+f.num : "", f.driverName && main!==f.driver ? "now "+f.driverName : ""].filter(Boolean).join(" · "))+'"><b>'+esc(nm || "No driver")+'</b><span>'+esc(f.unit || (f.num ? "Route "+f.num : ""))+'</span></button></span>'
+      +R.xs.map(x=>cell(x, main)).join("")+'<span class="c">'+s.routes+'</span><span class="c wk">'+usd(s.billed)+'</span><span class="c">'+usd(s.pay)+'</span><span class="c">'+usd(s.gas)+'</span></div>';
   });
   g+='<div class="r sum" style="'+cols+'"><span class="rt">Each day</span>'+W.days.map(iso=>{ const s=opsSum(W.all.filter(x=>x.iso===iso)); return '<span class="c d">'+(s.routes ? s.routes+" · "+usd(s.billed) : "–")+'</span>'; }).join("")
     +'<span class="c">'+o.routes+'</span><span class="c wk">'+usd(o.billed)+'</span><span class="c">'+usd(o.pay)+'</span><span class="c">'+usd(o.gas)+'</span></div></div></div>';
-  return h+g+'<p class="op-meta">Click a day to change it: done, second trip, missed, or not marked.</p>'+vOpsPay(mon);
+  return h+g+'<p class="op-meta">Click a day to change it: done, second trip, missed, or not marked. Someone else drove, or a driver who’s left? Use Swap who drove at the top.</p>'+vOpsPay(mon);
 }
 
 /* ---------- the drivers' pay ---------- */
@@ -11795,7 +11962,7 @@ function goesOptions(cur, hire){
   const opt=(v, t)=>'<option value="'+v+'"'+(v===cur ? ' selected' : '')+'>'+esc(t)+'</option>', run=runKey();
   const rs=S.routes.filter(r=>r.stage===run || ("route:"+r.id)===cur).sort(SORT.route);
   const drivers=!S.drivers.length ? ''
-    : hire ? '<optgroup label="Drivers">'+S.drivers.slice().sort(SORT.driver).map(d=>opt("driver:"+d.id, title("driver", d)+" · "+stageOf("driver", d.stage).name)).join("")+'</optgroup>'
+    : hire ? '<optgroup label="Drivers">'+S.drivers.slice().sort(SORT.driver).map(d=>opt("driver:"+d.id, title("driver", d)+" · "+stageOfE("driver", d).name)).join("")+'</optgroup>'
     : '<optgroup label="Drivers">'+S.drivers.filter(d=>isHiredish(d) || ("driver:"+d.id)===cur).sort(SORT.driver).map(d=>opt("driver:"+d.id, d.name)).join("")+'</optgroup>';
   return opt("", "The whole company")+(hire ? drivers : '')
     +(rs.length ? '<optgroup label="Routes">'+rs.map(r=>{ const tk=byId("truck", r.truckId), s=storeOf(r); return opt("route:"+r.id, title("route", r)+[tk ? " · "+title("truck", tk) : "", s ? " · "+storeLabel(s) : ""].join("")); }).join("")+'</optgroup>' : '')
@@ -12845,17 +13012,17 @@ function searchAll(q){
   S.routes.slice().sort(SORT.route).forEach(r=>{
     const s=storeOf(r), d=driverOf(r), tk=truckOf(r);
     if(hit([title("route",r), r.company, s&&"#"+s.num, s&&s.city, s&&s.state, s&&stateName(s.state), d&&d.name, tk&&tk.unit].join(" ")))
-      out.push({type:"route", e:r, label:title("route",r), sub:[storeName(s), stageOf("route",r.stage).name].join(" · ")});
+      out.push({type:"route", e:r, label:title("route",r), sub:[storeName(s), stageOfE("route", r).name].join(" · ")});
   });
   /* a driver is also found by the store they're with: its number or city */
   S.drivers.slice().sort(SORT.driver).forEach(d=>{
     const s=storeById(d.storeId);
     if(hit([d.name, d.phone, fmtPhone(d.phone), phoneDigits(d.phone), d.email, d.city, d.state, d.state&&stateName(d.state), d.source, (d.cdl||{}).num, s&&"#"+s.num, s&&s.city].join(" ")))
-      out.push({type:"driver", e:d, label:title("driver",d), sub:[stageOf("driver",d.stage).name, s ? storeName(s) : "", fmtPhone(d.phone)].filter(Boolean).join(" · ")});
+      out.push({type:"driver", e:d, label:title("driver",d), sub:[stageOfE("driver", d).name, s ? storeName(s) : "", fmtPhone(d.phone)].filter(Boolean).join(" · ")});
   });
   S.trucks.slice().sort(SORT.truck).forEach(tk=>{
     if(hit([tk.unit, tk.ymm, tk.vendor, tk.branch, tk.vin, tk.plate, tk.ezpass, tk.location, tk.state, tk.state&&stateName(tk.state), configLabel(tk)].join(" ")))
-      out.push({type:"truck", e:tk, label:title("truck",tk), sub:[configLabel(tk), stageOf("truck",tk.stage).name].filter(Boolean).join(" · ")});
+      out.push({type:"truck", e:tk, label:title("truck",tk), sub:[configLabel(tk), stageOfE("truck", tk).name].filter(Boolean).join(" · ")});
   });
   S.stores.slice().sort((a,b)=>natural(a.num,b.num)).forEach(s=>{
     /* a store is also found by its contacts: their name, what they do, phone or email */
@@ -12899,7 +13066,7 @@ function renderResults(q){
   let h="", last="";
   results.forEach((r,i)=>{
     if(r.type!==last){ h+='<div class="grp" role="presentation">'+names[r.type]+'</div>'; last=r.type; }
-    const tone=r.type==="store" ? "slate" : r.type==="trailer" ? "teal" : r.type==="doc" ? docKind(r.e.kind)[2] : r.type==="task" ? (isLate(r.e) ? "red" : "blue") : stageOf(r.type, r.e.stage).tone;
+    const tone=r.type==="store" ? "slate" : r.type==="trailer" ? "teal" : r.type==="doc" ? docKind(r.e.kind)[2] : r.type==="task" ? (isLate(r.e) ? "red" : "blue") : stageOfE(r.type, r.e).tone;
     const icon=r.type==="store" ? "store" : r.type==="trailer" ? "trailer" : r.type==="doc" ? (r.e.kind==="image" ? "image" : "note") : r.type==="task" ? "task" : FLOWS[r.type].icon;
     const lead=r.type==="driver" ? avatar(r.e,30) : '<span class="ri tone-'+tone+'" aria-hidden="true">'+ic(icon)+'</span>';
     h+='<div class="opt" role="option" id="res-'+i+'" data-res="'+i+'" aria-selected="'+(i===resIdx)+'">'+lead
@@ -13699,7 +13866,7 @@ function onAct(el, ev){
     case "sheet-close": closeSheet(); break;
     case "sheet-back": sheetBack(); break;
     case "sheet-step": stepSheet(+v); break;
-    case "sheet-delete": if(e){ if(t==="store") deleteStore(e); else confirmBox("Delete "+title(t,e)+"?", deleteText(t,e), "Delete", ()=>deleteEntity(t,e), true); } break;
+    case "sheet-delete": if(e){ if(t==="store") deleteStore(e); else askDelete(t, e); } break;
     case "advance": { if(!e) break; const nx=nextStage(t, e.stage); if(nx) setStage(t, e, nx.k); break; }
     case "photo": if(e && t==="driver") photoDialog(e); break;
     /* Operations */
@@ -13713,6 +13880,7 @@ function onAct(el, ev){
       const before=snap(); rows.forEach(x=>setRunDay(x.f.route, v, {st:"done"})); save(); renderPage(); renderTop();
       toast("Marked "+plural(rows.length, "driver")+" done", {undo:()=>restore(before)}); break; }
     case "ops-swap": opsSwapDialog(v, el.dataset.s||""); break;
+    case "ops-who": opsWhoDialog(v || opsWeek(), el.dataset.r||""); break;
     case "ops-invoice": invoiceDialog(v, el.dataset.w || opsWeek()); break;
     case "ops-paid": opsPaidDialog(v, el.dataset.w); break;
     case "ops-paysched": opsPaySchedDialog(); break;
@@ -13753,7 +13921,8 @@ function onAct(el, ev){
       const b=(v ? $('#sheet .stbar [data-v="'+CSS.escape(v)+'"]') : null) || $('#sheet .stb[aria-pressed="true"]'); if(b) b.focus();
       break;
     }
-    case "move-here": if(e && v){ sheet.view=""; sheet.addStep=""; if(e.stage===v) refreshSheet(); else setStage(t, e, v); } break;
+    case "move-here": if(e && v){ sheet.view=""; sheet.addStep=""; if(inStage(t, e, v)) refreshSheet(); else setStage(t, e, v); } break;
+    case "mark-left": if(e && t==="driver") askLeft(e); break;
     case "add-step": { sheet.addStep=v||""; renderSheet(false); const i=v ? document.getElementById("add_"+v) : $('#sheet [data-act="add-step"]'); if(i) i.focus(); break; }
     case "td-done": { sheet.showDone=!sheet.showDone; renderSheet(false); const b=$('#sheet [data-act="td-done"]'); if(b) b.focus(); break; }
     case "grp-open": { sheet.groups[v]=true; renderSheet(false); const b=$('#sheet .ss-g[data-g="'+CSS.escape(v||"")+'"] [data-act="edit"]'); if(b) editField(b.dataset.v); break; }
@@ -13897,7 +14066,7 @@ document.addEventListener("change", ev=>{
   if(el.dataset.sel!=null || el.dataset.selGroup!=null){ listSelect(el); return; }
   if(el.dataset.act==="bulk-stage" || el.dataset.act==="bulk-tick" || el.dataset.act==="bulk-store"){
     const v=el.value, lt=TAB_TYPE[VIEW], a=el.dataset.act; el.value=""; if(!v || !SEL[lt]) return;
-    if(a==="bulk-stage") bulkStage(lt, v); else if(a==="bulk-tick") bulkTick(lt, v); else bulkStore(v);
+    if(a==="bulk-stage"){ if(lt==="driver" && v==="left") askLeft(picked("driver")); else bulkStage(lt, v); } else if(a==="bulk-tick") bulkTick(lt, v); else bulkStore(v);
     /* moved to a store, the routes are unticked: the keyboard goes back to the search box */
     refocus(document.getElementById(el.id) ? "#"+el.id : "#lq"); return;
   }
@@ -14151,7 +14320,8 @@ document.addEventListener("drop", ev=>{
   const p=drag.key.split(":"); drag=null;
   lane.classList.remove("drop");
   const e=byId(p[0], p[1]);
-  if(e && e.stage!==lane.dataset.lane) setStage(p[0], e, lane.dataset.lane);
+  if(e && lane.dataset.lane==="left"){ if(!isLeft(e)) askLeft(e); }
+  else if(e && !inStage(p[0], e, lane.dataset.lane)) setStage(p[0], e, lane.dataset.lane);
 });
 
 /* ---------- the calendar with a mouse ----------
