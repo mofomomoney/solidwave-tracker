@@ -1758,6 +1758,9 @@ button.td-t:hover{color:var(--accent-strong);text-decoration:underline}
 .fe-closed{margin-top:8px}
 .ow-mark{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer}
 .ow-mark input{width:18px;height:18px;margin:0;flex:none}
+.su-list{display:grid;gap:2px;max-height:52vh;overflow:auto;margin-top:6px}
+.su-list .ow-mark{margin-top:6px}
+.su-list .su-two{margin:2px 0 4px 28px;font-size:13px}
 .flowset{display:flex;flex-direction:column;gap:8px}
 .flowset li{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
 .fs-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0}
@@ -2255,6 +2258,14 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.28.2",
+    "date": "2026-11-28",
+    "notes": [
+      "Settlements: pick the days a company didn’t pay. They stay on a Not paid yet list until you say which later statement paid them, then both weeks match.",
+      "Pay your drivers has + Extra pay: it’s added to what the driver is owed, and Financials shows it on its own line."
+    ]
+  },
   {
     "version": "1.28.1",
     "date": "2026-11-28",
@@ -8873,15 +8884,15 @@ function trailersDialog(link){
    someone to a job, mostly a driver, so it lists the drivers first too */
 const COST_TYPES=[["driver","Driver pay",1,"plan"],["fuel","Fuel",1,"plan"],["insurance","Insurance",1,"plan"],["truckRent","Truck rent",1,"plan"],["trailerRent","Trailer rent",1,"plan"],
   ["drugTest","Drug test",0,"hire"],["mvr","Driving record (MVR)",0,"hire"],["background","Background check",0,"hire"],["physical","DOT physical",0,"hire"],["recruiting","Job ads and recruiters",0,"hire"],
-  ["repair","Repair",0,"other"],["tolls","Tolls",0,"other"],["ticket","Ticket",0,"other"],["claim","Damage claim",0,"other"],["advance","Driver advance",0,"other"],["travel","Travel",0,"other"],["other","Other",0,"other"]];
+  ["repair","Repair",0,"other"],["tolls","Tolls",0,"other"],["ticket","Ticket",0,"other"],["claim","Damage claim",0,"other"],["advance","Driver advance",0,"other"],["extra","Extra driver pay",0,"other"],["travel","Travel",0,"other"],["other","Other",0,"other"]];
 const COST_GROUPS=[["plan","Planned each week"],["hire","Hiring drivers"],["other","Other costs"]];
 function isHireType(k){ const c=COST_TYPES.find(x=>x[0]===k); return !!c && c[3]==="hire"; }
 /* a cost that's mostly for one driver, maybe one still being hired: "Goes with" has every driver, first */
-function driversFirst(k){ return isHireType(k) || k==="travel"; }
+function driversFirst(k){ return isHireType(k) || k==="travel" || k==="extra"; }
 const PLAN_TYPES=["driver","fuel","insurance","truckRent","trailerRent"];
 const MN_KEYS=["in","driver","fuel","insurance","truckRent","trailerRent"];
 const MN_OUT=["driver","fuel","insurance","truckRent","trailerRent"];
-const PAID_WITH=["Company card","Bank transfer","Check","Cash","Taken out of pay","Not paid yet"];
+const PAID_WITH=["Company card","Bank transfer","Check","Cash","With their pay","Taken out of pay","Not paid yet"];
 const WDAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var MNC=null;   /* each week's numbers, worked out once until the data changes */
 const MN_ALL={pay:false, costs:false};   /* "Show all" on the long lists, for this visit */
@@ -9446,7 +9457,8 @@ function vMoneyWeek(){
     +item("Weekly rentals", rsum(["truckRent","trailerRent"]))+(whole ? item("Not on a route", T.idle+T.loose) : '')
     +item(esc((feeN || stN ? (feeN || stN)+"’s fee" : "Companies’ fees")+(feeK ? " ("+(Math.round(feeRate(feeK)*10000)/100)+"%)" : "")), T.act.fee||0)
     +item(esc("Taken out by "+(stN || "the companies")), T.act.taken||0)
-    +item("Surprise costs", T.act.surprise||0);
+    +item("Extra driver pay", T.act["s|extra"]||0)
+    +item("Surprise costs", (T.act.surprise||0)-(T.act["s|extra"]||0));
   const sec=(ttl, total, x, body)=>'<section class="ws-sec"><div class="ws-h"><h3>'+ttl+'</h3><b>'+usd(total)+'</b></div><p class="ws-x">'+x+'</p>'
     +'<div class="ws-list">'+(body || '<p class="ws-none">Nothing this week.</p>')+'</div></section>';
   return h+'<div class="ws">'
@@ -9541,6 +9553,7 @@ function mnWeekDiff(L, T, flt){
   });
   T.surprise.forEach(s=>{
     const e=s.e, wh=goesWithText(e);
+    if(e.type==="extra"){ li("i", "dollar", '<b>'+esc("Extra pay · "+(wh || "a driver")+" "+longDay(e.date))+'</b>: '+usd(s.amt)+(String(e.note||"").trim() ? ' ('+esc(e.note.trim())+')' : '')+'.'); return; }
     li("w", "alert", '<b>'+esc(costLabel(e.type)+(wh ? " · "+wh : "")+" "+longDay(e.date))+'</b>, not planned: '+usd(s.amt)+(e.paidTo ? ' to '+esc(e.paidTo) : '')+'.'
       +' <button type="button" class="hlink" data-act="mn-entry" data-v="'+e.id+'">Open it</button>'+(e.docId && docById(e.docId) ? '<button type="button" class="hlink" data-act="doc-view" data-v="'+e.docId+'">See the receipt</button>' : ''));
   });
@@ -9646,7 +9659,7 @@ function vMoneyCosts(){
   if((R.plan.fee||0)>0.5 || (R.act.fee||0)>0.5) rows.push({k:"fee", name:"Company fees", sub:"their share of what they pay", plan:R.plan.fee||0, act:R.act.fee||0, planned:1});
   if(Math.abs(R.act.taken||0)>0.5) rows.push({k:"taken", name:"Taken out by companies", sub:"their trucks and trailers, from their statements", plan:0, act:R.act.taken||0, planned:1});
   const shownRows=u.type ? rows.filter(x=>x.k===u.type) : rows.filter(x=>x.plan>0.5 || x.act>0.5);
-  const spent=R.actOut, sur=R.surprise, surSum=sur.reduce((n, s)=>n+s.amt, 0);
+  const spent=R.actOut, sur=R.surprise.filter(x=>x.e.type!=="extra"), surSum=sur.reduce((n, x)=>n+x.amt, 0);
   const big=rows.reduce((a, x)=>x.act>(a ? a.act : 0) ? x : a, null);
   const d=spent-R.planOut;
   h+='<div class="mw-heads">'
@@ -10320,7 +10333,7 @@ function setRunDay(rid, iso, ch){
   if(!x){ x={id:id, mon:mon, route:rid, days:{}, created:Date.now(), updated:Date.now()}; S.runs.push(x); }
   const d=Object.assign({}, x.days[iso]||{}, ch);
   delete d.at;
-  ["st","by","who","gas","note"].forEach(k=>{ if(d[k]==null || String(d[k]).trim()==="") delete d[k]; });
+  ["st","by","who","gas","note","unpaid","paidIn"].forEach(k=>{ if(d[k]==null || String(d[k]).trim()==="") delete d[k]; });
   if(d.st && !d.by && !d.who && cur) d.who=cur;
   else if(!d.st && d.who===cur) delete d.who;
   if(Object.keys(d).length){ d.at=Date.now(); x.days[iso]=d; } else delete x.days[iso];
@@ -10752,7 +10765,7 @@ function opsAlerts(){
   });
   const pay=payPlan() ? nextPayday(today) : "";
   if(pay && dayDiff(today, pay)<=7){
-    const per=periodOfPay(pay), rows=payRows(per.from, per.to), owe=rows.filter(x=>x.paid<0.5), amt=owe.reduce((n, x)=>n+payOwed(x), 0), hol=holidayOf(pay);
+    const per=periodOfPay(pay), rows=payRows(per.from, per.to), owe=rows.filter(x=>!x.paidN), amt=owe.reduce((n, x)=>n+payOwed(x), 0), hol=holidayOf(pay);
     if(owe.length) li("i", "calendar", '<b>Payday '+esc(dayWord(pay)==="Today" ? "today" : fmtDay(pay, {weekday:"long", month:"short", day:"numeric"}))+'</b>: '+usd(amt)+' to '+plural(owe.length, "driver")+' for '+esc(periodLabel(per))+'.'
       +(hol ? ' It’s '+esc(hol)+': pay '+esc(fmtDay(addDays(pay, -1), {weekday:"long"}))+'?' : '')+' <button type="button" class="hlink" data-act="ops-goweek" data-v="'+per.to+'">See who gets what</button>');
   }
@@ -10946,7 +10959,7 @@ function periodLabel(per){
 /* each driver's days in a pay period (only the ones marked), what they come to week by week, what's taken out of
    their pay, and what they've been paid for it */
 function payRows(from, to){
-  const today=todayISO(), m=new Map(), get=id=>{ if(!m.has(id)) m.set(id, {d:byId("driver", id), days:0, two:0, pay:0, weeks:{}, todo:0, take:[], paid:0, paidOn:""}); return m.get(id); };
+  const today=todayISO(), m=new Map(), get=id=>{ if(!m.has(id)) m.set(id, {d:byId("driver", id), days:0, two:0, pay:0, weeks:{}, todo:0, take:[], extra:[], paid:0, paidN:0, paidOn:""}); return m.get(id); };
   for(let mon=mondayOf(from); mon<=to; mon=addDays(mon, 7)){
     ledger(mon).rows.forEach(r=>Object.keys(r.days).forEach(iso=>{
       if(iso<from || iso>to) return;
@@ -10960,14 +10973,17 @@ function payRows(from, to){
   }
   S.money.forEach(e=>{
     if(e.kind!=="cost" || !e.driverId) return;
-    if(e.type==="driver" && e.period===from){ const x=get(e.driverId); x.paid+=num(e.amount); if(!x.paidOn || e.date>x.paidOn) x.paidOn=e.date; }
+    if(e.type==="driver" && e.period===from){ const x=get(e.driverId); x.paid+=num(e.amount); x.paidN++; if(!x.paidOn || e.date>x.paidOn) x.paidOn=e.date; }
+    /* extra pay (a bonus, a long day…) for a day in the period: added to what they're owed */
+    else if(e.type==="extra" && e.date>=from && e.date<=to) get(e.driverId).extra.push(e);
     else if(e.paidWith==="Taken out of pay" && e.date>=from && e.date<=to) get(e.driverId).take.push(e);
   });
   /* a toll that comes out of a driver's pay (Operations › Tolls) */
   S.tolls.forEach(r=>r.list.forEach(t=>{ if(t.pay==="driver" && t.drv && t.day>=from && t.day<=to) get(t.drv).take.push({type:"tolls", amount:String(t.amt), date:t.day}); }));
-  return [...m.values()].filter(x=>x.d && (x.days || x.todo || x.take.length || x.paid)).sort((a, b)=>natural(a.d.name, b.d.name));
+  return [...m.values()].filter(x=>x.d && (x.days || x.todo || x.take.length || x.extra.length || x.paidN)).sort((a, b)=>natural(a.d.name, b.d.name));
 }
-function payOwed(x){ return Math.max(0, Math.round((x.pay-x.take.reduce((n, e)=>n+num(e.amount), 0))*100)/100); }
+function payExtra(x){ return (x.extra||[]).reduce((n, e)=>n+num(e.amount), 0); }
+function payOwed(x){ return Math.max(0, Math.round((x.pay+payExtra(x)-x.take.reduce((n, e)=>n+num(e.amount), 0))*100)/100); }
 function payRule(d){
   const p=d.pay||{}, b=DRIVER_PAY.find(x=>x[0]===(p.basis||"day")), r=num(p.rate);
   return (r ? usd(r)+(b ? " "+b[1] : "") : "No pay rate yet")+" · second trips "+(p.second==="none" ? "not paid extra" : p.second==="amount" ? usd(num(p.secondAmt))+" extra" : "paid the same");
@@ -10981,15 +10997,16 @@ function vOpsPay(mon){
     +'<span class="ss-acts"><button type="button" class="hlink" data-act="ops-paysched">'+ic("edit")+'Change</button></span></div>';
   if(!rows.length) return h+'<p class="note">Nobody has a day marked in this pay period yet.</p></section>';
   rows.forEach(x=>{
-    const take=x.take.reduce((n, e)=>n+num(e.amount), 0);
+    const take=x.take.reduce((n, e)=>n+num(e.amount), 0), ext=payExtra(x);
     h+='<div class="r"><span><b>'+esc(x.d.name)+'</b></span>'
       +'<span class="dim">'+esc(plural(x.days, "day")+(x.two ? " · "+plural(x.two, "second trip") : ""))+(x.todo ? ' <span class="op-tag">'+ic("clock")+esc(plural(x.todo, "day"))+' not marked</span>' : '')+'</span>'
-      +'<span class="dim">'+esc(payRule(x.d)+(take ? " · less "+usd(take)+" taken out of pay" : ""))+'</span>'
+      +'<span class="dim">'+esc(payRule(x.d)+(ext ? " · plus "+usd(ext)+" extra ("+niceList(x.extra.map(e=>String(e.note||"").trim() || "extra pay"))+")" : "")+(take ? " · less "+usd(take)+" taken out of pay" : ""))
+        +' <button type="button" class="hlink" data-act="ops-extra" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("plus")+'Extra pay</button></span>'
       +'<span class="c">'+usd(payOwed(x))+'</span>'
-      +'<span>'+(x.paid>0.5 ? '<span class="op-paid">'+ic("checkCircle")+'Paid '+esc(fmtDay(x.paidOn, {month:"short", day:"numeric"}))+'</span>'
+      +'<span>'+(x.paidN ? '<span class="op-paid">'+ic("checkCircle")+'Paid '+esc(fmtDay(x.paidOn, {month:"short", day:"numeric"}))+'</span>'
         : '<button type="button" class="btn sm" data-act="ops-paid" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("check")+'Mark paid</button>')+'</span></div>';
   });
-  const tot=rows.reduce((n, x)=>n+payOwed(x), 0), owed=rows.filter(x=>x.paid<0.5).reduce((n, x)=>n+payOwed(x), 0);
+  const tot=rows.reduce((n, x)=>n+payOwed(x), 0), owed=rows.filter(x=>!x.paidN).reduce((n, x)=>n+payOwed(x), 0);
   return h+'<div class="op-foot"><span class="lbl">Everyone</span><span><b>'+usd(tot)+'</b> for '+esc(periodLabel(per))+'</span>'+(owed>0.5 ? '<span><b>'+usd(owed)+'</b> still to pay</span>' : '<span>All paid</span>')+'</div></section>';
 }
 function opsPaySchedDialog(){
@@ -11015,9 +11032,10 @@ function opsPaySchedDialog(){
 function opsPaidDialog(did, from){
   const d=byId("driver", did); if(!d || !payPlan()) return;
   const per=payPeriodOf(from), x=payRows(per.from, per.to).find(y=>y.d.id===did); if(!x) return;
-  const take=x.take.reduce((n, e)=>n+num(e.amount), 0), owe=payOwed(x), today=todayISO();
+  const take=x.take.reduce((n, e)=>n+num(e.amount), 0), ext=payExtra(x), owe=payOwed(x), today=todayISO();
   dialog({title:"Pay "+d.name, ok:"Mark paid", kind:"ops-paid",
     body:'<p>'+esc(periodLabel(per))+': '+esc(plural(x.days, "day")+(x.two ? ", "+plural(x.two, "second trip") : ""))+', '+usd(x.pay)
+      +(ext ? ', plus '+usd(ext)+' extra ('+esc(niceList(x.extra.map(e=>String(e.note||"").trim() || "extra pay")))+')' : '')
       +(take ? ', less '+usd(take)+' taken out of pay ('+esc(niceList(x.take.map(e=>lowFirst(costLabel(e.type)))))+')' : '')+'.</p>'
       +(x.todo ? '<p class="op-warn">'+ic("alert")+esc(plural(x.todo, "day")+" in this period "+(x.todo===1 ? "isn’t" : "aren’t")+" marked yet, so "+(x.todo===1 ? "it isn’t" : "they aren’t")+" counted.")+'</p>' : '')
       +'<div class="two">'+mnFld("op_amt", "Paid", '<span class="money"><input id="op_amt" name="amount" class="inp" inputmode="decimal" autocomplete="off" value="'+owe+'"></span>')
@@ -11029,15 +11047,40 @@ function opsPaidDialog(did, from){
       if(!(amt>0)){ f.elements.amount.focus(); return "Put in how much you paid."; }
       if(!parseISO(on)){ f.elements.date.focus(); return "Put in the day you paid."; }
       const before=snap(), weeks=Object.keys(x.weeks).sort(), wk=weeks.length ? weeks : [per.from], base=wk.reduce((n, m)=>n+(x.weeks[m]||0), 0), now=Date.now();
-      let left=amt;
+      /* the extra pay is already its own cost: what's left of the amount is their pay for the weeks */
+      const pay=Math.max(0, Math.round((amt-ext)*100)/100);
+      let left=pay;
       wk.forEach((m, i)=>{
-        const a=i===wk.length-1 ? left : Math.round(amt*(base ? (x.weeks[m]||0)/base : 1/wk.length)*100)/100;
+        const a=i===wk.length-1 ? left : Math.round(pay*(base ? (x.weeks[m]||0)/base : 1/wk.length)*100)/100;
         left=Math.round((left-a)*100)/100;
         S.money.push({id:uid("m"), kind:"cost", type:"driver", amount:String(a), date:on, week:m, routeId:"", truckId:"", trailerId:"", driverId:did, storeId:"",
           paidTo:d.name, paidWith:f.elements.how.value, note:"Pay for "+periodLabel(per), docId:"", period:per.from, created:now, updated:now});
       });
       save(); render();
       return ()=>toast(d.name+" paid "+usd(amt)+" for "+periodLabel(per), {undo:()=>restore(before)});
+    }});
+}
+/* extra pay for a driver (the owner, 2026-11-28: "sometimes we give driver extra pay where do I put that"): an amount,
+   what it's for and the day, kept as an "Extra driver pay" cost with the driver. It's added to what they're owed for the
+   pay period that day is in, and Financials counts it as extra driver pay, apart from their day pay */
+function opsExtraDialog(did, from){
+  const d=byId("driver", did); if(!d) return;
+  const today=todayISO(), per=payPlan() && parseISO(from) ? payPeriodOf(from) : null, day0=per ? (per.to<today ? per.to : today) : today;
+  dialog({title:"Extra pay for "+d.name, ok:"Add extra pay", kind:"ops-extra",
+    body:'<div class="two">'+mnFld("ox_amt", "Amount", '<span class="money"><input id="ox_amt" name="amount" class="inp" inputmode="decimal" autocomplete="off" placeholder="0"></span>')
+      +mnFld("ox_day", "For the day", '<input id="ox_day" name="date" type="date" class="inp" value="'+day0+'">')+'</div>'
+      +mnFld("ox_why", "What it’s for", '<input id="ox_why" name="why" class="inp" list="dl-oxwhy" autocomplete="off" placeholder="e.g. Bonus, long day, holiday">')
+      +'<datalist id="dl-oxwhy">'+uniqVals(S.money.filter(e=>e.type==="extra").map(e=>e.note), ["Bonus","Long day","Holiday","Extra stop","Training"]).map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
+      +'<p class="fhelp">It’s added to what '+esc(shortName(d))+' is owed for the pay period that day is in, and Financials counts it as extra driver pay.</p>',
+    onOk:f=>{
+      const amt=num(f.elements.amount.value), on=f.elements.date.value, why=f.elements.why.value.trim();
+      if(!(amt>0)){ f.elements.amount.focus(); return "Put in how much extra."; }
+      if(!parseISO(on)){ f.elements.date.focus(); return "Put in the day it’s for."; }
+      const before=snap(), now=Date.now();
+      S.money.push({id:uid("m"), kind:"cost", type:"extra", amount:String(amt), date:on, week:"", routeId:"", truckId:"", trailerId:"", driverId:did, storeId:"",
+        paidTo:d.name, paidWith:"With their pay", note:why, docId:"", created:now, updated:now});
+      save(); render();
+      return ()=>toast(usd(amt)+" extra for "+shortName(d)+(why ? " ("+why+")" : "")+", "+fmtDay(on, {month:"short", day:"numeric"}), {undo:()=>restore(before)});
     }});
 }
 /* 7 pm: drivers not marked for today (once a day, on this computer) */
@@ -11440,19 +11483,98 @@ function stWeeks(pk){
   P.items.forEach(it=>{ if(it.kind==="pay" && !it.st && it.mon>last && it.mon<=cur && it.mon>=addDays(cur, -35) && !wk.has(it.mon)) wk.set(it.mon, null); });
   return [...wk.keys()].sort().reverse().map(m=>({mon:m, list:wk.get(m), it:P.items.find(x=>x.kind==="pay" && x.mon===m)||null}));
 }
-/* a week's statement next to the routes run: matches, over (and why, when it says), or short */
+/* ---------- the days a company didn't pay (the owner, 2026-11-28: "How do I track if the vendor didn't pay a certain
+   route ran by a driver but they paid it in another weeks settlement?"). A day marked as not paid on its week's
+   statement keeps unpaid (1, or 2 for a second trip) and paidIn: the Monday of the week whose statement paid it later
+   ("never": they won't). A week's statement is checked with them: its short is its unpaid days, a later one's over the
+   days it paid late ---------- */
+function unpaidN(rd){ return rd && rd.unpaid && (rd.st==="done" || rd.st==="two") ? Math.min(rd.st==="two" ? 2 : 1, Math.max(1, Math.round(num(rd.unpaid))||1)) : 0; }
+/* a company's days not paid on their own week's statement: in a week (mon), or all of them */
+function unpaidList(pk, mon){
+  const out=[];
+  S.runs.forEach(x=>{
+    if(mon && x.mon!==mon) return;
+    Object.keys(x.days||{}).forEach(iso=>{
+      const rd=x.days[iso], n=unpaidN(rd); if(!n) return;
+      const R=ledger(mondayOf(iso)).rows.find(y=>y.f.route===x.route); if(!R || payerKey(R.f.payer)!==pk) return;
+      const dv=byId("driver", dayDriverId(R.f, rd));
+      out.push({route:x.route, iso:iso, mon:mondayOf(iso), n:n, amt:n*R.f.rate, name:dv ? shortName(dv) : fName(R.f), paidIn:String(rd.paidIn||"")});
+    });
+  });
+  return out.sort((a, b)=>a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : natural(a.name, b.name));
+}
+function dayWords(us){ return niceList(us.map(u=>u.name+" "+fmtDay(u.iso, {month:"short", day:"numeric"})+(u.n>1 ? " (2 routes)" : ""))); }
+/* a week's statement next to the routes run: matches, over (and why, when it says), or short; the days marked as not
+   paid here, and the earlier ones it paid late, are counted in */
 function stCheck(pk, mon, list){
   const s=stmtSum(list), b=billedOf(pk, mon, list), r=stRate(pk), d=b.amt ? Math.round((s.gross-s.tolls-b.amt)*100)/100 : 0, tl=s.tolls>=0.01 ? ', plus '+money2(s.tolls)+' in tolls' : '';
   if(!b.amt) return {html:'<span class="due">The routes you ran aren’t in the app: click to put them in</span>'};
-  if(Math.abs(d)<1) return {html:'<b class="ok">Matches '+esc(ranWords(b))+'</b>'+tl};
-  if(d>0){ const ex=stmtExtras(list); return {html:'<b class="over">'+money2(d)+' over '+esc(ranWords(b))+'</b>'+(ex.text ? ': '+esc(ex.text) : ': not listed')+tl}; }
+  const U=unpaidList(pk, mon), P=unpaidList(pk).filter(u=>u.paidIn===mon), uA=U.reduce((n, u)=>n+u.amt, 0), pA=P.reduce((n, u)=>n+u.amt, 0), adj=Math.round((d+uA-pA)*100)/100;
+  const open=U.filter(u=>!u.paidIn), later=U.filter(u=>u.paidIn && u.paidIn!=="never"), never=U.filter(u=>u.paidIn==="never");
+  const notes=[open.length ? dayWords(open)+" not paid yet" : "", later.length ? dayWords(later)+" paid on a later statement" : "", never.length ? dayWords(never)+": they won’t pay" : "", P.length ? dayWords(P)+" paid late here" : ""].filter(Boolean);
+  const nt=notes.length ? ' · '+esc(notes.join(" · ")) : '';
+  if(Math.abs(adj)<1) return {adj:adj, html:(open.length ? '<b class="due">'+esc(plural(open.reduce((n, u)=>n+u.n, 0), "route"))+' not paid yet</b>' : '<b class="ok">Matches '+esc(ranWords(b))+'</b>')+nt+tl};
+  if(adj>0){ const ex=stmtExtras(list), maybe=unpaidList(pk).some(u=>!u.paidIn && u.mon<mon);
+    return {adj:adj, html:'<b class="over">'+money2(adj)+' over '+esc(ranWords(b))+'</b>'+(ex.text ? ': '+esc(ex.text) : maybe ? ': maybe a day not paid before (see Not paid yet)' : ': not listed')+nt+tl}; }
   const settled=list.some(x=>x.settled);
-  if(settled) return {html:'<span class="due">'+money2(-d)+' short · settled</span>'};
+  if(settled) return {adj:adj, html:'<span class="due">'+money2(-adj)+' short · settled</span>'+nt};
   const paidN=r ? Math.round((s.gross-s.tolls)/r) : 0, ranN=b.routes || (r ? Math.round(b.amt/r) : 0);
-  return {short:true, html:'<b class="bad">'+money2(-d)+' short</b>'+(r && ranN ? ': '+esc(payerName(pk))+' paid for '+paidN+' of '+esc(ranWords({routes:ranN})) : '')};
+  return {short:true, adj:adj, html:'<b class="bad">'+money2(-adj)+' short</b>'+(r && ranN ? ': '+esc(payerName(pk))+' paid for '+paidN+' of '+esc(ranWords({routes:ranN})) : '')+nt};
+}
+/* the days a company hasn't paid yet, each with the way to say which statement paid it */
+function stUnpaidBand(pk){
+  const open=unpaidList(pk).filter(u=>!u.paidIn); if(!open.length) return "";
+  const name=payerName(pk), tot=open.reduce((n, u)=>n+u.amt, 0), nR=open.reduce((n, u)=>n+u.n, 0);
+  return '<section class="ovb amber mw-diff op-band"><div class="ovb-h"><span class="ovb-i" aria-hidden="true">'+ic("clock")+'</span><h3>'+esc("Not paid yet: "+plural(nR, "route")+", "+money2(tot))+'</h3></div><ul>'
+    +open.map(u=>'<li class="w">'+ic("clock")+'<span><b>'+esc(u.name+" · "+fmtDay(u.iso, {weekday:"short", month:"short", day:"numeric"}))+'</b>'+esc((u.n>1 ? " (2 routes)" : "")+": not on "+name+"’s statement for the week ending "+fmtDay(addDays(u.mon, 5), {month:"short", day:"numeric"})+", "+money2(u.amt)+". ")
+      +'<button type="button" class="hlink" data-act="st-late" data-v="'+esc(u.route+"|"+u.iso)+'" data-p="'+esc(pk)+'">It was paid</button></span></li>').join("")
+    +'</ul></section>';
+}
+/* which days of a week a company didn't pay: the days marked there, each ticked or not (a second trip can be one more) */
+function stUnpaidDialog(mon, pk){
+  if(!pk || !parseISO(mon)) return;
+  const name=payerName(pk), items=[];
+  ledger(mon).rows.filter(r=>payerKey(r.f.payer)===pk).forEach(r=>Object.keys(r.days).forEach(iso=>{
+    const rd=runDay(r.f.route, iso); if(!rd || (rd.st!=="done" && rd.st!=="two")) return;
+    const dv=byId("driver", dayDriverId(r.f, rd));
+    items.push({route:r.f.route, iso:iso, two:rd.st==="two", n:unpaidN(rd), name:dv ? dv.name : r.f.driverName || "No driver"});
+  }));
+  if(!items.length){ toast("No days are marked that week. Mark them in Operations › Week first."); return; }
+  items.sort((a, b)=>a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : natural(a.name, b.name));
+  dialog({title:"Days "+name+" didn’t pay", ok:"Save", kind:"st-unpaid", wide:true,
+    body:'<p class="fhelp">Week ending '+esc(fmtDay(addDays(mon, 5), {month:"short", day:"numeric"}))+'. Tick the days that weren’t on '+esc(name)+'’s statement. They stay on Not paid yet until you say which statement paid them.</p>'
+      +'<div class="su-list">'+items.map((it, i)=>'<label class="ow-mark"><input type="checkbox" name="u'+i+'"'+(it.n ? ' checked' : '')+'><span>'+esc(fmtDay(it.iso, {weekday:"short", month:"short", day:"numeric"})+" · "+it.name)+'</span></label>'
+        +(it.two ? '<label class="ow-mark su-two"><input type="checkbox" name="t'+i+'"'+(it.n>1 ? ' checked' : '')+'><span>and the second trip</span></label>' : '')).join("")+'</div>',
+    onOk:f=>{
+      const before=snap(); let n=0, tot=0;
+      items.forEach((it, i)=>{
+        const want=(f.elements["u"+i].checked ? 1 : 0)+(it.two && f.elements["t"+i] && f.elements["t"+i].checked ? 1 : 0); tot+=want;
+        if(want!==it.n){ setRunDay(it.route, it.iso, want ? {unpaid:String(want)} : {unpaid:"", paidIn:""}); n++; }
+      });
+      if(!n) return;
+      save(); render();
+      return ()=>toast(tot ? plural(tot, "route")+" not paid on that statement" : "No days marked as not paid that week", {undo:()=>restore(before)});
+    }});
+}
+/* a day not paid: which later statement paid it (a later one that came in over is the likely one), or that they won't */
+function stLateDialog(key, pk){
+  const p=String(key||"").split("|"), rid=p[0], iso=p[1], u=unpaidList(pk).find(x=>x.route===rid && x.iso===iso); if(!u) return;
+  const name=payerName(pk), later=[...new Set(stmts(pk).filter(x=>x.mon>u.mon).map(x=>x.mon))].sort();
+  const over=m=>{ const l=stmts(pk, m), bb=billedOf(pk, m, l), ls=stmtSum(l); return bb.amt ? Math.round((ls.gross-ls.tolls-bb.amt)*100)/100 : 0; };
+  const pick=later.find(m=>over(m)>=1) || later[0] || "";
+  const opts=later.map(m=>{ const l=stmts(pk, m), o=over(m); return '<option value="'+m+'"'+(m===pick ? ' selected' : '')+'>'+esc("Week ending "+fmtDay(l[0].weekEnd || addDays(m, 5), {month:"short", day:"numeric"})+(o>=1 ? " · "+money2(o)+" over" : ""))+'</option>'; }).join("");
+  dialog({title:u.name+", "+fmtDay(iso, {weekday:"short", month:"short", day:"numeric"}), ok:"Save", kind:"st-late",
+    body:'<p>'+esc(name+" didn’t pay it on the week ending "+fmtDay(addDays(u.mon, 5), {month:"short", day:"numeric"})+" ("+money2(u.amt)+"). Which statement paid it?")+'</p>'
+      +mnFld("sl_w", "Paid on", '<select id="sl_w" name="week" class="inp">'+opts+'<option value="never">They won’t pay it</option>'+(later.length ? '' : '<option value="" selected>No later statement yet</option>')+'</select>',
+        later.length ? "A later statement that came in over is the likely one." : "Add the later statement first, or say they won’t pay it."),
+    onOk:f=>{
+      const v=f.elements.week.value; if(!v) return "Add the later statement first, or say they won’t pay it.";
+      const before=snap(); setRunDay(rid, iso, {paidIn:v}); save(); render();
+      return ()=>toast(u.name+" "+fmtDay(iso, {month:"short", day:"numeric"})+": "+(v==="never" ? "they won’t pay it" : "paid on the week ending "+fmtDay(addDays(v, 5), {month:"short", day:"numeric"})), {undo:()=>restore(before)});
+    }});
 }
 function stBand(pk, w){
-  const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=stRate(pk), n=r ? Math.max(1, Math.round((b.amt-s.gross)/r)) : 0;
+  const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=stRate(pk), ck=stCheck(pk, w.mon, w.list), n=r ? Math.max(1, Math.round(-(ck.adj||0)/r)) : 0;
   const inv=invoiceRec(pk, w.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, w.mon).lines, wkEnd=w.list[0].weekEnd || addDays(w.mon, 5);
   /* later weeks paid over the routes run: maybe these, paid late */
   const over=[...new Set(stmts(pk).filter(x=>x.mon>w.mon).map(x=>x.mon))].reduce((t, m)=>{ const l=stmts(pk, m), bb=billedOf(pk, m, l), ls=stmtSum(l), d=bb.amt ? ls.gross-ls.tolls-bb.amt : 0; return t+(d>0 ? d : 0); }, 0);
@@ -11460,6 +11582,7 @@ function stBand(pk, w){
     +'<li class="x">'+ic("xCircle")+'<span>You ran '+(lines.length ? lines.map(l=>'<b>'+esc(fmtDay(l.date)+" "+l.driver)+'</b>'+(l.routes>1 ? " (2 routes)" : "")).join(", ")+': ' : '')+(b.routes ? plural(b.routes, "route")+', ' : '')+money2(b.amt)+'. '+esc(name)+' paid '+money2(s.gross)+(r ? ' ('+plural(Math.round(s.gross/r), "route")+')' : '')+'.</span></li>'
     +(over>=1 ? '<li class="w">'+ic("alert")+'<span>Later statements came in '+money2(over)+' over the routes you ran, so they may have paid '+(n===1 ? "it" : "these")+' late. Their statements don’t list routes, so ask them to show which.</span></li>' : '')
     +'</ul><div class="acts"><button type="button" class="btn sm" data-act="st-email" data-v="'+w.list[0].id+'">'+ic("mail")+'Write '+esc(name)+' an email about it</button>'
+    +'<button type="button" class="btn sm" data-act="st-unpaid" data-v="'+w.mon+'" data-p="'+esc(pk)+'">'+ic("check")+'Pick the days they didn’t pay</button>'
     +'<button type="button" class="btn sm" data-act="st-settled" data-v="'+w.list[0].id+'">'+ic("check")+'Mark it settled</button></div></section>';
 }
 /* the statements show when a company really pays: offered when its terms (Financials › Pay days) say otherwise */
@@ -11483,7 +11606,7 @@ function vOpsSettle(){
     +mnHead("amber", "lock", "Held by "+name, usd(s.escrow), "escrow"+(per ? ", "+usd(per)+" an uncovered truck a week" : ""), s.escrow ? "Not counted as spent" : "", "")
     +mnHead("red", "upload", "Taken out", usd(s.fee+s.other), s.fee ? (rate ? (Math.round(rate*10000)/100)+"% " : "")+"fee "+money2(s.fee) : "", s.other ? esc(tk ? capFirst(tk) : "Trucks and trailers")+": "+money2(s.other) : "", "")
     +'</div>';
-  h+=stTermsHint(pk);
+  h+=stTermsHint(pk)+stUnpaidBand(pk);
   W.forEach(w=>{ if(w.list && stCheck(pk, w.mon, w.list).short) h+=stBand(pk, w); });
   const row=w=>{
     const l=w.list, b=billedOf(pk, w.mon, l||[]), end=l && l[0].weekEnd ? l[0].weekEnd : addDays(w.mon, 5), bt=b.amt ? (b.routes ? plural(b.routes, "route")+" · " : "")+money2(b.amt) : "–";
@@ -14092,6 +14215,9 @@ function onAct(el, ev){
     case "ops-add": opsAddDialog(v || opsWeek()); break;
     case "ops-invoice": invoiceDialog(v, el.dataset.w || opsWeek()); break;
     case "ops-paid": opsPaidDialog(v, el.dataset.w); break;
+    case "ops-extra": opsExtraDialog(v, el.dataset.w); break;
+    case "st-unpaid": stUnpaidDialog(v, el.dataset.p||""); break;
+    case "st-late": stLateDialog(v, el.dataset.p||""); break;
     case "ops-paysched": opsPaySchedDialog(); break;
     case "ops-goweek": opsShow("week", v); break;
     case "drv-start": if(byId("driver", v)) openSheet("driver", v, {focus:"f_start"}); break;
