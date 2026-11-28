@@ -507,6 +507,8 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .ws-top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 36px;padding:20px 24px 18px;border-bottom:1px solid var(--border)}
 .ws-tl{display:block;font:600 15px var(--sans);color:var(--text-dim)}
 .ws-big{display:block;font:700 38px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:var(--green)}
+.ws-a.dim{color:var(--text-muted)}
+.ws-a small{font-size:12px;font-weight:600}
 .ws-big.bad{color:var(--danger)}
 .ws-k2{padding-bottom:3px}
 .ws-x{margin:0;font-size:14.5px;line-height:1.45;color:var(--text-dim)}
@@ -2258,6 +2260,13 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.28.3",
+    "date": "2026-11-28",
+    "notes": [
+      "Financials counts money in from what the statements paid, not the routes you ran. Weeks a company hasn’t paid yet show as still to come, with when their statement is due."
+    ]
+  },
   {
     "version": "1.28.2",
     "date": "2026-11-28",
@@ -9173,7 +9182,8 @@ function tally(L, flt, from, to){
   const byPk=new Map();
   T.routes.forEach(R=>{ const k=payerKey(R.f.payer); if(!k) return; const o=byPk.get(k)||{plan:0, act:0}; o.plan+=R.plan.in||0; o.act+=R.act.in||0; byPk.set(k, o); });
   const stPk=new Set((L.settle||[]).map(g=>g.pk));
-  byPk.forEach((o, k)=>{ const rate=feeRate(k); if(!rate) return; add(T.plan, "fee", o.plan*rate); add(T.est, "fee", o.act*rate); if(!stPk.has(k)) add(T.act, "fee", o.act*rate); });
+  /* a fee is only what a statement took: with no statement yet, nothing was paid, so nothing was taken */
+  byPk.forEach((o, k)=>{ const rate=feeRate(k); if(!rate) return; add(T.plan, "fee", o.plan*rate); add(T.est, "fee", o.act*rate); });
   (L.settle||[]).forEach(g=>{
     if(flt.payer && flt.payer!==g.pk) return;
     const all=L.rows.filter(r=>payerKey(r.f.payer)===g.pk).reduce((n, r)=>n+Object.values(r.days).reduce((m, c)=>m+(c.act.in||0), 0), 0);
@@ -9194,6 +9204,23 @@ function tally(L, flt, from, to){
     }
     T.settle.push({pk:g.pk, name:g.name, list:g.list, s:s, share:share, adj:adj, billed:b, all:all});
   });
+  /* money in follows what was paid (the owner, 2026-11-28, of a month with two weeks RAS hadn't paid yet: "This needs to
+     follow what the settlements paid out not what we ran… No way we brought in 30k"): a company that sends statements,
+     in a week with none from it yet, has paid nothing for it, unless a payment was put in by hand for that week (then
+     that's what came). Its routes' days are still to come (unpaid, by company; owed on each route), not money in.
+     ranIn is what the days themselves came to (Pay days expects it) */
+  T.ranIn=0; byPk.forEach(o=>{ T.ranIn+=o.act; });
+  T.unpaid=0; T.unpaidBy={};
+  byPk.forEach((o, k)=>{
+    if(stPk.has(k) || o.act<=0 || !stmts(k).length) return;
+    const man=sumIn("pay:"+k+":"+L.mon).amt;
+    if(man>0){
+      const all=L.rows.filter(r=>payerKey(r.f.payer)===k).reduce((n, r)=>n+Object.values(r.days).reduce((m, c)=>m+(c.act.in||0), 0), 0), share=all>0 ? o.act/all : 0;
+      add(T.act, "in", (man-all)*share); return;
+    }
+    add(T.act, "in", -o.act); T.unpaid+=o.act; T.unpaidBy[k]=(T.unpaidBy[k]||0)+o.act;
+    T.routes.forEach(R=>{ if(payerKey(R.f.payer)===k){ R.owed=R.act.in||0; R.act.in=0; } });
+  });
   /* tolls aren't money in or out here (the owner, 2026-11-28: "I don't want tolls showing up as a cost well do that
      tolls cost math somewhere else"): they're in Operations › Tolls, and Pay days counts what RAS pays back */
   T.planIn=T.plan.in||0; T.actIn=T.act.in||0;
@@ -9207,20 +9234,21 @@ function tally(L, flt, from, to){
 }
 /* the same over any days (a month, a year), week by week */
 function tallyRange(from, to, flt, coming){
-  const out={plan:{}, act:{}, est:{}, day:{}, routes:new Map(), surprise:[], offs:[], idle:0, idlePlan:0, loose:0, unplaced:0, tollsLoose:0, weeks:[], settle:[], settleIn:0, held:0};
+  const out={plan:{}, act:{}, est:{}, day:{}, routes:new Map(), surprise:[], offs:[], idle:0, idlePlan:0, loose:0, unplaced:0, tollsLoose:0, weeks:[], settle:[], settleIn:0, held:0, unpaid:0, unpaidBy:{}, unpaidN:0, ranIn:0};
   const sum=(a, b)=>Object.keys(b).forEach(k=>{ a[k]=(a[k]||0)+b[k]; });
   for(let m=mondayOf(from); m<=to; m=addDays(m, 7)){
     const T=tally(ledger(m, coming), flt, from, to);
     sum(out.plan, T.plan); sum(out.act, T.act); sum(out.est, T.est);
     Object.keys(T.day).forEach(iso=>{ out.day[iso]=T.day[iso]; });
     T.routes.forEach(R=>{
-      const x=out.routes.get(R.f.route) || {f:R.f, ran:0, sched:0, pre:0, in:0, out:0, left:0, surprise:0, weeks:0, plan:{}, act:{}};
-      x.f=R.f; x.ran+=R.ran; x.sched+=R.sched; x.pre+=R.pre||0; x.in+=R.in; x.out+=R.out; x.left+=R.left; x.surprise+=R.surprise; x.weeks++; sum(x.plan, R.plan); sum(x.act, R.act);
+      const x=out.routes.get(R.f.route) || {f:R.f, ran:0, sched:0, pre:0, in:0, out:0, left:0, surprise:0, weeks:0, owed:0, plan:{}, act:{}};
+      x.f=R.f; x.ran+=R.ran; x.sched+=R.sched; x.pre+=R.pre||0; x.in+=R.in; x.out+=R.out; x.left+=R.left; x.surprise+=R.surprise; x.owed+=R.owed||0; x.weeks++; sum(x.plan, R.plan); sum(x.act, R.act);
       out.routes.set(R.f.route, x);
     });
     out.surprise=out.surprise.concat(T.surprise); out.offs=out.offs.concat(T.offs);
     out.idle+=T.idle; out.idlePlan+=T.idlePlan; out.loose+=T.loose; out.unplaced+=T.unplaced; out.tollsLoose+=T.tollsLoose||0;
     out.settleIn+=T.settleIn; out.held+=T.held; out.settle=out.settle.concat(T.settle);
+    out.unpaid+=T.unpaid||0; out.ranIn+=T.ranIn||0; if((T.unpaid||0)>=1) out.unpaidN++; Object.keys(T.unpaidBy||{}).forEach(k=>{ out.unpaidBy[k]=(out.unpaidBy[k]||0)+T.unpaidBy[k]; });
     out.weeks.push({mon:m, T:T});
   }
   const soon=[...out.routes.values()].filter(x=>x.f.coming);
@@ -9241,7 +9269,7 @@ function payExpected(T, t, pk, sts, mon){
   /* the tolls a statement pays back come on top of what was billed; with no statement, the week's tolls are expected
      on it (the owner: "Should be on weekly") */
   if(sts && sts.length){ const s=stmtSum(sts), b=billedOf(pk, mon, sts), base=b.amt || ((T.act.in||0)-(T.settleIn||0)); return Math.round((base+s.tolls-s.fee-s.escrow-s.other)*100)/100; }
-  let exp=(T.act.in||0)+(T.plan.tollsBack||0)-(T.settleIn||0)-(T.act.fee||0);
+  let exp=(T.ranIn!=null ? T.ranIn : (T.act.in||0)-(T.settleIn||0))+(T.plan.tollsBack||0)-(T.est.fee||0);
   if(t.deducts) Object.keys(T.act).forEach(k=>{ const v=k.split("|"); if(v.length===2 && (v[0]==="truckRent" || v[0]==="trailerRent") && v[1] && sameCo(v[1], payerName(pk))) exp-=T.act[k]; });
   return Math.round(exp*100)/100;
 }
@@ -9414,6 +9442,9 @@ function vMoneyWeek(){
      day squares (ran, a second trip, missed, not marked, still to come; a click marks a call-off, as before), with
      what they don't say on their own in words. A line that's nothing that week isn't there */
   const left=T.actIn-T.actOut, rsum=ks=>T.routes.reduce((n, R)=>n+ks.reduce((m, k)=>m+(R.act[k]||0), 0), 0);
+  /* money in is what statements paid: a company that hasn't paid for this week yet is what's still to come, and when */
+  const owedBy=Object.keys(T.unpaidBy||{}), dueOf=k=>{ const it=paySchedule(k).items.find(x=>x.kind==="pay" && x.mon===L.mon); return it ? it.date : ""; };
+  const toCome=owedBy.length ? '<b class="due">'+usd(T.unpaid)+' still to come</b> from '+esc(niceList(owedBy.map(k=>payerName(k)+(dueOf(k) ? " ("+(dueOf(k)<today ? "was due " : "due ")+fmtDay(dueOf(k), {weekday:"short", month:"short", day:"numeric"})+")" : ""))))+': not counted until their statement comes' : '';
   const gap=(act, plan, moreGood)=>{ const d=act-plan; if(Math.abs(d)<1) return '<span class="good">As expected</span>';
     return 'Expected '+usd(plan)+' · <span class="'+((moreGood ? d>0 : d<0) ? "good" : "bad")+'">'+usd(Math.abs(d))+(d>0 ? " more" : " less")+'</span>'; };
   const item=(lbl, n, signed)=>Math.abs(n)>=0.5 ? '<div class="ws-r"><span class="ws-n">'+lbl+'</span><span class="ws-a">'+(signed ? usdSigned(n) : usd(n))+'</span></div>' : '';
@@ -9434,7 +9465,7 @@ function vMoneyWeek(){
   const keys=[...groups.keys()].sort((a, b)=>(!a)-(!b) || cmpStores(storeById(a), storeById(b)));
   keys.forEach(k=>{
     const list=groups.get(k);
-    if(groups.size>1){ const s=storeById(k); inn+='<div class="ws-g"><span>'+esc(s ? storeName(s) : "No store yet")+'</span><span>'+plural(list.length, "route")+' · '+usd(list.reduce((n, R)=>n+(R.act.in||0), 0))+'</span></div>'; }
+    if(groups.size>1){ const s=storeById(k), ow=list.reduce((n, R)=>n+(R.owed||0), 0); inn+='<div class="ws-g"><span>'+esc(s ? storeName(s) : "No store yet")+'</span><span>'+plural(list.length, "route")+' · '+usd(list.reduce((n, R)=>n+(R.act.in||0), 0))+(ow>=1 ? ' · '+usd(ow)+' to come' : '')+'</span></div>'; }
     list.forEach(R=>{
       const f=R.f, r=L.rows.find(x=>x.f.route===f.route), soon=!!f.coming;
       /* a route that's coming: no squares before it starts; the words say when */
@@ -9442,7 +9473,8 @@ function vMoneyWeek(){
       if(soon) while(lead<days.length && !r.days[days[lead]] && days[lead]<f.dates[0]) lead++;
       inn+='<div class="ws-r ws-route'+(soon ? " soon" : "")+'"><button type="button" class="ws-n mw-route" data-open="route:'+f.route+'"><b>'+esc((n=>n ? shortName({name:n}) : "No driver")(weekDriverName(f, r.days)))+'</b><span>'+esc(f.unit||"")+'</span></button>'
         +'<span class="ws-note">'+(soon && !lead ? '<span class="soon-tag">'+esc(f.stageName||"Coming")+'</span>' : '')+mnDaysWords(f, r, days, today, lead)+'</span>'
-        +'<span class="ws-days" role="group" aria-label="'+esc(fName(f)+"’s days")+'">'+marks(f, r, lead)+'</span><span class="ws-a">'+usd(R.act.in||0)+'</span></div>';
+        +'<span class="ws-days" role="group" aria-label="'+esc(fName(f)+"’s days")+'">'+marks(f, r, lead)+'</span>'
+        +(R.owed ? '<span class="ws-a dim" title="Not paid yet">'+usd(R.owed)+'<small> to come</small></span>' : '<span class="ws-a">'+usd(R.act.in||0)+'</span>')+'</div>';
     });
   });
   /* a company's statement: over or under the days, its fee, and what it took out (for the week, not a day) */
@@ -9463,8 +9495,8 @@ function vMoneyWeek(){
     +'<div class="ws-list">'+(body || '<p class="ws-none">Nothing this week.</p>')+'</div></section>';
   return h+'<div class="ws">'
     +'<div class="ws-top"><div><span class="ws-tl">Left over'+(sofar ? " so far" : "")+'</span><b class="ws-big'+(left<0 ? " bad" : "")+'">'+usd(left)+'</b></div>'
-    +'<div class="ws-k2"><p class="ws-x">'+usd(T.actIn)+' came in, '+usd(T.actOut)+' went out</p><p class="ws-x">'+gap(left, T.planIn-T.planOut, true)+'</p></div></div>'
-    +'<div class="ws-cols">'+sec("Money in", T.actIn, gap(T.actIn, T.planIn, true), inn)+sec("Money out", T.actOut, gap(T.actOut, T.planOut, false), out)+'</div>'
+    +'<div class="ws-k2"><p class="ws-x">'+usd(T.actIn)+' came in, '+usd(T.actOut)+' went out</p><p class="ws-x">'+(toCome || gap(left, T.planIn-T.planOut, true))+'</p></div></div>'
+    +'<div class="ws-cols">'+sec("Money in", T.actIn, toCome ? "What statements paid. The routes below are still to come" : gap(T.actIn, T.planIn, true), inn)+sec("Money out", T.actOut, gap(T.actOut, T.planOut, false), out)+'</div>'
     +mnWeekDiff(L, T, flt)+'</div>';
 }
 /* beside a route's day squares, in words, what they don't say on their own: "2 trips Tue · Missed Sat" (a day called
@@ -9739,12 +9771,15 @@ function vMoneyReports(){
   const flt=moneyFilter(), coming=mnComing(), R=tallyRange(P.from, P.end, flt, coming), whole=!flt.store && !flt.payer;
   const offs=R.offs.length, bonus=S.money.filter(e=>e.kind==="in" && String(e.forKey||"").indexOf("bonus:")===0 && e.date>=P.from && e.date<=P.to && (!flt.payer || e.forKey.indexOf("bonus:"+flt.payer+":")===0)).reduce((n, e)=>n+num(e.amount), 0);
   const other=S.money.filter(e=>e.kind==="in" && e.forKey==="other" && e.date>=P.from && e.date<=P.to && (!flt.payer || payerKey(e.payer)===flt.payer)).reduce((n, e)=>n+num(e.amount), 0);
-  const la=R.actIn-R.actOut, lp=R.planIn-R.planOut, din=R.actIn-R.planIn, dout=R.actOut-R.planOut;
+  /* brought in is what statements paid; the weeks a company hasn't paid yet are still to come (owed). Days that didn't
+     run are what the days came to next to what was expected */
+  const owed=R.unpaid||0, la=R.actIn-R.actOut, lp=R.planIn-R.planOut, din=R.actIn+owed-R.planIn, dout=R.actOut-R.planOut;
+  const owedTxt=owed>=1 ? usd(owed)+" still to come: "+plural(R.unpaidN||1, "week")+" not paid yet" : "";
   const sl=soonLines(R.soon), extra=(bonus ? '<div class="mw-d good">+'+usd(bonus)+' sign-on bonus on top</div>' : '')+(other ? '<div class="mw-d good">+'+usd(other)+' other money in</div>' : '');
   h+='<div class="mw-heads">'
-    +mnHead("green", "download", "Brought in", usd(R.actIn), "of "+usd(R.planIn)+" expected", Math.abs(din)<1 ? "As expected" : usdSigned(din)+(offs ? ": "+plural(offs, "day")+" didn’t run" : ""), Math.abs(din)<1 || din>0 ? "good" : "bad", sl[0])
+    +mnHead("green", "download", "Brought in", usd(R.actIn), owedTxt ? "what statements paid · "+owedTxt : "of "+usd(R.planIn)+" expected", Math.abs(din)<1 ? (owedTxt ? "" : "As expected") : usdSigned(din)+(offs ? ": "+plural(offs, "day")+" didn’t run" : ""), Math.abs(din)<1 || din>0 ? "good" : "bad", sl[0])
     +mnHead("amber", "upload", "Spent", usd(R.actOut), "of "+usd(R.planOut)+" expected", Math.abs(dout)<1 ? "As expected" : dout>0 ? usd(dout)+" more" : usd(-dout)+" less", Math.abs(dout)<1 || dout<0 ? "good" : "bad", sl[1])
-    +mnHead("blue", "dollar", "Left over", usd(la), "of "+usd(lp)+" expected", Math.abs(la-lp)<1 ? "As expected" : usdSigned(la-lp), Math.abs(la-lp)<1 || la>lp ? "good" : "bad", extra+sl[2])
+    +mnHead("blue", "dollar", "Left over", usd(la), owedTxt ? usd(la+owed)+" once the rest is paid" : "of "+usd(lp)+" expected", Math.abs(la+owed-lp)<1 ? "As expected" : usdSigned(la+owed-lp)+(owedTxt ? " next to what was expected" : ""), Math.abs(la+owed-lp)<1 || la+owed>lp ? "good" : "bad", extra+sl[2])
     +'</div>';
   if(P.to>today) h+='<p class="mw-hint">Up to today, '+esc(fmtDay(today, {month:"short", day:"numeric"}))+'.</p>';
   /* left over each day, week or month that's happened, with what was expected marked on each */
