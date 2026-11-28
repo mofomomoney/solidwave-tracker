@@ -2258,6 +2258,14 @@ body:has(.selbar) .toast{bottom:84px}
   "use strict";
   var log = [
   {
+    "version": "1.28.1",
+    "date": "2026-11-28",
+    "notes": [
+      "A driver who left now counts from their start date to their last day, however they were added. Their page says when the first day is missing, or the last day comes before it.",
+      "Operations › Week has “Add a driver’s days”: pick the driver, their first and last day, and their days show up, marked done."
+    ]
+  },
+  {
     "version": "1.28.0",
     "date": "2026-11-28",
     "notes": [
@@ -2680,7 +2688,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.28.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.28.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -6912,7 +6920,9 @@ function tdSteps(t, e){
     /* a driver who drove for us: Left, with their last day (Not hired is for the ones who never started) */
     if(lf || first) return '<section class="td-sec" aria-labelledby="tdS">'+tdHead(LEFT.name, "tdS")
       +(lf
-        ? '<p class="td-line">Left. Their last day was '+esc(fmtDay(e.left, {weekday:"long", month:"short", day:"numeric"}))+'. <button type="button" class="linkbtn" data-act="mark-left">Change it</button></p>'
+        ? '<p class="td-line">Left. '+(parseISO(e.start) ? 'They drove from '+esc(fmtDay(e.start, {weekday:"short", month:"short", day:"numeric"}))+' to '+esc(fmtDay(e.left, {weekday:"short", month:"short", day:"numeric"})) : 'Their last day was '+esc(fmtDay(e.left, {weekday:"long", month:"short", day:"numeric"})))+'. <button type="button" class="linkbtn" data-act="mark-left">Change the days</button></p>'
+          +(!parseISO(e.start) ? '<p class="td-line"><span class="fwarn">'+ic("alert")+'No first day yet, so none of their days count.</span> <button type="button" class="linkbtn" data-act="mark-left">Put it in</button></p>'
+            : e.start>e.left ? '<p class="td-line"><span class="fwarn">'+ic("alert")+'Their last day is before their first, so none of their days count.</span> <button type="button" class="linkbtn" data-act="mark-left">Change the days</button></p>' : '')
           +'<p class="td-line">The days they drove stay theirs, with their pay, in Operations and Financials. To bring them back, pick a stage above and move them there.</p>'
         : '<p class="td-line">Stopped driving for you? Mark them as left: they come off the Drivers list and Operations after their last day, and the days they drove stay theirs, with their pay. You can undo it.</p>'
           +'<div class="td-acts"><button type="button" class="btn sm danger" data-act="mark-left">'+ic("xCircle")+'Mark as left</button>'
@@ -7713,22 +7723,28 @@ function askDelete(t, e){
    days they drove up to then stay theirs (keepDays). For a driver who's left already, it's their last day changed */
 function askLeft(list){
   list=(Array.isArray(list) ? list : [list]).filter(d=>d && all("driver").indexOf(d)>=0); if(!list.length) return;
-  const one=list.length===1 ? list[0] : null, today=todayISO(), ids=new Set(list.map(d=>d.id)), again=!!one && isLeft(one);
-  const rs=S.routes.filter(r=>ids.has(r.driverId) && !isClosed(r));
-  dialog({title:again ? title("driver", one)+"’s last day" : "Mark "+(one ? title("driver", one) : plural(list.length, "driver"))+" as left", ok:again ? "Save" : "Mark as left", kind:"left",
-    body:mnFld("lf_day", "Last day they drove", '<input id="lf_day" name="day" type="date" class="inp" max="'+today+'" value="'+(again ? one.left : today)+'">')
-      +'<p class="fhelp">'+esc(again ? "The days they drove stay theirs. To put a day on them, use Swap who drove in Operations."
-        : (one ? "They come" : "They each come")+" off the Drivers list and Operations after that day. The days they drove up to then stay theirs, with their pay, in Operations and Financials. Put their start date on their page if it isn’t there, so all their days count.")+'</p>',
+  const one=list.length===1 ? list[0] : null, today=todayISO(), again=!!one && isLeft(one);
+  /* one driver: their first day too, since their days run from it to their last day */
+  const rs1=one ? S.routes.filter(r=>r.driverId===one.id).sort((a, b)=>routeFrom(a)<routeFrom(b) ? -1 : routeFrom(a)>routeFrom(b) ? 1 : 0) : [];
+  const first0=one ? (parseISO(one.start) ? one.start : rs1.length && routeFrom(rs1[0])<=today ? routeFrom(rs1[0]) : "") : "";
+  dialog({title:again ? title("driver", one)+"’s days" : "Mark "+(one ? title("driver", one) : plural(list.length, "driver"))+" as left", ok:again ? "Save" : "Mark as left", kind:"left",
+    body:(one ? '<div class="two">'+mnFld("lf_first", "First day they drove", '<input id="lf_first" name="first" type="date" class="inp" max="'+today+'" value="'+esc(first0)+'">')
+        +mnFld("lf_day", "Last day they drove", '<input id="lf_day" name="day" type="date" class="inp" max="'+today+'" value="'+esc(again ? one.left : today)+'">')+'</div>'
+      : mnFld("lf_day", "Last day they drove", '<input id="lf_day" name="day" type="date" class="inp" max="'+today+'" value="'+today+'">'))
+      +'<p class="fhelp">'+esc(one ? "Their days count from the first day to the last: in Operations, their pay and Financials. After the last day they’re off the Drivers list and Operations."
+        : "They each come off the Drivers list and Operations after that day. The days they drove up to then stay theirs.")+'</p>',
     onOk:f=>{
-      const v=f.elements.day.value;
+      const v=f.elements.day.value, fv=one ? f.elements.first.value : "";
+      if(one && !parseISO(fv)) return "Put in the first day they drove, so their days count.";
       if(!parseISO(v)) return "Pick the last day they drove.";
-      if(v>today) return "Pick today or a day before. Still driving? Mark them as left on their last day.";
+      if(v>today || fv>today) return "Pick today or a day before. Still driving? Mark them as left on their last day.";
+      if(one && fv>v) return "The first day has to come before the last.";
       if(again){
-        if(v===one.left) return;
-        const before=snap(); one.left=v; touch(one); save(); render(); if(sheet.open) refreshSheet();
-        return ()=>toast(shortName(one)+"’s last day is now "+fmtDay(v, {weekday:"long", month:"short", day:"numeric"}), {undo:()=>restore(before)});
+        if(v===one.left && fv===one.start) return;
+        const before=snap(); one.left=v; one.start=fv; touch(one); save(); render(); if(sheet.open) refreshSheet();
+        return ()=>toast(shortName(one)+" drove "+fmtDay(fv, {month:"short", day:"numeric"})+" – "+fmtDay(v, {month:"short", day:"numeric"}), {undo:()=>restore(before)});
       }
-      return ()=>{ if(one) setStage("driver", one, "closed", v); else bulkStage("driver", "closed", v, list); };
+      return ()=>{ if(one){ if(one.start!==fv){ one.start=fv; touch(one); } setStage("driver", one, "closed", v); } else bulkStage("driver", "closed", v, list); };
     }});
 }
 function deleteEntity(t, e){
@@ -10171,6 +10187,8 @@ function newDriverRoute(d, s, start, like){
   S.routes.push(r);
   return r;
 }
+/* a day on a route before the day given says something (marked, covered or kept) */
+function markedBefore(r, iso){ return S.runs.some(x=>x.route===r.id && Object.keys(x.days||{}).some(d=>{ const y=x.days[d]; return d<iso && y && (y.st || y.by || y.who); })); }
 /* a driver's route at a store on a day */
 function routeOn(did, sid, iso){ const run=runKey(); return S.routes.find(r=>r.driverId===did && r.storeId===sid && (r.stage===run || parseISO(r.end)) && routeFrom(r)<=iso && (!parseISO(r.end) || iso<=r.end)) || null; }
 /* a day moved to another route (not in a locked week, not onto a day it has already); its record goes when empty */
@@ -10211,12 +10229,16 @@ function syncRoutes(){
     const rs=(mine.get(d.id)||[]).slice().sort((a, b)=>routeFrom(a)<routeFrom(b) ? -1 : routeFrom(a)>routeFrom(b) ? 1 : 0), live=rs.filter(r=>r.stage===run && !parseISO(r.end));
     const s=storeById(d.storeId);
     if(isLeft(d)){
-      /* left: their routes end on their last day (the last one follows it when it's changed); one added back with a start
-         date and a store gets a route for those days */
+      /* left: their days run from their start date to their last day. With no route yet (added back), one is made for
+         those days; otherwise their first route starts on their start date (later only when no day before it says
+         anything) and their last one ends on their last day, whatever the app made before (one added at a store as
+         Active started that day, and closed when an earlier last day was put in) */
       live.forEach(r=>{ n+=endRoute(r, d.left); });
-      const last=rs[rs.length-1];
-      if(last && parseISO(last.end) && last.end!==d.left && routeFrom(last)<=d.left) n+=endRoute(last, d.left);
-      if(!rs.length && s && parseISO(d.start) && d.start<=d.left){ const r=newDriverRoute(d, s, d.start); endRoute(r, d.left); n++; }
+      const start=parseISO(d.start) ? d.start : "";
+      if(!rs.length){ if(s && start && start<=d.left){ const r=newDriverRoute(d, s, start); endRoute(r, d.left); n++; } return; }
+      const first=rs[0], last=rs[rs.length-1];
+      if(start && start!==routeFrom(first) && (start<routeFrom(first) || !markedBefore(first, start))) set(first, "start", start);
+      n+=endRoute(last, d.left);
       return;
     }
     if(isClosed(d)){ live.forEach(r=>{ n+=endRoute(r, addDays(today, -1)); }); return; }
@@ -10232,11 +10254,8 @@ function syncRoutes(){
     /* their truck and days a week; their first route starts no later than their start date */
     if(d.truckId!=null) set(cur, "truckId", d.truckId||"");
     if(String(d.days||"").trim()) set(cur, "days", String(d.days));
-    /* their first route starts on their start date: later when no day before it says anything, earlier when the app made it */
-    if((rs.length ? rs[0] : cur)===cur && parseISO(d.start)){
-      if(d.start<routeFrom(cur)){ if(String(cur.id).indexOf("rd")===0) set(cur, "start", d.start); }
-      else if(d.start>routeFrom(cur) && !S.runs.some(x=>x.route===cur.id && Object.keys(x.days||{}).some(iso=>{ const y=x.days[iso]; return iso<d.start && y && (y.st || y.by || y.who); }))) set(cur, "start", d.start);
-    }
+    /* their first route starts on their start date (later only when no day before it says anything) */
+    if((rs.length ? rs[0] : cur)===cur && parseISO(d.start) && d.start!==routeFrom(cur) && (d.start<routeFrom(cur) || !markedBefore(cur, d.start))) set(cur, "start", d.start);
     /* who pays and the day rate are the store's */
     if(String(s.payer||"").trim()) set(cur, "company", String(s.payer).trim());
     if(num(s.rate)>0){ const p=cur.pay||{}; if(p.basis!=="day" || String(num(p.rate))!==String(num(s.rate))){ cur.pay=Object.assign({}, p, {basis:"day", rate:String(num(s.rate))}); touch(cur); n++; } }
@@ -10388,7 +10407,8 @@ function opsBarInner(){
       +'<button type="button" class="btn icon" data-act="ops-week" data-v="1" aria-label="Next week">'+ic("chevR")+'</button>'
       +(mon!==cur ? '<button type="button" class="btn sm" data-act="ops-week" data-v="0">This week</button>' : '')+'</div>'
       +(u.tab==="tolls" ? tollReportBtns(mon)+(S.tolls.length ? '<span class="op-drop">'+ic("upload")+'Drop the E-ZPass PDF anywhere here, and it’s read for you</span>' : '')
-        : (ledger(mon).rows.length ? '<button type="button" class="btn sm" data-act="ops-who" data-v="'+mon+'">'+ic("repeat")+'Swap who drove</button>' : '')+opsPayerPicker(mon)+opsInvoiceBtns(mon));
+        : '<button type="button" class="btn sm" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add a driver’s days</button>'
+          +(ledger(mon).rows.length ? '<button type="button" class="btn sm" data-act="ops-who" data-v="'+mon+'">'+ic("repeat")+'Swap who drove</button>' : '')+opsPayerPicker(mon)+opsInvoiceBtns(mon));
   }
   const day=opsDay();
   return '<div class="mw-week"><button type="button" class="btn icon" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button>'
@@ -10426,7 +10446,7 @@ function vOpsToday(){
     return h+'<div class="board-hint">'+ic("pulse")+'<span><b>No drivers working yet.</b> Operations lists every driver who’s Active at a store (or Hired with a start date): one line each, every day they work.</span>'
       +'<button type="button" class="btn sm" data-nav="routes">'+ic("store")+'Open Stores</button></div>';
   const rows=opsRows(day).filter(x=>!u.store || x.f.store===u.store);
-  if(!rows.length) return h+'<p class="op-none">No routes work on '+esc(fmtDay(day, {weekday:"long", month:"long", day:"numeric"}))+'.</p>'+opsAlerts();
+  if(!rows.length) return h+'<p class="op-none">No drivers work on '+esc(fmtDay(day, {weekday:"long", month:"long", day:"numeric"}))+'.</p>'+opsAlerts();
   const o=opsSum(rows), done=rows.filter(x=>x.st==="done" || x.st==="two"), two=rows.filter(x=>x.st==="two"), miss=rows.filter(x=>x.st==="miss"), todo=rows.filter(x=>!x.st);
   const pks=[...new Set(rows.map(x=>payerKey(x.f.payer)).filter(Boolean))], who=pks.length===1 ? payerName(pks[0]) : "";
   h+='<div class="mw-heads">'
@@ -10559,6 +10579,59 @@ function opsSwapDialog(day, sk){
       return ()=>toast(n===1 ? "Who drove is saved for that day" : plural(n, "route")+" changed for that day", {undo:()=>restore(before)});
     }});
 }
+/* a driver's days, added from the week (the owner, 2026-11-28, on three who'd left: "cant backtrack add in operations?"):
+   a driver who left (or one working), their first day and last day. Those are their start date and last day (on their
+   page too), so their days count from one to the other; the ones not marked yet are marked done (for one still
+   working, only the days before their first route) */
+function opsAddDialog(mon){
+  const today=todayISO(), sat=addDays(mon, 5), ds=S.drivers.filter(d=>isLeft(d) || driverWorks(d)).sort(SORT.driver);
+  if(!ds.length){ toast("No drivers yet. Add them on Stores."); return; }
+  const stores=S.stores.slice().sort(cmpStores);
+  const opt=d=>'<option value="'+d.id+'">'+esc(d.name+(isLeft(d) ? " · left "+fmtDay(d.left, {month:"short", day:"numeric"}) : ""))+'</option>';
+  dialog({title:"Add a driver’s days", ok:"Save", kind:"ops-add",
+    body:'<p class="fhelp">Their days count from their first day to their last, in Operations, their pay and Financials. Change any day after by clicking it.</p>'
+      +mnFld("oa_d", "Driver", '<select id="oa_d" name="driver" class="inp"><option value="">Pick a driver</option>'+ds.map(opt).join("")+'</select>', "Not here? Mark them as left on their page first.")
+      +'<div id="oa_store_w" hidden>'+mnFld("oa_s", "Store they drove for", '<select id="oa_s" name="store" class="inp"><option value="">Pick a store</option>'+stores.map(x=>'<option value="'+x.id+'">'+esc(storeName(x))+'</option>').join("")+'</select>')+'</div>'
+      +'<div class="two">'+mnFld("oa_from", "First day they drove", '<input id="oa_from" name="from" type="date" class="inp" max="'+today+'" value="'+(mon<=today ? mon : today)+'">')
+      +'<div id="oa_to_w">'+mnFld("oa_to", "Last day they drove", '<input id="oa_to" name="to" type="date" class="inp" max="'+today+'" value="'+(sat<today ? sat : today)+'">')+'</div></div>'
+      +'<label class="ow-mark"><input type="checkbox" name="mark" checked><span>Mark those days done (the ones not marked yet)</span></label>',
+    init:f=>{
+      const E=f.elements;
+      const fill=()=>{ const d=byId("driver", E.driver.value); if(!d) return;
+        if(parseISO(d.start) && d.start<=today) E.from.value=d.start;
+        if(isLeft(d)) E.to.value=d.left>=E.from.value ? d.left : (sat<today ? sat : today);
+        $("#oa_to_w", f).hidden=!isLeft(d); $("#oa_store_w", f).hidden=!!storeById(d.storeId); };
+      E.driver.addEventListener("change", fill);
+    },
+    onOk:f=>{
+      const E=f.elements, d=byId("driver", E.driver.value);
+      if(!d) return "Pick the driver.";
+      const left=isLeft(d), from=E.from.value, to=left ? E.to.value : today, st=storeById(d.storeId) || storeById(E.store.value);
+      if(!st) return "Pick the store they drove for.";
+      if(!parseISO(from)) return "Put in their first day.";
+      if(left && !parseISO(to)) return "Put in their last day.";
+      if(from>today || to>today) return "Pick days up to today.";
+      if(from>to) return "The first day has to come before the last.";
+      const before=snap(), had=S.routes.filter(r=>r.driverId===d.id).map(routeFrom).sort()[0] || "";
+      if(!storeById(d.storeId)) d.storeId=st.id;
+      d.start=from; if(left) d.left=to; touch(d);
+      save();
+      /* their first route takes in the first day */
+      const rs=S.routes.filter(r=>r.driverId===d.id).sort((a, b)=>routeFrom(a)<routeFrom(b) ? -1 : routeFrom(a)>routeFrom(b) ? 1 : 0);
+      if(rs[0] && from<routeFrom(rs[0])){ rs[0].start=from; touch(rs[0]); save(); }
+      /* the days not marked yet: all of them for one who left; the ones before their route for one still working */
+      const upTo=left ? to : (had && had<=today ? addDays(had, -1) : today);
+      let marked=0;
+      if(E.mark.checked) S.routes.filter(r=>r.driverId===d.id).forEach(r=>{
+        for(let m=mondayOf(from); m<=upTo; m=addDays(m, 7)){
+          const R=ledger(m).rows.find(x=>x.f.route===r.id); if(!R) continue;
+          Object.keys(R.days).sort().forEach(iso=>{ if(iso<from || iso>upTo || R.days[iso].why) return; if(!(runDay(r.id, iso)||{}).st){ setRunDay(r.id, iso, {st:"done"}); marked++; } });
+        }
+      });
+      save(); render();
+      return ()=>toast(shortName(d)+": "+fmtDay(from, {month:"short", day:"numeric"})+(left ? " – "+fmtDay(to, {month:"short", day:"numeric"}) : " on")+(marked ? ", "+plural(marked, "day")+" marked done" : ""), {undo:()=>restore(before)});
+    }});
+}
 /* the week's Swap who drove (the owner, 2026-11-28: drivers who drove a few weeks before Operations, or before they were
    taken off the list): a route, who drove it, from and to. Each of the route's work days then is that driver's (not the
    ones called off or closed), and the ones not marked yet are marked done. Only those days change: the route keeps its
@@ -10620,7 +10693,7 @@ function opsWeekRows(mon, pk){
 function vOpsWeek(){
   const mon=opsWeek(), today=todayISO(), pk=opsPayer(mon), W=opsWeekRows(mon, pk);
   let h=opsBar();
-  if(!W.rows.length) return h+'<p class="op-none">No routes ran this week.</p>'+vOpsPay(mon);
+  if(!W.rows.length) return h+'<p class="op-none">No drivers worked this week. A driver who left? <button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">Add their days</button></p>'+vOpsPay(mon);
   const o=opsSum(W.all), past=W.all.filter(x=>!x.st && x.iso<=today).length, pks=opsPayers(mon);
   h+='<div class="mw-heads">'
     +mnHead("green", "download", "Billed", usd(o.billed), plural(o.routes, "route")+(o.two ? " · "+plural(o.two, "second trip") : ""), past ? plural(past, "day")+" not marked yet" : o.routes ? "Every day so far is marked" : "", past ? "bad" : "good")
@@ -13815,6 +13888,7 @@ function onAct(el, ev){
       toast("Marked "+plural(rows.length, "driver")+" done", {undo:()=>restore(before)}); break; }
     case "ops-swap": opsSwapDialog(v, el.dataset.s||""); break;
     case "ops-who": opsWhoDialog(v || opsWeek(), el.dataset.r||""); break;
+    case "ops-add": opsAddDialog(v || opsWeek()); break;
     case "ops-invoice": invoiceDialog(v, el.dataset.w || opsWeek()); break;
     case "ops-paid": opsPaidDialog(v, el.dataset.w); break;
     case "ops-paysched": opsPaySchedDialog(); break;
