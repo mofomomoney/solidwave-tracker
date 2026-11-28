@@ -508,6 +508,10 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .ws-tl{display:block;font:600 15px var(--sans);color:var(--text-dim)}
 .ws-big{display:block;font:700 38px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:var(--green)}
 .ws-a.dim{color:var(--text-muted)}
+.ws-a.bad{color:var(--danger)}
+.dr .ws-n small{display:block;font-size:13px;font-weight:500;color:var(--text-muted);margin-top:2px}
+.dr .dr-days{margin:6px 0 10px}
+.dr .dr-note{margin-top:12px}
 .ws-a small{font-size:12px;font-weight:600}
 .ws-big.bad{color:var(--danger)}
 .ws-k2{padding-bottom:3px}
@@ -2263,6 +2267,13 @@ body:has(.selbar) .toast{bottom:84px}
   "use strict";
   var log = [
   {
+    "version": "1.28.4",
+    "date": "2026-11-28",
+    "notes": [
+      "Click a driver’s name in Financials › Reports (or the Week tab) for their own report: their days, what came in and what’s still to come, their costs line by line, and each week."
+    ]
+  },
+  {
     "version": "1.28.3",
     "date": "2026-11-28",
     "notes": [
@@ -2708,7 +2719,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.28.3", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.28.4", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -8925,7 +8936,7 @@ function tally(L, flt, from, to){
   L.rows.forEach(r=>{ const e=Object.values(r.days).reduce((n, c)=>n+c.act.in, 0); earnedAll+=e; if(ok(r)) earnedHere+=e; });
   L.rows.forEach(r=>{
     if(!ok(r)) return;
-    const R={f:r.f, ran:0, sched:0, pre:0, plan:{}, act:{}, surprise:0};
+    const R={f:r.f, ran:0, sched:0, pre:0, plan:{}, act:{}, surprise:0, sur:{}};
     Object.keys(r.days).forEach(iso=>{
       if(iso<from || iso>to) return;
       const c=r.days[iso];
@@ -8959,7 +8970,7 @@ function tally(L, flt, from, to){
     const rows=s.rows===null ? T.routes : s.rows.length ? T.routes.filter(R=>s.rows.some(r=>r.f.route===R.f.route)) : [];
     if(!rows.length){ T.unplaced+=amt; return; }
     const base=rows.reduce((n, R)=>n+(R.act.in||0), 0);
-    rows.forEach(R=>{ R.surprise+=s.rows===null && base ? amt*(R.act.in||0)/base : amt/rows.length; });
+    rows.forEach(R=>{ const a=s.rows===null && base ? amt*(R.act.in||0)/base : amt/rows.length; R.surprise+=a; R.sur[e.type]=(R.sur[e.type]||0)+a; });
   });
   /* tolls: money out on their day and their truck's route. What the company pays back is money in: all of it, until a
      week sent on a report isn't paid back a statement after it was due, then what its statements paid. A toll left off
@@ -9040,8 +9051,8 @@ function tallyRange(from, to, flt, coming){
     sum(out.plan, T.plan); sum(out.act, T.act); sum(out.est, T.est);
     Object.keys(T.day).forEach(iso=>{ out.day[iso]=T.day[iso]; });
     T.routes.forEach(R=>{
-      const x=out.routes.get(R.f.route) || {f:R.f, ran:0, sched:0, pre:0, in:0, out:0, left:0, surprise:0, weeks:0, owed:0, plan:{}, act:{}};
-      x.f=R.f; x.ran+=R.ran; x.sched+=R.sched; x.pre+=R.pre||0; x.in+=R.in; x.out+=R.out; x.left+=R.left; x.surprise+=R.surprise; x.owed+=R.owed||0; x.weeks++; sum(x.plan, R.plan); sum(x.act, R.act);
+      const x=out.routes.get(R.f.route) || {f:R.f, ran:0, sched:0, pre:0, in:0, out:0, left:0, surprise:0, weeks:0, owed:0, plan:{}, act:{}, sur:{}};
+      x.f=R.f; x.ran+=R.ran; x.sched+=R.sched; x.pre+=R.pre||0; x.in+=R.in; x.out+=R.out; x.left+=R.left; x.surprise+=R.surprise; x.owed+=R.owed||0; x.weeks++; sum(x.plan, R.plan); sum(x.act, R.act); sum(x.sur, R.sur||{});
       out.routes.set(R.f.route, x);
     });
     out.surprise=out.surprise.concat(T.surprise); out.offs=out.offs.concat(T.offs);
@@ -9270,7 +9281,7 @@ function vMoneyWeek(){
       /* a route that's coming: no squares before it starts; the words say when */
       let lead=0;
       if(soon) while(lead<days.length && !r.days[days[lead]] && days[lead]<f.dates[0]) lead++;
-      inn+='<div class="ws-r ws-route'+(soon ? " soon" : "")+'"><button type="button" class="ws-n mw-route" data-open="route:'+f.route+'"><b>'+esc((n=>n ? shortName({name:n}) : "No driver")(weekDriverName(f, r.days)))+'</b><span>'+esc(f.unit||"")+'</span></button>'
+      inn+='<div class="ws-r ws-route'+(soon ? " soon" : "")+'"><button type="button" class="ws-n mw-route" data-act="mn-drv" data-v="'+f.route+'" data-w="'+mon+'" title="'+esc("Open "+(f.driverName || "the driver")+"’s report for this week")+'"><b>'+esc((n=>n ? shortName({name:n}) : "No driver")(weekDriverName(f, r.days)))+'</b><span>'+esc(f.unit||"")+'</span></button>'
         +'<span class="ws-note">'+(soon && !lead ? '<span class="soon-tag">'+esc(f.stageName||"Coming")+'</span>' : '')+mnDaysWords(f, r, days, today, lead)+'</span>'
         +'<span class="ws-days" role="group" aria-label="'+esc(fName(f)+"’s days")+'">'+marks(f, r, lead)+'</span>'
         +(R.owed ? '<span class="ws-a dim" title="Not paid yet">'+usd(R.owed)+'<small> to come</small></span>' : '<span class="ws-a">'+usd(R.act.in||0)+'</span>')+'</div>';
@@ -9297,6 +9308,53 @@ function vMoneyWeek(){
     +'<div class="ws-k2"><p class="ws-x">'+usd(T.actIn)+' came in, '+usd(T.actOut)+' went out</p><p class="ws-x">'+(toCome || gap(left, T.planIn-T.planOut, true))+'</p></div></div>'
     +'<div class="ws-cols">'+sec("Money in", T.actIn, toCome ? "What statements paid. The routes below are still to come" : gap(T.actIn, T.planIn, true), inn)+sec("Money out", T.actOut, gap(T.actOut, T.planOut, false), out)+'</div>'
     +mnWeekDiff(L, T, flt)+'</div>';
+}
+/* a driver's own report (the owner, 2026-11-28, on Reports' rows: "What are the numbers driving what's seen here? Is
+   there a way I can click their name and it opens up a second window with a deeper report for each driver?"), for the
+   time Reports shows (or a week): what was left over; their days (ran, second trips, missed, called off, not marked);
+   money in (what statements paid for their days, and what's still to come); money out by kind (their pay, extra pay,
+   their truck's fuel, insurance and rent on their days, other costs that go with them or their truck); and week by
+   week. A company's fee and what its statements took out or paid over aren't split by driver: they're said apart */
+function driverReport(rid, from, to, label){
+  const r0=byId("route", rid), d=r0 && byId("driver", r0.driverId); if(!d) return;
+  const today=todayISO(), end=to<today ? to : today; if(!parseISO(from) || from>end) return;
+  const R=tallyRange(from, end, {}), mine=[...R.routes.values()].filter(x=>x.f.driver===d.id);
+  if(!mine.length){ toast(d.name+" has no days in this time."); return; }
+  const tot=fn=>mine.reduce((n, x)=>n+(fn(x)||0), 0);
+  const inn=tot(x=>x.in), owed=tot(x=>x.owed), out=tot(x=>x.out), left=inn-out, ran=tot(x=>x.ran), sched=tot(x=>x.sched), act=k=>tot(x=>x.act[k]);
+  const sur={}; mine.forEach(x=>Object.keys(x.sur||{}).forEach(k=>{ sur[k]=(sur[k]||0)+x.sur[k]; }));
+  /* their days, in words */
+  const ids=new Set(mine.map(x=>x.f.route)); let two=0, miss=0, off=0, todo=0;
+  R.weeks.forEach(w=>ledger(w.mon).rows.filter(r=>ids.has(r.f.route) && r.f.driver===d.id).forEach(r=>Object.keys(r.days).forEach(iso=>{
+    if(iso<from || iso>end) return;
+    const c=r.days[iso], rd=runDay(r.f.route, iso)||{};
+    if(c.why==="missed") miss++; else if(c.why && c.why!=="notstarted") off++; else if(!c.why){ if(rd.st==="two") two++; else if(!rd.st) todo++; }
+  })));
+  const item=(lbl, n, signed)=>Math.abs(n)>=0.5 ? '<div class="ws-r"><span class="ws-n">'+lbl+'</span><span class="ws-a">'+(signed ? usdSigned(n) : usd(n))+'</span></div>' : '';
+  const pks=[...new Set(mine.map(x=>payerKey(x.f.payer)).filter(Boolean))], co=pks.length===1 ? payerName(pks[0]) : "the companies";
+  const other=Object.keys(sur).filter(k=>k!=="extra" && Math.abs(sur[k])>=0.5).map(k=>item(esc(costLabel(k)), sur[k])).join("");
+  const weeks=R.weeks.map(w=>{ const rs=w.T.routes.filter(x=>x.f.driver===d.id); if(!rs.length) return "";
+      const sum=fn=>rs.reduce((n, x)=>n+(fn(x)||0), 0), wi=sum(x=>x.in), wo=sum(x=>x.out), ow=sum(x=>x.owed), wr=sum(x=>x.ran), ws=sum(x=>x.sched);
+      return '<div class="ws-r"><span class="ws-n">'+esc(weekRange(w.mon))+'<small>'+esc(["Ran "+wr+" of "+ws+" days", usd(wi)+" in"+(ow>=1 ? ", "+usd(ow)+" to come" : ""), usd(wo)+" spent"].join(" · "))+'</small></span><span class="ws-a'+(wi-wo<0 ? " bad" : "")+'">'+usdSigned(wi-wo)+'</span></div>'; }).join("");
+  const sec=(ttl, total, x, body)=>'<section class="ws-sec"><div class="ws-h"><h3>'+ttl+'</h3>'+(total==null ? '' : '<b>'+usd(total)+'</b>')+'</div>'+(x ? '<p class="ws-x">'+x+'</p>' : '')+'<div class="ws-list">'+(body || '<p class="ws-none">Nothing in this time.</p>')+'</div></section>';
+  const trucks=[...new Set(mine.map(x=>x.f.unit).filter(Boolean))], st=storeById(d.storeId);
+  dialog({title:d.name+" · "+label, ok:"Close", noCancel:true, wide:true, kind:"drv-report",
+    extra:'<button type="button" class="btn" data-dlg-open>'+ic("driver")+'Open their page</button>',
+    body:'<div class="ws dr">'
+      +'<p class="ws-x">'+esc([st ? storeName(st) : "", trucks.length ? (trucks.length===1 ? "Truck " : "Trucks ")+trucks.join(", ") : "", isLeft(d) ? "left "+fmtDay(d.left, {month:"short", day:"numeric"}) : ""].filter(Boolean).join(" · "))+'</p>'
+      +'<div class="ws-top"><div><span class="ws-tl">Left over</span><b class="ws-big'+(left<0 ? " bad" : "")+'">'+usd(left)+'</b></div>'
+      +'<div class="ws-k2"><p class="ws-x">'+usd(inn)+' came in, '+usd(out)+' went out</p>'+(owed>=1 ? '<p class="ws-x"><b class="due">'+usd(owed)+' still to come</b>: '+usd(left+owed)+' once it’s paid</p>' : '')+'</div></div>'
+      +'<p class="ws-x dr-days">'+esc(["Ran "+ran+" of "+sched+" days"].concat(two ? [plural(two, "second trip")] : [], miss ? [miss+" missed"] : [], off ? [off+" called off or closed"] : [], todo ? [plural(todo, "day")+" not marked"] : []).join(" · "))+'</p>'
+      +'<div class="ws-cols">'
+      +sec("Money in", inn, "What "+esc(co)+"’s statements paid for their days", item("Paid on statements", inn)+item("Still to come", owed))
+      +sec("Money out", out, "Their pay, and their truck’s costs on their days", item("Driver pay", act("driver"))+item("Extra driver pay", sur.extra||0)+item("Fuel", act("fuel"))+item("Insurance", act("insurance"))
+        +item("Truck rent", act("truckRent"))+item("Trailer rent", act("trailerRent"))+other)
+      +'</div>'
+      +sec("Week by week", null, "", weeks)
+      +'<p class="ws-x dr-note">Not in here: '+esc(co)+'’s fee, and what its statements took out or paid over the days. Those are for everyone, on the Company fees and statements line.</p>'
+      +'</div>',
+    init:(f, close)=>{ const b=$("[data-dlg-open]", f); if(b) b.addEventListener("click", ()=>{ close(); openSheet("driver", d.id); }); },
+    onOk:()=>{}});
 }
 /* beside a route's day squares, in words, what they don't say on their own: "2 trips Tue · Missed Sat" (a day called
    off, not marked or closed, the day its driver starts, the day a coming route starts) */
@@ -9606,7 +9664,7 @@ function vMoneyReports(){
   const rr=(id, who, days, inn, out, left, wk, cls)=>'<div class="r"><span><b>'+id+'</b></span><span class="dim">'+who+'</span><span class="c">'+days+'</span><span class="c">'+inn+'</span><span class="c">'+out+'</span><span class="c '+cls+'">'+left+'</span><span class="c '+cls+'">'+wk+'</span>'+rrSub(/ of /.test(days) ? days : '', inn, out)+'</div>';
   h+='<div class="mw-t rr" role="table" aria-label="Each route"><div class="r h"><span>Route</span><span>Truck and driver</span><span class="c">Days ran</span><span class="c">Brought in</span><span class="c">Spent</span><span class="c">Left over</span><span class="c">A week</span></div>'
     +(list.length ? list.map(x=>{ const wk=x.left/(x.weeks||1), cls=x.left<0 ? "neg" : wk<200 ? "low" : "pos";
-        return rr('<button type="button" class="mw-route" data-open="route:'+x.f.route+'">'+esc(fName(x.f))+'</button>', (x.f.coming ? '<span class="soon-tag">Coming</span>' : '')+esc([x.f.unit, x.f.trailerNum].filter(Boolean).join(" · ")),
+        return rr('<button type="button" class="mw-route" data-act="mn-drv" data-v="'+x.f.route+'" title="'+esc("Open "+(x.f.driverName || "the driver")+"’s report")+'">'+esc(fName(x.f))+'</button>', (x.f.coming ? '<span class="soon-tag">Coming</span>' : '')+esc([x.f.unit, x.f.trailerNum].filter(Boolean).join(" · ")),
           x.sched || !x.pre ? x.ran+" of "+x.sched : "Not started", usd(x.in), usd(x.out), usdSigned(x.left), usdSigned(wk), cls); }).join("") : '<p class="mw-note">No routes ran in this time.</p>')
     +(whole && (R.idle || R.loose || R.unplaced) ? rr("–", "Not on a route: trucks and trailers on rent, and costs that go with no route", "", "", usd(R.idle+R.loose+R.unplaced), usdSigned(-(R.idle+R.loose+R.unplaced)), "", "neg") : '')
     +(Math.abs(R.settleIn||0)>=1 || (R.act.fee||0)>=1 || Math.abs(R.act.taken||0)>=1 ? (()=>{ const fo=(R.act.fee||0)+(R.act.taken||0), lf=(R.settleIn||0)-fo;
@@ -14050,6 +14108,7 @@ function onAct(el, ev){
     case "ops-invoice": invoiceDialog(v, el.dataset.w || opsWeek()); break;
     case "ops-paid": opsPaidDialog(v, el.dataset.w); break;
     case "ops-extra": opsExtraDialog(v, el.dataset.w); break;
+    case "mn-drv": { const w=el.dataset.w; if(parseISO(w)) driverReport(v, w, addDays(w, 6), "Week of "+weekRange(w)); else { const P=moneyPeriod(); driverReport(v, P.from, P.end, P.label); } break; }
     case "st-unpaid": stUnpaidDialog(v, el.dataset.p||""); break;
     case "st-late": stLateDialog(v, el.dataset.p||""); break;
     case "ops-paysched": opsPaySchedDialog(); break;
