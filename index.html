@@ -555,6 +555,23 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
 .dm.none{visibility:hidden}
 .ws-why{padding:18px 24px 20px;border-top:1px solid var(--border)}
 .ws-why h3{margin:0 0 12px;font:700 18px var(--sans);color:var(--text)}
+/* Financials › Bank (since 1.31): the month's statement, then the bank's lines, a line each: the day, who, what it is
+   (and the driver), the amount; one still to sort in amber */
+.bk-note{display:block;margin-top:1px;font-size:13px;font-weight:400;color:var(--text-dim)}
+.bk-todo{color:var(--amber);font-weight:700}
+.bk-apart{border-top:1px solid var(--border)}
+.bk-lines{padding:18px 24px 12px;border-top:1px solid var(--border)}
+.bk-list{margin-top:10px}
+.bk-r{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(230px,360px) 118px;gap:6px 14px;align-items:center;min-height:54px;padding:6px 0;border-top:1px solid var(--border-soft);font-size:15px;color:var(--text)}
+.bk-r.todo{margin:0 -12px;padding:6px 12px;background:var(--amber-soft);box-shadow:inset 4px 0 0 var(--amber)}
+.bk-d{color:var(--text-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bk-n{min-width:0}
+.bk-n b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-n small{display:block;font-size:13px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-c{display:flex;gap:8px;min-width:0}
+.bk-c .fp-btn,.bk-c select:not(.fp-sel){flex:1 1 0;min-width:0}
+.bk-a{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bk-a.in{color:var(--green)}
 .mw-t .c{text-align:right;font-variant-numeric:tabular-nums;min-width:0}
 .mw-t .wk{font-weight:700}
 .mw-t .dim{color:var(--text-dim)}
@@ -2112,6 +2129,10 @@ body:has(.selbar) .toast{bottom:84px}
   .ws-top{padding:16px 16px 14px;gap:4px 20px}
   .ws-big{font-size:34px}
   .ws-cols{grid-template-columns:minmax(0,1fr)}
+  .bk-lines{padding:16px 16px 8px}
+  .bk-r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d a" "n n" "c c";gap:4px 12px;padding:10px 0}
+  .bk-r.todo{margin:0 -16px;padding:10px 16px}
+  .bk-d{grid-area:d} .bk-a{grid-area:a} .bk-n{grid-area:n} .bk-c{grid-area:c}
   .ws-sec{padding:16px 16px 6px}
   .ws-sec + .ws-sec{border-left:0;border-top:1px solid var(--border)}
   .ws-route{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"n n a" "d w w";padding:8px 0 10px}
@@ -2272,6 +2293,13 @@ body:has(.selbar) .toast{bottom:84px}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.31.0",
+    "date": "2026-12-01",
+    "notes": [
+      "Your bank in Financials: on the new Bank tab, drop in the CSV file from your bank's website. Each line is sorted for you (what companies paid, driver pay, gas, tolls, fees, partner money), deposits are matched to their statements, and driver payments to the pay list. The tab shows what came in, what went out and what was left each month, and flags anything off, like a charge far over its usual or a statement that never reached the bank."
+    ]
+  },
   {
     "version": "1.30.0",
     "date": "2026-12-01",
@@ -2747,7 +2775,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.30.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.31.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -3351,6 +3379,10 @@ const FIELDS={
    ============================================================ */
 let S=null;
 const LIST={route:"routes", driver:"drivers", truck:"trucks"};
+/* what a bank line is (Financials › Bank, since 1.31): [key, name, money in, out or both] */
+const BANK_CATS=[["pay","Paid by a company","in"],["inother","Other money in","in"],["driver","Driver pay","out"],["gas","Gas","out"],["tolls","Tolls","out"],
+  ["fees","Fees","out"],["truck","Trucks and trailers","out"],["insurance","Insurance","out"],["outother","Other costs","out"],
+  ["partner","Partner money","both"],["owner","Your own money","both"],["move","Between your own accounts","both"]];
 const TYPES=["route","driver","truck"];
 const SORT={
   route:(a,b)=>natural(a.num,b.num),
@@ -3359,7 +3391,7 @@ const SORT={
 };
 function blank(){
   return {v:1, company:"", stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], trash:[], folders:[], tasks:[], flows:[],
-          runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], lastBackup:null, ui:{showClosed:{}, secClosed:{}}};
+          runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], lastBackup:null, ui:{showClosed:{}, secClosed:{}}};
 }
 /* a store isn't one of the three boards (no stages), but it opens in the same window */
 function all(t){ return t==="store" ? S.stores : S[LIST[t]]; }
@@ -3537,7 +3569,15 @@ function migrate(d){
   const b=blank();
   if(!d || typeof d!=="object") return b;
   for(const k in b) if(d[k]==null) d[k]=b[k];
-  ["stores","routes","drivers","trucks","trailers","money","weeks","payers","scenarios","docs","trash","folders","tasks","runs","settings","invoices","settlements","tolls","tollreps"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+  ["stores","routes","drivers","trucks","trailers","money","weeks","payers","scenarios","docs","trash","folders","tasks","runs","settings","invoices","settlements","tolls","tollreps","bank"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+  /* the bank (since 1.31): a month of the bank's lines */
+  d.bank=d.bank.filter(x=>x && x.id && /^\d{4}-\d{2}$/.test(String(x.id)));
+  d.bank.forEach(x=>{
+    x.id=String(x.id); x.mon=x.id;
+    x.lines=(Array.isArray(x.lines) ? x.lines : []).filter(l=>l && l.k && parseISO(l.date));
+    x.lines.forEach(l=>{ ["k","desc","bal","cat","drv","type"].forEach(k=>{ if(typeof l[k]!=="string") l[k]=l[k]==null ? "" : String(l[k]); }); l.amt=Math.round(num(l.amt)*100)/100; l.n=+l.n||0; l.set=!!l.set;
+      if(l.cat && !BANK_CATS.some(c=>c[0]===l.cat)) l.cat=""; });
+  });
   /* a company's statement (since 1.26): what it really paid for a week, with its fee, escrow and what it took out, and
      the tolls it paid back */
   d.settlements=d.settlements.filter(x=>x && x.id);
@@ -3743,12 +3783,13 @@ function records(){
   S.settlements.forEach(e=>out.push(["settlement_"+e.id, JSON.stringify(e)]));
   S.tolls.forEach(e=>out.push(["tollweek_"+e.id, JSON.stringify(e)]));
   S.tollreps.forEach(e=>out.push(["tollrep_"+e.id, JSON.stringify(e)]));
+  S.bank.forEach(e=>out.push(["bankmonth_"+e.id, JSON.stringify(e)]));
   return out;
 }
 /* where each kind of record lives in the data (stores, documents, tasks and the owner's stages sit
    beside the three boards). Versions before 1.10 don't know "flow" records, so they leave them be */
 function listKey(t){ return t==="store" ? "stores" : t==="doc" ? "docs" : t==="folder" ? "folders" : t==="task" ? "tasks" : t==="flow" ? "flows" : t==="trailer" ? "trailers" : t==="money" ? "money" : t==="week" ? "weeks" : t==="payer" ? "payers" : t==="scenario" ? "scenarios"
-  : t==="run" ? "runs" : t==="setting" ? "settings" : t==="invoice" ? "invoices" : t==="settlement" ? "settlements" : t==="tollweek" ? "tolls" : t==="tollrep" ? "tollreps" : LIST[t]; }
+  : t==="run" ? "runs" : t==="setting" ? "settings" : t==="invoice" ? "invoices" : t==="settlement" ? "settlements" : t==="tollweek" ? "tolls" : t==="tollrep" ? "tollreps" : t==="bankmonth" ? "bank" : LIST[t]; }
 /* fill in anything a record from an older version of the app left out */
 function fixRecord(t, e){ const d={}, k=listKey(t); d[k]=[e]; migrate(d); return d[k][0]||null; }
 /* a document in the trash is a "doc" record too (trashed set: a computer on an older version keeps it, and its file,
@@ -3995,7 +4036,7 @@ function onRecords(snap){
     /* An empty copy on this computer proves nothing (it may never have synced), so then wait
        for the server's answer. Otherwise build the data from what arrived. */
     if(snap.empty && snap.metadata.fromCache) return;
-    const d={stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], folders:[], tasks:[], flows:[], runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[]};
+    const d={stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], folders:[], tasks:[], flows:[], runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[]};
     snap.forEach(x=>{ const r=x.data(), k=listKey(r.t); try{ if(k) d[k].push(JSON.parse(r.j)); }catch(err){} });
     const ui=S.ui, lb=S.lastBackup, co=S.company;
     useFlows(d.flows);
@@ -8767,8 +8808,8 @@ function longDay(iso){ return fmtDay(iso, {weekday:"long"}); }
 /* ---------- this computer's settings for the tab ---------- */
 function MU(){
   const u=S.ui.money=S.ui.money && typeof S.ui.money==="object" ? S.ui.money : {};
-  ["tab","week","store","payer","span","at","type","show","fc","fcView","routes"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
-  if(["week","pay","costs","reports","forecast"].indexOf(u.tab)<0) u.tab="week";
+  ["tab","week","store","payer","span","at","type","show","fc","fcView","routes","bm"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  if(["week","pay","costs","reports","forecast","bank"].indexOf(u.tab)<0) u.tab="week";
   if(u.fcView!=="compare") u.fcView="";
   if(u.routes!=="coming") u.routes="";
   if(!Array.isArray(u.fcCmp)) u.fcCmp=[];
@@ -9185,9 +9226,9 @@ function termsText(t){
 /* ---------- the tab ---------- */
 function vMoney(){
   const u=MU();
-  const tabs='<div class="ptabs" role="group" aria-label="Financials">'+[["week","Week"],["pay","Pay days"],["costs","Costs"],["reports","Reports"],["forecast","Forecast"]]
+  const tabs='<div class="ptabs" role="group" aria-label="Financials">'+[["week","Week"],["pay","Pay days"],["costs","Costs"],["reports","Reports"],["bank","Bank"],["forecast","Forecast"]]
     .map(t=>'<button type="button" class="ptab" data-act="mn-tab" data-v="'+t[0]+'" aria-pressed="'+(u.tab===t[0])+'">'+t[1]+'</button>').join("")+'</div>';
-  return tabs+'<div class="mw">'+(u.tab==="pay" ? vMoneyPay() : u.tab==="costs" ? vMoneyCosts() : u.tab==="reports" ? vMoneyReports() : u.tab==="forecast" ? vMoneyForecast() : vMoneyWeek())+'</div>';
+  return tabs+'<div class="mw">'+(u.tab==="pay" ? vMoneyPay() : u.tab==="costs" ? vMoneyCosts() : u.tab==="reports" ? vMoneyReports() : u.tab==="bank" ? vMoneyBank() : u.tab==="forecast" ? vMoneyForecast() : vMoneyWeek())+'</div>';
 }
 function moneyTop(){
   const u=MU(), f=moneyFilter(), s=storeById(f.store), where=s ? storeName(s) : f.payer ? "Paid by "+payerName(f.payer) : "All stores";
@@ -9196,6 +9237,7 @@ function moneyTop(){
   if(u.tab==="forecast"){ const sc=fcCur();
     return u.fcView==="compare" ? "Forecast · comparing "+plural(fcCmpIds().length, "scenario") : sc ? "Forecast · "+(sc.name||"No name")+" · "+plural(S.scenarios.length, "scenario") : "Forecast · try a deal out before it’s real"; }
   if(u.tab==="pay"){ const n=payerNames(); return n.length ? "Paid by "+payerName(u.payer && n.some(x=>x[0]===u.payer) ? u.payer : n[0][0]) : "Pay days"; }
+  if(u.tab==="bank"){ const mon=bankMonth(), n=bankLines(mon).length; return S.bank.some(m=>m.lines.length) ? "Bank · "+bankMonthLabel(mon)+(n ? " · "+plural(n, "line") : "") : "Bank · what really came in and went out"; }
   return moneyPeriod().label+" · "+where;
 }
 function moneyBar(){
@@ -9215,6 +9257,10 @@ function moneyBarInner(){
   }
   if(u.tab==="pay") return mnPayerPicker(false);
   if(u.tab==="forecast") return fcBar();
+  if(u.tab==="bank"){ const mon=bankMonth(), any=S.bank.some(m=>m.lines.length);
+    return (any ? '<div class="mw-week"><button type="button" class="btn icon" data-act="bk-month" data-v="-1" aria-label="Month before">'+ic("chevL")+'</button><span class="mw-wk">'+esc(bankMonthLabel(mon))+'</span>'
+      +'<button type="button" class="btn icon" data-act="bk-month" data-v="1" aria-label="Next month">'+ic("chevR")+'</button></div>' : '')
+      +'<button type="button" class="btn sm'+(any ? '' : ' primary')+'" data-act="bk-add">'+ic("upload")+'Add the bank’s file</button><span class="op-drop">'+ic("upload")+'Or drop the CSV anywhere here</span>'; }
   const P=moneyPeriod(), word={week:"week", month:"month", year:"year"}[u.span];
   return '<div class="mw-week"><button type="button" class="btn icon" data-act="mn-move" data-v="-1" aria-label="'+capFirst(word)+' before">'+ic("chevL")+'</button>'
     +'<span class="mw-wk">'+esc(P.label)+'</span><button type="button" class="btn icon" data-act="mn-move" data-v="1" aria-label="Next '+word+'">'+ic("chevR")+'</button>'
@@ -10214,6 +10260,420 @@ function fcRealDialog(sc){
 }
 
 /* ============================================================
+   BANK (1.31, the owner, 2026-12-01: "I have now access to our bank account business account where settlements and
+   every other shit is taken out of. How do we integrate this into the app the do some better accounting"; of a
+   company's deposit: "That's our silent partner depositing money"; of Cash App payments to themselves: "I've been
+   paying drivers gas from my personal account"). Financials › Bank: the bank's file (CSV, from the bank's website)
+   dropped on the tab or picked, then a month at a time:
+   - each line sorted by itself: a payee sorted before goes the same way (setting "bankrules": the payee and in or out,
+     to what it is and the driver); E-ZPass is tolls; Melio's own lines are fees; a payment to a person through Melio,
+     Cash App, Zelle or Venmo is that driver's pay when the name is one driver's; a deposit of exactly what a statement
+     deposited is that company's pay (its payee is that company's from then on, and the statement gets the day it was
+     paid when it has none). The rest waits in To sort;
+   - what came in from the work (companies' pay, other money in), what it cost (driver pay, gas, tolls, fees, trucks,
+     insurance, other) and what was left; partner money, your own and moves between your own accounts apart; the
+     bank's balance before and after; each next to what the app has (statements, the pay list, gas typed in
+     Operations, tolls in the Tolls tab);
+   - "Check these": a deposit no statement says or not what its statement says, a statement not in the bank by its pay
+     day, a payee's charge far over its usual (E-ZPass's $24,255 when it's $100), a driver paid twice, more or less
+     than the pay list says or with no days marked, what a payment service took in fees, lines that don't add up to
+     the balance, lines to sort;
+   - a driver's payments for a pay period (the one whose pay day is nearest, 10 days at most) that are what the pay
+     list says mark it paid, as Pay your drivers' Mark paid does (with bank: "1"), so Financials has the real pay.
+   "bankmonth" records (S.bank): id "2026-11", lines: {k: the day, words, amount and balance (#2… for the same line
+   twice in a file), date, desc, amt (+ in, − out), bal, type, n (its order in the day), cat, drv, set (sorted here by
+   hand)}. Versions before 1.31 skip them.
+   ============================================================ */
+const BANK_WORK_IN=["pay","inother"], BANK_COSTS=["driver","gas","tolls","fees","truck","insurance","outother"];
+function bankCatName(c){ const x=BANK_CATS.find(y=>y[0]===c); return x ? x[1] : "To sort"; }
+function bankRules(){ const x=setting("bankrules"); return x && x.rules && typeof x.rules==="object" ? x.rules : {}; }
+function bankRuleSet(key, v){ const x=settingOf("bankrules"); if(!x.rules || typeof x.rules!=="object") x.rules={}; if(v) x.rules[key]=v; else delete x.rules[key]; touch(x); }
+function bankAllLines(){ const out=[]; S.bank.forEach(m=>m.lines.forEach(l=>out.push(l))); return out; }
+function bankLines(mon){ const m=S.bank.find(x=>x.id===mon); return m ? m.lines : []; }
+function bankLine(k){ for(const m of S.bank){ const l=m.lines.find(y=>y.k===k); if(l) return l; } return null; }
+const bankChron=ls=>ls.slice().sort((a, b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : a.n-b.n);
+/* the month shown: the one picked, else the latest with lines, else this one */
+function bankMonth(){
+  const u=MU(); if(/^\d{4}-\d{2}$/.test(u.bm||"")) return u.bm;
+  const ms=S.bank.filter(m=>m.lines.length).map(m=>m.id).sort();
+  return ms.length ? ms[ms.length-1] : todayISO().slice(0, 7);
+}
+function bankMonthLabel(mon){ const p=mon.split("-"); return new Date(+p[0], +p[1]-1, 1).toLocaleDateString("en-US", {month:"long", year:"numeric"}); }
+
+/* ---------- reading the bank's file ---------- */
+function csvRows(text){
+  const rows=[], s=String(text||"").replace(/^﻿/, "");
+  let row=[], f="", q=false;
+  for(let i=0; i<s.length; i++){
+    const c=s[i];
+    if(q){ if(c==='"'){ if(s[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; continue; }
+    if(c==='"') q=true;
+    else if(c===","){ row.push(f); f=""; }
+    else if(c==="\n" || c==="\r"){ if(c==="\r" && s[i+1]==="\n") i++; row.push(f); f=""; if(row.some(x=>x.trim()!=="")) rows.push(row); row=[]; }
+    else f+=c;
+  }
+  row.push(f); if(row.some(x=>x.trim()!=="")) rows.push(row);
+  return rows;
+}
+/* "$1,234.56", "-100.00", "(100.00)": a number, or null for nothing */
+function bankNum(v){
+  const s=String(v==null ? "" : v).trim(); if(!s) return null;
+  const n=parseFloat(s.replace(/[^0-9.]/g, "")); if(!isFinite(n)) return null;
+  return /^\(.*\)$/.test(s) || /^-/.test(s.replace(/^\$/, "")) || /^\$?\s*-/.test(s) || /-$/.test(s) ? -n : n;
+}
+/* "11/30/2026", "11/30/26", "2026-11-30": the day */
+function bankDate(v){
+  const s=String(v||"").trim(); let m, d="";
+  if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) d=m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]);
+  else if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s))) d=(m[3].length===2 ? "20"+m[3] : m[3])+"-"+pad(+m[1])+"-"+pad(+m[2]);
+  else if(s){ const x=new Date(s); if(!isNaN(x)) d=isoOf(x); }
+  const p=parseISO(d); return p && isoOf(p)===d ? d : "";
+}
+/* the bank's lines in a CSV: a date, the words and an amount (one signed column, or money out and in apart), and the
+   balance when it has one; each day's lines in the order they happened */
+function bankRead(text){
+  const rows=csvRows(text), pick=(r, res)=>{ for(const re of res){ const i=r.findIndex(x=>re.test(x)); if(i>=0) return i; } return -1; };
+  let h=-1, c=null;
+  for(let i=0; i<Math.min(rows.length, 20) && h<0; i++){
+    const r=rows[i].map(x=>String(x).trim().toLowerCase());
+    const o={date:pick(r, [/^(posting |post |posted |transaction |trans\.? )?date$/, /date/]), desc:pick(r, [/description/, /memo|payee|narrative|merchant/, /^name$/, /details/]),
+      debit:pick(r, [/debit|withdrawal|money out|paid out/]), credit:pick(r, [/credit|deposit|money in|paid in/]), amount:pick(r, [/^amount$/, /^amount\b/, /transaction amount/]),
+      bal:pick(r, [/balance/]), type:pick(r, [/type/])};
+    if(o.date>=0 && o.desc>=0 && (o.amount>=0 || o.debit>=0 || o.credit>=0)){ h=i; c=o; }
+  }
+  if(h<0) return [];
+  const out=[];
+  rows.slice(h+1).forEach(r=>{
+    const date=bankDate(r[c.date]), desc=String(r[c.desc]||"").replace(/\s+/g, " ").trim(); if(!date || !desc) return;
+    let amt=null;
+    if(c.debit>=0 || c.credit>=0){ const de=c.debit>=0 ? bankNum(r[c.debit]) : null, cr=c.credit>=0 ? bankNum(r[c.credit]) : null; if(de!=null || cr!=null) amt=(cr ? Math.abs(cr) : 0)-(de ? Math.abs(de) : 0); }
+    if(amt==null && c.amount>=0) amt=bankNum(r[c.amount]);
+    if(amt==null || Math.abs(amt)<0.005) return;
+    const bal=c.bal>=0 ? bankNum(r[c.bal]) : null;
+    out.push({date:date, desc:desc, amt:Math.round(amt*100)/100, bal:bal==null ? "" : bal.toFixed(2), type:c.type>=0 ? String(r[c.type]||"").trim() : ""});
+  });
+  if(out.length>1 && out[0].date>out[out.length-1].date) out.reverse();   /* the newest first: turned around */
+  const seen=new Map(), perDay=new Map();
+  out.forEach(l=>{
+    const n=perDay.get(l.date)||0; perDay.set(l.date, n+1); l.n=n;
+    const base=l.date+"|"+l.desc+"|"+l.amt.toFixed(2)+"|"+l.bal, k=(seen.get(base)||0)+1; seen.set(base, k);
+    l.k=base+(k>1 ? "#"+k : "");
+  });
+  return out;
+}
+
+/* ---------- who a line is, and what ---------- */
+/* without the bank's codes: "CASH APP*MOHANED S CHK CARD PUR Oakland CA 470915" → "CASH APP*MOHANED S",
+   "EZPASS8882886865 AUTO REPL - 5P-434709667" → "EZPASS AUTO REPL" */
+function bankPayee(desc){
+  let s=String(desc||"").replace(/\s+/g, " ").trim();
+  s=s.replace(/\s+-\s+.*$/, "").replace(/\s+(CHK CARD PUR|CHECK ?CARD PUR(CHASE)?|DEBIT CARD PUR(CHASE)?|CARD PURCHASE|POS PURCHASE|POS DEBIT|ACH (PMT|DEBIT|CREDIT|DEP)|ONLINE PMT|PURCHASE)\b.*$/i, "");
+  s=s.replace(/\d{4,}/g, " ").replace(/\s+/g, " ").trim();
+  return s || String(desc||"").trim();
+}
+/* a payee and which way the money went: what the rules are kept by */
+function bankKey(l){ return bankPayee(l.desc).toUpperCase()+(l.amt>0 ? "|in" : "|out"); }
+function bankWho(l){ return bankPayee(l.desc).replace(/\s*\*\s*/, " · "); }
+/* a payment app's name for a person ("MELIO*Roberto Hern" → "Roberto Hern") */
+function bankPerson(desc){
+  const p=bankPayee(desc);
+  const m=/^(?:MELIO|CASH ?APP|SQ ?\*? ?CASH|VENMO|PAYPAL)\s*\*\s*(.+)$/i.exec(p) || /^ZELLE(?: PAYMENT)?(?: TO)?\s+(.+?)(?:\s+(?:CONF|REF)\b.*)?$/i.exec(p);
+  const n=m ? m[1].replace(/[^A-Za-z' .-]/g, " ").replace(/\s+/g, " ").trim() : "";
+  return /^melio$/i.test(n) ? "" : n;
+}
+/* the one driver a name is: the same first name, and the next word the start of a later name ("Roberto Hern",
+   "ROBERTO H"); drivers who've driven first */
+function bankDriver(name){
+  const w=String(name||"").toLowerCase().split(/\s+/).filter(Boolean); if(!w.length) return "";
+  const hit=d=>{ const v=String(d.name||"").toLowerCase().split(/\s+/).filter(Boolean); return v.length>0 && v[0]===w[0] && (w.length<2 || v.slice(1).some(x=>x.indexOf(w[1])===0)); };
+  const all=S.drivers.filter(hit), drove=all.filter(d=>S.routes.some(r=>r.driverId===d.id));
+  return drove.length===1 ? drove[0].id : all.length===1 ? all[0].id : "";
+}
+const BANK_GAS=/\b(SHELL|EXXON|MOBIL|SUNOCO|SPEEDWAY|WAWA|PILOT|FLYING J|LOVE'?S TRAVEL|TRAVELCENTERS|PETRO|GULF|CITGO|VALERO|MARATHON|QUICK ?CHEK|BP|HESS|LUKOIL|GETTY|DELTA SONIC)\b/i;
+/* what a line is, by its words alone */
+function bankAuto(l){
+  const p=bankPayee(l.desc); if(l.amt>0) return {cat:""};
+  if(/E-?Z-?PASS|\bTOLLS?\b|TURNPIKE/i.test(p)) return {cat:"tolls"};
+  if(/^MELIO\s*\*\s*MELIO\b/i.test(p) || /\b(FEES?|SERVICE CHARGE|OVERDRAFT|NSF)\b/i.test(p)) return {cat:"fees"};
+  const who=bankPerson(l.desc), d=who ? bankDriver(who) : ""; if(d) return {cat:"driver", drv:d};
+  if(BANK_GAS.test(p)) return {cat:"gas"};
+  if(/\b(RYDER|PENSKE|U-?HAUL|ENTERPRISE TRUCK|BUDGET TRUCK|PREMIER TRUCK|XTRA LEASE)\b/i.test(p)) return {cat:"truck"};
+  if(/\b(INSURANCE|INS PREM|PROGRESSIVE|GEICO|NATIONWIDE|TRAVELERS|STATE FARM|ALLSTATE)\b/i.test(p)) return {cat:"insurance"};
+  return {cat:""};
+}
+/* a new line: its payee's rule, else its words */
+function bankSortNew(l, R){ const r=R[bankKey(l)]; if(r && typeof r.cat==="string") return {cat:r.cat, drv:r.drv||""}; const a=bankAuto(l); return {cat:a.cat, drv:a.drv||""}; }
+/* a statement's deposit: a deposit (sorted as a company's pay, or not sorted) of exactly what it deposited, after its
+   week, nearest the day it was paid (or 12 days after the week); each statement once */
+function bankMatch(){
+  const byLine=new Map(), bySt=new Map(), used=new Set();
+  const dep=bankAllLines().filter(l=>l.amt>0 && (!l.cat || l.cat==="pay")).sort((a, b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : 0);
+  dep.forEach(l=>{
+    let best=null, bd=1e9;
+    S.settlements.forEach(st=>{
+      const net=num(st.net); if(used.has(st.id) || !(net>0) || Math.abs(net-l.amt)>=0.01) return;
+      const we=parseISO(st.weekEnd) ? st.weekEnd : parseISO(st.mon) ? addDays(st.mon, 5) : ""; if(!we) return;
+      const lag=dayDiff(we, l.date); if(lag<0 || lag>45) return;
+      const d=parseISO(st.paid) ? Math.abs(dayDiff(st.paid, l.date)) : Math.abs(lag-12);
+      if(d<bd){ bd=d; best=st; }
+    });
+    if(best){ used.add(best.id); byLine.set(l.k, best); bySt.set(best.id, l); }
+  });
+  return {byLine:byLine, bySt:bySt};
+}
+function bankCatOf(l, M){ return l.cat || (M && M.byLine.has(l.k) ? "pay" : ""); }
+/* what statements' deposits teach: the payee is that company's, and the statement was paid that day */
+function bankLearn(M){
+  const R=bankRules(); let n=0;
+  M.byLine.forEach((st, k)=>{
+    const l=bankLine(k); if(!l) return;
+    const key=bankKey(l); if(!R[key]){ bankRuleSet(key, {cat:"pay", pk:payerKey(st.payer)}); R[key]={cat:"pay"}; }
+    if(!parseISO(st.paid)){ st.paid=l.date; touch(st); n++; }
+  });
+  /* lines not sorted yet that a rule now says */
+  const R2=bankRules();
+  S.bank.forEach(m=>{ let ch=false; m.lines.forEach(l=>{ if(l.cat || l.set) return; const r=R2[bankKey(l)]; if(r && r.cat){ l.cat=r.cat; l.drv=r.drv||""; ch=true; } }); if(ch) touch(m); });
+  return n;
+}
+/* ---------- drivers' pay from the bank ---------- */
+/* the bank's payments to drivers by driver and pay period ({drv, per, lines, amt, x: their line on the pay list}).
+   A payment's period: of the pay days from two weeks before it to 10 days after, one not marked paid that's owed just
+   that, else one not marked paid with days in it, else one with days in it, else the nearest */
+function bankPayGroups(lines){
+  const P=payPlan(); if(!P) return null;
+  const g=new Map(), rows=new Map(), rowsOf=per=>{ if(!rows.has(per.from)) rows.set(per.from, payRows(per.from, per.to)); return rows.get(per.from); };
+  lines.forEach(l=>{
+    if(l.amt>=0 || l.cat!=="driver" || !l.drv) return;
+    const c=[];
+    for(let pd=nextPayday(addDays(l.date, -14)); pd<=addDays(l.date, 10); pd=addDays(pd, 7*P.every)){
+      const per=periodOfPay(pd), x=rowsOf(per).find(y=>y.d.id===l.drv);
+      c.push({per:per, x:x, open:!!x && !x.paidN && x.days>0, owe:x && !x.paidN ? payOwed(x) : 0, dist:Math.abs(dayDiff(pd, l.date))});
+    }
+    if(!c.length) return;
+    c.sort((a, b)=>a.dist-b.dist);
+    const pick=c.find(o=>o.open && Math.abs(o.owe+l.amt)<1) || c.find(o=>o.open) || c.find(o=>o.x && o.x.days>0) || c[0], k=l.drv+"|"+pick.per.from;
+    if(!g.has(k)) g.set(k, {drv:l.drv, per:pick.per, lines:[], amt:0, x:pick.x||null});
+    const o=g.get(k); o.lines.push(l); o.amt=Math.round((o.amt-l.amt)*100)/100;
+  });
+  return g;
+}
+/* a driver's pay for a pay period marked paid: Driver pay costs, one per week of the period (split by what each week
+   came to), with the extra pay that goes with it (Pay your drivers' Mark paid, and the bank's payments) */
+function payMark(d, per, x, amt, on, how, more){
+  const weeks=Object.keys(x.weeks).sort(), wk=weeks.length ? weeks : [per.from], base=wk.reduce((n, m)=>n+(x.weeks[m]||0), 0), now=Date.now(), ext=payExtra(x), extIds=x.extra.map(e=>e.id);
+  /* the extra pay is already its own cost: what's left of the amount is their pay for the weeks */
+  const pay=Math.max(0, Math.round((amt-ext)*100)/100);
+  let left=pay;
+  wk.forEach((m, i)=>{
+    const a=i===wk.length-1 ? left : Math.round(pay*(base ? (x.weeks[m]||0)/base : 1/wk.length)*100)/100;
+    left=Math.round((left-a)*100)/100;
+    S.money.push(Object.assign({id:uid("m"), kind:"cost", type:"driver", amount:String(a), date:on, week:m, routeId:"", truckId:"", trailerId:"", driverId:d.id, storeId:"",
+      paidTo:d.name, paidWith:how, note:"Pay for "+periodLabel(per), docId:"", period:per.from, created:now, updated:now}, more||{}));
+  });
+  S.money.forEach(e=>{ if(extIds.indexOf(e.id)>=0 && !e.paidOn){ e.paidOn=on; touch(e); } });
+}
+/* the bank's payments that are what the pay list says, for a period not marked paid yet: marked paid. How many */
+function bankAutoPay(){
+  const G=bankPayGroups(bankAllLines()); if(!G) return 0;
+  let n=0;
+  G.forEach(o=>{
+    const d=byId("driver", o.drv), x=o.x; if(!d || !x || x.paidN || !x.days) return;
+    const owe=payOwed(x); if(!(owe>0) || Math.abs(owe-o.amt)>=1) return;
+    payMark(d, o.per, x, o.amt, o.lines.map(l=>l.date).sort().pop(), "Bank", {bank:"1"}); n++;
+  });
+  if(n) MNC=null;
+  return n;
+}
+/* "Mark paid with $X" on a payment that isn't what the pay list says */
+function bankPayNow(v){
+  const p=String(v||"").split("|"), G=bankPayGroups(bankAllLines()); if(!G) return;
+  const o=G.get(p[0]+"|"+p[1]), d=o && byId("driver", o.drv), x=o && o.x; if(!d || !x || x.paidN) return;
+  const before=snap();
+  payMark(d, o.per, x, o.amt, o.lines.map(l=>l.date).sort().pop(), "Bank", {bank:"1"});
+  save(); render();
+  toast(d.name+"’s pay for "+periodLabel(o.per)+" marked paid: "+money2(o.amt), {undo:()=>restore(before)});
+}
+
+/* ---------- bringing the file in ---------- */
+async function bankFromFiles(files){
+  if(offInTutorial()) return;
+  const fs=[...(files||[])].filter(f=>/\.(csv|txt)$/i.test(f.name) || /csv|text\/plain/i.test(f.type||""));
+  if(!fs.length){ toast("Add the bank’s file as a CSV: on your bank’s website, download the account’s activity as a CSV file.", {long:true}); return; }
+  let got=[];
+  for(const f of fs){ try{ got=got.concat(bankRead(await f.text())); }catch(err){} }
+  if(!got.length){ toast("Couldn’t find the bank’s lines in "+(fs.length===1 ? "this file" : "these files")+": each line needs a date, a description and an amount.", {long:true}); return; }
+  const before=snap(), R=bankRules(), have=new Set(bankAllLines().map(l=>l.k)), months=new Set(), now=Date.now();
+  let added=0;
+  got.forEach(l=>{
+    if(have.has(l.k)) return; have.add(l.k);
+    const s=bankSortNew(l, R); l.cat=s.cat; l.drv=s.drv; l.set=false;
+    const mon=l.date.slice(0, 7); let m=S.bank.find(x=>x.id===mon);
+    if(!m){ m={id:mon, mon:mon, lines:[], created:now, updated:now}; S.bank.push(m); }
+    m.lines.push(l); touch(m); added++; months.add(mon);
+  });
+  const u=MU(); u.tab="bank";
+  if(!added){ u.bm=got.map(l=>l.date.slice(0, 7)).sort().pop(); save(); renderPage(); renderTop(); toast("Nothing new: "+(got.length===1 ? "that line is" : "those "+got.length+" lines are")+" already in."); return; }
+  bankLearn(bankMatch());
+  const paid=bankAutoPay(), ds=got.map(l=>l.date).sort(), M=bankMatch(), todo=bankAllLines().filter(l=>months.has(l.date.slice(0, 7)) && !bankCatOf(l, M)).length;
+  u.bm=[...months].sort().pop(); MNC=null; save(); renderPage(); renderTop(); window.scrollTo(0, 0);
+  toast("Added "+plural(added, "line")+" from the bank ("+fmtDay(ds[0], {month:"short", day:"numeric"})+" – "+fmtDay(ds[ds.length-1], {month:"short", day:"numeric"})+")"
+    +(paid ? " · "+plural(paid, "driver")+"’s pay marked paid" : "")+(todo ? " · "+todo+" to sort" : ""), {undo:()=>restore(before), long:true});
+}
+function bankPick(){
+  if(offInTutorial()) return;
+  const inp=document.createElement("input"); inp.type="file"; inp.accept=".csv,text/csv,.txt"; inp.multiple=true; inp.hidden=true;
+  inp.addEventListener("change", ()=>{ const fs=inp.files; inp.remove(); if(fs && fs.length) bankFromFiles(fs); });
+  document.body.appendChild(inp); inp.click();
+}
+/* a line sorted by hand (what it is, or which driver): every line from that payee that wasn't sorted by hand goes the
+   same way, and new ones will */
+function bankLineSet(el){
+  const isCat=el.dataset.bankCat!=null, k=isCat ? el.dataset.bankCat : el.dataset.bankDrv, l=bankLine(k); if(!l) return;
+  const before=snap(), key=bankKey(l), v=el.value;
+  if(isCat){ l.cat=v; if(v!=="driver") l.drv=""; else if(!l.drv) l.drv=bankDriver(bankPerson(l.desc)); }
+  else{ l.drv=v; l.cat="driver"; }
+  l.set=true;
+  const rule=l.cat ? {cat:l.cat, drv:l.cat==="driver" ? l.drv : ""} : null;
+  bankRuleSet(key, rule);
+  let n=0;
+  S.bank.forEach(m=>{ let ch=false; m.lines.forEach(y=>{ if(y===l){ ch=true; return; } if(y.set || bankKey(y)!==key) return; y.cat=rule ? rule.cat : ""; y.drv=rule ? rule.drv : ""; n++; ch=true; }); if(ch) touch(m); });
+  const paid=bankAutoPay(), d=l.drv ? byId("driver", l.drv) : null;
+  MNC=null; save(); renderPage(); renderTop();
+  refocus('[data-bank-'+(isCat ? "cat" : "drv")+'="'+CSS.escape(k)+'"]');
+  toast(bankWho(l)+": "+bankCatName(l.cat)+(d ? ", "+d.name : "")+(n ? ", and "+plural(n, "more line")+" from them" : "")+(l.cat ? ". New lines from them will be too" : "")
+    +(paid ? " · "+plural(paid, "driver")+"’s pay marked paid" : ""), {undo:()=>restore(before), long:true});
+}
+
+/* ---------- the tab ---------- */
+function vMoneyBank(){
+  const mon=bankMonth(), ls=bankLines(mon), M=bankMatch(), cat=l=>bankCatOf(l, M), d1=x=>fmtDay(x, {month:"short", day:"numeric"});
+  let h=moneyBar();
+  if(!S.bank.some(m=>m.lines.length)) return h+'<div class="ws"><section class="ws-why"><h3>Add the bank’s file</h3><p class="ws-x">On your bank’s website, download the account’s activity as a CSV file, then drop it anywhere on this page (or use Add the bank’s file). Each line is sorted for you: what companies paid, driver pay, gas, tolls and fees, next to what the app has.</p></section></div>';
+  if(!ls.length) return h+'<p class="op-none">No bank lines for '+esc(bankMonthLabel(mon))+'.</p>';
+  const sum=f=>Math.round(ls.filter(f).reduce((n, l)=>n+l.amt, 0)*100)/100, sg=a=>(a<0 ? "−" : "+")+money2(Math.abs(a));
+  const inn=sum(l=>l.amt>0 && BANK_WORK_IN.indexOf(cat(l))>=0), out=-sum(l=>l.amt<0 && BANK_COSTS.indexOf(cat(l))>=0), left=Math.round((inn-out)*100)/100;
+  const ch=bankChron(ls), bal=ch.every(l=>l.bal!=="");
+  const row=(lbl, note, amt, cls)=>'<div class="ws-r"><span class="ws-n">'+lbl+(note ? '<small class="bk-note">'+note+'</small>' : '')+'</span><span class="ws-a'+(cls ? " "+cls : "")+'">'+money2(Math.abs(amt))+'</span></div>';
+  /* money in: each company's deposits, then the rest */
+  const R=bankRules(), pays=new Map();
+  ls.filter(l=>l.amt>0 && cat(l)==="pay").forEach(l=>{ const st=M.byLine.get(l.k), r=R[bankKey(l)], nm=st ? payerName(payerKey(st.payer)) : r && r.pk ? payerName(r.pk) : bankWho(l); if(!pays.has(nm)) pays.set(nm, []); pays.get(nm).push(l); });
+  let inR='';
+  pays.forEach((xs, nm)=>{ const m=xs.filter(l=>M.byLine.has(l.k)).length;
+    inR+=row(esc(nm), esc(plural(xs.length, "deposit")+(m===xs.length ? (m===1 ? ", matches its statement" : ", each matches its statement") : m ? ", "+m+" on "+(m===1 ? "its statement" : "their statements") : ", not on a statement")), xs.reduce((n, l)=>n+l.amt, 0)); });
+  const oth=sum(l=>l.amt>0 && cat(l)==="inother"); if(oth) inR+=row("Other money in", "", oth);
+  const tIn=sum(l=>l.amt>0 && !cat(l)); if(tIn) inR+=row('<span class="bk-todo">Not sorted yet</span>', "not counted until it’s sorted", tIn, "dim");
+  /* money out: what the work cost, a line a kind, next to what the app has */
+  let outR='';
+  BANK_COSTS.forEach(k=>{ const xs=ls.filter(l=>l.amt<0 && cat(l)===k); if(xs.length) outR+=row(esc(bankCatName(k)), esc(bankOutNote(k, xs, mon, M)), -xs.reduce((n, l)=>n+l.amt, 0)); });
+  const tOut=sum(l=>l.amt<0 && !cat(l)); if(tOut) outR+=row('<span class="bk-todo">Not sorted yet</span>', "not counted until it’s sorted", tOut, "dim");
+  /* not from the work: partner money, your own, moves between your own accounts */
+  const apart=["partner","owner","move"].map(k=>{ const xs=ls.filter(l=>cat(l)===k); if(!xs.length) return "";
+    const a=Math.round(xs.reduce((n, l)=>n+l.amt, 0)*100)/100; return '<div class="ws-r"><span class="ws-n">'+esc(bankCatName(k))+'<small class="bk-note">'+esc(plural(xs.length, "line"))+'</small></span><span class="ws-a">'+sg(a)+'</span></div>'; }).join("");
+  const sec=(ttl, total, x, body)=>'<section class="ws-sec"><div class="ws-h"><h3>'+ttl+'</h3><b>'+money2(total)+'</b></div><p class="ws-x">'+x+'</p><div class="ws-list">'+(body || '<p class="ws-none">Nothing this month.</p>')+'</div></section>';
+  /* the lines: the ones to sort first, then the newest first */
+  const lines=ls.slice().sort((a, b)=>(!!cat(a))-(!!cat(b)) || (a.date<b.date ? 1 : a.date>b.date ? -1 : b.n-a.n));
+  return h+'<div class="ws bk">'
+    +'<div class="ws-top"><div><span class="ws-tl">Left over from the work</span><b class="ws-big'+(left<0 ? " bad" : "")+'">'+(left<0 ? "−" : "")+money2(Math.abs(left))+'</b></div>'
+    +'<div class="ws-k2"><p class="ws-x">'+money2(inn)+' came in from the work, '+money2(out)+' went out</p>'
+    +(bal ? '<p class="ws-x">The bank had '+money2(num(ch[0].bal)-ch[0].amt)+' before '+esc(d1(ch[0].date))+' and '+money2(num(ch[ch.length-1].bal))+' after '+esc(d1(ch[ch.length-1].date))+'</p>' : '')+'</div></div>'
+    +'<div class="ws-cols">'+sec("Money in", inn, "From the work: what companies paid", inR)+sec("Money out", out, "What the work cost", outR)+'</div>'
+    +(apart ? '<section class="ws-sec bk-apart"><div class="ws-h"><h3>Not from the work</h3></div><p class="ws-x">Not counted above</p><div class="ws-list">'+apart+'</div></section>' : '')
+    +bankChecks(mon, ls, M)
+    +'<section class="bk-lines" aria-labelledby="bkL"><div class="ws-h"><h3 id="bkL">The bank’s lines</h3><b>'+ls.length+'</b></div>'
+    +'<p class="ws-x">Pick what a line is, and every line from them goes there, now and next time.</p>'
+    +'<div class="bk-list">'+lines.map(l=>bankRow(l, M)).join("")+'</div></section></div>';
+}
+/* beside a kind of cost: what the app has for the month */
+function bankOutNote(k, xs, mon, M){
+  const inMon=iso=>String(iso||"").slice(0, 7)===mon;
+  if(k==="driver"){ const ids=[...new Set(xs.map(l=>l.drv))], n=ids.map(id=>{ const d=byId("driver", id); return d ? shortName(d) : "no driver picked"; });
+    return n.length>4 ? n.slice(0, 3).join(", ")+" and "+(n.length-3)+" more" : niceList(n); }
+  if(k==="gas"){ let g=0; S.runs.forEach(x=>Object.keys(x.days||{}).forEach(iso=>{ if(inMon(iso)) g+=num(x.days[iso].gas); })); return g>=0.5 ? "Gas typed in Operations: "+money2(g) : "No gas typed in Operations this month"; }
+  if(k==="tolls"){ let t=0; S.tolls.forEach(r=>r.list.forEach(y=>{ if(inMon(y.day)) t+=y.amt; }));
+    let back=0; M.bySt.forEach((l, id)=>{ if(!inMon(l.date)) return; const st=S.settlements.find(x=>x.id===id); if(st) back+=num(st.tolls); });
+    return [t>=0.5 ? "E-ZPass tolls in the Tolls tab: "+money2(t) : "No E-ZPass tolls in the Tolls tab this month", back>=0.5 ? "paid back on statements: "+money2(back) : ""].filter(Boolean).join(" · "); }
+  if(k==="fees"){ const w=[...new Set(xs.map(l=>{ const m=/^([^*]+?)\s*\*/.exec(bankPayee(l.desc)); return m ? m[1].trim().toLowerCase().replace(/\b\w/g, c=>c.toUpperCase()) : bankWho(l); }))];
+    return w.length>3 ? plural(xs.length, "line") : w.join(", "); }
+  return plural(xs.length, "line");
+}
+/* a line: the day, who, what it is (and the driver), the amount */
+function bankRow(l, M){
+  const c=bankCatOf(l, M), dir=l.amt>0 ? "in" : "out", who=bankWho(l), st=M.byLine.get(l.k), k=esc(l.k), say=who+", "+money2(Math.abs(l.amt))+", "+fmtDay(l.date, {month:"short", day:"numeric"});
+  const opts=(c ? '' : '<option value="" selected>To sort</option>')+BANK_CATS.filter(x=>x[2]==="both" || x[2]===dir).map(x=>'<option value="'+x[0]+'"'+(x[0]===c ? ' selected' : '')+'>'+esc(x[1])+'</option>').join("");
+  let drv='';
+  if(c==="driver"){ const ds=S.drivers.filter(d=>d.id===l.drv || S.routes.some(r=>r.driverId===d.id)).sort((a, b)=>natural(a.name, b.name));
+    drv='<select class="inp" data-bank-drv="'+k+'" aria-label="'+esc("Which driver: "+say)+'">'+(l.drv && byId("driver", l.drv) ? '' : '<option value="" selected>Which driver?</option>')+ds.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===l.drv ? ' selected' : '')+'>'+esc(d.name)+'</option>').join("")+'</select>'; }
+  const note=st ? payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+st.no : "")+", week ending "+fmtDay(parseISO(st.weekEnd) ? st.weekEnd : addDays(st.mon, 5), {month:"short", day:"numeric"}) : l.desc;
+  return '<div class="bk-r'+(c ? '' : ' todo')+'"><span class="bk-d">'+esc(fmtDay(l.date, {month:"short", day:"numeric"}))+'</span>'
+    +'<span class="bk-n"><b title="'+esc(l.desc)+'">'+esc(who)+'</b><small>'+esc(note)+'</small></span>'
+    +'<span class="bk-c"><select class="inp" data-bank-cat="'+k+'" aria-label="'+esc("What it is: "+say)+'">'+opts+'</select>'+drv+'</span>'
+    +'<span class="bk-a'+(l.amt>0 ? " in" : "")+'">'+(l.amt>0 ? "+" : "−")+money2(Math.abs(l.amt))+'</span></div>';
+}
+/* a payee's usual amount: the one most of its lines are (twice at least; a tie, the smaller) */
+function bankUsual(xs){ const m=new Map(); xs.forEach(v=>{ const k=Math.round(v*100)/100; m.set(k, (m.get(k)||0)+1); }); let b=0, c=0; m.forEach((n, v)=>{ if(n>c || (n===c && v<b)){ c=n; b=v; } }); return c>=2 ? b : 0; }
+/* what to look at in a month */
+function bankChecks(mon, ls, M){
+  const items=[], li=(cls, icon, html)=>items.push('<li class="'+cls+'">'+ic(icon)+'<span>'+html+'</span></li>');
+  const all=bankAllLines(), dates=all.map(l=>l.date).sort(), first=dates[0], last=dates[dates.length-1], d1=x=>fmtDay(x, {month:"short", day:"numeric"}), cat=l=>bankCatOf(l, M), R=bankRules();
+  /* a statement's pay day: the day it says it was paid, else its company's pay day for the week */
+  const sched=new Map(), due=st=>{ if(parseISO(st.paid)) return st.paid; const pk=payerKey(st.payer); if(!sched.has(pk)) sched.set(pk, paySchedule(pk));
+    const it=sched.get(pk).items.find(x=>x.kind==="pay" && x.mon===st.mon); return it && parseISO(it.date) ? it.date : addDays(parseISO(st.weekEnd) ? st.weekEnd : addDays(st.mon, 5), 12); };
+  /* deposits no statement says: one near a statement of its company not in the bank is that one, short or over */
+  const near=new Set();
+  ls.filter(l=>l.amt>0 && cat(l)==="pay" && !M.byLine.has(l.k)).forEach(l=>{
+    const r=R[bankKey(l)], pk=r && r.pk ? r.pk : "", who=esc(bankWho(l));
+    const c=pk ? S.settlements.filter(st=>payerKey(st.payer)===pk && num(st.net)>0 && !M.bySt.has(st.id) && !near.has(st.id)).map(st=>({st:st, d:Math.abs(dayDiff(due(st), l.date))})).filter(o=>o.d<=7).sort((a, b)=>a.d-b.d)[0] : null;
+    if(c){ near.add(c.st.id); const net=num(c.st.net), df=Math.round((l.amt-net)*100)/100;
+      li("x", "alert", '<b>'+who+' deposited '+money2(l.amt)+' on '+esc(d1(l.date))+', and '+esc(payerName(pk))+'’s statement'+(c.st.no ? " "+esc(c.st.no) : "")+' says '+money2(net)+'</b>: '+money2(Math.abs(df))+(df<0 ? " less" : " more")+'.'); }
+    else li("w", "alert", '<b>'+who+' deposited '+money2(l.amt)+' on '+esc(d1(l.date))+', and no statement in the app says that</b>. Add its statement in Operations › Settlements.'
+      +(pk ? ' <button type="button" class="hlink" data-act="ops-settle" data-v="'+esc(pk)+'">Open Settlements</button>' : ''));
+  });
+  /* statements whose pay day was this month, a couple of days before the bank's last line, and not in the bank */
+  S.settlements.forEach(st=>{
+    const net=num(st.net); if(!(net>0) || M.bySt.has(st.id) || near.has(st.id)) return;
+    const dd=due(st); if(!parseISO(dd) || dd.slice(0, 7)!==mon || dd<first || dd>addDays(last, -2)) return;
+    li("x", "alert", '<b>'+esc(payerName(payerKey(st.payer)))+'’s statement'+(st.no ? " "+esc(st.no) : "")+' for the week ending '+esc(d1(parseISO(st.weekEnd) ? st.weekEnd : addDays(st.mon, 5)))+' ('+money2(net)+') isn’t in the bank</b>: it was due '+esc(d1(dd))+'.');
+  });
+  /* a charge far over what that payee usually takes */
+  const amts=new Map(); all.forEach(l=>{ if(l.amt>=0) return; const k=bankKey(l); if(!amts.has(k)) amts.set(k, []); amts.get(k).push(-l.amt); });
+  ls.forEach(l=>{ if(l.amt>=0) return; const xs=amts.get(bankKey(l))||[]; if(xs.length<4) return; const u=bankUsual(xs);
+    /* only a payee that's mostly the same amount (E-ZPass's top-ups), not one that's different every time */
+    if(u>0 && xs.filter(v=>Math.abs(v-u)<0.005).length>=0.6*xs.length && -l.amt>Math.max(3*u, u+250)) li("x", "alert", '<b>'+esc(bankWho(l))+' took '+money2(-l.amt)+' on '+esc(d1(l.date))+'</b>: it’s usually '+money2(u)+'.'); });
+  /* drivers' pay next to the pay list */
+  const G=bankPayGroups(all);
+  if(!G){ if(ls.some(l=>l.amt<0 && cat(l)==="driver")) li("i", "info", 'Set your drivers’ payday in Operations › Week (Pay your drivers), and the bank’s payments to drivers are checked against the pay list.'); }
+  else{
+    const ok=[];
+    G.forEach(o=>{
+      if(!o.lines.some(l=>l.date.slice(0, 7)===mon)) return;
+      const d=byId("driver", o.drv); if(!d) return;
+      const x=o.x, nm=esc(shortName(d)), pl=esc(periodLabel(o.per)), on=esc(niceList(o.lines.map(l=>d1(l.date))));
+      const am=o.lines.map(l=>-l.amt), twice=am.find((a, i)=>am.indexOf(a)!==i);
+      if(twice) li("x", "alert", '<b>'+nm+' was paid '+money2(twice)+' twice for '+pl+'</b> ('+on+').');
+      if(!x || (!x.days && !x.paidN)){ li("w", "alert", '<b>'+nm+' was paid '+money2(o.amt)+' ('+on+'), and has no days marked for '+pl+'</b>. <button type="button" class="hlink" data-act="ops-goweek" data-v="'+o.per.from+'">Open the week</button>'); return; }
+      if(x.paidN){ if(Math.abs(x.paid-o.amt)>=1) li("w", "alert", '<b>'+nm+': '+money2(x.paid)+' marked paid for '+pl+' in the app, and '+money2(o.amt)+' in the bank</b> ('+on+').'); else ok.push(shortName(d)); return; }
+      const owe=payOwed(x), df=Math.round((o.amt-owe)*100)/100;
+      if(Math.abs(df)<1){ ok.push(shortName(d)); return; }
+      li(df>0 ? "x" : "w", "alert", '<b>'+nm+' was paid '+money2(o.amt)+' for '+pl+', and the pay list says '+money2(owe)+'</b>: '+money2(Math.abs(df))+(df>0 ? " more" : " less")+'. '
+        +'<button type="button" class="hlink" data-act="bk-pay" data-v="'+esc(o.drv+"|"+o.per.from)+'">Mark paid with '+money2(o.amt)+'</button>');
+    });
+    if(ok.length) li("k", "checkCircle", '<b>Pay matches the pay list</b>: '+esc(niceList(ok)));
+  }
+  /* what a payment service took in fees: its own lines, next to what was paid through it */
+  const svcOf=l=>{ const m=/^([^*]+?)\s*\*/.exec(bankPayee(l.desc)); return m ? m[1].trim().toUpperCase() : ""; }, fees=new Map();
+  ls.forEach(l=>{ if(l.amt>=0 || cat(l)!=="fees") return; const s=svcOf(l); if(s) fees.set(s, (fees.get(s)||0)-l.amt); });
+  fees.forEach((f, s)=>{ const thru=ls.filter(l=>l.amt<0 && cat(l)!=="fees" && svcOf(l)===s).reduce((n, l)=>n-l.amt, 0); if(!(thru>0)) return;
+    li("i", "info", '<b>'+esc(s.toLowerCase().replace(/\b\w/g, x=>x.toUpperCase()))+' took '+money2(f)+' in fees</b>: '+(Math.round(f/thru*1000)/10)+'% of the '+money2(thru)+' paid through it.'); });
+  /* the lines add up to the bank's balance, or some are missing */
+  const ch=bankChron(ls);
+  if(ch.length>1 && ch.every(l=>l.bal!=="")){ const open=num(ch[0].bal)-ch[0].amt, close=num(ch[ch.length-1].bal), s=ch.reduce((n, l)=>n+l.amt, 0);
+    if(Math.abs(open+s-close)>=0.01) li("w", "alert", '<b>These lines don’t add up to the bank’s balance</b>: some may be missing. Add the bank’s file for the whole month.'); }
+  const todo=ls.filter(l=>!cat(l)).length;
+  if(todo) li("w", "clock", '<b>'+plural(todo, "line")+' to sort</b>: pick what '+(todo===1 ? "it is" : "each one is")+' in the list below. The app remembers it for next time.');
+  return '<section class="ws-why mw-diff"><h3>Check these</h3>'+(items.length ? '<ul>'+items.join("")+'</ul>' : '<p class="ws-x">Nothing to check this month.</p>')+'</section>';
+}
+
+/* ============================================================
    OPERATIONS — the command center for the day (the owner, 2026-11-26: "This is the command center… I need an
    operations functionality that is daily. Basically now drivers show up they do their loads and go home. We now also
    charge for second trips, that means if the driver has to go back and reload the trailer. its charged as a full
@@ -10994,7 +11454,7 @@ function opsPaidDialog(did, from){
   const d=byId("driver", did); if(!d || !payPlan()) return;
   const per=payPeriodOf(from), x=payRows(per.from, per.to).find(y=>y.d.id===did); if(!x) return;
   if(x.paidN){ if(x.due.length) opsExtraPaidDialog(d, per, x); return; }
-  const take=x.take.reduce((n, e)=>n+num(e.amount), 0), ext=payExtra(x), owe=payOwed(x), today=todayISO(), extIds=x.extra.map(e=>e.id);
+  const take=x.take.reduce((n, e)=>n+num(e.amount), 0), ext=payExtra(x), owe=payOwed(x), today=todayISO();
   dialog({title:"Pay "+d.name, ok:"Mark paid", kind:"ops-paid",
     body:'<p>'+esc(periodLabel(per))+': '+esc(plural(x.days, "day")+(x.two ? ", "+tripWords(x.two, x.big) : ""))+', '+usd(x.pay)
       +(ext ? ', plus '+usd(ext)+' extra ('+esc(niceList(x.extra.map(e=>String(e.note||"").trim() || "extra pay")))+')' : '')
@@ -11008,18 +11468,8 @@ function opsPaidDialog(did, from){
       const amt=num(f.elements.amount.value), on=f.elements.date.value;
       if(!(amt>0)){ f.elements.amount.focus(); return "Put in how much you paid."; }
       if(!parseISO(on)){ f.elements.date.focus(); return "Put in the day you paid."; }
-      const before=snap(), weeks=Object.keys(x.weeks).sort(), wk=weeks.length ? weeks : [per.from], base=wk.reduce((n, m)=>n+(x.weeks[m]||0), 0), now=Date.now();
-      /* the extra pay is already its own cost: what's left of the amount is their pay for the weeks */
-      const pay=Math.max(0, Math.round((amt-ext)*100)/100);
-      let left=pay;
-      wk.forEach((m, i)=>{
-        const a=i===wk.length-1 ? left : Math.round(pay*(base ? (x.weeks[m]||0)/base : 1/wk.length)*100)/100;
-        left=Math.round((left-a)*100)/100;
-        S.money.push({id:uid("m"), kind:"cost", type:"driver", amount:String(a), date:on, week:m, routeId:"", truckId:"", trailerId:"", driverId:did, storeId:"",
-          paidTo:d.name, paidWith:f.elements.how.value, note:"Pay for "+periodLabel(per), docId:"", period:per.from, created:now, updated:now});
-      });
-      /* the extra pay went with it */
-      S.money.forEach(e=>{ if(extIds.indexOf(e.id)>=0 && !e.paidOn){ e.paidOn=on; touch(e); } });
+      const before=snap();
+      payMark(d, per, x, amt, on, f.elements.how.value);
       save(); render();
       return ()=>toast(d.name+" paid "+usd(amt)+" for "+periodLabel(per), {undo:()=>restore(before)});
     }});
@@ -14254,6 +14704,10 @@ function onAct(el, ev){
     case "tl-new": trailersDialog({}); break;
     /* the Money tab: its tabs, the week or the time shown, a day off, a lock, and its forms */
     case "mn-tab": MU().tab=v||"week"; save(); renderPage(); renderTop(); refocus('[data-act="mn-tab"][data-v="'+(v||"week")+'"]'); break;
+    /* Financials › Bank */
+    case "bk-month": { const u=MU(), p=bankMonth().split("-"), d=new Date(+p[0], +p[1]-1+(+v||0), 1); u.bm=+v ? d.getFullYear()+"-"+pad(d.getMonth()+1) : ""; save(); renderPage(); renderTop(); refocus('[data-act="bk-month"][data-v="'+(+v ? v : "1")+'"]'); break; }
+    case "bk-add": bankPick(); break;
+    case "bk-pay": bankPayNow(v); break;
     case "mn-week": { const u=MU(); u.week=v==="0" ? "" : addDays(moneyWeek(), 7*(+v||0)); if(u.week===mondayOf(todayISO())) u.week=""; save(); renderPage(); renderTop(); refocus('[data-act="mn-week"][data-v="'+(v==="0" ? "1" : v)+'"]'); break; }
     case "mn-move": moveMoneyPeriod(+v||0); save(); renderPage(); renderTop(); refocus('[data-act="mn-move"][data-v="'+(v==="0" ? "1" : v)+'"]'); break;
     case "mn-span": { const u=MU(); u.span=v||"month"; u.at=""; save(); renderPage(); renderTop(); refocus('[data-act="mn-span"][data-v="'+u.span+'"]'); break; }
@@ -14538,6 +14992,8 @@ document.addEventListener("change", ev=>{
   if(el.dataset.fc){ fcEdit(el); return; }
   /* Operations: a day's gas or note */
   if(el.dataset.opsGas!=null || el.dataset.opsNote!=null){ opsBox(el); return; }
+  /* Financials › Bank: what a line is, or which driver */
+  if(el.dataset.bankCat!=null || el.dataset.bankDrv!=null){ bankLineSet(el); return; }
   if(!sheet.open) return;
   const t=sheet.type, e=byId(t, sheet.id); if(!e) return;
   const a=el.dataset.act;
@@ -14965,8 +15421,9 @@ $("#importInput").addEventListener("change", ev=>{ const f=ev.target.files && ev
 const hasFiles=ev=>!!ev.dataTransfer && [...ev.dataTransfer.types].indexOf("Files")>=0;
 /* on the Documents page, a folder (in the folder list, a folder's line, the path) takes them into it */
 const fileFolder=ev=>ev.target.closest && !dialog.active ? ev.target.closest("[data-fdrop]") : null;
-/* on Operations › Settlements, a statement's PDF dropped anywhere on the page is read; on Tolls, an E-ZPass PDF */
-const stDrop=()=>!dialog.active && VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls");
+/* on Operations › Settlements, a statement's PDF dropped anywhere on the page is read; on Tolls, an E-ZPass PDF; on
+   Financials › Bank, the bank's CSV */
+const stDrop=()=>!dialog.active && ((VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls")) || (VIEW==="money" && MU().tab==="bank"));
 document.addEventListener("dragover", ev=>{
   if(!hasFiles(ev)) return;
   ev.preventDefault();
@@ -14988,7 +15445,7 @@ document.addEventListener("drop", ev=>{
   $$("[data-drop-docs].drop").forEach(x=>x.classList.remove("drop"));
   $$("[data-fdrop].fdrop-on").forEach(x=>x.classList.remove("fdrop-on"));
   $("#page").classList.remove("st-drop");
-  if(stDrop()){ if(ev.dataTransfer.files.length){ if(OU().tab==="tolls") tollFromFiles(ev.dataTransfer.files); else stmtFromFiles(ev.dataTransfer.files); } return; }
+  if(stDrop()){ if(ev.dataTransfer.files.length){ if(VIEW==="money") bankFromFiles(ev.dataTransfer.files); else if(OU().tab==="tolls") tollFromFiles(ev.dataTransfer.files); else stmtFromFiles(ev.dataTransfer.files); } return; }
   const fz=fileFolder(ev), z=ev.target.closest && !dialog.active ? ev.target.closest("[data-drop-docs]") : null;
   if(!ev.dataTransfer.files.length) return;
   if(fz) addDocsDialog(ev.dataTransfer.files, "", fz.dataset.fdrop==="root" ? "" : fz.dataset.fdrop);
