@@ -2531,6 +2531,16 @@ body:has(.selbar) .toast{bottom:84px}
   "use strict";
   var log = [
   {
+    "version": "1.34.0",
+    "date": "2026-12-02",
+    "notes": [
+      "Another company can use the app. Creating an account asks for the company's name, the email, and the password twice, then sends an email with a link to confirm before anything opens. Each account sees only its own data, and its invoices, toll reports and emails carry its own company's name.",
+      "Settings has Your company: the name on your invoices and toll reports, and at the end of the emails the app writes.",
+      "Every company that pays you is treated alike: a week is outstanding in Financials until its statement, or a payment you put in, says it's paid, even for a company that has never sent a statement.",
+      "A statement PDF in a layout the app doesn't know yet opens with its boxes empty to type in, instead of a guess."
+    ]
+  },
+  {
     "version": "1.33.0",
     "date": "2026-12-02",
     "notes": [
@@ -3030,7 +3040,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.33.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.34.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -4111,7 +4121,7 @@ function showGate(kind, note){
   $("#gate").innerHTML=h;
   gateOn(true);
   if(kind==="confirm") startConfirmWatch(); else stopConfirmWatch();
-  if(kind==="signin") setTimeout(()=>{ const f=$("#gEmail"); if(f) f.focus(); }, 30);
+  if(kind==="signin") setTimeout(()=>{ const f=$("#gCompany") || $("#gEmail"); if(f) f.focus(); }, 30);
   if(kind==="confirm") setTimeout(()=>{ const b=$('#gate [data-gate="confirmed"]'); if(b) b.focus(); }, 30);
 }
 
@@ -4168,6 +4178,7 @@ function signInCard(){
     +'<h1>'+(isNew ? "Create your account" : "Sign in to SolidWave Tracker")+'</h1>'
     +'<p class="gate-sub">'+(isNew ? "Your data will live online in this account, so every computer and phone you sign in on sees the same thing."
         : "Your data lives online in your account, so every computer and phone you sign in on sees the same thing.")+'</p>'
+    +(isNew ? '<label class="fld" for="gCompany"><span class="fl">Company name</span><input id="gCompany" class="inp" autocomplete="organization" maxlength="80" spellcheck="false"></label>' : '')
     +'<label class="fld" for="gEmail"><span class="fl">Email</span><input id="gEmail" type="email" class="inp" autocomplete="username" spellcheck="false"></label>'
     +pwField("gPass", "Password", isNew ? "new-password" : "current-password", "")
     /* a new password is typed twice, so a typo can't lock anyone out */
@@ -4201,6 +4212,21 @@ function showMatch(left){
   m.classList.toggle("ok", same); m.classList.toggle("bad", bad);
   b.setAttribute("aria-invalid", bad ? "true" : "false");
 }
+/* ---------- whose company it is (the owner, 2026-12-02: "I have a friend who's doing the same business, and he wants to use this
+   software") ----------
+   The accounts made before then are Solid Wave's own. One made since can be anyone's: its invoices, toll reports and emails say the
+   company's name typed when the account was made (setting "company" {name}; Settings › Your company changes it), never Solid Wave's.
+   It's kept on the device until the account's data is first opened, which waits for the email to be confirmed */
+const OWN_SINCE=Date.parse("2026-12-02T15:00:00Z");
+function ownAccount(){ return !(Date.parse(((CL.user && CL.user.metadata)||{}).creationTime||"")>=OWN_SINCE); }
+function coName(){ return String((setting("company")||{}).name||"").trim() || String(S.company||"").trim() || (ownAccount() ? "SolidWave Logistics" : ""); }
+function newCoKey(uid){ return "project-tracker/newcompany/"+uid; }
+function takeNewCompany(){
+  if(!CL.user) return 0;
+  let v=""; try{ v=(localStorage.getItem(newCoKey(CL.user.uid))||"").trim(); localStorage.removeItem(newCoKey(CL.user.uid)); }catch(err){}
+  if(!v || String((setting("company")||{}).name||"").trim()) return 0;
+  const x=settingOf("company"); x.name=v; touch(x); return 1;
+}
 /* what a sign-in problem means, in plain words */
 function authWords(err){
   const c=(err && err.code)||"";
@@ -4225,7 +4251,8 @@ function gateWire(){
   g.addEventListener("submit", async ev=>{
     ev.preventDefault();
     const em=$("#gEmail"), pw=$("#gPass"), go=$(".gate-go", g), isNew=CL.mode==="new";
-    const email=em.value.trim(), pass=pw.value;
+    const email=em.value.trim(), pass=pw.value, co=$("#gCompany");
+    if(isNew && co && !co.value.trim()){ gateMsg("Type your company’s name."); co.focus(); return; }
     if(!email){ gateMsg("Type your email."); em.focus(); return; }
     if(!pass){ gateMsg("Type your password."); pw.focus(); return; }
     if(isNew && pass.length<6){ gateMsg("The password needs at least 6 characters."); pw.focus(); return; }
@@ -4238,7 +4265,10 @@ function gateWire(){
       if(isNew){
         /* a new account: the email with the confirm link goes out straight away */
         const cred=await FB.createUserWithEmailAndPassword(CL.auth, email, pass);
-        if(cred && cred.user) sendConfirm(cred.user, false);
+        if(cred && cred.user){
+          if(co) try{ localStorage.setItem(newCoKey(cred.user.uid), co.value.trim()); }catch(err){}
+          sendConfirm(cred.user, false);
+        }
       }
       else await FB.signInWithEmailAndPassword(CL.auth, email, pass);
       /* signed in: onAuthStateChanged in cloudInit takes it from here */
@@ -4256,7 +4286,7 @@ function gateWire(){
       inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(err){}
       return;
     }
-    if(a==="new" || a==="in"){ const email=($("#gEmail")||{}).value||""; CL.mode=a; showGate("signin"); $("#gEmail").value=email; return; }
+    if(a==="new" || a==="in"){ const email=($("#gEmail")||{}).value||""; CL.mode=a; showGate("signin"); $("#gEmail").value=email; return; }   /* the company's box is on the new one only */
     if(a==="reset"){
       const em=$("#gEmail"), email=em.value.trim();
       if(!email){ gateMsg("Type your email first, then choose Forgot password."); em.focus(); return; }
@@ -4303,10 +4333,10 @@ function onRecords(snap){
     S=migrate(d); S.ui=ui; S.lastBackup=lb; S.company=co; splitTrash();
     fixStages();
     CL.shadow.clear(); records().forEach(([id, j])=>CL.shadow.set(id, j));
-    const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel();
+    const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), named=takeNewCompany();
     CL.ready=true; gateOn(false);
     render(); applyRemote(); cloudStatus(); backupNow();
-    if(unsent || filled || moved) save();
+    if(unsent || filled || moved || named) save();
     purgeTrash();
     setTimeout(()=>sweepFiles(false), 30000);   /* files left behind by deleted documents */
     if(snap.empty) setTimeout(offerOldData, 400);
@@ -6214,7 +6244,9 @@ function vSettings(){
   const counts=plural(S.stores.length,"store")+" · "+plural(S.drivers.length,"driver")+" · "+plural(S.trucks.length,"truck")+" · "+plural(S.tasks.length,"task");
   const panel=(id, icon, head, body)=>'<section class="panel" aria-labelledby="'+id+'"><div class="panel-h"><h2 id="'+id+'">'+ic(icon)+esc(head)+'</h2></div><div class="set-b">'+body+'</div></section>';
   return '<div class="settings">'
-
+    +panel("setCo","note","Your company",
+      '<p>The heading on your invoices and toll reports, and the name at the end of the emails the app writes to the companies that pay you.</p>'
+      +'<label class="fld" for="setCompany"><span class="fl">Company name</span><input id="setCompany" class="inp" maxlength="80" autocomplete="organization" spellcheck="false" value="'+esc(coName())+'" placeholder="Your company’s name"></label>')
     /* the owner's own stages and steps, for each kind (see flowDialog) */
     +panel("setFlow","steps","Stages and steps",
       '<p>Each driver and truck goes through these stages, and each stage has its steps to tick off. Change them to fit how you work.</p>'
@@ -6868,7 +6900,7 @@ function datalists(t){
   const dl=(id, vals)=>'<datalist id="dl-'+id+'">'+vals.map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>';
   if(t==="route") return dl("company", uniqVals(S.routes.map(r=>r.company), ["J.B. Hunt"]));
   if(t==="driver") return dl("source", uniqVals(S.drivers.map(d=>d.source), ["Recruiter","Referral","Indeed","Walk-in"]));
-  if(t==="store") return dl("retailer", uniqVals(S.stores.map(x=>x.retailer), ["Lowe’s","Home Depot"]))+dl("company", uniqVals(S.stores.map(x=>x.payer).concat(S.payers.map(p=>p.name), S.routes.map(r=>r.company)), ["R.A.S. Logistics"]));
+  if(t==="store") return dl("retailer", uniqVals(S.stores.map(x=>x.retailer), ["Lowe’s","Home Depot"]))+dl("company", uniqVals(S.stores.map(x=>x.payer).concat(S.payers.map(p=>p.name), S.routes.map(r=>r.company)), []));
   return dl("vendor", uniqVals(S.trucks.map(x=>x.vendor), ["Penske","Ryder","Enterprise Truck Rental","Owned"]));
 }
 function fieldDef(t, k){
@@ -9363,7 +9395,7 @@ function tally(L, flt, from, to){
   T.ranIn=0; byPk.forEach(o=>{ T.ranIn+=o.act; });
   T.unpaid=0; T.unpaidBy={};
   byPk.forEach((o, k)=>{
-    if(stPk.has(k) || o.act<=0 || !stmts(k).length) return;
+    if(stPk.has(k) || o.act<=0) return;
     const man=sumIn("pay:"+k+":"+L.mon).amt;
     if(man>0){
       const all=L.rows.filter(r=>payerKey(r.f.payer)===k).reduce((n, r)=>n+Object.values(r.days).reduce((m, c)=>m+(c.act.in||0), 0), 0), share=all>0 ? o.act/all : 0;
@@ -9380,7 +9412,7 @@ function tally(L, flt, from, to){
   T.routes.forEach(R=>{ R.in=R.act.in||0; R.out=MN_OUT.reduce((n, k)=>n+(R.act[k]||0), 0)+R.surprise; R.left=R.in-R.out; });
   /* the routes that are only coming, when they're counted */
   const soon=T.routes.filter(R=>R.f.coming);
-  T.soon={n:soon.length, in:soon.reduce((n, R)=>n+R.in, 0), out:soon.reduce((n, R)=>n+R.out, 0)};
+  T.soon={n:soon.length, in:soon.reduce((n, R)=>n+R.in+(R.owed||0), 0), out:soon.reduce((n, R)=>n+R.out, 0)};
   return T;
 }
 /* the same over any days (a month, a year), week by week */
@@ -9403,7 +9435,7 @@ function tallyRange(from, to, flt, coming){
     out.weeks.push({mon:m, T:T});
   }
   const soon=[...out.routes.values()].filter(x=>x.f.coming);
-  out.soon={n:soon.length, in:soon.reduce((n, x)=>n+x.in, 0), out:soon.reduce((n, x)=>n+x.out, 0)};
+  out.soon={n:soon.length, in:soon.reduce((n, x)=>n+x.in+(x.owed||0), 0), out:soon.reduce((n, x)=>n+x.out, 0)};
   out.planIn=out.plan.in||0; out.actIn=out.act.in||0;
   out.planOut=MN_OUT.reduce((n, k)=>n+(out.plan[k]||0), 0)+(out.plan.fee||0);
   out.actOut=MN_OUT.reduce((n, k)=>n+(out.act[k]||0), 0)+(out.act.surprise||0)+(out.act.fee||0)+(out.act.taken||0);
@@ -9951,7 +9983,11 @@ function boBalDialog(){
 /* how many routes a week the owner aims for: 12 to start with (the owner, 2026-12-02: "It's 12"); Change next to it keeps
    another one (the "routetarget" setting) */
 const ROUTE_TARGET=12;
-function routeTarget(){ const n=Math.round(num((setting("routetarget")||{}).n)); return n>0 ? n : ROUTE_TARGET; }
+function routeTarget(){
+  const n=Math.round(num((setting("routetarget")||{}).n)); if(n>0) return n;
+  /* someone else's account: every working driver's days a week, until they change it */
+  return ownAccount() ? ROUTE_TARGET : Math.max(1, S.routes.filter(r=>r.stage===runKey() && !parseISO(r.end)).reduce((a, r)=>a+routeDaysN(r), 0));
+}
 function targetDialog(){
   dialog({title:"Weekly route target", ok:"Save", kind:"mn-target",
     body:mnFld("tg_n", "Routes a week", '<input id="tg_n" name="n" class="inp" type="number" inputmode="numeric" min="1" max="9999" value="'+routeTarget()+'">', "Every route completed counts, so a second trip is one more."),
@@ -11690,7 +11726,7 @@ function opsBar(){ return '<div class="mw-bar" id="lFilters" role="group" aria-l
 function opsBarInner(){
   const u=OU(), today=todayISO();
   if(u.tab==="settle"){ const pk=stPayer();
-    return stPayerPicker()+'<span class="op-drop">'+ic("upload")+esc("Drop "+(pk ? payerName(pk)+"’s" : "a")+" statement PDF anywhere here, and it’s read for you")+'</span>'
+    return stPayerPicker()+'<span class="op-drop">'+ic("upload")+esc("Drop "+(pk ? payerName(pk)+"’s" : "a")+" statement PDF anywhere here"+(stmts(pk).some(x=>String(x.detail||"").trim()) ? ", and it’s read for you" : ": the app reads the layouts it knows, and you type in the rest"))+'</span>'
       +'<button type="button" class="hlink" data-act="st-type" data-v="">Or type one in</button>'; }
   if(u.tab==="week" || u.tab==="tolls"){
     const mon=opsWeek(), cur=mondayOf(today);
@@ -12423,8 +12459,10 @@ function invoiceDialog(pk, mon){
   if(!calc.lines.length){ toast("Nothing to bill "+payerName(pk)+" for "+weekRange(mon)+" yet: mark the days done first.", {long:true}); return; }
   const s=setting("invoice")||{}, py=payerRec(payerName(pk))||{}, had=invoiceRec(pk, mon), today=todayISO(), mail=!!(DESK && DESK.emailFile && DESK.pdf);
   const no=had ? had.no : String(Math.max(1, parseInt(s.next, 10) || 1));
-  const read=f=>{ const E=f.elements; return Object.assign({}, calc, {payer:pk, name:payerName(pk), mon:mon, title:String(s.title || S.company || "SolidWave Logistics").toUpperCase(),
+  const read=f=>{ const E=f.elements; return Object.assign({}, calc, {payer:pk, name:payerName(pk), mon:mon, title:String(s.title || coName() || E.company.value.trim()).toUpperCase(),
     no:E.no.value.trim(), issued:parseISO(E.issued.value) ? E.issued.value : today, billTo:E.billTo.value.trim() || payerName(pk), company:E.company.value.trim(), mailTo:E.mailTo ? E.mailTo.value.trim() : ""}); };
+  /* what it can't go without: its number, and a name for its heading */
+  const lacks=(f, inv)=>{ const k=!inv.no ? ["no", "Put in the invoice number."] : !inv.title ? ["company", "Put in your company’s legal name: it’s the invoice’s heading."] : null; if(k) f.elements[k[0]].focus(); return k ? k[1] : ""; };
   const todo=calc.todo.length ? '<p class="op-warn">'+ic("alert")+esc(plural(calc.todo.length, "day")+" this week "+(calc.todo.length===1 ? "isn’t" : "aren’t")+" marked yet, so "+(calc.todo.length===1 ? "it’s" : "they’re")+" not on it: "
     +calc.todo.slice(0, 4).map(t=>fmtDay(t.iso)+" "+(t.name ? shortName({name:t.name}) : "")).join(", ")+(calc.todo.length>4 ? " and more" : "")+".")+'</p>' : '';
   dialog({title:payerName(pk)+"’s invoice · week of "+weekRange(mon), ok:mail ? "Email it to "+payerName(pk) : "Save as Excel", cancel:"Close", kind:"ops-invoice", cls:"opinv",
@@ -12440,12 +12478,12 @@ function invoiceDialog(pk, mon){
       const draw=()=>{ $("#ivPaper", f).innerHTML=invoiceHTML(read(f)); };
       ["no","issued","billTo","company"].forEach(k=>f.elements[k].addEventListener("input", draw)); draw();
       $$("[data-inv]", f.closest(".dlg") || f).forEach(b=>b.addEventListener("click", ()=>{
-        const inv=read(f); if(!inv.no){ $("#dlgErr").textContent="Put in the invoice number."; f.elements.no.focus(); return; }
+        const inv=read(f), no=lacks(f, inv); if(no){ $("#dlgErr").textContent=no; return; }
         invoiceKeep(inv, false); close(); invoiceOut(b.dataset.inv, inv);
       }));
     },
     onOk:f=>{
-      const inv=read(f); if(!inv.no){ f.elements.no.focus(); return "Put in the invoice number."; }
+      const inv=read(f), no=lacks(f, inv); if(no) return no;
       invoiceKeep(inv, false);
       return ()=>invoiceOut(mail ? "email" : "xlsx", inv);
     }});
@@ -12639,8 +12677,8 @@ async function stmtFromFiles(files){
   if(offInTutorial()) return;
   const f=[...(files||[])].find(x=>/\.pdf$/i.test(x.name) || x.type==="application/pdf");
   if(!f){ toast("Add the statement’s PDF, or type it in.", {long:true}); return; }
-  let pre={unread:"Couldn’t read the numbers in this PDF, so type them in from it.", file:f.name};
-  try{ const r=readStatement(await pdfText(f), f.name); if(num(r.gross) || num(r.net)) pre=r; }catch(err){}
+  let pre={unread:"The app doesn’t know this statement’s layout yet, so type its numbers in from the PDF.", file:f.name};
+  try{ const r=readStatement(await pdfText(f), f.name); if(num(r.gross) && num(r.net)) pre=r; }catch(err){}
   stmtDialog(null, pre, f);
 }
 function stmtPick(){
@@ -13021,7 +13059,7 @@ async function stmtEmail(id){
   const st=S.settlements.find(x=>x.id===id); if(!st) return;
   const pk=payerKey(st.payer), name=payerName(pk), list=stmts(pk, st.mon), sm=stmtSum(list), s=Object.assign({}, sm, {gross:sm.gross-sm.tolls}), b=billedOf(pk, st.mon, list), r=stRate(pk);
   const n=r && b.amt>s.gross ? Math.max(1, Math.round((b.amt-s.gross)/r)) : 0, inv=invoiceRec(pk, st.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, st.mon).lines;
-  const s0=setting("invoice")||{}, co=s0.company || S.company || "SolidWave Logistics", wk=fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"long", day:"numeric", year:"numeric"});
+  const s0=setting("invoice")||{}, co=s0.company || coName(), wk=fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"long", day:"numeric", year:"numeric"});
   /* its other alarms (since 1.29) go in the same email, one line each */
   const ex=stAlarms(pk, st.mon, list).filter(a=>a.k!=="short"), short=b.amt>s.gross+1 && !list.some(x=>x.settled);
   let subject="Week ending "+wk+": "+(n ? plural(n, "route")+" missing from statement "+st.no : "statement "+st.no+" is short").replace(/\s+$/, "");
@@ -13038,7 +13076,7 @@ async function stmtEmail(id){
   }
   const to=(payerRec(name)||{}).email||"";
   if(inv && (short || !ex.length) && DESK && DESK.emailFile && DESK.pdf){
-    const full=Object.assign({}, invoiceLines(pk, st.mon), inv, {title:String(s0.title || S.company || "SolidWave Logistics").toUpperCase(), lines:inv.lines, routes:inv.routes, total:inv.total});
+    const full=Object.assign({}, invoiceLines(pk, st.mon), inv, {title:String(s0.title || coName() || s0.company || "").toUpperCase(), lines:inv.lines, routes:inv.routes, total:inv.total});
     const pdf=await DESK.pdf(invoiceDoc(full));
     if(pdf && pdf.ok){
       const res=await DESK.emailFile({name:invFileName(full)+".pdf", mime:"application/pdf", to:to, subject:subject, body:body, data:pdf.data instanceof Uint8Array ? pdf.data : new Uint8Array(pdf.data)});
@@ -13267,7 +13305,7 @@ function tollReportDialog(pk, mon){
   const s=setting("tolls")||{}, s0=setting("invoice")||{}, py=payerRec(name)||{}, had=tollRepRec(pk, mon), desk=!!(DESK && DESK.pdf && DESK.saveFile), docs=tollDocsOf(R);
   const no=had ? had.no : String(Math.max(1, parseInt(s.next, 10) || 1));
   const read=f=>({R:R, no:f.elements.no.value.trim(), billTo:f.elements.billTo.value.trim() || name, issued:todayISO(),
-    title:String(s0.title || S.company || "SolidWave Logistics").toUpperCase(), company:s0.company || ""});
+    title:String(s0.title || coName() || s0.company || "").toUpperCase(), company:s0.company || ""}), noName="Put your company’s name in Settings › Your company first: it’s the report’s heading.";
   dialog({title:name+"’s toll report · week of "+weekRange(mon), ok:desk ? "Save as PDF" : "Print or save as PDF", cancel:"Close", kind:"zp-report", cls:"opinv",
     extra:'<button type="button" class="btn left" data-zpr="xlsx">'+ic("download")+'Save as Excel</button>',
     body:(R.late.length ? '<p class="fhelp">'+esc(plural(R.late.length, "toll")+" from earlier weeks came in after "+(R.late.length===1 ? "its week’s report was" : "their weeks’ reports were")+" made, so "+(R.late.length===1 ? "it’s" : "they’re")+" on this one.")+'</p>' : '')
@@ -13281,13 +13319,13 @@ function tollReportDialog(pk, mon){
       const draw=()=>{ $("#ivPaper", f).innerHTML=tollReportHTML(read(f)); };
       ["no","billTo"].forEach(k=>f.elements[k].addEventListener("input", draw)); draw();
       $$("[data-zpr]", f.closest(".dlg") || f).forEach(b=>b.addEventListener("click", ()=>{
-        const o=read(f); if(!o.no){ $("#dlgErr").textContent="Put in the report number."; f.elements.no.focus(); return; }
+        const o=read(f); if(!o.no || !o.title){ $("#dlgErr").textContent=o.no ? noName : "Put in the report number."; f.elements.no.focus(); return; }
         const before=snap(); tollReportKeep(o); close(); render(); tollReportOut("xlsx", o, before);
       }));
       $$("[data-zpdoc]", f).forEach(b=>b.addEventListener("click", ()=>{ const d=docById(b.dataset.zpdoc); if(d) docDownload(d); }));
     },
     onOk:f=>{
-      const o=read(f); if(!o.no){ f.elements.no.focus(); return "Put in the report number."; }
+      const o=read(f); if(!o.no || !o.title){ f.elements.no.focus(); return o.no ? noName : "Put in the report number."; }
       const before=snap(); tollReportKeep(o); render();
       return ()=>tollReportOut(desk ? "pdf" : "print", o, before);
     }});
@@ -15787,7 +15825,7 @@ document.addEventListener("input", ev=>{
   }
   /* typing on a forecast's line: what it comes to follows as it's typed */
   if(el.dataset && el.dataset.fc && el.tagName!=="SELECT"){ fcEdit(el); return; }
-  if(el.id==="setCompany"){ S.company=el.value; save(); renderRail(); renderTop(); return; }
+  if(el.id==="setCompany"){ const x=settingOf("company"); x.name=el.value; touch(x); save(); return; }
   if(el.id==="logText"){ sheet.draft=el.value; return; }
   if(el.id==="logEdit"){ sheet.editLogText=el.value; return; }
   if(sheet.open && el.dataset.f && el.tagName!=="SELECT") commitField(el, false);
