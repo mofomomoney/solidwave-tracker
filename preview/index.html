@@ -2534,6 +2534,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.36.0",
+    "date": "2026-12-02",
+    "notes": [
+      "A driver can be paid a day plus so much for each stop over a number, like $250 a day and $25 for each stop over 7. Put it on their page, under Pay: Stops included in their pay, and Each stop over that pays. Then type the day's stops in Operations, Today, and their pay works itself out. Bonus / extras is only a note."
+    ]
+  },
+  {
     "version": "1.35.0",
     "date": "2026-12-02",
     "notes": [
@@ -3796,7 +3803,10 @@ const FIELDS={
     {g:"Pay", tone:"green", f:[
       {k:"pay.basis", l:"Paid", t:"select", opts:DRIVER_PAY},
       {k:"pay.rate", l:"Rate", t:"money"},
-      {k:"pay.extra", l:"Bonus / extras", ph:"e.g. + per stop over 9", w:2},
+      /* the stops their pay covers, and what each one over pays (1.36) */
+      {k:"pay.over", l:"Stops included in their pay", ph:"e.g. 7"},
+      {k:"pay.overAmt", l:"Each stop over that pays", t:"money", ph:"e.g. 25"},
+      {k:"pay.extra", l:"Bonus / extras (a note, not counted)", ph:"Anything else you agreed", w:2},
       {k:"pay.second", l:"A second trip pays", t:"select", opts:SECOND_PAY, ph:"The same as a day"},
       {k:"pay.secondAmt", l:"Second trip amount", t:"money"},
       {k:"bonusApproved", l:"Sign-on bonus approved", t:"date"}]},
@@ -6276,6 +6286,7 @@ function groupBox(key, list, label){
 function storeWorkers(s){ return S.drivers.filter(d=>d.storeId===s.id && driverWorks(d)).sort(SORT.driver); }
 function storeHiring(s){ return S.drivers.filter(d=>d.storeId===s.id && !isClosed(d) && !driverWorks(d)).length; }
 function worksText(d){ const n=Math.round(num(d.days))||6; return n===5 ? "Mon–Fri" : n===6 ? "Mon–Sat" : n===7 ? "Every day" : plural(n, "day")+" a week"; }
+function storeRate(s){ return num(s.stopRate)>0 ? stopText(s.stopRate)+" a stop"+(num(s.rate)>0 ? ", "+stopText(s.rate)+" minimum" : "") : num(s.rate)>0 ? usd(num(s.rate))+" a day" : ""; }
 function storePays(s){ return [String(s.payer||"").trim() ? "Paid by "+String(s.payer).trim() : "No company yet", num(s.stopRate)>0 ? stopText(s.stopRate)+" a stop"+(num(s.rate)>0 ? ", "+stopText(s.rate)+" minimum a route" : "") : num(s.rate)>0 ? usd(num(s.rate))+" a day" : "no day rate yet"].join(" · "); }
 function vRouteBody(){
   if(!S.stores.length) return '<div class="board-hint">'+ic("store")+'<span><b>No stores yet.</b> Add a store with who pays and its day rate, then the drivers who work there.</span><span class="grow"></span>'
@@ -6981,7 +6992,7 @@ function contactKey(kind, v){
 function whereChip(kind, x, pays){
   const chip=(cls, open, icon, top, sub)=>'<button type="button" class="wchip '+cls+'" data-open="'+open+'">'+icon
     +'<span class="wc-tx"><span class="wc-t">'+esc(top)+'</span>'+(sub ? '<span class="wc-s">'+esc(sub)+'</span>' : '')+'</span></button>';
-  if(kind==="store") return chip(brandOf(x.retailer)||"tone-slate", "store:"+x.id, ic("store"), (x.retailer ? x.retailer+" " : "Store ")+"#"+x.num, [[x.city, x.state].filter(Boolean).join(", ")].concat(pays && (String(x.payer||"").trim() || num(x.rate)>0) ? [[String(x.payer||"").trim(), num(x.rate)>0 ? usd(num(x.rate))+" a day" : ""].filter(Boolean).join(", ")] : []).filter(Boolean).join(" · "));
+  if(kind==="store") return chip(brandOf(x.retailer)||"tone-slate", "store:"+x.id, ic("store"), (x.retailer ? x.retailer+" " : "Store ")+"#"+x.num, [[x.city, x.state].filter(Boolean).join(", ")].concat(pays && (String(x.payer||"").trim() || storeRate(x)) ? [[String(x.payer||"").trim(), storeRate(x)].filter(Boolean).join(", ")] : []).filter(Boolean).join(" · "));
   if(kind==="route") return chip("tone-blue", "route:"+x.id, ic("route"), title("route", x), [payText(x.pay, ROUTE_PAY, true), stageOfE("route", x).name].filter(Boolean).join(" · "));
   if(kind==="driver") return chip("tone-slate", "driver:"+x.id, avatar(x, 26), title("driver", x), [stageOfE("driver", x).name, fmtPhone(x.phone)].filter(Boolean).join(" · "));
   return chip("tone-slate", "truck:"+x.id, ic("truck"), "Truck "+title("truck", x), [x.vendor, truckReady(x) ? "" : stageOfE("truck", x).name].filter(Boolean).join(" · "));
@@ -9378,7 +9389,7 @@ function tripPays(f, rd){
 }
 function dayIn(f, rd){ return tripPays(f, rd).reduce((a, b)=>a+b, 0); }
 /* how many of a day's routes still need their stops */
-function stopsLeft(f, rd){ const n=tripsOf(rd), st=dayStops(rd); let c=0; if(f.stopRate>0) for(let i=0; i<n; i++) if(st[i]==null) c++; return c; }
+function stopsLeft(f, rd){ const n=tripsOf(rd), st=dayStops(rd); let c=0; if(n && (f.stopRate>0 || driverStops(byId("driver", dayDriverId(f, rd))))) for(let i=0; i<n; i++) if(st[i]==null) c++; return c; }
 function byStop(pk){ return S.routes.some(r=>payerKey(r.company)===pk && num((r.pay||{}).stop)>0); }
 function stopText(v){ const n=num(v); return Math.abs(n-Math.round(n))<0.005 ? usd(n) : money2(n); }
 function driverDayPay(d, r){
@@ -11912,6 +11923,14 @@ function opsFillWho(){
 }
 /* what a driver's second trip pays: the same as a day, unless their page says nothing extra, or an amount */
 function secondTripPay(d, day){ const p=(d && d.pay)||{}; return p.second==="none" ? 0 : p.second==="amount" ? num(p.secondAmt) : day; }
+/* a driver paid for the stops over what their pay covers (1.36, the owner, 2026-12-02, of a friend's driver: "he gets a 250 per day. Plus
+   anything over 7 stops is paid 25$ per"). A second trip that's paid again has its own included stops; one that isn't shares the day's */
+function driverStops(d){ const p=(d && d.pay)||{}; return p.basis==="stop" || num(p.overAmt)>0; }
+function overPay(d, rd){
+  const p=(d && d.pay)||{}, a=num(p.overAmt), inc=Math.max(0, num(p.over)); if(!(a>0) || p.basis==="stop") return 0;
+  const st=dayStops(rd).slice(0, Math.max(1, tripsOf(rd))).map(x=>x||0);
+  return Math.round(100*a*(secondTripPay(d, 1)>0 ? st.reduce((n, x)=>n+Math.max(0, x-inc), 0) : Math.max(0, st.reduce((n, x)=>n+x, 0)-inc)))/100;
+}
 /* who drove a day: someone covering (by), else the route's driver when it was marked (who), else the route's driver now */
 function dayDriverId(f, rd){ return (rd && (rd.by || rd.who)) || f.driver || ""; }
 /* the pay for a day on a route: the driver who drove it (the route's own, unless someone else did), and each trip after
@@ -11920,7 +11939,7 @@ function dayPayOf(f, rd){
   { const w=byId("driver", dayDriverId(f, rd)), st=dayStops(rd).filter(x=>x!=null); if(w && (w.pay||{}).basis==="stop" && num(w.pay.rate)>0 && st.length) return num(w.pay.rate)*st.reduce((a, b)=>a+b, 0); }
   const id=dayDriverId(f, rd), other=id && id!==f.driver ? byId("driver", id) : null, d=other || byId("driver", f.driver);
   const day=other ? driverDayPay(other, byId("route", f.route) || {days:String(f.n||6), stops:"0"}) : f.driverDay;
-  return day+Math.max(0, tripsOf(rd)-1)*secondTripPay(d, day);
+  return day+Math.max(0, tripsOf(rd)-1)*secondTripPay(d, day)+overPay(d, rd);
 }
 /* how a day stands: off (called off or closed in Financials), pre (before the driver's start date), or its mark */
 function opsSt(c, rd){ return c.why==="notstarted" ? "pre" : c.why && c.why!=="missed" && c.why!=="notbilled" ? "off" : (rd && rd.st) || ""; }
@@ -12074,7 +12093,7 @@ function dopFlags(rows, day){
   const gas=rows.filter(x=>(x.st==="done" || x.st==="two") && !dopGas(x)).length, miss=rows.filter(x=>x.st==="miss"), todo=rows.filter(x=>!x.st).length;
   if(gas) li("warn", "bang", plural(gas, "missing fuel entry", "missing fuel entries"));
   const left=rows.reduce((n, x)=>n+stopsLeft(x.f, x.rd), 0);
-  if(left) li("warn", "bang", plural(left, "route")+" with no stops entered: counted at the minimum");
+  if(left) li("warn", "bang", plural(left, "route")+" with no stops entered"+(rows.some(x=>x.f.stopRate>0 && stopsLeft(x.f, x.rd)) ? ": counted at the minimum" : ""));
   if(miss.length){
     const pks=[...new Set(miss.map(x=>payerKey(x.f.payer)).filter(Boolean))], amt=usd(miss.reduce((n, x)=>n+x.f.rate, 0));
     li("bad", "xCircle", (miss.length===1 ? dopNames(rows).get(miss[0].f.route) : plural(miss.length, "driver"))+" missed: "+(pks.length===1 ? payerName(pks[0])+" won’t pay "+amt : amt+" not paid"));
@@ -12096,21 +12115,28 @@ function dopCard(x, day, nm){
   /* what they brought in, their pay (how it adds up when you point at it) and their fuel */
   let how="";
   if(ran){ const base=dayPayOf(f, Object.assign({}, rd, {st:"done"})), each=n>1 ? (x.c.est.driver-base)/(n-1) : 0;
-    how=n<2 ? "" : Math.abs(each-base)<0.5 ? n+" × "+usd(base) : each<0.5 ? (n>2 ? "Extra trips" : "Second trip")+" not paid extra" : usd(base)+" + "+(n>2 ? (n-1)+" × " : "")+usd(each); }
+    how=n<2 ? "" : Math.abs(each-base)<0.5 ? n+" × "+usd(base) : each<0.5 ? (n>2 ? "Extra trips" : "Second trip")+" not paid extra" : usd(base)+" + "+(n>2 ? (n-1)+" × " : "")+usd(each);
+    const ov=overPay(d, rd); if(ov>0) how=usd(x.c.est.driver-ov)+" + "+stopText(ov)+" for the stops over "+num(d.pay.over); }
   const fig=(lbl, val, cls, tip, id)=>'<div><span>'+lbl+'</span><b'+(id ? ' data-dop="'+id+'|'+key+'"' : '')+(cls ? ' class="'+cls+'"' : '')+(tip ? ' title="'+esc(tip)+'"' : '')+'>'+val+'</b></div>', none=st==="miss" ? "$0" : "–";
   h+='<div class="dop-fs">'+(ran && !f.rate && !f.stopRate ? fig("Revenue", "No day rate", "warn") : fig("Revenue", ran ? usd(dayIn(f, rd)) : none, ran || st==="miss" ? "" : "dim", "", "rev"))
     +(ran && !(x.c.est.driver>0) ? fig("Driver pay", d && (d.pay||{}).basis==="stop" && num(d.pay.rate)>0 ? "Enter stops" : "No pay rate", "warn", "", "pay") : fig("Driver pay", ran ? usd(x.c.est.driver) : none, ran || st==="miss" ? "" : "dim", how, "pay"))
     +(st==="miss" ? fig("Fuel", "–", "dim") : '<label><span>Fuel</span><span class="dop-g'+(ran ? ' need' : '')+'"><input class="inp" inputmode="decimal" autocomplete="off" data-ops-gas="'+key+'" aria-label="'+esc("Fuel for "+full)+'" placeholder="Not entered" value="'+esc(rd.gas||"")+'"><i aria-hidden="true">$</i></span></label>')+'</div>';
   /* paid by the stop (the store, or the driver): a box for each route's stops */
-  if(ran && (f.stopRate>0 || (d && (d.pay||{}).basis==="stop"))){ const sv=dayStops(rd);
+  if(ran && (f.stopRate>0 || driverStops(d))){ const sv=dayStops(rd);
     h+='<div class="dop-st"><span>Stops</span>'+Array.from({length:n}, (z, i)=>'<input class="inp" inputmode="numeric" autocomplete="off" data-ops-stops="'+key+'|'+i+'" placeholder="'+(n>1 ? "Route "+(i+1) : "How many")+'" aria-label="'+esc("Stops for "+full+(n>1 ? ", route "+(i+1) : ""))+'" value="'+(sv[i]==null ? "" : sv[i])+'">').join("")
-      +(f.stopRate>0 ? '<small>'+esc(stopText(f.stopRate)+" a stop"+(f.rate>0 ? ", "+stopText(f.rate)+" minimum"+(n>1 ? " each" : "") : ""))+'</small>' : '')+'</div>'; }
+      +'<small data-dop="say|'+key+'">'+esc(dopStopSay(f, rd, d))+'</small></div>'; }
   const step=(k, to, icon, label, off)=>'<button type="button" class="dop-b" data-act="ops-n" data-k="'+k+'" data-v="'+to+'"'+at+' aria-label="'+esc(label)+'"'+(off ? ' disabled' : '')+'>'+ic(icon)+'</button>';
   return h+'<div class="dop-cf'+(ran ? '' : ' zero')+'"><div class="dop-cl"><span>Completed routes</span>'+(rd.note ? '' : '<button type="button" class="hlink" data-act="ops-note" aria-label="'+esc("Add a note for "+full)+'">Add a note</button>')+'</div>'
     +'<div class="dop-n" role="group" aria-label="'+esc("Routes "+full+" completed")+'">'
     +(ran ? '' : '<button type="button" class="dop-m'+(st==="miss" ? " on" : "")+'" data-act="ops-set" data-v="miss"'+at+' aria-pressed="'+(st==="miss")+'">Missed</button>')
     +step("down", n-1, "minus", "One less route for "+full, n<1)+'<b>'+n+'</b>'+step("up", n+1, "plus", "One more route for "+full, n>=MAX_TRIPS)+'</div></div>'
     +'<div class="dop-nt"'+(rd.note ? '' : ' hidden')+'><input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="'+esc("Note for "+full)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div></article>';
+}
+/* beside the Stops boxes: what the store pays, and the driver's own rule, or what it came to */
+function dopStopSay(f, rd, d){
+  const n=tripsOf(rd), p=(d && d.pay)||{}, ov=overPay(d, rd), who=d ? String(d.name||"").trim().split(/\s+/)[0] : "";
+  return [f.stopRate>0 ? stopText(f.stopRate)+" a stop"+(f.rate>0 ? ", "+stopText(f.rate)+" minimum"+(n>1 ? " each" : "") : "") : "",
+    p.basis==="stop" ? (num(p.rate)>0 ? who+" gets "+stopText(p.rate)+" a stop" : "") : num(p.overAmt)>0 ? who+" gets "+(ov>0 ? stopText(ov)+" for the stops over "+num(p.over) : stopText(p.overAmt)+" a stop over "+num(p.over)) : ""].filter(Boolean).join(" · ");
 }
 /* a day's fuel or note typed in: kept, and the day's figures and what's missing follow (the page isn't redrawn, so a click
    that comes next lands) */
@@ -12122,7 +12148,7 @@ function opsBox(el){
     if(xs[i]===v) return;
     xs[i]=v; setRunDay(rid, day, {stops:xs.join(",")}); save();
     const rows=opsRows(day).filter(x=>!OU().store || x.f.store===OU().store), x=rows.find(y=>y.f.route===rid), ts=$("#dopTs"), fg=$("#dopFg"), put=(k, t)=>{ const b=$('[data-dop="'+k+'|'+rid+'|'+day+'"]'); if(b){ b.textContent=t; b.classList.remove("warn"); } };
-    if(x){ put("rev", usd(dayIn(x.f, x.rd))); if(x.c.est.driver>0) put("pay", usd(x.c.est.driver)); }
+    if(x){ put("rev", usd(dayIn(x.f, x.rd))); if(x.c.est.driver>0) put("pay", usd(x.c.est.driver)); put("say", dopStopSay(x.f, x.rd, opsDriver(x))); }
     if(ts) ts.innerHTML=dopTiles(rows);
     if(fg) fg.innerHTML=dopFlags(rows, day);
     return;
@@ -12139,8 +12165,8 @@ function opsBox(el){
 /* the heads-ups under the day: days nobody marked, a driver who keeps missing, last week not invoiced, payday */
 function opsAlerts(){
   const today=todayISO(), items=[], li=(cls, icon, html)=>items.push('<li class="'+cls+'">'+ic(icon)+'<span>'+html+'</span></li>');
-  const ns=[]; for(let i=14; i>=1; i--){ const iso=addDays(today, -i), n=opsRows(iso).reduce((a, x)=>a+stopsLeft(x.f, x.rd), 0); if(n) ns.push([iso, n]); }
-  if(ns.length) li("w", "bang", '<b>'+plural(ns.reduce((a, x)=>a+x[1], 0), "route")+' with no stops entered</b>, counted at the minimum: '+esc(ns.slice(0, 3).map(x=>fmtDay(x[0])).join("; "))+(ns.length>3 ? " and "+plural(ns.length-3, "more day") : "")+'. <button type="button" class="hlink" data-act="ops-goday" data-v="'+ns[0][0]+'">Open '+esc(fmtDay(ns[0][0]))+'</button>');
+  const ns=[]; let low=false; for(let i=14; i>=1; i--){ const iso=addDays(today, -i), xs=opsRows(iso), n=xs.reduce((a, x)=>a+stopsLeft(x.f, x.rd), 0); if(n){ ns.push([iso, n]); if(xs.some(x=>x.f.stopRate>0 && stopsLeft(x.f, x.rd))) low=true; } }
+  if(ns.length) li("w", "bang", '<b>'+plural(ns.reduce((a, x)=>a+x[1], 0), "route")+' with no stops entered</b>'+(low ? ', counted at the minimum' : '')+': '+esc(ns.slice(0, 3).map(x=>fmtDay(x[0])).join("; "))+(ns.length>3 ? " and "+plural(ns.length-3, "more day") : "")+'. <button type="button" class="hlink" data-act="ops-goday" data-v="'+ns[0][0]+'">Open '+esc(fmtDay(ns[0][0]))+'</button>');
   const todo=new Map();
   for(let i=14; i>=1; i--){ const iso=addDays(today, -i), xs=opsRows(iso).filter(x=>!x.st); if(xs.length) todo.set(iso, xs); }
   if(todo.size){
@@ -12443,7 +12469,7 @@ function payOwed(x){ return Math.max(0, Math.round((x.pay+payExtra(x)-x.take.red
 function payDue(x){ return x.paidN ? Math.round((x.due||[]).reduce((n, e)=>n+num(e.amount), 0)*100)/100 : payOwed(x); }
 function payRule(d){
   const p=d.pay||{}, b=DRIVER_PAY.find(x=>x[0]===(p.basis||"day")), r=num(p.rate);
-  return (r ? usd(r)+(b ? " "+b[1] : "") : "No pay rate yet")+" · second trips "+(p.second==="none" ? "not paid extra" : p.second==="amount" ? usd(num(p.secondAmt))+" extra" : "paid the same");
+  return (r ? usd(r)+(b ? " "+b[1] : "") : "No pay rate yet")+" · second trips "+(p.second==="none" ? "not paid extra" : p.second==="amount" ? usd(num(p.secondAmt))+" extra" : "paid the same")+(num(p.overAmt)>0 && p.basis!=="stop" ? " · "+stopText(p.overAmt)+" a stop over "+num(p.over) : "");
 }
 function vOpsPay(mon){
   if(!payPlan()) return '<section class="op-box op-pl"><div class="op-box-h"><h2>Pay your drivers</h2><span class="ss-acts"><button type="button" class="btn sm" data-act="ops-paysched">'+ic("calendar")+'Set your payday</button></span></div>'
