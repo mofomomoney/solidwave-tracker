@@ -2599,6 +2599,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.38.4",
+    "date": "2026-12-02",
+    "notes": [
+      "Settlements: a number the app worked out on a statement says so, and to check it with the company. Under Other deductions it also says what the statement prints there and where that number went."
+    ]
+  },
+  {
     "version": "1.38.3",
     "date": "2026-12-02",
     "notes": [
@@ -13888,7 +13895,7 @@ function stmtDialog(st, pre, file){
       +mnFld("sd_ran", "Routes you ran that week", '<input id="sd_ran" name="ran" class="inp" type="number" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="0" value="'
         +esc(num(d.ran) ? String(num(d.ran)) : num(d.billed) && stRate(guess) ? String(Math.round(num(d.billed)/stRate(guess))) : "")+'"><span class="fhelp" id="sd_ran_h"></span>')
       +'<div class="two">'+box("sd_gross", "gross", 'Gross <span class="req" aria-hidden="true">*</span>', d.gross)+box("sd_fee", "fee", "Admin fee", d.fee)+'</div>'
-      +'<div class="two">'+box("sd_esc", "escrow", "Escrow", d.escrow, num(d.trucks) ? esc(plural(num(d.trucks), "uncovered truck")) : null)+box("sd_other", "other", "Other deductions", num(d.other)<0 ? "" : d.other, null)+'</div>'
+      +'<div class="two">'+box("sd_esc", "escrow", "Escrow", d.escrow, num(d.trucks) ? esc(plural(num(d.trucks), "uncovered truck")) : null)+box("sd_other", "other", "Other deductions", num(d.other)<0 ? "" : d.other, "")+'</div>'
       +'<div class="two">'+box("sd_tolls", "tolls", "Tolls they added", d.tolls, "")+box("sd_net", "net", "Deposited", d.net)+'</div>'
       +'<label class="ck-line" for="sd_out" id="sd_outw" hidden><input type="checkbox" id="sd_out" name="out"> The tolls are on top, not in the gross</label>'
       +'<label class="ck-line" for="sd_ref" id="sd_refw" hidden><input type="checkbox" id="sd_ref" name="ref"'+(st && st.back==="refund" ? ' checked' : '')+'> It wasn’t tolls: they paid back a charge they took out before</label>'
@@ -13921,7 +13928,7 @@ function stmtDialog(st, pre, file){
          the gross less the fee and escrow means they added money (plus): with the tolls typed, what they took out is worked out, and the other way round. The
          statement's own number for both together, typed in as a deduction, is put right. Tolls can also be in the gross, or in the deductions when those still
          came out (E.out) */
-      f._tolls=String(d.tolls||"").trim()!==""; f._outSet=!!st; E.out.checked=!!st && num(st.tollOut)>0; f._dt=false;
+      f._tolls=String(d.tolls||"").trim()!==""; f._outSet=!!st; E.out.checked=!!st && num(st.tollOut)>0; f._dt=!!st && st.tookSaid==="1";
       const r2=n=>Math.round(n*100)/100, same=(a, b)=>Math.abs(a-b)<0.015;
       const check=now=>{
         now=now===true; const busy=["gross","fee","escrow","net","other"].some(k=>here(E[k])) && !now, inTolls=here(E.tolls) && !now;
@@ -13933,7 +13940,7 @@ function stmtDialog(st, pre, file){
         /* the deductions box holding the statement's own number for both together (with its minus or not) isn't what they took out */
         if(!busy && (n2("other")<0 || (plus && n2("other")>0 && same(n2("other"), X)))){ f._dt=false; put("other", 0); }
         /* what they took out typed, and not the tolls: the tolls are the rest */
-        if(plus && !f._tolls && !inTolls && !busy && f._dt && n2("other")>0 && !E.ref.checked) put("tolls", n2("other")+X);
+        if(plus && !f._tolls && !inTolls && !busy && f._dt && n2("other")>0 && !E.ref.checked) { put("tolls", n2("other")+X); f._ta=true; } else if(f._tolls) f._ta=false;
         const tl=Math.max(0, n2("tolls")), D0=Math.max(0, n2("other"));
         if(!f._outSet) E.out.checked=tl>0 && !plus && !hit && (tollsAmong(E.detail.value) || (said && same(D0-tl, -X) && !same(D0, -X)));
         const among=tl>0 && (plus || E.out.checked);
@@ -13941,6 +13948,9 @@ function stmtDialog(st, pre, file){
         else if(tl===0 && f._da && !f._dt && !busy){ put("other", -X); f._da=false; }   /* the tolls taken out again: what it was without them */
         const D=Math.max(0, n2("other")), calc=r2(A-D+(among ? tl : 0)), unsaid=plus && tl===0 && (D===0 || E.ref.checked), adds=!said || Math.abs(calc-num(E.net.value))<0.02 || unsaid || (among && tl<X && D===0), took=said && (plus || among) ? r2(tl-X) : D, net=said ? num(E.net.value) : calc;
         const dd=r2(g-(among ? 0 : tl)-b), out=[]; f._v={g:g, fe:fe, es:es, net:net, calc:calc, adds:adds, among:among ? tl : 0, tl:tl, took:took, D:D, plus:plus, X:X};
+        /* the statement's own number, so it can be found (the owner, 2026-12-02, of the box left empty: "so wheres the 1600 now?") */
+        { const printed=num(pre.other)<0 && same(-num(pre.other), X) ? "The statement prints −"+money2(X)+" here: " : "";
+          $("#sd_other_h", f).textContent=!plus ? "" : among ? (printed ? printed+money2(tl)+" in tolls less this." : "") : E.ref.checked ? (printed ? printed+"what they paid back." : "") : (printed ? printed+"what they added less what they took out. " : "")+"Type the tolls and this fills in."; }
         $("#sd_outw", f).hidden=!(tl>0) || plus; $("#sd_refw", f).hidden=!(plus && tl===0);
         /* which toll reports it could be, and what that says they took out */
         const picks=plus ? W.steps.filter(x=>x.run>X-0.005) : [];
@@ -13950,6 +13960,8 @@ function stmtDialog(st, pre, file){
         if(g && !adds){ const fix=among ? r2(tl-X) : r2(-X);
           out.push(["bad", "alert", "These don’t add up: "+sumUp+" is "+money2(calc)+", and it says "+money2(net)+" deposited.", fix>=0 && !same(fix, D) ? ' <button type="button" class="hlink" data-sd-fix="'+fix.toFixed(2)+'">Make Other deductions '+money2(fix)+'</button>' : '']); }
         else if(unsaid) out.push(["", "info", E.ref.checked ? "Counted as "+money2(X)+" less taken out." : "They deposited "+money2(X)+" more than the gross less the fee and escrow, so they added money. If it’s tolls, type the amount in Tolls they added, and the app works out what they took out. Or add it now and fill that in later."]);
+        /* (the owner, 2026-12-02: "where did u get what they took out from? 2,644.75") worked out from the other number, so it always adds up and proves nothing */
+        else if(among && took>0.005 && (!f._dt || f._ta)) out.push(["", "info", (f._dt ? money2(tl)+" in tolls was worked out: what they took out plus the "+money2(X)+" more they deposited." : money2(D)+" taken out was worked out: "+money2(tl)+" in tolls "+(X>0 ? "less "+money2(X) : "plus "+money2(-X))+".")+" The statement doesn’t print it, so check it with "+payerName(E.payer.value)+". "+capFirst(sumUp)+" is the "+money2(net)+" deposited."]);
         else if(among) out.push(["ok", "checkCircle", "It adds up: "+sumUp+" is "+money2(net)+"."+(took<-0.005 ? " The other "+money2(-took)+" they added isn’t said." : "")]);
         if(g && b) out.push(Math.abs(dd)<1 ? ["ok", "checkCircle", "Matches "+rw+(tl ? ", plus "+money2(tl)+" in tolls" : "")+"."] : dd>0 ? ["over", "info", money2(dd)+" over "+rw+(stmtExtras([{detail:E.detail.value}]).text ? ": "+stmtExtras([{detail:E.detail.value}]).text : "")+(tl ? ", plus "+money2(tl)+" in tolls" : "")+"."]
           : ["bad", "alert", money2(-dd)+" short of "+rw+(baseShort(E.detail.value, g-(among ? 0 : tl), b) ? ". "+baseShort(E.detail.value, g-(among ? 0 : tl), b) : inRoutes(-dd, r) ? ": about "+plural(inRoutes(-dd, r), "route")+" not paid" : "")+"."]);
@@ -13997,7 +14009,7 @@ function stmtDialog(st, pre, file){
       /* routes typed are kept as routes (ran) and, for versions before 1.26.1, as dollars (billed) */
       const ranN=f._typed ? Math.max(0, Math.round(num(E.ran.value))) : 0, rate=stRate(pk);
       Object.assign(x, {payer:name, no:no, weekEnd:wk, mon:mon, paid:parseISO(E.paid.value) ? E.paid.value : "", ran:ranN ? String(ranN) : "", billed:ranN && rate ? (ranN*rate).toFixed(2) : "",
-        gross:(g+among).toFixed(2), fee:fe.toFixed(2), escrow:es.toFixed(2), other:v.took.toFixed(2), net:net.toFixed(2), tolls:tl ? tl.toFixed(2) : "", tollOut:among ? among.toFixed(2) : "", back:v.took<-0.005 && !tl && E.ref.checked ? "refund" : "", detail:det, trucks:(det.match(/(\d+)\s+uncovered truck/i)||[])[1]||String(x.trucks||""),
+        gross:(g+among).toFixed(2), fee:fe.toFixed(2), escrow:es.toFixed(2), other:v.took.toFixed(2), net:net.toFixed(2), tolls:tl ? tl.toFixed(2) : "", tollOut:among ? among.toFixed(2) : "", tookSaid:among && f._dt && v.D>0 ? "1" : "", back:v.took<-0.005 && !tl && E.ref.checked ? "refund" : "", detail:det, trucks:(det.match(/(\d+)\s+uncovered truck/i)||[])[1]||String(x.trucks||""),
         file:x.file || (file ? file.name : "")});
       if(E.settled) x.settled=E.settled.checked ? (x.settled || todayISO()) : "";
       /* money put in by hand for that week: the statement takes its place */
