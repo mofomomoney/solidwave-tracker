@@ -413,7 +413,7 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .dlg-b .three{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
 .tk-hint{margin-top:-6px}
 .ck-line{display:flex;align-items:center;gap:10px;min-height:32px;font-weight:600;cursor:pointer}
-.ck-line input{width:18px;height:18px;accent-color:var(--accent-strong)}
+.ck-line input{flex:0 0 auto;width:18px;height:18px;accent-color:var(--accent-strong)}
 /* the photo window: the pictures among a driver's documents, and the circle the face is framed in */
 .ph-docs{display:flex;flex-wrap:wrap;gap:10px}
 .ph-doc{width:132px;display:flex;flex-direction:column;gap:6px;padding:6px;border:1.5px solid var(--border);border-radius:11px;background:var(--surface);text-align:left}
@@ -987,6 +987,7 @@ button.zp-l{font:inherit;cursor:pointer}
 .st-check{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:14px;line-height:1.45;color:var(--text);margin:2px 0 4px}
 .st-check.bad{background:var(--danger-soft)} .st-check.over{background:var(--amber-soft)} .st-check.ok{background:var(--green-soft)}
 .st-check svg.i{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
+.sd-tp{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:4px} .sd-tp .hlink{margin-left:-4px}
 /* a statement that lists its days */
 .rmt-top{display:grid;gap:1px}
 .rmt-top b{font:700 34px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--green)}
@@ -2597,6 +2598,15 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.38.1",
+    "date": "2026-12-02",
+    "notes": [
+      "Settlements: a statement that deposits more than its gross less the fee and escrow can be added. That happens when its Other Deductions is a minus. It asks what they gave back: tolls, a charge they took out before, or not sure yet. You can say it later.",
+      "Settlements: uploaded the wrong one? Open it and press Delete to take it back out, with everything it added: its numbers, its PDF (kept in the Trash 15 days) and any stores no one works at. If they send a corrected one, add it and it takes the old one's place.",
+      "Settlements: when a week is short and there's fuel surcharge in it, it also says how short the base pay is on its own."
+    ]
+  },
   {
     "version": "1.38.0",
     "date": "2026-12-02",
@@ -9728,7 +9738,7 @@ function tally(L, flt, from, to){
     add(T.act, "in", adj); T.settleIn+=adj; T.held+=s.escrow*share;
     /* split for the page: what was billed next to the days here, and the statement next to what was billed */
     if(b.amt){ T.settleBill+=(b.amt-all)*share; T.settleOver+=(s.gross-s.tolls-b.amt)*share; } else T.settleDays+=adj;
-    add(T.act, "fee", s.fee*share); add(T.act, "taken", s.other*share);
+    add(T.act, "fee", s.fee*share); { const gb=givenBack(g.list); add(T.act, "taken", (s.other+gb.unsaid)*share); }   /* given back for a charge is less taken out; with nothing said, it's neither */
     T.routes.forEach(R=>[["truckRent", R.f.truckVendor], ["trailerRent", R.f.trailerVendor]].forEach(([k, v])=>{
       const a=R.act[k]||0; if(a && mine(v)){ R.act[k]=0; add(T.act, k, -a); add(T.act, k+"|"+v, -a); }
     }));
@@ -10000,7 +10010,7 @@ function weekCosts(T, pks){
   const A=T.act, extra=A["s|extra"]||0, one=xs=>xs.length===1 ? xs[0] : "", stN=one([...new Set((T.settle||[]).map(x=>x.name))]), feeK=one(pks.filter(k=>feeRate(k))), feeN=feeK ? payerName(feeK) : "";
   return [["driver", "Driver compensation", (A.driver||0)+extra], ["fuel", "Fuel", A.fuel||0], ["ins", "Insurance", A.insurance||0], ["rent", "Recorded rentals", (A.truckRent||0)+(A.trailerRent||0)],
     ["fee", (feeN || stN ? (feeN || stN)+"’s fee" : "Companies’ fees")+(feeK ? " ("+(Math.round(feeRate(feeK)*10000)/100)+"%)" : ""), A.fee||0], ["taken", "Taken out by "+(stN || "the companies"), A.taken||0], ["other", "Other costs", (A.surprise||0)-extra]]
-    .map(p=>({k:p[0], l:p[1], v:Math.round(p[2])})).filter(p=>p.v>0);
+    .map(p=>({k:p[0], l:p[0]==="taken" && p[2]<0 ? "Given back by "+(stN || "the companies") : p[1], v:Math.round(p[2])})).filter(p=>p.v>0 || (p.k==="taken" && p.v<0));
 }
 
 /* ============================================================
@@ -10371,7 +10381,7 @@ function vMoneyWeek(){
   if(!T.routes.length && !(whole && (T.idle || T.act.surprise || T.loose))){
     const any=S.routes.some(r=>r.stage===runKey()), paidOnly=(L.settle||[]).filter(g=>!flt.payer || g.pk===flt.payer);
     /* a week paid for before its stores and drivers were in the app: what the statement says */
-    if(paidOnly.length && !flt.store) return moneyBar()+paidOnly.map(g=>'<div class="board-hint">'+ic("dollar")+'<span><b>'+esc(g.name)+' paid '+money2(g.s.gross)+' for this week</b>'+(g.s.other ? ' and took out '+money2(g.s.other) : '')+'. No one in the app worked it, so there are no days or costs to set it beside.</span>'
+    if(paidOnly.length && !flt.store) return moneyBar()+paidOnly.map(g=>'<div class="board-hint">'+ic("dollar")+'<span><b>'+esc(g.name)+' paid '+money2(g.s.gross-g.s.tollOut)+' for this week</b>'+(g.s.other ? ' and took out '+money2(g.s.other) : '')+'. No one in the app worked it, so there are no days or costs to set it beside.</span>'
       +'<button type="button" class="btn sm" data-act="st-open" data-v="'+esc(g.list[0].id)+'">'+ic("note")+'See the statement</button></div>').join("");
     return moneyBar()+'<div class="board-hint">'+ic("dollar")+'<span><b>No running routes '+(any ? "here this week" : "yet")+'.</b> This page counts the routes in '+esc(stageOf("route", runKey()).name)
       +': what each one is paid a day, and its driver, truck and trailer.</span>'
@@ -10401,7 +10411,7 @@ function vMoneyWeek(){
   const tile=(lbl, val, sub, vc, sc)=>'<div class="fo-m"><span>'+lbl+'</span><b'+(vc ? ' class="'+vc+'"' : '')+'>'+val+'</b><small'+(sc ? ' class="'+sc+'"' : '')+'>'+esc(sub)+'</small></div>';
   /* the bar: each part's width is its amount, and all it says is in the list under it */
   const pct=v=>rev>0 ? (100*v/rev).toFixed(1)+"%" : "", whole1=rev>0 && rem>=0;
-  const seg=parts.map(p=>({k:p.k, l:p.l, v:p.v})).concat(whole1 && rem>0 ? [{k:"left", l:"Remaining"+(sofar || T.unpaid>=1 || attn.some(a=>a.cost) ? " before unrecorded costs" : ""), v:rem}] : []);
+  const seg=parts.filter(p=>p.v>0).map(p=>({k:p.k, l:p.l, v:p.v})).concat(whole1 && rem>0 ? [{k:"left", l:"Remaining"+(sofar || T.unpaid>=1 || attn.some(a=>a.cost) ? " before unrecorded costs" : ""), v:rem}] : []);
   const bar=rev>0 && seg.length ? '<div class="fo-bar" role="img" aria-label="'+esc("Revenue of "+usd(rev)+": "+seg.map(p=>p.l+" "+usd(p.v)+" ("+pct(p.v)+")").join(", "))+'">'
     +seg.map(p=>'<span style="flex:'+Math.max(1, p.v)+' 1 0;--c:var(--fo-'+p.k+')" data-tip="'+esc(p.l+": "+usd(p.v)+" · "+pct(p.v))+'"></span>').join("")+'</div>' : '';
   const line=(k, lbl, v, note, cls)=>'<li'+(cls ? ' class="'+cls+'"' : '')+'><i aria-hidden="true"'+(k ? ' style="--c:var(--fo-'+k+')"' : '')+'></i><span>'+esc(lbl)+(note ? ' <small>'+esc(note)+'</small>' : '')+'</span><b>'+usd(v)+'</b><em>'+pct(v)+'</em></li>';
@@ -10548,19 +10558,20 @@ function mnWeekDiff(L, T, flt, attn){
   /* each company's statement for the week: what it paid, over or under the bill, and why when it says */
   (T.settle||[]).forEach(x=>{
     const s=x.s, nm=esc(x.name), nos=x.list.map(y=>y.no).filter(Boolean), b=billedOf(x.pk, L.mon, x.list), ex=stmtExtras(x.list), tk=stmtTaken(x.list);
-    li("i", "note", '<b>'+nm+'’s statement'+(nos.length ? " "+esc(nos.join(", ")) : "")+'</b>: '+money2(s.gross)+' gross'+(s.tolls ? ' (with '+money2(s.tolls)+' in tolls paid back)' : '')+(s.fee || !stDays(x.list) ? ', '+money2(s.fee)+' fee' : '')
-      +(s.escrow ? ', '+money2(s.escrow)+' escrow (held by '+nm+', not counted as spent)' : '')+(s.other ? ', '+money2(s.other)+' taken out'+(tk ? ' ('+esc(tk)+')' : '') : '')
+    li("i", "note", '<b>'+nm+'’s statement'+(nos.length ? " "+esc(nos.join(", ")) : "")+'</b>: '+money2(s.gross-s.tollOut)+' gross'+(s.tolls && s.tollOut ? ', '+money2(s.tolls)+' in tolls paid back' : s.tolls ? ' (with '+money2(s.tolls)+' in tolls paid back)' : '')+(s.fee || !stDays(x.list) ? ', '+money2(s.fee)+' fee' : '')
+      +(s.escrow ? ', '+money2(s.escrow)+' escrow (held by '+nm+', not counted as spent)' : '')+(s.other<0 ? ', '+money2(-s.other)+' given back'+(givenBack(x.list).unsaid ? ' (not said what for)' : '') : s.other ? ', '+money2(s.other)+' taken out'+(tk ? ' ('+esc(tk)+')' : '') : '')
       +', '+money2(s.net)+' deposited. <button type="button" class="hlink" data-act="ops-settle" data-v="'+esc(x.pk)+'">Open Settlements</button>');
     const C=stCompare(x.pk, x.list), d=C ? C.over : b.amt ? s.gross-s.tolls-b.amt : 0, r=byStop(x.pk) ? 0 : stRate(x.pk), gap=b.amt ? b.amt-x.all : 0;
     /* a week not marked in Operations: the days here are a guess, and the routes run say otherwise */
     if(b.amt && Math.abs(gap)>=1) li("i", "info", '<b>You ran '+(b.routes ? plural(b.routes, "route")+' ('+money2(b.amt)+')' : money2(b.amt)+' of routes')+', '+money2(Math.abs(gap))+(gap<0 ? " less" : " more")+' than these days</b> ('+money2(x.all)+')'
       +(gap<0 ? ': mark the week in Operations, so the days that didn’t run come off. <button type="button" class="hlink" data-act="ops-goweek" data-v="'+L.mon+'">Open the week</button>' : '.'));
     /* paid less than the routes run, not settled, and not a day marked as not paid: it's still owed, and needs attention */
-    const shy=stShy(x.pk, L.mon, x.list, flt.store);
+    const shy=stShy(x.pk, L.mon, x.list, flt.store), gb=givenBack(x.list);
+    if(gb.unsaid) attn.push({t:"Money given back", s:x.name+" gave back "+money2(gb.unsaid)+" and the statement doesn’t say what for", a:'data-act="st-open" data-v="'+esc(gb.id)+'"'});
     if(C && C.away>=1 && !flt.store) li("i", "store", '<b>'+money2(C.away)+' of it is for places not in the app</b>: '+esc(niceList(C.rows.filter(o=>o.st==="away").map(o=>o.name)))+'. Add their stores and drivers, and their days and costs are counted too.');
     if(shy) attn.push({t:"Short settlement", s:x.name+" paid "+money2(shy)+" less than "+ranWords(b), a:'data-act="ops-settle" data-v="'+esc(x.pk)+'"'});
     else if(b.amt && Math.abs(d)>=1) li(d>0 ? "i" : "x", d>0 ? "info" : "alert", '<b>'+nm+' paid '+money2(Math.abs(d))+(d>0 ? " more" : " less")+' than '+esc(ranWords(b))+'</b> ('+money2(b.amt)+')'
-      +(d>0 ? (ex.text ? ': '+esc(ex.text) : '')+'.' : r ? ': about '+plural(Math.max(1, Math.round(-d/r)), "route")+'.' : '.'));
+      +(d>0 ? (ex.text ? ': '+esc(ex.text) : '')+'.' : inRoutes(-d, r) ? ': about '+plural(inRoutes(-d, r), "route")+'.' : '.'));
     /* RAS pays Ryder for a truck and takes it out: the same truck's rent in Fleet would count it twice */
     if(/ryder/i.test(x.list.map(y=>y.detail).join(" "))){
       const run=runKey(), rv=S.trucks.filter(t=>!isClosed(t) && /ryder/i.test(t.vendor||"") && truckMonthly(t)>0 && !String((t.cost||{}).takenBy||"").trim() && (truckOnRent(t) || S.routes.some(r=>r.truckId===t.id && r.stage===run)));
@@ -10695,7 +10706,7 @@ function vMoneyCosts(){
   /* what the companies keep: their fee, and what their statements took out for their own trucks and trailers */
   if((R.plan.fee||0)>0.5 || (R.act.fee||0)>0.5) rows.push({k:"fee", name:"Company fees", sub:"their share of what they pay", plan:R.plan.fee||0, act:R.act.fee||0, planned:1});
   if(Math.abs(R.act.taken||0)>0.5) rows.push({k:"taken", name:"Taken out by companies", sub:"their trucks and trailers, from their statements", plan:0, act:R.act.taken||0, planned:1});
-  const shownRows=u.type ? rows.filter(x=>x.k===u.type) : rows.filter(x=>x.plan>0.5 || x.act>0.5);
+  const shownRows=u.type ? rows.filter(x=>x.k===u.type) : rows.filter(x=>x.plan>0.5 || Math.abs(x.act)>0.5);
   const spent=R.actOut, sur=R.surprise.filter(x=>x.e.type!=="extra"), surSum=sur.reduce((n, x)=>n+x.amt, 0);
   const big=rows.reduce((a, x)=>x.act>(a ? a.act : 0) ? x : a, null);
   const d=spent-R.planOut;
@@ -10705,7 +10716,7 @@ function vMoneyCosts(){
     +mnHead("blue", "chart", "Biggest cost", big ? esc(big.name)+(big.sub ? '<small>'+esc(big.sub)+'</small>' : '') : "–", big && spent ? usd(big.act)+" · "+Math.round(big.act/spent*100)+"% of what you spent" : "", "", "")
     +'</div>';
   const t=x=>{ const df=x.act-x.plan, pct=spent ? Math.round(x.act/spent*100) : 0;
-    return '<div class="r"><span class="nm"><b>'+esc(x.name)+'</b>'+(x.sub ? '<small>'+esc(x.sub)+'</small>' : '')+'<span class="bar" aria-hidden="true"><i style="width:'+Math.min(100, pct)+'%"></i></span></span>'
+    return '<div class="r"><span class="nm"><b>'+esc(x.name)+'</b>'+(x.sub ? '<small>'+esc(x.sub)+'</small>' : '')+'<span class="bar" aria-hidden="true"><i style="width:'+Math.max(0, Math.min(100, pct))+'%"></i></span></span>'
       +'<span class="c">'+(x.plan ? usd(x.plan) : "–")+'</span><span class="c">'+usd(x.act)+'</span><span class="c '+(Math.abs(df)<1 ? "same" : df>0 ? "more" : "less")+'">'+(Math.abs(df)<1 ? "Same" : usdSigned(df))+'</span></div>'; };
   h+='<div class="mw-two"><section class="mw-box ct"><div class="mw-box-h"><h2>By type</h2><span class="n">expected next to what it really cost</span></div>'
     +'<div class="r h"><span>Type</span><span class="c">Expected</span><span class="c">Actual</span><span class="c">Difference</span></div>'
@@ -10842,7 +10853,7 @@ function moneyExport(){
   });
   /* the companies' statements: what they deposited, and how they got there */
   S.settlements.filter(x=>(x.paid || x.weekEnd)>=P.from && (x.paid || x.weekEnd)<=P.end && (!flt.payer || payerKey(x.payer)===flt.payer)).sort((a, b)=>(a.paid||a.weekEnd).localeCompare(b.paid||b.weekEnd)).forEach(x=>{
-    lines.push([x.paid || x.weekEnd, "Statement", "Statement "+(x.no||"")+" · week ending "+x.weekEnd, r2(x.net), "", x.payer, "", x.mon, "gross "+r2(x.gross)+", fee "+r2(x.fee)+", escrow "+r2(x.escrow)+", taken out "+r2(x.other)+(num(x.tolls) ? ", tolls paid back "+r2(x.tolls) : "")]);
+    lines.push([x.paid || x.weekEnd, "Statement", "Statement "+(x.no||"")+" · week ending "+x.weekEnd, r2(x.net), "", x.payer, "", x.mon, "gross "+r2(num(x.gross)-num(x.tollOut))+", fee "+r2(x.fee)+", escrow "+r2(x.escrow)+", taken out "+r2(x.other)+(num(x.tolls) ? ", tolls paid back "+r2(x.tolls) : "")]);
   });
   const blob=new Blob(["﻿"+lines.map(l=>l.map(q).join(",")).join("\r\n")], {type:"text/csv"});
   const a=document.createElement("a");
@@ -13064,8 +13075,12 @@ async function invoiceOut(kind, inv){
    or typed in, next to what was billed for that week. Financials counts them: the gross over or under the days is
    money in, the fee and what they took out (their own trucks and trailers) are money out, escrow is held ---------- */
 function stmts(pk, mon){ return S.settlements.filter(x=>payerKey(x.payer)===pk && (!mon || x.mon===mon)); }
+/* tolls paid back among the deductions, not in the gross (1.38.1, the owner, 2026-12-02, of statement 1955: "Not sure how we came out above the
+   settlement but there it is. I need the app to let me deposit"): tollOut. They're kept in both the gross and what was taken out, so the gross less
+   the tolls is still what the routes paid, and what was taken out is the trucks and the rest. As it's printed, both are less by it */
+function tollsAmong(det){ const xs=String(det||"").split("|").map(x=>x.trim()), i=xs.findIndex(x=>/\btolls?\b|e-?z-?pass/i.test(x)); return i>=0 && xs.slice(0, i).some(x=>/ryder|penske|rental|balance due|facilitation|trailer|mof+et|muf+et/i.test(x)); }
 function stmtSum(list){
-  const o={gross:0, fee:0, escrow:0, other:0, net:0, tolls:0};
+  const o={gross:0, fee:0, escrow:0, other:0, net:0, tolls:0, tollOut:0};
   (list||[]).forEach(x=>Object.keys(o).forEach(k=>{ o[k]+=num(x[k]); }));
   Object.keys(o).forEach(k=>{ o[k]=Math.round(o[k]*100)/100; });
   return o;
@@ -13088,7 +13103,7 @@ function ranWords(b){ return b && b.routes ? "the "+plural(b.routes, "route")+" 
 /* a company's fee: the share of the gross its last statement took (RAS: 2.75%) */
 function feeRate(pk){
   const l=stmts(pk).filter(x=>num(x.gross)>0 && num(x.fee)>0).sort((a, b)=>b.mon.localeCompare(a.mon))[0];
-  return l ? num(l.fee)/num(l.gross) : 0;
+  return l ? num(l.fee)/(num(l.gross)-num(l.tollOut)) : 0;
 }
 /* a company's day rate: what most of its routes are paid a day */
 function stRate(pk){
@@ -13111,6 +13126,12 @@ function stmtExtras(list){
   fuel=Math.round(fuel*100)/100; miles=Math.round(miles*10)/10;
   return {fuel:fuel, miles:miles, other:other, text:[fuel ? "fuel surcharge "+money2(fuel)+" ("+miles+" miles)" : ""].concat([...new Set(other)]).filter(Boolean).join(", ")};
 }
+/* short of the routes run with a fuel surcharge in it: what the base pay alone is short by (the owner's 1955: $289.95 short was $535.00) */
+function baseShort(det, gross, ran){ const fu=stmtExtras([{detail:det}]).fuel, d=ran-(gross-fu); return fu>=1 && ran && d>1 ? "That’s with "+money2(fu)+" of fuel surcharge in it: the base pay alone is "+money2(gross-fu)+", "+money2(d)+" short" : ""; }
+/* what some statements gave back beyond what they took out: a charge taken out before (refund), and what nobody's said yet (unsaid, and its statement) */
+function givenBack(list){ const o={refund:0, unsaid:0, id:""}; (list||[]).forEach(x=>{ const v=num(x.other); if(v>-0.005) return; if(x.back==="refund") o.refund-=v; else{ o.unsaid-=v; o.id=x.id; } }); return o; }
+/* an amount in whole routes, when it's close to some (within a fifth of one): $289.95 at $775 a route isn't one */
+function inRoutes(x, r){ const n=r>0 ? Math.round(x/r) : 0; return n>0 && Math.abs(x-n*r)<=r*0.2 ? n : 0; }
 /* what a statement took out, in a few words: "Ryder truck 713342, trailer and Moffett" */
 function stmtTaken(list){
   const out=[];
@@ -13195,13 +13216,15 @@ const MONTHS_RE="(?:January|February|March|April|May|June|July|August|September|
 function readStatement(text, fileName){
   const lines=String(text||"").split("\n").map(s=>s.trim()).filter(Boolean), flat=lines.join(" ");
   const amt=re=>{ const m=flat.match(re); return m ? num(m[1]).toFixed(2) : ""; };
+  /* "Other Deductions - $188.00" took it out; "- $-1,166.90" (the owner's 1955, 2026-12-02) gave it back */
+  const off=re=>{ const m=flat.match(re); return m ? ((m[1] ? -1 : 1)*num(m[2])).toFixed(2) : ""; };
   const day=t=>{ const d=t ? new Date(t) : null; return d && !isNaN(d) ? isoOf(d) : ""; };
   const wk=(flat.match(new RegExp("Week ended ("+MONTHS_RE+")", "i"))||[])[1]||"";
   const paid=(flat.match(new RegExp(MONTHS_RE, "g"))||[]).find(x=>x!==wk)||"";
   const ci=lines.findIndex(x=>/Carrier Transaction Receipt/i.test(x)), cl=ci<0 ? "" : lines[ci].replace(/\s*Carrier Transaction Receipt.*$/i, "").trim() || (ci>0 && !new RegExp("^"+MONTHS_RE+"$").test(lines[ci-1]) ? lines[ci-1] : "");
   const o={company:cl, no:(String(fileName||"").match(/_(\d+)(?:[-_ (]+\d+\)?)?\.pdf$/i)||[])[1]||"", weekEnd:day(wk), paid:day(paid),
-    gross:amt(/Gross Settlement\s*\$?\s*([\d,]+\.\d{2})/i), fee:amt(/Admin Fee\s*-?\s*\$?\s*([\d,]+\.\d{2})/i), escrow:amt(/Escrow\s*-\s*\$?\s*([\d,]+\.\d{2})/i),
-    other:amt(/Other Deductions\s*-?\s*\$?\s*([\d,]+\.\d{2})/i), net:"", trucks:(flat.match(/(\d+)\s+uncovered truck/i)||[])[1]||"",
+    gross:amt(/Gross Settlement\s*\$?\s*([\d,]+\.\d{2})/i), fee:off(/Admin Fee\s*-?\s*\$?\s*([-−(])?\s*\$?\s*([\d,]+\.\d{2})/i), escrow:off(/Escrow\s*-\s*\$?\s*([-−(])?\s*\$?\s*([\d,]+\.\d{2})/i),
+    other:off(/Other Deductions\s*-?\s*\$?\s*([-−(])?\s*\$?\s*([\d,]+\.\d{2})/i), net:"", trucks:(flat.match(/(\d+)\s+uncovered truck/i)||[])[1]||"",
     tolls:amt(/(?:\btolls?\b|e-?z-?pass)[^|$]{0,60}?\$\s?([\d,]+\.\d{2})/i),
     detail:((flat.match(new RegExp("Week ended "+MONTHS_RE+"\\s*(.*?)\\s*(?:Centro Group|DESCRIPTION|Gross Settlement|$)", "i"))||[])[1]||"").trim()};
   /* what was deposited: the amount that's the gross less the rest, else the last one on the page */
@@ -13370,7 +13393,7 @@ function stmtDaysDialog(st, r, file){
   const recs=isNew ? remitWeeks(r) : stGroup(st), one=recs[0], sum=stmtSum(recs), bits=k=>[].concat(...recs.map(x=>Array.isArray(x[k]) ? x[k] : [])), adds=bits("adds"), took=bits("took"), links=new Map(), keepOk=!!file && CLOUD && CL.user;
   const cur=st ? payerKey(st.payer) : hit ? hit[0] : r.company ? payerKey(r.company) : stPayer() || names[0][0], no0=st ? st.no : r.no, d1=k=>fmtDay(k, {month:"short", day:"numeric"}), onWk=recs.length>1 ? recs.find(x=>(x.took||[]).length || (x.adds||[]).length) : null;
   const line=(l, a, more)=>'<div class="ws-r"><span class="ws-n">'+l+'</span><span class="ws-a">'+a+'</span>'+(more||'')+'</div>', part=(ttl, total, rows)=>'<section><div class="ws-h"><h3>'+ttl+'</h3><b>'+total+'</b></div><div class="ws-list">'+rows+'</div></section>';
-  dialog({title:isNew ? "Statement read from the PDF" : payerName(cur)+"’s statement"+(st.no ? " "+st.no : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-days" : "st-days-edit", wide:true, cls:"rmt",
+  dialog({title:isNew ? "Statement read from the PDF" : payerName(cur)+"’s statement"+(st.no ? " "+noText(st.no) : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-days" : "st-days-edit", wide:true, cls:"rmt",
     extra:isNew ? '' : '<button type="button" class="btn danger left" data-st-del>'+ic("trash")+'Delete</button>',
     body:'<div class="rmt-top"><span>'+(sum.net>=0 ? "Deposited" : "Owed back")+'</span><b>'+money2(Math.abs(sum.net))+'</b><span>For '+esc(parseISO(one.from) && parseISO(one.to) ? d1(one.from)+" – "+fmtDay(one.to, {month:"short", day:"numeric", year:"numeric"}) : stFor(one))+'</span></div>'
       +(isNew ? '<div class="two">'+mnFld("sr_payer", "Paid by", '<select id="sr_payer" name="payer" class="inp">'+names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===cur ? " selected" : "")+'>'+esc(x[1])+'</option>').join("")+'</select>') : '<div class="two">')
@@ -13411,20 +13434,20 @@ function stmtDaysDialog(st, r, file){
         $("#srNot", f).innerHTML=none.length ? '<div class="ws-h"><h3>Not on it</h3></div><div class="ws-list">'+none.map(o=>line('<b>'+esc(named(o))+'</b><small>'+esc("You ran "+plural(o.n, "route")+" there in those weeks. "+(isNew ? "If it’s on another settlement, add that one too." : "It’s on no settlement yet."))+'</small>', money2(o.ran))).join("")+'</div>' : '';
         if(!isNew) return;
         /* money put in by hand for its weeks, and a statement typed in for one: this counts instead. One that paid the same place the same day would count twice */
-        const man=S.money.filter(e=>e.kind==="in" && recs.some(x=>e.forKey==="pay:"+pk+":"+x.mon)), hand=f._hand=mates.filter(x=>!x.file && !stDays([x])), read=mates.filter(x=>x.file && !stDays([x])), mine=new Set([].concat(...recs.map(x=>x.lines.map(l=>l.d+"|"+placeOf(l.p).id)))), twice=also.filter(x=>x.lines.some(l=>mine.has(l.d+"|"+placeOf(l.p).id)));
+        const man=S.money.filter(e=>e.kind==="in" && recs.some(x=>e.forKey==="pay:"+pk+":"+x.mon)), hand=f._hand=mates.filter(x=>!x.file && !stDays([x])), read=mates.filter(x=>x.file && !stDays([x])), mine=new Set([].concat(...recs.map(x=>x.lines.map(l=>l.d+"|"+placeOf(l.p).id)))), twice=f._twice=also.filter(x=>x.lines.some(l=>mine.has(l.d+"|"+placeOf(l.p).id)));
         const warn=xs=>[...new Set(xs.map(x=>x.no || stFor(x)))].join(" and ");
         $("#srOld", f).innerHTML=(man.length ? '<label class="ck-line" for="sr_rep"><input type="checkbox" id="sr_rep" name="replace" checked> '+esc("Take out the "+money2(man.reduce((n, e)=>n+num(e.amount), 0))+" you put in by hand for "+(recs.length>1 ? "those weeks" : "that week")+": the statement counts instead")+'</label>' : '')
           +(hand.length ? '<label class="ck-line" for="sr_typed"><input type="checkbox" id="sr_typed" name="typed" checked> '+esc("Take out the statement typed in before ("+money2(stmtSum(hand).gross)+"): this one counts instead")+'</label>' : '')
-          +(twice.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("Statement "+warn(twice)+" already paid some of these same days. If this is the same money, don’t add it: both would count.")+'</span></p>' : read.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("Statement "+warn(read)+" is already in for "+(recs.length>1 ? "one of those weeks" : "that week")+". Both will count.")+'</span></p>' : '');
+          +(twice.length ? '<label class="ck-line" for="sr_twice"><input type="checkbox" id="sr_twice" name="twice"'+(f._swap===false ? '' : ' checked')+'> '+esc("Take out statement "+warn(twice)+", which already paid some of these same days: this one replaces it. Untick it if they’re two payments, and both count")+'</label>' : read.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("Statement "+warn(read)+" is already in for "+(recs.length>1 ? "one of those weeks" : "that week")+". Both will count.")+'</span></p>' : '');
       };
       const at=q=>setTimeout(()=>{ const z=$(q, f), b=z && (z.parentElement.querySelector(".fp-btn") || z); if(b) b.focus(); }, 30);
       f.addEventListener("click", ev=>{ const b=ev.target.closest("[data-sr-change]"); if(!b) return; const o=f._C.rows.find(x=>x.k===b.dataset.srChange); openRows.add(b.dataset.srChange); draw(); if(o) at('[data-sr-place="'+CSS.escape([...o.refs.keys()][0])+'"]'); });
       f.addEventListener("change", ev=>{ const s=ev.target.closest ? ev.target.closest("[data-sr-place]") : null;
         if(s){ const said=new Map([].concat(...f._C.rows.map(o=>[...o.refs.values()])).map(x=>[x.id, x.said])), ids=s.dataset.srPlace.split("~~"), own=s.value==="+" || s.value==="-"; if(own) fresh.set(s.dataset.srRow, s.value); ids.forEach(id=>{ if(own) links.delete(id); else if(s.value || said.get(id)) links.set(id, s.value); else links.delete(id); }); draw(); at('[data-sr-place="'+CSS.escape(ids[0])+'"]'); }
-        else if(ev.target===E.payer){ links.clear(); openRows.clear(); fresh.clear(); draw(); } else if(ev.target===E.no) draw(); });
+        else if(ev.target.name==="twice") f._swap=ev.target.checked; else if(ev.target===E.payer){ links.clear(); openRows.clear(); fresh.clear(); draw(); } else if(ev.target===E.no) draw(); });
       draw();
       const del=$("[data-st-del]", f.closest(".dlg") || f);
-      if(del) del.addEventListener("click", ()=>{ close(); const before=snap(); S.settlements=S.settlements.filter(x=>recs.indexOf(x)<0); MNC=null; save(); render(); toast("Statement deleted", {undo:()=>restore(before)}); });
+      if(del) del.addEventListener("click", ()=>{ close(); stmtDelete(st); });
     },
     onOk:f=>{
       const E=f.elements, pk=isNew ? E.payer.value : cur, no=E.no.value.trim(), paid=parseISO(E.paid.value) ? E.paid.value : "", before=snap(), now=Date.now();
@@ -13440,11 +13463,14 @@ function stmtDaysDialog(st, r, file){
         MNC=null; save(); render(); return ()=>toast("Statement saved"+(stores.length ? ", and "+plural(stores.length, "store")+" added" : ""), {undo:()=>restore(before)});
       }
       const name=(names.find(x=>x[0]===pk)||[pk, pk])[1], old=S.settlements.filter(x=>sameStmt(x, pk, no, r)), was=new Map(old.map(x=>[x.mon, x])), key="st"+(pk.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x")+"-"+(no.replace(/[^A-Za-z0-9]+/g, "") || r.from);
-      const out=new Set(old.concat(E.typed && E.typed.checked ? f._hand : []));
+      /* what it takes the place of, whole: an earlier one's every week */
+      const repl=[...new Set([].concat(E.typed && E.typed.checked ? f._hand : [], ...(E.twice && E.twice.checked ? f._twice.map(stGroup) : [])))].filter(x=>old.indexOf(x)<0), out=new Set(old.concat(repl));
       S.settlements=S.settlements.filter(x=>!out.has(x));
       const added=recs.map(w=>{ const p=was.get(w.mon)||{}, x=Object.assign({}, w, {id:recs.length>1 ? key+"-"+w.mon : key, payer:name, no:no, paid:paid, billed:"", ran:"", detail:"", trucks:"", file:file ? file.name : "", docId:p.docId||"", settled:p.settled||"", note:p.note||"", created:p.created||now, updated:now});
         if(recs.length>1) x.grp=key; if(Array.isArray(p.ok)) x.ok=p.ok; S.settlements.push(x); touch(x); return x; });
-      if(E.replace && E.replace.checked) S.money=S.money.filter(e=>!(e.kind==="in" && recs.some(x=>e.forKey==="pay:"+pk+":"+x.mon)));
+      const byHand=E.replace && E.replace.checked ? S.money.filter(e=>e.kind==="in" && recs.some(x=>e.forKey==="pay:"+pk+":"+x.mon)) : []; S.money=S.money.filter(e=>byHand.indexOf(e)<0);
+      /* kept on the first week, so taking it out again puts things back as they were */
+      { const z=added[0], pw=old.find(x=>x.was); if(pw) z.was=pw.was; keepWas(z, byHand, repl); const md=[...new Set([].concat(...old.map(x=>Array.isArray(x.made) ? x.made : []), stores.map(x=>x.id)))]; if(md.length) z.made=md; }
       MNC=null;
       /* a company with no pay days set yet: they follow the statement */
       const rec=payerRec(name), seen=stPayShown(pk), follow=!!seen && (!rec || (!rec.payDay && !rec.lag)) && seen.lag>=0 && seen.lag<=5; if(follow) payTermsSet(name, seen);
@@ -13452,8 +13478,8 @@ function stmtDaysDialog(st, r, file){
       save(); render();
       const keep=keepOk && E.keep && E.keep.checked, lastRec=added[added.length-1], C=stCompare(pk, added), al=added.reduce((n, x)=>n+stAlarms(pk, x.mon, stmts(pk, x.mon)).filter(a=>a.k!=="short").length, 0);
       return ()=>{
-        toast((old.length ? "Statement "+no+" was already here, so it’s updated" : "Statement added")+": "+money2(sum.net)+" deposited"+(stores.length ? ". "+plural(stores.length, "store")+" added: "+cityList(stores) : "")+(C.short>=1 ? ", "+money2(C.short)+" short of the days you ran" : "")+(al ? " · "+plural(al, "alarm") : "")+(follow ? ". Pay days now expects "+name+(seen.every>1 ? " " : " on ")+payWords(seen) : ""), {long:true, undo:()=>restore(before)});
-        if(keep && !docById(lastRec.docId)) attachMnFile(lastRec.id, file, name+" statement"+(no ? " "+no : "")+" · "+(added.length>1 ? stFor(lastRec) : "week ending "+d1(lastRec.weekEnd)), "", "Statement", true);
+        toast((old.length ? "Statement "+no+" was already here, so it’s updated" : "Statement added")+": "+money2(sum.net)+" deposited"+(repl.length ? ". Statement "+[...new Set(repl.map(y=>y.no || "with no number"))].join(" and ")+" is taken out" : "")+(stores.length ? ". "+plural(stores.length, "store")+" added: "+cityList(stores) : "")+(C.short>=1 ? ", "+money2(C.short)+" short of the days you ran" : "")+(al ? " · "+plural(al, "alarm") : "")+(follow ? ". Pay days now expects "+name+(seen.every>1 ? " " : " on ")+payWords(seen) : ""), {long:true, undo:()=>restore(before)});
+        if(keep) stmtFile(lastRec, file, name+" statement"+(no ? " "+no : "")+" · "+(added.length>1 ? stFor(lastRec) : "week ending "+d1(lastRec.weekEnd)));
       };
     }});
 }
@@ -13570,7 +13596,8 @@ function stCheck(pk, mon, list){
   const settled=list.some(x=>x.settled);
   if(settled) return {adj:adj, html:'<span class="due">'+money2(-adj)+' short · settled</span>'+nt};
   const paidN=r ? Math.round((s.gross-s.tolls)/r) : 0, ranN=b.routes || (r ? Math.round(b.amt/r) : 0);
-  return {short:true, adj:adj, html:'<b class="bad">'+money2(-adj)+' short</b>'+(r && ranN && !byStop(pk) ? ': '+esc(payerName(pk))+' paid for '+paidN+' of '+esc(ranWords({routes:ranN})) : '')+nt};
+  const bs=b.amt && Math.abs(adj-d)<1 ? baseShort(list.map(x=>x.detail).join(" | "), s.gross-s.tolls, b.amt) : "";
+  return {short:true, adj:adj, html:'<b class="bad">'+money2(-adj)+' short</b>'+(bs && !inRoutes(-adj, r) ? ': the base pay alone is '+esc(bs.split(", ").pop()) : r && ranN && paidN<ranN && !byStop(pk) ? ': '+esc(payerName(pk))+' paid for '+paidN+' of '+esc(ranWords({routes:ranN})) : '')+nt+tl};
 }
 /* ---------- alarms on a statement (since 1.29; the owner, 2026-11-29: "I want to set up some sort of alarms when I
    receive and submit a settlement in the app. For example it compares to how many routes we ran… Or if we didn't get
@@ -13632,10 +13659,10 @@ function stIssues(pk, mon, list, except){
     const prev=others.find(y=>!(x.grp && y.grp===x.grp) && (y.paid||y.mon)<(x.paid||x.mon) && (Array.isArray(y.took) ? y.took : []).some(z=>tookKey(z)===k)); if(!prev) return;
     const was="“"+t.t+"” ("+money2(t.a)+") was already taken out on "+(prev.no ? "statement "+prev.no : "the statement for "+stFor(prev))+"."; out.push({k:"again:"+k, head:money2(t.a)+" taken out again", text:was, mail:was}); }));
   /* a fee or escrow over what the company's other statements took */
-  const pc=v=>(Math.round(v*10000)/100)+"%", fr=stUsual(others.filter(x=>num(x.gross)>0 && num(x.fee)>0).map(x=>num(x.fee)/num(x.gross)), 0.0001);
-  if(fr && s.gross>0 && s.fee>fr*s.gross+1){ const d=s.fee-fr*s.gross;
-    out.push({k:"fee", head:"admin fee "+money2(d)+" more", text:"The admin fee is "+money2(s.fee)+", "+pc(s.fee/s.gross)+" of the gross. It’s usually "+pc(fr)+" ("+money2(fr*s.gross)+"): "+money2(d)+" more.",
-      mail:"The admin fee is "+money2(s.fee)+" ("+pc(s.fee/s.gross)+" of the gross). It’s usually "+pc(fr)+"."}); }
+  const pc=v=>(Math.round(v*10000)/100)+"%", fr=stUsual(others.filter(x=>num(x.gross)>0 && num(x.fee)>0).map(x=>num(x.fee)/(num(x.gross)-num(x.tollOut))), 0.0001), pg=s.gross-s.tollOut;
+  if(fr && pg>0 && s.fee>fr*pg+1){ const d=s.fee-fr*pg;
+    out.push({k:"fee", head:"admin fee "+money2(d)+" more", text:"The admin fee is "+money2(s.fee)+", "+pc(s.fee/pg)+" of the gross. It’s usually "+pc(fr)+" ("+money2(fr*pg)+"): "+money2(d)+" more.",
+      mail:"The admin fee is "+money2(s.fee)+" ("+pc(s.fee/pg)+" of the gross). It’s usually "+pc(fr)+"."}); }
   const nT=list.reduce((n, x)=>n+num(x.trucks), 0), er=stUsual(others.filter(x=>num(x.trucks)>0 && num(x.escrow)>0).map(x=>num(x.escrow)/num(x.trucks)), 0.01);
   if(er && nT>0 && s.escrow>er*nT+1){ const d=s.escrow-er*nT;
     out.push({k:"escrow", head:"escrow "+money2(d)+" more", text:"Escrow is "+money2(s.escrow)+" for "+plural(nT, "uncovered truck")+". It’s usually "+money2(er)+" a truck: "+money2(d)+" more.",
@@ -13647,7 +13674,7 @@ function stIssues(pk, mon, list, except){
 function stAlarms(pk, mon, list){
   if(!list || !list.length || list.some(x=>x.settled)) return [];
   const ok=new Set([].concat(...list.map(x=>Array.isArray(x.ok) ? x.ok : []))), out=[], ck=stCheck(pk, mon, list);
-  if(ck.short){ const r=byStop(pk) ? 0 : stRate(pk), n=r ? Math.max(1, Math.round(-ck.adj/r)) : 0; out.push({k:"short", head:n ? plural(n, "route")+" not paid" : money2(-ck.adj)+" short", text:"", mail:""}); }
+  if(ck.short){ const r=byStop(pk) ? 0 : stRate(pk), n=inRoutes(-ck.adj, r); out.push({k:"short", head:n ? plural(n, "route")+" not paid" : money2(-ck.adj)+" short", text:"", mail:""}); }
   return out.concat(stIssues(pk, mon, list, "").filter(a=>!ok.has(a.k)));
 }
 /* the alarms still open on the last two months' statements, every company: the Settlements tab's count */
@@ -13717,14 +13744,14 @@ function stLateDialog(key, pk){
 function stBand(pk, w){
   const A=stAlarms(pk, w.mon, w.list); if(!A.length) return "";
   const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=byStop(pk) ? 0 : stRate(pk), sh=A.some(a=>a.k==="short"), id=w.list[0].id, C=stCompare(pk, w.list);
-  const ck=sh ? stCheck(pk, w.mon, w.list) : {}, n=sh && r ? Math.max(1, Math.round(-(ck.adj||0)/r)) : 0, wkEnd=w.list[0].weekEnd || addDays(w.mon, 5);
+  const ck=sh ? stCheck(pk, w.mon, w.list) : {}, n=sh ? inRoutes(-(ck.adj||0), r) : 0, wkEnd=w.list[0].weekEnd || addDays(w.mon, 5);
   let li="";
   if(sh && C) li+=C.rows.filter(o=>o.st==="short").map(o=>'<li class="x">'+ic("xCircle")+'<span><b>'+esc(o.name)+'</b>, '+money2(-o.df)+' short. '+esc(offWords(o))+'.</span></li>').join("");
   else if(sh){
     const inv=invoiceRec(pk, w.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, w.mon).lines;
     /* later weeks paid over the routes run: maybe these, paid late */
     const over=[...new Set(stmts(pk).filter(x=>x.mon>w.mon).map(x=>x.mon))].reduce((t, m)=>{ const l=stmts(pk, m), bb=billedOf(pk, m, l), ls=stmtSum(l), d=bb.amt ? ls.gross-ls.tolls-bb.amt : 0; return t+(d>0 ? d : 0); }, 0);
-    li+='<li class="x">'+ic("xCircle")+'<span>You ran '+(lines.length ? lines.map(l=>'<b>'+esc(fmtDay(l.date)+" "+l.driver)+'</b>'+(l.routes>1 ? " (2 routes)" : "")).join(", ")+': ' : '')+(b.routes ? plural(b.routes, "route")+', ' : '')+money2(b.amt)+'. '+esc(name)+' paid '+money2(s.gross)+(r ? ' ('+plural(Math.round(s.gross/r), "route")+')' : '')+'.</span></li>'
+    li+='<li class="x">'+ic("xCircle")+'<span>You ran '+(lines.length ? lines.map(l=>'<b>'+esc(fmtDay(l.date)+" "+l.driver)+'</b>'+(l.routes>1 ? " (2 routes)" : "")).join(", ")+': ' : '')+(b.routes ? plural(b.routes, "route")+', ' : '')+money2(b.amt)+'. '+esc(name)+' paid '+money2(s.gross)+(inRoutes(s.gross, r) ? ' ('+plural(inRoutes(s.gross, r), "route")+')' : '')+'.'+(b.amt && !n ? esc((x=>x ? " "+x+"." : "")(baseShort(w.list.map(y=>y.detail).join(" | "), s.gross, b.amt))) : '')+'</span></li>'
       +(over>=1 ? '<li class="w">'+ic("alert")+'<span>Later statements came in '+money2(over)+' over the routes you ran, so they may have paid '+(n===1 ? "it" : "these")+' late. Their statements don’t list routes, so ask them to show which.</span></li>' : '');
   }
   li+=A.filter(a=>a.k!=="short").map(a=>'<li class="x">'+ic("alert")+'<span>'+esc(a.text)+' <button type="button" class="hlink" data-act="st-ok" data-v="'+esc(id)+'" data-k="'+esc(a.k)+'">It’s fine</button></span></li>').join("");
@@ -13753,18 +13780,19 @@ function vOpsSettle(){
   h+='<div class="mw-heads">'
     +mnHead("green", "download", "Deposited", usd(s.net), "from "+plural(stPays(pk).length, "statement"), billed ? usd(billed)+" for the routes you ran those weeks" : "", "")
     +mnHead("amber", "lock", "Held by "+name, usd(s.escrow), "escrow"+(per ? ", "+usd(per)+" an uncovered truck a week" : ""), s.escrow ? "Not counted as spent" : "", "")
-    +mnHead("red", "upload", "Taken out", usd(s.fee+s.other), s.fee ? (rate ? (Math.round(rate*10000)/100)+"% " : "")+"fee "+money2(s.fee) : "", s.other ? esc(tk ? capFirst(tk) : "Trucks and trailers")+": "+money2(s.other) : "", "")
+    +mnHead("red", "upload", "Taken out", usd(s.fee+s.other), s.fee ? (rate ? (Math.round(rate*10000)/100)+"% " : "")+"fee "+money2(s.fee) : "", s.other<0 ? "Given back: "+money2(-s.other) : s.other ? esc(tk ? capFirst(tk) : "Trucks and trailers")+": "+money2(s.other) : "", "")
     +'</div>';
   h+=stTermsHint(pk)+stUnpaidBand(pk);
   W.forEach(w=>{ if(w.list) h+=stBand(pk, w); });
   const row=w=>{
     const l=w.list, b=billedOf(pk, w.mon, l||[]), end=l && l[0].weekEnd ? l[0].weekEnd : addDays(w.mon, 5), bt=b.amt ? (b.routes ? plural(b.routes, "route")+" · " : "")+money2(b.amt) : "–";
     if(l){
-      const x=stmtSum(l), ck=stCheck(pk, w.mon, l), neg=n=>n ? "−"+money2(n) : "–", A=stAlarms(pk, w.mon, l), ex=A.filter(a=>a.k!=="short");
+      const x=stmtSum(l), ck=stCheck(pk, w.mon, l), neg=n=>n>0 ? "−"+money2(n) : n<0 ? "+"+money2(-n) : "–", A=stAlarms(pk, w.mon, l), ex=A.filter(a=>a.k!=="short");
       if(ex.length) ck.html+=' · <b class="bad">'+esc(ex.length===1 ? capFirst(ex[0].head) : plural(ex.length, "alarm"))+'</b>';
+      { const gb=givenBack(l); if(gb.unsaid) ck.html+=' · <b class="due">'+esc(money2(gb.unsaid)+" given back, not said what for")+'</b>'; }
       if(l[0].grp){ const g=stGroup(l[0]), o=g.filter(y=>y.mon!==w.mon); if(o.length) ck.html+=' · '+esc("one deposit of "+money2(stmtSum(g).net)+" with the week ending "+niceList(o.map(y=>fmtDay(y.weekEnd, {month:"short", day:"numeric"})))); }
       return '<button type="button" class="r'+(A.length ? " sel" : "")+'" data-act="st-open" data-v="'+l[0].id+'" aria-label="'+esc("Week ending "+fmtDay(end)+": open the statement")+'"><span><b>'+esc(fmtDay(end, {month:"short", day:"numeric"}))+'</b></span>'
-        +'<span class="dim">'+esc(l[0].paid ? fmtDay(l[0].paid) : "–")+'</span><span>'+esc(bt)+'</span><span class="c">'+money2(x.gross)+'</span><span class="c dim">'+neg(x.fee)+'</span><span class="c dim">'+neg(x.escrow)+'</span>'
+        +'<span class="dim">'+esc(l[0].paid ? fmtDay(l[0].paid) : "–")+'</span><span>'+esc(bt)+'</span><span class="c">'+money2(x.gross-x.tollOut)+'</span><span class="c dim">'+neg(x.fee)+'</span><span class="c dim">'+neg(x.escrow)+'</span>'
         +'<span class="c dim">'+neg(x.other)+'</span><span class="c wk">'+money2(x.net)+'</span><span class="stc">'+ck.html+'</span></button>';
     }
     /* a week with no statement yet: still going, paid by hand, past its pay day, or what's coming */
@@ -13780,6 +13808,47 @@ function vOpsSettle(){
     +(W.length ? W.map(row).join("") : '<p class="op-none" style="padding:12px 16px">No weeks yet.</p>')+'</div></div>';
   return h+'<p class="op-meta">Click a week to open its statement, or to put one in. Financials counts each statement: the gross as money in, the fee and what was taken out as money out, and escrow as held.'+(all.some(x=>stDays([x])) ? ' One that lists each store’s days can have all your stores or just one: each line goes to the store in that city, or the one you pick in its window.' : '')+'</p>';
 }
+/* ---------- a statement taken back out (1.38.1, the owner, 2026-12-02: "Can I remove a settlement I've uploaded and it will remove what was added just in
+   case they get corrected or I upload the wrong one?"): its numbers (both weeks of one that pays two), its PDF (to the Trash), the stores it added that
+   nothing's on, the company when it came in with it and nothing else is theirs, and the days marked as not paid on it. What it took the place of comes
+   back: money put in by hand, or an earlier statement (kept on it as was). made: the stores it added ---------- */
+function storeBusy(s, recs){
+  return S.drivers.some(d=>d.storeId===s.id) || S.routes.some(r=>r.storeId===s.id) || S.docs.some(d=>d.storeId===s.id) || (s.contacts||[]).length>0 || (s.log||[]).length>0 || S.tasks.some(t=>t.link==="store:"+s.id)
+    || S.settlements.some(x=>recs.indexOf(x)<0 && Array.isArray(x.lines) && x.lines.some(l=>placeStores(payerKey(x.payer), placeOf(l.p)).indexOf(s)>=0));
+}
+function stmtDelete(st){
+  const recs=stGroup(st), pk=payerKey(st.payer), name=payerName(pk), sum=stmtSum(recs), near=t=>recs.some(x=>Math.abs((x.created||0)-(t||0))<4000), all=k=>[].concat(...recs.map(x=>(x.was && Array.isArray(x.was[k])) ? x.was[k] : []));
+  const docs=[...new Set(recs.map(x=>x.docId))].map(docById).filter(Boolean), made=new Set([].concat(...recs.map(x=>Array.isArray(x.made) ? x.made : []))), stores=S.stores.filter(s=>(made.has(s.id) || (Array.isArray(s.places) && s.places.length>0 && near(s.created))) && !storeBusy(s, recs));
+  const money=all("money").filter(e=>!S.money.some(y=>y.id===e.id)), old=all("st").filter(e=>!S.settlements.some(y=>y.id===e.id)), tick=(id, txt)=>'<label class="ck-line" for="dx_'+id+'"><input type="checkbox" id="dx_'+id+'" name="'+id+'" checked> '+esc(txt)+'</label>';
+  dialog({title:"Delete "+name+"’s statement"+(st.no ? " "+noText(st.no) : "")+"?", ok:"Delete it", kind:"st-del", danger:true, wide:true,
+    body:'<p>'+esc("Its numbers for "+stFor(st)+" come out of the whole app: "+money2(sum.net)+" deposited. You can undo right after.")+'</p>'
+      +(docs.length ? tick("pdf", "Its PDF in Documents too. It’s kept in the Trash "+TRASH_DAYS+" days") : '')
+      +(stores.length ? tick("stores", (stores.length===1 ? "The store it added" : "The "+stores.length+" stores it added")+" that no one works at: "+cityList(stores)) : '')
+      +(money.length ? '<p class="fhelp">'+esc("The "+money2(money.reduce((n, e)=>n+num(e.amount), 0))+" you’d put in by hand comes back.")+'</p>' : '')
+      +(old.length ? '<p class="fhelp">'+esc((old.length===1 ? "The statement" : "The statements")+" it took the place of "+(old.length===1 ? "comes" : "come")+" back: "+old.map(x=>(x.no || "no number")+", "+money2(num(x.net))).join("; ")+".")+'</p>' : ''),
+    onOk:f=>{
+      const E=f.elements, before=snap(), mons=new Set(recs.map(x=>x.mon));
+      S.settlements=S.settlements.filter(x=>recs.indexOf(x)<0); old.forEach(x=>S.settlements.push(x)); money.forEach(e=>S.money.push(e));
+      /* the days marked as not paid on it, or as paid on it, with no other statement in for its weeks */
+      mons.forEach(m=>{ if(stmts(pk, m).length) return; S.runs.slice().forEach(x=>{ if(payerKey((byId("route", x.route)||{}).company)!==pk) return;
+        Object.keys(x.days||{}).forEach(iso=>{ const rd=x.days[iso]; if(x.mon===m && rd.unpaid) setRunDay(x.route, iso, {unpaid:"", paidIn:""}); else if(rd.paidIn===m) setRunDay(x.route, iso, {paidIn:""}); }); }); });
+      const pdf=!!(E.pdf && E.pdf.checked), gone=E.stores && E.stores.checked ? stores : [];
+      if(pdf) trashDocs(docs);
+      S.stores=S.stores.filter(s=>gone.indexOf(s)<0);
+      /* a company that came in with it, with nothing else of theirs left */
+      S.payers=S.payers.filter(p=>!(payerKey(p.name)===pk && near(p.created) && !S.settlements.some(x=>payerKey(x.payer)===pk) && !S.stores.some(s=>payerKey(s.payer)===pk) && !S.routes.some(r=>payerKey(r.company)===pk) && !S.invoices.some(x=>payerKey(x.payer || x.name)===pk) && !S.money.some(e=>payerKey(e.payer)===pk || String(e.forKey||"").split(":")[1]===pk)));
+      MNC=null; save(); render();
+      return ()=>toast("Statement deleted"+(gone.length ? ", with "+plural(gone.length, "store") : "")+(pdf ? ". Its PDF is in the Trash" : ""), {undo:()=>restore(before)});
+    }});
+}
+/* a statement's number in a window's title: never split at its hyphen (a word joiner after it) */
+function noText(no){ return String(no||"").replace(/-/g, "-\u2060"); }
+/* a statement's id: its company and number, or its week */
+function stmtIdOf(pk, no, mon){ return "st"+(pk.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x")+"-"+(String(no||"").replace(/[^A-Za-z0-9]+/g, "") || mon); }
+/* what a statement takes the place of, kept on it */
+function keepWas(x, money, sts){ if(!money.length && !sts.length) return; const w=x.was && typeof x.was==="object" ? x.was : {}; x.was={money:(w.money||[]).concat(money), st:(w.st||[]).concat(JSON.parse(JSON.stringify(sts)))}; }
+/* the PDF kept with it: a new one takes the old one's place (the old one goes to the Trash) */
+function stmtFile(x, file, title){ const was=docById(x.docId); if(was){ trashDocs([was]); x.docId=""; touch(x); save(); } attachMnFile(x.id, file, title, "", "Statement", true); }
 /* a statement, read from its PDF (pre) or typed in, checked against what was billed before it's kept */
 function stmtDialog(st, pre, file){
   if(offInTutorial()) return;
@@ -13790,12 +13859,12 @@ function stmtDialog(st, pre, file){
   if(!names.length && pre.company) names.push([payerKey(pre.company), String(pre.company).trim()]);
   if(!names.length){ dialog({title:"Who paid you?", ok:"Next", kind:"st-who", body:mnFld("sw_co", "The company that sent this statement", '<input id="sw_co" name="co" class="inp" autocomplete="off" required aria-required="true" placeholder="e.g. J.B. Hunt">'),
     onOk:f=>{ const co=f.elements.co.value.trim(); if(!co){ f.elements.co.focus(); return "Type the company’s name."; } return ()=>stmtDialog(null, Object.assign({}, pre, {company:co}), file); }}); return; }
-  const d=st || Object.assign({payer:"", no:"", weekEnd:"", paid:"", billed:"", ran:"", gross:"", fee:"", escrow:"", other:"", net:"", tolls:"", detail:"", trucks:"", settled:""}, pre);
+  const d=st ? Object.assign({}, st, num(st.tollOut) ? {gross:(num(st.gross)-num(st.tollOut)).toFixed(2), other:(num(st.other)-num(st.tollOut)).toFixed(2)} : {}) : Object.assign({payer:"", no:"", weekEnd:"", paid:"", billed:"", ran:"", gross:"", fee:"", escrow:"", other:"", net:"", tolls:"", detail:"", trucks:"", settled:""}, pre);
   const guess=st ? payerKey(st.payer) : ((names.find(x=>pre.company && sameCo(x[1], pre.company))||[])[0] || stPayer() || names[0][0]);
   const opts=names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===guess ? " selected" : "")+'>'+esc(x[1])+'</option>').join("");
   const box=(id, nm, label, v, help)=>mnFld(id, label, '<span class="money"><input id="'+id+'" name="'+nm+'" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" placeholder="0.00"></span>'+(help!=null ? '<span class="fhelp" id="'+id+'_h">'+help+'</span>' : ''));
   const keepOk=!!file && CLOUD && CL.user;
-  dialog({title:isNew ? (pre.gross ? "Statement read from the PDF" : "Add a statement") : payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+st.no : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-add" : "st-edit", wide:true,
+  dialog({title:isNew ? (pre.gross ? "Statement read from the PDF" : "Add a statement") : payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+noText(st.no) : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-add" : "st-edit", wide:true,
     extra:isNew ? '' : '<button type="button" class="btn danger left" data-st-del>'+ic("trash")+'Delete</button>',
     body:(pre.unread ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(pre.unread)+'</span></p>' : pre.gross ? '<p class="fhelp">'+esc("Read from "+(file ? file.name : "the PDF")+". Check the numbers, then add it.")+'</p>' : '')
       +'<div class="two">'+mnFld("sd_payer", "Paid by", '<select id="sd_payer" name="payer" class="inp">'+opts+'</select>')
@@ -13806,7 +13875,9 @@ function stmtDialog(st, pre, file){
         +esc(num(d.ran) ? String(num(d.ran)) : num(d.billed) && stRate(guess) ? String(Math.round(num(d.billed)/stRate(guess))) : "")+'"><span class="fhelp" id="sd_ran_h"></span>')
       +'<div class="two">'+box("sd_gross", "gross", 'Gross <span class="req" aria-hidden="true">*</span>', d.gross)+box("sd_fee", "fee", "Admin fee", d.fee)+'</div>'
       +'<div class="two">'+box("sd_esc", "escrow", "Escrow", d.escrow, num(d.trucks) ? esc(plural(num(d.trucks), "uncovered truck")) : null)+box("sd_other", "other", "Other deductions", d.other, null)+'</div>'
+      +'<div id="sd_backw" hidden>'+mnFld("sd_back", "What did they give back?", '<select id="sd_back" name="back" class="inp">'+[["", "Not sure yet"],["tolls", "Tolls"],["refund", "A charge they took out before"]].map(o=>'<option value="'+o[0]+'"'+((st && num(st.tollOut) ? "tolls" : st ? String(st.back||"") : "")===o[0] ? " selected" : "")+'>'+o[1]+'</option>').join("")+'</select><span class="fhelp" id="sd_back_h"></span>')+'</div>'
       +'<div class="two">'+box("sd_tolls", "tolls", "Tolls paid back on it", d.tolls, "")+box("sd_net", "net", "Deposited", d.net)+'</div>'
+      +'<label class="ck-line" for="sd_out" id="sd_outw" hidden><input type="checkbox" id="sd_out" name="out"> The tolls are with the deductions, not in the gross</label>'
       +'<div id="sd_check" aria-live="polite"></div>'
       +mnFld("sd_det", "What it lists", '<textarea id="sd_det" name="detail" class="inp" rows="3" placeholder="Base pay, fuel surcharge, extra stops…">'+esc(d.detail)+'</textarea>')
       +'<div id="sd_manual"></div>'
@@ -13825,40 +13896,56 @@ function stmtDialog(st, pre, file){
           : b.from==="marks" ? "From the days marked in Operations: "+money2(b.amt)+"." : b.from==="invoice" ? "From invoice "+b.no+", made in the app: "+money2(b.amt)+"."
           : "Not marked in Operations: type how many ran. A second trip counts as one.";
         const man=S.money.filter(e=>e.kind==="in" && e.forKey==="pay:"+pk+":"+mondayOf(wk)), amt=man.reduce((n, e)=>n+num(e.amount), 0);
-        $("#sd_manual", f).innerHTML=man.length && !st ? '<label class="ck-line" for="sd_rep"><input type="checkbox" id="sd_rep" name="replace" checked> '+esc("Take out the "+money2(amt)+" you put in by hand for that week: the statement counts instead")+'</label>' : '';
+        const nid=stmtIdOf(pk, E.no.value.trim(), mondayOf(wk)), dup=f._dup=st ? [] : S.settlements.filter(x=>payerKey(x.payer)===pk && x.mon===mondayOf(wk) && x.id!==nid && !stDays([x]));
+        $("#sd_manual", f).innerHTML=(dup.length ? '<label class="ck-line" for="sd_swap"><input type="checkbox" id="sd_swap" name="swap"'+(f._swap===false ? '' : ' checked')+'> '+esc("Take out statement "+dup.map(x=>x.no || "with no number").join(" and ")+", already in for that week ("+money2(stmtSum(dup).net)+" deposited): this one replaces it. Untick it if they’re two payments, and both count")+'</label>' : '')+(man.length && !st ? '<label class="ck-line" for="sd_rep"><input type="checkbox" id="sd_rep" name="replace" checked> '+esc("Take out the "+money2(amt)+" you put in by hand for that week: the statement counts instead")+'</label>' : '');
       };
       /* the tolls it paid back: the toll reports sent and not paid back yet are offered, and filled in when what it paid
          over the bill is just that */
-      f._tolls=String(d.tolls||"").trim()!=="";
+      /* tolls put in where the deductions are a minus: that's what was given back */
+      const itsTolls=()=>{ if(num(E.other.value)<0 && num(E.tolls.value)>0 && E.back.value!=="tolls"){ E.back.value="tolls"; E.back.dispatchEvent(new Event("change", {bubbles:true})); } };
+      f._tolls=String(d.tolls||"").trim()!==""; f._outSet=!!st; E.out.checked=!!st && num(st.tollOut)>0;
       const check=()=>{
         const g=num(E.gross.value), fe=num(E.fee.value), es=num(E.escrow.value), ot=num(E.other.value), calc=Math.round((g-fe-es-ot)*100)/100, net=String(E.net.value).trim()==="" ? calc : num(E.net.value);
         const r=stRate(E.payer.value), app=f._app || {amt:0, routes:0}, n=num(E.ran.value), b=f._typed ? Math.round(n*r*100)/100 : app.amt, rw=ranWords({routes:f._typed ? n : app.routes});
         const W=tollWaiting(E.payer.value, st), wait=W.total, th=$("#sd_tolls_h", f), hit=g && b ? W.steps.find(x=>Math.abs(g-b-x.run)<1) : null;
-        if(!f._tolls && hit) E.tolls.value=hit.run.toFixed(2);
-        const tl=num(E.tolls.value), dd=Math.round((g-tl-b)*100)/100, out=[];
-        th.innerHTML=wait>=0.01 ? esc("Toll reports sent and not paid back: "+W.steps.map(x=>"report "+x.no+" "+money2(x.left)).join(", ")+".")+(Math.abs(tl-wait)>=0.01 ? ' <button type="button" class="hlink" data-sd-tolls="'+wait.toFixed(2)+'">Use '+money2(wait)+'</button>' : '') : esc(tl ? "" : "No toll reports waiting to be paid back.");
-        if(g && Math.abs(calc-net)>0.02) out.push(["bad", "alert", "These don’t add up: "+money2(g)+" less the fee, escrow and deductions is "+money2(calc)+", and it says "+money2(net)+" deposited."]);
+        /* deductions that are a minus gave money back. The statement doesn't say for what (the owner, of 1955, when it was called tolls: "How do you know it's
+           tolls"), so it's asked: tolls (that much at least, and more when trucks were taken out too), a charge taken out before, or not sure yet */
+        const back=ot<0 ? -ot : 0, kind=back ? E.back.value : "";
+        if(!f._tolls){ if(hit && !back) E.tolls.value=hit.run.toFixed(2); else if(kind==="tolls") E.tolls.value=back.toFixed(2); else if(f._auto) E.tolls.value=""; f._auto=kind==="tolls"; }
+        if(!f._outSet) E.out.checked=!hit && tollsAmong(E.detail.value);
+        const tl=num(E.tolls.value), among=tl>0 && (back ? kind==="tolls" : E.out.checked), took=Math.round((ot+(among ? tl : 0))*100)/100, dd=Math.round((g-(among ? 0 : tl)-b)*100)/100, out=[]; $("#sd_outw", f).hidden=!(tl>0) || back>0; $("#sd_backw", f).hidden=!back;
+        $("#sd_back_h", f).textContent=back ? "Other Deductions is a minus: they gave back "+money2(back)+" more than they took out. "+(/\btolls?\b|e-?z-?pass/i.test(E.detail.value) ? "It lists Tolls, but no amounts, so "+payerName(E.payer.value)+" has to say." : "") : "";
+        /* which reports they paid back, and what that says was taken out for the trucks and the rest */
+        const picks=kind==="tolls" ? W.steps.filter(x=>x.run>back+0.5) : [];
+        if(picks.length) th.innerHTML=esc("At least "+money2(back)+" in tolls, and more if they took out for the truck and trailer too. Which toll reports was it?")+picks.map(x=>'<span class="sd-tp"><button type="button" class="hlink" data-sd-tolls="'+x.run.toFixed(2)+'">'+esc((W.steps.indexOf(x) ? "Reports " : "Report ")+niceList(W.steps.slice(0, W.steps.indexOf(x)+1).map(y=>String(y.no)))+": "+money2(x.run))+'</button>'+esc("then they took out "+money2(x.run-back))+'</span>').join("")+(Math.abs(tl-back)>=0.01 ? '<span class="sd-tp"><button type="button" class="hlink" data-sd-tolls="'+back.toFixed(2)+'">Not sure: just '+money2(back)+'</button></span>' : '');
+        else th.innerHTML=wait>=0.01 ? esc("Toll reports sent and not paid back: "+W.steps.map(x=>"report "+x.no+" "+money2(x.left)).join(", ")+".")+(Math.abs(tl-wait)>=0.01 ? ' <button type="button" class="hlink" data-sd-tolls="'+wait.toFixed(2)+'">Use '+money2(wait)+'</button>' : '') : esc(tl ? "" : "No toll reports waiting to be paid back.");
+        if(g && Math.abs(calc-net)>0.02) out.push(["bad", "alert", "These don’t add up: "+money2(g)+" less the fee, escrow and deductions is "+money2(calc)+", and it says "+money2(net)+" deposited.", net>calc ? ' <button type="button" class="hlink" data-sd-back="'+(Math.round((ot-(net-calc))*100)/100).toFixed(2)+'">They gave back '+money2(net-calc)+'</button>' : '']);
+        if(among) out.push(["", "info", "Tolls paid back: "+money2(tl)+"."+(took>0.005 ? " Taken out for the truck, trailer and the rest: "+money2(took)+"." : "")]);
+        else if(back) out.push(["", "info", kind==="refund" ? "Counted as "+money2(back)+" less taken out." : "You can add it now and say what the "+money2(back)+" was for when you know. Until then it isn’t counted as earned or as a cost."]);
         if(g && b) out.push(Math.abs(dd)<1 ? ["ok", "checkCircle", "Matches "+rw+(tl ? ", plus "+money2(tl)+" in tolls" : "")+"."] : dd>0 ? ["over", "info", money2(dd)+" over "+rw+(stmtExtras([{detail:E.detail.value}]).text ? ": "+stmtExtras([{detail:E.detail.value}]).text : "")+(tl ? ", plus "+money2(tl)+" in tolls" : "")+"."]
-          : ["bad", "alert", money2(-dd)+" short of "+rw+(r ? ": about "+plural(Math.max(1, Math.round(-dd/r)), "route")+" not paid" : "")+"."]);
+          : ["bad", "alert", money2(-dd)+" short of "+rw+(baseShort(E.detail.value, g-(among ? 0 : tl), b) ? ". "+baseShort(E.detail.value, g-(among ? 0 : tl), b) : inRoutes(-dd, r) ? ": about "+plural(inRoutes(-dd, r), "route")+" not paid" : "")+"."]);
         /* the alarms (since 1.29): no fuel surcharge, a truck taken out twice or over what was agreed, a fee or escrow
            over the usual. The ones said to be fine stay off */
         const pk=E.payer.value, wk=E.weekEnd.value;
         if(pk && parseISO(wk) && g){
-          const det=E.detail.value, me={id:st ? st.id : "", detail:det, gross:String(g), fee:String(fe), escrow:String(es), other:String(ot), tolls:String(tl),
+          const det=E.detail.value, me={id:st ? st.id : "", detail:det, gross:String(g+(among ? tl : 0)), fee:String(fe), escrow:String(es), other:String(took), tolls:String(tl), tollOut:among ? String(tl) : "",
             trucks:(det.match(/(\d+)\s+uncovered truck/i)||[])[1] || String(d.trucks||""), file:file ? file.name : String(d.file||"")}, ok=new Set(st && Array.isArray(st.ok) ? st.ok : []);
           stIssues(pk, mondayOf(wk), [me], me.id).filter(a=>!ok.has(a.k)).forEach(a=>out.push(["bad", "alert", a.text]));
-          if(ot>0 && !stTakenItems(pk, mondayOf(wk)).length) out.push(["", "info", "To check what "+payerName(pk)+" takes out for trucks, put what you agreed on each truck’s page in Fleet: its Rent, and “Taken out by” "+payerName(pk)+"."]);
+          if(took>0 && !stTakenItems(pk, mondayOf(wk)).length) out.push(["", "info", "To check what "+payerName(pk)+" takes out for trucks, put what you agreed on each truck’s page in Fleet: its Rent, and “Taken out by” "+payerName(pk)+"."]);
         }
-        $("#sd_check", f).innerHTML=out.map(x=>'<p class="st-check '+x[0]+'">'+ic(x[1])+'<span>'+esc(x[2])+'</span></p>').join("");
+        $("#sd_check", f).innerHTML=out.map(x=>'<p class="st-check '+x[0]+'">'+ic(x[1])+'<span>'+esc(x[2])+(x[3]||'')+'</span></p>').join("");
       };
-      f.addEventListener("click", ev=>{ const u=ev.target.closest("[data-sd-tolls]"); if(!u) return; E.tolls.value=u.dataset.sdTolls; f._tolls=true; check(); E.tolls.focus(); });
-      E.tolls.addEventListener("input", ()=>{ f._tolls=String(E.tolls.value).trim()!==""; check(); });
+      f.addEventListener("click", ev=>{ const u=ev.target.closest("[data-sd-back]"); if(!u) return; E.other.value=u.dataset.sdBack; check(); E.other.focus(); });
+      E.out.addEventListener("change", ()=>{ f._outSet=true; check(); }); E.back.addEventListener("change", ()=>{ if(E.back.value!=="tolls" && num(st && st.tollOut)){ E.tolls.value=""; f._tolls=false; } check(); });
+      f.addEventListener("click", ev=>{ const u=ev.target.closest("[data-sd-tolls]"); if(!u) return; E.tolls.value=u.dataset.sdTolls; f._tolls=true; itsTolls(); check(); E.tolls.focus(); });
+      E.tolls.addEventListener("input", ()=>{ f._tolls=String(E.tolls.value).trim()!==""; itsTolls(); check(); });
       E.ran.addEventListener("input", ()=>{ f._typed=String(E.ran.value).trim()!==""; fill(); check(); });
       ["payer","weekEnd"].forEach(k=>E[k].addEventListener("change", ()=>{ fill(); check(); }));
+      E.no.addEventListener("input", fill); f.addEventListener("change", ev=>{ if(ev.target.name==="swap") f._swap=ev.target.checked; });
       ["gross","fee","escrow","other","net","detail"].forEach(k=>E[k].addEventListener("input", check));
       fill(); check();
       const del=$("[data-st-del]", f.closest(".dlg") || f);
-      if(del) del.addEventListener("click", ()=>{ close(); const before=snap(); S.settlements=S.settlements.filter(x=>x!==st); MNC=null; save(); render(); toast("Statement deleted", {undo:()=>restore(before)}); });
+      if(del) del.addEventListener("click", ()=>{ close(); stmtDelete(st); });
     },
     onOk:f=>{
       const E=f.elements, pk=E.payer.value, wk=E.weekEnd.value, g=num(E.gross.value), fe=num(E.fee.value), es=num(E.escrow.value), ot=num(E.other.value);
@@ -13869,26 +13956,28 @@ function stmtDialog(st, pre, file){
       if(Math.abs(calc-net)>0.02){ E.net.focus(); return "These don’t add up: "+money2(g)+" less the fee, escrow and deductions is "+money2(calc)+", not "+money2(net)+"."; }
       const mon=mondayOf(wk), no=E.no.value.trim(), name=(names.find(x=>x[0]===pk)||[pk, payerName(pk)])[1], now=Date.now(), before=snap();
       if(!payerNames().some(x=>x[0]===pk)) S.payers.push({id:uid("py"), name:name, payDay:"", lag:"", hold:"", start:"", bonus:"", deducts:"", created:now, updated:now});
-      const id=st ? st.id : "st"+(pk.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x")+"-"+(no.replace(/[^A-Za-z0-9]+/g, "") || mon);
+      const id=st ? st.id : stmtIdOf(pk, no, mon);
       let x=st || S.settlements.find(y=>y.id===id);
       const again=!st && !!x;
       if(!x){ x={id:id, created:now}; S.settlements.push(x); }
-      const det=E.detail.value.trim();
+      const det=E.detail.value.trim(), tl=num(E.tolls.value), among=tl>0 && (ot<0 ? E.back.value==="tolls" : E.out.checked) ? tl : 0;
       /* routes typed are kept as routes (ran) and, for versions before 1.26.1, as dollars (billed) */
       const ranN=f._typed ? Math.max(0, Math.round(num(E.ran.value))) : 0, rate=stRate(pk);
       Object.assign(x, {payer:name, no:no, weekEnd:wk, mon:mon, paid:parseISO(E.paid.value) ? E.paid.value : "", ran:ranN ? String(ranN) : "", billed:ranN && rate ? (ranN*rate).toFixed(2) : "",
-        gross:g.toFixed(2), fee:fe.toFixed(2), escrow:es.toFixed(2), other:ot.toFixed(2), net:net.toFixed(2), tolls:num(E.tolls.value) ? num(E.tolls.value).toFixed(2) : "", detail:det, trucks:(det.match(/(\d+)\s+uncovered truck/i)||[])[1]||String(x.trucks||""),
+        gross:(g+among).toFixed(2), fee:fe.toFixed(2), escrow:es.toFixed(2), other:(ot+among).toFixed(2), net:net.toFixed(2), tolls:tl ? tl.toFixed(2) : "", tollOut:among ? among.toFixed(2) : "", back:ot+among<-0.005 && E.back.value==="refund" ? "refund" : "", detail:det, trucks:(det.match(/(\d+)\s+uncovered truck/i)||[])[1]||String(x.trucks||""),
         file:x.file || (file ? file.name : "")});
       if(E.settled) x.settled=E.settled.checked ? (x.settled || todayISO()) : "";
       /* money put in by hand for that week: the statement takes its place */
-      if(E.replace && E.replace.checked) S.money=S.money.filter(e=>!(e.kind==="in" && e.forKey==="pay:"+pk+":"+mon));
+      { const hand=E.replace && E.replace.checked ? S.money.filter(e=>e.kind==="in" && e.forKey==="pay:"+pk+":"+mon) : [], dup=E.swap && E.swap.checked ? (f._dup||[]).filter(y=>y!==x) : [];
+        keepWas(x, hand, dup); S.money=S.money.filter(e=>hand.indexOf(e)<0); S.settlements=S.settlements.filter(y=>dup.indexOf(y)<0); f._out=dup; }
       touch(x); MNC=null; save(); render();
       const keep=keepOk && E.keep && E.keep.checked, b=billedOf(pk, mon, [x]), dd=b.amt ? num(x.gross)-num(x.tolls)-b.amt : 0, al=stAlarms(pk, mon, stmts(pk, mon)).filter(a=>a.k!=="short");
       return ()=>{
         toast((again ? "Statement "+no+" was already here, so it’s updated" : isNew ? "Statement added" : "Statement saved")+": "+money2(num(x.net))+" deposited"
           +(b.amt && Math.abs(dd)>=1 ? ", "+money2(Math.abs(dd))+(dd>0 ? " over " : " short of ")+ranWords(b) : "")
+          +(f._out && f._out.length ? ". Statement "+f._out.map(y=>y.no || "with no number").join(" and ")+" is taken out" : "")
           +(al.length ? " · "+(al.length===1 ? capFirst(al[0].head) : plural(al.length, "alarm")) : ""), {long:true, undo:()=>restore(before)});
-        if(keep) attachMnFile(x.id, file, name+" statement"+(no ? " "+no : "")+" · week ending "+fmtDay(wk, {month:"short", day:"numeric"}), "", "Statement", true);
+        if(keep) stmtFile(x, file, name+" statement"+(no ? " "+no : "")+" · week ending "+fmtDay(wk, {month:"short", day:"numeric"}));
       };
     }});
 }
@@ -13896,17 +13985,17 @@ function stmtDialog(st, pre, file){
 async function stmtEmail(id){
   const st=S.settlements.find(x=>x.id===id); if(!st) return;
   const pk=payerKey(st.payer), name=payerName(pk), list=stmts(pk, st.mon), sm=stmtSum(list), s=Object.assign({}, sm, {gross:sm.gross-sm.tolls}), b=billedOf(pk, st.mon, list), r=byStop(pk) ? 0 : stRate(pk);
-  const n=r && b.amt>s.gross ? Math.max(1, Math.round((b.amt-s.gross)/r)) : 0, inv=invoiceRec(pk, st.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, st.mon).lines;
+  const n=b.amt>s.gross ? inRoutes(b.amt-s.gross, r) : 0, det=list.map(y=>y.detail).join(" | "), bs=n ? "" : baseShort(det, s.gross, b.amt), inv=invoiceRec(pk, st.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, st.mon).lines;
   const s0=setting("invoice")||{}, co=s0.company || coName(), wk=fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"long", day:"numeric", year:"numeric"});
   /* its other alarms (since 1.29) go in the same email, one line each */
   const ex=stAlarms(pk, st.mon, list).filter(a=>a.k!=="short"), short=b.amt>s.gross+1 && !list.some(x=>x.settled);
   let subject="Week ending "+wk+": "+(n ? plural(n, "route")+" missing from statement "+st.no : "statement "+st.no+" is short").replace(/\s+$/, "");
-  let body="Hello,\n\nYour statement "+(st.no ? st.no+" " : "")+"for the week ending "+wk+" paid "+money2(s.gross)+(r ? " ("+plural(Math.round(s.gross/r), "route")+")" : "")+". We ran "+(b.routes ? plural(b.routes, "route")+" ("+money2(b.amt)+")" : money2(b.amt)+" of routes")
+  let body="Hello,\n\nYour statement "+(st.no ? st.no+" " : "")+"for the week ending "+wk+" paid "+money2(s.gross)+(inRoutes(s.gross, r) ? " ("+plural(inRoutes(s.gross, r), "route")+")" : "")+". We ran "+(b.routes ? plural(b.routes, "route")+" ("+money2(b.amt)+")" : money2(b.amt)+" of routes")
     +(lines.length ? ":\n\n"+lines.map(l=>"- "+fmtDay(l.date)+": "+l.driver+(l.routes>1 ? " (2 routes)" : "")).join("\n")+"\n" : ".\n")
-    +"\nCould you check "+(n ? "the "+plural(n, "route")+" that "+(n===1 ? "wasn't" : "weren't")+" paid" : "the difference")+", and tell us which statement "+(n===1 ? "it's" : "they're")+" on?\n\nThank you,\n"+co;
+    +(bs ? "\n"+bs+".\n" : "")+"\nCould you check "+(n ? "the "+plural(n, "route")+" that "+(n===1 ? "wasn't" : "weren't")+" paid" : "the difference")+", and tell us which statement "+(n===1 ? "it's" : "they're")+" on?\n\nThank you,\n"+co;
   if(ex.length){
-    const items=(short ? ["It paid "+money2(s.gross)+(r ? " ("+plural(Math.round(s.gross/r), "route")+")" : "")+". We ran "+(b.routes ? plural(b.routes, "route")+" ("+money2(b.amt)+")" : money2(b.amt)+" of routes")
-      +(lines.length ? ":\n"+lines.map(l=>"    "+fmtDay(l.date)+": "+l.driver+(l.routes>1 ? " (2 routes)" : "")).join("\n") : ".")] : []).concat(ex.map(a=>a.mail));
+    const items=(short ? ["It paid "+money2(s.gross)+(inRoutes(s.gross, r) ? " ("+plural(inRoutes(s.gross, r), "route")+")" : "")+". We ran "+(b.routes ? plural(b.routes, "route")+" ("+money2(b.amt)+")" : money2(b.amt)+" of routes")
+      +(lines.length ? ":\n"+lines.map(l=>"    "+fmtDay(l.date)+": "+l.driver+(l.routes>1 ? " (2 routes)" : "")).join("\n") : ".")+(bs ? "\n  "+bs+"." : "")] : []).concat(ex.map(a=>a.mail));
     subject="Statement "+(st.no ? st.no+", " : "")+"week ending "+wk+": "+(items.length===1 ? ex[0].head : "a few questions");
     body="Hello,\n\n"+(items.length===1 ? "About your statement "+(st.no ? st.no+" " : "")+"for the week ending "+wk+": "+lowFirst(items[0])
       : "A few things on your statement "+(st.no ? st.no+" " : "")+"for the week ending "+wk+":\n\n"+items.map(x=>"- "+x).join("\n"))
