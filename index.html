@@ -812,10 +812,19 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
 .dop-fs b{display:block;font:600 17px/36px var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
 .dop-fs b.warn{font-weight:500;color:var(--warn)} .dop-fs b.dim{font-weight:500;color:var(--text-muted)}
 .dop-g{position:relative;display:block;max-width:150px}
-.dop-st{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:12px}
-.dop-st > span{font-size:14px;color:var(--text-dim)} .dop-st small{font-size:14px;color:var(--text-dim)}
-.dop-st .inp{width:104px;height:36px;padding:0 10px;font:600 17px var(--sans);font-variant-numeric:tabular-nums}
-.dop-st .inp:placeholder-shown{border-color:var(--warn);font-weight:500} .dop-st .inp::placeholder{color:var(--warn)}
+.dop-pick{margin-top:10px} .dop-pick .lp-btn{min-height:42px;max-width:none} .dop-pick .lp-v{max-width:none}
+.dop-pick:empty{display:none}
+.dop-t b small{margin-left:10px;font:500 15px var(--sans);color:var(--text-dim)}
+.dop-how{flex:1 1 100%;font-size:14.5px;color:var(--text-dim)}
+.dop-cf.stops{align-items:flex-start}
+.dop-cf.stops .dop-cl{min-height:40px}
+.dop-ss{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.dop-s1,.dop-sr{display:flex;align-items:center;gap:6px}
+.dop-sr em{margin-right:6px;font-style:normal;font-size:14px;white-space:nowrap;color:var(--text-dim)}
+.dop-ss .dop-b{flex:0 0 40px}
+.dop-ss .dop-si{flex:0 0 72px;width:72px;height:40px;padding:0 4px;text-align:center;font:700 19px var(--sans);font-variant-numeric:tabular-nums}
+.dop-cf:not(.zero) .dop-si:placeholder-shown{border-color:var(--warn)} .dop-cf:not(.zero) .dop-si::placeholder{color:var(--warn)}
+.dop-say{margin:10px 0 0;font-size:14.5px;line-height:1.45;color:var(--text-dim)} .dop-say:empty{display:none}
 .dop-g .inp{height:36px;padding:0 8px 0 20px;font:600 17px var(--sans);font-variant-numeric:tabular-nums}
 .dop-g i{position:absolute;left:10px;top:0;font:600 17px/36px var(--sans);pointer-events:none}
 .dop-g .inp:placeholder-shown{padding-left:10px;font-weight:500}
@@ -2282,7 +2291,12 @@ body:has(.selbar) .toast{bottom:84px}
   .dop-sa .hlink{min-height:36px}
   .dop-fs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,114px);gap:8px}
   .dop-g .inp,.dop-g i{font-size:16px}
-  .dop-st .inp{height:44px;font-size:16px}
+  .dop-pick .lp,.dop-pick .lp-btn{width:100%;max-width:none}
+  .dop-pick .lp-v{flex:1 1 auto;text-align:left}
+  .dop-pick .lp-btn{min-height:46px}
+  .dop-how{grid-column:1/-1}
+  .dop-ss .dop-b{flex-basis:44px}
+  .dop-ss .dop-si{height:44px}
   .dop-b,.dop-m{height:44px}
   .dop-b{width:44px}
   .dop-cf{align-items:stretch}
@@ -2293,6 +2307,13 @@ body:has(.selbar) .toast{bottom:84px}
   .dop-cf.zero .dop-cl .hlink{min-height:44px}
   .dop-n{flex-wrap:wrap;align-content:center;justify-content:space-between;gap:8px 6px;width:132px}
   .dop-m{order:1;flex:1 1 100%;margin:0}
+  .dop-cf.stops{flex-direction:column;align-items:stretch;gap:12px}
+  .dop-cf.stops .dop-cl,.dop-cf.stops.zero .dop-cl{flex-direction:row;align-items:center;justify-content:space-between;min-height:0}
+  .dop-cf.stops.zero .dop-cl > span{line-height:1.4}
+  .dop-s1,.dop-sr{width:100%;justify-content:flex-end}
+  .dop-s1 .dop-sr{width:auto;flex:1 1 auto}
+  .dop-s1 .dop-m{order:0;flex:0 0 auto;width:auto;min-width:96px}
+  .dop-sr em{margin-right:auto}
   .op-foot{gap:4px 14px;font-size:14px}
   .op-wkw{overflow-x:auto;position:relative}
   .op-wkw .mw-t{width:max-content;min-width:100%;--op-lw:150px}
@@ -2535,6 +2556,14 @@ body:has(.selbar) .toast{bottom:84px}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.37.0",
+    "date": "2026-12-02",
+    "notes": [
+      "Operations, Today: pick the store you're working on at the top. It's always there, and it stays on the store you picked.",
+      "At a store paid by the stop, or for a driver paid by the stop, Today asks for stops: tap the minus and plus, or type the number. That completes the route and works out the revenue and the driver's pay. Second route today adds another route with its own stops. The first figure at the top counts the stops."
+    ]
+  },
   {
     "version": "1.36.0",
     "date": "2026-12-02",
@@ -3066,7 +3095,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.36.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.37.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -11804,14 +11833,22 @@ function opsBarInner(){
           +(ledger(mon).rows.length ? '<button type="button" class="btn sm" data-act="ops-who" data-v="'+mon+'">'+ic("repeat")+'Swap who drove</button>' : '')+opsPayerPicker(mon)+opsInvoiceBtns(mon));
   }
   const day=opsDay();
-  return opsStorePicker(day)+(day!==today ? '<button type="button" class="btn sm" data-act="ops-day" data-v="0">Today</button>' : '')
+  return opsStorePicker(day);
+}
+/* beside the title: back to today, and any day from the calendar */
+function opsDayTools(){
+  const day=opsDay(), today=todayISO();
+  return (day!==today ? '<button type="button" class="btn sm" data-act="ops-day" data-v="0">Today</button>' : '')
     +'<span class="dop-cal" title="Pick a day">'+ic("calendar")+'<input type="date" data-ops-date value="'+day+'" aria-label="Pick a day"></span>';
 }
+/* the store the day is for (the owner, 2026-12-02: "I want a filter at the top that allows me to select which store I'm operating on for
+   the day"): always there, with every store someone works at; with one, it says that store */
 function opsStorePicker(day){
-  const rows=opsRows(day), ks=[...new Set(rows.map(x=>x.f.store))];
-  if(ks.length<2) return "";
-  const opts=[{v:"", name:"All stores", n:rows.length}].concat(ks.map(k=>storeById(k)).filter(Boolean).sort(cmpStores).map(s=>({v:s.id, name:storeName(s), n:rows.filter(x=>x.f.store===s.id).length})));
-  return listPicker("ostore", "Store", opts, OU().store);
+  const rows=opsRows(day), cnt=new Map(), cur=OU().store; rows.forEach(x=>{ if(storeById(x.f.store)) cnt.set(x.f.store, (cnt.get(x.f.store)||0)+1); });
+  S.stores.forEach(x=>{ if(!cnt.has(x.id) && (x.id===cur || storeWorkers(x).length)) cnt.set(x.id, 0); });
+  const list=[...cnt.keys()].map(storeById).sort(cmpStores).map(x=>({v:x.id, name:storeName(x), n:cnt.get(x.id)}));
+  if(!list.length) return "";
+  return listPicker("ostore", "Store", list.length===1 ? list : [{v:"", name:"All stores", n:rows.length}].concat(list), list.length===1 ? list[0].v : cur);
 }
 function opsPayers(mon){ return [...new Set(ledger(mon).rows.map(r=>payerKey(r.f.payer)).filter(Boolean))].sort(); }
 function opsPayer(mon){ const pk=OU().payer; return opsPayers(mon).indexOf(pk)>=0 ? pk : ""; }
@@ -11840,7 +11877,8 @@ function vOpsToday(){
   const day=opsDay(), u=OU(), today=todayISO(), alerts=opsAlerts();
   const said=Object.assign({weekday:"long", month:"long", day:"numeric"}, day.slice(0, 4)!==today.slice(0, 4) ? {year:"numeric"} : {});
   const page=(inner, many)=>'<div class="dop-w'+(many ? ' many' : '')+'"><section class="dop" aria-labelledby="dopT"><div class="dop-h"><h2 id="dopT">Daily operations</h2>'
-    +'<div class="dop-fl" id="lFilters" role="group" aria-label="Show">'+opsBarInner()+'</div></div>'
+    +'<div class="dop-fl">'+opsDayTools()+'</div></div>'
+    +'<div class="dop-pick" id="lFilters" role="group" aria-label="Which store">'+opsBarInner()+'</div>'
     +'<div class="dop-day"><button type="button" class="dop-ar" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button><b>'+esc(fmtDay(day, said))+'</b>'
     +'<button type="button" class="dop-ar" data-act="ops-day" data-v="1" aria-label="Next day">'+ic("chevR")+'</button></div>'
     +inner+'</section>'+(alerts ? '<div class="dop-side">'+alerts+'</div>' : '')+'</div>';
@@ -11848,16 +11886,17 @@ function vOpsToday(){
     return page('<div class="board-hint">'+ic("pulse")+'<span><b>No drivers working yet.</b> Operations lists every driver who’s Active at a store (or Hired with a start date): one card each, every day they work.</span>'
       +'<button type="button" class="btn sm" data-nav="routes">'+ic("store")+'Open Stores</button></div>');
   const rows=opsRows(day).filter(x=>!u.store || x.f.store===u.store);
-  if(!rows.length) return page('<p class="op-none">No drivers work on '+esc(fmtDay(day, {weekday:"long", month:"long", day:"numeric"}))+'.</p>');
+  if(!rows.length) return page('<p class="op-none">No drivers work '+(u.store && storeById(u.store) ? 'at '+esc(storeName(storeById(u.store)))+' ' : '')+'on '+esc(fmtDay(day, {weekday:"long", month:"long", day:"numeric"}))+'.</p>');
   const names=dopNames(rows), groups=new Map();
   rows.forEach(x=>{ const k=x.f.store||""; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
   let h='<div class="dop-ts" id="dopTs">'+dopTiles(rows)+'</div>';
   [...groups.keys()].sort((a, b)=>(!a)-(!b) || cmpStores(storeById(a), storeById(b))).forEach(k=>{
     const list=groups.get(k), s=storeById(k), id="opg-"+(k||"none"), todo=list.filter(x=>!x.st).length;
     h+='<section class="dop-s" aria-labelledby="'+id+'"><div class="dop-sh"><h3 id="'+id+'">'+esc(s ? (s.retailer || "Store")+" #"+s.num : "No store yet")+'</h3>'
-      +'<span class="dop-sa">'+(todo>1 ? '<button type="button" class="btn sm" data-act="ops-rest" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("check")+'Mark the rest completed</button>' : '')
+      +'<span class="dop-sa">'+(todo>1 && !list.every(stopJob) ? '<button type="button" class="btn sm" data-act="ops-rest" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("check")+'Mark the rest completed</button>' : '')
       +'<button type="button" class="hlink" data-act="ops-swap" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("repeat")+'Swap who drove</button></span>'
-      +(s ? '<span class="dop-city">'+esc([s.city, s.state].filter(Boolean).join(", "))+'</span>' : '')+'</div>'
+      +(s ? '<span class="dop-city">'+esc([s.city, s.state].filter(Boolean).join(", "))+'</span>' : '')
+      +(s && num(s.stopRate)>0 ? '<span class="dop-how">'+esc("Paid by the stop: "+stopText(s.stopRate)+" each"+(num(s.rate)>0 ? ", "+stopText(s.rate)+" minimum a route" : ""))+'</span>' : '')+'</div>'
       +'<div class="dop-cs">'+list.map(x=>dopCard(x, day, names.get(x.f.route))).join("")+'</div></section>';
   });
   return page(h+'<div class="dop-fg" id="dopFg">'+dopFlags(rows, day)+'</div>', rows.length>8);
@@ -11878,12 +11917,17 @@ function dopTruck(f){
   return [what, f.unit].filter(Boolean);
 }
 function dopGas(x){ return String(x.rd.gas==null ? "" : x.rd.gas).trim()!==""; }
+/* a driver's day that's counted in stops: their store pays by the stop, or they do (the owner, 2026-12-02, of a screen that asked for routes
+   at such a store: "if the store is stop based make sure the config when that store is selected changes to what makes sense") */
+function stopJob(x){ return x.f.stopRate>0 || driverStops(opsDriver(x)); }
 /* the day's four figures, from what's marked: each route completed counts one, out of at least one a driver; the costs
    recorded are the drivers' pay and the fuel typed in */
 function dopTiles(rows){
   const o=opsSum(rows), of=rows.filter(x=>x.st!=="off" && x.st!=="pre").reduce((n, x)=>n+Math.max(1, tripsOf(x.rd)), 0), cost=Math.round(o.pay+o.gas), left=Math.round(o.billed)-cost;
   const t=(lbl, val, cls)=>'<div class="dop-t"><span>'+lbl+'</span><b'+(cls ? ' class="'+cls+'"' : '')+'>'+val+'</b></div>';
-  return t("Routes completed", o.routes+" / "+of, of && o.routes===of ? "good" : "")+t("Revenue", usd(o.billed))
+  /* all of them by the stop: the stops lead, with the routes beside them */
+  const live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), byS=live.length>0 && live.every(stopJob), n=byS ? live.reduce((a, x)=>a+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((b, v)=>b+(v||0), 0), 0) : 0;
+  return (byS ? t("Stops completed", n+'<small>'+o.routes+" of "+plural(of, "route")+'</small>', of && o.routes===of ? "good" : "") : t("Routes completed", o.routes+" / "+of, of && o.routes===of ? "good" : ""))+t("Revenue", usd(o.billed))
     +t("Operating costs recorded", usd(cost))+t("Route contribution", usd(left), left>0 ? "good" : left<0 ? "bad" : "");
 }
 /* what's still missing for the day, under the cards: fuel for a driver who ran, who missed and what that costs, who isn't marked */
@@ -11906,8 +11950,8 @@ function dopCard(x, day, nm){
     : day>todayISO() ? ["", "Not yet"] : ["warn", "Not marked"];
   const who=(d ? avatar(d, 42) : '<span class="av" style="width:42px;height:42px" aria-hidden="true"></span>')+'<span class="dop-nm"><b>'+esc(nm)+'</b><small>'
     +dopTruck(f).concat(rd.by && rd.by!==f.driver ? "for "+(f.driverName ? shortName({name:f.driverName}) : "no one") : []).map(w=>'<span>'+esc(w)+'</span>').join(" ")+'</small></span>';
-  let h='<article class="dop-c" aria-label="'+esc(full)+'"><div class="dop-ch">'+(d ? '<button type="button" class="dop-who" data-open="driver:'+d.id+'" title="'+esc(full)+'">'+who+'</button>' : '<span class="dop-who">'+who+'</span>')
-    +'<span class="dop-p '+pill[0]+'">'+pill[1]+'</span></div>';
+  let h='<article class="dop-c" data-card="'+key+'" aria-label="'+esc(full)+'"><div class="dop-ch">'+(d ? '<button type="button" class="dop-who" data-open="driver:'+d.id+'" title="'+esc(full)+'">'+who+'</button>' : '<span class="dop-who">'+who+'</span>')
+    +'<span class="dop-p '+pill[0]+'" data-dop="pill|'+key+'">'+pill[1]+'</span></div>';
   if(st==="pre") return h+'<p class="dop-off">'+ic("calendar")+'<span>'+esc("Starts "+fmtDay(f.driverStart, {weekday:"short", month:"short", day:"numeric"}))+'</span>'
     +(f.driver ? '<button type="button" class="hlink" data-act="drv-start" data-v="'+f.driver+'" aria-label="'+esc("Change "+full+"’s start date")+'">Change</button>' : '')+'</p></article>';
   if(st==="off") return h+'<p class="dop-off">'+ic("xCircle")+'<span>'+(dayOff(mondayOf(day), f.route, day)==="closed" ? "Closed: no routes this day" : "Called off in Financials")+'</span></p></article>';
@@ -11920,10 +11964,18 @@ function dopCard(x, day, nm){
   h+='<div class="dop-fs">'+(ran && !f.rate && !f.stopRate ? fig("Revenue", "No day rate", "warn") : fig("Revenue", ran ? usd(dayIn(f, rd)) : none, ran || st==="miss" ? "" : "dim", "", "rev"))
     +(ran && !(x.c.est.driver>0) ? fig("Driver pay", d && (d.pay||{}).basis==="stop" && num(d.pay.rate)>0 ? "Enter stops" : "No pay rate", "warn", "", "pay") : fig("Driver pay", ran ? usd(x.c.est.driver) : none, ran || st==="miss" ? "" : "dim", how, "pay"))
     +(st==="miss" ? fig("Fuel", "–", "dim") : '<label><span>Fuel</span><span class="dop-g'+(ran ? ' need' : '')+'"><input class="inp" inputmode="decimal" autocomplete="off" data-ops-gas="'+key+'" aria-label="'+esc("Fuel for "+full)+'" placeholder="Not entered" value="'+esc(rd.gas||"")+'"><i aria-hidden="true">$</i></span></label>')+'</div>';
-  /* paid by the stop (the store, or the driver): a box for each route's stops */
-  if(ran && (f.stopRate>0 || driverStops(d))){ const sv=dayStops(rd);
-    h+='<div class="dop-st"><span>Stops</span>'+Array.from({length:n}, (z, i)=>'<input class="inp" inputmode="numeric" autocomplete="off" data-ops-stops="'+key+'|'+i+'" placeholder="'+(n>1 ? "Route "+(i+1) : "How many")+'" aria-label="'+esc("Stops for "+full+(n>1 ? ", route "+(i+1) : ""))+'" value="'+(sv[i]==null ? "" : sv[i])+'">').join("")
-      +'<small data-dop="say|'+key+'">'+esc(dopStopSay(f, rd, d))+'</small></div>'; }
+  /* by the stop: the stops, a route at a time, with − and + or typed in. The first ones complete the route; none left takes it away. A
+     second route has its own */
+  if(stopJob(x)){ const sv=dayStops(rd), N=Math.max(1, n), ab=k=>' data-act="ops-s" data-k="'+k+'"'+at;
+    const line=i=>'<div class="dop-sr">'+(N>1 ? '<em>Route '+(i+1)+'</em>' : '')+'<button type="button" class="dop-b"'+ab("down")+' data-i="'+i+'" aria-label="'+esc("One less stop for "+full)+'"'+(ran ? '' : ' disabled')+'>'+ic("minus")+'</button>'
+      +'<input class="inp dop-si" inputmode="numeric" autocomplete="off" data-ops-stops="'+key+'|'+i+'" placeholder="'+(ran ? "?" : "0")+'" aria-label="'+esc("Stops "+full+" completed"+(N>1 ? ", route "+(i+1) : ""))+'" value="'+(ran && sv[i]!=null ? sv[i] : "")+'">'
+      +'<button type="button" class="dop-b"'+ab("up")+' data-i="'+i+'" aria-label="'+esc("One more stop for "+full)+'">'+ic("plus")+'</button></div>';
+    return h+'<div class="dop-cf stops'+(ran ? '' : ' zero')+'"><div class="dop-cl"><span>Stops completed</span>'+(rd.note ? '' : '<button type="button" class="hlink" data-act="ops-note" aria-label="'+esc("Add a note for "+full)+'">Add a note</button>')+'</div>'
+      +'<div class="dop-ss"><div class="dop-s1"><button type="button" class="dop-m'+(st==="miss" ? " on" : "")+'" data-act="ops-set" data-v="miss"'+at+' aria-pressed="'+(st==="miss")+'"'+(ran ? ' hidden' : '')+'>Missed</button>'+line(0)+'</div>'
+      +Array.from({length:N-1}, (z, i)=>line(i+1)).join("")
+      +(n<MAX_TRIPS ? '<button type="button" class="hlink dop-more" data-act="ops-n" data-k="up" data-v="'+(N+1)+'"'+at+(ran ? '' : ' hidden')+'>'+ic("plus")+(N>1 ? "Another route today" : "Second route today")+'</button>' : '')+'</div></div>'
+      +'<p class="dop-say" data-dop="say|'+key+'">'+esc(dopStopSay(f, rd, d))+'</p>'
+      +'<div class="dop-nt"'+(rd.note ? '' : ' hidden')+'><input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="'+esc("Note for "+full)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div></article>'; }
   const step=(k, to, icon, label, off)=>'<button type="button" class="dop-b" data-act="ops-n" data-k="'+k+'" data-v="'+to+'"'+at+' aria-label="'+esc(label)+'"'+(off ? ' disabled' : '')+'>'+ic(icon)+'</button>';
   return h+'<div class="dop-cf'+(ran ? '' : ' zero')+'"><div class="dop-cl"><span>Completed routes</span>'+(rd.note ? '' : '<button type="button" class="hlink" data-act="ops-note" aria-label="'+esc("Add a note for "+full)+'">Add a note</button>')+'</div>'
     +'<div class="dop-n" role="group" aria-label="'+esc("Routes "+full+" completed")+'">'
@@ -11931,7 +11983,33 @@ function dopCard(x, day, nm){
     +step("down", n-1, "minus", "One less route for "+full, n<1)+'<b>'+n+'</b>'+step("up", n+1, "plus", "One more route for "+full, n>=MAX_TRIPS)+'</div></div>'
     +'<div class="dop-nt"'+(rd.note ? '' : ' hidden')+'><input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="'+esc("Note for "+full)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div></article>';
 }
-/* beside the Stops boxes: what the store pays, and the driver's own rule, or what it came to */
+/* a route's stops: the first ones complete it, none left takes it away. The card is changed where it is (not drawn again), so a click on the
+   next box lands; only when a second route comes or goes is the page drawn again */
+function opsStops(rid, day, i, v){
+  const before=snap(), rd=runDay(rid, day)||{}, had=tripsOf(rd), ds=dayStops(rd), xs=Array.from({length:had}, (z, k)=>ds[k]==null ? "" : String(ds[k]));
+  if(v>0){ while(xs.length<=i) xs.push(""); xs[i]=String(v); } else if(i<xs.length) xs.splice(i, 1); else return;
+  const n=Math.min(MAX_TRIPS, xs.length);
+  setRunDay(rid, day, {st:n<1 ? "" : n<2 ? "done" : "two", trips:n>2 ? String(n) : "", stops:xs.slice(0, n).join(",")}); save();
+  if(n!==had && Math.max(n, had)>1){ renderPage(); renderTop(); } else dopPatch(rid, day);
+  if(n!==had){ renderTop(); const x=opsRows(day).find(y=>y.f.route===rid); toast((x ? opsName(x) : "The route")+", "+fmtDay(day)+": "+(n ? plural(v, "stop")+" completed" : "not marked"), {undo:()=>restore(before)}); }
+}
+/* a driver's card and the day's figures, from what's marked now */
+function dopPatch(rid, day){
+  const rows=opsRows(day).filter(x=>!OU().store || x.f.store===OU().store), x=rows.find(y=>y.f.route===rid), key=rid+"|"+day, card=$('[data-card="'+key+'"]'), ts=$("#dopTs"), fg=$("#dopFg");
+  if(x && card){
+    const n=tripsOf(x.rd), ran=n>0, d=opsDriver(x), ds=dayStops(x.rd), put=(k, t, c)=>{ const b=$('[data-dop="'+k+'|'+key+'"]', card); if(b){ b.textContent=t; if(c!=null) b.className=c; } };
+    put("rev", !ran ? "–" : !x.f.rate && !x.f.stopRate ? "No day rate" : usd(dayIn(x.f, x.rd)), !ran ? "dim" : !x.f.rate && !x.f.stopRate ? "warn" : "");
+    put("pay", !ran ? "–" : x.c.est.driver>0 ? usd(x.c.est.driver) : d && (d.pay||{}).basis==="stop" && num(d.pay.rate)>0 ? "Enter stops" : "No pay rate", !ran ? "dim" : x.c.est.driver>0 ? "" : "warn");
+    put("say", dopStopSay(x.f, x.rd, d)); put("pill", ran ? "Completed" : day>todayISO() ? "Not yet" : "Not marked", "dop-p "+(ran ? "good" : day>todayISO() ? "" : "warn"));
+    const m=$(".dop-m", card), more=$(".dop-more", card), cf=$(".dop-cf", card), g=$(".dop-g", card);
+    if(m){ m.hidden=ran; if(!ran){ m.classList.remove("on"); m.setAttribute("aria-pressed", "false"); } } if(more) more.hidden=!ran; if(cf) cf.classList.toggle("zero", !ran); if(g) g.classList.toggle("need", ran);
+    $$("[data-ops-stops]", card).forEach(b=>{ const i=+b.dataset.opsStops.split("|")[2], t=ran && ds[i]!=null ? String(ds[i]) : ""; if(b.value!==t) b.value=t; b.placeholder=ran ? "?" : "0"; });
+    $$('[data-act="ops-s"][data-k="down"]', card).forEach(b=>{ b.disabled=!ran; });
+  }
+  if(ts) ts.innerHTML=dopTiles(rows);
+  if(fg) fg.innerHTML=dopFlags(rows, day);
+}
+/* under the stops: what the store pays, and the driver's own rule, or what it came to */
 function dopStopSay(f, rd, d){
   const n=tripsOf(rd), p=(d && d.pay)||{}, ov=overPay(d, rd), who=d ? String(d.name||"").trim().split(/\s+/)[0] : "";
   return [f.stopRate>0 ? stopText(f.stopRate)+" a stop"+(f.rate>0 ? ", "+stopText(f.rate)+" minimum"+(n>1 ? " each" : "") : "") : "",
@@ -11941,15 +12019,10 @@ function dopStopSay(f, rd, d){
    that comes next lands) */
 function opsBox(el){
   if(el.dataset.opsStops!=null){
-    const p=el.dataset.opsStops.split("|"), rid=p[0], day=p[1], i=+p[2], v=String(el.value).trim()==="" ? "" : String(Math.max(0, Math.round(num(el.value)))), xs=dayStops(runDay(rid, day)).map(x=>x==null ? "" : String(x));
-    while(xs.length<=i) xs.push("");
-    if(el.value!==v) el.value=v;
-    if(xs[i]===v) return;
-    xs[i]=v; setRunDay(rid, day, {stops:xs.join(",")}); save();
-    const rows=opsRows(day).filter(x=>!OU().store || x.f.store===OU().store), x=rows.find(y=>y.f.route===rid), ts=$("#dopTs"), fg=$("#dopFg"), put=(k, t)=>{ const b=$('[data-dop="'+k+'|'+rid+'|'+day+'"]'); if(b){ b.textContent=t; b.classList.remove("warn"); } };
-    if(x){ put("rev", usd(dayIn(x.f, x.rd))); if(x.c.est.driver>0) put("pay", usd(x.c.est.driver)); put("say", dopStopSay(x.f, x.rd, opsDriver(x))); }
-    if(ts) ts.innerHTML=dopTiles(rows);
-    if(fg) fg.innerHTML=dopFlags(rows, day);
+    const p=el.dataset.opsStops.split("|"), rid=p[0], day=p[1], i=+p[2], raw=String(el.value).trim(), rd=runDay(rid, day)||{}, was=i<tripsOf(rd) ? dayStops(rd)[i] : null;
+    if(raw===""){ if(was==null) return; opsStops(rid, day, i, 0); return; }
+    const v=Math.max(0, Math.round(num(raw))); if(el.value!==String(v)) el.value=String(v);
+    if(was!==v) opsStops(rid, day, i, v);
     return;
   }
   const gas=el.dataset.opsGas!=null, p=String(gas ? el.dataset.opsGas : el.dataset.opsNote).split("|"), rid=p[0], day=p[1];
@@ -15662,6 +15735,7 @@ function onAct(el, ev){
     /* Today's − and +: how many routes the driver completed (0 not marked, 1 done, 2 a second trip, 3 or more its trips) */
     case "ops-n": { const r=el.dataset.r, d=el.dataset.d, n=Math.max(0, Math.min(MAX_TRIPS, Math.round(+v)||0)), k=n<1 ? "up" : n>=MAX_TRIPS ? "down" : el.dataset.k;
       opsMark(r, d, n<1 ? "" : n<2 ? "done" : "two", '[data-act="ops-n"][data-k="'+k+'"][data-r="'+r+'"][data-d="'+d+'"]', n); break; }
+    case "ops-s": { const i=+el.dataset.i||0, rd=runDay(el.dataset.r, el.dataset.d)||{}, cur=i<tripsOf(rd) ? dayStops(rd)[i]||0 : 0; opsStops(el.dataset.r, el.dataset.d, i, Math.max(0, cur+(el.dataset.k==="up" ? 1 : -1))); break; }
     case "ops-note": { const c=el.closest(".dop-c"), b=c && $(".dop-nt", c); if(b){ b.hidden=false; el.hidden=true; $(".inp", b).focus(); } break; }
     case "ops-rest": { const sk=el.dataset.s||"", rows=opsRows(v).filter(x=>(x.f.store||"")===sk && !x.st); if(!rows.length) break;
       const before=snap(); rows.forEach(x=>setRunDay(x.f.route, v, {st:"done"})); save(); renderPage(); renderTop();
