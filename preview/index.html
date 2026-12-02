@@ -618,6 +618,81 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
   .fo-dr .ws-route{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n a" "d d" "w w";gap:8px 14px;padding:10px 0 12px}
   .fo-dr .ws-note:empty{display:none}
 }
+/* ---------- Financials › Overview (2026-12-02, from the design the owner sent): the business's money now on the left, how
+   it's doing on the right, panels like the week's. The trend's bars are solid once paid, and lighter with an outline until
+   then, so they're told apart without the color ---------- */
+:root{--bo-pay:#7C97C0;--bo-hero:#001334;--bo-hero-t:#B4C4DC}
+:root[data-theme="night"]{--bo-pay:#6F8FC2;--bo-hero:#16305C;--bo-hero-t:#C3D2E8}
+.bo-w{display:grid;grid-template-columns:repeat(2,minmax(0,660px));gap:20px;align-items:start}
+.bo-c{display:grid;gap:20px;min-width:0}
+.bo-h{align-items:flex-start}
+.bo-re{display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;margin:-4px -8px 0 0;border-radius:10px;color:var(--text-dim)}
+.bo-re svg.i{width:20px;height:20px}
+@media (hover:hover){ .bo-re:hover{background:var(--surface-2);color:var(--accent-strong)} }
+.bo-hero{margin-top:14px;padding:18px 20px 16px;border-radius:14px;background:var(--bo-hero);color:#fff}
+.bo-hero span,.bo-hero small{display:block;font-size:14.5px;line-height:1.45;color:var(--bo-hero-t)}
+.bo-hero > b{display:block;margin:2px 0 4px;font:700 40px/1.15 var(--sans);font-variant-numeric:tabular-nums}
+.bo-hero > b.none{font-size:24px;margin-bottom:10px}
+.bo-hero strong{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.bo-hero .btn{margin-top:6px}
+.bo-hs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22)}
+.bo-hs b{display:block;margin:1px 0;font:700 20px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.bo-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.bo-ms .fo-m b{margin:2px 0 1px;font-size:21px;line-height:1.25}
+.fo-m small.warn,.bo-say .warn,.bo-he .warn{color:var(--amber)} .fo-m small.warn{font-weight:600}
+.bo-sub{margin:-6px 0 12px}
+.fo-h + .bo-sub{margin:2px 0 8px}
+.bo-seg .seg-b{min-height:34px;padding:0 11px;font-size:14px}
+.bo-tl{margin-top:18px}
+.bo-tl + .fo-tb{margin-bottom:2px}
+.bo-tl span{color:var(--text-dim)}
+.bo-big{margin:2px 0 12px;font:700 26px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
+.bo-lg li{grid-template-columns:12px minmax(0,1fr) auto;min-height:34px}
+.bo-say{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--border);font-size:15px;line-height:1.5;color:var(--text-dim)}
+.bo-say b{color:var(--text)} .bo-say b.good,.bo-he b.good,.bo-tk b.good,.bo-tl2 b.good{color:var(--green)} .bo-say b.bad,.bo-he b.bad,.bo-tk b.bad,.bo-tl2 b.bad{color:var(--danger)} .bo-say b.warn{color:var(--amber)}
+.bo-cal button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;width:calc(100% + 20px);min-height:68px;margin:0 -10px;padding:8px 10px;border-radius:10px;color:var(--text);text-align:left}
+.bo-cal li + li{border-top:1px solid var(--border-soft)}
+@media (hover:hover){ .bo-cal button:hover,.bo-th:hover,.bo-tl2 button:hover{background:var(--surface-2)} }
+.bo-cal .op-leaf.late{--lf:var(--danger)}
+.bo-ft b{display:block;font-size:15.5px;line-height:1.35}
+.bo-ft small{display:block;font-size:14px;line-height:1.35;color:var(--text-dim)} .bo-ft small.bad{font-weight:600;color:var(--danger)}
+.bo-fa{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap} .bo-fa.in{color:var(--green)}
+.bo-pl{position:relative;height:214px;margin-top:4px;padding-left:46px}
+.bo-gl{position:absolute;inset:24px 0 0 0;display:flex;flex-direction:column;justify-content:space-between}
+.bo-gl span{position:relative;height:0;font-size:13px;line-height:0;font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.bo-gl span::after{content:"";position:absolute;left:46px;right:0;top:0;border-top:1px dashed var(--border)} .bo-gl span:last-child::after{border-top-style:solid}
+.bo-bs{position:relative;display:grid;height:100%;padding:24px 6px 0}
+.bo-b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%;border-radius:6px}
+.bo-b b{margin-bottom:2px;padding:0 5px;border-radius:4px;background:var(--surface);font:700 14px/20px var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
+.bo-b i{flex:0 0 auto;width:min(46px,72%);min-height:3px;border-radius:5px 5px 0 0;background:var(--fo-driver)}
+.bo-b.due i,.bo-key i.due{background:color-mix(in srgb,var(--fo-driver) 40%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--fo-driver)}
+@media (hover:hover){ .bo-b:hover i{filter:brightness(1.12)} }
+.bo-xl{display:grid;margin-top:8px;padding:0 6px 0 52px;text-align:center;font-size:13px;color:var(--text-dim);white-space:nowrap}
+.bo-xl span{display:flex;justify-content:center;min-width:0} .bo-xl .d2{visibility:hidden}
+.bo-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;font-size:14px;color:var(--text-dim)}
+.bo-key li{display:flex;align-items:center;gap:7px}
+.bo-key i{width:12px;height:12px;border-radius:3px;background:var(--fo-driver)}
+.bo-tk{margin-top:12px;padding:6px 14px 12px;border:1px solid var(--border);border-radius:14px}
+.bo-th{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:calc(100% + 12px);margin:0 -6px;padding:8px 6px;border-radius:10px;color:var(--text);text-align:left}
+.bo-ti{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--surface-2);color:var(--text)}
+.bo-ti svg.i{width:21px;height:21px}
+.bo-tn{min-width:0} .bo-tn b{display:block;font-size:16px;line-height:1.35} .bo-tn small{display:block;font-size:14px;line-height:1.35;color:var(--text-dim)}
+.bo-tr{font-weight:700;font-size:15px;white-space:nowrap}
+.bo-tf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.bo-tf span,.bo-tc span,.bo-tk p{font-size:14px;line-height:1.4;color:var(--text-dim)}
+.bo-tf b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.bo-tc{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.bo-tc b{font:700 19px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.bo-tk p{margin-top:4px}
+.bo-tl2 button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:calc(100% + 20px);min-height:52px;margin:0 -10px;padding:6px 10px;border-radius:10px;color:var(--text);text-align:left}
+.bo-tl2 li + li{border-top:1px solid var(--border-soft)}
+.bo-tl2 button > b{font-size:16px;font-variant-numeric:tabular-nums}
+.bo-he{margin-top:2px}
+.bo-he li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 18px;min-height:54px;padding:8px 0;border-top:1px solid var(--border-soft);color:var(--text)}
+.bo-he li:first-child{border-top:0}
+.bo-he li b{font-size:15.5px;line-height:1.35} .bo-he span b,.bo-he small{display:block}
+.bo-he small{font-size:14px;line-height:1.4;color:var(--text-dim)}
+.bo-he li > b{font-weight:700;font-size:16.5px;font-variant-numeric:tabular-nums;white-space:nowrap} .bo-he .dim{color:var(--text-muted)}
 /* Financials › Bank (since 1.31): the month's statement, then the bank's lines, a line each: the day, who, what it is
    (and the driver), the amount; one still to sort in amber */
 .bk-note{display:block;margin-top:1px;font-size:13px;font-weight:400;color:var(--text-dim)}
@@ -2081,7 +2156,7 @@ body:has(.selbar) .toast{bottom:84px}
 /* ============================================================
    RESPONSIVE — kept after every base rule so it wins the cascade
    ============================================================ */
-@media (max-width:1240px){ .dop-w,.fo-w{grid-template-columns:minmax(0,820px)} }
+@media (max-width:1240px){ .dop-w,.fo-w,.bo-w{grid-template-columns:minmax(0,820px)} }
 @media (max-width:1180px){
   /* a narrow window: Today over the calendar */
   .home-main{grid-template-columns:minmax(0,1fr)}
@@ -2180,6 +2255,16 @@ body:has(.selbar) .toast{bottom:84px}
   .fo-at button{min-height:56px}
   .fo-m span,.fo-m small{font-size:14px}
   .fo-ds{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bo-w,.bo-c{gap:14px}
+  .bo-hero{padding:16px 16px 14px}
+  .bo-hero > b{font-size:34px}
+  .bo-hs,.bo-ms{gap:14px}
+  .bo-hs{gap:10px} .bo-hs span,.bo-hs small{font-size:14px}
+  .bo-seg{display:flex;width:100%}
+  .bo-seg .seg-b{flex:1 1 auto;min-height:42px;padding:0 4px;text-align:center}
+  .bo-re{width:44px;height:44px}
+  .bo-xl{font-size:12px} .bo-xl .p2{visibility:hidden}
+  .bo-tk{padding:6px 12px 12px}
   .dop{padding:12px 14px 16px;border-radius:14px}
   .dop-ts{gap:10px}
   .dop-t{min-height:88px;padding:12px}
@@ -2443,6 +2528,15 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.33.0",
+    "date": "2026-12-02",
+    "notes": [
+      "A new Overview tab, first in Financials: what the bank has, what's coming from settlements and the payroll due, how the business did (today, this week, month, year or all time), the week so far, and what to look into. Under it, what's left after the payroll and whether that's enough, and the next 14 days' settlements and paydays. Beside it, each week's routes as bars (paid or not yet), what each truck brought in, and ten figures of business health. Financials opens on it each time the app starts.",
+      "Type in the bank balance: the round arrows on Overview take what the bank says you have and the day, so the page is current between the bank's files. What the app knows happened after that day (drivers marked paid, a statement added) is counted on top.",
+      "An unusual charge in Financials › Bank has \"It's sorted out\", which puts it away there and on Overview."
+    ]
+  },
   {
     "version": "1.32.0",
     "date": "2026-12-02",
@@ -3221,6 +3315,7 @@ const ICON = {
   dots:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   arrowUp:'<path d="M12 19V5M5 12l7-7 7 7"/>',
   arrowDown:'<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  refresh:'<path d="M21 12a9 9 0 0 0-15.5-6.2L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 16"/><path d="M21 21v-5h-5"/>',
   undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   steps:'<path d="M11 6h10M11 12h10M11 18h10"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
   chat:'<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/>',
@@ -4125,7 +4220,9 @@ function outboxReplay(){
   return n;
 }
 function loadView(){
-  try{ const v=JSON.parse(localStorage.getItem(VIEW_KEY)||"null"); if(v){ if(v.ui) S.ui=migrate({ui:v.ui}).ui; S.lastBackup=v.lastBackup||null; } }catch(err){}
+  try{ const v=JSON.parse(localStorage.getItem(VIEW_KEY)||"null"); if(v){ if(v.ui) S.ui=migrate({ui:v.ui}).ui; S.lastBackup=v.lastBackup||null;
+    /* Financials opens on its Overview each time the app starts (the owner's design: "the default tab"); after that, where it was left */
+    if(S.ui.money && typeof S.ui.money==="object") S.ui.money.tab=""; } }catch(err){}
 }
 /* every item, as [record id, JSON text] */
 function records(){
@@ -9152,7 +9249,7 @@ const MN_OUT=["driver","fuel","insurance","truckRent","trailerRent"];
 const PAID_WITH=["Company card","Bank transfer","Check","Cash","With their pay","Taken out of pay","Not paid yet"];
 const WDAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var MNC=null;   /* each week's numbers, worked out once until the data changes */
-const MN_ALL={pay:false, costs:false};   /* "Show all" on the long lists, for this visit */
+const MN_ALL={pay:false, costs:false, fleet:false};   /* "Show all" on the long lists, for this visit */
 
 function costLabel(k){ const c=COST_TYPES.find(x=>x[0]===k); return c ? c[1] : "Other"; }
 function isPlanType(k){ return PLAN_TYPES.indexOf(k)>=0; }
@@ -9172,8 +9269,8 @@ function longDay(iso){ return fmtDay(iso, {weekday:"long"}); }
 /* ---------- this computer's settings for the tab ---------- */
 function MU(){
   const u=S.ui.money=S.ui.money && typeof S.ui.money==="object" ? S.ui.money : {};
-  ["tab","week","store","payer","span","at","type","show","fc","fcView","routes","bm"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
-  if(["week","pay","costs","reports","forecast","bank"].indexOf(u.tab)<0) u.tab="week";
+  ["tab","week","store","payer","span","at","type","show","fc","fcView","routes","bm","bo"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  if(["over","week","pay","costs","reports","forecast","bank"].indexOf(u.tab)<0) u.tab="over";
   if(u.fcView!=="compare") u.fcView="";
   if(u.routes!=="coming") u.routes="";
   if(!Array.isArray(u.fcCmp)) u.fcCmp=[];
@@ -9595,12 +9692,13 @@ function termsText(t){
 /* ---------- the tab ---------- */
 function vMoney(){
   const u=MU();
-  const tabs='<div class="ptabs" role="group" aria-label="Financials">'+[["week","Week"],["pay","Pay days"],["costs","Costs"],["reports","Reports"],["bank","Bank"],["forecast","Forecast"]]
+  const tabs='<div class="ptabs" role="group" aria-label="Financials">'+[["over","Overview"],["week","Week"],["pay","Pay days"],["costs","Costs"],["reports","Reports"],["bank","Bank"],["forecast","Forecast"]]
     .map(t=>'<button type="button" class="ptab" data-act="mn-tab" data-v="'+t[0]+'" aria-pressed="'+(u.tab===t[0])+'">'+t[1]+'</button>').join("")+'</div>';
-  return tabs+'<div class="mw">'+(u.tab==="pay" ? vMoneyPay() : u.tab==="costs" ? vMoneyCosts() : u.tab==="reports" ? vMoneyReports() : u.tab==="bank" ? vMoneyBank() : u.tab==="forecast" ? vMoneyForecast() : vMoneyWeek())+'</div>';
+  return tabs+'<div class="mw">'+(u.tab==="pay" ? vMoneyPay() : u.tab==="costs" ? vMoneyCosts() : u.tab==="reports" ? vMoneyReports() : u.tab==="bank" ? vMoneyBank() : u.tab==="forecast" ? vMoneyForecast() : u.tab==="week" ? vMoneyWeek() : vMoneyOver())+'</div>';
 }
 function moneyTop(){
   const u=MU(), f=moneyFilter(), s=storeById(f.store), where=s ? storeName(s) : f.payer ? "Paid by "+payerName(f.payer) : "All stores";
+  if(u.tab==="over") return "Overview · the business at a glance";
   if(u.tab==="week"){ const T=tally(ledger(moneyWeek(), mnComing()), f), so=T.soon.n;
     return "Week of "+weekRange(moneyWeek())+" · "+where+" · "+(so ? plural(T.routes.length-so, "route")+" running, "+so+" coming" : plural(T.routes.length, "route")); }
   if(u.tab==="forecast"){ const sc=fcCur();
@@ -9678,6 +9776,378 @@ function goesWithText(e){
   return "";
 }
 
+/* ---------- what a week earned and cost, the same for Financials › Week and Overview ---------- */
+/* the routes completed on some of a week's days: a trip is a route; today's count once they're marked, and a day gone by not
+   marked counts as run (loose) until it is. base: what they come to at the day rate; by: how many on each route */
+function weekRan(L, T, days){
+  const today=todayISO(), rowOf=new Map(L.rows.map(r=>[r.f.route, r])), o={ran:0, base:0, done:new Map(days.map(iso=>[iso, 0])), by:new Map(), loose:[]};
+  T.routes.forEach(R=>{ if(R.f.coming) return;
+    const r=rowOf.get(R.f.route);
+    days.forEach(iso=>{
+      const c=r.days[iso]; if(!c || c.why || iso>today) return;
+      const rd=runDay(R.f.route, iso), on=!!(rd && rd.st); if(iso===today && !on) return;
+      const n=tripsOf(rd)||1; o.done.set(iso, o.done.get(iso)+n); o.ran+=n; o.base+=n*R.f.rate; o.by.set(R.f.route, (o.by.get(R.f.route)||0)+n); if(!on) o.loose.push({R:R, iso:iso});
+    }); });
+  return o;
+}
+/* a statement that paid less than the routes run, not settled, and no day marked as not paid says why: how much is still owed */
+function stShy(pk, mon, list){
+  const s=stmtSum(list), b=billedOf(pk, mon, list); if(!b.amt || s.gross-s.tolls-b.amt>=0 || list.some(y=>y.settled)) return 0;
+  const a=stCheck(pk, mon, list).adj||0; return a<-1 ? Math.round(-a*100)/100 : 0;
+}
+/* what a week's days earned, paid or not (all of it, or the days from..to): what its statements paid, and what's still owed (out): no
+   statement yet, days one left out (left), one that paid short. A day paid on a later statement counts in the week it ran, not the
+   week that statement is for (the owner's Oct 26 week: R.A.S paid $775 of its 3 routes, and the other two on the next two statements) */
+function weekEarned(L, T, flt, from, to){
+  const mon=L.mon, lo=from && from>mon ? from : mon, hi=to && to<L.sun ? to : L.sun, inR=u=>u.iso>=lo && u.iso<=hi, amt=xs=>xs.reduce((n, u)=>n+u.amt, 0);
+  const pks=[...new Set(T.routes.map(R=>payerKey(R.f.payer)).filter(Boolean))].sort((a, b)=>natural(payerName(a), payerName(b))), st=pks.filter(k=>stmts(k, mon).length);
+  const ours=u=>T.routes.some(R=>R.f.route===u.route), elsewhere=u=>!flt.store || ((byId("route", u.route)||{}).storeId===flt.store), share=k=>{ const x=(T.settle||[]).find(y=>y.pk===k); return flt.store || !x ? 1 : x.share; };
+  const mine=st.reduce((a, k)=>a.concat(unpaidList(k, mon).filter(u=>ours(u) && inR(u))), []), gone=mine.filter(u=>!u.paidIn), later=mine.filter(u=>u.paidIn && u.paidIn!=="never");
+  const earlier=st.reduce((n, k)=>n+share(k)*amt(unpaidList(k).filter(u=>u.paidIn===mon && elsewhere(u))), 0), short=flt.store ? 0 : (T.settle||[]).reduce((n, x)=>n+stShy(x.pk, mon, x.list)*share(x.pk), 0);
+  const left=amt(gone), out=T.unpaid+left+short;
+  return {pks:pks, gone:gone, left:left, later:later, short:short, out:out, rev:T.actIn+out+amt(later)-earlier};
+}
+/* what a week's costs were, by kind, each to the dollar (so the pieces on the page add up); none that's nothing */
+function weekCosts(T, pks){
+  const A=T.act, extra=A["s|extra"]||0, one=xs=>xs.length===1 ? xs[0] : "", stN=one([...new Set((T.settle||[]).map(x=>x.name))]), feeK=one(pks.filter(k=>feeRate(k))), feeN=feeK ? payerName(feeK) : "";
+  return [["driver", "Driver compensation", (A.driver||0)+extra], ["fuel", "Fuel", A.fuel||0], ["ins", "Insurance", A.insurance||0], ["rent", "Recorded rentals", (A.truckRent||0)+(A.trailerRent||0)],
+    ["fee", (feeN || stN ? (feeN || stN)+"’s fee" : "Companies’ fees")+(feeK ? " ("+(Math.round(feeRate(feeK)*10000)/100)+"%)" : ""), A.fee||0], ["taken", "Taken out by "+(stN || "the companies"), A.taken||0], ["other", "Other costs", (A.surprise||0)-extra]]
+    .map(p=>({k:p[0], l:p[1], v:Math.round(p[2])})).filter(p=>p.v>0);
+}
+
+/* ============================================================
+   OVERVIEW — Financials' first tab (2026-12-02, from a design the owner sent as a link): "What you have right now is a
+   weekly financial report, not an executive overview of SolidWave as a business. When you open Financials, you should
+   immediately know: How much money do we have right now? How much money are we owed? How much do we owe? Are we
+   actually making a profit? Can we comfortably cover our upcoming expenses?" Its six parts, in its order:
+   1 Business overview: the bank's last balance, what's coming from companies and the payroll due; how the business did
+     (today, this week, month, year, or since it began); the week so far with the weekly target; what to reconcile;
+   2 Cash position: the balance, the payroll due, what's left, and whether that's enough;
+   3 Cash flow calendar: the next 14 days' settlements and paydays;
+   4 Route revenue trend: each week's routes at the day rate, by the day it's paid for, paid or not yet;
+   5 Fleet performance: each truck this week, the best first;
+   6 Business health: ten figures, each with what it says.
+   Every figure is worked out from what's in the app each time it's opened. What companies owe is the routes' own money
+   (before fees and what they take out), as the design has it. The balance is the last one in the bank's file, or one typed
+   since (setting "bankbal": amt, on); money the app knows moved after that day is counted on top (boSince), so marking the
+   drivers paid doesn't make it look like there's more to spend. The trucks' rent a company takes out isn't guessed (the
+   owner, 2026-11-28): what isn't counted yet is said at the bottom.
+   ============================================================ */
+const BO_SPANS=[["today","Today"],["week","Week"],["month","Month"],["year","Year"],["all","All time"]];
+const BO_DAILY=["gas","tolls","fees","truck","insurance","outother"];
+const boWho=l=>/E-?Z-?PASS/i.test(l.desc) ? "E-ZPass" : bankWho(l), bo2=n=>(n<0 ? "−" : "")+money2(Math.abs(n)), boDay=(iso, o)=>fmtDay(iso, o||{month:"short", day:"numeric"});
+
+/* the first day there's anything to count: a route's first day, a cost or a statement */
+function boFirst(){
+  const run=runKey(), today=todayISO();
+  return S.routes.filter(r=>r.stage===run || (r.stage==="closed" && parseISO(r.end))).map(routeFrom).concat(S.money.filter(e=>e.kind==="cost").map(e=>e.date), S.settlements.map(x=>x.mon))
+    .filter(d=>parseISO(d) && d<=today).sort()[0] || "";
+}
+/* the weeks from..to added up as Financials › Week shows each one: earned, spent, the routes and what they come to at the day rate */
+function boRange(from, to){
+  const key="bo|"+from+"|"+to; if(!MNC) MNC=new Map(); if(MNC.has(key)) return MNC.get(key);
+  const o={from:from, to:to, rev:0, spent:0, base:0, ran:0, loose:0, weeks:[]};
+  for(let m=mondayOf(from); m<=to; m=addDays(m, 7)){
+    const L=ledger(m), T=tally(L, {}, from, to), W=weekRan(L, T, [0,1,2,3,4,5,6].map(i=>addDays(m, i)).filter(iso=>iso>=from && iso<=to)), E=weekEarned(L, T, {}, from, to), C=weekCosts(T, E.pks);
+    const w={mon:m, L:L, T:T, W:W, E:E, C:C, rev:Math.round(E.rev), spent:C.reduce((n, p)=>n+p.v, 0)};
+    o.rev+=w.rev; o.spent+=w.spent; o.base+=W.base; o.ran+=W.ran; o.loose+=W.loose.length; o.weeks.push(w);
+  }
+  MNC.set(key, o); return o;
+}
+/* the bank's balance: its file's last line with one, or one typed on that day or after */
+function bankBal(){
+  const f=bankChron(bankAllLines().filter(l=>l.bal!=="")).pop(), x=setting("bankbal"), t=x && parseISO(x.on) && String(x.amt==null ? "" : x.amt).trim()!=="" ? {amt:num(x.amt), on:x.on, typed:true} : null, b=f ? {amt:num(f.bal), on:f.date} : null;
+  return !t || !b ? t || b : t.on>=b.on ? t : b;
+}
+/* charges far over what that payee usually takes (E-ZPass's $24,255 when it's $100): only a payee that's mostly the same amount, not
+   one that's different every time */
+function bankOdd(ls){
+  const amts=new Map(); bankAllLines().forEach(l=>{ if(l.amt>=0) return; const k=bankKey(l); if(!amts.has(k)) amts.set(k, []); amts.get(k).push(-l.amt); });
+  return ls.filter(l=>l.amt<0).map(l=>({l:l, xs:amts.get(bankKey(l))||[]})).map(o=>({l:o.l, xs:o.xs, usual:o.xs.length<4 ? 0 : bankUsual(o.xs)}))
+    .filter(o=>o.usual>0 && o.xs.filter(v=>Math.abs(v-o.usual)<0.005).length>=0.6*o.xs.length && -o.l.amt>Math.max(3*o.usual, o.usual+250));
+}
+/* what an ordinary day costs at the bank besides the drivers (gas, tolls, fees, trucks, insurance, other): the last four weeks it covers,
+   a week at least, without the charges far over usual */
+function bankDaily(){
+  const all=bankAllLines(); if(!all.length) return null;
+  const ds=all.map(l=>l.date).sort(), last=ds[ds.length-1], lo=addDays(last, -27)>ds[0] ? addDays(last, -27) : ds[0], n=dayDiff(lo, last)+1; if(n<7) return null;
+  const M=bankMatch(), odd=new Set(bankOdd(all).map(o=>o.l.k)), sum=all.filter(l=>l.amt<0 && l.date>=lo && !odd.has(l.k) && BO_DAILY.indexOf(bankCatOf(l, M))>=0).reduce((s, l)=>s-l.amt, 0);
+  return sum>0 ? {day:sum/n, n:n} : null;
+}
+/* a statement's day: the one it says, else its company's pay day for the week */
+function boStDay(st){ if(parseISO(st.paid)) return st.paid; const t=payerTerms(payerName(payerKey(st.payer))); return parseISO(st.mon) ? addDays(st.mon, 7*t.lag+(t.payDay+6)%7) : ""; }
+/* what the app knows came in and went out after the balance's day: statements, money put in, costs and drivers marked paid */
+function boSince(b){
+  const o={in:0, out:0}; if(!b) return o;
+  const today=todayISO(), M=bankMatch(), hit=d=>!!parseISO(d) && d>b.on && d<=today;
+  S.settlements.forEach(st=>{ if(!M.bySt.has(st.id) && hit(boStDay(st))) o.in+=num(st.net); });
+  S.money.forEach(e=>{
+    if(e.kind==="in"){ if(hit(e.date)) o.in+=num(e.amount); return; }
+    if(e.kind!=="cost") return;
+    const own=["Not paid yet","With their pay","Taken out of pay"].indexOf(e.paidWith)<0;
+    if(e.type==="extra" && e.paidOn ? hit(e.paidOn) : own && hit(e.date)) o.out+=num(e.amount);
+  });
+  return o;
+}
+/* what companies paid in some days: the bank's deposits for the days its file covers, and what the app has for the rest. last: the
+   latest day it's known to */
+function boReceived(from, to){
+  const all=bankAllLines(), M=bankMatch(), ds=all.map(l=>l.date).sort(), b0=ds[0]||"", b1=ds[ds.length-1]||"", ms=new Set(S.bank.filter(m=>m.lines.length).map(m=>m.id)), today=todayISO();
+  const covered=d=>!!b0 && d>=b0 && d<=b1 && ms.has(d.slice(0, 7)), o={amt:0, last:b1, n:0};
+  const add=(d, a)=>{ if(!parseISO(d) || d>today) return; if(d>o.last) o.last=d; if(d>=from && d<=to){ o.amt+=a; o.n++; } };
+  all.forEach(l=>{ if(l.amt>0 && bankCatOf(l, M)==="pay") add(l.date, l.amt); });
+  S.settlements.forEach(st=>{ const d=boStDay(st); if(num(st.net)>0 && !M.bySt.has(st.id) && !covered(d)) add(d, num(st.net)); });
+  S.money.forEach(e=>{ if(e.kind==="in" && /^(pay|held|bonus):/.test(e.forKey||"") && !covered(e.date)) add(e.date, num(e.amount)); });
+  o.amt=Math.round(o.amt*100)/100; return o;
+}
+/* the drivers' pay still to pay: each payday up to the next one (list; open: its days aren't over), and what they've earned since, for
+   the payday after (after) */
+function boPayroll(){
+  const P=payPlan(); if(!P) return null;
+  const today=todayISO(), nx=nextPayday(today), len=7*P.every, list=[];
+  const get=pay=>{ const per=periodOfPay(pay), xs=payRows(per.from, per.to).map(x=>({d:x.d, amt:payDue(x)})).filter(x=>x.amt>0.5); return {pay:pay, per:per, xs:xs, amt:Math.round(xs.reduce((n, x)=>n+x.amt, 0)*100)/100, open:per.to>=today}; };
+  for(let i=6; i>=0; i--){ const g=get(addDays(nx, -i*len)); if(g.amt>0.5) list.push(g); }
+  const a=get(addDays(nx, len));
+  return {next:nx, list:list, due:Math.round(list.reduce((n, g)=>n+g.amt, 0)*100)/100, after:a.amt>0.5 ? a : null};
+}
+/* a company's pay for a week: paid or not, the day, and held. Its pay days (it) start with the routes running now, so a week before
+   those (drivers who've left since) goes by its statement or the money put in, and the company's terms */
+function boPaid(pk, mon, it){
+  const sts=stmts(pk, mon), t=payerTerms(payerName(pk)), paid=sts.length>0 || sumIn("pay:"+pk+":"+mon).amt>0;
+  return {paid:paid, held:!paid && !!(it && it.held), date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : it ? it.date : addDays(mon, 7*t.lag+(t.payDay+6)%7)};
+}
+/* each week a company hasn't paid for yet: what its routes came to so far, and its pay day (none for a week it holds). A statement that's
+   in before its money (st) counts at what it deposits: its day is still to come, or the bank's file goes up to 5 days past it without
+   the deposit (R.A.S's Nov 25 one was in the bank on Nov 27) */
+function boOwed(all, sch){
+  const out=[], today=todayISO(), M=bankMatch(), b=bankBal(), coming=st=>{ const d=boStDay(st); return num(st.net)>0 && !M.bySt.has(st.id) && !!parseISO(d) && (d>today || (!!b && !b.typed && d<=b.on && dayDiff(d, b.on)<=5)); };
+  sch.forEach((P, pk)=>{
+    const at=new Map(P.items.filter(x=>x.kind==="pay").map(x=>[x.mon, x]));
+    all.weeks.forEach(w=>{
+      const y=boPaid(pk, w.mon, at.get(w.mon)), rs=w.T.routes.filter(R=>!R.f.coming && payerKey(R.f.payer)===pk);
+      if(y.paid){ stmts(pk, w.mon).filter(coming).forEach((st, i)=>out.push({pk:pk, name:P.name, mon:w.mon, amt:num(st.net), n:i ? 0 : rs.reduce((n, R)=>n+(w.W.by.get(R.f.route)||0), 0), date:boStDay(st), st:true, held:false, late:false, open:false})); return; }
+      const amt=Math.round(rs.reduce((n, R)=>n+(R.act.in||0)+(R.owed||0), 0)*100)/100; if(amt<1) return;
+      out.push({pk:pk, name:P.name, mon:w.mon, amt:amt, n:rs.reduce((n, R)=>n+(w.W.by.get(R.f.route)||0), 0), date:y.held ? "" : y.date, held:y.held, late:!y.held && y.date<today, open:addDays(w.mon, 5)>=today});
+    });
+  });
+  return out.sort((a, b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+}
+/* everything the page shows, worked out once */
+function boData(){
+  if(!MNC) MNC=new Map(); const key="bo|"+todayISO(); if(MNC.has(key)) return MNC.get(key);
+  const today=todayISO(), first=boFirst(); if(!first) return null;
+  const all=boRange(first, today), sch=new Map(payerNames().map(([pk])=>[pk, paySchedule(pk)])), D={today:today, first:first, all:all, sch:sch, cur:all.weeks[all.weeks.length-1], bal:bankBal(), pay:boPayroll(), owed:boOwed(all, sch), daily:bankDaily()};
+  const w0=all.weeks.find(w=>w.W.ran>0); D.began=w0 ? [...w0.W.done.keys()].find(iso=>w0.W.done.get(iso)>0) : "";
+  D.since=boSince(D.bal); D.cash=D.bal ? Math.round((D.bal.amt+D.since.in-D.since.out)*100)/100 : null;
+  D.soon=Math.round(D.owed.filter(x=>!x.held).reduce((n, x)=>n+x.amt, 0)*100)/100;
+  /* owed with no day: weeks held, days a statement left out, and statements that paid short */
+  D.loose=Math.round((D.owed.filter(x=>x.held).reduce((n, x)=>n+x.amt, 0)+all.weeks.reduce((n, w)=>n+w.E.left+w.E.short, 0))*100)/100;
+  D.ar=D.soon+D.loose; D.escrow=Math.round(S.settlements.reduce((n, x)=>n+num(x.escrow), 0)*100)/100;
+  D.bills=Math.round(S.money.filter(e=>e.kind==="cost" && e.paidWith==="Not paid yet").reduce((n, e)=>n+num(e.amount), 0)*100)/100;
+  D.due=(D.pay ? D.pay.due : 0); D.ap=Math.round((D.due+(D.pay && D.pay.after ? D.pay.after.amt : 0)+D.bills)*100)/100;
+  D.free=D.cash==null ? null : Math.round((D.cash-D.due-D.bills)*100)/100; D.profit=all.rev-all.spent;
+  D.odd=bankOdd(bankAllLines()).filter(o=>!o.l.ok && o.l.date>=addDays(today, -90));
+  /* what the week is missing to be right: each opens what to fill in (the same list as Financials › Week) */
+  D.attn=[]; if(D.cur.T.routes.length) mnWeekDiff(D.cur.L, D.cur.T, {}, D.attn);
+  D.rw=boRunway(D); D.even=boEven(D); D.put=boPutIn(D); D.rows=boAttn(D);
+  MNC.set(key, D); return D;
+}
+/* how long the money lasts with nothing more coming in: an ordinary day's costs each day, and the drivers on each payday */
+function boRunway(D){
+  if(D.cash==null) return null;
+  const P=payPlan(), past=D.all.weeks.filter(w=>w.W.ran>0 && w.L.sun<D.today).slice(-4), wk=(past.length ? past : [D.cur]).reduce((n, w)=>n+(w.T.act.driver||0)+(w.T.act["s|extra"]||0), 0)/(past.length||1), day=D.daily ? D.daily.day : 0;
+  if(!day && !wk && !D.due) return null;
+  const due=new Map(); if(D.pay) D.pay.list.forEach(g=>{ const k=g.pay<D.today ? D.today : g.pay; due.set(k, (due.get(k)||0)+(g.open && P ? Math.max(g.amt, wk*P.every) : g.amt)); });
+  let c=D.cash-D.bills-day*Math.max(0, dayDiff(D.bal.on, D.today));
+  for(let d=0; d<=90; d++){
+    const iso=addDays(D.today, d); if(d) c-=day+(P ? 0 : wk/7);
+    if(due.has(iso)) c-=due.get(iso); else if(P && iso>D.pay.next && dayDiff(P.next, iso)%(7*P.every)===0) c-=wk*P.every;
+    if(c<0) return {days:d, on:iso, day:day};
+  }
+  return {days:90, on:"", day:day};
+}
+/* the fewest routes a week that pay for themselves: what doesn't change with the routes (insurance, rent, what companies take out, other
+   costs) over what each one leaves after the driver, fuel and the fee, from the last four weeks that are over */
+function boEven(D){
+  const ws=D.all.weeks.filter(w=>w.W.ran>0 && w.L.sun<D.today).slice(-4); if(!ws.length) return null;
+  const sum=f=>ws.reduce((n, w)=>n+(f(w)||0), 0), ran=sum(w=>w.W.ran), ex=w=>w.T.act["s|extra"]||0, paid=D.all.weeks.filter(w=>(w.T.settle||[]).length).slice(-8);
+  const each=(sum(w=>w.E.rev)-sum(w=>w.T.est.fee)-sum(w=>(w.T.act.driver||0)+ex(w)+(w.T.act.fuel||0)))/ran;
+  const fixed=sum(w=>(w.T.act.insurance||0)+(w.T.act.truckRent||0)+(w.T.act.trailerRent||0)+(w.T.act.surprise||0)-ex(w))/ws.length+(paid.length ? paid.reduce((n, w)=>n+(w.T.act.taken||0), 0)/paid.length : 0);
+  return {each:each, fixed:fixed, n:each>0 ? Math.max(1, Math.ceil(fixed/each)) : 0};
+}
+/* the money put in: partner money and your own at the bank, less what was taken out, and what was there when the work began (the bank's
+   first balance, when its first line is within two weeks of the first route) */
+function boPutIn(D){
+  const all=bankAllLines(); if(!all.length) return null;
+  const M=bankMatch(), net=all.filter(l=>["partner","owner"].indexOf(bankCatOf(l, M))>=0).reduce((n, l)=>n+l.amt, 0), f=bankChron(all)[0];
+  const open=f.bal!=="" && D.began && f.date<=addDays(D.began, 14) ? Math.max(0, num(f.bal)-f.amt) : 0, amt=Math.round((net+open)*100)/100;
+  return amt>0 ? {amt:amt, open:Math.round(open*100)/100} : null;
+}
+
+/* ---------- the page ---------- */
+function vMoneyOver(){
+  const D=boData();
+  if(!D) return '<div class="board-hint">'+ic("dollar")+'<span><b>Nothing to show yet.</b> Once a driver works at a store with a day rate, this page says what you have, what you’re owed, what you owe and what you’re making.</span>'
+    +'<button type="button" class="btn sm" data-nav="routes">'+ic("store")+'Open Stores</button></div>';
+  return '<div class="bo-w"><div class="bo-c">'+boPanel(D)+boCash(D)+boFlow(D)+'</div><div class="bo-c">'+boTrend(D)+boFleet(D)+boHealth(D)+'</div></div>';
+}
+function boTile(lbl, val, sub, vc, sc){ return '<div class="fo-m"><span>'+esc(lbl)+'</span><b'+(vc ? ' class="'+vc+'"' : '')+'>'+val+'</b>'+(sub ? '<small'+(sc ? ' class="'+sc+'"' : '')+'>'+esc(sub)+'</small>' : '')+'</div>'; }
+/* the days Business performance is for */
+function boSpan(D){
+  const u=MU(), k=BO_SPANS.some(x=>x[0]===u.bo) ? u.bo : "all", t=D.today, d=parseISO(t), mon=mondayOf(t);
+  const from=k==="today" ? t : k==="week" ? mon : k==="month" ? isoOf(new Date(d.getFullYear(), d.getMonth(), 1)) : k==="year" ? d.getFullYear()+"-01-01" : D.first;
+  return {k:k, from:from<D.first ? D.first : from, to:t, said:k==="today" ? fmtDay(t, {weekday:"long", month:"long", day:"numeric"}) : k==="week" ? "This week, "+weekRange(mon) : k==="month" ? d.toLocaleDateString("en-US", {month:"long", year:"numeric"})+" so far"
+    : k==="year" ? d.getFullYear()+" so far" : D.began ? "Since operations began, "+fmtDay(D.began, {month:"long", day:"numeric", year:"numeric"}) : "All time"};
+}
+/* 1: the balance, what's coming and due; the business's performance; the week so far; what to reconcile */
+function boPanel(D){
+  const b=D.bal, p=D.pay, t=D.today, sp=boSpan(D), R=boRange(sp.from, sp.to), got=boReceived(sp.from, sp.to), names=payerNames(), w=D.cur, of=k=>(w.C.find(x=>x.k===k)||{v:0}).v;
+  const old=b ? dayDiff(b.on, t) : 0, moved=D.since.in>=0.01 || D.since.out>=0.01;
+  const g=p ? p.list[0] || p.after : null, payDay=!g ? "Nothing due" : g.pay<t ? "Was due "+boDay(g.pay) : (g.open ? "So far, for " : "Due ")+fmtDay(g.pay, {weekday:"long", month:"short", day:"numeric"});
+  const hero='<div class="bo-hero"><span>'+(b ? "Last known bank balance" : "Bank balance")+'</span>'
+    +(b ? '<b>'+bo2(b.amt)+'</b><small>As of '+(old<1 ? "today" : esc(fmtDay(b.on, {month:"long", day:"numeric"}))+(old>3 ? ", "+old+" days ago" : ""))+'</small>'
+        +(moved ? '<small>'+esc("Since then in the app: "+[D.since.in>=0.01 ? money2(D.since.in)+" in" : "", D.since.out>=0.01 ? money2(D.since.out)+" out" : ""].filter(Boolean).join(", "))+'. About <strong>'+bo2(D.cash)+'</strong> now</small>' : '')
+      : '<b class="none">Not in the app yet</b><button type="button" class="btn" data-act="bo-bal">Put in the balance</button>')
+    +'<div class="bo-hs"><div><span>Upcoming settlements</span><b>'+usd(D.soon)+'</b><small>Before fees</small></div>'
+    +'<div><span>Upcoming payroll</span>'+(p ? '<b>'+usd(p.due || (g ? g.amt : 0))+'</b><small>'+esc(payDay)+'</small>' : '<button type="button" class="btn" data-act="ops-paysched">Set your payday</button>')+'</div></div></div>';
+  const odd=D.odd.filter(o=>o.l.date>=sp.from), gaps=D.attn.some(a=>a.cost) || D.soon>=1 || odd.length>0, pr=R.rev-R.spent, one=names.length===1 ? names[0][1] : "";
+  const sec=(ttl, act, body)=>'<section class="fo-s"><div class="fo-sh"><h3>'+ttl+'</h3>'+(act||"")+'</div>'+body+'</section>';
+  const perf='<p class="fo-x bo-sub">'+esc(sp.said)+'</p><div class="bo-ms">'+boTile("Base route revenue", usd(R.base), R.loose ? plural(R.loose, "day")+" not marked counted" : "")+boTile("Completed routes", String(R.ran))
+    +boTile("Cash received"+(one ? " from "+one : ""), money2(got.amt), got.last ? "Through "+(got.last===t ? "today" : boDay(got.last)) : "Nothing yet")
+    +boTile("Net operating profit", usd(pr), R.ran || R.spent ? (odd.length ? "Before "+boWho(odd[odd.length-1].l)+"’s "+usd(odd.reduce((n, o)=>n-o.l.amt, 0)) : gaps ? "Costs incomplete" : "Earned, less every cost put in") : "", pr<0 ? "bad" : pr>0 && !odd.length ? "good" : "", gaps && (R.ran || R.spent) ? "warn" : "")+'</div>';
+  const contr=w.rev-of("driver")-of("fuel"), tgt=routeTarget(), tp=Math.round(100*w.W.ran/tgt), nT=w.T.routes.filter(x=>!x.f.coming && (x.sched || x.open)).length;
+  const week='<div class="bo-ms">'+boTile("Earned revenue", usd(w.rev))+boTile("Recorded costs", usd(w.spent))+boTile("Route contribution", usd(contr), "", contr>0 ? "good" : contr<0 ? "bad" : "")+boTile("Active trucks", String(nT))+'</div>'
+    +'<div class="fo-tl bo-tl"><span>Weekly route target</span><b>'+w.W.ran+' / '+tgt+'</b></div><div class="fo-tb" role="meter" aria-valuemin="0" aria-valuemax="'+tgt+'" aria-valuenow="'+Math.min(w.W.ran, tgt)+'" aria-label="Completed routes this week"><span style="width:'+Math.min(100, tp)+'%"></span></div>';
+  const at=D.rows;
+  return '<section class="fo" aria-labelledby="boT"><div class="fo-h bo-h"><div><h2 id="boT">Business overview</h2><span class="fo-tag">'+esc(fmtDay(t, {weekday:"long", month:"long", day:"numeric", year:"numeric"}))+'</span></div>'
+    +'<button type="button" class="bo-re" data-act="bo-bal" aria-label="Update the bank balance" title="Update the bank balance">'+ic("refresh")+'</button></div>'+hero
+    +sec("Business performance", '<div class="seg bo-seg" role="group" aria-label="Business performance for">'+BO_SPANS.map(x=>'<button type="button" class="seg-b" data-act="bo-span" data-v="'+x[0]+'" aria-pressed="'+(sp.k===x[0])+'">'+x[1]+'</button>').join("")+'</div>', perf)
+    +sec("Current week", '<button type="button" class="hlink" data-act="bo-week" data-v="'+w.mon+'">Open the week</button>', week)
+    +(at.length ? sec("Financial reconciliation required", "", '<ul class="fo-at">'+at.map(a=>'<li><button type="button" '+a.a+'>'+ic("bang")+'<span><b>'+esc(a.t)+'</b><small>'+esc(a.s)+'</small></span>'+ic("chevR")+'</button></li>').join("")+'</ul>') : "")
+    +'</section>';
+}
+/* what has to be looked at for the figures to be right, a row a place: each opens it */
+function boAttn(D){
+  const out=[], t=D.today, al=stAlarmCount(), costs=D.attn.filter(a=>a.cost), M=bankMatch(), todo=bankAllLines().filter(l=>!bankCatOf(l, M)), lw=D.all.weeks.filter(w=>w.W.loose.length), late=D.owed.filter(x=>x.late);
+  D.odd.slice(-2).reverse().forEach(o=>out.push({t:"Unusual "+boWho(o.l)+" withdrawal", s:money2(-o.l.amt)+" on "+boDay(o.l.date)+": it’s usually "+money2(o.usual), a:'data-act="bo-bank" data-v="'+o.l.date.slice(0, 7)+'"'}));
+  if(late.length) out.push({t:late.length===1 ? "Late settlement" : late.length+" late settlements", s:late[0].name+" was due to pay for "+weekRange(late[0].mon)+" on "+fmtDay(late[0].date, {weekday:"long", month:"short", day:"numeric"}), a:'data-act="ops-settle" data-v="'+esc(late[0].pk)+'"'});
+  if(al) out.push({t:plural(al, "settlement alarm"), s:"A statement doesn’t match what it should", a:'data-act="ops-settle" data-v=""'});
+  if(costs.length<3) costs.forEach(a=>out.push(a));
+  else out.push({t:"Incomplete costs", s:plural(costs.length, "thing")+" to fill in: "+niceList([...new Set(costs.map(a=>lowFirst(a.t)))].slice(0, 3)), a:'data-act="bo-week" data-v="'+D.cur.mon+'"'});
+  if(lw.length){ const n=D.all.loose; out.push({t:plural(n, "day")+" not marked", s:"Counted as run until "+(n===1 ? "it’s" : "they’re")+" marked", a:'data-act="ops-goweek" data-v="'+lw[lw.length-1].mon+'"'}); }
+  if(todo.length) out.push({t:plural(todo.length, "bank line")+" to sort", s:"Not counted in the bank’s figures until then", a:'data-act="bo-bank" data-v="'+todo[todo.length-1].date.slice(0, 7)+'"'});
+  if(D.bal && dayDiff(D.bal.on, t)>7) out.push({t:"The bank balance is "+dayDiff(D.bal.on, t)+" days old", s:"Put in today’s, or add the bank’s file", a:'data-act="bo-bal"'});
+  return out;
+}
+/* 2: the cash, the payroll due and what's left, and whether that's enough */
+function boCash(D){
+  const p=D.pay, head='<section class="fo bo-cash" aria-labelledby="boC"><div class="fo-h"><h2 id="boC">Cash position</h2></div>';
+  if(D.cash==null) return head+'<p class="fo-x">Put in the bank balance, and this says what’s left once the payroll is paid. <button type="button" class="hlink" data-act="bo-bal">Put in the balance</button></p></section>';
+  const moved=D.since.in>=0.01 || D.since.out>=0.01, rows=(p ? p.list : []).map(g=>({l:"Payroll "+(g.pay<D.today ? "that was due " : g.open ? "so far, due " : "due ")+boDay(g.pay), v:g.amt})).concat(D.bills>=0.01 ? [{l:"Costs not paid yet", v:D.bills}] : []);
+  const take=D.due+D.bills, left=D.free, days=D.daily ? left/D.daily.day : null, nx=D.owed.find(x=>x.date && !x.late);
+  const bar='<div class="fo-bar" role="img" aria-label="'+esc(bo2(D.cash)+": "+rows.map(r=>r.l+" "+money2(r.v)).concat(left>=0 ? ["left "+bo2(left)] : ["short "+money2(-left)]).join(", "))+'">'
+    +(take>0 ? '<span style="flex:'+Math.max(1, Math.round(take))+' 1 0;--c:var(--bo-pay)" data-tip="'+esc((rows.length===1 ? rows[0].l : "Payroll and costs to pay")+": "+money2(take))+'"></span>' : '')
+    +(left>0 ? '<span style="flex:'+Math.max(1, Math.round(left))+' 1 0;--c:var(--fo-left)" data-tip="'+esc("Left: "+money2(left))+'"></span>' : '')+'</div>';
+  const li=(c, l, v, cls)=>'<li'+(cls ? ' class="'+cls+'"' : '')+'><i aria-hidden="true" style="--c:var(--'+c+')"></i><span>'+esc(l)+'</span><b>'+bo2(v)+'</b></li>';
+  /* enough or not, in words: short, thin (less than a week of ordinary days), or fine */
+  const thin=days!=null ? days<7 : false, wait=!nx ? "" : nx.st && nx.date<=D.today ? nx.name+"’s "+usd(nx.amt)+" isn’t in the bank yet" : nx.name+" is due to pay "+usd(nx.amt)+" for "+plural(nx.n, "route")+" "+(nx.date===D.today ? "today" : "on "+fmtDay(nx.date, {weekday:"long", month:"short", day:"numeric"}));
+  const said=left<0 ? '<b class="bad">Not enough: '+money2(-left)+' short.</b> '+(wait ? esc(wait)+'.' : '')
+    : '<b class="'+(thin ? "warn" : "good")+'">'+(!rows.length ? "No payroll due yet." : thin ? "Enough for what’s due, but thin after it." : "Enough for what’s due.")+'</b> '
+      +(D.daily ? 'What’s left covers '+(days<1 ? "less than a day" : days>90 ? "more than 90 days" : "about "+plural(Math.floor(days), "day"))+' of gas, tolls and fees, about '+usd(D.daily.day)+' a day. ' : '')+(thin && wait ? esc(wait)+', not counted here.' : 'Incoming settlements aren’t counted here.');
+  return head+'<p class="fo-x bo-sub">'+(D.bal.typed ? "Based on the bank balance you put in" : "Based on the last imported bank balance")+(moved ? " and what’s in the app since" : "")+'</p><div class="bo-big">'+bo2(D.cash)+'</div>'+bar
+    +'<ul class="fo-lg bo-lg">'+rows.map(r=>li("bo-pay", r.l, r.v)).join("")+li(left<0 ? "danger" : "fo-left", left<0 ? "Short" : rows.length ? "Remaining after "+(D.bills>=0.01 ? "what’s due" : "payroll") : "Yours to spend", left, left<0 ? "over" : "")+'</ul>'
+    +(p ? '' : '<p class="fo-x">No payday set, so no payroll is counted. <button type="button" class="hlink" data-act="ops-paysched">Set your payday</button></p>')+'<p class="bo-say">'+said+'</p></section>';
+}
+/* 3: the settlements and paydays of the next 14 days, the late ones first */
+function boFlow(D){
+  const t=D.today, end=addDays(t, 14), xs=[], first=d=>String(d.name||"").trim().split(/\s+/)[0] || "Unnamed";
+  D.owed.forEach(o=>{ if(o.date && o.date<=end) xs.push({d:o.date, late:o.late, t:o.name+" settlement", s:o.late ? "Was due "+boDay(o.date)+" · "+plural(o.n, "route") : plural(o.n, "route")+(o.st ? o.date>t ? " · what its statement says" : " · on its statement, not in the bank yet" : o.open ? " recorded so far" : " · expected base"), v:o.amt, a:'data-act="bo-week" data-v="'+o.mon+'"'}); });
+  (D.pay ? D.pay.list.concat(D.pay.after ? [D.pay.after] : []) : []).forEach(g=>{ if(g.pay<=end) xs.push({d:g.pay, late:g.pay<t, t:"Driver payroll", s:(g.pay<t ? "Was due "+boDay(g.pay)+" · " : "")+(g.xs.length>3 ? plural(g.xs.length, "driver") : niceList(g.xs.map(x=>first(x.d))))+(g.open ? " · so far" : ""), v:-g.amt, a:'data-act="ops-goweek" data-v="'+g.per.from+'"'}); });
+  D.sch.forEach((P, pk)=>P.items.forEach(it=>{ if(it.kind==="bonus" && !it.paid && it.date>=t && it.date<=end) xs.push({d:it.date, t:payerName(pk)+" sign-on bonus", s:plural(it.drivers.length, "driver"), v:it.expected, a:'data-act="mn-pay" data-v="'+esc(it.key)+'"'}); }));
+  xs.sort((a, b)=>a.d.localeCompare(b.d) || b.v-a.v);
+  return '<section class="fo" aria-labelledby="boF"><div class="fo-h"><h2 id="boF">Cash flow calendar</h2></div><p class="fo-x bo-sub">Next 14 days</p>'
+    +(xs.length ? '<ul class="bo-cal">'+xs.map(x=>'<li><button type="button" '+x.a+'><span class="op-leaf'+(x.late ? ' late' : '')+'" aria-hidden="true"><span>'+esc(fmtDay(x.d, {month:"short"}).toUpperCase())+'</span><b>'+parseISO(x.d).getDate()+'</b></span>'
+        +'<span class="bo-ft"><b>'+esc(x.t)+'</b><small'+(x.late ? ' class="bad"' : '')+'><span class="sr">'+esc(fmtDay(x.d, {weekday:"long", month:"long", day:"numeric"}))+'. </span>'+esc(x.s)+'</small></span><span class="bo-fa'+(x.v>0 ? " in" : "")+'">'+usdSigned(x.v)+'</span></button></li>').join("")+'</ul>'
+      : '<p class="fo-x">Nothing due in the next 14 days.</p>')
+    +'<p class="fo-x">Not in here: fees and what companies take out of a settlement, tolls they pay back, and gas, tolls and other costs.</p></section>';
+}
+/* 4: each week's routes at the day rate, by the day it's paid for (by week with more than one company), solid once it's paid */
+function boTrend(D){
+  const ws=D.all.weeks.filter(w=>w.W.ran>0), names=payerNames(), solo=names.length===1, its=w=>w.E.pks.map(pk=>boPaid(pk, w.mon, ((D.sch.get(pk)||{items:[]}).items).find(x=>x.kind==="pay" && x.mon===w.mon)));
+  const head='<section class="fo" aria-labelledby="boR"><div class="fo-h"><h2 id="boR">Route revenue trend</h2></div>';
+  if(!ws.length || !(D.all.base>0)) return head+'<p class="fo-x">'+(ws.length ? "No day rate yet, so there’s no revenue to show." : "No completed routes yet.")+'</p></section>';
+  const bs=ws.slice(-10).map(w=>{ const xs=its(w); return {w:w, paid:xs.length>0 && xs.every(y=>y.paid && y.date<=D.today), date:solo && xs[0] ? xs[0].date : w.mon, v:w.W.base, n:w.W.ran}; });
+  const max=Math.max(...bs.map(b=>b.v)), raw=max/4, p=Math.pow(10, Math.floor(Math.log10(raw))), step=[1, 2, 2.5, 5, 10].map(x=>x*p).find(x=>x>=raw-1e-9), top=step*4, k=v=>v>=1000 ? "$"+(Math.round(v/10)/100)+"k" : "$"+Math.round(v), N=bs.length;
+  const say=b=>"Week of "+weekRange(b.w.mon)+": "+plural(b.n, "route")+", "+usd(b.v)+(b.paid ? ", paid" : ", not paid yet")+(solo ? " "+boDay(b.date) : "");
+  const full=ws.filter(w=>addDays(w.mon, 5)<D.today), avg=xs=>xs.reduce((n, w)=>n+w.W.ran, 0)/xs.length, r1=n=>String(Math.round(n*10)/10);
+  let way=""; if(full.length>=4){ const a=avg(full.slice(-2)), b=avg(full.slice(-4, -2)), g=b ? (a-b)/b : 0;
+    way='<p class="bo-say"><b class="'+(g>0.05 ? "good" : g<-0.05 ? "bad" : "")+'">'+(g>0.05 ? "Growing." : g<-0.05 ? "Declining." : "Steady.")+'</b> '+r1(a)+' routes a week over the last 2 full weeks, '+(Math.abs(g)<=0.05 ? "next to " : g>0 ? "up from " : "down from ")+r1(b)+' the 2 before.</p>'; }
+  const rates=[...new Set(D.cur.T.routes.concat(ws[ws.length-1].T.routes).map(R=>Math.round(R.f.rate)).filter(Boolean))].sort((a, b)=>a-b), best=Math.max(...ws.map(w=>w.W.ran));
+  const hide=i=>((N-1-i)%2 && N>8 ? " d2" : "")+((N-1-i)%2 && N>6 ? " p2" : "");
+  return head+'<p class="fo-x bo-sub">'+(ws.length>N ? "Since launch · the last "+N+" weeks drawn" : "Since launch")+(solo ? " · by settlement date" : " · by week")+'</p><div class="bo-big">'+usd(D.all.base)+'</div>'
+    +'<div class="bo-pl"><div class="bo-gl" aria-hidden="true">'+[4,3,2,1,0].map(i=>'<span>'+k(step*i)+'</span>').join("")+'</div><div class="bo-bs" style="grid-template-columns:repeat('+N+',minmax(0,1fr))">'
+    +bs.map(b=>'<button type="button" class="bo-b'+(b.paid ? "" : " due")+'" data-act="bo-week" data-v="'+b.w.mon+'" title="'+esc(say(b))+'" aria-label="'+esc(say(b))+'"><b>'+b.n+'</b><i style="height:'+(100*b.v/top).toFixed(2)+'%"></i></button>').join("")+'</div></div>'
+    +'<div class="bo-xl" aria-hidden="true" style="grid-template-columns:repeat('+N+',minmax(0,1fr))">'+bs.map((b, i)=>'<span class="'+hide(i).trim()+'">'+esc(boDay(b.date))+'</span>').join("")+'</div>'
+    +'<ul class="bo-key"><li><i></i>Paid</li><li><i class="due"></i>Due or upcoming</li><li class="n">The number on each bar is its routes</li></ul>'+way
+    +'<div class="bo-ms fo-s">'+boTile("Best weekly volume", plural(best, "route"))+boTile("Base rate per route", rates.length ? usd(rates[0])+(rates.length>1 ? " to "+usd(rates[rates.length-1]) : "") : "Not set")+'</div></section>';
+}
+/* 5: each truck this week (the last week that ran, when nothing has yet), the one that brings in most first; with more than six, a line
+   each, so any number fit */
+function boFleet(D){
+  const w=[...D.all.weeks].reverse().find(x=>x.W.ran>0), head='<section class="fo" aria-labelledby="boV"><div class="fo-h"><h2 id="boV">Fleet performance</h2></div>';
+  if(!w) return head+'<p class="fo-x">No completed routes yet.</p></section>';
+  const g=new Map();
+  w.T.routes.forEach(R=>{ const n=w.W.by.get(R.f.route)||0; if(R.f.coming || !n) return; const k=R.f.truck || "r:"+R.f.route, a=R.act, ex=(R.sur||{}).extra||0, o=g.get(k)||{f:R.f, who:[], rid:R.f.route, n:0, rev:0, drv:0, fuel:0, eq:0};
+    o.who.push(fName(R.f)); o.n+=n; o.rev+=(a.in||0)+(R.owed||0); o.drv+=(a.driver||0)+ex; o.fuel+=a.fuel||0; o.eq+=(a.insurance||0)+(a.truckRent||0)+(a.trailerRent||0)+R.surprise-ex; g.set(k, o); });
+  const xs=[...g.values()].map(o=>Object.assign(o, {c:o.rev-o.drv-o.fuel})).sort((a, b)=>b.c-a.c), one=xs.length<=6, cap=MN_ALL.fleet ? xs.length : 10, fig=(l, v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>';
+  const what=o=>{ const t=dopTruck(o.f), unit=o.f.unit||""; return {t:t[0]===unit && unit ? "Truck" : t[0], s:[niceList([...new Set(o.who)]), unit].filter(Boolean).join(" · ")}; };
+  const note=o=>{ const tk=byId("truck", o.f.truck), by=tk ? String((tk.cost||{}).takenBy||"").trim() : "", net=o.c-o.eq;
+    return !o.f.truck ? "Net profit pending: no truck assigned, so no truck costs are counted." : (o.eq>=1 ? usd(net)+" after insurance, rent and other costs put in" : "No insurance or rent put in for it")+(by ? ". "+by+" takes its rent out when it pays." : "."); };
+  const card=o=>{ const q=what(o); return '<article class="bo-tk"><button type="button" class="bo-th" data-act="mn-drv" data-v="'+o.rid+'" data-w="'+w.mon+'" title="Open their report for this week"><span class="bo-ti" aria-hidden="true">'+ic("truck")+'</span><span class="bo-tn"><b>'+esc(q.t)+'</b><small>'+esc(q.s)+'</small></span><span class="bo-tr">'+plural(o.n, "route")+'</span></button>'
+    +'<div class="bo-tf">'+fig("Revenue", usd(o.rev))+fig("Driver pay", usd(o.drv))+fig("Fuel", usd(o.fuel))+'</div><div class="bo-tc"><span>Route contribution</span><b class="'+(o.c>0 ? "good" : "bad")+'">'+usd(o.c)+'</b></div><p>'+(o.c<=0 ? '<b class="bad">Losing money this week.</b> ' : '')+esc(note(o))+'</p></article>'; };
+  const row=o=>{ const q=what(o); return '<li><button type="button" data-act="mn-drv" data-v="'+o.rid+'" data-w="'+w.mon+'"><span class="bo-tn"><b>'+esc(q.t)+'</b><small>'+esc(q.s+" · "+plural(o.n, "route"))+'</small></span><b class="'+(o.c>0 ? "good" : "bad")+'">'+usd(o.c)+'</b></button></li>'; };
+  return head+'<p class="fo-x bo-sub">'+esc(weekRange(w.mon)+(w===D.cur ? (addDays(w.mon, 5)>D.today ? " · week to date" : "") : " · the last week that ran"))+(one ? "" : " · route contribution, the most first")+'</p>'
+    +(one ? xs.map(card).join("") : '<ul class="bo-tl2">'+xs.slice(0, cap).map(row).join("")+'</ul>'+(xs.length>10 ? '<button type="button" class="hlink" data-act="bo-fleet">'+(MN_ALL.fleet ? "Show the first 10" : "Show all "+xs.length)+'</button>' : ''))+'</section>';
+}
+/* 6: ten figures, each with what it says; then what isn't counted yet */
+function boHealth(D){
+  const b=D.bal, p=D.pay, rw=D.rw, ev=D.even, put=D.put, names=payerNames(), who=names.length===1 ? names[0][1] : "companies", n=D.owed.reduce((a, x)=>a+x.n, 0), none='<span class="dim">–</span>', add='Needs the bank’s balance', oddN=D.odd.reduce((a, o)=>a-o.l.amt, 0), oddW=niceList([...new Set(D.odd.map(o=>boWho(o.l)))])+"’s "+money2(oddN), wait='Once '+oddW+' is sorted out', pend='<span class="warn">Pending</span>';
+  const row=(l, s, v, cls)=>'<li><span><b>'+l+'</b><small>'+esc(s)+'</small></span><b'+(cls ? ' class="'+cls+'"' : '')+'>'+v+'</b></li>', sg=v=>v<0 ? "bad" : "";
+  const rows=row("Cash available", b ? (D.cash===b.amt ? "In the bank as of "+boDay(b.on) : "In the bank, with what’s in the app since "+boDay(b.on)) : add, b ? bo2(D.cash) : none, b ? sg(D.cash) : "")
+    +row("Uncommitted cash", b ? "What you can spend once what’s due is paid" : add, b ? bo2(D.free) : none, b ? sg(D.free) : "")
+    +row("Accounts receivable", D.ar>=1 ? "What "+who+" owe"+(names.length===1 ? "s" : "")+" you for "+plural(n, "route")+(D.escrow>=1 ? ", besides "+usd(D.escrow)+" in escrow" : "") : "Nothing owed to you", usd(D.ar))
+    +row("Accounts payable", D.ap>=1 ? "What you owe: "+niceList([D.due>=1 ? usd(D.due)+" payroll due" : "", p && p.after ? usd(p.after.amt)+" earned by drivers since" : "", D.bills>=1 ? usd(D.bills)+" in costs" : ""].filter(Boolean)) : p ? "Nothing owed" : "Set your payday to count the drivers’ pay", usd(D.ap))
+    +row("Net operating profit", "Earned since you began, less the costs put in"+(oddN ? ". If "+oddW+" is a real cost, it’s "+usd(D.profit-oddN) : ""), usd(D.profit), D.profit>0 && !oddN ? "good" : sg(D.profit))
+    +row("Working capital", b ? "Cash and what you’re owed, less what you owe" : add, b ? usd(D.cash+D.ar-D.ap) : none, b ? sg(D.cash+D.ar-D.ap) : "")
+    +row("Break-even routes", !ev ? "Needs a week that’s over" : ev.n ? "About "+usd(ev.fixed)+" a week goes out however many you run, and each route leaves about "+usd(ev.each) : "Each route costs more than it brings in", !ev ? none : ev.n ? ev.n+" a week" : "None", ev && !ev.n ? "bad" : "")
+    +row("Cash runway", !rw ? (b ? "Needs costs to count" : add) : rw.on ? "To about "+boDay(rw.on)+" if nothing else comes in, paying the drivers"+(rw.day ? " and about "+usd(rw.day)+" a day" : "") : "If nothing else comes in", !rw ? none : rw.on ? plural(rw.days, "day") : "Over 90 days", rw && rw.on && rw.days<7 ? "warn" : "")
+    +row("Return on invested capital", put ? (oddN ? wait+": profit next to the "+usd(put.amt)+" put in" : "Profit next to the "+usd(put.amt)+" put in") : "Needs the money put in, from the bank’s file", !put ? none : oddN ? pend : Math.round(100*D.profit/put.amt)+"%", put && !oddN ? sg(D.profit) : "")
+    +row("Partner equity", put ? (oddN ? wait+": " : "")+usd(put.amt)+" put in"+(put.open>=1 ? " (with the "+usd(put.open)+" there at the start)" : "")+" and the profit kept" : "Needs the money put in, from the bank’s file", !put ? none : oddN ? pend : usd(put.amt+D.profit), put && !oddN ? sg(put.amt+D.profit) : "");
+  const wk=new Set(D.owed.filter(x=>x.n).map(x=>x.mon)).size, nt=D.cur.T.routes.filter(R=>!R.f.truck && R.f.driver && !R.f.coming), M=bankMatch(), todo=bankAllLines().filter(l=>!bankCatOf(l, M)).length;
+  const gap=[wk ? (names.length===1 ? who+"’s fee" : "companies’ fees")+" and what "+(names.length===1 ? "it takes" : "they take")+" out for the "+plural(wk, "week")+" not paid yet" : "", nt.length ? (nt.length>2 ? plural(nt.length, "driver")+"’ truck costs" : niceList(nt.map(R=>fName(R.f)+"’s"))+" truck costs (no truck assigned)") : "",
+    oddN ? oddW+" until it’s sorted out" : "", todo ? plural(todo, "bank line")+" to sort" : ""].filter(Boolean);
+  return '<section class="fo" aria-labelledby="boH"><div class="fo-h"><h2 id="boH">Business health</h2></div><p class="fo-x bo-sub">As of today</p><ul class="bo-he">'+rows+'</ul>'
+    +(gap.length ? '<p class="fo-x"><b>Not counted yet:</b> '+esc(gap.join("; "))+'.</p>' : '')+'</section>';
+}
+/* the balance typed in from the bank's own app or website: it counts until the bank's file has a later one */
+function boBalDialog(){
+  if(offInTutorial()) return;
+  const b=bankBal(), today=todayISO();
+  dialog({title:"Bank balance", ok:"Save", kind:"bo-bal",
+    extra:'<button type="button" class="btn left" data-bo-file>'+ic("upload")+'Add the bank’s file</button>',
+    body:'<div class="two">'+mnFld("bb_amt", "What the bank says you have", '<span class="money"><input id="bb_amt" name="amount" class="inp" inputmode="decimal" autocomplete="off" placeholder="0.00" value=""></span>')
+      +mnFld("bb_on", "As of", '<input id="bb_on" name="on" type="date" class="inp" max="'+today+'" value="'+today+'">')+'</div>'
+      +'<p class="fhelp">'+(b ? "In the app now: "+esc(bo2(b.amt)+" as of "+fmtDay(b.on, {month:"long", day:"numeric"}))+". " : "")+'The bank’s file (CSV) brings the balance and every line; typing it is quicker.</p>',
+    init:(f, close)=>{ const x=$("[data-bo-file]", f.closest(".dlg") || f); if(x) x.addEventListener("click", ()=>{ close(); bankPick(); }); },
+    onOk:f=>{
+      const v=bankNum(f.elements.amount.value), on=f.elements.on.value;
+      if(v==null){ f.elements.amount.focus(); return "Type what the bank says you have, like 6,975.96."; }
+      if(!parseISO(on) || on>today){ f.elements.on.focus(); return "Pick the day, up to today."; }
+      const before=snap(), x=settingOf("bankbal"); x.amt=v.toFixed(2); x.on=on; touch(x); save(); render();
+      const b2=bankBal(); return ()=>toast("Bank balance: "+bo2(v)+" as of "+boDay(on)+(b2 && !b2.typed ? ". The bank’s file has a later one, so that one shows" : ""), {undo:()=>restore(before), long:!!(b2 && !b2.typed)});
+    }});
+}
+
 /* ---------- Week: day by day, and what's different ---------- */
 /* how many routes a week the owner aims for: 12 to start with (the owner, 2026-12-02: "It's 12"); Change next to it keeps
    another one (the "routetarget" setting) */
@@ -9712,31 +10182,10 @@ function vMoneyWeek(){
       +': what each one is paid a day, and its driver, truck and trailer.</span>'
       +'<button type="button" class="btn sm" data-nav="routes">'+ic("store")+'Open Stores</button></div>';
   }
-  const rowOf=new Map(L.rows.map(r=>[r.f.route, r]));
-  /* the routes completed each day: a trip is a route; today's counts once it's marked */
-  const done=new Map(days.map(iso=>[iso, 0])), loose=[]; let ran=0;
-  T.routes.forEach(R=>{ if(R.f.coming) return;
-    const r=rowOf.get(R.f.route);
-    days.forEach(iso=>{
-      const c=r.days[iso]; if(!c || c.why || iso>today) return;
-      const rd=runDay(R.f.route, iso), on=!!(rd && rd.st); if(iso===today && !on) return;
-      const n=tripsOf(rd)||1; done.set(iso, done.get(iso)+n); ran+=n; if(!on) loose.push({R:R, iso:iso});
-    }); });
-  /* earned: what statements paid, what they haven't yet (by company, and days a statement left out), and nothing guessed */
-  const pks=[...new Set(T.routes.map(R=>payerKey(R.f.payer)).filter(Boolean))].sort((a, b)=>natural(payerName(a), payerName(b)));
-  const attn=[], diff=mnWeekDiff(L, T, flt, attn), short=attn.reduce((n, a)=>n+(a.short||0), 0);
-  const gone=pks.reduce((a, k)=>a.concat(stmts(k, mon).length ? unpaidList(k, mon).filter(u=>!u.paidIn && T.routes.some(R=>R.f.route===u.route)) : []), []), left=gone.reduce((m, u)=>m+u.amt, 0);
-  /* a day paid on a later statement counts in the week it ran, not the week that statement is for (the owner's Oct 26 week: R.A.S
-     paid $775 of its 3 routes, and the other two on the next two statements) */
-  const ours=u=>T.routes.some(R=>R.f.route===u.route), elsewhere=u=>!flt.store || ((byId("route", u.route)||{}).storeId===flt.store);
-  const later=pks.reduce((a, k)=>a.concat(stmts(k, mon).length ? unpaidList(k, mon).filter(u=>u.paidIn && u.paidIn!=="never" && ours(u)) : []), []),
-    earlier=pks.reduce((a, k)=>a.concat(stmts(k, mon).length ? unpaidList(k).filter(u=>u.paidIn===mon && elsewhere(u)) : []), []), amt=xs=>xs.reduce((n, u)=>n+u.amt, 0);
-  const out=T.unpaid+left+short, rev=Math.round(T.actIn+out+amt(later)-amt(earlier)), A=T.act, extra=A["s|extra"]||0;
-  const one=xs=>xs.length===1 ? xs[0] : "", stN=one([...new Set((T.settle||[]).map(x=>x.name))]), feeK=one(pks.filter(k=>feeRate(k))), feeN=feeK ? payerName(feeK) : "";
-  /* where it goes; each kind keeps its own color whatever else is there */
-  const parts=[["driver", "Driver compensation", (A.driver||0)+extra], ["fuel", "Fuel", A.fuel||0], ["ins", "Insurance", A.insurance||0], ["rent", "Recorded rentals", (A.truckRent||0)+(A.trailerRent||0)],
-    ["fee", (feeN || stN ? (feeN || stN)+"’s fee" : "Companies’ fees")+(feeK ? " ("+(Math.round(feeRate(feeK)*10000)/100)+"%)" : ""), A.fee||0], ["taken", "Taken out by "+(stN || "the companies"), A.taken||0], ["other", "Other costs", (A.surprise||0)-extra]]
-    .map(p=>({k:p[0], l:p[1], v:Math.round(p[2])})).filter(p=>p.v>0);
+  /* the routes completed, what they earned and what it cost: the same as Overview counts (weekRan, weekEarned, weekCosts) */
+  const rowOf=new Map(L.rows.map(r=>[r.f.route, r])), W=weekRan(L, T, days), done=W.done, loose=W.loose, ran=W.ran;
+  const attn=[], diff=mnWeekDiff(L, T, flt, attn), E=weekEarned(L, T, flt), pks=E.pks, gone=E.gone, left=E.left, later=E.later, short=E.short, out=E.out, rev=Math.round(E.rev);
+  const extra=T.act["s|extra"]||0, one=xs=>xs.length===1 ? xs[0] : "", parts=weekCosts(T, pks);   /* each kind keeps its own color whatever else is there */
   const of=k=>(parts.find(p=>p.k===k)||{v:0}).v, spent=parts.reduce((n, p)=>n+p.v, 0), rem=rev-spent, contr=rev-of("driver")-of("fuel");
   if(loose.length){ const nm=loose.map(x=>fName(x.R.f)+" "+fmtDay(x.iso, {weekday:"short"}));
     attn.unshift({t:plural(loose.length, "day")+" not marked", s:(nm.length>3 ? nm.slice(0, 2).join(", ")+" and "+(nm.length-2)+" more" : niceList(nm))+": counted as run until "+(nm.length===1 ? "it’s" : "they’re")+" marked", a:'data-act="ops-goweek" data-v="'+mon+'"'}); }
@@ -9912,8 +10361,8 @@ function mnWeekDiff(L, T, flt, attn){
     if(b.amt && Math.abs(gap)>=1) li("i", "info", '<b>You ran '+(b.routes ? plural(b.routes, "route")+' ('+money2(b.amt)+')' : money2(b.amt)+' of routes')+', '+money2(Math.abs(gap))+(gap<0 ? " less" : " more")+' than these days</b> ('+money2(x.all)+')'
       +(gap<0 ? ': mark the week in Operations, so the days that didn’t run come off. <button type="button" class="hlink" data-act="ops-goweek" data-v="'+L.mon+'">Open the week</button>' : '.'));
     /* paid less than the routes run, not settled, and not a day marked as not paid: it's still owed, and needs attention */
-    const ck=d<0 ? stCheck(x.pk, L.mon, x.list) : null, shy=ck && (ck.adj||0)<-1 && !x.list.some(y=>y.settled) && !flt.store ? Math.round(-ck.adj*100)/100 : 0;
-    if(shy) attn.push({t:"Short settlement", s:x.name+" paid "+money2(shy)+" less than "+ranWords(b), a:'data-act="ops-settle" data-v="'+esc(x.pk)+'"', short:shy});
+    const shy=flt.store ? 0 : stShy(x.pk, L.mon, x.list);
+    if(shy) attn.push({t:"Short settlement", s:x.name+" paid "+money2(shy)+" less than "+ranWords(b), a:'data-act="ops-settle" data-v="'+esc(x.pk)+'"'});
     else if(b.amt && Math.abs(d)>=1) li(d>0 ? "i" : "x", d>0 ? "info" : "alert", '<b>'+nm+' paid '+money2(Math.abs(d))+(d>0 ? " more" : " less")+' than '+esc(ranWords(b))+'</b> ('+money2(b.amt)+')'
       +(d>0 ? (ex.text ? ': '+esc(ex.text) : '')+'.' : r ? ': about '+plural(Math.max(1, Math.round(-d/r)), "route")+'.' : '.'));
     /* RAS pays Ryder for a truck and takes it out: the same truck's rent in Fleet would count it twice */
@@ -11056,11 +11505,8 @@ function bankChecks(mon, ls, M){
     const dd=due(st); if(!parseISO(dd) || dd.slice(0, 7)!==mon || dd<first || dd>addDays(last, -2)) return;
     li("x", "alert", '<b>'+esc(payerName(payerKey(st.payer)))+'’s statement'+(st.no ? " "+esc(st.no) : "")+' for the week ending '+esc(d1(parseISO(st.weekEnd) ? st.weekEnd : addDays(st.mon, 5)))+' ('+money2(net)+') isn’t in the bank</b>: it was due '+esc(d1(dd))+'.');
   });
-  /* a charge far over what that payee usually takes */
-  const amts=new Map(); all.forEach(l=>{ if(l.amt>=0) return; const k=bankKey(l); if(!amts.has(k)) amts.set(k, []); amts.get(k).push(-l.amt); });
-  ls.forEach(l=>{ if(l.amt>=0) return; const xs=amts.get(bankKey(l))||[]; if(xs.length<4) return; const u=bankUsual(xs);
-    /* only a payee that's mostly the same amount (E-ZPass's top-ups), not one that's different every time */
-    if(u>0 && xs.filter(v=>Math.abs(v-u)<0.005).length>=0.6*xs.length && -l.amt>Math.max(3*u, u+250)) li("x", "alert", '<b>'+esc(bankWho(l))+' took '+money2(-l.amt)+' on '+esc(d1(l.date))+'</b>: it’s usually '+money2(u)+'.'); });
+  /* a charge far over what that payee usually takes; "It's sorted out" puts it away (here and on Overview) */
+  bankOdd(ls).filter(o=>!o.l.ok).forEach(o=>li("x", "alert", '<b>'+esc(bankWho(o.l))+' took '+money2(-o.l.amt)+' on '+esc(d1(o.l.date))+'</b>: it’s usually '+money2(o.usual)+'. <button type="button" class="hlink" data-act="bk-ok" data-v="'+esc(o.l.k)+'">It’s sorted out</button>'));
   /* drivers' pay next to the pay list */
   const G=bankPayGroups(all);
   if(!G){ if(ls.some(l=>l.amt<0 && cat(l)==="driver")) li("i", "info", 'Set your drivers’ payday in Operations › Week (Pay your drivers), and the bank’s payments to drivers are checked against the pay list.'); }
@@ -11141,7 +11587,14 @@ function tripWords(extra, big){ return extra ? plural(extra, big ? "extra trip" 
 
 /* ---------- the marks ---------- */
 function runId(mon, rid){ return mon+"-"+rid; }
-function runRec(mon, rid){ const id=runId(mon, rid); return S.runs.find(x=>x.id===id)||null; }
+/* where each is in the list is kept until the data changes (with the weeks' numbers, MNC), so a company with thousands of weeks of
+   marks doesn't have them searched one by one for every day counted */
+var RUNIX={c:null, a:null, n:-1, m:null};
+function runRec(mon, rid){
+  const id=runId(mon, rid), a=S.runs; if(!MNC) MNC=new Map();
+  if(RUNIX.c!==MNC || RUNIX.a!==a || RUNIX.n!==a.length){ RUNIX={c:MNC, a:a, n:a.length, m:new Map()}; for(let i=a.length-1; i>=0; i--) RUNIX.m.set(a[i].id, i); }
+  const i=RUNIX.m.get(id); return i==null ? null : a[i].id===id ? a[i] : a.find(x=>x.id===id)||null;
+}
 function runDay(rid, iso){ const x=runRec(mondayOf(iso), rid); return (x && x.days[iso]) || null; }
 /* a day changed (st: done, two or miss; trips: 3 or more, with two; by: who drove it, when not the route's own driver;
    gas; note): its record is
@@ -15186,7 +15639,13 @@ function onAct(el, ev){
     case "tl-off": tlBulkOff(); break;
     case "tl-new": trailersDialog({}); break;
     /* the Money tab: its tabs, the week or the time shown, a day off, a lock, and its forms */
-    case "mn-tab": MU().tab=v||"week"; save(); renderPage(); renderTop(); refocus('[data-act="mn-tab"][data-v="'+(v||"week")+'"]'); break;
+    case "mn-tab": MU().tab=v||"over"; save(); renderPage(); renderTop(); refocus('[data-act="mn-tab"][data-v="'+(v||"over")+'"]'); break;
+    case "bo-span": MU().bo=v||"all"; save(); renderPage(); refocus('[data-act="bo-span"][data-v="'+(v||"all")+'"]'); break;
+    case "bo-bal": boBalDialog(); break;
+    case "bo-week": { const u=MU(); u.tab="week"; u.week=v===mondayOf(todayISO()) ? "" : v||""; u.store=""; u.payer=""; save(); renderPage(); renderTop(); window.scrollTo(0, 0); refocus('[data-act="mn-tab"][data-v="week"]'); break; }
+    case "bo-bank": { const u=MU(); u.tab="bank"; u.bm=/^\d{4}-\d{2}$/.test(v||"") ? v : ""; save(); renderPage(); renderTop(); window.scrollTo(0, 0); refocus('[data-act="mn-tab"][data-v="bank"]'); break; }
+    case "bo-fleet": MN_ALL.fleet=!MN_ALL.fleet; renderPage(); refocus('[data-act="bo-fleet"]'); break;
+    case "bk-ok": { const l=bankLine(v); if(!l) break; const before=snap(); l.ok=true; touch(S.bank.find(m=>m.lines.indexOf(l)>=0)); save(); renderPage(); toast(bankWho(l)+"’s "+money2(Math.abs(l.amt))+": sorted out. If it was a real cost, put it in with + Cost", {undo:()=>restore(before), long:true}); break; }
     /* Financials › Bank */
     case "bk-month": { const u=MU(), p=bankMonth().split("-"), d=new Date(+p[0], +p[1]-1+(+v||0), 1); u.bm=+v ? d.getFullYear()+"-"+pad(d.getMonth()+1) : ""; save(); renderPage(); renderTop(); refocus('[data-act="bk-month"][data-v="'+(+v ? v : "1")+'"]'); break; }
     case "bk-add": bankPick(); break;
@@ -15909,7 +16368,7 @@ const hasFiles=ev=>!!ev.dataTransfer && [...ev.dataTransfer.types].indexOf("File
 const fileFolder=ev=>ev.target.closest && !dialog.active ? ev.target.closest("[data-fdrop]") : null;
 /* on Operations › Settlements, a statement's PDF dropped anywhere on the page is read; on Tolls, an E-ZPass PDF; on
    Financials › Bank, the bank's CSV */
-const stDrop=()=>!dialog.active && ((VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls")) || (VIEW==="money" && MU().tab==="bank"));
+const stDrop=()=>!dialog.active && ((VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls")) || (VIEW==="money" && (MU().tab==="bank" || MU().tab==="over")));
 document.addEventListener("dragover", ev=>{
   if(!hasFiles(ev)) return;
   ev.preventDefault();
