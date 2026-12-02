@@ -762,6 +762,28 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
 .op-box-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:12px 16px;border-bottom:1px solid var(--border)}
 .op-box-h h2{margin:0;font:700 18px/1.3 var(--sans);color:var(--text)}
 .op-box-h .n{font-size:14px;color:var(--text-dim)}
+/* getting started: three steps down one plain page, a number each that turns into a tick */
+.gs-p{margin:2px 0 10px;font-size:15px;color:var(--text-dim)}
+.gs-l{margin:0;padding:0;list-style:none}
+.gs-s{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 14px;padding:18px 0;border-top:1px solid var(--border-soft)}
+.gs-n{display:grid;place-items:center;width:34px;height:34px;border:2px solid var(--accent-strong);border-radius:50%;font:700 16px var(--sans);color:var(--accent-strong)}
+.gs-s.done .gs-n{border-color:var(--green);background:var(--green);color:var(--surface)}
+.gs-n svg.i{width:18px;height:18px}
+.gs-b h3{margin:4px 0 4px;font:700 18px/1.3 var(--sans);color:var(--text)}
+.gs-b p{margin:0;max-width:62ch;font-size:15px;line-height:1.5;color:var(--text-dim)}
+.gs-b .gs-d{margin-top:6px;font-weight:600;color:var(--text)}
+.gs-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.gs-f{margin:0;padding-top:14px;border-top:1px solid var(--border-soft);font-size:14.5px;color:var(--text-dim)}
+.gs-left{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 4px;font-size:14.5px;color:var(--text)}
+.gs-left svg.i{width:18px;height:18px;flex:0 0 auto;color:var(--accent-strong)}
+.gs-left > span{flex:0 1 auto;max-width:calc(100% - 28px)}
+.rt-h,.rt-r{display:grid;grid-template-columns:minmax(0,1fr) 116px 104px 104px;gap:6px 10px;align-items:center}
+.rt-h{font:600 13.5px var(--sans);color:var(--text-dim)}
+.rt-l{display:grid;gap:0}
+.rt-r{padding:10px 0;border-top:1px solid var(--border-soft)}
+.rt-n{min-width:0;overflow-wrap:anywhere}
+.rt-n b{font-weight:600}
+.rt-n small{display:block;font-size:13.5px;color:var(--text-dim)}
 /* ---------- Operations › Today: the day in one panel (2026-12-02, from the owner's own picture): the day, four figures,
    a card a driver with their figures and − and + for their routes, and what's still missing ---------- */
 .dop-w{display:grid;grid-template-columns:minmax(0,820px) minmax(260px,1fr);gap:20px;align-items:start}
@@ -965,6 +987,22 @@ button.zp-l{font:inherit;cursor:pointer}
 .st-check{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:14px;line-height:1.45;color:var(--text);margin:2px 0 4px}
 .st-check.bad{background:var(--danger-soft)} .st-check.over{background:var(--amber-soft)} .st-check.ok{background:var(--green-soft)}
 .st-check svg.i{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
+/* a statement that lists its days */
+.rmt-top{display:grid;gap:1px}
+.rmt-top b{font:700 34px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--green)}
+.rmt-top span{font-size:15px;color:var(--text-dim)}
+.rmt .ws-list{margin-top:6px}
+.rmt .ws-r{min-height:38px;align-items:start;padding:8px 0;line-height:1.4}
+.rmt .ws-n{overflow-wrap:anywhere}
+.rmt .ws-n em{font-style:normal;font-size:14px;color:var(--text-dim)}
+.rmt .ws-n small{display:block;font-size:14px;line-height:1.45;color:var(--text-dim)}
+.rmt .ws-n small.ok,.rmt .ws-n small.new{color:var(--green)} .rmt .ws-n small.bad{color:var(--danger)} .rmt .ws-n small.over{color:var(--amber)}
+.rmt-p{grid-column:1/-1;min-width:0}
+.rmt-p small{display:block;margin-bottom:4px;font-size:14px;color:var(--text-dim)}
+#srOld:empty,#srNot:empty{display:none}
+.rmt .ws-n b{font-weight:600}
+.rmt .ws-n .hlink{display:block;margin-left:-4px}
+.rmt .ws-x{margin-top:2px;font-size:14px}
 .ct .r{display:grid;grid-template-columns:minmax(0,1.4fr) 92px 92px 96px;gap:10px;align-items:center;min-height:50px;padding:4px 16px;border-bottom:1px solid var(--border-soft);font-size:15px;color:var(--text)}
 .ct .r.h{min-height:36px;background:var(--header-bg);font-weight:600;color:var(--text-dim);font-size:13px}
 .ct .r.t{font-weight:700;border-bottom:0;background:var(--surface-2);min-height:44px}
@@ -2279,6 +2317,11 @@ body:has(.selbar) .toast{bottom:84px}
   .bo-xl{font-size:12px} .bo-xl .p2{visibility:hidden}
   .bo-tk{padding:6px 12px 12px}
   .dop{padding:12px 14px 16px;border-radius:14px}
+  .gs-a .btn{flex:1 1 auto;min-height:44px}
+  .gs-drop{display:none}
+  .rt-h{display:none}
+  .rt-r{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+  .rt-n{grid-column:1/-1}
   .dop-ts{gap:10px}
   .dop-t{min-height:88px;padding:12px}
   .dop-t span{font-size:14px}
@@ -2556,6 +2599,18 @@ body:has(.selbar) .toast{bottom:84px}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.38.0",
+    "date": "2026-12-02",
+    "notes": [
+      "An easier start: a new account's first screen is three steps. Upload a settlement, put in what each store pays, and paste your drivers' names. Then Today is running.",
+      "Operations, Settlements: a Maersk settlement PDF is read for you. It pays two weeks at once, so each week gets its own numbers. Everything they took out is listed, and each store is checked against the days you ran, day by day.",
+      "Stores on a settlement that aren't in the app are added for you, with who pays. Each line goes to your store in that city, and the window shows which store that is. If it's wrong, change it there and it's remembered. It can be one settlement with all your stores, or one for each store.",
+      "If a store was paid short, it says which day and how much, and the email about it is written for you. A charge they already took out on an earlier settlement is flagged.",
+      "Pay days can be every two weeks (Financials, Pay days, the company's terms). Maersk's are set by its first settlement. Its one deposit in the bank matches both weeks.",
+      "Settlements: drop several statement PDFs at once, and they open one after another."
+    ]
+  },
   {
     "version": "1.37.0",
     "date": "2026-12-02",
@@ -3095,7 +3150,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.37.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.38.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -3930,7 +3985,7 @@ function migrate(d){
   d.trailers.forEach(x=>{ if(!x.id) x.id=uid("tl"); ["num","kind","vin","plate","plateState","regExp","inspExp","notes","truckId","vendor","rent","rentPer"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); });
   d.money.forEach(x=>{ if(!x.id) x.id=uid("m"); ["kind","type","amount","date","week","payer","forKey","routeId","truckId","trailerId","driverId","storeId","paidTo","paidWith","note","docId","period"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); if(x.kind!=="in") x.kind="cost"; });
   d.weeks.forEach(x=>{ if(!x.id && x.mon) x.id="wk"+x.mon; if(!x.off || typeof x.off!=="object") x.off={}; if(!x.locked || typeof x.locked!=="object") x.locked=null; });
-  d.payers.forEach(x=>{ if(!x.id) x.id=uid("py"); ["name","payDay","lag","hold","start","bonus","deducts"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); });
+  d.payers.forEach(x=>{ if(!x.id) x.id=uid("py"); ["name","payDay","lag","hold","start","bonus","deducts","every","from"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); });
   d.scenarios.forEach(x=>{ if(!x.id) x.id=uid("sc"); ["name","payer","payDay","lag","hold","bonus","start","real"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); });
     x.lines=(Array.isArray(x.lines) ? x.lines : []).filter(l=>l && typeof l==="object");
     x.lines.forEach(l=>{ if(!l.id) l.id=uid("fl"); ["kind","n","rate","days","driver","truck","truckPer","trailer","trailerPer","fuel","ins"].forEach(k=>{ if(typeof l[k]!=="string") l[k]=l[k]==null ? "" : String(l[k]); }); });
@@ -6118,7 +6173,7 @@ function storeRate(s){ return num(s.stopRate)>0 ? stopText(s.stopRate)+" a stop"
 function storePays(s){ return [String(s.payer||"").trim() ? "Paid by "+String(s.payer).trim() : "No company yet", num(s.stopRate)>0 ? stopText(s.stopRate)+" a stop"+(num(s.rate)>0 ? ", "+stopText(s.rate)+" minimum a route" : "") : num(s.rate)>0 ? usd(num(s.rate))+" a day" : "no day rate yet"].join(" · "); }
 function vRouteBody(){
   if(!S.stores.length) return '<div class="board-hint">'+ic("store")+'<span><b>No stores yet.</b> Add a store with who pays and its day rate, then the drivers who work there.</span><span class="grow"></span>'
-    +'<button type="button" class="btn primary sm" data-act="new-store">'+ic("store")+'Add store</button></div>';
+    +'<button type="button" class="btn sm" data-act="st-add">'+ic("upload")+'Add them from a settlement</button><button type="button" class="btn primary sm" data-act="new-store">'+ic("store")+'Add store</button></div>';
   const w=qWords("route"), sf=stateFilter();
   const hitD=d=>{ const tk=byId("truck", d.truckId); return qHit(w, [d.name, d.phone, fmtPhone(d.phone), tk ? tk.unit : ""].join(" ")); };
   const stores=S.stores.filter(x=>!sf || (sf!=="__none" && x.state===sf)).map(x=>{ const ds=storeWorkers(x); return {s:x, ds:w.length && !qHit(w, storeText(x)) ? ds.filter(hitD) : ds}; })
@@ -9229,13 +9284,22 @@ function payerKey(n){ return String(n||"").trim().toLowerCase(); }
 function payerRec(n){ const k=payerKey(n); return k ? S.payers.find(p=>payerKey(p.name)===k)||null : null; }
 function payerTerms(n){
   const p=payerRec(n)||{}, int=(v, d)=>{ const x=parseInt(v, 10); return isFinite(x) ? x : d; };
-  return {name:String(p.name||n||"").trim(), payDay:int(p.payDay, 5), lag:int(p.lag, 1), hold:int(p.hold, 0), start:p.start||"", bonus:num(p.bonus), deducts:p.deducts==="yes"};
+  return {name:String(p.name||n||"").trim(), payDay:int(p.payDay, 5), lag:int(p.lag, 1), hold:int(p.hold, 0), start:p.start||"", bonus:num(p.bonus), deducts:p.deducts==="yes",
+    every:int(p.every, 1)===2 && parseISO(p.from) ? 2 : 1, from:parseISO(p.from) ? mondayOf(p.from) : ""};
 }
+/* a week's pay day: the company's day, so many weeks after the week, or after the last of the two it pays together (every two weeks, since 1.38,
+   Maersk; from: the Monday a two weeks begins) */
+function payLast(t, mon){ if(!(t.every>1)) return mon; const k=weeksBetween(t.from, mon)%t.every; return addDays(mon, 7*(t.every-1-(k<0 ? k+t.every : k))); }
+function payDateOf(t, mon){ return addDays(payLast(t, mon), 7*t.lag+(t.payDay+6)%7); }
+/* "Wednesdays, 2 weeks after each week", or "every two weeks, on a Thursday, 18 days after the two weeks end" */
+function payWords(t){ const n=7*t.lag+(t.payDay+6)%7-6; return t.every>1 ? "every two weeks, on a "+WDAY[t.payDay]+", "+(n>0 ? plural(n, "day")+" after the two weeks end" : "in the second week") : WDAY[t.payDay]+"s, "+lagText(t.lag); }
 /* every company that pays: the ones named on routes, and any with terms saved; [key, name] */
 function payerNames(){
   const m=new Map();
   S.routes.forEach(r=>{ const k=payerKey(r.company); if(k && !m.has(k)) m.set(k, String(r.company).trim()); });
   S.payers.forEach(p=>{ const k=payerKey(p.name); if(k && !m.has(k)) m.set(k, String(p.name).trim()); });
+  /* a new account with no one working yet: who its stores say pays, so a statement can go in before the drivers do */
+  if(!m.size) S.stores.forEach(s=>{ const k=payerKey(s.payer); if(k && !m.has(k)) m.set(k, String(s.payer).trim()); });
   return [...m.entries()].sort((a, b)=>natural(a[1], b[1]));
 }
 function payerName(pk){ const hit=payerNames().find(x=>x[0]===pk); return hit ? hit[1] : pk; }
@@ -9314,8 +9378,13 @@ function ledger(mon, coming){
   const L={mon:mon, sun:sun, locked:!!(w && w.locked), coming:!!coming && !(w && w.locked), rows:[], idle:[], surprise:[], loose:[], recorded:{}};
   /* a company whose statement for the week is in, and who has days marked in Operations that week: its routes' days
      not marked weren't billed, so they didn't run */
-  const stPks=new Set(S.settlements.filter(x=>x.mon===mon).map(x=>payerKey(x.payer))), markedPk=new Set();
-  if(stPks.size) (data.routes||[]).forEach(f=>{ const k=payerKey(f.payer); if(stPks.has(k) && f.dates.some(iso=>{ const rd=runDay(f.route, iso); return !!(rd && rd.st); })) markedPk.add(k); });
+  const stIn=S.settlements.filter(x=>x.mon===mon), stPks=new Set(stIn.map(x=>payerKey(x.payer))), markedPk=new Set(), byPlace=new Set([...stPks].filter(k=>stDays(stIn.filter(x=>payerKey(x.payer)===k))));
+  /* one that lists its days says what each store was paid: there it goes store by store */
+  const nbKey=f=>{ const k=payerKey(f.payer); return byPlace.has(k) ? k+"|"+(f.store||"") : k; };
+  if(stPks.size) (data.routes||[]).forEach(f=>{ if(stPks.has(payerKey(f.payer)) && f.dates.some(iso=>{ const rd=runDay(f.route, iso); return !!(rd && rd.st); })) markedPk.add(nbKey(f)); });
+  byPlace.forEach(k=>{ const at=new Set(), ps=new Set(); stIn.filter(x=>payerKey(x.payer)===k).forEach(x=>x.lines.forEach(l=>ps.add(l.p))); ps.forEach(p=>placeStores(k, placeOf(p)).forEach(y=>at.add(y.id)));
+    (data.routes||[]).forEach(f=>{ if(payerKey(f.payer)===k && !at.has(f.store)) markedPk.add(nbKey(f)); }); });
+  const inSpan=(k, iso)=>!byPlace.has(k) || stIn.some(x=>payerKey(x.payer)===k && (!parseISO(x.from) || iso>=x.from) && (!parseISO(x.to) || iso<=x.to));
   (data.routes||[]).forEach(f=>{
     const days={}, nd=f.dates.length||1;
     f.dates.forEach(iso=>{
@@ -9323,7 +9392,7 @@ function ledger(mon, coming){
          one paid (a second trip by their own rule); the gas put in is its fuel. A day before the route's driver starts
          (their Start date) isn't expected at all, unless it's marked or someone else drove it: only the truck still costs */
       const rd=runDay(f.route, iso), off=dayOff(mon, f.route, iso), pre=!!f.driverStart && iso<f.driverStart && !(rd && (rd.st || rd.by || rd.who));
-      const nb=!pre && !off && !(rd && rd.st) && markedPk.has(payerKey(f.payer));
+      const nb=!pre && !off && !(rd && rd.st) && markedPk.has(nbKey(f)) && inSpan(payerKey(f.payer), iso);
       const why=off==="closed" ? off : pre ? "notstarted" : off || (rd && rd.st==="miss" ? "missed" : "") || (nb ? "notbilled" : ""), ran=!why;
       const gas=rd && rd.gas!=null && String(rd.gas).trim()!=="" ? num(rd.gas) : null;
       const plan={in:pre ? 0 : f.rate, driver:pre ? 0 : f.driverDay, fuel:pre ? 0 : f.fuelDay, insurance:f.insWeek/nd, truckRent:f.rentWeek/nd, trailerRent:f.trailerWeek/nd};
@@ -9451,10 +9520,10 @@ function tally(L, flt, from, to){
   (L.settle||[]).forEach(g=>{
     if(flt.payer && flt.payer!==g.pk) return;
     const all=L.rows.filter(r=>payerKey(r.f.payer)===g.pk).reduce((n, r)=>n+Object.values(r.days).reduce((m, c)=>m+(c.act.in||0), 0), 0);
-    const here=(byPk.get(g.pk)||{act:0}).act, share=all>0 ? here/all : !flt.store && from===L.mon ? 1 : 0;
-    if(share<=0) return;
+    const D=stPaidIn(g.pk, g.list, from, to, flt.store, L.rows), here=(byPk.get(g.pk)||{act:0}).act, share=D ? D.part : all>0 ? here/all : !flt.store && from===L.mon ? 1 : 0;
+    if(share<=0 && !(D && here>0)) return;
     /* the tolls it paid back on it aren't the routes' money: they pay the toll weeks back (above) */
-    const s=g.s, adj=(s.gross-s.tolls-all)*share, mine=v=>!!v && sameCo(v, g.name), b=billedOf(g.pk, L.mon, g.list);
+    const s=g.s, adj=D ? D.amt-here : (s.gross-s.tolls-all)*share, mine=v=>!!v && sameCo(v, g.name), b=billedOf(g.pk, L.mon, g.list);
     add(T.act, "in", adj); T.settleIn+=adj; T.held+=s.escrow*share;
     /* split for the page: what was billed next to the days here, and the statement next to what was billed */
     if(b.amt){ T.settleBill+=(b.amt-all)*share; T.settleOver+=(s.gross-s.tolls-b.amt)*share; } else T.settleDays+=adj;
@@ -9532,19 +9601,20 @@ function nextPayDay(iso, off){ const d=addDays(mondayOf(iso), off); return d>=is
 function payExpected(T, t, pk, sts, mon){
   /* the tolls a statement pays back come on top of what was billed; with no statement, the week's tolls are expected
      on it (the owner: "Should be on weekly") */
-  if(sts && sts.length){ const s=stmtSum(sts), b=billedOf(pk, mon, sts), base=b.amt || ((T.act.in||0)-(T.settleIn||0)); return Math.round((base+s.tolls-s.fee-s.escrow-s.other)*100)/100; }
+  if(sts && sts.length){ const s=stmtSum(sts), b=billedOf(pk, mon, sts), C=stCompare(pk, sts), base=C ? C.due : b.amt || ((T.act.in||0)-(T.settleIn||0)); return Math.round((base+s.tolls-s.fee-s.escrow-s.other)*100)/100; }
   let exp=(T.ranIn!=null ? T.ranIn : (T.act.in||0)-(T.settleIn||0))+(T.plan.tollsBack||0)-(T.est.fee||0);
   if(t.deducts) Object.keys(T.act).forEach(k=>{ const v=k.split("|"); if(v.length===2 && (v[0]==="truckRent" || v[0]==="trailerRent") && v[1] && sameCo(v[1], payerName(pk))) exp-=T.act[k]; });
   return Math.round(exp*100)/100;
 }
 function paySchedule(pk){
-  const name=payerName(pk), t=payerTerms(name), first=t.start || firstRunStart(pk), today=todayISO();
+  /* from the first route running now, or a statement before it that lists its days (with no one working for them yet, their first) */
+  const name=payerName(pk), t=payerTerms(name), ran0=firstRunStart(pk), first=t.start || [ran0].concat(stmts(pk).filter(x=>!ran0 || stDays([x])).map(x=>x.mon)).filter(parseISO).sort()[0] || "", today=todayISO();
   const P={pk:pk, name:name, t:t, items:[], first:first};
   if(!first) return P;
-  const off=(t.payDay+6)%7, start=mondayOf(first), stop=addDays(today, 21);
+  const off=(t.payDay+6)%7, start=mondayOf(first), stop=addDays(today, Math.max(21, 7*(t.lag+t.every)));
   let worked=0;   /* weeks with work in them: the first ones are the ones held */
   for(let m=start, i=0; i<520; m=addDays(m, 7), i++){
-    const date=addDays(m, 7*t.lag+off);
+    const date=payDateOf(t, m);
     if(date>stop) break;
     const T=tally(ledger(m), {payer:pk}), p=sumIn("pay:"+pk+":"+m), sts=stmts(pk, m), exp=payExpected(T, t, pk, sts, m);
     if(!T.routes.length && !p.amt && !sts.length) continue;   /* a week before any route started: nothing to pay */
@@ -9552,7 +9622,7 @@ function paySchedule(pk){
     /* with its statement: paid what it deposited, on the day it says, and never held */
     P.items.push({kind:"pay", key:"pay:"+pk+":"+m, mon:m, date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : date, expected:Math.round(exp*100)/100,
       paid:Math.round((p.amt+(sts.length ? stmtSum(sts).net : 0))*100)/100, entries:p.list, st:sts.length ? sts : null, tolls:sts.length ? stmtSum(sts).tolls : 0, held:worked<t.hold && !sts.length,
-      ran:b && b.routes && !rate ? b.routes : b && b.amt && rate ? Math.round(b.amt/rate) : T.routes.reduce((n, R)=>n+R.ran, 0), rate:rate});
+      blind:!!b && !b.amt && !!stDays(sts), ran:b && b.routes && !rate ? b.routes : b && b.amt && rate ? Math.round(b.amt/rate) : T.routes.reduce((n, R)=>n+R.ran, 0), rate:rate});
     worked++;
   }
   if(t.bonus>0){
@@ -9572,7 +9642,7 @@ function paySchedule(pk){
     const held=P.items.filter(x=>x.kind==="pay" && x.held), p=sumIn("held:"+pk);
     if(held.length) P.items.push({kind:"held", key:"held:"+pk, date:"", expected:Math.round(held.reduce((n, x)=>n+x.expected, 0)*100)/100, paid:p.amt, entries:p.list, weeks:held.length});
   }
-  P.items.sort((a, b)=>(a.date||"9999").localeCompare(b.date||"9999") || (a.kind==="pay" ? -1 : 1));
+  P.items.sort((a, b)=>(a.date||"9999").localeCompare(b.date||"9999") || (a.kind==="pay" && b.kind==="pay" ? a.mon.localeCompare(b.mon) : a.kind==="pay" ? -1 : 1));
   return P;
 }
 function payItemFor(it){
@@ -9587,6 +9657,7 @@ function payStatus(it, P){
   if(it.kind==="held") return it.paid && diff>-1 ? {cls:"ok", icon:"checkCircle", text:"Paid back"} : it.paid ? {cls:"bad", icon:"alert", text:usd(-diff)+" still held"} : {cls:"held", icon:"clock", text:"Ask when it comes back"};
   if(!it.paid) return it.date>today ? {cls:"due", icon:"", text:daysUntil(it.date)<=6 ? "Due "+longDay(it.date) : "Due"} : {cls:"bad", icon:"alert", text:"Not paid yet"};
   /* from its statement: what it paid over or under the routes run */
+  if(it.blind) return {cls:"ok", icon:"checkCircle", text:"Paid. No days marked to check it with"};
   if(it.st && Math.abs(diff)<1) return {cls:"ok", icon:"checkCircle", text:"Matches "+ranWords({routes:it.ran})+(it.tolls>=0.01 ? ", plus "+money2(it.tolls)+" in tolls" : "")};
   if(it.st && diff>0) return {cls:"more", icon:"info", text:money2(diff)+" more than "+ranWords({routes:it.ran})};
   if(Math.abs(diff)<1) return {cls:"ok", icon:"checkCircle", text:"Matches"};
@@ -9598,7 +9669,7 @@ function payStatus(it, P){
 }
 function termsText(t){
   const lag=t.lag===0 ? "the same week" : t.lag===1 ? "a week after each week" : t.lag+" weeks after each week";
-  return ["Pays "+WDAY[t.payDay]+"s, "+lag, t.hold ? "holds the first "+plural(t.hold, "week") : "", t.bonus ? "sign-on bonus "+usd(t.bonus)+" a driver" : "", t.deducts ? "takes the rent for their own trucks and trailers out" : ""].filter(Boolean).join(" · ");
+  return [t.every>1 ? "Pays "+payWords(t) : "Pays "+WDAY[t.payDay]+"s, "+lag, t.hold ? "holds the first "+plural(t.hold, "week") : "", t.bonus ? "sign-on bonus "+usd(t.bonus)+" a driver" : "", t.deducts ? "takes the rent for their own trucks and trailers out" : ""].filter(Boolean).join(" · ");
 }
 
 /* ---------- the tab ---------- */
@@ -9703,7 +9774,11 @@ function weekRan(L, T, days){
   return o;
 }
 /* a statement that paid less than the routes run, not settled, and no day marked as not paid says why: how much is still owed */
-function stShy(pk, mon, list){
+function stShy(pk, mon, list, store){
+  const C=stCompare(pk, list);
+  if(C && store){ if(list.some(y=>y.settled)) return 0; const o=C.rows.find(x=>x.ids.indexOf(store)>=0), u=unpaidList(pk, mon).filter(x=>(byId("route", x.route)||{}).storeId===store).reduce((n, x)=>n+x.amt, 0); return o && o.st==="short" ? Math.max(0, zp2(-o.df-u)) : 0; }
+  if(C){ const a=list.some(y=>y.settled) ? 0 : stCheck(pk, mon, list).adj||0; return a<-1 ? zp2(-a) : 0; }
+  if(store) return 0;
   const s=stmtSum(list), b=billedOf(pk, mon, list); if(!b.amt || s.gross-s.tolls-b.amt>=0 || list.some(y=>y.settled)) return 0;
   const a=stCheck(pk, mon, list).adj||0; return a<-1 ? Math.round(-a*100)/100 : 0;
 }
@@ -9715,7 +9790,7 @@ function weekEarned(L, T, flt, from, to){
   const pks=[...new Set(T.routes.map(R=>payerKey(R.f.payer)).filter(Boolean))].sort((a, b)=>natural(payerName(a), payerName(b))), st=pks.filter(k=>stmts(k, mon).length);
   const ours=u=>T.routes.some(R=>R.f.route===u.route), elsewhere=u=>!flt.store || ((byId("route", u.route)||{}).storeId===flt.store), share=k=>{ const x=(T.settle||[]).find(y=>y.pk===k); return flt.store || !x ? 1 : x.share; };
   const mine=st.reduce((a, k)=>a.concat(unpaidList(k, mon).filter(u=>ours(u) && inR(u))), []), gone=mine.filter(u=>!u.paidIn), later=mine.filter(u=>u.paidIn && u.paidIn!=="never");
-  const earlier=st.reduce((n, k)=>n+share(k)*amt(unpaidList(k).filter(u=>u.paidIn===mon && elsewhere(u))), 0), short=flt.store ? 0 : (T.settle||[]).reduce((n, x)=>n+stShy(x.pk, mon, x.list)*share(x.pk), 0);
+  const earlier=st.reduce((n, k)=>n+share(k)*amt(unpaidList(k).filter(u=>u.paidIn===mon && elsewhere(u))), 0), short=(T.settle||[]).reduce((n, x)=>n+stShy(x.pk, mon, x.list, flt.store)*share(x.pk), 0);
   const left=amt(gone), out=T.unpaid+left+short;
   return {pks:pks, gone:gone, left:left, later:later, short:short, out:out, rev:T.actIn+out+amt(later)-earlier};
 }
@@ -9787,7 +9862,7 @@ function bankDaily(){
   return sum>0 ? {day:sum/n, n:n} : null;
 }
 /* a statement's day: the one it says, else its company's pay day for the week */
-function boStDay(st){ if(parseISO(st.paid)) return st.paid; const t=payerTerms(payerName(payerKey(st.payer))); return parseISO(st.mon) ? addDays(st.mon, 7*t.lag+(t.payDay+6)%7) : ""; }
+function boStDay(st){ if(parseISO(st.paid)) return st.paid; const t=payerTerms(payerName(payerKey(st.payer))); return parseISO(st.mon) ? payDateOf(t, st.mon) : ""; }
 /* what the app knows came in and went out after the balance's day: statements, money put in, costs and drivers marked paid */
 function boSince(b){
   const o={in:0, out:0}; if(!b) return o;
@@ -9826,7 +9901,7 @@ function boPayroll(){
    those (drivers who've left since) goes by its statement or the money put in, and the company's terms */
 function boPaid(pk, mon, it){
   const sts=stmts(pk, mon), t=payerTerms(payerName(pk)), paid=sts.length>0 || sumIn("pay:"+pk+":"+mon).amt>0;
-  return {paid:paid, held:!paid && !!(it && it.held), date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : it ? it.date : addDays(mon, 7*t.lag+(t.payDay+6)%7)};
+  return {paid:paid, held:!paid && !!(it && it.held), date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : it ? it.date : payDateOf(t, mon)};
 }
 /* each week a company hasn't paid for yet: what its routes came to so far, and its pay day (none for a week it holds). A statement that's
    in before its money (st) counts at what it deposits: its day is still to come, or the bank's file goes up to 5 days past it without
@@ -10093,7 +10168,10 @@ function vMoneyWeek(){
   const L=ledger(mon, coming), flt=moneyFilter(), T=tally(L, flt, null, today), whole=!flt.store && !flt.payer, sofar=today<L.sun;
   const sunday=T.routes.some(R=>R.f.dates.indexOf(addDays(mon, 6))>=0), days=[0,1,2,3,4,5].concat(sunday ? [6] : []).map(i=>addDays(mon, i));
   if(!T.routes.length && !(whole && (T.idle || T.act.surprise || T.loose))){
-    const any=S.routes.some(r=>r.stage===runKey());
+    const any=S.routes.some(r=>r.stage===runKey()), paidOnly=(L.settle||[]).filter(g=>!flt.payer || g.pk===flt.payer);
+    /* a week paid for before its stores and drivers were in the app: what the statement says */
+    if(paidOnly.length && !flt.store) return moneyBar()+paidOnly.map(g=>'<div class="board-hint">'+ic("dollar")+'<span><b>'+esc(g.name)+' paid '+money2(g.s.gross)+' for this week</b>'+(g.s.other ? ' and took out '+money2(g.s.other) : '')+'. No one in the app worked it, so there are no days or costs to set it beside.</span>'
+      +'<button type="button" class="btn sm" data-act="st-open" data-v="'+esc(g.list[0].id)+'">'+ic("note")+'See the statement</button></div>').join("");
     return moneyBar()+'<div class="board-hint">'+ic("dollar")+'<span><b>No running routes '+(any ? "here this week" : "yet")+'.</b> This page counts the routes in '+esc(stageOf("route", runKey()).name)
       +': what each one is paid a day, and its driver, truck and trailer.</span>'
       +'<button type="button" class="btn sm" data-nav="routes">'+ic("store")+'Open Stores</button></div>';
@@ -10108,7 +10186,7 @@ function vMoneyWeek(){
   /* the company's settlement for this week: what its statement deposited, or what it should come to and when */
   const seen=k=>fmtDay(k, {month:"short", day:"numeric"}), set=pks.map(pk=>{
     const P=paySchedule(pk), it=P.items.find(x=>x.kind==="pay" && x.mon===mon), sts=stmts(pk, mon), nm=pks.length>1 ? " · "+P.name : "";
-    if(sts.length) return {t:"Settlement"+nm, v:money2(stmtSum(sts).net), s:(parseISO(sts[0].paid) ? "Deposited "+seen(sts[0].paid) : "The statement is in")+' · <button type="button" class="hlink" data-act="st-open" data-v="'+esc(sts[0].id)+'">See the statement</button>'};
+    if(sts.length) return {t:"Settlement"+nm, v:money2(stmtSum(sts).net), s:(sts[0].grp ? "Part of "+money2(stmtSum(stGroup(sts[0])).net)+(parseISO(sts[0].paid) ? ", deposited "+seen(sts[0].paid) : "") : parseISO(sts[0].paid) ? "Deposited "+seen(sts[0].paid) : "The statement is in")+' · <button type="button" class="hlink" data-act="st-open" data-v="'+esc(sts[0].id)+'">See the statement</button>'};
     if(!it) return null;
     if(it.held) return {t:"Projected settlement"+nm, v:usd(it.expected), s:esc("Held by "+P.name+": one of the first "+plural(P.t.hold, "week")+" they hold")};
     if(it.paid>0) return {t:"Settlement"+nm, v:usd(it.paid), s:"Put in by hand on Pay days"};
@@ -10269,15 +10347,16 @@ function mnWeekDiff(L, T, flt, attn){
   /* each company's statement for the week: what it paid, over or under the bill, and why when it says */
   (T.settle||[]).forEach(x=>{
     const s=x.s, nm=esc(x.name), nos=x.list.map(y=>y.no).filter(Boolean), b=billedOf(x.pk, L.mon, x.list), ex=stmtExtras(x.list), tk=stmtTaken(x.list);
-    li("i", "note", '<b>'+nm+'’s statement'+(nos.length ? " "+esc(nos.join(", ")) : "")+'</b>: '+money2(s.gross)+' gross'+(s.tolls ? ' (with '+money2(s.tolls)+' in tolls paid back)' : '')+', '+money2(s.fee)+' fee'
+    li("i", "note", '<b>'+nm+'’s statement'+(nos.length ? " "+esc(nos.join(", ")) : "")+'</b>: '+money2(s.gross)+' gross'+(s.tolls ? ' (with '+money2(s.tolls)+' in tolls paid back)' : '')+(s.fee || !stDays(x.list) ? ', '+money2(s.fee)+' fee' : '')
       +(s.escrow ? ', '+money2(s.escrow)+' escrow (held by '+nm+', not counted as spent)' : '')+(s.other ? ', '+money2(s.other)+' taken out'+(tk ? ' ('+esc(tk)+')' : '') : '')
       +', '+money2(s.net)+' deposited. <button type="button" class="hlink" data-act="ops-settle" data-v="'+esc(x.pk)+'">Open Settlements</button>');
-    const d=b.amt ? s.gross-s.tolls-b.amt : 0, r=byStop(x.pk) ? 0 : stRate(x.pk), gap=b.amt ? b.amt-x.all : 0;
+    const C=stCompare(x.pk, x.list), d=C ? C.over : b.amt ? s.gross-s.tolls-b.amt : 0, r=byStop(x.pk) ? 0 : stRate(x.pk), gap=b.amt ? b.amt-x.all : 0;
     /* a week not marked in Operations: the days here are a guess, and the routes run say otherwise */
     if(b.amt && Math.abs(gap)>=1) li("i", "info", '<b>You ran '+(b.routes ? plural(b.routes, "route")+' ('+money2(b.amt)+')' : money2(b.amt)+' of routes')+', '+money2(Math.abs(gap))+(gap<0 ? " less" : " more")+' than these days</b> ('+money2(x.all)+')'
       +(gap<0 ? ': mark the week in Operations, so the days that didn’t run come off. <button type="button" class="hlink" data-act="ops-goweek" data-v="'+L.mon+'">Open the week</button>' : '.'));
     /* paid less than the routes run, not settled, and not a day marked as not paid: it's still owed, and needs attention */
-    const shy=flt.store ? 0 : stShy(x.pk, L.mon, x.list);
+    const shy=stShy(x.pk, L.mon, x.list, flt.store);
+    if(C && C.away>=1 && !flt.store) li("i", "store", '<b>'+money2(C.away)+' of it is for places not in the app</b>: '+esc(niceList(C.rows.filter(o=>o.st==="away").map(o=>o.name)))+'. Add their stores and drivers, and their days and costs are counted too.');
     if(shy) attn.push({t:"Short settlement", s:x.name+" paid "+money2(shy)+" less than "+ranWords(b), a:'data-act="ops-settle" data-v="'+esc(x.pk)+'"'});
     else if(b.amt && Math.abs(d)>=1) li(d>0 ? "i" : "x", d>0 ? "info" : "alert", '<b>'+nm+' paid '+money2(Math.abs(d))+(d>0 ? " more" : " less")+' than '+esc(ranWords(b))+'</b> ('+money2(b.amt)+')'
       +(d>0 ? (ex.text ? ': '+esc(ex.text) : '')+'.' : r ? ': about '+plural(Math.max(1, Math.round(-d/r)), "route")+'.' : '.'));
@@ -10325,8 +10404,8 @@ function mnWeekDiff(L, T, flt, attn){
     let it=P.items.find(x=>x.kind==="pay" && x.mon===L.mon);
     /* counting the routes that are coming: what the company would pay for this week with them in */
     if(soonHere && (!it || (!it.paid && !it.held && it.date>today))){
-      const off=(P.t.payDay+6)%7, first=P.first || T.routes.filter(R=>R.f.coming && payerKey(R.f.payer)===pk).map(R=>R.f.start).sort()[0], idx=first ? weeksBetween(mondayOf(first), L.mon) : 0;
-      it={kind:"pay", key:"", mon:L.mon, date:addDays(L.mon, 7*P.t.lag+off), expected:payExpected(tally(L, {payer:pk}), P.t, pk), paid:0, held:!P.first && idx>=0 && idx<P.t.hold};
+      const first=P.first || T.routes.filter(R=>R.f.coming && payerKey(R.f.payer)===pk).map(R=>R.f.start).sort()[0], idx=first ? weeksBetween(mondayOf(first), L.mon) : 0;
+      it={kind:"pay", key:"", mon:L.mon, date:payDateOf(P.t, L.mon), expected:payExpected(tally(L, {payer:pk}), P.t, pk), paid:0, held:!P.first && idx>=0 && idx<P.t.hold};
     }
     if(!it || it.st) return;   /* with its statement, the lines above say it */
     const st=payStatus(it, P);
@@ -10360,7 +10439,7 @@ function vMoneyPay(){
   if(!P.first) return h+'<div class="board-hint">'+ic("calendar")+'<span><b>'+esc(P.name)+' has no running routes yet.</b> Pay days start with the first week one runs.</span></div>';
   const done=P.items.filter(it=>it.kind!=="held" && !(it.kind==="pay" && it.held) && it.date<=today);
   const paid=done.reduce((n, it)=>n+it.paid, 0), exp=done.reduce((n, it)=>n+it.expected, 0), short=done.filter(it=>it.paid && it.paid<it.expected-0.5);
-  const held=P.items.find(it=>it.kind==="held"), next=P.items.find(it=>it.kind!=="held" && !(it.kind==="pay" && it.held) && it.date>today);
+  const held=P.items.find(it=>it.kind==="held"), next=P.items.find(it=>it.kind!=="held" && !(it.kind==="pay" && it.held) && it.date>today), both=next && next.kind==="pay" ? P.items.filter(it=>it.kind==="pay" && !it.held && it.date===next.date) : [next];
   const escrows=stmts(pk).filter(x=>num(x.escrow)>0), escrowSum=escrows.reduce((n, x)=>n+num(x.escrow), 0), escrowN=escrows.length;
   const diff=paid-exp;
   h+='<div class="mw-heads">'
@@ -10370,7 +10449,7 @@ function vMoneyPay(){
         esc([held ? "your first "+plural(held.weeks, "week") : "", escrowSum ? "escrow from "+plural(escrowN, "statement") : ""].filter(Boolean).join(" · ")),
         escrowSum ? "Not counted as spent" : held.paid ? "Some paid back" : "Ask when it comes back", "")
       : mnHead("amber", "clock", "Held by "+P.name, usd(0), "they don’t hold any weeks", "", ""))
-    +(next ? mnHead("blue", "calendar", "Next pay day", usd(next.expected), esc(fmtDay(next.date, {weekday:"long", month:"short", day:"numeric"}))+" · "+esc(payItemFor(next)), "", "")
+    +(next ? mnHead("blue", "calendar", "Next pay day", usd(both.reduce((n, it)=>n+it.expected, 0)), esc(fmtDay(next.date, {weekday:"long", month:"short", day:"numeric"}))+" · "+esc(both.length>1 ? plural(both.length, "week")+", "+weekRange(both[0].mon, dayDiff(both[0].mon, both[both.length-1].mon)+5) : payItemFor(next)), "", "")
       : mnHead("blue", "calendar", "Next pay day", "–", "none coming up", "", ""))
     +'</div>';
   const lo=addDays(today, -70), shown=MN_ALL.pay ? P.items : P.items.filter(it=>!it.date || it.date>=lo || (it.paid<it.expected-0.5 && !(it.kind==="pay" && it.held)));
@@ -11193,18 +11272,18 @@ function bankSortNew(l, R){ const r=R[bankKey(l)]; if(r && typeof r.cat==="strin
 /* a statement's deposit: a deposit (sorted as a company's pay, or not sorted) of exactly what it deposited, after its
    week, nearest the day it was paid (or 12 days after the week); each statement once */
 function bankMatch(){
-  const byLine=new Map(), bySt=new Map(), used=new Set();
+  const byLine=new Map(), bySt=new Map(), used=new Set(), pays=stPays();
   const dep=bankAllLines().filter(l=>l.amt>0 && (!l.cat || l.cat==="pay")).sort((a, b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : 0);
   dep.forEach(l=>{
     let best=null, bd=1e9;
-    S.settlements.forEach(st=>{
-      const net=num(st.net); if(used.has(st.id) || !(net>0) || Math.abs(net-l.amt)>=0.01) return;
+    pays.forEach(p=>{
+      const st=p.st, net=p.net; if(used.has(p.id) || !(net>0) || Math.abs(net-l.amt)>=0.01) return;
       const we=parseISO(st.weekEnd) ? st.weekEnd : parseISO(st.mon) ? addDays(st.mon, 5) : ""; if(!we) return;
       const lag=dayDiff(we, l.date); if(lag<0 || lag>45) return;
       const d=parseISO(st.paid) ? Math.abs(dayDiff(st.paid, l.date)) : Math.abs(lag-12);
-      if(d<bd){ bd=d; best=st; }
+      if(d<bd){ bd=d; best=p; }
     });
-    if(best){ used.add(best.id); byLine.set(l.k, best); bySt.set(best.id, l); }
+    if(best){ used.add(best.id); byLine.set(l.k, best.st); best.list.forEach(x=>bySt.set(x.id, l)); }
   });
   return {byLine:byLine, bySt:bySt};
 }
@@ -11215,7 +11294,7 @@ function bankLearn(M){
   M.byLine.forEach((st, k)=>{
     const l=bankLine(k); if(!l) return;
     const key=bankKey(l); if(!R[key]){ bankRuleSet(key, {cat:"pay", pk:payerKey(st.payer)}); R[key]={cat:"pay"}; }
-    if(!parseISO(st.paid)){ st.paid=l.date; touch(st); n++; }
+    if(!parseISO(st.paid)){ stGroup(st).forEach(x=>{ x.paid=l.date; touch(x); }); n++; }
   });
   /* lines not sorted yet that a rule now says */
   const R2=bankRules();
@@ -11390,7 +11469,7 @@ function bankRow(l, M){
   let drv='';
   if(c==="driver"){ const ds=S.drivers.filter(d=>d.id===l.drv || S.routes.some(r=>r.driverId===d.id)).sort((a, b)=>natural(a.name, b.name));
     drv='<select class="inp" data-bank-drv="'+k+'" aria-label="'+esc("Which driver: "+say)+'">'+(l.drv && byId("driver", l.drv) ? '' : '<option value="" selected>Which driver?</option>')+ds.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===l.drv ? ' selected' : '')+'>'+esc(d.name)+'</option>').join("")+'</select>'; }
-  const note=st ? payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+st.no : "")+", week ending "+fmtDay(parseISO(st.weekEnd) ? st.weekEnd : addDays(st.mon, 5), {month:"short", day:"numeric"}) : l.desc;
+  const note=st ? payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+st.no : "")+", "+stFor(st).replace(/^the /, "") : l.desc;
   return '<div class="bk-r'+(c ? '' : ' todo')+'"><span class="bk-d">'+esc(fmtDay(l.date, {month:"short", day:"numeric"}))+'</span>'
     +'<span class="bk-n"><b title="'+esc(l.desc)+'">'+esc(who)+'</b><small>'+esc(note)+'</small></span>'
     +'<span class="bk-c"><select class="inp" data-bank-cat="'+k+'" aria-label="'+esc("What it is: "+say)+'">'+opts+'</select>'+drv+'</span>'
@@ -11409,17 +11488,17 @@ function bankChecks(mon, ls, M){
   const near=new Set();
   ls.filter(l=>l.amt>0 && cat(l)==="pay" && !M.byLine.has(l.k)).forEach(l=>{
     const r=R[bankKey(l)], pk=r && r.pk ? r.pk : "", who=esc(bankWho(l));
-    const c=pk ? S.settlements.filter(st=>payerKey(st.payer)===pk && num(st.net)>0 && !M.bySt.has(st.id) && !near.has(st.id)).map(st=>({st:st, d:Math.abs(dayDiff(due(st), l.date))})).filter(o=>o.d<=7).sort((a, b)=>a.d-b.d)[0] : null;
-    if(c){ near.add(c.st.id); const net=num(c.st.net), df=Math.round((l.amt-net)*100)/100;
+    const c=pk ? stPays(pk).filter(p=>p.net>0 && !M.bySt.has(p.st.id) && !near.has(p.st.id)).map(p=>({st:p.st, net:p.net, d:Math.abs(dayDiff(due(p.st), l.date))})).filter(o=>o.d<=7).sort((a, b)=>a.d-b.d)[0] : null;
+    if(c){ near.add(c.st.id); const net=c.net, df=Math.round((l.amt-net)*100)/100;
       li("x", "alert", '<b>'+who+' deposited '+money2(l.amt)+' on '+esc(d1(l.date))+', and '+esc(payerName(pk))+'’s statement'+(c.st.no ? " "+esc(c.st.no) : "")+' says '+money2(net)+'</b>: '+money2(Math.abs(df))+(df<0 ? " less" : " more")+'.'); }
     else li("w", "alert", '<b>'+who+' deposited '+money2(l.amt)+' on '+esc(d1(l.date))+', and no statement in the app says that</b>. Add its statement in Operations › Settlements.'
       +(pk ? ' <button type="button" class="hlink" data-act="ops-settle" data-v="'+esc(pk)+'">Open Settlements</button>' : ''));
   });
   /* statements whose pay day was this month, a couple of days before the bank's last line, and not in the bank */
-  S.settlements.forEach(st=>{
-    const net=num(st.net); if(!(net>0) || M.bySt.has(st.id) || near.has(st.id)) return;
+  stPays().forEach(p=>{
+    const st=p.st, net=p.net; if(!(net>0) || M.bySt.has(st.id) || near.has(st.id)) return;
     const dd=due(st); if(!parseISO(dd) || dd.slice(0, 7)!==mon || dd<first || dd>addDays(last, -2)) return;
-    li("x", "alert", '<b>'+esc(payerName(payerKey(st.payer)))+'’s statement'+(st.no ? " "+esc(st.no) : "")+' for the week ending '+esc(d1(parseISO(st.weekEnd) ? st.weekEnd : addDays(st.mon, 5)))+' ('+money2(net)+') isn’t in the bank</b>: it was due '+esc(d1(dd))+'.');
+    li("x", "alert", '<b>'+esc(payerName(payerKey(st.payer)))+'’s statement'+(st.no ? " "+esc(st.no) : "")+' for '+esc(stFor(st))+' ('+money2(net)+') isn’t in the bank</b>: it was due '+esc(d1(dd))+'.');
   });
   /* a charge far over what that payee usually takes; "It's sorted out" puts it away (here and on Overview) */
   bankOdd(ls).filter(o=>!o.l.ok).forEach(o=>li("x", "alert", '<b>'+esc(bankWho(o.l))+' took '+money2(-o.l.amt)+' on '+esc(d1(o.l.date))+'</b>: it’s usually '+money2(o.usual)+'. <button type="button" class="hlink" data-act="bk-ok" data-v="'+esc(o.l.k)+'">It’s sorted out</button>'));
@@ -11476,7 +11555,7 @@ function bankChecks(mon, ls, M){
    ============================================================ */
 function OU(){
   const u=S.ui.ops=S.ui.ops && typeof S.ui.ops==="object" ? S.ui.ops : {};
-  ["tab","day","week","store","payer","tag"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  ["tab","day","week","store","payer","tag","setup"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
   if(["today","week","tolls","settle"].indexOf(u.tab)<0) u.tab="today";
   if(u.store && !storeById(u.store)) u.store="";
   return u;
@@ -11812,7 +11891,7 @@ function opsTop(){
   if(u.tab==="settle"){
     const pk=stPayer(); if(!pk) return "Settlements: what each company paid, next to the routes you ran";
     const nx=paySchedule(pk).items.find(it=>it.kind==="pay" && !it.st && !it.held && it.date>=todayISO());
-    return ["Paid by "+payerName(pk), plural(stmts(pk).length, "statement")].concat(nx ? ["next one "+fmtDay(nx.date, {weekday:"long", month:"short", day:"numeric"})] : []).join(" · ");
+    return ["Paid by "+payerName(pk), plural(stPays(pk).length, "statement")].concat(nx ? ["next one "+fmtDay(nx.date, {weekday:"long", month:"short", day:"numeric"})] : []).join(" · ");
   }
   const day=opsDay(), rows=opsRows(day), o=opsSum(rows);
   return [fmtDay(day, {weekday:"long", month:"long", day:"numeric"}), plural(rows.filter(x=>x.st!=="off" && x.st!=="pre").length, "driver")+" out"].concat(o.todo ? [o.todo+" not marked yet"] : []).join(" · ");
@@ -11821,7 +11900,7 @@ function opsBar(){ return '<div class="mw-bar" id="lFilters" role="group" aria-l
 function opsBarInner(){
   const u=OU(), today=todayISO();
   if(u.tab==="settle"){ const pk=stPayer();
-    return stPayerPicker()+'<span class="op-drop">'+ic("upload")+esc("Drop "+(pk ? payerName(pk)+"’s" : "a")+" statement PDF anywhere here"+(stmts(pk).some(x=>String(x.detail||"").trim()) ? ", and it’s read for you" : ": the app reads the layouts it knows, and you type in the rest"))+'</span>'
+    return stPayerPicker()+'<span class="op-drop">'+ic("upload")+esc("Drop "+(pk ? payerName(pk)+"’s" : "a")+" statement PDF anywhere here"+(/maersk/i.test(pk) || stmts(pk).some(x=>String(x.detail||"").trim() || stDays([x])) ? ", and it’s read for you" : ": the app reads the layouts it knows, and you type in the rest"))+'</span>'
       +'<button type="button" class="hlink" data-act="st-type" data-v="">Or type one in</button>'; }
   if(u.tab==="week" || u.tab==="tolls"){
     const mon=opsWeek(), cur=mondayOf(today);
@@ -11873,11 +11952,93 @@ function opsInvoiceBtns(mon){
    their fuel (typed in its box) and how many routes they completed, with − and + (kept as before: 1 is done, 2 a second
    trip, 3 or more its trips). A driver at 0 has Missed next to the − and +. Under the cards, what's still missing.
    Heads-ups are beside the panel on a wide screen, under it on a narrow one */
+/* ---------- getting started (1.38, the owner, 2026-12-02: "Can we have an auto add store if it isn't there? Kind of like a way to ease with
+   starting up in this app? There's a big barrier to entry with the setup phase"). With no one working yet, Today is three steps: the stores (a
+   settlement that lists them adds them, with who pays and its pay days), what each one pays, and the drivers, pasted a name a line. An account
+   made for someone else keeps a line on Today while a store has no rate or no drivers, until it's hidden ---------- */
+function hasRate(s){ return num(s.rate)>0 || num(s.stopRate)>0; }
+function setupLeft(){ const busy=new Set(S.drivers.filter(driverWorks).map(d=>d.storeId)); return {rate:S.stores.filter(s=>!hasRate(s)), crew:S.stores.filter(s=>!busy.has(s.id))}; }
+/* the start page is what Today shows: no one working yet, or opened from the line */
+function gsShown(){ return !SANDBOX && (!S.routes.some(r=>r.stage===runKey()) || OU().setup==="1"); }
+/* after a step: the page stays while a store still has no rate or no drivers, and makes way for the day once none do */
+function gsStay(was){ const L=setupLeft(); OU().setup=was && (L.rate.length || L.crew.length) ? "1" : ""; }
+function cityList(xs){ const n=xs.map(s=>s.city || "#"+s.num); return n.length>5 ? n.slice(0, 4).join(", ")+" and "+(n.length-4)+" more" : niceList(n); }
+function vGetStarted(){
+  const L=setupLeft(), n=S.stores.length, work=S.drivers.filter(driverWorks).length, going=S.routes.some(r=>r.stage===runKey()), done=[n>0, n>0 && !L.rate.length, work>0 && !L.crew.length], next=done.indexOf(false);
+  const btn=(i, act, icon, txt, first, off)=>'<button type="button" class="btn'+(first && next===i ? " primary" : "")+'" data-act="'+act+'"'+(off ? " disabled" : "")+'>'+ic(icon)+txt+'</button>';
+  const step=(i, ttl, txt, said, acts)=>'<li class="gs-s'+(done[i] ? " done" : "")+'"><span class="gs-n" aria-hidden="true">'+(done[i] ? ic("check") : i+1)+'</span><div class="gs-b"><h3>'+ttl+(done[i] ? '<span class="sr"> (done)</span>' : '')+'</h3><p>'+txt+'</p>'+(said ? '<p class="gs-d">'+esc(said)+'</p>' : '')+'<div class="gs-a">'+acts+'</div></div></li>';
+  return '<section class="dop gs" aria-labelledby="gsT"><div class="dop-h"><h2 id="gsT">Get started</h2>'+(going ? '<button type="button" class="btn sm" data-act="gs-done">'+ic("check")+'Done</button>' : '')+'</div>'
+    +'<p class="gs-p">Three steps and you’re running. Trucks, paydays and the bank can wait.</p><ol class="gs-l">'
+    +step(0, "Your stores", 'Paid by Maersk? Upload a settlement PDF<span class="gs-drop">, or drop it on this page</span>: your stores, who pays you and their pay days go in by themselves. Paid by someone else? Add your stores by hand.',
+      n ? plural(n, "store")+": "+cityList(S.stores) : "", btn(0, "st-add", "upload", "Upload a settlement", true)+btn(0, "new-store", "store", "Add a store"))
+    +step(1, "What each store pays", "The day rate. If it’s by the stop, the price of a stop and the minimum for a route.", !n ? "" : L.rate.length ? "No rate yet: "+cityList(L.rate) : "Every store has one", btn(1, "gs-rates", "dollar", "Put in the rates", true, !n))
+    +step(2, "Your drivers", "Paste their names, one on each line, then pick their store and what they’re paid.", !work ? "" : plural(work, "driver")+" working"+(L.crew.length ? ". None yet at "+cityList(L.crew) : ""), btn(2, "gs-crew", "plus", "Add your drivers", true, !n))
+    +'</ol><p class="gs-f">Want to see how it works first? <button type="button" class="hlink" data-act="tutorial">Start the tutorial</button></p></section>';
+}
+/* on Today, for someone else's account: what's left to set up */
+function gsLine(){
+  if(SANDBOX || ownAccount() || (setting("setup")||{}).off==="1") return "";
+  const L=setupLeft(), p=[L.rate.length ? plural(L.rate.length, "store")+" with no rate" : "", L.crew.length ? plural(L.crew.length, "store")+" with no drivers" : ""].filter(Boolean);
+  return p.length ? '<p class="gs-left">'+ic("info")+'<span>'+esc("Still to set up: "+p.join(", ")+".")+'</span><button type="button" class="hlink" data-act="gs-open">Finish setting up</button><button type="button" class="hlink" data-act="gs-hide">Hide</button></p>' : "";
+}
+/* every store's number and pay on one sheet, the ones with no rate first */
+function ratesDialog(){
+  if(offInTutorial() || !S.stores.length) return;
+  const list=S.stores.slice().sort((a, b)=>(hasRate(a) ? 1 : 0)-(hasRate(b) ? 1 : 0) || cmpStores(a, b)), box=(s, k, lab, ph)=>{ const id="rt_"+k+"_"+s.id; return '<label class="mf" for="'+id+'"><span class="mf-l" aria-hidden="true">'+lab+'</span>'+(k==="num" ? '' : '<span class="money">')
+    +'<input id="'+id+'" class="inp" name="'+k+'_'+esc(s.id)+'" autocomplete="off"'+(k==="num" ? '' : ' inputmode="decimal"')+' placeholder="'+ph+'" value="'+esc(s[k]||"")+'" aria-label="'+esc(lab+", "+[s.retailer, s.city, s.state].filter(Boolean).join(", "))+'">'+(k==="num" ? '' : '</span>')+'</label>'; };
+  dialog({title:"What each store pays", ok:"Save", kind:"rates", wide:true, cls:"rts",
+    body:'<p class="fhelp">By the day: just the day rate. By the stop: the price in Per stop, and the minimum for a route in Day rate.'+(list.some(s=>Array.isArray(s.places) && s.places.indexOf(s.num)>=0) ? ' A store added from a settlement has the company’s own code as its number: type the store’s number over it when you have it.' : '')+'</p>'
+      +'<div class="rt-h" aria-hidden="true"><span>Store</span><span>Store #</span><span>Day rate</span><span>Per stop</span></div><div class="rt-l">'
+      +list.map(s=>'<div class="rt-r"><span class="rt-n"><b>'+esc([s.retailer, s.city].filter(Boolean).join(" · ") || "Store #"+s.num)+'</b><small>'+esc([s.state, String(s.payer||"").trim() ? "paid by "+s.payer : ""].filter(Boolean).join(", "))+'</small></span>'+box(s, "num", "Store #", "2231")+box(s, "rate", "Day rate", "0")+box(s, "stopRate", "Per stop", "0")+'</div>').join("")+'</div>',
+    onOk:f=>{
+      const E=f.elements, get=(k, s)=>E[k+"_"+s.id].value.trim(), before=snap(), nums=new Map(), was=gsShown() && VIEW==="ops"; let n=0;
+      for(const s of list){ const no=get("num", s).replace(/^#/, ""), k=s.state+"|"+no.toLowerCase(); if(!no){ E["num_"+s.id].focus(); return "A store needs a number."; } if(nums.has(k)){ E["num_"+s.id].focus(); return "Store #"+no+" is there twice in "+stateName(s.state)+"."; } nums.set(k, s); }
+      list.forEach(s=>{ const v={num:get("num", s).replace(/^#/, ""), rate:num(get("rate", s))>0 ? String(num(get("rate", s))) : "", stopRate:num(get("stopRate", s))>0 ? String(num(get("stopRate", s))) : ""};
+        if(Object.keys(v).some(k=>String(s[k]||"")!==v[k])){ Object.assign(s, v); touch(s); n++; } });
+      if(!n) return;
+      syncRoutes(); gsStay(was); MNC=null; save(); render();
+      return ()=>toast(plural(n, "store")+" saved", {undo:()=>restore(before)});
+    }});
+}
+/* names typed or pasted, one on each line, with a phone number after it or not ("1. Dana Brooks, 913-555-0187") */
+function crewLines(t){
+  return String(t||"").split(/\r?\n/).map(x=>x.replace(/\s+/g, " ").trim()).filter(Boolean).map(x=>{
+    const m=/(?:\+?1[\s.-]*)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}(?!\d)/.exec(x), phone=m ? phoneDigits(m[0]).slice(-10) : "";
+    const name=(m ? x.replace(m[0], " ") : x).replace(/^\s*(?:\d+[.)]?|[-•*])\s+/, "").replace(/[\s,;:|–-]+$/, "").replace(/\s+/g, " ").trim(); return {name:name, phone:phone ? fmtPhone(phone) : ""}; }).filter(x=>/[a-z]/i.test(x.name));
+}
+/* the drivers who work at a store, added together and working from their first day: each one's on Today right away. A name already in the app is that
+   driver, put to work there */
+function crewDialog(){
+  if(offInTutorial()) return;
+  if(!S.stores.length){ toast("Add a store first."); return; }
+  const L=setupLeft(), at=L.crew[0] || S.stores[0], stores=S.stores.slice().sort(cmpStores);
+  dialog({title:"Add your drivers", ok:"Add drivers", kind:"crew", wide:true,
+    body:'<label class="fld" for="cw_who"><span class="fl">Their names, one on each line <span class="req" aria-hidden="true">*</span></span><textarea id="cw_who" name="who" class="inp" rows="6" required aria-required="true" placeholder="Dana Brooks 913-555-0187&#10;Luis Ortega" aria-describedby="cw_h"></textarea><span class="fhelp" id="cw_h">A phone number can go after a name.</span></label>'
+      +mnFld("cw_store", "Store they work at", '<select id="cw_store" name="store" class="inp">'+stores.map(s=>'<option value="'+esc(s.id)+'"'+(s===at ? " selected" : "")+'>'+esc(storeName(s))+'</option>').join("")+'</select>')
+      +'<div class="two">'+mnFld("cw_rate", "Their pay", '<span class="money"><input id="cw_rate" name="rate" class="inp" inputmode="decimal" autocomplete="off" placeholder="0"></span>')
+      +mnFld("cw_basis", "Paid", '<select id="cw_basis" name="basis" class="inp">'+DRIVER_PAY.map(o=>'<option value="'+o[0]+'"'+(o[0]==="day" ? " selected" : "")+'>'+esc(o[1])+'</option>').join("")+'</select>')+'</div>'
+      +mnFld("cw_start", "First day", '<input id="cw_start" name="start" type="date" class="inp" value="'+mondayOf(todayISO())+'">', "The first day to count in the app. Someone paid differently? Change it on their page after."),
+    init:f=>{ const t=f.elements.who, ok=$('button[type="submit"]', f), say=()=>{ const n=crewLines(t.value).length; ok.textContent=n ? "Add "+plural(n, "driver") : "Add drivers"; }; t.addEventListener("input", say); say(); },
+    onOk:f=>{
+      const E=f.elements, people=crewLines(E.who.value), s=storeById(E.store.value), start=E.start.value, act=(FLOWS.driver.stages.find(x=>x.k==="active") || FLOWS.driver.stages[FLOWS.driver.stages.length-1]).k, before=snap(), same=n=>String(n||"").toLowerCase().replace(/[^a-z0-9]/g, "");
+      if(!people.length){ E.who.focus(); return "Type at least one name."; }
+      if(!s){ return "Pick the store they work at."; }
+      if(!parseISO(start)){ E.start.focus(); return "Put in their first day."; }
+      const pay=num(E.rate.value)>0 ? {basis:E.basis.value, rate:String(num(E.rate.value))} : null, seen=new Set(), from=gsShown() && VIEW==="ops"; let made=0, put=0;
+      people.forEach(p=>{ const k=same(p.name); if(seen.has(k)) return; seen.add(k);
+        const was=S.drivers.find(d=>!isClosed(d) && same(d.name)===k);
+        if(was){ if(p.phone && !was.phone) was.phone=p.phone; was.stage=act; was.storeId=s.id; if(!parseISO(was.start)) was.start=start; if(pay && !num((was.pay||{}).rate)) was.pay=Object.assign({}, was.pay||{}, pay); touch(was); put++; return; }
+        createEntity("driver", {name:p.name, phone:p.phone, stage:act, storeId:s.id, start:start, state:s.state||"", pay:Object.assign({}, pay||{})}); made++; });
+      syncRoutes(); gsStay(from); MNC=null; save(); render();
+      return ()=>toast(plural(made+put, "driver")+" working at "+storeName(s)+(pay ? "" : ". Put in their pay on their pages"), {long:!pay, undo:()=>restore(before)});
+    }});
+}
 function vOpsToday(){
+  if(gsShown()) return '<div class="dop-w">'+vGetStarted()+'</div>';
   const day=opsDay(), u=OU(), today=todayISO(), alerts=opsAlerts();
   const said=Object.assign({weekday:"long", month:"long", day:"numeric"}, day.slice(0, 4)!==today.slice(0, 4) ? {year:"numeric"} : {});
   const page=(inner, many)=>'<div class="dop-w'+(many ? ' many' : '')+'"><section class="dop" aria-labelledby="dopT"><div class="dop-h"><h2 id="dopT">Daily operations</h2>'
-    +'<div class="dop-fl">'+opsDayTools()+'</div></div>'
+    +'<div class="dop-fl">'+opsDayTools()+'</div></div>'+gsLine()
     +'<div class="dop-pick" id="lFilters" role="group" aria-label="Which store">'+opsBarInner()+'</div>'
     +'<div class="dop-day"><button type="button" class="dop-ar" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button><b>'+esc(fmtDay(day, said))+'</b>'
     +'<button type="button" class="dop-ar" data-act="ops-day" data-v="1" aria-label="Next day">'+ic("chevR")+'</button></div>'
@@ -12062,7 +12223,7 @@ function opsAlerts(){
     const go=' <button type="button" class="hlink" data-act="ops-settle" data-v="'+esc(pk)+'">Open Settlements</button>', end=o=>fmtDay(o.l[0].weekEnd || addDays(o.m, 5), {month:"short", day:"numeric"});
     if(ws.length===1 && ws[0].A.length===1 && ws[0].A[0].k==="short"){
       const o=ws[0], b=billedOf(pk, o.m, o.l), s=stmtSum(o.l);
-      li("x", "alert", '<b>'+esc(payerName(pk))+' paid '+money2(b.amt-s.gross+s.tolls)+' less than '+esc(ranWords(b))+'</b> for the week ending '+esc(end(o))+'.'+go); return;
+      li("x", "alert", '<b>'+esc(payerName(pk))+' paid '+money2(stDays(o.l) ? -(stCheck(pk, o.m, o.l).adj||0) : b.amt-s.gross+s.tolls)+' less than '+esc(ranWords(b))+'</b> for the week ending '+esc(end(o))+'.'+go); return;
     }
     const n=ws.reduce((t, o)=>t+o.A.length, 0);
     li("x", "alert", '<b>'+plural(n, "alarm")+' on '+esc(payerName(pk))+'’s statements</b>: '+esc(ws.map(o=>"week ending "+end(o)+", "+o.A.map(a=>a.head).join(", ")).join("; "))+'.'+go);
@@ -12237,7 +12398,7 @@ function opsPayWhen(mon, pks, xs){
     let it=P.items.find(x=>x.kind==="pay" && x.mon===mon);
     /* a week before the company's first route, or more than three weeks off: from its statement, else its terms */
     if(!it){ const sts=stmts(pk, mon), p=sumIn("pay:"+pk+":"+mon);
-      it={date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : addDays(mon, 7*t.lag+(t.payDay+6)%7), paid:Math.round((p.amt+(sts.length ? stmtSum(sts).net : 0))*100)/100, entries:p.list, st:sts.length ? sts : null, held:false}; }
+      it={date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : payDateOf(t, mon), paid:Math.round((p.amt+(sts.length ? stmtSum(sts).net : 0))*100)/100, entries:p.list, st:sts.length ? sts : null, held:false}; }
     if(!it.st && !(it.paid>0) && !opsSum(xs.filter(x=>payerKey(x.f.payer)===pk)).routes) return "";
     const row=(cls, leaf, head, sub)=>'<div class="op-pd '+cls+'">'+leaf+'<div class="op-pd-t"><b>'+head+'</b><span>'+sub+'</span></div></div>';
     if(it.held) return row("held", '<span class="op-leaf ic" aria-hidden="true">'+ic("clock")+'</span>', nm+' holds this week’s pay', 'They hold the first '+plural(t.hold, "week")+' and pay '+(t.hold===1 ? "it" : "them")+' back later');
@@ -12712,7 +12873,8 @@ function stmtSum(list){
    compare to how many routes we ran ish"): how many were typed with the statement (ran; billed, in dollars, before
    1.26.1), else the invoice made here, else the days marked in Operations. {amt, routes, from} */
 function billedOf(pk, mon, list){
-  const L=list || stmts(pk, mon), r=stRate(pk), ran=L.map(x=>num(x.ran)).find(n=>n>0);
+  const L=list || stmts(pk, mon), r=stRate(pk), ran=L.map(x=>num(x.ran)).find(n=>n>0), C=stCompare(pk, L);
+  if(C) return C.n ? {amt:C.ran, routes:C.n, from:"marks"} : {amt:0, routes:0, from:""};   /* it lists its days: next to the days marked */
   if(byStop(pk)){ const inv=invoiceRec(pk, mon), c=invoiceLines(pk, mon); if(inv && num(inv.total)) return {amt:num(inv.total), routes:inv.routes||0, from:"invoice", no:inv.no}; if(c.lines.length) return {amt:c.total, routes:c.routes, from:"marks"}; }
   if(ran) return {amt:Math.round(ran*r*100)/100, routes:ran, from:"typed"};
   const typed=L.map(x=>String(x.billed||"").trim()).find(Boolean);
@@ -12737,6 +12899,7 @@ function sameCo(a, b){ const k=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]
 /* what a statement says it paid for beyond the routes: fuel surcharge by the mile, extra stops */
 function stmtExtras(list){
   let miles=0, fuel=0; const other=[];
+  (list||[]).forEach(x=>(Array.isArray(x.adds) ? x.adds : []).forEach(t=>other.push(t.t)));
   (list||[]).forEach(x=>String(x.detail||"").split("|").map(s=>s.trim()).filter(Boolean).forEach(s=>{
     const f=s.match(/fuel surcharge\s*\$?([\d.]+)\s*per mile\s*-?\s*([\d.,]+)\s*miles?/i);
     if(f){ miles+=num(f[2]); fuel+=num(f[1])*num(f[2]); return; }
@@ -12757,7 +12920,9 @@ function stmtTaken(list){
     else if(/trailer/i.test(s) && /rent|lease/i.test(s)) out.push("trailer");
     else if(/moffett/i.test(s)) out.push("Moffett");
   }));
-  return [...new Set(out)].join(", ");
+  /* one that lists its charges: how much of each kind */
+  const K=new Map(); (list||[]).forEach(x=>(Array.isArray(x.took) ? x.took : []).forEach(t=>{ const k=tookKind(t.t); K.set(k, zp2((K.get(k)||0)+num(t.a))); }));
+  return [...new Set(out)].concat([...K.entries()].sort((a, b)=>b[1]-a[1]).map(x=>x[0]+" "+money2(x[1]))).join(", ");
 }
 function lagText(n){ return n===0 ? "the same week" : n===1 ? "a week after each week" : n+" weeks after each week"; }
 
@@ -12844,17 +13009,299 @@ function readStatement(text, fileName){
   o.net=(hit!=null ? hit : all.length ? all[all.length-1] : calc).toFixed(2);
   return o;
 }
+/* ---------- a statement that says what each place was paid, day by day (since 1.38, the owner, 2026-12-02, with a friend's "Payment
+   Remittance" from Maersk: "Here's his maersk settlement format"). One pays two weeks at once. Each week keeps a record of its own, so
+   everything that goes by the week still does: its days (lines: d the day, p the place as it's written, a what it paid) and, on the last
+   week, what was taken out (took) and added (adds: t the words, a the amount). grp ties the records of one statement, and from and to are
+   the days it's for. They're read, opened, deleted and found in the bank together. What follows the remittance in the PDF (the emails and
+   forms behind each charge) is left alone ---------- */
+const remitDay=t=>{ const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(t||"").trim()), k=m ? m[3]+"-"+("0"+m[1]).slice(-2)+"-"+("0"+m[2]).slice(-2) : ""; return parseISO(k) ? k : ""; };
+/* "2550", "1,200.50", "(46.00)", "-46.00": the number, else null */
+const remitAmt=t=>{ const m=/^(\()?\s*([-−–])?\s*\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(\))?$/.exec(String(t||"").trim()); return m ? (m[1] || m[2] ? -1 : 1)*parseFloat(m[3].replace(/,/g, "")) : null; };
+const sumA=xs=>zp2((xs||[]).reduce((n, x)=>n+num(x.a), 0));
+function readRemit(text, fileName){
+  const all=String(text||"").split("\n").map(s=>s.replace(/\s+/g, " ").trim()).filter(Boolean), at=all.findIndex(s=>/^payment remittance$/i.test(s)); if(at<0) return null;
+  const L=all.slice(at), flat=L.slice(0, 3000).join(" "), D="(\\d{1,2}/\\d{1,2}/\\d{4})", span=flat.match(new RegExp("Settlement Period:?\\s*"+D+"\\s*(?:-|–|to)\\s*"+D, "i")), pd=flat.match(new RegExp("Payment Date:?\\s*"+D, "i"));
+  if(!span) return null;
+  const who=L[1]||"", head=/^(row labels|sum of .*|payment remittance|settlement summary|(payment date|settlement period):?.*|page \d+.*)$/i, idx=(re, after)=>L.findIndex((s, i)=>i>after && re.test(s));
+  /* the number under a label */
+  const said=re=>{ const i=idx(re, -1); for(let j=i+1; i>=0 && j<Math.min(L.length, i+4); j++){ const a=remitAmt(L[j]); if(a!=null) return a; } return null; };
+  /* each day: its own total, then each place and what it was paid */
+  const a0=idx(/^row labels$/i, -1), g0=idx(/^grand total$/i, a0), lines=[]; let dayAt="", tot=null, got=0, words=[];
+  if(a0>=0 && g0>a0) L.slice(a0+1, g0).forEach(s=>{
+    const d=remitDay(s), a=d ? null : remitAmt(s);
+    if(d){ dayAt=d; tot=null; got=0; words=[]; return; }
+    if(a==null){ if(!head.test(s) && s!==who) words.push(s); return; }
+    if(!words.length){ if(dayAt && tot==null) tot=a; return; }
+    const p=words.join(" "); words=[]; if(!dayAt || (tot!=null && Math.abs(got-tot)<0.005)) return;   /* a carrier's name and its total */
+    lines.push({d:dayAt, p:p, a:zp2(a)}); got=zp2(got+a);
+  });
+  /* what was taken out (in brackets) and added; a long one runs on to a second line */
+  const took=[], adds=[], b0=idx(/^adjustments$/i, g0), b1=idx(/^adjustments total$/i, b0); words=[];
+  if(b0>0 && b1>b0) L.slice(b0+1, b1).forEach(s=>{
+    const a=/\.\d{2}\)?$/.test(s) ? remitAmt(s) : null; if(a==null){ if(!head.test(s) && s!==who) words.push(s); return; }
+    const t=words.join(" ").replace(/\s*\(see attached\)/ig, "").trim() || "Adjustment"; words=[]; if(a) (a<0 ? took : adds).push({t:t, a:zp2(Math.abs(a))});
+  });
+  const ts=said(/^total settlement$/i), gross=ts!=null ? ts : said(/^grand total$/i), ns=said(/^net payment$/i), net=ns!=null ? ns : said(/^total payment issued:?$/i);
+  if(gross==null || net==null) return null;
+  if(Math.abs(gross+sumA(adds)-sumA(took)-net)>=0.01){ took.length=0; adds.length=0; const d=zp2(gross-net); if(d) (d>0 ? took : adds).push({t:"Adjustments", a:Math.abs(d)}); }
+  return {company:/maersk/i.test(flat) ? "Maersk" : "", no:(String(fileName||"").match(/(?:^|[_ ])([A-Z]{1,3}-?\d{4,})(?=[_ (.]|$)/i)||[])[1]||"", paid:pd ? remitDay(pd[1]) : "", from:remitDay(span[1]), to:remitDay(span[2]),
+    gross:gross, net:net, lines:lines, took:took, adds:adds, ok:lines.length>0 && Math.abs(sumA(lines)-gross)<0.01};
+}
+/* its weeks, each as its record will be. What was taken out and added goes on the last one (on the biggest, when the last can't cover it) */
+function remitWeeks(r){
+  const m=new Map(); r.lines.forEach(l=>{ const k=mondayOf(l.d); if(!m.has(k)) m.set(k, []); m.get(k).push(l); });
+  const W=[...m.keys()].sort().map(k=>({mon:k, weekEnd:parseISO(r.to) && r.to>=k && r.to<addDays(k, 6) ? r.to : addDays(k, 6), lines:m.get(k), sum:sumA(m.get(k))})), last=W[W.length-1];
+  const on=!last || last.sum+sumA(r.adds)>=sumA(r.took) ? last : W.slice().sort((a, b)=>b.sum-a.sum)[0];
+  return W.map(w=>{ const tk=w===on ? r.took : [], ad=w===on ? r.adds : [], isHeld=t=>/escrow/i.test(t.t), gross=zp2(w.sum+sumA(ad)), held=sumA(tk.filter(isHeld)), fee=sumA(tk.filter(t=>!isHeld(t) && /\badmin(istrative|istration)? fee\b/i.test(t.t))), other=zp2(sumA(tk)-held-fee);
+    return {id:"", mon:w.mon, weekEnd:w.weekEnd, from:r.from, to:r.to, gross:gross.toFixed(2), fee:fee.toFixed(2), escrow:held.toFixed(2), other:other.toFixed(2), net:zp2(gross-fee-held-other).toFixed(2), tolls:"", lines:w.lines, took:tk, adds:ad}; });
+}
+/* the statements that list their days, when all of them do */
+function stDays(list){ return (list||[]).length && list.every(x=>Array.isArray(x.lines) && x.lines.length) ? list : null; }
+/* a statement's records: its weeks, when it pays more than one */
+function stGroup(st){ return st.grp ? S.settlements.filter(x=>x.grp===st.grp && payerKey(x.payer)===payerKey(st.payer)).sort((a, b)=>a.mon.localeCompare(b.mon)) : [st]; }
+/* each payment statements were: one, or the weeks of one statement together */
+function stPays(pk){
+  const m=new Map(), out=[];
+  S.settlements.forEach(st=>{ if(pk && payerKey(st.payer)!==pk) return;
+    const k=st.grp ? payerKey(st.payer)+"|"+st.grp : "", o=k ? m.get(k) : null; if(o){ o.list.push(st); o.net=zp2(o.net+num(st.net)); if(st.mon>o.st.mon) o.st=st; return; }
+    const p={id:st.id, st:st, list:[st], net:num(st.net)}; if(k) m.set(k, p); out.push(p); });
+  return out;
+}
+/* what a statement is for: "the week ending Sep 13", or "Aug 31 – Sep 13" when it pays more than a week */
+function stFor(st){ const d1=k=>fmtDay(k, {month:"short", day:"numeric"}); return st.grp && parseISO(st.from) && parseISO(st.to) ? d1(st.from)+" – "+d1(st.to) : "the week ending "+d1(parseISO(st.weekEnd) ? st.weekEnd : addDays(st.mon, 5)); }
+/* where a line was for: "CCM901 Lowe's - Dayton, OH - Flat", or "CCLM77 Lowe's - Ohio - Dayton - Box". id: the company's own code for it, which is
+   what's tied to a store (with none, its city) */
+function placeOf(p){
+  const raw=String(p||"").trim(), m=/^([A-Z]{2,6}\d{1,6})\s+(.+)$/.exec(raw), code=m ? m[1] : "", t=m ? m[2] : raw, seg=t.split(/\s+[-–]\s+/).map(x=>x.trim()); let city="", state="";
+  seg.some(x=>{ const a=/^(.+?),\s*([A-Za-z]{2})$/.exec(x), s=a && STATES.find(y=>y[0]===a[2].toUpperCase()); if(s){ city=a[1].trim(); state=s[0]; } return !!s; });
+  if(!state) seg.some((x, i)=>{ const s=STATES.find(y=>y[1].toLowerCase()===x.toLowerCase()); if(s && seg[i+1]){ state=s[0]; city=seg[i+1]; } return !!state; });
+  const key=state ? cityWord(city)+"|"+state : code || t.toLowerCase();
+  return {code:code, id:code || key, text:t, city:city, state:state, key:key, name:state ? city+", "+state : t};
+}
+/* a city to compare: "St. Louis" and "Saint Louis" are one */
+function cityWord(c){ return String(c||"").toLowerCase().replace(/\bsaint\b/g, "st").replace(/\bfort\b/g, "ft").replace(/\bmount\b/g, "mt").replace(/[^a-z0-9]/g, ""); }
+/* the store a place is in the app: the one picked for it (links in an open window, the store's places once it's saved), else the company's in that
+   city. Two in one city are both, until each code's store is picked */
+function placeStores(pk, o, links){
+  if(links && links.has(o.id)){ const s=storeById(links.get(o.id)); return s ? [s] : []; }
+  const said=S.stores.filter(s=>Array.isArray(s.places) && s.places.indexOf(o.id)>=0); if(said.length || !o.state) return said;
+  const same=S.stores.filter(s=>s.state===o.state && cityWord(s.city)===cityWord(o.city) && (!payerKey(s.payer) || payerKey(s.payer)===pk)); if(same.length<2) return same;
+  const own=same.filter(s=>payerKey(s.payer)===pk), c=own.length ? own : same, flat=x=>String(x||"").toLowerCase().replace(/[^a-z]/g, ""), w=flat(o.text), by=c.filter(s=>flat(s.retailer).length>2 && w.indexOf(flat(s.retailer))>=0);
+  return by.length ? by : c;
+}
+/* what some statements paid next to the days marked in the app, store by store. Each row: k its name in the list, ids its stores here, refs the
+   company's own places on it (none: the store isn't on them), paid, ran (the days marked), n their routes, df the difference, days, off (the days
+   that differ) and st: "away" not in the app, "open" no days marked there, "ok", "short" or "over". Only the days they're for are compared. due:
+   what they should have paid (the days marked, and the rest as it says) */
+function stCompare(pk, list, links){
+  const L=stDays(list); if(!L) return null;
+  if(!MNC) MNC=new Map();
+  const ck=links || L.some(x=>!x.id) ? "" : "cmp|"+pk+"|"+L.map(x=>x.id).join(","); if(ck && MNC.has(ck)) return MNC.get(ck);
+  const g=new Map(), own=new Map(), row=(k, name, ids)=>{ if(!g.has(k)) g.set(k, {k:k, name:name, ids:ids, refs:new Map(), by:new Map(), paid:0, ran:0, n:0}); return g.get(k); };
+  const on=(o, iso)=>{ if(!o.by.has(iso)) o.by.set(iso, {iso:iso, paid:0, ran:0, n:0}); return o.by.get(iso); };
+  L.forEach(x=>x.lines.forEach(l=>{ const p=placeOf(l.p), ss=placeStores(pk, p, links), o=row(ss.length ? "s:"+ss.map(s=>s.id).sort().join() : "p:"+p.key, ss.length===1 ? ss[0].city+", "+ss[0].state : p.name, ss.map(s=>s.id));
+    if(!o.refs.has(p.id)){ const said=S.stores.find(y=>Array.isArray(y.places) && y.places.indexOf(p.id)>=0); o.refs.set(p.id, {id:p.id, code:p.code, name:p.name, text:p.text, city:p.city, state:p.state, said:said ? said.id : "", a:0}); }
+    o.refs.get(p.id).a+=num(l.a);
+    on(o, l.d).paid+=num(l.a); o.paid+=num(l.a); }));
+  g.forEach(o=>o.ids.forEach(id=>{ if(!own.has(id)) own.set(id, o); }));
+  [...new Set(L.map(x=>x.mon))].forEach(mon=>{ const spans=L.filter(x=>x.mon===mon); ledger(mon).rows.forEach(r=>{
+    if(payerKey(r.f.payer)!==pk) return;
+    Object.keys(r.days).forEach(iso=>{
+      const rd=runDay(r.f.route, iso), n=tripsOf(rd); if(!n || r.days[iso].why || !spans.some(x=>(!parseISO(x.from) || iso>=x.from) && (!parseISO(x.to) || iso<=x.to))) return;
+      let o=own.get(r.f.store); if(!o){ const s=storeById(r.f.store); o=row("s:"+r.f.store, s ? s.city+", "+s.state : "No store yet", [r.f.store || "-"]); own.set(r.f.store, o); }
+      const a=dayIn(r.f, rd), d=on(o, iso); d.ran+=a; d.n+=n; o.ran+=a; o.n+=n;
+    });
+  }); });
+  const C={rows:[...g.values()], n:0, ran:0, paid:0, short:0, over:0, away:0, open:0, due:0, adds:L.reduce((n, x)=>n+sumA(x.adds), 0)};
+  C.rows.forEach(o=>{
+    o.paid=zp2(o.paid); o.ran=zp2(o.ran); o.df=zp2(o.paid-o.ran); o.days=[...o.by.values()].sort((a, b)=>a.iso<b.iso ? -1 : 1); o.off=o.days.filter(d=>Math.abs(d.paid-d.ran)>=1);
+    o.st=!o.ids.length ? "away" : !o.n ? "open" : o.df<=-1 ? "short" : o.df>=1 ? "over" : "ok";
+    C.n+=o.n; C.ran+=o.ran; C.paid+=o.paid;
+    if(!o.n){ C[o.st]+=o.paid; C.due+=o.paid; } else{ C.due+=o.ran; if(o.st==="short") C.short-=o.df; else if(o.st==="over") C.over+=o.df; }
+  });
+  if(C.n) C.over+=C.adds; else C.due+=C.adds;
+  ["ran","paid","short","over","away","open","due","adds"].forEach(k=>{ C[k]=zp2(C[k]); });
+  const ord={short:0, over:1, ok:2, open:3, away:4}; C.rows.sort((a, b)=>ord[a.st]-ord[b.st] || natural(a.name, b.name));
+  if(ck) MNC.set(ck, C);
+  return C;
+}
+/* a place's own codes, for the company to find it: " (CCM901, CCLM77)" */
+function refCodes(o){ const c=[...o.refs.values()].map(x=>x.code).filter(Boolean); return c.length ? " ("+c.join(", ")+")" : ""; }
+/* a store's days that differ, in words: "Tue, Sep 8: paid $1,300.00, you ran $2,150.00 (2 routes)" */
+function offWords(o, most, we){
+  const side=o.off.filter(d=>o.st==="over" ? d.paid>d.ran : d.paid<d.ran), xs=side.length ? side : o.off, top=xs.slice(0, most||4), me=we || "you";
+  return top.map(d=>fmtDay(d.iso)+": "+(d.paid ? "paid "+money2(d.paid) : "not paid")+", "+me+" ran "+(d.n ? money2(d.ran)+" ("+plural(d.n, "route")+")" : "nothing")).join("; ")+(xs.length>top.length ? "; and "+plural(xs.length-top.length, "more day") : "");
+}
+/* the same, for the Check column: matches, over or short, where and when, and what can't be checked */
+function stDayCheck(pk, mon, list, C){
+  const far=C.rows.filter(o=>o.st==="away"), open=C.rows.filter(o=>o.st==="open"), days=o=>niceList(o.off.filter(d=>o.st==="over" ? d.paid>d.ran : d.paid<d.ran).map(d=>fmtDay(d.iso))), at=k=>C.rows.filter(o=>o.st===k).map(o=>o.refs.size ? o.name+" "+days(o) : o.name+" isn’t on it").join(", ");
+  if(!C.n) return {html:'<span class="due">'+(open.length ? "No days marked that week: mark them in the Week tab to check it" : "Its stores aren’t in the app yet, so there’s nothing to check it with")+'</span>'};
+  const N=stLateNotes(pk, mon), end=(open.length ? ' · '+esc("no days marked at "+niceList(open.map(o=>o.name))) : '')+(far.length ? ' · '+esc(money2(C.away)+" for "+(far.length===1 ? far[0].name : plural(far.length, "place"))+" not in the app") : ''), short=zp2(Math.max(0, C.short-N.uA)), over=zp2(Math.max(0, C.over-N.pA));
+  if(short>=1) return list.some(x=>x.settled) ? {adj:-short, html:'<span class="due">'+money2(short)+' short · settled</span>'+N.html+end} : {short:true, adj:-short, html:'<b class="bad">'+money2(short)+' short</b>: '+esc(at("short"))+N.html+end};
+  if(over>=1) return {adj:over, html:'<b class="over">'+money2(over)+' over '+esc(ranWords({routes:C.n}))+'</b>'+(at("over") || stmtExtras(list).text ? ': '+esc([at("over"), stmtExtras(list).text].filter(Boolean).join(", ")) : '')+N.html+end};
+  return {adj:0, html:(N.open.length ? '<b class="due">'+esc(plural(N.open.reduce((n, u)=>n+u.n, 0), "route"))+' not paid yet</b>' : '<b class="ok">Matches '+esc(ranWords({routes:C.n}))+'</b>')+N.html+end};
+}
+/* what they paid for the days from..to, for a store or all of them: each day as it says, not a share of the week. A place that's two stores here (in
+   one city, with no store picked for its code) is shared by what each ran that day */
+function stPaidIn(pk, list, from, to, store, rows){
+  const L=stDays(list); if(!L) return null;
+  let all=0, amt=0; const at=new Map(), ran=(id, iso)=>(rows||[]).filter(r=>r.f.store===id && payerKey(r.f.payer)===pk).reduce((n, r)=>{ const rd=runDay(r.f.route, iso); return n+(tripsOf(rd) ? dayIn(r.f, rd) : 0); }, 0);
+  L.forEach(x=>x.lines.forEach(l=>{ const a=num(l.a); all+=a; if(l.d<from || l.d>to) return; if(!store){ amt+=a; return; }
+    if(!at.has(l.p)) at.set(l.p, placeStores(pk, placeOf(l.p)).map(s=>s.id)); const ids=at.get(l.p); if(ids.indexOf(store)<0) return; if(ids.length===1){ amt+=a; return; }
+    const sum=ids.reduce((n, id)=>n+ran(id, l.d), 0); amt+=a*(sum>0 ? ran(store, l.d)/sum : 1/ids.length); }));
+  const part=all>0 ? amt/all : 0; return {part:part, amt:amt+part*L.reduce((n, x)=>n+sumA(x.adds), 0)};
+}
+/* a charge's kind, from its words */
+function tookKind(t){
+  return /processing fee|\bfees?\b/i.test(t) ? "fees" : /\bclaims?\b/i.test(t) ? "claims" : /screen|background|\bdrug\b|\bMVR\b|\bbadge/i.test(t) ? "screening" : /insur|occ\.? ?acc|\bcargo\b/i.test(t) ? "insurance"
+    : /ryder|penske|enterprise|truck|trailer|\bveh|rental|\brent\b|lease|moffett|lift ?gate/i.test(t) ? "trucks" : /\bfuel\b|\bgas\b/i.test(t) ? "fuel" : /advance|\bloan\b/i.test(t) ? "advances" : /\btolls?\b|e-?z-?pass/i.test(t) ? "tolls" : "other charges";
+}
+/* a charge by its long numbers (an invoice, a claim, an authorization) and its amount: the same again is the same charge */
+function tookKey(t){ const n=String(t.t||"").match(/\d{5,}/g); return n ? n.join("-")+"|"+num(t.a).toFixed(2) : ""; }
+
+/* a statement that lists its days: read from its PDF (r, with its file) and not in yet, or one that is (st). What it deposited, each week, every
+   charge, and each place next to the days run there. A place the app doesn't know can be said to be one of the stores */
+function stmtDaysDialog(st, r, file){
+  if(offInTutorial()) return;
+  const isNew=!st, base=payerNames(), hit=r && r.company ? base.find(x=>sameCo(x[1], r.company)) : null, names=r && r.company && !hit ? [[payerKey(r.company), r.company]].concat(base) : base;
+  if(isNew && !names.length) names.push(["maersk", "Maersk"]);
+  const recs=isNew ? remitWeeks(r) : stGroup(st), one=recs[0], sum=stmtSum(recs), bits=k=>[].concat(...recs.map(x=>Array.isArray(x[k]) ? x[k] : [])), adds=bits("adds"), took=bits("took"), links=new Map(), keepOk=!!file && CLOUD && CL.user;
+  const cur=st ? payerKey(st.payer) : hit ? hit[0] : r.company ? payerKey(r.company) : stPayer() || names[0][0], no0=st ? st.no : r.no, d1=k=>fmtDay(k, {month:"short", day:"numeric"}), onWk=recs.length>1 ? recs.find(x=>(x.took||[]).length || (x.adds||[]).length) : null;
+  const line=(l, a, more)=>'<div class="ws-r"><span class="ws-n">'+l+'</span><span class="ws-a">'+a+'</span>'+(more||'')+'</div>', part=(ttl, total, rows)=>'<section><div class="ws-h"><h3>'+ttl+'</h3><b>'+total+'</b></div><div class="ws-list">'+rows+'</div></section>';
+  dialog({title:isNew ? "Statement read from the PDF" : payerName(cur)+"’s statement"+(st.no ? " "+st.no : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-days" : "st-days-edit", wide:true, cls:"rmt",
+    extra:isNew ? '' : '<button type="button" class="btn danger left" data-st-del>'+ic("trash")+'Delete</button>',
+    body:'<div class="rmt-top"><span>'+(sum.net>=0 ? "Deposited" : "Owed back")+'</span><b>'+money2(Math.abs(sum.net))+'</b><span>For '+esc(parseISO(one.from) && parseISO(one.to) ? d1(one.from)+" – "+fmtDay(one.to, {month:"short", day:"numeric", year:"numeric"}) : stFor(one))+'</span></div>'
+      +(isNew ? '<div class="two">'+mnFld("sr_payer", "Paid by", '<select id="sr_payer" name="payer" class="inp">'+names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===cur ? " selected" : "")+'>'+esc(x[1])+'</option>').join("")+'</select>') : '<div class="two">')
+      +mnFld("sr_paid", "Paid on", '<input id="sr_paid" name="paid" type="date" class="inp" value="'+esc(st ? st.paid : r.paid)+'">')+(isNew ? '</div>' : '')
+      +mnFld("sr_no", "Statement number", '<input id="sr_no" name="no" class="inp" autocomplete="off" value="'+esc(no0)+'">')+(isNew ? '' : '</div>')
+      +part("What it paid", money2(zp2(sum.gross-sumA(adds))), recs.map(x=>line(esc("Week ending "+fmtDay(x.weekEnd)), money2(zp2(num(x.gross)-sumA(x.adds))))).join(""))
+      +(adds.length ? part("Added", money2(sumA(adds)), adds.map(t=>line(esc(t.t), money2(t.a))).join("")) : '')
+      +(took.length ? part("Taken out", "−"+money2(sumA(took)), took.map(t=>line(esc(t.t), "−"+money2(t.a))).join("")+(onWk ? '<p class="ws-none">'+esc("Counted in the week ending "+fmtDay(onWk.weekEnd)+".")+'</p>' : '')) : '')
+      +'<section><div class="ws-h"><h3>Each store, next to the days you ran</h3></div><p class="ws-x">Each line goes to your store in that city. One you don’t have yet is added. If it’s wrong, change it: it’s remembered.</p><div class="ws-list" id="srCmp" aria-live="polite"></div></section>'
+      +'<section id="srNot"></section>'
+      +'<div id="srOld"></div>'
+      +(keepOk ? '<label class="ck-line" for="sr_keep"><input type="checkbox" id="sr_keep" name="keep" checked> Keep the PDF with your documents</label>' : '')
+      +(isNew ? '' : '<label class="ck-line" for="sr_set"><input type="checkbox" id="sr_set" name="settled"'+(recs.every(x=>x.settled) ? ' checked' : '')+'> Settled: nothing more to ask about it</label>'),
+    init:(f, close)=>{
+      const E=f.elements, pkNow=()=>isNew ? E.payer.value : cur, openRows=new Set(), fresh=f._fresh=new Map(), okBtn=$('button[type="submit"]', f);
+      /* a place the app has no store for: added as a new one ("+", when its city is known), or left out ("-") */
+      f._new=o=>o.ids.length ? "" : fresh.get(o.k) || (isNew && [...o.refs.values()].some(x=>x.state) ? "+" : "-");
+      const draw=()=>{
+        /* a company can send one for all its stores or one a store: the others in for these weeks are counted, so a store they paid isn't called short */
+        const pk=pkNow(), mates=S.settlements.filter(x=>payerKey(x.payer)===pk && recs.indexOf(x)<0 && recs.some(w=>w.mon===x.mon) && !(isNew && sameStmt(x, pk, E.no.value, r))), also=mates.filter(x=>stDays([x]));
+        const C=f._C=stCompare(pk, recs, links), A=also.length ? stCompare(pk, recs.concat(also), links) : C, free=S.stores.filter(s=>!payerKey(s.payer) || payerKey(s.payer)===pk).sort((a, b)=>natural(storeName(a), storeName(b)));
+        const named=o=>{ const ss=o.ids.map(storeById).filter(Boolean); return ss.length===1 ? storeName(ss[0]) : ss.length>1 ? ss.length+" stores in "+o.name : o.name; };
+        $("#srCmp", f).innerHTML=C.rows.filter(o=>o.refs.size).map(o=>{
+          const v=A.rows.find(x=>x.k===o.k) || o, dn=o.days.filter(d=>d.paid).length, refs=[...o.refs.values()], codes=refCodes(o);
+          const say=v.st==="ok" ? '<small class="ok">'+esc("Matches "+ranWords({routes:v.n}))+'</small>' : v.st==="open" ? '<small>No days marked there in the app</small>' : v.st==="away" ? (f._new(o)==="+" ? '<small class="new">New: it’s added to your stores</small>' : '<small>'+(isNew ? "Left out of your stores, so it can’t be checked" : "Not one of your stores yet")+'</small>')
+            : '<small class="'+(v.st==="short" ? "bad" : "over")+'">'+esc(money2(Math.abs(v.df))+(v.st==="short" ? " short. " : " over. ")+offWords(v))+'</small>';
+          /* not tied to a store: pick it, for all its codes at once. Two stores in the city, or Change: each code's own */
+          const groups=v.st==="away" && !refs.some(x=>links.has(x.id)) ? [refs] : !free.length ? [] : o.ids.length>1 || openRows.has(o.k) || refs.some(x=>links.has(x.id)) ? refs.map(x=>[x]) : [];
+          const pick=groups.map(gr=>{ const x=gr[0], far=v.st==="away" && gr===refs, now=links.has(x.id) ? links.get(x.id) : x.said || (o.ids.length===1 ? o.ids[0] : ""), no=far ? "" : o.ids.length>1 ? "Any of the "+o.ids.length+" stores in "+x.name : x.said || links.get(x.id) ? "Not this store" : o.ids.length ? "" : "Pick its store";
+            return '<span class="rmt-p">'+(gr.length===1 && o.ids.length ? '<small>'+esc((x.code ? x.code+", " : "")+x.name+" on the statement, is")+'</small>' : '')+'<select class="inp" data-sr-place="'+esc(gr.map(y=>y.id).join("~~"))+'" data-sr-row="'+esc(o.k)+'" aria-label="'+esc("Which store is "+(x.code ? x.code+", " : "")+x.name+"?")+'">'+(no ? '<option value="">'+esc(no)+'</option>' : '')+(far && x.state ? '<option value="+"'+(f._new(o)==="+" ? " selected" : "")+'>Add it as a new store</option>' : '')+(far ? '<option value="-"'+(f._new(o)==="-" ? " selected" : "")+'>Leave it out</option>' : '')
+              +free.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===now ? " selected" : "")+'>'+esc(storeName(s))+'</option>').join("")+'</select></span>'; }).join("");
+          const change=o.ids.length===1 && !groups.length && free.length>1 ? ' <button type="button" class="hlink" data-sr-change="'+esc(o.k)+'" aria-label="'+esc("Change the store "+o.name+" is tied to")+'">Change store</button>' : '';
+          return line('<b>'+esc(named(o))+'</b> <em>'+esc(codes ? codes.slice(2, -1)+" · " : "")+plural(dn, "day")+'</em>'+say+change, money2(o.paid), pick);
+        }).join("");
+        const nNew=C.rows.filter(o=>f._new(o)==="+").length; okBtn.textContent=(isNew ? "Add statement" : "Save")+(nNew ? " and "+plural(nNew, "store") : "");
+        /* ran in those weeks, and on none of them */
+        const none=A.rows.filter(o=>!o.refs.size && o.n);
+        $("#srNot", f).innerHTML=none.length ? '<div class="ws-h"><h3>Not on it</h3></div><div class="ws-list">'+none.map(o=>line('<b>'+esc(named(o))+'</b><small>'+esc("You ran "+plural(o.n, "route")+" there in those weeks. "+(isNew ? "If it’s on another settlement, add that one too." : "It’s on no settlement yet."))+'</small>', money2(o.ran))).join("")+'</div>' : '';
+        if(!isNew) return;
+        /* money put in by hand for its weeks, and a statement typed in for one: this counts instead. One that paid the same place the same day would count twice */
+        const man=S.money.filter(e=>e.kind==="in" && recs.some(x=>e.forKey==="pay:"+pk+":"+x.mon)), hand=f._hand=mates.filter(x=>!x.file && !stDays([x])), read=mates.filter(x=>x.file && !stDays([x])), mine=new Set([].concat(...recs.map(x=>x.lines.map(l=>l.d+"|"+placeOf(l.p).id)))), twice=also.filter(x=>x.lines.some(l=>mine.has(l.d+"|"+placeOf(l.p).id)));
+        const warn=xs=>[...new Set(xs.map(x=>x.no || stFor(x)))].join(" and ");
+        $("#srOld", f).innerHTML=(man.length ? '<label class="ck-line" for="sr_rep"><input type="checkbox" id="sr_rep" name="replace" checked> '+esc("Take out the "+money2(man.reduce((n, e)=>n+num(e.amount), 0))+" you put in by hand for "+(recs.length>1 ? "those weeks" : "that week")+": the statement counts instead")+'</label>' : '')
+          +(hand.length ? '<label class="ck-line" for="sr_typed"><input type="checkbox" id="sr_typed" name="typed" checked> '+esc("Take out the statement typed in before ("+money2(stmtSum(hand).gross)+"): this one counts instead")+'</label>' : '')
+          +(twice.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("Statement "+warn(twice)+" already paid some of these same days. If this is the same money, don’t add it: both would count.")+'</span></p>' : read.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("Statement "+warn(read)+" is already in for "+(recs.length>1 ? "one of those weeks" : "that week")+". Both will count.")+'</span></p>' : '');
+      };
+      const at=q=>setTimeout(()=>{ const z=$(q, f), b=z && (z.parentElement.querySelector(".fp-btn") || z); if(b) b.focus(); }, 30);
+      f.addEventListener("click", ev=>{ const b=ev.target.closest("[data-sr-change]"); if(!b) return; const o=f._C.rows.find(x=>x.k===b.dataset.srChange); openRows.add(b.dataset.srChange); draw(); if(o) at('[data-sr-place="'+CSS.escape([...o.refs.keys()][0])+'"]'); });
+      f.addEventListener("change", ev=>{ const s=ev.target.closest ? ev.target.closest("[data-sr-place]") : null;
+        if(s){ const said=new Map([].concat(...f._C.rows.map(o=>[...o.refs.values()])).map(x=>[x.id, x.said])), ids=s.dataset.srPlace.split("~~"), own=s.value==="+" || s.value==="-"; if(own) fresh.set(s.dataset.srRow, s.value); ids.forEach(id=>{ if(own) links.delete(id); else if(s.value || said.get(id)) links.set(id, s.value); else links.delete(id); }); draw(); at('[data-sr-place="'+CSS.escape(ids[0])+'"]'); }
+        else if(ev.target===E.payer){ links.clear(); openRows.clear(); fresh.clear(); draw(); } else if(ev.target===E.no) draw(); });
+      draw();
+      const del=$("[data-st-del]", f.closest(".dlg") || f);
+      if(del) del.addEventListener("click", ()=>{ close(); const before=snap(); S.settlements=S.settlements.filter(x=>recs.indexOf(x)<0); MNC=null; save(); render(); toast("Statement deleted", {undo:()=>restore(before)}); });
+    },
+    onOk:f=>{
+      const E=f.elements, pk=isNew ? E.payer.value : cur, no=E.no.value.trim(), paid=parseISO(E.paid.value) ? E.paid.value : "", before=snap(), now=Date.now();
+      if(!pk){ E.payer.focus(); return "Pick who paid it."; }
+      /* the places said to be a store: kept on the store, for the next ones */
+      links.forEach((id, code)=>{ const s=storeById(id);
+        S.stores.forEach(x=>{ if(x!==s && Array.isArray(x.places) && x.places.indexOf(code)>=0){ x.places=x.places.filter(c=>c!==code); touch(x); } });
+        if(s && !(Array.isArray(s.places) && s.places.indexOf(code)>=0)){ s.places=(Array.isArray(s.places) ? s.places : []).concat([code]); touch(s); } });
+      /* the stores that weren't in the app (the owner: "Can we have an auto add store if it isn't there?") */
+      const coNm=(names.find(x=>x[0]===pk)||[pk, st ? st.payer : pk])[1], stores=f._C.rows.filter(o=>f._new(o)==="+").map(o=>storeFromPlace(o, coNm));
+      if(!isNew){
+        recs.forEach(x=>{ x.no=no; x.paid=paid; x.settled=E.settled.checked ? (x.settled || todayISO()) : ""; touch(x); });
+        MNC=null; save(); render(); return ()=>toast("Statement saved"+(stores.length ? ", and "+plural(stores.length, "store")+" added" : ""), {undo:()=>restore(before)});
+      }
+      const name=(names.find(x=>x[0]===pk)||[pk, pk])[1], old=S.settlements.filter(x=>sameStmt(x, pk, no, r)), was=new Map(old.map(x=>[x.mon, x])), key="st"+(pk.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x")+"-"+(no.replace(/[^A-Za-z0-9]+/g, "") || r.from);
+      const out=new Set(old.concat(E.typed && E.typed.checked ? f._hand : []));
+      S.settlements=S.settlements.filter(x=>!out.has(x));
+      const added=recs.map(w=>{ const p=was.get(w.mon)||{}, x=Object.assign({}, w, {id:recs.length>1 ? key+"-"+w.mon : key, payer:name, no:no, paid:paid, billed:"", ran:"", detail:"", trucks:"", file:file ? file.name : "", docId:p.docId||"", settled:p.settled||"", note:p.note||"", created:p.created||now, updated:now});
+        if(recs.length>1) x.grp=key; if(Array.isArray(p.ok)) x.ok=p.ok; S.settlements.push(x); touch(x); return x; });
+      if(E.replace && E.replace.checked) S.money=S.money.filter(e=>!(e.kind==="in" && recs.some(x=>e.forKey==="pay:"+pk+":"+x.mon)));
+      MNC=null;
+      /* a company with no pay days set yet: they follow the statement */
+      const rec=payerRec(name), seen=stPayShown(pk), follow=!!seen && (!rec || (!rec.payDay && !rec.lag)) && seen.lag>=0 && seen.lag<=5; if(follow) payTermsSet(name, seen);
+      else if(!rec && !base.some(x=>x[0]===pk)) S.payers.push({id:uid("py"), name:name, payDay:"", lag:"", hold:"", start:"", bonus:"", deducts:"", created:now, updated:now});
+      save(); render();
+      const keep=keepOk && E.keep && E.keep.checked, lastRec=added[added.length-1], C=stCompare(pk, added), al=added.reduce((n, x)=>n+stAlarms(pk, x.mon, stmts(pk, x.mon)).filter(a=>a.k!=="short").length, 0);
+      return ()=>{
+        toast((old.length ? "Statement "+no+" was already here, so it’s updated" : "Statement added")+": "+money2(sum.net)+" deposited"+(stores.length ? ". "+plural(stores.length, "store")+" added: "+cityList(stores) : "")+(C.short>=1 ? ", "+money2(C.short)+" short of the days you ran" : "")+(al ? " · "+plural(al, "alarm") : "")+(follow ? ". Pay days now expects "+name+(seen.every>1 ? " " : " on ")+payWords(seen) : ""), {long:true, undo:()=>restore(before)});
+        if(keep && !docById(lastRec.docId)) attachMnFile(lastRec.id, file, name+" statement"+(no ? " "+no : "")+" · "+(added.length>1 ? stFor(lastRec) : "week ending "+d1(lastRec.weekEnd)), "", "Statement", true);
+      };
+    }});
+}
+/* a store made from a place on a statement: its city, state and retailer, who pays, and the company's own code as its number until the store's is put in */
+function storeFromPlace(o, payer){
+  const top=[...o.refs.values()].sort((a, b)=>b.a-a.a)[0], seg=String(top.text||"").split(/\s+[-–]\s+/)[0].trim(), shop=/lowe[’'`]?s/i.test(seg) ? "Lowe’s" : /home\s*depot/i.test(seg) ? "Home Depot" : seg && seg.indexOf(top.city)<0 && seg.toLowerCase()!==stateName(top.state).toLowerCase() ? seg : "";
+  const taken=n=>S.stores.some(x=>x.state===top.state && String(x.num).toLowerCase()===n.toLowerCase()), base=top.code || "1"; let no=base; for(let i=2; taken(no); i++) no=top.code ? base+"-"+i : String(i);
+  const t=Date.now(), x={id:uid("s"), num:no, city:top.city, state:top.state, retailer:shop, address:"", payer:payer, rate:"", stopRate:"", places:[...o.refs.keys()], contacts:[], log:[], created:t, updated:t};
+  S.stores.push(x); return x;
+}
+/* the same statement put in before: its number (S-004700, or 4700 typed in), or, with none, the days it's for */
+function sameStmt(x, pk, no, r){
+  if(payerKey(x.payer)!==pk) return false;
+  const n=s=>String(s||"").replace(/\D+/g, "").replace(/^0+/, ""), a=n(no), b=n(x.no); return a && b ? a===b : !!r && parseISO(x.from) ? x.from===r.from && x.to===r.to : false;
+}
+/* when a company's latest statement shows it pays: the day, how many weeks after the week, and whether two weeks at a time (from: the Monday
+   a two weeks begins) */
+function stPayShown(pk){
+  const x=stmts(pk).filter(y=>parseISO(y.paid)).sort((a, b)=>b.mon.localeCompare(a.mon))[0]; if(!x) return null;
+  const two=parseISO(x.from) && parseISO(x.to) && Math.round((dayDiff(x.from, x.to)+1)/7)===2, last=two ? mondayOf(x.to) : x.mon;
+  return {payDay:dow(x.paid), lag:Math.floor(dayDiff(last, x.paid)/7), every:two ? 2 : 1, from:two ? twoWeeksFrom(x.from) : ""};
+}
+/* the Monday a two weeks begins: one that begins on a Sunday is the Monday after's */
+function twoWeeksFrom(iso){ return dow(iso)===0 ? addDays(iso, 1) : mondayOf(iso); }
+function payTermsSet(name, o){
+  let py=payerRec(name); if(!py){ py={id:uid("py"), name:name, payDay:"", lag:"", hold:"", start:"", bonus:"", deducts:"", created:Date.now()}; S.payers.push(py); }
+  py.payDay=String(o.payDay); py.lag=String(o.lag); py.every=o.every>1 ? String(o.every) : ""; py.from=o.every>1 ? o.from : ""; touch(py); MNC=null;
+}
 async function stmtFromFiles(files){
   if(offInTutorial()) return;
-  const f=[...(files||[])].find(x=>/\.pdf$/i.test(x.name) || x.type==="application/pdf");
-  if(!f){ toast("Add the statement’s PDF, or type it in.", {long:true}); return; }
+  const fs=[...(files||[])].filter(x=>/\.pdf$/i.test(x.name) || x.type==="application/pdf");
+  if(!fs.length){ toast("Add the statement’s PDF, or type it in.", {long:true}); return; }
+  /* several at once: the next one's window opens when this one's is done */
+  for(const f of fs){ await stmtFromFile(f); if(f!==fs[fs.length-1]) await new Promise(ok=>{ const t=setInterval(()=>{ if(!dialog.active){ clearInterval(t); ok(); } }, 200); }); }
+}
+async function stmtFromFile(f){
   let pre={unread:"The app doesn’t know this statement’s layout yet, so type its numbers in from the PDF.", file:f.name};
-  try{ const r=readStatement(await pdfText(f), f.name); if(num(r.gross) && num(r.net)) pre=r; }catch(err){}
+  try{
+    const text=await pdfText(f), r=readStatement(text, f.name), m=readRemit(text, f.name);
+    if(m && m.ok){ stmtDaysDialog(null, m, f); return; }
+    if(num(r.gross) && num(r.net)) pre=r;
+    /* its days don't come to its total: what it says is filled in, on one week */
+    else if(m) pre={company:m.company, no:m.no, weekEnd:m.to, paid:m.paid, gross:zp2(m.gross+sumA(m.adds)).toFixed(2), other:sumA(m.took).toFixed(2), net:m.net.toFixed(2), file:f.name, unread:"Its days couldn’t all be read, so this is the whole statement on one week. Check it against the PDF."};
+  }catch(err){}
   stmtDialog(null, pre, f);
 }
 function stmtPick(){
   if(offInTutorial()) return;
-  const inp=document.createElement("input"); inp.type="file"; inp.accept="application/pdf,.pdf"; inp.hidden=true;
+  const inp=document.createElement("input"); inp.type="file"; inp.accept="application/pdf,.pdf"; inp.multiple=true; inp.hidden=true;
   inp.addEventListener("change", ()=>{ const fs=inp.files; inp.remove(); if(fs && fs.length) stmtFromFiles(fs); });
   document.body.appendChild(inp); inp.click();
 }
@@ -12873,7 +13320,7 @@ function stPayer(){
 }
 function stPayerPicker(){
   const ks=stPayers(); if(ks.length<2) return "";
-  return listPicker("opayer", "Paid by", ks.map(k=>({v:k, name:payerName(k), n:stmts(k).length})), stPayer());
+  return listPicker("opayer", "Paid by", ks.map(k=>({v:k, name:payerName(k), n:stPays(k).length})), stPayer());
 }
 /* the weeks shown: each with a statement, and the recent ones after the last statement still to be paid */
 function stWeeks(pk){
@@ -12906,13 +13353,16 @@ function unpaidList(pk, mon){
 function dayWords(us){ return niceList(us.map(u=>u.name+" "+fmtDay(u.iso, {month:"short", day:"numeric"})+(u.n>1 ? " ("+u.n+" routes)" : ""))); }
 /* a week's statement next to the routes run: matches, over (and why, when it says), or short; the days marked as not
    paid here, and the earlier ones it paid late, are counted in */
+function stLateNotes(pk, mon){
+  const U=unpaidList(pk, mon), P=unpaidList(pk).filter(u=>u.paidIn===mon), open=U.filter(u=>!u.paidIn), later=U.filter(u=>u.paidIn && u.paidIn!=="never"), never=U.filter(u=>u.paidIn==="never"), amt=xs=>xs.reduce((n, u)=>n+u.amt, 0);
+  const notes=[open.length ? dayWords(open)+" not paid yet" : "", later.length ? dayWords(later)+" paid on a later statement" : "", never.length ? dayWords(never)+": they won’t pay" : "", P.length ? dayWords(P)+" paid late here" : ""].filter(Boolean);
+  return {uA:amt(U), pA:amt(P), open:open, html:notes.length ? ' · '+esc(notes.join(" · ")) : ''};
+}
 function stCheck(pk, mon, list){
+  const C=stCompare(pk, list); if(C) return stDayCheck(pk, mon, list, C);
   const s=stmtSum(list), b=billedOf(pk, mon, list), r=stRate(pk), d=b.amt ? Math.round((s.gross-s.tolls-b.amt)*100)/100 : 0, tl=s.tolls>=0.01 ? ', plus '+money2(s.tolls)+' in tolls' : '';
   if(!b.amt) return {html:'<span class="due">The routes you ran aren’t in the app: click to put them in</span>'};
-  const U=unpaidList(pk, mon), P=unpaidList(pk).filter(u=>u.paidIn===mon), uA=U.reduce((n, u)=>n+u.amt, 0), pA=P.reduce((n, u)=>n+u.amt, 0), adj=Math.round((d+uA-pA)*100)/100;
-  const open=U.filter(u=>!u.paidIn), later=U.filter(u=>u.paidIn && u.paidIn!=="never"), never=U.filter(u=>u.paidIn==="never");
-  const notes=[open.length ? dayWords(open)+" not paid yet" : "", later.length ? dayWords(later)+" paid on a later statement" : "", never.length ? dayWords(never)+": they won’t pay" : "", P.length ? dayWords(P)+" paid late here" : ""].filter(Boolean);
-  const nt=notes.length ? ' · '+esc(notes.join(" · ")) : '';
+  const N=stLateNotes(pk, mon), adj=Math.round((d+N.uA-N.pA)*100)/100, open=N.open, nt=N.html;
   if(Math.abs(adj)<1) return {adj:adj, html:(open.length ? '<b class="due">'+esc(plural(open.reduce((n, u)=>n+u.n, 0), "route"))+' not paid yet</b>' : '<b class="ok">Matches '+esc(ranWords(b))+'</b>')+nt+tl};
   if(adj>0){ const ex=stmtExtras(list), maybe=unpaidList(pk).some(u=>!u.paidIn && u.mon<mon);
     return {adj:adj, html:'<b class="over">'+money2(adj)+' over '+esc(ranWords(b))+'</b>'+(ex.text ? ': '+esc(ex.text) : maybe ? ': maybe a day not paid before (see Not paid yet)' : ': not listed')+nt+tl}; }
@@ -12970,10 +13420,16 @@ function stIssues(pk, mon, list, except){
     out.push({k:"again:"+o.k, head:"truck "+o.truck+" taken out again", text:stTakeWords(o)+" was already taken out on "+where+".", mail:stTakeWords(o)+" was already taken out on "+where+"."});
   });
   /* more taken out than the trucks and trailers it takes out come to in a week */
-  const items=stTakenItems(pk, mon), agreed=Math.round(items.reduce((n, x)=>n+x.wk, 0)*100)/100;
-  if(items.length && s.other>agreed+1){ const d=s.other-agreed;
-    out.push({k:"taken", head:money2(d)+" more for trucks", text:"It took out "+money2(s.other)+" for trucks and trailers. You agreed to "+money2(agreed)+" a week ("+items.map(x=>x.label+" "+money2(x.wk)).join(", ")+"): "+money2(d)+" more.",
-      mail:"It took out "+money2(s.other)+" for trucks and trailers. We agreed to "+money2(agreed)+" a week."}); }
+  const items=stTakenItems(pk, mon), dl=stDays(list), wkN=dl ? Math.max(1, ...dl.map(x=>parseISO(x.from) && parseISO(x.to) ? Math.round((dayDiff(x.from, x.to)+1)/7) : 1)) : 1, forTr=dl ? zp2(dl.reduce((n, x)=>n+sumA((x.took||[]).filter(t=>tookKind(t.t)==="trucks")), 0)) : s.other;
+  const agreed=Math.round(items.reduce((n, x)=>n+x.wk, 0)*100)/100, agreedAll=Math.round(agreed*wkN*100)/100, forWks=wkN>1 ? ", "+money2(agreedAll)+" for its "+wkN+" weeks" : "";
+  if(items.length && forTr>agreedAll+1){ const d=forTr-agreedAll;
+    out.push({k:"taken", head:money2(d)+" more for trucks", text:"It took out "+money2(forTr)+" for trucks and trailers. You agreed to "+money2(agreed)+" a week ("+items.map(x=>x.label+" "+money2(x.wk)).join(", ")+")"+forWks+": "+money2(d)+" more.",
+      mail:"It took out "+money2(forTr)+" for trucks and trailers. We agreed to "+money2(agreed)+" a week"+forWks+"."}); }
+  /* a charge listed with its numbers (an invoice, a claim, an authorization): on it twice, or already taken out on an earlier statement */
+  list.forEach(x=>(Array.isArray(x.took) ? x.took : []).forEach((t, i)=>{ const k=tookKey(t); if(!k) return;
+    if(x.took.findIndex(z=>tookKey(z)===k)<i){ out.push({k:"twice:"+k, head:money2(t.a)+" taken out twice", text:"“"+t.t+"” ("+money2(t.a)+") is on it twice.", mail:"“"+t.t+"” ("+money2(t.a)+") is on it twice."}); return; }
+    const prev=others.find(y=>!(x.grp && y.grp===x.grp) && (y.paid||y.mon)<(x.paid||x.mon) && (Array.isArray(y.took) ? y.took : []).some(z=>tookKey(z)===k)); if(!prev) return;
+    const was="“"+t.t+"” ("+money2(t.a)+") was already taken out on "+(prev.no ? "statement "+prev.no : "the statement for "+stFor(prev))+"."; out.push({k:"again:"+k, head:money2(t.a)+" taken out again", text:was, mail:was}); }));
   /* a fee or escrow over what the company's other statements took */
   const pc=v=>(Math.round(v*10000)/100)+"%", fr=stUsual(others.filter(x=>num(x.gross)>0 && num(x.fee)>0).map(x=>num(x.fee)/num(x.gross)), 0.0001);
   if(fr && s.gross>0 && s.fee>fr*s.gross+1){ const d=s.fee-fr*s.gross;
@@ -13015,14 +13471,17 @@ function stUnpaidDialog(mon, pk){
   ledger(mon).rows.filter(r=>payerKey(r.f.payer)===pk).forEach(r=>Object.keys(r.days).forEach(iso=>{
     const rd=runDay(r.f.route, iso); if(!tripsOf(rd)) return;
     const dv=byId("driver", dayDriverId(r.f, rd));
-    items.push({route:r.f.route, iso:iso, trips:tripsOf(rd), n:unpaidN(rd), name:dv ? dv.name : r.f.driverName || "No driver"});
+    items.push({route:r.f.route, iso:iso, trips:tripsOf(rd), n:unpaidN(rd), name:dv ? dv.name : r.f.driverName || "No driver", store:r.f.store, pays:tripPays(r.f, rd), on:unpaidN(rd)});
   }));
+  /* a statement that lists its days: the routes it left out come ticked, when none are marked yet */
+  const C=items.some(it=>it.n) ? null : stCompare(pk, stmts(pk, mon));
+  if(C) C.rows.filter(o=>o.st==="short").forEach(o=>o.off.forEach(d=>{ let gap=d.ran-d.paid; items.filter(it=>it.iso===d.iso && (o.ids.indexOf(it.store)>=0 || (!it.store && o.ids[0]==="-"))).forEach(it=>{ for(let i=it.pays.length-1; i>=0 && it.pays[i]<=gap+1; i--){ gap-=it.pays[i]; it.on++; } }); }));
   if(!items.length){ toast("No days are marked that week. Mark them in Operations › Week first."); return; }
   items.sort((a, b)=>a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : natural(a.name, b.name));
   dialog({title:"Days "+name+" didn’t pay", ok:"Save", kind:"st-unpaid", wide:true,
     body:'<p class="fhelp">Week ending '+esc(fmtDay(addDays(mon, 5), {month:"short", day:"numeric"}))+'. Tick the days that weren’t on '+esc(name)+'’s statement. They stay on Not paid yet until you say which statement paid them.</p>'
-      +'<div class="su-list">'+items.map((it, i)=>'<label class="ow-mark"><input type="checkbox" name="u'+i+'"'+(it.n ? ' checked' : '')+'><span>'+esc(fmtDay(it.iso, {weekday:"short", month:"short", day:"numeric"})+" · "+it.name)+'</span></label>'
-        +[...Array(Math.max(0, it.trips-1))].map((z, j)=>'<label class="ow-mark su-two"><input type="checkbox" name="t'+i+'_'+(j+2)+'"'+(it.n>j+1 ? ' checked' : '')+'><span>and the '+ORD[j+2]+' trip</span></label>').join("")).join("")+'</div>',
+      +'<div class="su-list">'+items.map((it, i)=>'<label class="ow-mark"><input type="checkbox" name="u'+i+'"'+(it.on ? ' checked' : '')+'><span>'+esc(fmtDay(it.iso, {weekday:"short", month:"short", day:"numeric"})+" · "+it.name)+'</span></label>'
+        +[...Array(Math.max(0, it.trips-1))].map((z, j)=>'<label class="ow-mark su-two"><input type="checkbox" name="t'+i+'_'+(j+2)+'"'+(it.on>j+1 ? ' checked' : '')+'><span>and the '+ORD[j+2]+' trip</span></label>').join("")).join("")+'</div>',
     onOk:f=>{
       const before=snap(); let n=0, tot=0;
       items.forEach((it, i)=>{
@@ -13040,7 +13499,7 @@ function stUnpaidDialog(mon, pk){
 function stLateDialog(key, pk){
   const p=String(key||"").split("|"), rid=p[0], iso=p[1], u=unpaidList(pk).find(x=>x.route===rid && x.iso===iso); if(!u) return;
   const name=payerName(pk), later=[...new Set(stmts(pk).filter(x=>x.mon>u.mon).map(x=>x.mon))].sort();
-  const over=m=>{ const l=stmts(pk, m), bb=billedOf(pk, m, l), ls=stmtSum(l); return bb.amt ? Math.round((ls.gross-ls.tolls-bb.amt)*100)/100 : 0; };
+  const over=m=>{ const l=stmts(pk, m), bb=billedOf(pk, m, l), ls=stmtSum(l), C=stCompare(pk, l); return C ? C.over : bb.amt ? Math.round((ls.gross-ls.tolls-bb.amt)*100)/100 : 0; };
   const pick=later.find(m=>over(m)>=1) || later[0] || "";
   const opts=later.map(m=>{ const l=stmts(pk, m), o=over(m); return '<option value="'+m+'"'+(m===pick ? ' selected' : '')+'>'+esc("Week ending "+fmtDay(l[0].weekEnd || addDays(m, 5), {month:"short", day:"numeric"})+(o>=1 ? " · "+money2(o)+" over" : ""))+'</option>'; }).join("");
   dialog({title:u.name+", "+fmtDay(iso, {weekday:"short", month:"short", day:"numeric"}), ok:"Save", kind:"st-late",
@@ -13056,10 +13515,11 @@ function stLateDialog(key, pk){
 /* a week's alarms, in one red band: short of the routes run (with the days), then each of the rest with "It's fine" */
 function stBand(pk, w){
   const A=stAlarms(pk, w.mon, w.list); if(!A.length) return "";
-  const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=stRate(pk), sh=A.some(a=>a.k==="short"), id=w.list[0].id;
+  const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=byStop(pk) ? 0 : stRate(pk), sh=A.some(a=>a.k==="short"), id=w.list[0].id, C=stCompare(pk, w.list);
   const ck=sh ? stCheck(pk, w.mon, w.list) : {}, n=sh && r ? Math.max(1, Math.round(-(ck.adj||0)/r)) : 0, wkEnd=w.list[0].weekEnd || addDays(w.mon, 5);
   let li="";
-  if(sh){
+  if(sh && C) li+=C.rows.filter(o=>o.st==="short").map(o=>'<li class="x">'+ic("xCircle")+'<span><b>'+esc(o.name)+'</b>, '+money2(-o.df)+' short. '+esc(offWords(o))+'.</span></li>').join("");
+  else if(sh){
     const inv=invoiceRec(pk, w.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, w.mon).lines;
     /* later weeks paid over the routes run: maybe these, paid late */
     const over=[...new Set(stmts(pk).filter(x=>x.mon>w.mon).map(x=>x.mon))].reduce((t, m)=>{ const l=stmts(pk, m), bb=billedOf(pk, m, l), ls=stmtSum(l), d=bb.amt ? ls.gross-ls.tolls-bb.amt : 0; return t+(d>0 ? d : 0); }, 0);
@@ -13067,7 +13527,7 @@ function stBand(pk, w){
       +(over>=1 ? '<li class="w">'+ic("alert")+'<span>Later statements came in '+money2(over)+' over the routes you ran, so they may have paid '+(n===1 ? "it" : "these")+' late. Their statements don’t list routes, so ask them to show which.</span></li>' : '');
   }
   li+=A.filter(a=>a.k!=="short").map(a=>'<li class="x">'+ic("alert")+'<span>'+esc(a.text)+' <button type="button" class="hlink" data-act="st-ok" data-v="'+esc(id)+'" data-k="'+esc(a.k)+'">It’s fine</button></span></li>').join("");
-  const head=A.length>1 ? plural(A.length, "alarm") : sh ? (n ? plural(n, "route")+" not on "+name+"’s statement" : money2(b.amt-s.gross)+" short") : capFirst(A[0].head);
+  const head=A.length>1 ? plural(A.length, "alarm") : sh ? (n ? plural(n, "route")+" not on "+name+"’s statement" : money2(C ? -(ck.adj||0) : b.amt-s.gross)+" short") : capFirst(A[0].head);
   return '<section class="ovb red mw-diff op-band"><div class="ovb-h"><span class="ovb-i" aria-hidden="true">'+ic("alert")+'</span><h3>'+esc("Week ending "+fmtDay(wkEnd, {month:"short", day:"numeric"})+": "+head)+'</h3></div><ul>'+li
     +'</ul><div class="acts"><button type="button" class="btn sm" data-act="st-email" data-v="'+id+'">'+ic("mail")+'Write '+esc(name)+' an email about '+(A.length>1 ? "them" : "it")+'</button>'
     +(sh ? '<button type="button" class="btn sm" data-act="st-unpaid" data-v="'+w.mon+'" data-p="'+esc(pk)+'">'+ic("check")+'Pick the days they didn’t pay</button>' : '')
@@ -13075,10 +13535,10 @@ function stBand(pk, w){
 }
 /* the statements show when a company really pays: offered when its terms (Financials › Pay days) say otherwise */
 function stTermsHint(pk){
-  const x=stmts(pk).filter(y=>parseISO(y.paid)).sort((a, b)=>b.mon.localeCompare(a.mon))[0]; if(!x) return "";
-  const name=payerName(pk), t=payerTerms(name), lag=Math.floor(dayDiff(x.mon, x.paid)/7), d=dow(x.paid);
-  if(lag<0 || lag>3 || (t.payDay===d && t.lag===lag)) return "";
-  return '<p class="mw-terms">'+ic("info")+'<span>'+esc(name+"’s statements come on "+WDAY[d]+"s, "+lagText(lag)+". Pay days expects "+WDAY[t.payDay]+"s, "+lagText(t.lag)+".")+'</span>'
+  const o=stPayShown(pk); if(!o) return "";
+  const name=payerName(pk), t=payerTerms(name), same=t.payDay===o.payDay && t.lag===o.lag && t.every===o.every && (o.every===1 || weeksBetween(t.from, o.from)%2===0);
+  if(o.lag<0 || o.lag>(o.every>1 ? 5 : 3) || same) return "";
+  return '<p class="mw-terms">'+ic("info")+'<span>'+esc((o.every>1 ? name+" pays " : name+"’s statements come on ")+payWords(o)+". Pay days expects "+payWords(t)+".")+'</span>'
     +'<button type="button" class="hlink" data-act="st-terms" data-v="'+esc(pk)+'">Use what the statements show</button></p>';
 }
 function vOpsSettle(){
@@ -13090,7 +13550,7 @@ function vOpsSettle(){
   const billed=W.filter(w=>w.list).reduce((n, w)=>n+billedOf(pk, w.mon, w.list).amt, 0);
   const tr=all.filter(x=>num(x.trucks)>0 && num(x.escrow)>0).sort((a, b)=>b.mon.localeCompare(a.mon))[0], per=tr ? num(tr.escrow)/num(tr.trucks) : 0, tk=stmtTaken(all);
   h+='<div class="mw-heads">'
-    +mnHead("green", "download", "Deposited", usd(s.net), "from "+plural(all.length, "statement"), billed ? usd(billed)+" for the routes you ran those weeks" : "", "")
+    +mnHead("green", "download", "Deposited", usd(s.net), "from "+plural(stPays(pk).length, "statement"), billed ? usd(billed)+" for the routes you ran those weeks" : "", "")
     +mnHead("amber", "lock", "Held by "+name, usd(s.escrow), "escrow"+(per ? ", "+usd(per)+" an uncovered truck a week" : ""), s.escrow ? "Not counted as spent" : "", "")
     +mnHead("red", "upload", "Taken out", usd(s.fee+s.other), s.fee ? (rate ? (Math.round(rate*10000)/100)+"% " : "")+"fee "+money2(s.fee) : "", s.other ? esc(tk ? capFirst(tk) : "Trucks and trailers")+": "+money2(s.other) : "", "")
     +'</div>';
@@ -13101,6 +13561,7 @@ function vOpsSettle(){
     if(l){
       const x=stmtSum(l), ck=stCheck(pk, w.mon, l), neg=n=>n ? "−"+money2(n) : "–", A=stAlarms(pk, w.mon, l), ex=A.filter(a=>a.k!=="short");
       if(ex.length) ck.html+=' · <b class="bad">'+esc(ex.length===1 ? capFirst(ex[0].head) : plural(ex.length, "alarm"))+'</b>';
+      if(l[0].grp){ const g=stGroup(l[0]), o=g.filter(y=>y.mon!==w.mon); if(o.length) ck.html+=' · '+esc("one deposit of "+money2(stmtSum(g).net)+" with the week ending "+niceList(o.map(y=>fmtDay(y.weekEnd, {month:"short", day:"numeric"})))); }
       return '<button type="button" class="r'+(A.length ? " sel" : "")+'" data-act="st-open" data-v="'+l[0].id+'" aria-label="'+esc("Week ending "+fmtDay(end)+": open the statement")+'"><span><b>'+esc(fmtDay(end, {month:"short", day:"numeric"}))+'</b></span>'
         +'<span class="dim">'+esc(l[0].paid ? fmtDay(l[0].paid) : "–")+'</span><span>'+esc(bt)+'</span><span class="c">'+money2(x.gross)+'</span><span class="c dim">'+neg(x.fee)+'</span><span class="c dim">'+neg(x.escrow)+'</span>'
         +'<span class="c dim">'+neg(x.other)+'</span><span class="c wk">'+money2(x.net)+'</span><span class="stc">'+ck.html+'</span></button>';
@@ -13116,14 +13577,18 @@ function vOpsSettle(){
   };
   h+='<div class="op-stw"><div class="mw-t op-st" role="table" aria-label="Statements"><div class="r h"><span>Week ending</span><span>Paid</span><span>Routes you ran</span><span class="c">Gross</span><span class="c">Fee</span><span class="c">Escrow</span><span class="c">Taken out</span><span class="c">Deposited</span><span>Check</span></div>'
     +(W.length ? W.map(row).join("") : '<p class="op-none" style="padding:12px 16px">No weeks yet.</p>')+'</div></div>';
-  return h+'<p class="op-meta">Click a week to open its statement, or to put one in. Financials counts each statement: the gross as money in, the fee and what was taken out as money out, and escrow as held.</p>';
+  return h+'<p class="op-meta">Click a week to open its statement, or to put one in. Financials counts each statement: the gross as money in, the fee and what was taken out as money out, and escrow as held.'+(all.some(x=>stDays([x])) ? ' One that lists each store’s days can have all your stores or just one: each line goes to the store in that city, or the one you pick in its window.' : '')+'</p>';
 }
 /* a statement, read from its PDF (pre) or typed in, checked against what was billed before it's kept */
 function stmtDialog(st, pre, file){
   if(offInTutorial()) return;
+  if(st && stDays([st])){ stmtDaysDialog(st); return; }
   pre=pre||{};
   const isNew=!st, names=payerNames();
-  if(!names.length){ toast("Put the company on a route first (the route’s page, Details, “Company contracted with”), then add its statements.", {long:true}); return; }
+  /* a new account: who paid is asked for, or read from the PDF, and kept */
+  if(!names.length && pre.company) names.push([payerKey(pre.company), String(pre.company).trim()]);
+  if(!names.length){ dialog({title:"Who paid you?", ok:"Next", kind:"st-who", body:mnFld("sw_co", "The company that sent this statement", '<input id="sw_co" name="co" class="inp" autocomplete="off" required aria-required="true" placeholder="e.g. J.B. Hunt">'),
+    onOk:f=>{ const co=f.elements.co.value.trim(); if(!co){ f.elements.co.focus(); return "Type the company’s name."; } return ()=>stmtDialog(null, Object.assign({}, pre, {company:co}), file); }}); return; }
   const d=st || Object.assign({payer:"", no:"", weekEnd:"", paid:"", billed:"", ran:"", gross:"", fee:"", escrow:"", other:"", net:"", tolls:"", detail:"", trucks:"", settled:""}, pre);
   const guess=st ? payerKey(st.payer) : ((names.find(x=>pre.company && sameCo(x[1], pre.company))||[])[0] || stPayer() || names[0][0]);
   const opts=names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===guess ? " selected" : "")+'>'+esc(x[1])+'</option>').join("");
@@ -13201,7 +13666,8 @@ function stmtDialog(st, pre, file){
       if(!(g>0)){ E.gross.focus(); return "Put in the gross."; }
       const calc=Math.round((g-fe-es-ot)*100)/100, net=String(E.net.value).trim()==="" ? calc : num(E.net.value);
       if(Math.abs(calc-net)>0.02){ E.net.focus(); return "These don’t add up: "+money2(g)+" less the fee, escrow and deductions is "+money2(calc)+", not "+money2(net)+"."; }
-      const mon=mondayOf(wk), no=E.no.value.trim(), name=payerName(pk), now=Date.now(), before=snap();
+      const mon=mondayOf(wk), no=E.no.value.trim(), name=(names.find(x=>x[0]===pk)||[pk, payerName(pk)])[1], now=Date.now(), before=snap();
+      if(!payerNames().some(x=>x[0]===pk)) S.payers.push({id:uid("py"), name:name, payDay:"", lag:"", hold:"", start:"", bonus:"", deducts:"", created:now, updated:now});
       const id=st ? st.id : "st"+(pk.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x")+"-"+(no.replace(/[^A-Za-z0-9]+/g, "") || mon);
       let x=st || S.settlements.find(y=>y.id===id);
       const again=!st && !!x;
@@ -13245,8 +13711,13 @@ async function stmtEmail(id){
       : "A few things on your statement "+(st.no ? st.no+" " : "")+"for the week ending "+wk+":\n\n"+items.map(x=>"- "+x).join("\n"))
       +"\n\nCould you check "+(items.length===1 ? "it" : "these")+" and let us know?\n\nThank you,\n"+co;
   }
+  /* one that lists its days: the days it paid short, place by place */
+  const C=stCompare(pk, list);
+  if(C){ const its=list.some(x=>x.settled) ? [] : C.rows.filter(o=>o.st==="short").map(o=>o.name+refCodes(o)+", "+money2(-o.df)+" short. "+offWords(o, 14, "we")), xs=its.concat(ex.map(a=>a.mail)), nm="statement "+(st.no ? st.no+" " : "")+"for "+stFor(st);
+    subject=capFirst(nm)+": "+(its.length && xs.length===its.length ? money2(C.short)+" short" : xs.length===1 ? ex[0].head : "a few questions");
+    body="Hello,\n\nAbout your "+nm+", the week ending "+wk+":\n\n"+xs.map(x=>"- "+x).join("\n")+"\n\nCould you check "+(xs.length===1 ? "it" : "these")+" and let us know?\n\nThank you,\n"+co; }
   const to=(payerRec(name)||{}).email||"";
-  if(inv && (short || !ex.length) && DESK && DESK.emailFile && DESK.pdf){
+  if(inv && !C && (short || !ex.length) && DESK && DESK.emailFile && DESK.pdf){
     const full=Object.assign({}, invoiceLines(pk, st.mon), inv, {title:String(s0.title || coName() || s0.company || "").toUpperCase(), lines:inv.lines, routes:inv.routes, total:inv.total});
     const pdf=await DESK.pdf(invoiceDoc(full));
     if(pdf && pdf.ok){
@@ -13393,7 +13864,7 @@ function tollTruckText(tk){
 function tollPayback(pk){
   if(!MNC) MNC=new Map();
   const key="toll|"+pk; if(MNC.has(key)) return MNC.get(key);
-  const t=payerTerms(payerName(pk)), off=(t.payDay+6)%7, today=todayISO(), reps=new Map(), weeks=new Map(), sent=[];
+  const t=payerTerms(payerName(pk)), today=todayISO(), reps=new Map(), weeks=new Map(), sent=[];
   S.tollreps.filter(x=>payerKey(x.payer)===pk).sort((a, b)=>a.mon.localeCompare(b.mon) || a.made-b.made).forEach(x=>reps.set(x.id, {rec:x, due:0, paid:0, ratio:1, on:false, late:false, date:""}));
   const wk=m=>{ if(!weeks.has(m)) weeks.set(m, {mon:m, due:0, paid:0, open:0, left:0, made:0, on:false, late:false, date:""}); return weeks.get(m); };
   [...new Set(S.tolls.map(r=>r.mon))].sort().forEach(m=>ledger(m).tolls.forEach(x=>{
@@ -13407,7 +13878,7 @@ function tollPayback(pk){
     rp.due=zp2(rp.due); rp.paid=Math.min(rp.due, pool); pool=zp2(pool-rp.paid); rp.ratio=rp.due>0 ? rp.paid/rp.due : 1;
     /* the statement it should be on: its own week's, or, when it was sent later, the one for the week before it went */
     const dm=[rp.rec.mon, addDays(mondayOf(isoOf(new Date(rp.rec.made || Date.now()))), -7)].sort().pop(), st=stmts(pk, dm);
-    rp.date=st.map(y=>y.paid).filter(parseISO).sort()[0] || addDays(dm, 7*t.lag+off);
+    rp.date=st.map(y=>y.paid).filter(parseISO).sort()[0] || payDateOf(t, dm);
     rp.on=st.length>0; rp.late=stmts(pk, addDays(dm, 7)).length>0 || addDays(rp.date, 7)<today;
   });
   sent.forEach(([x, rp, w])=>{
@@ -14001,14 +14472,18 @@ function payerDialog(pk){
   dialog({title:name+"’s payment terms", ok:"Save", kind:"mn-terms", wide:true,
     body:'<p class="fhelp">These set when each week’s pay is expected from '+esc(name)+', so the Pay days tab can check what comes in.</p>'
       +'<div class="two">'+mnFld("pt_day", "Pays on", sel("pt_day", "payDay", [1,2,3,4,5,6,0].map(i=>[i, WDAY[i]]), t.payDay))
-      +mnFld("pt_lag", "For each week, they pay", sel("pt_lag", "lag", [[0, "That same week"],[1, "The week after"],[2, "Two weeks after"],[3, "Three weeks after"]], t.lag))+'</div>'
+      +mnFld("pt_lag", "For each week, they pay", sel("pt_lag", "lag", [[0, "That same week"],[1, "The week after"],[2, "Two weeks after"],[3, "Three weeks after"]].concat(t.every>1 || t.lag>3 ? [[4, "Four weeks after"],[5, "Five weeks after"]] : []), t.lag))+'</div>'
+      +'<div class="two">'+mnFld("pt_every", "How often", sel("pt_every", "every", [["", "Every week"],["2", "Every two weeks"]], t.every>1 ? "2" : ""))
+      +'<div id="pt_two"'+(t.every>1 ? '' : ' hidden')+'>'+mnFld("pt_from", "First day of one of their two weeks", '<input id="pt_from" name="from" type="date" class="inp" value="'+esc(t.from)+'">', "Any one of them, as it says on a statement. The weeks after are counted from the second week.")+'</div></div>'
       +'<div class="two">'+mnFld("pt_hold", "They hold the first", sel("pt_hold", "hold", [0,1,2,3,4].map(i=>[i, i ? plural(i, "week")+" of pay" : "Nothing"]), t.hold), "Kept back when you start, paid back later.")
       +mnFld("pt_start", "Your first week with them", '<input id="pt_start" name="start" type="date" class="inp" value="'+esc(first)+'">', "Pay days count from this week.")+'</div>'
       +'<div class="two">'+mnFld("pt_bonus", "Sign-on bonus per approved driver", '<span class="money"><input id="pt_bonus" name="bonus" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(t.bonus ? String(t.bonus) : "")+'" placeholder="0"></span>', "Paid to you in thirds, after 30, 60 and 90 days. Put each driver’s approval day on their page (Details, Pay).")
       +mnFld("pt_ded", "Rent for their own trucks and trailers", sel("pt_ded", "deducts", [["", "You pay it yourself"],["yes", "They take it out of your pay"]], t.deducts ? "yes" : ""), "Their trucks and trailers are the ones with "+esc(name)+" as the vendor.")+'</div>',
+    init:f=>{ const E=f.elements; E.every.addEventListener("change", ()=>{ $("#pt_two", f).hidden=E.every.value!=="2"; }); },
     onOk:f=>{
       const E=f.elements, before=snap(), x=p || {id:uid("py"), created:Date.now()};
-      Object.assign(x, {name:name, payDay:E.payDay.value, lag:E.lag.value, hold:E.hold.value, start:E.start.value, bonus:String(num(E.bonus.value)||""), deducts:E.deducts.value});
+      if(E.every.value==="2" && !parseISO(E.from.value)){ E.from.focus(); return "Put in the first day of one of their two weeks."; }
+      Object.assign(x, {name:name, payDay:E.payDay.value, lag:E.lag.value, hold:E.hold.value, start:E.start.value, bonus:String(num(E.bonus.value)||""), deducts:E.deducts.value, every:E.every.value, from:E.every.value==="2" ? twoWeeksFrom(E.from.value) : ""});
       if(!p) S.payers.push(x);
       touch(x); save(); render();
       return ()=>toast(name+"’s payment terms saved", {undo:()=>restore(before)});
@@ -15757,6 +16232,12 @@ function onAct(el, ev){
     /* Operations › Settlements: a company's statements */
     case "ops-settle": if(v) OU().payer=v; opsShow("settle"); break;
     case "st-add": stmtPick(); break;
+    /* getting started */
+    case "gs-rates": ratesDialog(); break;
+    case "gs-crew": crewDialog(); break;
+    case "gs-open": OU().setup="1"; save(); renderPage(); renderTop(); break;
+    case "gs-done": OU().setup=""; save(); renderPage(); renderTop(); break;
+    case "gs-hide": { const before=snap(), x=settingOf("setup"); x.off="1"; touch(x); save(); renderPage(); toast("Hidden. Rates are on each store’s page, and drivers on Drivers.", {undo:()=>restore(before)}); break; }
     case "st-type": stmtDialog(null, parseISO(v) ? {weekEnd:addDays(v, 5)} : {}); break;
     case "st-open": { const st=S.settlements.find(x=>x.id===v); if(st) stmtDialog(st); break; }
     case "st-email": stmtEmail(v); break;
@@ -15768,11 +16249,9 @@ function onAct(el, ev){
       const before=snap(); stmts(payerKey(st.payer), st.mon).forEach(x=>{ x.settled=todayISO(); touch(x); }); save(); render();
       toast("Week ending "+fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"short", day:"numeric"})+" marked settled", {undo:()=>restore(before)}); break; }
     case "st-terms": {
-      const x=stmts(v).filter(y=>parseISO(y.paid)).sort((a, b)=>b.mon.localeCompare(a.mon))[0]; if(!x) break;
-      const before=snap(), name=payerName(v), lag=Math.floor(dayDiff(x.mon, x.paid)/7);
-      let py=payerRec(name); if(!py){ py={id:uid("py"), name:name, payDay:"", lag:"", hold:"", start:"", bonus:"", deducts:"", created:Date.now()}; S.payers.push(py); }
-      py.payDay=String(dow(x.paid)); py.lag=String(lag); touch(py); MNC=null; save(); render();
-      toast("Pay days now expects "+name+" on "+WDAY[dow(x.paid)]+"s, "+lagText(lag), {undo:()=>restore(before)}); break; }
+      const o=stPayShown(v); if(!o) break;
+      const before=snap(), name=payerName(v); payTermsSet(name, o); save(); render();
+      toast("Pay days now expects "+name+(o.every>1 ? " " : " on ")+payWords(o), {undo:()=>restore(before)}); break; }
     /* Operations › Tolls: E-ZPass tolls by tag, and each company's toll report */
     case "zp-add": tollPick(); break;
     case "zp-report": tollReportDialog(v, el.dataset.w || opsWeek()); break;
@@ -16378,7 +16857,7 @@ const hasFiles=ev=>!!ev.dataTransfer && [...ev.dataTransfer.types].indexOf("File
 const fileFolder=ev=>ev.target.closest && !dialog.active ? ev.target.closest("[data-fdrop]") : null;
 /* on Operations › Settlements, a statement's PDF dropped anywhere on the page is read; on Tolls, an E-ZPass PDF; on
    Financials › Bank, the bank's CSV */
-const stDrop=()=>!dialog.active && ((VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls")) || (VIEW==="money" && (MU().tab==="bank" || MU().tab==="over")));
+const stDrop=()=>!dialog.active && ((VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls" || (OU().tab==="today" && gsShown()))) || (VIEW==="money" && (MU().tab==="bank" || MU().tab==="over")));
 document.addEventListener("dragover", ev=>{
   if(!hasFiles(ev)) return;
   ev.preventDefault();
