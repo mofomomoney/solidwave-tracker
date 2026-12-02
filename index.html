@@ -2531,6 +2531,13 @@ body:has(.selbar) .toast{bottom:84px}
   "use strict";
   var log = [
   {
+    "version": "1.34.1",
+    "date": "2026-12-02",
+    "notes": [
+      "Adding a store works again, and so does changing one from its window. Since 1.28.0 the Add store button did nothing. A contact can also go on a store you've just added."
+    ]
+  },
+  {
     "version": "1.34.0",
     "date": "2026-12-02",
     "notes": [
@@ -3040,7 +3047,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.34.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.34.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -3637,7 +3644,7 @@ const FIELDS={
       {k:"address", l:"Address", w:"full", ph:"Start typing a street, or the store’s name"}]},
     /* who pays for the work here and the day rate for each driver (1.28: one rate for the store) */
     {g:"Paid", tone:"green", f:[
-      {k:"payer", l:"Paid by", list:"company", ph:"e.g. R.A.S. Logistics", w:2},
+      {k:"payer", l:"Paid by", list:"company", ph:"The company that pays you", w:2},
       {k:"rate", l:"Day rate", t:"money"}]}
   ]
 };
@@ -6600,6 +6607,7 @@ function contactDialog(s, c){
       if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ E.email.focus(); return "That email doesn’t look right. Check it, or leave it empty."; }
       if(phoneProblem(E.phone.value)){ E.phone.focus(); return phoneProblem(E.phone.value)+" Check it, or leave it empty."; }
       const vals={name:name, role:E.role.value.trim(), phone:fmtPhone(E.phone.value), email:email};
+      if(!Array.isArray(s.contacts)) s.contacts=[];
       if(isNew) s.contacts.push(Object.assign({id:uid("p")}, vals)); else Object.assign(c, vals);
       touch(s); save(); render(); refreshSheet();
       return ()=>toast(isNew ? name+" added to store #"+s.num : "Saved");
@@ -8651,9 +8659,9 @@ function storeDialog(s, after){
       +'<label class="fld" for="sd_addr"><span class="fl">Address</span><input id="sd_addr" name="address" class="inp" value="'+esc(d.address||"")+'" autocomplete="off"'
       +' placeholder="Start typing a street, or the store’s name"></label>'
       +'<datalist id="dl-retailer">'+uniqVals(S.stores.map(x=>x.retailer), ["Lowe’s","Home Depot"]).map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
-      +'<div class="two"><label class="fld" for="sd_payer"><span class="fl">Paid by</span><input id="sd_payer" name="payer" class="inp" value="'+esc(d.payer||"")+'" list="dl-sdpay" autocomplete="off" placeholder="e.g. R.A.S. Logistics"></label>'
+      +'<div class="two"><label class="fld" for="sd_payer"><span class="fl">Paid by</span><input id="sd_payer" name="payer" class="inp" value="'+esc(d.payer||"")+'" list="dl-sdpay" autocomplete="off" placeholder="The company that pays you"></label>'
       +'<label class="fld" for="sd_rate"><span class="fl">Day rate</span><span class="money"><input id="sd_rate" name="rate" class="inp" inputmode="decimal" autocomplete="off" placeholder="0" value="'+esc(d.rate||"")+'"></span></label></div>'
-      +'<datalist id="dl-sdpay">'+uniqVals(S.stores.map(x=>x.payer).concat(S.payers.map(p=>p.name)), ["R.A.S. Logistics"]).map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
+      +'<datalist id="dl-sdpay">'+uniqVals(S.stores.map(x=>x.payer).concat(S.payers.map(p=>p.name)), []).map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
       +(isNew ? '' : '<p class="fhelp">'+plural(storeWorkers(s).length, "driver")+' working at this store.</p>'),
     extra:isNew ? '' : '<button type="button" class="btn danger left" data-dlg="del">'+ic("trash")+'Delete store</button>',
     init:(f, close)=>{
@@ -8661,19 +8669,22 @@ function storeDialog(s, after){
       addressLookup($("#sd_addr", f), {city:$("#sd_city", f), state:$("#sd_state", f)});
     },
     onOk:f=>{
-      const E=f.elements, num=E.num.value.trim().replace(/^#/,""), city=E.city.value.trim(), state=E.state.value;
-      if(!num){ E.num.focus(); return "Store # is required."; }
+      /* not called num: that would hide the function that reads the day rate (it did from 1.28.0 to 1.34.0, and adding or editing a store
+         did nothing) */
+      const E=f.elements, no=E.num.value.trim().replace(/^#/,""), city=E.city.value.trim(), state=E.state.value;
+      if(!no){ E.num.focus(); return "Store # is required."; }
       if(!state){ E.state.focus(); return "Pick the state it’s in."; }
       if(!city){ E.city.focus(); return "City is required."; }
-      if(S.stores.some(x=>x!==s && String(x.num).toLowerCase()===num.toLowerCase() && x.state===state)) return "Store #"+num+" in "+state+" is already here.";
+      if(S.stores.some(x=>x!==s && String(x.num).toLowerCase()===no.toLowerCase() && x.state===state)) return "Store #"+no+" in "+state+" is already here.";
       let target=s;
-      const vals={num:num, city:city, state:state, retailer:E.retailer.value.trim(), address:E.address.value.trim(), payer:E.payer.value.trim(), rate:num(E.rate.value)>0 ? String(num(E.rate.value)) : ""};
-      if(isNew){ target=Object.assign({id:uid("s")}, vals); S.stores.push(target); } else Object.assign(s, vals);
+      const vals={num:no, city:city, state:state, retailer:E.retailer.value.trim(), address:E.address.value.trim(), payer:E.payer.value.trim(), rate:num(E.rate.value)>0 ? String(num(E.rate.value)) : ""};
+      /* a new one has its contacts and activity from the start: its page opens right away, ready for a contact */
+      if(isNew){ const t=Date.now(); target=Object.assign({id:uid("s"), contacts:[], log:[], created:t, updated:t}, vals); S.stores.push(target); } else{ Object.assign(s, vals); touch(s); }
       save(); render(); if(sheet.open) refreshSheet();
       return ()=>{
         if(after) after(target);
         else if(isNew){
-          toast("Store #"+num+" added under "+stateName(state)+".");
+          toast("Store #"+no+" added under "+stateName(state)+".");
           revealStoreCard(target);
           /* then the store's window, ready for its contacts (the tutorial stays on the card) */
           if(!TUT.on) setTimeout(()=>openSheet("store", target.id, {focusSel:'[data-act="ct-add"]'}), 120);
