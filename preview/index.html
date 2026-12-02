@@ -2599,6 +2599,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.38.2",
+    "date": "2026-12-02",
+    "notes": [
+      "Settlements: you can clear Tolls paid back on it, or Routes you ran, and type another number. The app was putting its own number back as soon as the box was empty."
+    ]
+  },
+  {
     "version": "1.38.1",
     "date": "2026-12-02",
     "notes": [
@@ -13886,12 +13893,15 @@ function stmtDialog(st, pre, file){
     init:(f, close)=>{
       const E=f.elements;
       f._typed=num(d.ran)>0 || String(d.billed||"").trim()!=="";
+      /* a box being typed in is left alone: cleared to type another number, it used to be filled back in (the owner, 2026-12-02, of the tolls: "Why can't I
+         change this number to the 3800"). One left empty is filled when they're done with it */
+      const here=el=>document.activeElement===el;
       /* the routes run come from the app (the days marked in Operations, or the invoice made) until they're typed over */
       const fill=()=>{
         const pk=E.payer.value, wk=E.weekEnd.value, h=$("#sd_ran_h", f), r=stRate(pk), n=num(E.ran.value);
         if(!parseISO(wk)){ f._app={amt:0, routes:0}; h.textContent="Put in the week first."; return; }
         const b=f._app=billedOf(pk, mondayOf(wk), []);
-        if(!f._typed) E.ran.value=b.routes ? String(b.routes) : "";
+        if(!f._typed && !here(E.ran)) E.ran.value=b.routes ? String(b.routes) : "";
         h.textContent=f._typed ? (n && r ? "Typed in: "+plural(n, "route")+" at "+money2(r)+" is "+money2(n*r)+"." : "Typed in.")
           : b.from==="marks" ? "From the days marked in Operations: "+money2(b.amt)+"." : b.from==="invoice" ? "From invoice "+b.no+", made in the app: "+money2(b.amt)+"."
           : "Not marked in Operations: type how many ran. A second trip counts as one.";
@@ -13911,7 +13921,7 @@ function stmtDialog(st, pre, file){
         /* deductions that are a minus gave money back. The statement doesn't say for what (the owner, of 1955, when it was called tolls: "How do you know it's
            tolls"), so it's asked: tolls (that much at least, and more when trucks were taken out too), a charge taken out before, or not sure yet */
         const back=ot<0 ? -ot : 0, kind=back ? E.back.value : "";
-        if(!f._tolls){ if(hit && !back) E.tolls.value=hit.run.toFixed(2); else if(kind==="tolls") E.tolls.value=back.toFixed(2); else if(f._auto) E.tolls.value=""; f._auto=kind==="tolls"; }
+        if(!f._tolls && !here(E.tolls)){ if(hit && !back) E.tolls.value=hit.run.toFixed(2); else if(kind==="tolls") E.tolls.value=back.toFixed(2); else if(f._auto) E.tolls.value=""; f._auto=kind==="tolls"; }
         if(!f._outSet) E.out.checked=!hit && tollsAmong(E.detail.value);
         const tl=num(E.tolls.value), among=tl>0 && (back ? kind==="tolls" : E.out.checked), took=Math.round((ot+(among ? tl : 0))*100)/100, dd=Math.round((g-(among ? 0 : tl)-b)*100)/100, out=[]; $("#sd_outw", f).hidden=!(tl>0) || back>0; $("#sd_backw", f).hidden=!back;
         $("#sd_back_h", f).textContent=back ? "Other Deductions is a minus: they gave back "+money2(back)+" more than they took out. "+(/\btolls?\b|e-?z-?pass/i.test(E.detail.value) ? "It lists Tolls, but no amounts, so "+payerName(E.payer.value)+" has to say." : "") : "";
@@ -13938,8 +13948,8 @@ function stmtDialog(st, pre, file){
       f.addEventListener("click", ev=>{ const u=ev.target.closest("[data-sd-back]"); if(!u) return; E.other.value=u.dataset.sdBack; check(); E.other.focus(); });
       E.out.addEventListener("change", ()=>{ f._outSet=true; check(); }); E.back.addEventListener("change", ()=>{ if(E.back.value!=="tolls" && num(st && st.tollOut)){ E.tolls.value=""; f._tolls=false; } check(); });
       f.addEventListener("click", ev=>{ const u=ev.target.closest("[data-sd-tolls]"); if(!u) return; E.tolls.value=u.dataset.sdTolls; f._tolls=true; itsTolls(); check(); E.tolls.focus(); });
-      E.tolls.addEventListener("input", ()=>{ f._tolls=String(E.tolls.value).trim()!==""; itsTolls(); check(); });
-      E.ran.addEventListener("input", ()=>{ f._typed=String(E.ran.value).trim()!==""; fill(); check(); });
+      E.tolls.addEventListener("input", ()=>{ f._tolls=String(E.tolls.value).trim()!==""; itsTolls(); check(); }); E.tolls.addEventListener("blur", check);
+      E.ran.addEventListener("input", ()=>{ f._typed=String(E.ran.value).trim()!==""; fill(); check(); }); E.ran.addEventListener("blur", ()=>{ if(!f._typed){ fill(); check(); } });
       ["payer","weekEnd"].forEach(k=>E[k].addEventListener("change", ()=>{ fill(); check(); }));
       E.no.addEventListener("input", fill); f.addEventListener("change", ev=>{ if(ev.target.name==="swap") f._swap=ev.target.checked; });
       ["gross","fee","escrow","other","net","detail"].forEach(k=>E[k].addEventListener("input", check));
@@ -13960,7 +13970,7 @@ function stmtDialog(st, pre, file){
       let x=st || S.settlements.find(y=>y.id===id);
       const again=!st && !!x;
       if(!x){ x={id:id, created:now}; S.settlements.push(x); }
-      const det=E.detail.value.trim(), tl=num(E.tolls.value), among=tl>0 && (ot<0 ? E.back.value==="tolls" : E.out.checked) ? tl : 0;
+      const det=E.detail.value.trim(), tl=num(E.tolls.value) || (ot<0 && E.back.value==="tolls" ? -ot : 0), among=tl>0 && (ot<0 ? E.back.value==="tolls" : E.out.checked) ? tl : 0;
       /* routes typed are kept as routes (ran) and, for versions before 1.26.1, as dollars (billed) */
       const ranN=f._typed ? Math.max(0, Math.round(num(E.ran.value))) : 0, rate=stRate(pk);
       Object.assign(x, {payer:name, no:no, weekEnd:wk, mon:mon, paid:parseISO(E.paid.value) ? E.paid.value : "", ran:ranN ? String(ranN) : "", billed:ranN && rate ? (ranN*rate).toFixed(2) : "",
