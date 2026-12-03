@@ -2819,6 +2819,15 @@ body:has(.selbar) .toast{bottom:84px}
   "use strict";
   var log = [
   {
+    "version": "1.40.1",
+    "date": "2026-12-03",
+    "notes": [
+      "Financials › Overview: a statement now counts as what the company says it will pay, not as money received. A week counts as paid, and as cash, only once its deposit is matched in the bank's file, or you say you saw it in the bank, or you put the money in by hand.",
+      "A statement that isn't paid stays in What you're owed however old it is. A part paid leaves the rest owed.",
+      "Cash forecast: a statement's deposit is now Scheduled, not Verified, until it's in the bank. A deposit that may already be in your bank balance isn't counted again, and Careful leaves out statements past their pay day."
+    ]
+  },
+  {
     "version": "1.40.0",
     "date": "2026-12-03",
     "notes": [
@@ -3422,7 +3431,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.40.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.40.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -10186,11 +10195,16 @@ function bankDaily(){
 }
 /* a statement's day: the one it says, else its company's pay day for the week */
 function boStDay(st){ if(parseISO(st.paid)) return st.paid; const t=payerTerms(payerName(payerKey(st.payer))); return parseISO(st.mon) ? payDateOf(t, st.mon) : ""; }
-/* what the app knows came in and went out after the balance's day: statements, money put in, costs and drivers marked paid */
+/* (1.40.1) what came in for a statement: its deposit matched in the bank's file (all of it: the match is to the cent, for it or for the
+   weeks paid together), else what was said by hand to be seen in the bank (it may be less). A statement alone is what the company says
+   it will pay, never money that came in. c: cents */
+function stGot(st){ const l=rcBank().bySt.get(st.id); if(l) return {c:rcC(st.net), date:l.date, how:"bank"}; const p=rcProof(st.id); return p ? {c:Math.max(0, Math.round(p.amt||0)), date:p.date, how:"hand"} : null; }
+/* what the app knows came in and went out after the balance's day: deposits said by hand to be seen in the bank, money put in, costs and
+   drivers marked paid. (1.40.1) A statement isn't money in until its deposit is seen; one matched in the bank's file is in the balance */
 function boSince(b){
   const o={in:0, out:0}; if(!b) return o;
   const today=todayISO(), M=bankMatch(), hit=d=>!!parseISO(d) && d>b.on && d<=today;
-  S.settlements.forEach(st=>{ if(!M.bySt.has(st.id) && hit(boStDay(st))) o.in+=num(st.net); });
+  S.settlements.forEach(st=>{ if(M.bySt.has(st.id)) return; const p=rcProof(st.id); if(p && hit(p.date)) o.in+=Math.max(0, Math.round(p.amt||0))/100; });
   S.money.forEach(e=>{
     if(e.kind==="in"){ if(hit(e.date)) o.in+=num(e.amount); return; }
     if(e.kind!=="cost") return;
@@ -10199,14 +10213,14 @@ function boSince(b){
   });
   return o;
 }
-/* what companies paid in some days: the bank's deposits for the days its file covers, and what the app has for the rest. last: the
-   latest day it's known to */
+/* what companies paid in some days: the bank's deposits for the days its file covers, and for the rest, deposits said by hand to be seen
+   in the bank and money put in. (1.40.1) A statement alone isn't money received. last: the latest day it's known to */
 function boReceived(from, to){
   const all=bankAllLines(), M=bankMatch(), ds=all.map(l=>l.date).sort(), b0=ds[0]||"", b1=ds[ds.length-1]||"", ms=new Set(S.bank.filter(m=>m.lines.length).map(m=>m.id)), today=todayISO();
   const covered=d=>!!b0 && d>=b0 && d<=b1 && ms.has(d.slice(0, 7)), o={amt:0, last:b1, n:0};
   const add=(d, a)=>{ if(!parseISO(d) || d>today) return; if(d>o.last) o.last=d; if(d>=from && d<=to){ o.amt+=a; o.n++; } };
   all.forEach(l=>{ if(l.amt>0 && bankCatOf(l, M)==="pay") add(l.date, l.amt); });
-  S.settlements.forEach(st=>{ const d=boStDay(st); if(num(st.net)>0 && !M.bySt.has(st.id) && !covered(d)) add(d, num(st.net)); });
+  S.settlements.forEach(st=>{ if(M.bySt.has(st.id)) return; const p=rcProof(st.id); if(p && !covered(p.date)) add(p.date, Math.max(0, Math.round(p.amt||0))/100); });
   S.money.forEach(e=>{ if(e.kind==="in" && /^(pay|held|bonus):/.test(e.forKey||"") && !covered(e.date)) add(e.date, num(e.amount)); });
   o.amt=Math.round(o.amt*100)/100; return o;
 }
@@ -10221,23 +10235,32 @@ function boPayroll(){
   return {next:nx, list:list, due:Math.round(list.reduce((n, g)=>n+g.amt, 0)*100)/100, after:a.amt>0.5 ? a : null};
 }
 /* a company's pay for a week: paid or not, the day, and held. Its pay days (it) start with the routes running now, so a week before
-   those (drivers who've left since) goes by its statement or the money put in, and the company's terms */
+   those (drivers who've left since) goes by its statement or the money put in, and the company's terms. (1.40.1) Paid is money seen:
+   each statement's deposit in the bank's file or said by hand to be seen there, and money put in by hand for the week; a statement
+   alone is only what the company says it will pay. due: what the week should come to (its statements' deposits, else its expected pay);
+   got: what came in; part: some of it */
 function boPaid(pk, mon, it){
-  const sts=stmts(pk, mon), t=payerTerms(payerName(pk)), paid=sts.length>0 || sumIn("pay:"+pk+":"+mon).amt>0;
-  return {paid:paid, held:!paid && !!(it && it.held), date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : it ? it.date : payDateOf(t, mon)};
+  const sts=stmts(pk, mon), t=payerTerms(payerName(pk)), got=sts.reduce((n, st)=>{ const g=stGot(st); return n+(g ? g.c : 0); }, 0)/100+sumIn("pay:"+pk+":"+mon).amt;
+  const due=sts.length ? sts.reduce((n, st)=>n+Math.max(0, num(st.net)), 0) : it ? num(it.expected) : 0, paid=(sts.length>0 && due<=0.5) || (got>0.5 && got>=due-0.5);
+  return {paid:paid, part:!paid && got>0.5, got:Math.round(got*100)/100, due:Math.round(due*100)/100, held:!paid && got<=0.5 && !!(it && it.held), date:sts.length && parseISO(sts[0].paid) ? sts[0].paid : it ? it.date : payDateOf(t, mon)};
 }
-/* each week a company hasn't paid for yet: what its routes came to so far, and its pay day (none for a week it holds). A statement that's
-   in before its money (st) counts at what it deposits: its day is still to come, or the bank's file goes up to 5 days past it without
-   the deposit (one due on a Wednesday can be in the bank on the Friday) */
+/* each week a company hasn't paid for yet, and its pay day (none for a week it holds). (1.40.1) A statement is owed until its deposit is
+   seen (matched in the bank's file, or said by hand), however old: what's left of it after what was seen and the money put in by hand
+   for its week, so a part paid leaves the rest owed. A week with no statement: what its routes came to so far, less a part paid by hand,
+   on the same footing (before what the company takes out) */
 function boOwed(all, sch){
-  const out=[], today=todayISO(), M=bankMatch(), b=bankBal(), coming=st=>{ const d=boStDay(st); return num(st.net)>0 && !M.bySt.has(st.id) && !!parseISO(d) && (d>today || (!!b && !b.typed && d<=b.on && dayDiff(d, b.on)<=5)); };
+  const out=[], today=todayISO();
   sch.forEach((P, pk)=>{
     const at=new Map(P.items.filter(x=>x.kind==="pay").map(x=>[x.mon, x]));
     all.weeks.forEach(w=>{
-      const y=boPaid(pk, w.mon, at.get(w.mon)), rs=w.T.routes.filter(R=>!R.f.coming && payerKey(R.f.payer)===pk);
-      if(y.paid){ stmts(pk, w.mon).filter(coming).forEach((st, i)=>out.push({pk:pk, name:P.name, mon:w.mon, amt:num(st.net), n:i ? 0 : rs.reduce((n, R)=>n+(w.W.by.get(R.f.route)||0), 0), date:boStDay(st), st:true, sid:st.id, held:false, late:false, open:false})); return; }
-      const amt=Math.round(rs.reduce((n, R)=>n+(R.act.in||0)+(R.owed||0), 0)*100)/100; if(amt<1) return;
-      out.push({pk:pk, name:P.name, mon:w.mon, amt:amt, n:rs.reduce((n, R)=>n+(w.W.by.get(R.f.route)||0), 0), date:y.held ? "" : y.date, held:y.held, late:!y.held && y.date<today, open:addDays(w.mon, 5)>=today});
+      const y=boPaid(pk, w.mon, at.get(w.mon)), sts=stmts(pk, w.mon), rs=w.T.routes.filter(R=>!R.f.coming && payerKey(R.f.payer)===pk), n=rs.reduce((n, R)=>n+(w.W.by.get(R.f.route)||0), 0);
+      if(sts.length){ let man=sumIn("pay:"+pk+":"+w.mon).amt, first=true;
+        sts.forEach(st=>{ const net=num(st.net); if(!(net>0)) return; const g=stGot(st), seen=Math.min(net, (g ? g.c : 0)/100), use=Math.min(net-seen, man), rest=Math.round((net-seen-use)*100)/100; man-=use; if(rest<1) return;
+          const date=boStDay(st); out.push({pk:pk, name:P.name, mon:w.mon, amt:rest, got:Math.round((seen+use)*100)/100, n:first ? n : 0, date:date, st:true, sid:st.id, held:false, late:!!parseISO(date) && date<today, open:false}); first=false; });
+        return; }
+      if(y.paid) return;
+      const amt=Math.round(rs.reduce((n, R)=>n+(R.act.in||0)+(R.owed||0), 0)*100)/100, left=y.part && y.due>0 ? Math.round(amt*Math.max(0, 1-y.got/y.due)*100)/100 : amt; if(left<1) return;
+      out.push({pk:pk, name:P.name, mon:w.mon, amt:left, got:y.part ? y.got : 0, n:n, date:y.held ? "" : y.date, held:y.held, late:!y.held && y.date<today, open:addDays(w.mon, 5)>=today});
     });
   });
   return out.sort((a, b)=>(a.date||"9999").localeCompare(b.date||"9999"));
@@ -10322,9 +10345,9 @@ function boAnswers(D, g, payDay){
       : "In the bank as of "+(old<1 ? "today" : fmtDay(b.on, {month:"long", day:"numeric"})))+(old>3 ? ". That balance is "+old+" days old" : ""))+'</small>'
     : '<b class="none">Not in the app yet</b><button type="button" class="btn" data-act="bo-bal">Put in the balance</button>';
   /* when: the next deposit the forecast expects, after what the company takes out */
-  const F=cfRun(D, 30, "exp"), nx=F ? F.next : D.owed.filter(x=>x.date && !x.held).map(x=>({d:x.date<t ? t : x.date, v:rcC(x.amt), pk:x.pk, lbl:x.st ? "ver" : "est"}))[0], late=D.owed.filter(x=>x.late).length;
+  const F=cfRun(D, 30, "exp"), nx=F ? F.next : D.owed.filter(x=>x.date && !x.held).map(x=>({d:x.date<t ? t : x.date, v:rcC(x.amt), pk:x.pk, lbl:x.st ? "sch" : "est"}))[0], late=D.owed.filter(x=>x.late).length;
   const when=nx ? rcM(nx.v)+" "+(nx.d===t ? "today" : "on "+dl(nx.d)) : late ? "Late" : "Nothing due";
-  const whenS=nx ? payerName(nx.pk)+(nx.lbl==="ver" ? ", as its statement says" : ", about, after what it takes out")+(late ? ". "+plural(late, "week")+" late" : "") : late ? plural(late, "week")+" late, with no statement" : "No routes waiting to be paid";
+  const whenS=nx ? payerName(nx.pk)+(nx.lbl==="sch" ? ", as its statement says" : ", about, after what it takes out")+(late ? ". "+plural(late, "week")+" late" : "") : late ? plural(late, "week")+" late"+(D.owed.some(x=>x.late && x.st) ? ", not seen in the bank" : ", with no statement") : "No routes waiting to be paid";
   /* what's disputed: every open dispute, less what's come back */
   const open=S.disputes.filter(d=>dpLive(d).open), dis=open.reduce((n, d)=>n+dpLive(d).left, 0);
   /* the profit: this month so far, and since the work began */
@@ -10390,7 +10413,7 @@ function boAttn(D){
 const CF_SC=[["cons","Careful"],["exp","Expected"],["opt","Hopeful"]];
 const CF_DAYS=["7","14","30"];
 const CF_LBL={ver:"Verified", sch:"Scheduled", est:"Estimated"};
-const CF_SAY={cons:"Careful counts only money for work already done. It leaves out what’s disputed and corrections not in the bank yet.",
+const CF_SAY={cons:"Careful counts only money for work already done. It leaves out what’s late, what’s disputed and corrections not in the bank yet.",
   exp:"Expected also counts weeks that are late, corrections promised, and the routes still to run at the last weeks’ average.",
   opt:"Hopeful also counts every open dispute as paid with the company’s next deposit."};
 /* the day a company pays for a week: its pay schedule's, else its terms' */
@@ -10409,7 +10432,7 @@ function cfRun(D, days, sc){
   if(!D || D.cash==null) return null;
   if(!MNC) MNC=new Map(); const ck="cf|"+D.today+"|"+days+"|"+sc; if(MNC.has(ck)) return MNC.get(ck);
   const t=D.today, end=addDays(t, days), at=d=>d>t ? d : t, mv=[], P=payPlan(), careful=sc==="cons", hope=sc==="opt";
-  const N={unv:0, late:0, nLate:0, later:0, nLater:0, prom:0, dis:0, held:0};
+  const N={unv:0, late:0, nLate:0, later:0, nLater:0, prom:0, dis:0, held:0, lateSt:0, nLateSt:0, inBank:0, nInBank:0};
   const add=(d, v, lbl, k, t0, s, act, pk, ex)=>{ if(v && parseISO(d) && d<=end) mv.push({d:at(d), od:d, v:v, lbl:lbl, k:k, t:t0, s:s, act:act||"", pk:pk||"", ex:!!ex}); };
   /* money in: each statement in hand whose deposit isn't in the bank yet, and each week worked with no statement */
   D.owed.forEach(x=>{
@@ -10417,14 +10440,21 @@ function cfRun(D, days, sc){
     if(!parseISO(x.date) || x.date>end) return;
     if(x.st){
       const st=S.settlements.find(y=>y.id===x.sid), v=rcC(x.amt), cr=st ? S.recoveries.filter(r=>r.st===st.id && (r.kind==="credit" || r.kind==="offset") && !rcVerified(r)).reduce((n, r)=>n+Math.round(r.amt||0), 0) : 0, cut=careful ? Math.max(0, Math.min(cr, v)) : 0;
+      /* (1.40.1) a statement is what the company says it will deposit: scheduled, not verified, until its deposit is seen. One due by the
+         bank balance's day that nothing was seen of may be in that balance already: it's counted only when the bank's file goes past its
+         day with no deposit that may be it. One past its day is late, and Careful leaves it out */
+      if(x.date<=D.bal.on && !(x.got>=0.01) && !(st && rcBankLast()>=x.date && !rcNearDeposit(rcUnitOf(st), v))){ N.inBank+=v; N.nInBank++; return; }
+      if(x.late && careful){ N.lateSt+=v; N.nLateSt++; return; }
       N.unv+=cut;
-      add(x.date, v-cut, "ver", "dep", x.name+(st && st.no ? " statement "+st.no : " statement for "+weekRange(x.mon)), (x.date<t ? "Was due "+boDay(x.date)+", not in the bank yet" : "What its statement says it deposits")+(cut ? ". Less "+rcM(cut)+" in corrections, until they’re in the bank" : ""),
+      add(x.date, v-cut, "sch", "dep", x.name+(st && st.no ? " statement "+st.no : " statement for "+weekRange(x.mon)), (x.date<t ? "Was due "+boDay(x.date)+", not in the bank yet" : "What its statement says it deposits")+(x.got>=0.01 ? ". "+rcM(rcC(x.got))+" of it already seen in the bank" : "")+(cut ? ". Less "+rcM(cut)+" in corrections, until they’re in the bank" : ""),
         st ? 'data-act="rx-open" data-v="'+esc(rcUnitKeyOf(st))+'"' : "", x.pk);
       return;
     }
     const e=exSettle(x.pk, x.mon, []), so=e.none || e.net<=0 ? 0 : e.net, W=x.open && !careful ? cfWeekNet(x.pk, D) : null, full=W && W.a>so ? W.a : 0;
     let v=full || so, how=full ? "The routes so far and still to run this week, at the last "+plural(W.n, "week")+"’ average" : x.open ? "The routes so far this week, after what it takes out" : "What your rules and records say it should deposit";
+    /* (1.40.1) a week paid in part by hand: only what's left (what's left of the routes' own money is already less it) */
     if(!v){ v=rcC(x.amt); how="The routes’ own money, before what it takes out"; }
+    else if(x.got>=0.01){ v=Math.max(0, v-rcC(x.got)); how+=". Less the "+rcM(rcC(x.got))+" already put in as paid"; }
     if(x.late && careful){ N.late+=v; N.nLate++; return; }
     add(x.date, v, "est", "dep", x.name+" settlement for "+weekRange(x.mon), (x.late ? "Was due "+boDay(x.date)+". " : "")+how, 'data-act="rx-exp" data-v="'+esc(x.pk+"|"+x.mon)+'"', x.pk, !full && v===so);
   });
@@ -10446,7 +10476,7 @@ function cfRun(D, days, sc){
   });
   /* a sign-on bonus due in these days, when the deposit of its week doesn't have it already */
   if(!careful) D.sch.forEach((Ps, pk)=>Ps.items.forEach(it=>{ if(it.kind!=="bonus" || it.paid || !parseISO(it.date) || it.date<t || it.date>end) return;
-    if(mv.some(m=>m.k==="dep" && m.pk===pk && (m.ex || m.lbl==="ver") && mondayOf(m.od)===mondayOf(it.date))) return;
+    if(mv.some(m=>m.k==="dep" && m.pk===pk && (m.ex || m.lbl==="sch") && mondayOf(m.od)===mondayOf(it.date))) return;
     add(it.date, rcC(it.expected), "sch", "bonus", payerName(pk)+" sign-on bonus", plural((it.drivers||[]).length, "driver")+", under its terms", 'data-act="mn-pay" data-v="'+esc(it.key)+'"', pk); }));
   /* money out: the drivers' pay (each payday's still to pay; a period not over, at least an ordinary one; paydays after, an ordinary one
      while routes are running), the costs put in that aren't paid, and an ordinary day's costs */
@@ -10506,10 +10536,12 @@ function boForecast(D){
   const dn=F.day ? "Gas, tolls and other costs: about "+rcM(F.day)+" a day, taken out each day. Estimated from the bank’s last "+plural(D.daily.n, "day")+"." : "Gas, tolls and other day-to-day costs aren’t counted. Add the bank’s file to count them.";
   const Nn=F.N, X=D.rx||{}, held=esHeld(), nc=[Nn.unv ? rcM(Nn.unv)+" in corrections on statements, until they’re in the bank" : "", Nn.late ? rcM(Nn.late)+" for "+plural(Nn.nLate, "week")+" that "+(Nn.nLate===1 ? "is" : "are")+" late, with no statement" : "",
     Nn.later ? "about "+rcM(Nn.later)+" for routes still to run" : "", Nn.prom ? rcM(Nn.prom)+" in corrections promised" : "", Nn.dis ? rcM(Nn.dis)+" disputed" : "", X.found>=100 ? rcM(X.found)+" found short and not disputed yet" : "",
-    Nn.held ? rcM(Nn.held)+" for weeks held back" : "", held>0 ? rcM(held)+" in escrow: it’s yours, but not cash until it comes back" : ""].filter(Boolean);
+    Nn.held ? rcM(Nn.held)+" for weeks held back" : "", held>0 ? rcM(held)+" in escrow: it’s yours, but not cash until it comes back" : "",
+    Nn.lateSt ? rcM(Nn.lateSt)+" on "+plural(Nn.nLateSt, "statement")+" past "+(Nn.nLateSt===1 ? "its" : "their")+" pay day, not seen in the bank yet" : "",
+    Nn.inBank ? rcM(Nn.inBank)+" on "+plural(Nn.nInBank, "statement")+" due by the bank balance’s day and not matched: if "+(Nn.nInBank===1 ? "it" : "they")+" came in, "+(Nn.nInBank===1 ? "it’s" : "they’re")+" in that balance already" : ""].filter(Boolean);
   return head+segs+'<p class="fo-x bo-sub">'+esc(CF_SAY[sc])+'</p><p class="bo-cfa">'+said+'</p>'+figs+'<p class="fo-x">'+esc(dn)+'</p>'+list
     +(nc.length ? '<p class="fo-x"><b>Not counted:</b> '+esc(nc.join("; "))+'.</p>' : '')
-    +'<p class="fo-x bo-cfk">Verified: printed on a statement you have. Scheduled: owed for work done, or a cost you put in. Estimated: worked out from your rules and recent weeks.</p></section>';
+    +'<p class="fo-x bo-cfk">Verified: in the bank, the balance this starts from and money seen since. Scheduled: printed on a statement you have, owed for work done, or a cost you put in, and not in the bank yet. Estimated: worked out from your rules and recent weeks.</p></section>';
 }
 /* 4: each week's routes at the day rate, by the day it's paid for (by week with more than one company), solid once it's paid */
 function boTrend(D){
