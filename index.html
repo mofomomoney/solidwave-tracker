@@ -896,6 +896,22 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
 .dop-fg:empty{display:none}
 .dop-fg p{display:flex;align-items:flex-start;gap:9px;margin:0;font-size:15px;line-height:1.35;color:var(--text-dim)}
 .dop-fg svg.i{flex:0 0 auto;width:19px;height:19px}
+/* (1.41) a driver's fuel, an entry at a time: each a pill (a tap changes it, × deletes it), and a box that adds one */
+.dop-fu{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.dop-fu > .dop-g{flex:0 1 110px;min-width:84px} .dop-fu:empty{display:none}
+.dop-fe{display:inline-flex;align-items:stretch;height:36px;border:1px solid var(--border);border-radius:99px;background:var(--surface-2);overflow:hidden}
+.dop-fa{padding:0 4px 0 12px;font:600 15px var(--sans);font-variant-numeric:tabular-nums;color:var(--text);touch-action:manipulation}
+.dop-fx{display:grid;place-items:center;width:32px;border-left:1px solid var(--border);color:var(--text-dim);touch-action:manipulation}
+.dop-fx svg.i{width:15px;height:15px}
+.dop-fe .dop-g{width:110px;max-width:none} .dop-fe .dop-g .inp{height:100%;border:0;border-radius:99px;background:var(--surface)}
+@media (hover:hover){ .dop-fa:hover{color:var(--accent-strong)} .dop-fx:hover{color:var(--danger)} }
+/* (1.41) the day's date opens the calendar; on a phone Today is beside it */
+.dop-dl{position:relative;flex:1 1 auto;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:8px}
+.dop-dli{flex:0 0 auto;width:20px;height:20px;color:var(--accent-strong)}
+.dop-dl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:pointer}
+.dop-dl input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.dop-dl:focus-within{outline:2.5px solid var(--accent);outline-offset:2px}
+.dop-tdy{display:none}
 .dop-fg .warn{color:var(--warn)} .dop-fg .bad{color:var(--danger)}
 /* more than 8 drivers out that day: the panel takes the whole width and the cards sit side by side, heads-ups under it */
 .dop-w.many{grid-template-columns:minmax(0,1fr)}
@@ -1169,6 +1185,16 @@ button.zp-l{font:inherit;cursor:pointer}
 .rx-ea b{font-size:15.5px}
 .rx-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 20px;margin:6px 0 4px;padding:0;list-style:none}
 .rx-dg li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:4px 0;border-top:1px solid var(--border-soft);font-size:14.5px}
+/* (1.41) a statement's key figures, and its checks that passed folded under what needs you */
+.rx-kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:12px 0 2px}
+.rx-kf div{min-width:0} .rx-kf dt{font-size:13px;color:var(--text-dim)} .rx-kf dd{margin:2px 0 0;font:700 17px/1.3 var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
+.rx-kf dd.bad{color:var(--danger)} .rx-kf dd .rx-s{font-size:13px}
+.rx-dgp{margin:2px 0 4px}
+.rx-dgp > summary{display:flex;align-items:center;gap:8px;min-height:42px;border-top:1px solid var(--border-soft);font:600 14.5px var(--sans);color:var(--text-dim);cursor:pointer;list-style:none}
+.rx-dgp > summary::-webkit-details-marker{display:none}
+.rx-dgp > summary svg.i{width:17px;height:17px;color:var(--green)}
+.rx-dgp > summary::after{content:"Show";margin-left:auto;font-weight:600;color:var(--accent-strong)}
+.rx-dgp[open] > summary::after{content:"Hide"}
 .rx-wr{display:grid;grid-template-columns:minmax(0,1fr) 150px 130px 190px;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--border-soft);font-size:14.5px}
 .rx-wr.h{border-top:0;background:var(--header-bg);font-size:13px;font-weight:600;color:var(--text-dim);min-height:36px}
 .rx-wr .inp{height:36px}
@@ -1195,6 +1221,14 @@ button.zp-l{font:inherit;cursor:pointer}
   .rx-es > summary{grid-template-columns:minmax(0,1fr) auto 18px}
   .rx-es > summary > .rx-s{grid-column:1 / -1;grid-row:2;justify-self:start}
   .rx-dg{grid-template-columns:minmax(0,1fr)}
+  .rx-wr,.rx-xr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .rx-wr .rx-lx,.rx-xr > span:first-child{grid-column:1 / -1}
+  .rx-wr.h,.rx-xr.h{display:none}
+  .rx-xr .c{text-align:left}
+  .rx-wr > span[data-l]::before,.rx-xr > span[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--text-muted)}
+}
+/* (1.41) between a phone and a wide window, a statement's line-by-line tables stack each line as on a phone (the label ran into the amount) */
+@media (min-width:761px) and (max-width:1100px){
   .rx-wr,.rx-xr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .rx-wr .rx-lx,.rx-xr > span:first-child{grid-column:1 / -1}
   .rx-wr.h,.rx-xr.h{display:none}
@@ -2767,6 +2801,166 @@ body:has(.selbar) .toast{bottom:84px}
   .hk-ct > .ibtn{grid-row:1 / span 2}
   .hk-ct > .hk-v,.hk-ct > .hk-s{grid-column:3;margin-left:6px}
 }
+/* ---------- 1.41, the phone refined (the owner's brief, 2026-12-03: "a comprehensive mobile-first UI/UX refinement ... particularly on
+   iPhone"; "a cleaner interface must never come at the expense of operational efficiency") ---------- */
+@media (max-width:760px){
+  /* the bottom bar: Operations, Financials, Drivers, Fleet and More (Stores, Documents, Settings, the tutorial) */
+  .navbtn.nav-fin{display:flex}
+  .navbtn.nav-routes{display:none}
+  .rail .navbtn[data-nav="ops"]{order:1} .rail .navbtn.nav-fin{order:2} .rail .navbtn[data-nav="drivers"]{order:3} .rail .navbtn[data-nav="trucks"]{order:4} .rail .nav-more-w{order:5}
+  .navbtn{min-height:52px}
+  .main{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  /* the top: the page's name and what it's about on one line, its icons beside it, its buttons on a line under; search behind its icon */
+  .top{flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
+  .top > .grow{display:none}
+  .ttl{order:0;flex:1 1 0;min-width:0}
+  .ttl h1{font-size:19px;line-height:1.25}
+  .ttl .sub{display:block;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acts{display:contents}
+  .acts > .btn.icon{order:1}
+  .acts > .btn:not(.icon){order:3;min-height:38px;padding:0 12px;font-size:14px}
+  .top::after{content:"";order:2;flex:1 0 100%;height:0}
+  .top > .search{order:4;display:none;flex:1 0 100%;width:100%}
+  .top.q-on > .search{display:flex}
+  .search kbd{display:none}
+  .tut-banner{order:-1;flex:1 0 100%}
+  /* a page's tabs wrap onto a second line instead of sliding out of sight */
+  .ptabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}
+  .ptab{min-height:42px;padding:0 11px}
+  .page{padding:10px 10px 24px}
+  .ltabs{margin:0 -10px;padding:0 10px 4px}
+  .planner{margin:0 -10px}
+  .lp-btn{min-height:40px;padding:0 10px 0 12px;gap:6px;font-size:14.5px}
+  .bo-seg .seg-b{min-height:38px}
+  .bo-cfc{gap:6px}
+  /* Today: the date opens the calendar, so the panel's own title row gives way; tighter figures and cards, the same buttons */
+  .dop{padding:12px 12px 14px;border-radius:14px}
+  .dop-h{display:none}
+  .gs-left{margin:0 0 8px;font-size:13.5px}
+  .dop-pick{margin-top:0}
+  .dop-pick .lp-btn{min-height:42px}
+  .dop-day{margin:6px -4px 8px;gap:4px}
+  .dop-ar{margin:0}
+  .dop-day b{font-size:17px}
+  .dop-tdy{display:inline-flex;flex:0 0 auto}
+  .dop-ts{gap:8px}
+  .dop-t{min-height:0;padding:9px 11px 10px;gap:3px;border-radius:10px}
+  .dop-t span{font-size:12.5px;line-height:1.3}
+  .dop-t b{font-size:19px}
+  .dop-t b small{margin-left:6px;font-size:13px}
+  .dop-s{margin-top:14px;padding-top:12px}
+  .dop-sh{margin-bottom:10px;gap:2px 10px}
+  .dop-sh h3{font-size:16px}
+  .dop-city{font-size:13px}
+  .dop-sa .btn.sm{min-height:36px;font-size:14px}
+  .dop-cs{gap:10px}
+  .dop-c{padding:12px}
+  .dop-ch{gap:10px}
+  .dop-who{gap:9px}
+  .dop-who .av{width:36px!important;height:36px!important;font-size:13px!important}
+  .dop-nm b{font-size:16px;line-height:1.3}
+  .dop-nm small{font-size:13px;line-height:1.3}
+  .dop-p{padding:3px 9px;font-size:13px}
+  .dop-fs{margin-top:10px;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dop-fs > * > span:first-child{font-size:12.5px}
+  .dop-fs b{font-size:16px;line-height:26px}
+  .dop-fu{margin-top:8px}
+  .dop-fu > .dop-g{flex:0 1 104px;min-width:84px}
+  .dop-cl{min-width:0;flex:1 1 auto}
+  .dop-m{font-size:13px;padding:0 10px}
+  .dop-n{gap:5px}
+  .dop-n b{min-width:26px}
+  .dop-fu .dop-g .inp,.dop-fu .dop-g i{font-size:16px}
+  .dop-fu > .dop-g .inp{height:44px}
+  .dop-fu .dop-g i{line-height:44px}
+  .dop-fe{height:44px}
+  .dop-fa{padding:0 6px 0 14px;font-size:16px}
+  .dop-fx{width:40px}
+  .dop-fe .dop-g{width:104px}
+  .dop-cf{align-items:center;margin-top:10px;padding-top:10px}
+  .dop-cl{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:14px}
+  .dop-cl .hlink{min-height:32px}
+  .dop-n{flex-wrap:nowrap;width:auto;gap:6px;justify-content:flex-end}
+  .dop-m{order:0;flex:0 0 auto;margin:0 2px 0 0;padding:0 12px}
+  .dop-n b{min-width:30px;font-size:22px}
+  .dop-cf.zero .dop-cl{justify-content:center;gap:0}
+  .dop-cf.zero .dop-cl > span{line-height:1.35}
+  .dop-cf.zero .dop-cl .hlink{min-height:32px}
+  .dop-nt{margin-top:8px}
+  .dop-fg{margin-top:12px}
+  .dop-fg p{font-size:14px}
+  /* the filters used now and then behind Filters (the search, who pays and Clear filters stay out) */
+  .lfilters > #lq{flex:1 1 0;min-width:0;width:auto}
+  .lfilters:not(.lf-on) > .lp,.lfilters:not(.lf-on) > .seg,.lfilters > .grow{display:none}
+  .mw-bar:not(.lf-on) > #lp-operiod,.mw-bar:not(.lf-on) > #lp-otruck,.mw-bar:not(.lf-on) > #lp-odrv,.mw-bar:not(.lf-on) > #lp-ostat{display:none}
+  .lf-tog{flex:0 0 auto;min-height:44px;gap:6px}
+  .lf-tog[aria-expanded="true"]{border-color:var(--accent);color:var(--accent-strong)}
+  /* Settlements: the views as chips that wrap; a statement's top tighter, its buttons smaller, the standing note left out */
+  .rx-seg{display:flex;flex-wrap:wrap;gap:6px;width:100%;border:0;overflow:visible;background:transparent}
+  .rx-seg .seg-b{flex:0 1 auto;min-height:40px;padding:0 14px;border:1px solid var(--field-border);border-radius:99px;white-space:nowrap;background:var(--surface)}
+  .rx-seg .seg-b[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--accent-strong);color:var(--on-accent)}
+  .no-phone{display:none!important}
+  .rx-cat > summary{flex-wrap:wrap;gap:4px 10px}
+  .rx-cat > summary .rx-cn{flex:1 1 calc(100% - 40px);min-width:0}
+  .rx-cat > summary .rx-cv{order:3;flex:1 1 100%;display:flex;align-items:center;gap:10px}
+  .rx-cat > summary .rx-chev{order:2}
+  .op .mw-bar .btn{min-height:40px}
+  .op .mw-week .btn.icon{width:40px;min-height:40px}
+  .op-meta{font-size:13px}
+  .rx-au .fo-h{flex-direction:column;align-items:flex-start;gap:2px}
+  .rx-au .fo-h h2{font-size:18px}
+  .rx-au .fo-tag{font-size:13px}
+  .rx-acts{gap:6px;margin-top:10px}
+  .rx-acts .btn.sm{min-height:38px;padding:0 10px;font-size:13.5px}
+  .rx-kf{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .rx-kf dd{font-size:16px}
+  .rx-sum{font-size:15px}
+  .rx-au > .fo-tb + .rx-sub,.rx-au > .rx-sum + .rx-sub{display:none}
+  /* the money panels (Financials, Settlements): tighter, with every figure where it was */
+  .fo{padding:12px 12px 14px;border-radius:14px}
+  .fo-h h2,.fo-dr h2{font-size:18px}
+  .fo-tag{font-size:13px}
+  .fo-ms{gap:12px 12px}
+  .fo-m b{font-size:20px}
+  .fo-m span,.fo-m small{font-size:13px}
+  .bo-hero{margin-top:10px;padding:14px 14px 12px}
+  .bo-hero > b{font-size:30px}
+  .bo-hero span,.bo-hero small{font-size:13px;line-height:1.4}
+  .bo-hs{gap:10px 12px;margin-top:10px;padding-top:10px}
+  .bo-hs b{font-size:17px}
+  .bo-qa dt{font-size:13px}
+  .bo-ms{gap:12px}
+  .bo-ms .fo-m b{font-size:18px}
+  .bo-cfm b{font-size:18px}
+  .fo-x{font-size:14px}
+  /* dialogs: a sheet from the bottom of the part of the screen the keyboard leaves (--vvt, --vvh from the phone), its buttons in reach */
+  .dlg-scrim{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh);align-items:flex-end;padding:0}
+  .dlg{width:100%;max-height:calc(var(--vvh,100dvh) - 8px);border-radius:16px 16px 0 0;border-bottom:0}
+  .dlg > form{flex:1 1 auto;min-height:0}
+  .dlg-b{overscroll-behavior:contain}
+  .dlg-f{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  /* amounts line up */
+  .dop-fs b,.rx-kf dd,.bo-qa dd b,.fo-m b,.ws-big{font-variant-numeric:tabular-nums}
+  /* nothing important cut short: the top's line, names in lists and their groups, and the week's drivers wrap instead */
+  .ttl .sub{white-space:normal;overflow:visible;text-overflow:clip}
+  .lrows .lr-main > .lc-id,.lc-id.who > span,.lg-nm,.mw-t .rt{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+  .lg-tog{flex:1 1 auto}
+  .dop-fx{width:40px}
+  .dop-fa{padding:0 8px 0 12px}
+  .dop-fu > .dop-g{flex:0 1 88px;min-width:80px}
+  .rx-au > .rx-acts + .rx-sub{display:none}
+  .lf-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--on-tone);font:700 12px var(--sans)}
+}
+/* (1.41) a phone on its side: wider than a phone but short, so the side bar's buttons are smaller and the bar scrolls (every one in reach);
+   the notch's side kept clear */
+@media (min-width:761px) and (max-height:560px){
+  .rail{padding:8px 0 calc(8px + env(safe-area-inset-bottom));gap:2px;overflow-y:auto;overscroll-behavior:contain;padding-left:env(safe-area-inset-left)}
+  .brand{display:none}
+  .navbtn{min-height:48px;gap:2px;font-size:11px}
+  .navbtn svg.i{width:20px;height:20px}
+  .top{position:static}
+  .main{padding-right:env(safe-area-inset-right)}
+}
 @media (max-width:340px){
 }
 @media (prefers-reduced-motion:reduce){
@@ -2818,6 +3012,17 @@ body:has(.selbar) .toast{bottom:84px}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.41.0",
+    "date": "2026-12-03",
+    "notes": [
+      "Operations: fuel is now one entry at a time on each driver's card. Add it with + Fuel, tap an entry to change it, × to delete it, and Undo brings it back. The day's total shows with the driver's figures. The − and + for routes are as before.",
+      "On a phone: Financials is on the bottom bar (Stores moved under More). Search is behind the magnifier at the top, a page's buttons sit under its title, and tabs wrap instead of sliding out of sight. Tap the date on Today, or the calendar beside it, to pick a day.",
+      "Financials › Overview starts with the cash balance, then receivables, operating profit, disputes, upcoming obligations, the projected low for the next 14 days and the next settlement.",
+      "Settlements: each statement shows its key figures and what was found before its buttons, and checks that passed fold away. A pay date printed on a statement says reported; a deposit says confirmed only once it's in the bank or you say you saw it.",
+      "Forms on a phone open from the bottom and stay above the keyboard. Less-used filters sit behind a Filters button that shows how many are on."
+    ]
+  },
   {
     "version": "1.40.1",
     "date": "2026-12-03",
@@ -3431,7 +3636,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.40.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.41.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -5068,7 +5273,7 @@ function renderRail(){
   let h='<div class="brand" aria-hidden="true"><img src="brand/logo-dark.png" alt=""></div>';
   nav.forEach(n=>{
     const c=n[0]==="routes" ? storeIssues() : TAB_TYPE[n[0]] ? issuesOfType(TAB_TYPE[n[0]]) : 0;
-    h+='<button type="button" class="navbtn'+(n[0]==="money" ? " nav-fin" : "")+'" data-nav="'+n[0]+'"'+(VIEW===n[0]?' aria-current="page"':'')+'>'+ic(n[2])
+    h+='<button type="button" class="navbtn nav-'+n[0]+(n[0]==="money" ? " nav-fin" : "")+'" data-nav="'+n[0]+'"'+(VIEW===n[0]?' aria-current="page"':'')+'>'+ic(n[2])
       +'<span>'+n[1]+'</span>'
       +(c?'<span class="dot" aria-hidden="true">'+c+'</span><span class="sr">, '+plural(c,"open issue")+'</span>':'')+'</button>';
   });
@@ -5078,10 +5283,10 @@ function renderRail(){
     +'<button type="button" class="navbtn nav-set" data-nav="settings"'+(VIEW==="settings"?' aria-current="page"':'')+'>'
     +ic("settings")+'<span>Settings</span>'
     +(updReady() ? '<span class="upd" aria-hidden="true"></span><span class="sr">, a new version is ready</span>' : '')+'</button>'
-    /* a phone's bottom bar has room for five: Operations, Routes, Drivers, Fleet; Documents, Financials, Settings
-       and the tutorial are under More */
-    +'<span class="pm nav-more-w phone-only"><button type="button" class="navbtn nav-more" data-act="pm" data-v="nav:more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Documents, Financials, Settings, Tutorial"'
-    +(["money","settings","docs"].indexOf(VIEW)>=0 ? ' aria-current="page"' : '')+'>'+ic("dots")+'<span>More</span></button></span>';
+    /* a phone's bottom bar has room for five (1.41, the owner's brief: "Financials and Operations should always be accessible with one
+       tap"): Operations, Financials, Drivers, Fleet; Stores, Documents, Settings and the tutorial are under More */
+    +'<span class="pm nav-more-w phone-only"><button type="button" class="navbtn nav-more" data-act="pm" data-v="nav:more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Stores, Documents, Settings, Tutorial"'
+    +(["routes","settings","docs"].indexOf(VIEW)>=0 ? ' aria-current="page"' : '')+'>'+ic("dots")+'<span>More</span></button></span>';
   $("#rail").innerHTML=h;
 }
 
@@ -5119,6 +5324,8 @@ function renderTop(){
   }else{
     h1="Settings"; sub="Stages, look and backups";
   }
+  /* (1.41) on a phone, search is behind its icon (the box opens under the top line), beside Settings */
+  acts+='<button type="button" class="btn icon ghost phone-only q-btn" data-act="q-open" aria-label="Search drivers, stores, trucks and trailers" aria-expanded="'+($(".top") && $(".top").classList.contains("q-on"))+'">'+ic("search")+'</button>';
   acts+='<button type="button" class="btn icon ghost phone-only" data-nav="settings" aria-label="Settings"'+(VIEW==="settings"?' aria-current="page"':'')+'>'+ic("settings")+'</button>';
   $("#ttl").innerHTML='<h1>'+esc(h1)+'</h1><span class="sub">'+esc(sub)+'</span>';
   $("#acts").innerHTML=acts;
@@ -5902,10 +6109,14 @@ function listBase(t, skip){
 function listShown(t, base){ const u=LU(t); return (u.stage ? base.filter(e=>inStage(t, e, u.stage)) : base.filter(e=>!isClosed(e))).sort(SORT[t]); }
 function markMixed(root){ $$("input[data-mixed]", root).forEach(x=>{ x.indeterminate=true; }); }
 
+/* (1.41) on a phone, the filters used now and then (a list's store or vendor, state, list or board; a statement's period, truck, driver and
+   what to show) are behind Filters, which says how many are on; the search, "Paid by" and Clear filters stay out */
+let LFON=false;
+function lfTog(n){ return '<button type="button" class="btn sm phone-only lf-tog" data-act="lf-toggle" aria-expanded="'+LFON+'">Filters'+(n ? '<span class="lf-n">'+n+'<span class="sr"> on</span></span>' : '')+'</button>'; }
 function vList(t){
   return '<div class="lpage" data-list="'+t+'">'
     +'<div class="ltabs" id="lTabs" role="group" aria-label="Stage">'+vListTabs(t)+'</div>'
-    +'<div class="lfilters" id="lFilters" role="search" aria-label="'+esc("Find "+FLOWS[t].many)+'">'+vListFilters(t)+'</div>'
+    +'<div class="lfilters'+(LFON ? ' lf-on' : '')+'" id="lFilters" role="search" aria-label="'+esc("Find "+FLOWS[t].many)+'">'+vListFilters(t)+'</div>'
     +vNeedBar(t)
     +'<div id="lBody">'+vListBody(t)+'</div></div>';
 }
@@ -5929,6 +6140,7 @@ function vListTabs(t){
 function vListFilters(t){
   const u=LU(t), sf=stateFilter(), pick=t==="route" ? null : pickerOpts(t, "pick"), state=pickerOpts(t, "state");
   return '<input id="lq" class="inp lq" type="search" value="'+esc(u.q)+'" placeholder="'+esc(LIST_FIND[t])+'" aria-label="'+esc(LIST_FIND[t])+'" autocomplete="off">'
+    +lfTog((pick && u.pick ? 1 : 0)+(sf ? 1 : 0)+(t!=="route" && !listMode(t) ? 1 : 0))
     +(pick ? listPicker("pick", t==="truck" ? "Vendor" : "Store", pick, u.pick) : '')
     +listPicker("state", "State", state, sf)
     +((u.q || u.pick || sf) ? '<button type="button" class="btn sm" data-act="list-clear">Clear filters</button>' : '')
@@ -7904,7 +8116,8 @@ function pmItems(v){
     const sc=fcById(p[1]); if(!sc) return "";
     return pmItem("fc-rename", sc.id, "edit", "Rename")+pmItem("fc-copy", sc.id, "copy", "Make a copy")+pmItem("fc-del", sc.id, "trash", "Delete", true);
   }
-  if(p[0]==="nav") return pmItem("nav-go", "docs", "docs", "Documents")+pmItem("nav-go", "money", "dollar", "Financials")
+  /* (1.41) Financials is on the phone's bottom bar now; Stores is here */
+  if(p[0]==="nav") return pmItem("nav-go", "routes", "store", "Stores")+pmItem("nav-go", "docs", "docs", "Documents")
     +pmItem("nav-go", "settings", "settings", "Settings")+pmItem("tutorial", "", "cap", TUT.on ? "Stop the tutorial" : "Tutorial");
   if(p[0]==="doc"){
     const d=docById(p[1]); if(!d) return "";
@@ -10338,34 +10551,34 @@ function boSpan(D){
    when it comes, what's disputed, the payroll and costs due, the profit so far, whether the next two weeks are safe, and what needs
    attention. Each answer is worked out the same way as the part of the page that says more about it */
 function boAnswers(D, g, payDay){
-  const b=D.bal, p=D.pay, t=D.today, X=D.rx||{}, old=b ? dayDiff(b.on, t) : 0, moved=D.since.in>=0.01 || D.since.out>=0.01, dl=d=>fmtDay(d, {weekday:"short", month:"short", day:"numeric"});
+  const b=D.bal, p=D.pay, t=D.today, X=D.rx||{}, old=b ? dayDiff(b.on, t) : 0, moved=D.since.in>=0.01 || D.since.out>=0.01, dl=d=>fmtDay(d, {weekday:"short", month:"short", day:"numeric"}), md=d=>fmtDay(d, {month:"short", day:"numeric"});
   const qa=(q, a, s, c)=>'<div><dt>'+q+'</dt><dd><b'+(c ? ' class="'+c+'"' : '')+'>'+a+'</b>'+(s ? '<small>'+esc(s)+'</small>' : '')+'</dd></div>';
-  /* the cash: the bank's balance, and what the app knows came in and went out since */
-  const cash=b ? '<b>'+bo2(D.cash)+'</b><small>'+esc((moved ? "The bank’s "+money2(b.amt)+" on "+fmtDay(b.on, {month:"long", day:"numeric"})+", with "+[D.since.in>=0.01 ? money2(D.since.in)+" in" : "", D.since.out>=0.01 ? money2(D.since.out)+" out" : ""].filter(Boolean).join(" and ")+" in the app since"
-      : "In the bank as of "+(old<1 ? "today" : fmtDay(b.on, {month:"long", day:"numeric"})))+(old>3 ? ". That balance is "+old+" days old" : ""))+'</small>'
-    : '<b class="none">Not in the app yet</b><button type="button" class="btn" data-act="bo-bal">Put in the balance</button>';
-  /* when: the next deposit the forecast expects, after what the company takes out */
+  /* (1.41, the owner: "reducing excessive explanatory text and improving the hierarchy") the cash balance first and largest; then
+     receivables and operating profit, what's disputed and what's due out, the projected low and the next settlement, what needs you.
+     Each is worked out as before; the longer words are in the parts below (Business health keeps the profit since you began) */
+  const cash=b ? '<b>'+bo2(D.cash)+'</b><small>'+esc((moved ? "Bank "+money2(b.amt)+" on "+md(b.on)+[D.since.in>=0.01 ? ", +"+money2(D.since.in)+" received" : "", D.since.out>=0.01 ? ", "+money2(D.since.out)+" paid since" : ""].join("")
+      : "Bank balance as of "+(old<1 ? "today" : md(b.on)))+(old>3 ? " · "+old+" days old" : ""))+'</small>'
+    : '<b class="none">Not entered</b><button type="button" class="btn" data-act="bo-bal">Enter the bank balance</button>';
+  /* the next settlement the forecast expects, after what the company takes out */
   const F=cfRun(D, 30, "exp"), nx=F ? F.next : D.owed.filter(x=>x.date && !x.held).map(x=>({d:x.date<t ? t : x.date, v:rcC(x.amt), pk:x.pk, lbl:x.st ? "sch" : "est"}))[0], late=D.owed.filter(x=>x.late).length;
-  const when=nx ? rcM(nx.v)+" "+(nx.d===t ? "today" : "on "+dl(nx.d)) : late ? "Late" : "Nothing due";
-  const whenS=nx ? payerName(nx.pk)+(nx.lbl==="sch" ? ", as its statement says" : ", about, after what it takes out")+(late ? ". "+plural(late, "week")+" late" : "") : late ? plural(late, "week")+" late"+(D.owed.some(x=>x.late && x.st) ? ", not seen in the bank" : ", with no statement") : "No routes waiting to be paid";
-  /* what's disputed: every open dispute, less what's come back */
+  const when=nx ? rcM(nx.v)+" "+(nx.d===t ? "today" : "on "+dl(nx.d)) : late ? "Late" : "None due";
+  const whenS=nx ? payerName(nx.pk)+(nx.lbl==="sch" ? " · per statement" : " · estimated, after deductions")+(late ? " · "+plural(late, "week")+" late" : "") : late ? plural(late, "week")+" late"+(D.owed.some(x=>x.late && x.st) ? ", not confirmed in the bank" : ", no statement") : "No routes awaiting payment";
   const open=S.disputes.filter(d=>dpLive(d).open), dis=open.reduce((n, d)=>n+dpLive(d).left, 0);
-  /* the profit: this month so far, and since the work began */
   const m0=t.slice(0, 8)+"01", M=boRange(m0<D.first ? D.first : m0, t), pm=M.rev-M.spent, inc=D.attn.some(a=>a.cost);
-  /* two weeks: the careful forecast first; if only what's expected covers it, it says so */
+  /* the projected low: the careful forecast's lowest point in 14 days; short, it says when, and whether expected receipts cover it */
   const C=cfRun(D, 14, "cons"), E=cfRun(D, 14, "exp");
-  const safe=!C ? qa("Safe for two weeks?", "Needs the bank balance", "Put it in to see", "") : !C.short ? qa("Safe for two weeks?", "Yes", "At its lowest "+bo2(C.low.bal/100)+(C.low.d===t ? " today" : " on "+dl(C.low.d))+", counting only work already done", "good")
-    : E && !E.short ? qa("Safe for two weeks?", "Only if what’s expected comes", "Counting only work already done, "+rcM(-C.deep.bal)+" short on "+dl(C.deep.d), "warn")
-    : qa("Safe for two weeks?", "No", rcM(-(E || C).deep.bal)+" short on "+dl((E || C).deep.d)+(E ? ", even with what’s expected" : ""), "bad");
-  const due=Math.round(((p ? p.due || (g ? g.amt : 0) : 0)+D.bills)*100)/100, att=(D.rows||[]).length;
-  return '<div class="bo-hero"><span>Cash today</span>'+cash
-    +'<dl class="bo-hs bo-qa">'+qa("Owed to you", esc(rcM(X.total||0)), X.total>=100 ? "Before what companies take out"+(dis>=100 ? ". "+rcM(dis)+" of it disputed" : "") : "Nothing owed", "")
-    +qa("When it comes", esc(when), whenS, late && !nx ? "warn" : "")
-    +qa("Disputed", esc(rcM(dis)), open.length ? plural(open.length, "open dispute")+(X.promised>=100 ? ". "+rcM(X.promised)+" promised back" : "") : "No open disputes", "")
-    +(p ? qa("Payroll and costs due", esc(usd(due)), payDay+(D.bills>=0.01 ? ". "+usd(D.bills)+" in costs not paid" : ""), "") : '<div><dt>Payroll and costs due</dt><dd><button type="button" class="btn" data-act="ops-paysched">Set your payday</button>'+(D.bills>=0.01 ? '<small>'+esc(usd(D.bills)+" in costs not paid")+'</small>' : '')+'</dd></div>')
-    +qa("Operating profit", esc(usd(pm)), "This month so far, after every cost put in"+(inc ? " (some costs aren’t in yet)" : "")+". "+(D.profit<=-0.5 ? "A loss of "+usd(-D.profit) : usd(D.profit))+" since you began", pm<0 ? "bad" : "")
-    +safe
-    +qa("Needs attention", att ? esc(plural(att, "thing")) : "Nothing", att ? "Listed below" : "All clear", att ? "warn" : "good")+'</dl></div>';
+  const low=!C ? qa("Projected low, 14 days", "Needs bank balance", "", "") : !C.short ? qa("Projected low, 14 days", esc(bo2(C.low.bal/100)), (C.low.d===t ? "Today" : dl(C.low.d))+" · work already done", "good")
+    : E && !E.short ? qa("Projected low, 14 days", esc(bo2(C.low.bal/100)), "Short "+dl(C.deep.d)+" unless expected receipts arrive", "warn")
+    : qa("Projected low, 14 days", esc(bo2((E || C).deep.bal/100)), "Short "+dl((E || C).deep.d)+(E ? ", even with expected receipts" : ""), "bad");
+  const due=Math.round(((p ? p.due || (g ? g.amt : 0) : 0)+D.bills)*100)/100, att=(D.rows||[]).length, bills=D.bills>=0.01 ? usd(D.bills)+" unpaid bills" : "";
+  return '<div class="bo-hero"><span>Cash balance</span>'+cash
+    +'<dl class="bo-hs bo-qa">'+qa("Receivables", esc(rcM(X.total||0)), X.total>=100 ? "Before carrier deductions"+(dis>=100 ? " · "+rcM(dis)+" disputed" : "") : "None", "")
+    +qa("Operating profit", esc(usd(pm)), "Month to date"+(inc ? " · some costs not entered" : ""), pm<0 ? "bad" : "")
+    +qa("Disputed", esc(rcM(dis)), open.length ? plural(open.length, "open dispute")+(X.promised>=100 ? " · "+rcM(X.promised)+" promised" : "") : "None open", "")
+    +(p ? qa("Upcoming obligations", esc(usd(due)), "Payroll "+lowFirst(payDay)+(bills ? " · "+bills : ""), "") : '<div><dt>Upcoming obligations</dt><dd><button type="button" class="btn" data-act="ops-paysched">Set your payday</button>'+(bills ? '<small>'+esc(bills)+'</small>' : '')+'</dd></div>')
+    +low
+    +qa("Next settlement", esc(when), whenS, late && !nx ? "warn" : "")
+    +qa("Needs attention", att ? esc(plural(att, "item")) : "None", att ? "Listed below" : "All clear", att ? "warn" : "good")+'</dl></div>';
 }
 /* 1: the eight answers; the business's performance; the week so far; what to reconcile */
 function boPanel(D){
@@ -10446,7 +10659,7 @@ function cfRun(D, days, sc){
       if(x.date<=D.bal.on && !(x.got>=0.01) && !(st && rcBankLast()>=x.date && !rcNearDeposit(rcUnitOf(st), v))){ N.inBank+=v; N.nInBank++; return; }
       if(x.late && careful){ N.lateSt+=v; N.nLateSt++; return; }
       N.unv+=cut;
-      add(x.date, v-cut, "sch", "dep", x.name+(st && st.no ? " statement "+st.no : " statement for "+weekRange(x.mon)), (x.date<t ? "Was due "+boDay(x.date)+", not in the bank yet" : "What its statement says it deposits")+(x.got>=0.01 ? ". "+rcM(rcC(x.got))+" of it already seen in the bank" : "")+(cut ? ". Less "+rcM(cut)+" in corrections, until they’re in the bank" : ""),
+      add(x.date, v-cut, "sch", "dep", x.name+(st && st.no ? " statement "+st.no : " statement for "+weekRange(x.mon)), (x.date<t ? "Was due "+boDay(x.date)+", not in the bank yet" : "Net settlement per statement")+(x.got>=0.01 ? ". "+rcM(rcC(x.got))+" of it already seen in the bank" : "")+(cut ? ". Less "+rcM(cut)+" in corrections, until they’re in the bank" : ""),
         st ? 'data-act="rx-open" data-v="'+esc(rcUnitKeyOf(st))+'"' : "", x.pk);
       return;
     }
@@ -12099,6 +12312,9 @@ function setRunDay(rid, iso, ch){
   const d=Object.assign({}, x.days[iso]||{}, ch);
   delete d.at;
   ["st","by","who","gas","note","unpaid","paidIn","trips","stops"].forEach(k=>{ if(d[k]==null || String(d[k]).trim()==="") delete d[k]; });
+  /* (1.41) the day's fuel entries go with its total: a total set on its own (an older copy, the week) leaves no entries to disagree with it */
+  if(ch && ch.gas!==undefined && ch.fuel===undefined) delete d.fuel;
+  if(!Array.isArray(d.fuel) || !d.fuel.length || d.gas==null) delete d.fuel;
   if(d.st!=="two" || !(num(d.trips)>2)) delete d.trips;
   /* stops for the routes completed only */
   if(d.stops!=null){ const xs=String(d.stops).split(",").slice(0, tripsOf(d)); while(xs.length && xs[xs.length-1].trim()==="") xs.pop(); if(xs.length) d.stops=xs.join(","); else delete d.stops; }
@@ -12393,7 +12609,7 @@ function opsTop(){
   const day=opsDay(), rows=opsRows(day), o=opsSum(rows);
   return [fmtDay(day, {weekday:"long", month:"long", day:"numeric"}), plural(rows.filter(x=>x.st!=="off" && x.st!=="pre").length, "driver")+" out"].concat(o.todo ? [o.todo+" not marked yet"] : []).join(" · ");
 }
-function opsBar(){ return '<div class="mw-bar" id="lFilters" role="group" aria-label="Show">'+opsBarInner()+'</div>'; }
+function opsBar(){ return '<div class="mw-bar'+(LFON ? ' lf-on' : '')+'" id="lFilters" role="group" aria-label="Show">'+opsBarInner()+'</div>'; }
 function opsBarInner(){
   const u=OU(), today=todayISO();
   if(u.tab==="settle") return rxBar();
@@ -12535,8 +12751,11 @@ function vOpsToday(){
   const page=(inner, many)=>'<div class="dop-w'+(many ? ' many' : '')+'"><section class="dop" aria-labelledby="dopT"><div class="dop-h"><h2 id="dopT">Daily operations</h2>'
     +'<div class="dop-fl">'+opsDayTools()+'</div></div>'+gsLine()
     +'<div class="dop-pick" id="lFilters" role="group" aria-label="Which store">'+opsBarInner()+'</div>'
-    +'<div class="dop-day"><button type="button" class="dop-ar" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button><b>'+esc(fmtDay(day, said))+'</b>'
-    +'<button type="button" class="dop-ar" data-act="ops-day" data-v="1" aria-label="Next day">'+ic("chevR")+'</button></div>'
+    /* (1.41) the day's date opens the calendar too; on a phone it's where the calendar is, with Today beside it on another day */
+    +'<div class="dop-day"><button type="button" class="dop-ar" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button><span class="dop-dl"><b>'+esc(fmtDay(day, said))+'</b>'+ic("calendar", "dop-dli")
+    +'<input type="date" data-ops-date value="'+day+'" aria-label="'+esc(fmtDay(day, said)+": pick another day")+'"></span>'
+    +'<button type="button" class="dop-ar" data-act="ops-day" data-v="1" aria-label="Next day">'+ic("chevR")+'</button>'
+    +(day!==today ? '<button type="button" class="btn sm dop-tdy" data-act="ops-day" data-v="0">Today</button>' : '')+'</div>'
     +inner+'</section>'+(alerts ? '<div class="dop-side">'+alerts+'</div>' : '')+'</div>';
   if(!S.routes.some(r=>r.stage===runKey()))
     return page('<div class="board-hint">'+ic("pulse")+'<span><b>No drivers working yet.</b> Operations lists every driver who’s Active at a store (or Hired with a start date): one card each, every day they work.</span>'
@@ -12573,6 +12792,44 @@ function dopTruck(f){
   return [what, f.unit].filter(Boolean);
 }
 function dopGas(x){ return String(x.rd.gas==null ? "" : x.rd.gas).trim()!==""; }
+/* (1.41) a day's fuel, an entry at a time (the owner's brief: "Fuel is recorded daily and sometimes multiple times per day"): its entries
+   (fuel) and their total (gas), the number every figure reads. A day put in before 1.41, or by an older copy, whose entries don't come to
+   its total shows its total as one entry */
+function fuelList(rd){
+  const t=num(rd && rd.gas), xs=Array.isArray(rd && rd.fuel) ? rd.fuel.filter(e=>e && num(e.a)>0) : [];
+  if(xs.length && Math.abs(xs.reduce((n, e)=>n+num(e.a), 0)-t)<0.005) return xs.map(e=>({a:String(num(e.a)), at:e.at||0}));
+  return t>0 ? [{a:String(t), at:0}] : [];
+}
+/* the entries kept, the total with them, and a toast that takes it back. Only the card's fuel and the day's figures change where they are
+   (the page isn't drawn again), so a tap on − or + right after typing still lands */
+function fuelSet(rid, day, xs, say, keep){
+  const before=snap(), list=xs.filter(e=>num(e.a)>0).map(e=>({a:String(Math.round(num(e.a)*100)/100), at:e.at||Date.now()})), tot=Math.round(list.reduce((n, e)=>n+num(e.a), 0)*100)/100;
+  setRunDay(rid, day, {gas:list.length ? String(tot) : "", fuel:list}); save(); fuelPatch(rid, day); renderTop();
+  if(keep) refocus(keep);
+  toast(say, {undo:()=>restore(before)});
+}
+function fuelPatch(rid, day){
+  const u=OU(), rows=opsRows(day).filter(x=>!u.store || x.f.store===u.store), x=rows.find(y=>y.f.route===rid), key=rid+"|"+day, card=$('[data-card="'+key+'"]'), ts=$("#dopTs"), fg=$("#dopFg");
+  if(!x || !card){ renderPage(); return; }
+  const ran=tripsOf(x.rd)>0, d=opsDriver(x), full=d ? d.name : "No driver", tmp=document.createElement("div"), fb=$('[data-dopf="'+key+'"]', card), fu=$('[data-dopu="'+key+'"]', card);
+  if(fb){ tmp.innerHTML=dopFuelFig(x.rd, ran, key, full); fb.replaceWith(tmp.firstElementChild); }
+  if(fu){ tmp.innerHTML=dopFuel(x.rd, ran, key, full); fu.replaceWith(tmp.firstElementChild); }
+  if(ts) ts.innerHTML=dopTiles(rows);
+  if(fg) fg.innerHTML=dopFlags(rows, day);
+}
+/* a fuel amount typed in its box (added), or over an entry (changed; nothing takes it away) */
+function opsFuelBox(el){
+  const add=el.dataset.opsFuel!=null, p=String(add ? el.dataset.opsFuel : el.dataset.opsFe).split("|"), rid=p[0], day=p[1], i=+p[2], raw=String(el.value).trim(), v=Math.round(num(raw)*100)/100;
+  const rd=runDay(rid, day)||{}, xs=fuelList(rd), x=opsRows(day).find(y=>y.f.route===rid), who=x ? opsName(x) : "the driver", was=document.activeElement===el;
+  if(add){ if(!(v>0)){ el.value=""; return; } fuelSet(rid, day, xs.concat([{a:String(v), at:Date.now()}]), "Fuel "+money2(v)+" added for "+who+": "+money2(num(rd.gas)+v)+" on "+fmtDay(day), was ? '[data-ops-fuel="'+rid+"|"+day+'"]' : ""); return; }
+  if(!xs[i]){ fuelPatch(rid, day); return; }
+  if(raw==="" || !(v>0)){ const a=xs[i].a; xs.splice(i, 1); fuelSet(rid, day, xs, "Fuel "+money2(num(a))+" deleted for "+who); return; }
+  if(Math.abs(num(xs[i].a)-v)<0.005){ fuelPatch(rid, day); return; }
+  const from=xs[i].a; xs[i]={a:String(v), at:xs[i].at}; fuelSet(rid, day, xs, "Fuel "+money2(num(from))+" changed to "+money2(v)+" for "+who);
+}
+/* an entry's box left as it was, or Escape: back to the entry */
+document.addEventListener("focusout", ev=>{ const el=ev.target; if(!el || !el.dataset || el.dataset.opsFe==null) return; setTimeout(()=>{ if(document.contains(el)){ const p=el.dataset.opsFe.split("|"); fuelPatch(p[0], p[1]); } }, 0); });
+document.addEventListener("keydown", ev=>{ const el=ev.target; if(ev.key!=="Escape" || !el || !el.dataset || el.dataset.opsFe==null) return; ev.stopPropagation(); const p=el.dataset.opsFe.split("|"); fuelPatch(p[0], p[1]); }, true);
 /* a driver's day that's counted in stops: their store pays by the stop, or they do (the owner, 2026-12-02, of a screen that asked for routes
    at such a store: "if the store is stop based make sure the config when that store is selected changes to what makes sense") */
 function stopJob(x){ return x.f.stopRate>0 || driverStops(opsDriver(x)); }
@@ -12584,7 +12841,7 @@ function dopTiles(rows){
   /* all of them by the stop: the stops lead, with the routes beside them */
   const live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), byS=live.length>0 && live.every(stopJob), n=byS ? live.reduce((a, x)=>a+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((b, v)=>b+(v||0), 0), 0) : 0;
   return (byS ? t("Stops completed", n+'<small>'+o.routes+" of "+plural(of, "route")+'</small>', of && o.routes===of ? "good" : "") : t("Routes completed", o.routes+" / "+of, of && o.routes===of ? "good" : ""))+t("Revenue", usd(o.billed))
-    +t("Operating costs recorded", usd(cost))+t("Route contribution", usd(left), left>0 ? "good" : left<0 ? "bad" : "");
+    +t("Driver pay and fuel", usd(cost))+t("Route contribution", usd(left), left>0 ? "good" : left<0 ? "bad" : "");
 }
 /* what's still missing for the day, under the cards: fuel for a driver who ran, who missed and what that costs, who isn't marked */
 function dopFlags(rows, day){
@@ -12619,7 +12876,7 @@ function dopCard(x, day, nm){
   const fig=(lbl, val, cls, tip, id)=>'<div><span>'+lbl+'</span><b'+(id ? ' data-dop="'+id+'|'+key+'"' : '')+(cls ? ' class="'+cls+'"' : '')+(tip ? ' title="'+esc(tip)+'"' : '')+'>'+val+'</b></div>', none=st==="miss" ? "$0" : "–";
   h+='<div class="dop-fs">'+(ran && !f.rate && !f.stopRate ? fig("Revenue", "No day rate", "warn") : fig("Revenue", ran ? usd(dayIn(f, rd)) : none, ran || st==="miss" ? "" : "dim", "", "rev"))
     +(ran && !(x.c.est.driver>0) ? fig("Driver pay", d && (d.pay||{}).basis==="stop" && num(d.pay.rate)>0 ? "Enter stops" : "No pay rate", "warn", "", "pay") : fig("Driver pay", ran ? usd(x.c.est.driver) : none, ran || st==="miss" ? "" : "dim", how, "pay"))
-    +(st==="miss" ? fig("Fuel", "–", "dim") : '<label><span>Fuel</span><span class="dop-g'+(ran ? ' need' : '')+'"><input class="inp" inputmode="decimal" autocomplete="off" data-ops-gas="'+key+'" aria-label="'+esc("Fuel for "+full)+'" placeholder="Not entered" value="'+esc(rd.gas||"")+'"><i aria-hidden="true">$</i></span></label>')+'</div>';
+    +(st==="miss" ? fig("Fuel", "–", "dim") : dopFuelFig(rd, ran, key, full))+'</div>'+(st==="miss" ? '' : dopFuel(rd, ran, key, full));
   /* by the stop: the stops, a route at a time, with − and + or typed in. The first ones complete the route; none left takes it away. A
      second route has its own */
   if(stopJob(x)){ const sv=dayStops(rd), N=Math.max(1, n), ab=k=>' data-act="ops-s" data-k="'+k+'"'+at;
@@ -12633,11 +12890,24 @@ function dopCard(x, day, nm){
       +'<p class="dop-say" data-dop="say|'+key+'">'+esc(dopStopSay(f, rd, d))+'</p>'
       +'<div class="dop-nt"'+(rd.note ? '' : ' hidden')+'><input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="'+esc("Note for "+full)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div></article>'; }
   const step=(k, to, icon, label, off)=>'<button type="button" class="dop-b" data-act="ops-n" data-k="'+k+'" data-v="'+to+'"'+at+' aria-label="'+esc(label)+'"'+(off ? ' disabled' : '')+'>'+ic(icon)+'</button>';
-  return h+'<div class="dop-cf'+(ran ? '' : ' zero')+'"><div class="dop-cl"><span>Completed routes</span>'+(rd.note ? '' : '<button type="button" class="hlink" data-act="ops-note" aria-label="'+esc("Add a note for "+full)+'">Add a note</button>')+'</div>'
+  return h+'<div class="dop-cf'+(ran ? '' : ' zero')+'"><div class="dop-cl"><span><span class="no-phone">Completed routes</span><span class="phone-only">Routes</span></span>'+(rd.note ? '' : '<button type="button" class="hlink" data-act="ops-note" aria-label="'+esc("Add a note for "+full)+'">Add a note</button>')+'</div>'
     +'<div class="dop-n" role="group" aria-label="'+esc("Routes "+full+" completed")+'">'
     +(ran ? '' : '<button type="button" class="dop-m'+(st==="miss" ? " on" : "")+'" data-act="ops-set" data-v="miss"'+at+' aria-pressed="'+(st==="miss")+'">Missed</button>')
     +step("down", n-1, "minus", "One less route for "+full, n<1)+'<b>'+n+'</b>'+step("up", n+1, "plus", "One more route for "+full, n>=MAX_TRIPS)+'</div></div>'
     +'<div class="dop-nt"'+(rd.note ? '' : ' hidden')+'><input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="'+esc("Note for "+full)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div></article>';
+}
+/* (1.41) the card's fuel: the day's total among its figures; under them each entry (a tap changes it, × deletes it) and a box that adds one,
+   with the number keyboard */
+function fuelAmt(v){ v=num(v); return Math.abs(v-Math.round(v))<0.005 ? usd(v) : money2(v); }
+function dopFuelBox(key, full, need, more){ return '<span class="dop-g'+(need ? ' need' : '')+'"><input class="inp" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-ops-fuel="'+key+'" aria-label="'+esc((more ? "Add another fuel entry for " : "Add fuel for ")+full)+'" placeholder="'+(more ? "+ Fuel" : "Add fuel")+'"><i aria-hidden="true">$</i></span>'; }
+function dopFuelFig(rd, ran, key, full){
+  const xs=fuelList(rd), t=xs.reduce((n, e)=>n+num(e.a), 0);
+  return xs.length ? '<div data-dopf="'+key+'"><span>Fuel</span><b>'+fuelAmt(t)+'</b></div>' : '<label data-dopf="'+key+'"><span>Fuel</span>'+dopFuelBox(key, full, ran, false)+'</label>';
+}
+function dopFuel(rd, ran, key, full){
+  const xs=fuelList(rd);
+  return '<div class="dop-fu" role="group" aria-label="'+esc("Fuel for "+full)+'" data-dopu="'+key+'">'+(!xs.length ? '' : xs.map((e, i)=>'<span class="dop-fe"><button type="button" class="dop-fa" data-act="ops-fe" data-k="edit" data-i="'+i+'" data-v="'+key+'" aria-label="'+esc("Change the "+fuelAmt(e.a)+" fuel for "+full)+'">'+fuelAmt(e.a)+'</button>'
+    +'<button type="button" class="dop-fx" data-act="ops-fe" data-k="del" data-i="'+i+'" data-v="'+key+'" aria-label="'+esc("Delete the "+fuelAmt(e.a)+" fuel for "+full)+'">'+ic("x")+'</button></span>').join("")+dopFuelBox(key, full, false, true))+'</div>';
 }
 /* a route's stops: the first ones complete it, none left takes it away. The card is changed where it is (not drawn again), so a click on the
    next box lands; only when a second route comes or goes is the page drawn again */
@@ -12658,7 +12928,7 @@ function dopPatch(rid, day){
     put("pay", !ran ? "–" : x.c.est.driver>0 ? usd(x.c.est.driver) : d && (d.pay||{}).basis==="stop" && num(d.pay.rate)>0 ? "Enter stops" : "No pay rate", !ran ? "dim" : x.c.est.driver>0 ? "" : "warn");
     put("say", dopStopSay(x.f, x.rd, d)); put("pill", ran ? "Completed" : day>todayISO() ? "Not yet" : "Not marked", "dop-p "+(ran ? "good" : day>todayISO() ? "" : "warn"));
     const m=$(".dop-m", card), more=$(".dop-more", card), cf=$(".dop-cf", card), g=$(".dop-g", card);
-    if(m){ m.hidden=ran; if(!ran){ m.classList.remove("on"); m.setAttribute("aria-pressed", "false"); } } if(more) more.hidden=!ran; if(cf) cf.classList.toggle("zero", !ran); if(g) g.classList.toggle("need", ran);
+    if(m){ m.hidden=ran; if(!ran){ m.classList.remove("on"); m.setAttribute("aria-pressed", "false"); } } if(more) more.hidden=!ran; if(cf) cf.classList.toggle("zero", !ran); if(g) g.classList.toggle("need", ran && !fuelList(x.rd).length);
     $$("[data-ops-stops]", card).forEach(b=>{ const i=+b.dataset.opsStops.split("|")[2], t=ran && ds[i]!=null ? String(ds[i]) : ""; if(b.value!==t) b.value=t; b.placeholder=ran ? "?" : "0"; });
     $$('[data-act="ops-s"][data-k="down"]', card).forEach(b=>{ b.disabled=!ran; });
   }
@@ -12917,8 +13187,8 @@ function vOpsWeek(){
   const pd=opsPayWhen(mon, pk ? [pk] : pks, W.all);
   h+='<div class="mw-heads'+(pd ? ' pd' : '')+'">'
     +mnHead("green", "download", "Billed", usd(o.billed), plural(o.routes, "route")+(o.two ? " · "+tripWords(o.two, o.big) : ""), past ? plural(past, "day")+" not marked yet" : o.routes ? "Every day so far is marked" : "", past ? "bad" : "good", pd)
-    +mnHead("amber", "upload", "Pay and gas", usd(o.pay+o.gas), "pay "+usd(o.pay)+" · gas "+usd(o.gas), "", "")
-    +mnHead("blue", "dollar", "Kept", usd(o.left), "after pay and gas", "Before truck rent and "+(pks.length===1 ? esc(payerName(pks[0]))+"’s fees" : "fees"), "")
+    +mnHead("amber", "upload", "Driver pay and fuel", usd(o.pay+o.gas), "pay "+usd(o.pay)+" · fuel "+usd(o.gas), "", "")
+    +mnHead("blue", "dollar", "Route contribution", usd(o.left), "after driver pay and fuel", "Before truck rent and "+(pks.length===1 ? esc(payerName(pks[0]))+"’s fees" : "fees"), "")
     +'</div>';
   const cols='grid-template-columns:var(--op-lw,230px) repeat('+W.days.length+',minmax(78px,1fr)) 70px 96px 90px 80px';
   const cell=(x, main)=>{
@@ -13678,7 +13948,7 @@ function stmtDaysDialog(st, r, file){
   const line=(l, a, more)=>'<div class="ws-r"><span class="ws-n">'+l+'</span><span class="ws-a">'+a+'</span>'+(more||'')+'</div>', part=(ttl, total, rows)=>'<section><div class="ws-h"><h3>'+ttl+'</h3><b>'+total+'</b></div><div class="ws-list">'+rows+'</div></section>';
   dialog({title:isNew ? "Statement read from the PDF" : payerName(cur)+"’s statement"+(st.no ? " "+noText(st.no) : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-days" : "st-days-edit", wide:true, cls:"rmt",
     extra:isNew ? '' : '<button type="button" class="btn danger left" data-st-del>'+ic("trash")+'Delete</button>',
-    body:'<div class="rmt-top"><span>'+(sum.net>=0 ? "Deposited" : "Owed back")+'</span><b>'+money2(Math.abs(sum.net))+'</b><span>For '+esc(parseISO(one.from) && parseISO(one.to) ? d1(one.from)+" – "+fmtDay(one.to, {month:"short", day:"numeric", year:"numeric"}) : stFor(one))+'</span></div>'
+    body:'<div class="rmt-top"><span>'+(sum.net>=0 ? "Net payment" : "Owed back")+'</span><b>'+money2(Math.abs(sum.net))+'</b><span>For '+esc(parseISO(one.from) && parseISO(one.to) ? d1(one.from)+" – "+fmtDay(one.to, {month:"short", day:"numeric", year:"numeric"}) : stFor(one))+'</span></div>'
       +(isNew ? '<div class="two">'+mnFld("sr_payer", "Paid by", '<select id="sr_payer" name="payer" class="inp">'+names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===cur ? " selected" : "")+'>'+esc(x[1])+'</option>').join("")+'</select>') : '<div class="two">')
       +mnFld("sr_paid", "Paid on", '<input id="sr_paid" name="paid" type="date" class="inp" value="'+esc(st ? st.paid : r.paid)+'">')+(isNew ? '</div>' : '')
       +mnFld("sr_no", "Statement number", '<input id="sr_no" name="no" class="inp" autocomplete="off" value="'+esc(no0)+'">')+(isNew ? '' : '</div>')
@@ -14073,7 +14343,7 @@ function vOpsSettle(){
   const billed=W0.filter(w=>w.list).reduce((n, w)=>n+billedOf(pk, w.mon, w.list).amt, 0);
   const tr=all.filter(x=>num(x.trucks)>0 && num(x.escrow)>0).sort((a, b)=>b.mon.localeCompare(a.mon))[0], per=tr ? num(tr.escrow)/num(tr.trucks) : 0, tk=stmtTaken(all);
   h+='<div class="mw-heads">'
-    +mnHead("green", "download", "Deposited", usd(s.net), "from "+plural(stPays(pk).length, "statement"), billed ? usd(billed)+" for the routes you ran those weeks" : "", "")
+    +mnHead("green", "download", "Net settlements", usd(s.net), "from "+plural(stPays(pk).length, "statement"), billed ? usd(billed)+" for the routes you ran those weeks" : "", "")
     +mnHead("amber", "lock", "Held by "+name, usd(s.escrow), "escrow"+(per ? ", "+usd(per)+" an uncovered truck a week" : ""), s.escrow ? "Not counted as spent" : "", "")
     +mnHead("red", "upload", "Taken out", usd(s.fee+s.other), s.fee ? (rate ? (Math.round(rate*10000)/100)+"% " : "")+"fee "+money2(s.fee) : "", s.other<0 ? "Added: "+money2(-s.other) : s.other ? esc(tk ? capFirst(tk) : "Trucks and trailers")+": "+money2(s.other) : "", "")
     +'</div>';
@@ -14102,7 +14372,7 @@ function vOpsSettle(){
       +'<span class="dim">'+esc(due ? (late ? "Was due " : "Due ")+fmtDay(due) : "–")+'</span><span>'+esc(bt)+'</span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c">'+(hand ? money2(w.it.paid) : "")+'</span>'
       +'<span class="stc"><span class="'+ck[0]+'">'+esc(ck[1])+'</span></span></button>';
   };
-  h+='<div class="op-stw"><div class="mw-t op-st" role="table" aria-label="Statements"><div class="r h"><span>Week ending</span><span>Paid</span><span>Routes you ran</span><span class="c">Gross</span><span class="c">Fee</span><span class="c">Escrow</span><span class="c">Taken out</span><span class="c">Deposited</span><span>Check</span></div>'
+  h+='<div class="op-stw"><div class="mw-t op-st" role="table" aria-label="Statements"><div class="r h"><span>Week ending</span><span>Pay date (reported)</span><span>Routes you ran</span><span class="c">Gross</span><span class="c">Fee</span><span class="c">Escrow</span><span class="c">Taken out</span><span class="c">Net</span><span>Check</span></div>'
     +(W.length ? W.map(row).join("") : '<p class="op-none" style="padding:12px 16px">'+(W0.length ? "No weeks for what’s picked above." : "No weeks yet.")+'</p>')+'</div></div>';
   return h+'<p class="op-meta">Click a week to open its check, or to see what it should come to. Financials counts each statement: the gross as money in, the fee and what was taken out as money out, and escrow as held.'+(all.some(x=>stDays([x])) ? ' One that lists each store’s days can have all your stores or just one: each line goes to the store in that city, or the one you pick in its window.' : '')+'</p>';
 }
@@ -14174,7 +14444,7 @@ function stmtDialog(st, pre, file){
         +esc(num(d.ran) ? String(num(d.ran)) : num(d.billed) && stRate(guess) ? String(Math.round(num(d.billed)/stRate(guess))) : "")+'"><span class="fhelp" id="sd_ran_h"></span>')
       +'<div class="two">'+box("sd_gross", "gross", 'Gross <span class="req" aria-hidden="true">*</span>', d.gross)+box("sd_fee", "fee", "Admin fee", d.fee)+'</div>'
       +'<div class="two">'+box("sd_esc", "escrow", "Escrow", d.escrow, num(d.trucks) ? esc(plural(num(d.trucks), "uncovered truck")) : null)+box("sd_other", "other", "Other deductions", num(d.other)<0 ? "" : d.other, "")+'</div>'
-      +'<div class="two">'+box("sd_tolls", "tolls", "Tolls they added", d.tolls, "")+box("sd_net", "net", "Deposited", d.net)+'</div>'
+      +'<div class="two">'+box("sd_tolls", "tolls", "Tolls they added", d.tolls, "")+box("sd_net", "net", "Net settlement", d.net)+'</div>'
       +'<label class="ck-line" for="sd_out" id="sd_outw" hidden><input type="checkbox" id="sd_out" name="out"> The tolls are on top, not in the gross</label>'
       +'<label class="ck-line" for="sd_ref" id="sd_refw" hidden><input type="checkbox" id="sd_ref" name="ref"'+(st && st.back==="refund" ? ' checked' : '')+'> It wasn’t tolls: they paid back a charge they took out before</label>'
       +'<div id="sd_check" aria-live="polite"></div><div id="sd_rc"></div>'
@@ -15100,6 +15370,7 @@ function rxBar(){
   let h=many ? listPicker("opayer", "Paid by", (v==="over" || v==="disp" ? [{v:"*", name:"All companies", n:S.settlements.length}] : []).concat(ks.map(k=>({v:k, name:payerName(k), n:stPays(k).length}))), pk) : "";
   if(f){
     const ms=[...new Set(f.all.map(U=>U.weekEnd.slice(0, 7)))].sort().reverse(), cnt=p=>f.all.filter(U=>rxInPeriod(U.weekEnd, p)).length;
+    if(f.all.length>1) h+=lfTog((f.per ? 1 : 0)+(f.tk ? 1 : 0)+(f.dr ? 1 : 0)+(v==="list" && u.sst ? 1 : 0));
     if(f.all.length>1) h+=listPicker("operiod", "Period", [["","All time"],["4w","Last 4 weeks"],["13w","Last 13 weeks"],["year","This year"]].map(x=>({v:x[0], name:x[1], n:cnt(x[0])})).concat(ms.map(m=>({v:m, name:rxMonth(m), n:cnt(m)}))), f.per);
     const to=rxRelOpts(f.inP, "truck", "All trucks"), dr=rxRelOpts(f.inP, "driver", "All drivers");
     if(to.length>2) h+=listPicker("otruck", "Truck", to, f.tk); if(dr.length>2) h+=listPicker("odrv", "Driver", dr, f.dr);
@@ -15189,7 +15460,7 @@ function vRxOver(){
   let h='<section class="fo rx-over" aria-labelledby="rxOT"><div class="fo-h"><h2 id="rxOT">'+esc(pk==="*" ? "Every company’s statements" : payerName(pk)+"’s statements")+'</h2><span class="fo-tag">'+esc(plural(f.us.length, "statement")+(f.per ? ", "+lowFirst(f.per.length===7 ? rxMonth(f.per) : {"4w":"the last 4 weeks", "13w":"the last 13 weeks", year:"this year"}[f.per]) : ""))+'</span></div>'
     +'<p class="rx-sum">'+say+'</p><div class="rx-k">'
     +tile("exp", "Expected for routes run", rcM(K.exp), plural(K.routes, "route")+" you ran", "", "Worked out")
-    +tile("paid", "Paid for those routes", rcM(K.act), cov!=null ? cov+"% of it" : "", cov!=null && cov<99.99 ? "warn" : "", "On the statements")
+    +tile("paid", "Reported for those routes", rcM(K.act), cov!=null ? cov+"% of it" : "", cov!=null && cov<99.99 ? "warn" : "", "On the statements")
     +tile("found", "Differences not paid back", rcM(K.out), K.nFound+K.nD ? K.nFound+" found, "+K.nD+" disputed" : "None", K.out>0 ? "bad" : "")
     +tile("unpaid", "Routes not paid yet", rcM(K.unA), K.unN ? plural(K.unN, "route")+" marked as not paid" : "None marked", K.unN ? "bad" : "")
     +tile("ded", "Deductions to check", String(K.ded), K.dedA ? rcM(K.dedA)+" may be too much" : K.ded ? "Nothing to check them with yet" : "All checked")
@@ -15223,11 +15494,11 @@ function vRxOver(){
    decided. Every change is kept ---------- */
 const RX_HOW={printed:"Printed", worked:"Worked out from its rate and miles", typed:"Typed by you"};
 function rxRowId(k){ return "rxr-"+rcHash(k); }
-function vRxRow(U, r){
+function vRxRow(U, r, solo){
   const rv=r.rv, dp=r.dp, L=dp ? dpLive(dp) : null, k=esc(r.k), u=esc(U.key), ev=x=>esc(x);
   const num3='<dl class="rx-n"><div><dt>Expected</dt><dd>'+(r.exp!=null ? ev(rcM(r.exp)) : '–')+'</dd></div><div><dt>'+(r.side==="bank" ? "Seen" : "On the statement")+'</dt><dd>'+(r.act!=null ? ev(rcM(r.act)) : '–')+'</dd></div>'
     +'<div><dt>Difference</dt><dd'+(r.v>1 && ["diff","maybe"].indexOf(r.st)>=0 ? ' class="'+(r.st==="diff" ? "bad" : "warn")+'"' : '')+'>'+ev(rxDiffWords(r))+'</dd></div></dl>';
-  let h='<div class="rx-row" id="'+rxRowId(U.key+"|"+r.k)+'"><div class="rx-rh"><h4>'+ev(r.name)+'</h4>'+rcChip(r.st)+(L ? dpChip(L.st) : '')+'</div>'+num3;
+  let h='<div class="rx-row" id="'+rxRowId(U.key+"|"+r.k)+'">'+(solo ? (L ? '<div class="rx-rh">'+dpChip(L.st)+'</div>' : '') : '<div class="rx-rh"><h4>'+ev(r.name)+'</h4>'+rcChip(r.st)+(L ? dpChip(L.st) : '')+'</div>')+num3;
   if(r.calc) h+='<p class="rx-p"><b>How it’s worked out.</b> '+ev(r.calc)+'</p>';
   h+='<p class="rx-p"><b>Rule used.</b> '+ev(r.rule || "None: nothing in the app says what it should be")+'</p>';
   if((r.refs||[]).length) h+='<p class="rx-p"><b>On the statement.</b> '+ev(r.refs.map(t=>"“"+t+"”").join("; "))+'</p>';
@@ -15260,22 +15531,26 @@ function vRxRow(U, r){
 function vRxAudit(U){
   const R=rcCheck(U), b=R.base, st=U.st, dps=S.disputes.filter(d=>d.unit===U.key), sure=R.rows.filter(r=>r.st==="diff" && r.v>1), real=R.rows.filter(r=>r.side!=="bank");
   let h='<button type="button" class="hlink rx-back" data-act="rx-back" data-v="list">'+ic("chevL")+'All statements</button>';
-  h+='<section class="fo rx-au" aria-labelledby="rxAT"><div class="fo-h"><h2 id="rxAT">'+esc(rcStTitle(U))+'</h2><span class="fo-tag">'+esc(U.name+(U.paid ? ", paid "+rcDay(U.paid) : "")+(R.settled ? ", settled" : ""))+'</span></div>';
-  h+='<div class="rx-acts"><button type="button" class="btn sm" data-act="st-open" data-v="'+esc(st.id)+'">'+ic("edit")+'Edit its numbers</button>'
-    +(R.nOwe || R.nMay || dps.length ? '<button type="button" class="btn sm" data-act="rx-mail" data-v="u|'+esc(U.key)+'">'+ic("mail")+'Write '+esc(U.name)+' about it</button>' : '')
-    +'<button type="button" class="btn sm" data-act="rx-pack" data-v="u|'+esc(U.key)+'">'+ic("download")+'Save its evidence</button>'
-    +'<button type="button" class="btn sm" data-act="rx-snap" data-v="'+esc(U.key)+'">'+ic("lock")+'Keep this check</button></div>';
+  h+='<section class="fo rx-au" aria-labelledby="rxAT"><div class="fo-h"><h2 id="rxAT">'+esc(rcStTitle(U))+'</h2><span class="fo-tag">'+esc(U.name+(U.paid ? " · pay date "+rcDay(U.paid)+" (reported)" : "")+(R.settled ? " · settled" : ""))+'</span></div>';
+  const acts='<div class="rx-acts"><button type="button" class="btn sm" data-act="st-open" data-v="'+esc(st.id)+'">'+ic("edit")+'Edit statement</button>'
+    +(R.nOwe || R.nMay || dps.length ? '<button type="button" class="btn sm" data-act="rx-mail" data-v="u|'+esc(U.key)+'">'+ic("mail")+'Email '+esc(U.name)+'</button>' : '')
+    +'<button type="button" class="btn sm" data-act="rx-pack" data-v="u|'+esc(U.key)+'">'+ic("download")+'Export evidence</button>'
+    +'<button type="button" class="btn sm" data-act="rx-snap" data-v="'+esc(U.key)+'">'+ic("lock")+'Save snapshot</button></div>';
+  /* (1.41) its key figures first: base pay expected for the routes run and on the statement, what it deposits, and the deposit seen or not */
+  { const bk=R.rows.find(r=>r.k==="bank"), kf=(l, v, c)=>'<div><dt>'+l+'</dt><dd'+(c ? ' class="'+c+'"' : '')+'>'+v+'</dd></div>';
+    h+='<dl class="rx-kf">'+(b && b.exp!=null ? kf("Base pay expected", esc(rcM(b.exp))) : '')+(b && b.act!=null ? kf("Base pay on statement", esc(rcM(b.act)), b.v>1 ? "bad" : "") : '')
+      +kf("Net settlement", esc(rcM(R.sum.net)))+kf("Bank deposit", bk ? rcChip(bk.st, bk.st==="match" ? "Confirmed" : bk.st==="due" ? "Not due yet" : "Not confirmed") : '<span class="dim">None due</span>')+'</dl>'; }
   /* in one sentence: the base pay, then what was found */
   const bs=b && b.exp!=null && b.act!=null ? (b.v>1 ? "Base route pay is "+rcM(b.v)+" short of "+(b.routes ? "the "+plural(b.routes, "route")+" you ran" : "the routes you ran")+"." : b.v<-1 ? "Base route pay is "+rcM(-b.v)+" more than the routes you ran." : "Base route pay matches the routes you ran.") : "";
   h+='<p class="rx-sum">'+esc(bs+" "+[R.nOwe ? plural(R.nOwe, "confirmed difference")+" ("+rcM(R.owed)+")" : "", R.nMay ? plural(R.nMay, "possible difference")+" ("+rcM(R.maybe)+")" : "", R.nChk ? plural(R.nChk, "thing")+" to check" : ""].filter(Boolean).join(", ").replace(/^./, c=>c.toUpperCase())+(R.nOwe || R.nMay || R.nChk ? "." : bs ? "Nothing else found." : "Nothing found."))+'</p>';
   if(b && b.cov!=null){ const c=Math.max(0, Math.min(100, b.cov)); h+='<div class="fo-tl"><span>Base pay covered</span><b>'+esc(b.cov+"%")+'</b></div><div class="fo-tb rx-tb" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+c+'" aria-label="Base pay covered"><span style="width:'+c+'%"></span></div>'; }
-  h+='<p class="fo-x rx-sub">A difference is confirmed only when your own records, or contract rules you’ve checked, say what it should be. The rest are possible, or need checking: nothing is assumed wrong.</p>';
+  h+=acts+'<p class="fo-x rx-sub">A difference is confirmed only when your own records, or contract rules you’ve checked, say what it should be. The rest are possible, or need checking: nothing is assumed wrong.</p>';
   h+=vRxGlance(U, R);
   /* each kind, opened when there's something in it */
   RC_CATS.forEach(c=>{ const rs=R.rows.filter(r=>r.cat===c[0]); if(!rs.length) return;
     const rank=s=>["diff","maybe","check","due","over","fine","rec","match","none"].indexOf(s), worst=rs.slice().sort((a, b)=>rank(a.st)-rank(b.st))[0].st, open=["diff","maybe","check"].indexOf(worst)>=0;
     const sum=rs.filter(r=>["diff","maybe"].indexOf(r.st)>=0 && r.v>1).reduce((n, r)=>n+r.v, 0);
-    h+='<details class="rx-cat"'+(open ? ' open' : '')+'><summary><span class="rx-cn">'+esc(c[1])+'</span><span class="rx-cv">'+rcChip(worst)+(sum ? '<b class="'+(worst==="diff" ? "bad" : "warn")+'">'+esc(rcM(sum))+'</b>' : '')+'</span>'+ic("chevD", "rx-chev")+'</summary>'+rs.map(r=>vRxRow(U, r)).join("")+'</details>'; });
+    h+='<details class="rx-cat"'+(open ? ' open' : '')+'><summary><span class="rx-cn">'+esc(c[1])+'</span><span class="rx-cv">'+rcChip(worst)+(sum ? '<b class="'+(worst==="diff" ? "bad" : "warn")+'">'+esc(rcM(sum))+'</b>' : '')+'</span>'+ic("chevD", "rx-chev")+'</summary>'+rs.map(r=>vRxRow(U, r, rs.length===1 && r.name===c[1])).join("")+'</details>'; });
   h+=vRxInspect(U, R)+'</section>';
   /* (1.40) its truck, trailer and other deduction lines, line by line */
   h+=vRxWs(U, R);
@@ -15578,7 +15853,10 @@ function vRxGlance(U, R){
     ["Trucks and trailers", eq.length ? rcWorst(eq) : wsEq && wsSt ? wsSt[0] : "none", eq.length ? "" : wsEq && wsSt ? wsSt[1] : "None on it"],
     ["Tolls paid back", st(row("tolls")), row("tolls") ? "" : "None on it"], ["Corrections for disputes", adj.length ? rcWorst(adj) : "none", adj.length ? (adj.every(r=>r.st==="rec") ? "All tied" : plural(adj.filter(r=>r.st!=="rec").length, "not tied")) : "None on it"],
     ["The deposit", st(row("bank")), row("bank") ? "" : "Nothing to deposit"]];
-  return '<h3 class="rx-h3">Its checks at a glance</h3><ul class="rx-dg">'+xs.map(x=>'<li><span>'+esc(x[0])+'</span>'+rcChip(x[1], x[2] || "")+'</li>').join("")+'</ul>';
+  /* (1.41) what needs you first; the checks that passed, or aren't on it, folded away (the deposit always shows) */
+  const li=x=>'<li><span>'+esc(x[0])+'</span>'+rcChip(x[1], x[2] || "")+'</li>', top=xs.filter(x=>x[0]==="The deposit" || ["match","fine","rec","none"].indexOf(x[1])<0), rest=xs.filter(x=>top.indexOf(x)<0);
+  return '<h3 class="rx-h3">Its checks at a glance</h3><ul class="rx-dg">'+top.map(li).join("")+'</ul>'
+    +(rest.length ? '<details class="rx-dgp"><summary>'+ic("checkCircle")+'<span>'+esc(plural(rest.length, "check")+" passed or not on it")+'</span></summary><ul class="rx-dg">'+rest.map(li).join("")+'</ul></details>' : '');
 }
 /* the deductions worksheet: each line, what the rules expect, its amount (typed, or printed), where the amount is from, and verified or not */
 function rxWsSaid(c){ return c<0 ? rcM(-c)+" added back" : rcM(c)+" taken out"; }
@@ -15626,7 +15904,7 @@ function vRxExpAct(U, R){
   let h='<section class="fo" aria-labelledby="rxXT2"><div class="fo-h"><h2 id="rxXT2">What it should have come to</h2></div>'
     +'<p class="fo-x rx-sub">'+esc((K ? "Worked out when it came in, "+rcAt(K.at)+", from the routes you ran, your records and the rules then." : "Worked out now from the routes you ran, your records and the rules: no copy was kept when it came in.")+(P.some(p=>p.src==="history") ? " An estimate is from its earlier statements, so a difference there may not be one." : ""))+'</p>'
     +'<div class="rx-xt" role="table" aria-label="What it should have come to"><div class="rx-xr h" role="row"><span role="columnheader">Part</span><span role="columnheader" class="c">Expected</span><span role="columnheader" class="c">On the statement</span><span role="columnheader" class="c">Difference</span></div>'
-    +L.map(line).join("")+'<div class="rx-xr t" role="row"><span role="cell">Deposited</span><span role="cell" class="c" data-l="Expected">'+esc((use.est ? "About " : "")+rcM(use.net))+'</span><span role="cell" class="c" data-l="On the statement">'+esc(rcM(A.net))+'</span>'+cell(nr, nv)+'</div></div>';
+    +L.map(line).join("")+'<div class="rx-xr t" role="row"><span role="cell">Net settlement</span><span role="cell" class="c" data-l="Expected">'+esc((use.est ? "About " : "")+rcM(use.net))+'</span><span role="cell" class="c" data-l="On the statement">'+esc(rcM(A.net))+'</span>'+cell(nr, nv)+'</div></div>';
   if(K && Math.abs(K.net-N.net)>1) h+='<p class="fo-x">'+esc("Worked out again now, it would come to "+rcM(N.net)+": a rule or your records changed since it came in. What was kept then is used here.")+'</p>';
   return h+'</section>';
 }
@@ -15686,7 +15964,8 @@ function boOwedPanel(D){
     +li("text-muted", "Weeks held back", X.held, "Held by the company until later")+li("amber", "Disputed: paid short", X.dPay, "Not cash until it’s paid back")+li("amber", "Disputed: too much taken out", X.dDed, "Not cash until it’s paid back")
     +li("danger", "Found short, not disputed yet", X.found, plural(X.nFound, "difference"))+li("accent", "Corrections promised", X.promised, "Said they’d correct it")+li("accent", "Corrections on statements, not in the bank yet", X.wait, "Counted once the deposit is seen");
   const earned=D.all.rev, got=boReceived(D.first, D.today).amt, dis=X.dPay+X.dDed, att=(D.rows||[]).length;
-  const say="Earned since you began: "+usd(earned)+". Received: "+usd(got)+". Still owed: "+rcM(X.total)+(dis>=1 ? ", "+rcM(dis)+" of it disputed" : "")+". Earned and still owed are before what the companies take out. Recovered: "+rcM(X.recAll)+". "+(att ? plural(att, "thing")+" to look at below." : "Nothing to look at.");
+  /* (1.41) shorter: the same figures */
+  const say="Earned since you began "+usd(earned)+" · received "+usd(got)+" · still owed "+rcM(X.total)+(dis>=1 ? " ("+rcM(dis)+" disputed)" : "")+" · recovered "+rcM(X.recAll)+". Earned and owed are before carrier deductions."+(att ? " "+plural(att, "item")+" to review below." : "");
   return '<section class="fo" aria-labelledby="boO"><div class="fo-h"><h2 id="boO">What you’re owed</h2><b class="rx-tot">'+esc(rcM(X.total))+'</b></div><p class="fo-x bo-sub">'+esc(say)+'</p>'
     +(rows ? '<ul class="fo-lg rx-ow">'+rows+'</ul>' : '<p class="fo-x">Nothing owed to you.</p>')
     +(X.recAll>=1 ? '<p class="fo-x">Recovered on disputes, apart from the above: '+esc(rcM(X.recM))+' this month, '+esc(rcM(X.recAll))+' in all. <button type="button" class="hlink" data-act="rx-goto" data-v="disp">See the disputes</button></p>' : '')+'</section>';
@@ -16143,7 +16422,7 @@ function rxAct(a, el, v){
     case "rx-dpnew": rxDpNew(d0.u, d0.k); break;
     case "rx-miles": rxMilesDialog(d0.u); break;
     case "rx-proof": rxProofDialog(v); break;
-    case "rx-snap": { const U=rcUnitByKey(v); if(!U) break; const before=snap(), A=rcSnap(U, "hand"); if(!A){ toast("This check is kept already, just as it is."); break; } save(); render(); toast("Kept as it is now.", {undo:()=>restore(before)}); break; }
+    case "rx-snap": { const U=rcUnitByKey(v); if(!U) break; const before=snap(), A=rcSnap(U, "hand"); if(!A){ toast("A snapshot of this check is saved already."); break; } save(); render(); toast("Snapshot saved.", {undo:()=>restore(before)}); break; }
     case "rx-mail": { if(v==="sel"){ const ds=[...RC_SEL].map(id=>S.disputes.find(x=>x.id===id)).filter(Boolean); if(!ds.length) break; const pks=new Set(ds.map(d=>payerKey(d.payer))); if(pks.size>1){ toast("Pick disputes with one company: an email goes to one."); break; } rxMailDialog({ds:ds}); break; }
       if(d0.m==="d"){ const d=D(); if(d) rxMailDialog({ds:[d].concat(d.group ? S.disputes.filter(x=>x.group===d.group && x!==d && dpLive(x).open) : [])}); break; }
       const U=rcUnitByKey(String(v||"").replace(/^u\|/, "")); if(U) rxMailDialog({U:U}); break; }
@@ -17901,7 +18180,7 @@ function closeResults(){
 }
 function pickResult(i){
   const r=results[i]; if(!r) return;
-  $("#q").value=""; closeResults(); $("#q").blur();
+  $("#q").value=""; closeResults(); $("#q").blur(); qShut();
   if(r.type==="doc") openViewer(r.e); else if(r.type==="task") taskDialog(r.e, {day:r.day}); else if(r.type==="trailer") trailerDialog(r.e); else openSheet(r.type, r.e.id);
 }
 function searchKey(ev){
@@ -17912,6 +18191,11 @@ function searchKey(ev){
   else if(ev.key==="Escape"){ ev.preventDefault(); if(q.value){ q.value=""; closeResults(); } else q.blur(); }
 }
 function scrollRes(){ const el=$("#res-"+resIdx); if(el) el.scrollIntoView({block:"nearest"}); }
+/* (1.41) a phone's search box closes when it's left empty, or after a pick */
+function qShut(){ const top=$(".top"), b=$(".q-btn"); if(top) top.classList.remove("q-on"); if(b) b.setAttribute("aria-expanded", "false"); }
+document.addEventListener("focusout", ev=>{ if(!ev.target || ev.target.id!=="q") return; setTimeout(()=>{ const q=$("#q"); if(q && document.activeElement!==q && !q.value.trim()) qShut(); }, 200); });
+/* (1.41) a phone's keyboard: the part of the screen it leaves, so a dialog sits in it with its buttons in reach */
+if(window.visualViewport){ const vv=window.visualViewport, vvPut=()=>{ const r=document.documentElement.style; r.setProperty("--vvh", Math.round(vv.height)+"px"); r.setProperty("--vvt", Math.round(vv.offsetTop)+"px"); }; vv.addEventListener("resize", vvPut); vv.addEventListener("scroll", vvPut); vvPut(); }
 
 /* ============================================================
    BACKUP, EXAMPLE DATA, ERASE
@@ -18655,6 +18939,12 @@ function onAct(el, ev){
     case "ops-n": { const r=el.dataset.r, d=el.dataset.d, n=Math.max(0, Math.min(MAX_TRIPS, Math.round(+v)||0)), k=n<1 ? "up" : n>=MAX_TRIPS ? "down" : el.dataset.k;
       opsMark(r, d, n<1 ? "" : n<2 ? "done" : "two", '[data-act="ops-n"][data-k="'+k+'"][data-r="'+r+'"][data-d="'+d+'"]', n); break; }
     case "ops-s": { const i=+el.dataset.i||0, rd=runDay(el.dataset.r, el.dataset.d)||{}, cur=i<tripsOf(rd) ? dayStops(rd)[i]||0 : 0; opsStops(el.dataset.r, el.dataset.d, i, Math.max(0, cur+(el.dataset.k==="up" ? 1 : -1))); break; }
+    /* (1.41) a fuel entry: changed in its own box where it is, or deleted (Undo brings it back) */
+    case "ops-fe": { const p=String(v).split("|"), rid=p[0], day=p[1], i=+el.dataset.i||0, xs=fuelList(runDay(rid, day)||{}); if(!xs[i]) break;
+      if(el.dataset.k==="del"){ const a=xs[i].a, x=opsRows(day).find(y=>y.f.route===rid); xs.splice(i, 1); fuelSet(rid, day, xs, "Fuel "+fuelAmt(a)+" deleted for "+(x ? opsName(x) : "the driver")); break; }
+      const box=el.closest(".dop-fe"); if(!box) break;
+      box.innerHTML='<span class="dop-g"><input class="inp dop-fei" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-ops-fe="'+esc(rid+"|"+day+"|"+i)+'" aria-label="'+esc(el.getAttribute("aria-label")||"Fuel")+'" value="'+esc(xs[i].a)+'"><i aria-hidden="true">$</i></span>';
+      const inp=box.querySelector("input"); if(inp){ inp.focus(); inp.select(); } break; }
     case "ops-note": { const c=el.closest(".dop-c"), b=c && $(".dop-nt", c); if(b){ b.hidden=false; el.hidden=true; $(".inp", b).focus(); } break; }
     case "ops-rest": { const sk=el.dataset.s||"", rows=opsRows(v).filter(x=>(x.f.store||"")===sk && !x.st); if(!rows.length) break;
       const before=snap(); rows.forEach(x=>setRunDay(x.f.route, v, {st:"done"})); save(); renderPage(); renderTop();
@@ -18728,6 +19018,9 @@ function onAct(el, ev){
     case "opt-set": if(e && el.dataset.k) optSet(el.dataset.k, v||""); break;
     case "flow-edit": flowDialog(v || t); break;
     case "pm": if(PMB===el) pmClose(true); else pmOpen(el); break;
+    case "lf-toggle": { LFON=!LFON; const b=$("#lFilters"); if(b) b.classList.toggle("lf-on", LFON); el.setAttribute("aria-expanded", String(LFON)); break; }
+    /* (1.41) a phone's search: its icon opens the box and puts the keyboard in it; again closes it */
+    case "q-open": { const top=$(".top"), on=!top.classList.contains("q-on"); top.classList.toggle("q-on", on); el.setAttribute("aria-expanded", String(on)); if(on) $("#q").focus(); else { $("#q").value=""; closeResults(); } break; }
     case "auto-go": focusTarget(AUTO_FOCUS[el.dataset.item]); break;
     /* a checklist step onto the task list: one step (the task form, filled in), or a whole stage (on the day picked) */
     case "step-task": {
@@ -18871,6 +19164,7 @@ document.addEventListener("change", ev=>{
   /* a box or a list on a forecast's line (Money, Forecast) */
   if(el.dataset.fc){ fcEdit(el); return; }
   /* Operations: a day's fuel or note; the calendar's day */
+  if(el.dataset.opsFuel!=null || el.dataset.opsFe!=null){ opsFuelBox(el); return; }
   if(el.dataset.opsGas!=null || el.dataset.opsNote!=null || el.dataset.opsStops!=null){ opsBox(el); return; }
   if(el.dataset.opsDate!=null){ const v=el.value; if(parseISO(v) && v>="2000-01-01"){ OU().day=v===todayISO() ? "" : v; save(); renderPage(); renderTop(); refocus("[data-ops-date]"); } return; }
   /* Financials › Bank: what a line is, or which driver */
