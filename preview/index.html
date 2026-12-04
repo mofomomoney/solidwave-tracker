@@ -3011,6 +3011,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.41.1",
+    "date": "2026-12-03",
+    "notes": [
+      "Operations: you can put in $0 for fuel on a day a driver needed none. It shows as a $0 entry, and the driver's fuel no longer shows as missing. Delete it with × like any other entry."
+    ]
+  },
+  {
     "version": "1.41.0",
     "date": "2026-12-03",
     "notes": [
@@ -12997,14 +13004,15 @@ function dopGas(x){ return String(x.rd.gas==null ? "" : x.rd.gas).trim()!==""; }
    (fuel) and their total (gas), the number every figure reads. A day put in before 1.41, or by an older copy, whose entries don't come to
    its total shows its total as one entry */
 function fuelList(rd){
-  const t=num(rd && rd.gas), xs=Array.isArray(rd && rd.fuel) ? rd.fuel.filter(e=>e && num(e.a)>0) : [];
-  if(xs.length && Math.abs(xs.reduce((n, e)=>n+num(e.a), 0)-t)<0.005) return xs.map(e=>({a:String(num(e.a)), at:e.at||0}));
-  return t>0 ? [{a:String(t), at:0}] : [];
+  /* (1.41.1) $0 counts: a day that needed no fuel */
+  const has=rd && rd.gas!=null && String(rd.gas).trim()!=="", t=num(rd && rd.gas), xs=Array.isArray(rd && rd.fuel) ? rd.fuel.filter(e=>e && String(e.a==null ? "" : e.a).trim()!=="" && num(e.a)>=0) : [];
+  if(has && xs.length && Math.abs(xs.reduce((n, e)=>n+num(e.a), 0)-t)<0.005) return xs.map(e=>({a:String(num(e.a)), at:e.at||0}));
+  return has && t>=0 ? [{a:String(t), at:0}] : [];
 }
 /* the entries kept, the total with them, and a toast that takes it back. Only the card's fuel and the day's figures change where they are
    (the page isn't drawn again), so a tap on − or + right after typing still lands */
 function fuelSet(rid, day, xs, say, keep){
-  const before=snap(), list=xs.filter(e=>num(e.a)>0).map(e=>({a:String(Math.round(num(e.a)*100)/100), at:e.at||Date.now()})), tot=Math.round(list.reduce((n, e)=>n+num(e.a), 0)*100)/100;
+  const before=snap(), list=xs.filter(e=>String(e.a==null ? "" : e.a).trim()!=="" && num(e.a)>=0).map(e=>({a:String(Math.round(num(e.a)*100)/100), at:e.at||Date.now()})), tot=Math.round(list.reduce((n, e)=>n+num(e.a), 0)*100)/100;
   setRunDay(rid, day, {gas:list.length ? String(tot) : "", fuel:list}); save(); fuelPatch(rid, day); renderTop();
   if(keep) refocus(keep);
   toast(say, {undo:()=>restore(before)});
@@ -13022,9 +13030,10 @@ function fuelPatch(rid, day){
 function opsFuelBox(el){
   const add=el.dataset.opsFuel!=null, p=String(add ? el.dataset.opsFuel : el.dataset.opsFe).split("|"), rid=p[0], day=p[1], i=+p[2], raw=String(el.value).trim(), v=Math.round(num(raw)*100)/100;
   const rd=runDay(rid, day)||{}, xs=fuelList(rd), x=opsRows(day).find(y=>y.f.route===rid), who=x ? opsName(x) : "the driver", was=document.activeElement===el;
-  if(add){ if(!(v>0)){ el.value=""; return; } fuelSet(rid, day, xs.concat([{a:String(v), at:Date.now()}]), "Fuel "+money2(v)+" added for "+who+": "+money2(num(rd.gas)+v)+" on "+fmtDay(day), was ? '[data-ops-fuel="'+rid+"|"+day+'"]' : ""); return; }
+  if(add){ if(!/\d/.test(raw) || !(v>=0)){ el.value=""; return; } fuelSet(rid, day, xs.concat([{a:String(v), at:Date.now()}]), v>0 ? "Fuel "+money2(v)+" added for "+who+": "+money2(num(rd.gas)+v)+" on "+fmtDay(day) : "No fuel ($0) put in for "+who+" on "+fmtDay(day), was ? '[data-ops-fuel="'+rid+"|"+day+'"]' : ""); return; }
   if(!xs[i]){ fuelPatch(rid, day); return; }
-  if(raw==="" || !(v>0)){ const a=xs[i].a; xs.splice(i, 1); fuelSet(rid, day, xs, "Fuel "+money2(num(a))+" deleted for "+who); return; }
+  if(raw===""){ const a=xs[i].a; xs.splice(i, 1); fuelSet(rid, day, xs, "Fuel "+money2(num(a))+" deleted for "+who); return; }
+  if(!/\d/.test(raw) || !(v>=0)){ fuelPatch(rid, day); return; }
   if(Math.abs(num(xs[i].a)-v)<0.005){ fuelPatch(rid, day); return; }
   const from=xs[i].a; xs[i]={a:String(v), at:xs[i].at}; fuelSet(rid, day, xs, "Fuel "+money2(num(from))+" changed to "+money2(v)+" for "+who);
 }
