@@ -3011,6 +3011,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.41.2",
+    "date": "2026-12-04",
+    "notes": [
+      "Financials: the next settlement is worked out closer to what the company will deposit. Tolls already paid back on an earlier statement aren't counted again, the admin fee isn't taken from tolls, and when the rents in Fleet come to less than the last statement took out, the rest is taken out too (the estimate says so)."
+    ]
+  },
+  {
     "version": "1.41.1",
     "date": "2026-12-03",
     "notes": [
@@ -15459,20 +15466,32 @@ function exSettle(pk, mon, list){
   const mR=rcRule(pk, we, "miles", ""), mi=L.map(x=>num(x.miles)).find(n=>n>0)||0;
   if(mR && mR.r.per==="mile" && mi) add("miles", "Mileage and fuel surcharge", rcMileC(mR.r.amt, mi), vs, mi+" miles × "+rcRate(num(mR.r.amt)));
   else { const hm=H.filter(h=>h.routes>0), r=hm.reduce((n, h)=>n+h.routes, 0), m=hm.reduce((n, h)=>n+h.miles, 0); if(r && m && routes) add("miles", "Mileage and fuel surcharge", rcRnd(m/r*routes), "history", "about "+rcM(rcRnd(m/r))+" a route, as on its last "+plural(hm.length, "statement")); }
-  const tl=[...tollPayback(pk).reps.values()].filter(rp=>rcTollMon(rp)===mon).reduce((n, rp)=>n+rcC(rp.due), 0); add("tolls", "Tolls paid back", tl, "records", "Your toll reports for it");
+  /* (1.41.2, the owner, of the Overview's next settlement: "Explain to me how that settlement number on the financials overview is correct")
+     the toll reports it should pay back, less what statements for earlier weeks paid back already, the oldest reports first, as the Tolls tab
+     counts them */
+  let pool=rcC(S.settlements.filter(x=>payerKey(x.payer)===pk && x.mon<mon).reduce((n, x)=>n+num(x.tolls), 0)), tAll=0, tl=0;
+  tollPayback(pk).reps.forEach(rp=>{ const d=rcC(rp.due), u=Math.min(d, pool); pool-=u; if(rcTollMon(rp)===mon){ tAll+=d; tl+=d-u; } });
+  add("tolls", "Tolls paid back", tl, "records", "Your toll reports for it"+(tAll>tl ? ", "+rcM(tAll)+", less the "+rcM(tAll-tl)+" earlier statements paid back" : ""));
   const t=payerTerms(name), sch=rcPaySch(pk), it=sch.items.find(x=>x.kind==="pay" && x.mon===mon), date=it && parseISO(it.date) ? it.date : payDateOf(t, mon);
   if(t.bonus>0){ const bi=sch.items.filter(x=>x.kind==="bonus" && parseISO(x.date) && mondayOf(x.date)===mondayOf(date)); add("bonus", "Sign-on bonus", bi.reduce((n, x)=>n+rcC(x.expected), 0), "records", "Your bonus terms"); }
   const gross=parts.reduce((n, p)=>n+(p.side==="pay" ? p.a : 0), 0);
   /* what's taken out: the fee, the trucks and trailers the company rents you, other charges, and escrow */
   const fR=rcRule(pk, we, "fee", ""), fx=stmts(pk).filter(x=>x.mon<mon && num(x.gross)>0 && num(x.fee)>0).sort((a, b)=>b.mon.localeCompare(a.mon))[0], fr=fx ? num(fx.fee)/(num(fx.gross)-num(fx.tollOut)) : 0;
-  if(fR && fR.r.per==="percent" && num(fR.r.amt)>0) add("fee", "Admin fee", rcPctC(gross, fR.r.amt), vs, String(+num(fR.r.amt).toFixed(3))+"% of "+rcM(gross));
-  else if(fr>0) add("fee", "Admin fee", rcRnd(gross*fr), "history", String(Math.round(fr*100000)/1000)+"% of "+rcM(gross)+", as on its last statement");
+  /* (1.41.2) the fee isn't taken from tolls paid back: a statement's fee is its share of the gross without them */
+  const fb=gross-tl, fw=tl ? ", tolls left out" : "";
+  if(fR && fR.r.per==="percent" && num(fR.r.amt)>0) add("fee", "Admin fee", rcPctC(fb, fR.r.amt), vs, String(+num(fR.r.amt).toFixed(3))+"% of "+rcM(fb)+fw);
+  else if(fr>0) add("fee", "Admin fee", rcRnd(fb*fr), "history", String(Math.round(fr*100000)/1000)+"% of "+rcM(fb)+fw+", as on its last statement");
   let eq=0; S.trucks.forEach(tk=>{ const c=tk.cost||{}; if(tk.stage==="closed" || !(sameCo(tk.vendor, name) || sameCo(c.takenBy, name))) return; const a=rcC(perWeek(c.monthly, c.per, 6)); if(a){ add("truck", "Truck "+title("truck", tk)+" rent", a, "records", "Its rent in Fleet"); eq++; } });
   S.trailers.forEach(tr=>{ if(!sameCo(tr.vendor, name)) return; const a=rcC(perWeek(tr.rent, tr.rentPer, 6)); if(a){ add("trailer", "Trailer "+tr.num+" rent", a, "records", "Its rent in Fleet"); eq++; } });
   if(V) V.rules.forEach(r=>{ if(r.per==="none" || r.per==="actual" || String(r.amt||"").trim()==="") return;
     if((r.cat==="truck" || r.cat==="trailer") && !eq && r.per==="truck") add(r.cat, r.name || rcCatOf(r.cat)[1], rcC(r.amt)*Math.max(1, (r.ids||[]).length), vs, rcRuleWords(r));
     if(r.cat==="wc" || r.cat==="other"){ const n=r.per==="driver" ? new Set(B.lines.map(l=>l.driver)).size : r.per==="week" ? 1 : 0; if(n) add(r.cat, r.name || rcCatOf(r.cat)[1], rcC(r.amt)*n, vs, rcRuleWords(r)+(r.per==="driver" ? ", "+plural(n, "driver") : "")); } });
-  if(!parts.some(p=>["truck","trailer","wc","other"].indexOf(p.k)>=0)){ const ho=H.filter(h=>h.other>0); if(ho.length) add("other", "Trucks, trailers and other deductions", rcRnd(ho.reduce((n, h)=>n+h.other, 0)/ho.length), "history", "about what its last "+plural(ho.length, "statement")+" took out"); }
+  const dP=parts.filter(p=>["truck","trailer","wc","other"].indexOf(p.k)>=0), dRec=dP.reduce((n, p)=>n+p.a, 0), h0=H[0];
+  if(!dP.length){ const ho=H.filter(h=>h.other>0); if(ho.length) add("other", "Trucks, trailers and other deductions", rcRnd(ho.reduce((n, h)=>n+h.other, 0)/ho.length), "history", "about what its last "+plural(ho.length, "statement")+" took out"); }
+  /* (1.41.2) less in Fleet and the rules than its last statement took out (trucks, trailers and charges that aren't in Fleet): the rest, as
+     on that statement */
+  else if(h0 && h0.other>dRec && dayDiff(h0.mon, mon)<=28) add("other", "Other deductions", h0.other-dRec, "history", "Its last statement took out "+rcM(h0.other)+"; "
+    +(dP.every(p=>p.src==="records") ? "the rents in Fleet come" : dP.some(p=>p.src==="records") ? "the rents in Fleet and your contract rules come" : "your contract rules come")+" to "+rcM(dRec));
   if(esOf(pk).length){ const E=esExpect(pk, mon); add("escrow", "Escrow", E.a, "records", "Your trucks’ escrow"); }
   else { const eR=rcRule(pk, we, "escrow", ""), h0=H[0]; if(eR && num(eR.r.amt)>0 && (eR.r.per==="week" || (eR.r.per==="truck" && h0 && h0.trucks))) add("escrow", "Escrow", rcC(eR.r.amt)*(eR.r.per==="truck" ? h0.trucks : 1), vs, rcRuleWords(eR.r));
     else if(h0 && h0.escrow>0 && dayDiff(h0.mon, mon)<=28) add("escrow", "Escrow", h0.escrow, "history", "what its last statement held"); }
