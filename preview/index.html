@@ -3012,6 +3012,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.44.1",
+    "date": "2026-12-04",
+    "notes": [
+      "Cash forecast: a payday you've marked paid is no longer taken out again as an estimate."
+    ]
+  },
+  {
     "version": "1.44.0",
     "date": "2026-12-04",
     "notes": [
@@ -11220,8 +11227,10 @@ function cfRun(D, days, sc){
   if(D.pay && P){ const len=7*P.every, est=going ? wk*P.every : 0;
     D.pay.list.forEach(g=>{ const v=rcC(g.amt), o=g.open ? Math.max(v, est) : v;
       add(g.pay, -o, g.open ? "est" : "sch", "pay", "Driver payroll", (g.pay<t ? "Was due "+boDay(g.pay)+". " : "")+cfWho(g)+(g.open ? ": "+rcM(v)+" so far, about "+rcM(o)+" for the whole period" : ", for days worked"), 'data-act="ops-goweek" data-v="'+g.per.from+'"'); });
-    /* (1.43, the audit: the next payday dropped out while nothing was marked for it yet) */
-    if(est>0 && !D.pay.list.some(g=>g.pay===D.pay.next)) add(D.pay.next, -est, "est", "pay", "Driver payroll", "About a week’s pay"+(P.every>1 ? " times "+P.every : "")+", from the last weeks: nothing marked for it yet", 'data-act="ops-goweek" data-v="'+periodOfPay(D.pay.next).from+'"');
+    /* (1.43, the audit: the next payday dropped out while nothing was marked for it yet) a week's pay or two, from the last weeks. (1.44.1, the
+       owner: "Just marked my drivers as paid") only when nothing is paid for it and none of its days are marked: one paid is done, not due again */
+    if(est>0 && !D.pay.list.some(g=>g.pay===D.pay.next)){ const per=periodOfPay(D.pay.next), xs=payRows(per.from, per.to);
+      if(!xs.some(x=>x.paidN>0 || x.days>0) && xs.some(x=>x.todo>0)) add(D.pay.next, -est, "est", "pay", "Driver payroll", "About a week’s pay"+(P.every>1 ? " times "+P.every : "")+", from the last weeks: none of its days marked yet", 'data-act="ops-goweek" data-v="'+per.from+'"'); }
     for(let p=addDays(D.pay.next, len), i=0; p<=end && i<10; p=addDays(p, len), i++){
       const a=D.pay.after && D.pay.after.pay===p ? D.pay.after : null, v=a ? rcC(a.amt) : 0, o=a && !a.open ? v : Math.max(v, est);
       if(o>0) add(p, -o, a && !a.open ? "sch" : "est", "pay", "Driver payroll", a ? cfWho(a)+(a.open ? ": "+rcM(v)+" so far, about "+rcM(o)+" for the whole period" : ", for days worked") : "About a week’s pay"+(P.every>1 ? " times "+P.every : "")+", from the last weeks", 'data-act="ops-goweek" data-v="'+periodOfPay(p).from+'"');
