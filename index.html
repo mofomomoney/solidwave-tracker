@@ -3014,6 +3014,20 @@ body:has(.selbar) .toast{bottom:84px}
   "use strict";
   var log = [
   {
+    "version": "1.45.0",
+    "date": "2026-12-04",
+    "notes": [
+      "Cash: a deposit you mark seen in the bank isn't added on top of a balance that already has it. Money put in by hand, deposits marked seen and the bank's own lines are each counted once.",
+      "Trucks: returning, deleting or swapping a truck, or changing its rent, no longer changes the weeks gone by. A returned truck is on rent up to the day it went back.",
+      "Deleting a store or drivers keeps what they earned, what's owed and the pay still owed.",
+      "Drivers' pay: a payment covers the days it paid for, so a day marked later, a payment deleted or a new pay schedule leaves those days owed.",
+      "A day corrected keeps the rate and pay it had; a raise counts from the day you put it in.",
+      "Statements: a correction paid on a later statement counts once, escrow paid back isn't revenue, and a settled week writes off a day not paid.",
+      "Costs: a fuel receipt adds to the gas you typed, rent put in for the whole company counts once, tolls typed under Costs aren't a cost, and Costs and Reports match the Week.",
+      "Renaming a company keeps locked weeks and what you said about a statement; Today left open past midnight marks nothing for yesterday."
+    ]
+  },
+  {
     "version": "1.44.1",
     "date": "2026-12-04",
     "notes": [
@@ -3694,7 +3708,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.44.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.45.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -3832,7 +3846,8 @@ function ago(ts){
   const h=m/60; if(h<24) return Math.floor(h)+" hr ago";
   const d=Math.floor(h/24); return d===1 ? "yesterday" : d+" days ago";
 }
-function num(v){ const n=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,"")); return isFinite(n) ? n : 0; }
+/* (1.45, the forensic audit: "(46.00)" and the app's own "−46.00" were read as 46) brackets and the long minus are less than nothing */
+function num(v){ const s=String(v==null?"":v).trim(), neg=/^\(.*\)$/.test(s) || /^[\$\s]*[−–]/.test(s), n=parseFloat(s.replace(/[−–]/g, "-").replace(/[^0-9.\-]/g,"")); return isFinite(n) ? (neg && n>0 ? -n : n) : 0; }
 function money(n){
   n=+n||0;
   const whole=Math.abs(n-Math.round(n))<0.005;
@@ -6022,6 +6037,8 @@ setInterval(()=>{
     const was=planDay; planDay=todayISO();
     if(S.ui.calDate===was) S.ui.calDate=planDay;
     if(VIEW==="home" && !dialog.active && !tdrag && !isTyping(document.activeElement)) render();
+    /* (1.45, the forensic audit) Operations › Today shows the new day too */
+    else if(VIEW==="ops" && (OU().tab||"today")==="today" && !OU().day && !dialog.active && !isTyping(document.activeElement)){ MNC=null; renderPage(); }
   }
 }, 60000);
 
@@ -6429,12 +6446,13 @@ function listSelect(el){
 function bulkStage(t, k, last, only){
   const f=FLOWS[t], left=t==="driver" && k==="closed" && parseISO(last) ? last : "";
   const list=(only || picked(t)).filter(e=>e.stage!==k || (t==="driver" && (isLeft(e) ? e.left : "")!==left)); if(!list.length) return;
-  const before=snap(), key=t==="driver" ? "driverId" : "truckId";
+  const before=snap();
   /* a driver or truck marked Not hired, Left or Returned comes off its routes, as it does one at a time; a driver keeps
      the days they drove there (keepDays) */
   list.forEach(e=>{ e.stage=k; touch(e);
     if(t==="driver"){ if(left) e.left=left; else delete e.left; }
-    if(k==="closed" && t==="truck") S.routes.forEach(r=>{ if(r[key]===e.id){ r[key]=""; touch(r); } }); });
+    /* (1.45) a truck returned keeps the weeks it was on its routes, and is on rent up to today */
+    if(t==="truck"){ if(k==="closed") truckBack(e, todayISO()); else if(e.back) delete e.back; } });
   save(); render();
   toast("Moved "+plural(list.length, f.one, f.many)+" to "+(left ? LEFT.name : stageOf(t, k).name), {undo:()=>restore(before)});
 }
@@ -6542,7 +6560,12 @@ function bulkDelete(t){
     +(t==="driver" && list.some(d=>droveDays(d)>0) ? " The days they drove in Operations lose their driver. To keep them, mark them as left instead." : "")
     +" You can undo right after.", "Delete", ()=>{
     const before=snap();
-    rs.forEach(r=>{ if(t==="driver" && r.stage===runKey()) r.stage="closed"; r[key]=""; touch(r); });
+    /* (1.45, the forensic audit) a truck deleted keeps the weeks gone by (truckGone). Drivers deleted from the list: their routes stop yesterday,
+       so the days they drove stay in what was earned and what's owed, and their pay still owed stays owed (it closed them with no last day,
+       which took all their weeks out) */
+    if(t==="truck") list.forEach(truckGone);
+    if(t==="driver") list.forEach(driverGone);
+    rs.forEach(r=>{ if(t==="driver" && r.stage===runKey() && !parseISO(r.end)) endRoute(r, addDays(todayISO(), -1)); r[key]=""; touch(r); });
     ks.forEach(k=>{ k.link=""; touch(k); });
     if(ds.length) trashDocs(ds);
     if(t==="truck") S.trailers.forEach(x=>{ if(ids.has(x.truckId)){ x.truckId=""; touch(x); } });
@@ -7259,6 +7282,14 @@ function payerRename(from, to){
   if(ids.size) S.recoveries.forEach(r=>{ if(ids.has(r.dispute)){ r.dispute=ids.get(r.dispute); touch(r); n++; } });
   S.invoices.forEach(x=>{ const m=String(x.id||"").match(/^i(\d{4}-\d{2}-\d{2})-/); if(m && x.id===invId(ok, m[1])){ x.id=invId(nk, m[1]); if(is(x.payer)) x.payer=nm; touch(x); n++; } });
   const br=setting("bankrules"); if(br && br.rules){ let ch=false; Object.keys(br.rules).forEach(k=>{ const r=br.rules[k]; if(r && r.pk===ok){ r.pk=nk; ch=true; } }); if(ch){ touch(br); n++; } }
+  /* (1.45, the forensic audit: a locked week kept the old name, so its routes read as unpaid and its statement counted whole on top; and a difference
+     said to be right came back) what was said about a statement's differences, the weeks locked, and the trucks the company rents you or takes out */
+  S.reviews.forEach(r=>{ const u=uk(r.unit); if(u!==r.unit){ r.unit=u; r.id="fd-"+rcHash(u+"|"+r.k); touch(r); n++; } });
+  S.weeks.forEach(w=>{ if(!w.locked) return; let ch=false; (w.locked.routes||[]).forEach(f=>{ ["payer","takenBy","truckVendor","trailerVendor"].forEach(k=>{ if(is(f[k])){ f[k]=nm; ch=true; } }); });
+    (w.locked.idle||[]).forEach(it=>{ ["vendor","takenBy"].forEach(k=>{ if(is(it[k])){ it[k]=nm; ch=true; } }); }); if(ch){ touch(w); n++; } });
+  S.trucks.concat(goneTrucks()).forEach(t=>{ let ch=false; if(is(t.vendor)){ t.vendor=nm; ch=true; } if(t.cost && is(t.cost.takenBy)){ t.cost.takenBy=nm; ch=true; } (t.was||[]).forEach(x=>{ if(x.cost && is(x.cost.takenBy)){ x.cost.takenBy=nm; ch=true; } }); if(ch){ touch(t); n++; } });
+  if(goneTrucks().length) touch(settingOf("gonetrucks"));
+  S.trailers.forEach(x=>{ if(is(x.vendor)){ x.vendor=nm; touch(x); n++; } });
   return n;
 }
 /* ---------- a store's Overview, like the route, driver and truck pages (the owner, 2026-10-19: a small Todoist,
@@ -7733,6 +7764,8 @@ function copyDialog(t, id, only){
       if(!ids.length) return others.length ? "Tick where it goes." : "There’s no other "+f.one+" to copy to.";
       const fields=groups.filter(x=>gs.indexOf(x.g)>=0).reduce((a, x)=>a.concat(x.fs), []), targets=ids.map(i=>byId(t, i)).filter(Boolean), before=snap();
       targets.forEach(e=>{
+        /* (1.45) a truck's rent and insurance copied in: the weeks before this one keep what they were */
+        if(t==="truck" && fields.some(fd=>/^cost\./.test(fd.k))) truckTermsKeep(e);
         fields.forEach(fd=>{ const v=getPath(src, fd.k); if(hasVal(v) || dfltSel(fd) || exact) setPath(e, fd.k, hasVal(v) ? v : ""); });
         touch(e);
       });
@@ -8791,9 +8824,11 @@ function setStage(t, e, k, last){
   if(k==="closed" && t!=="route"){
     const key=t==="driver" ? "driverId" : "truckId", rs=S.routes.filter(r=>r[key]===e.id);
     /* a driver's routes stay theirs (1.28): their work ends on their last day, or yesterday (syncRoutes), and the days
-       they drove are kept. A truck comes off its routes */
-    if(t!=="driver" && rs.length){ rs.forEach(r=>{ r[key]=""; touch(r); }); extra=", taken off "+rs.map(r=>title("route",r)).join(", "); }
+       they drove are kept. A truck comes off its routes. (1.45, the forensic audit) and its driver, after today: the weeks it was
+       on them keep it, and it's on rent up to today */
+    if(t==="truck"){ truckBack(e, todayISO()); if(rs.length) extra=", taken off "+rs.map(r=>title("route",r)).join(", "); }
   }
+  if(t==="truck" && k!=="closed" && e.back) delete e.back;   /* back in use: on rent again */
   sheet.openStages={}; sheet.view="";
   save(); render(); if(sheet.open) refreshSheet();
   toast(title(t,e)+": "+from+" → "+stageOfE(t, e).name+extra, {undo:()=>restore(before)});
@@ -8832,7 +8867,8 @@ function routeStoreFollow(r, old){
 }
 function assignTruck(r, tk){
   const before=snap(), drv=S.drivers.indexOf(r)>=0, name=drv ? shortName(r) : title("route", r);
-  r.truckId=tk ? tk.id : ""; touch(r); if(tk) touch(tk);
+  /* (1.45) on a route: the truck it had keeps the days gone by (a driver's goes to their route the same way, syncRoutes) */
+  if(drv){ r.truckId=tk ? tk.id : ""; touch(r); } else { const had=!!r.truckId || !!(r.tks||[]).length; routeTruckSet(r, tk ? tk.id : "", had ? todayISO() : truckStartOn(r, tk ? tk.id : "")); } if(tk) touch(tk);
   /* a driver's truck is theirs alone: anyone else driving it gives it up */
   const took=drv && tk ? S.drivers.filter(x=>x!==r && x.truckId===tk.id && !isClosed(x)) : [];
   took.forEach(x=>{ x.truckId=""; touch(x); });
@@ -8909,6 +8945,10 @@ function deleteEntity(t, e){
   const before=snap(), name=title(t,e);
   /* (1.43, the audit: deleting a driver who'd driven took their weeks out of what's owed) their routes stop yesterday, so the days gone by stay */
   if(t==="driver") S.routes.forEach(r=>{ if(r.driverId===e.id && r.stage===runKey() && !parseISO(r.end)) endRoute(r, addDays(todayISO(), -1)); });
+  /* (1.45, the forensic audit: deleting a truck took its rent and insurance out of every week gone by) kept for those weeks; a driver's pay
+     still owed stays owed */
+  if(t==="truck") truckGone(e);
+  if(t==="driver") driverGone(e);
   if(t!=="route"){ const key=t==="driver" ? "driverId" : "truckId"; S.routes.forEach(r=>{ if(r[key]===e.id){ r[key]=""; touch(r); } }); }
   if(t==="truck") S.trailers.forEach(x=>{ if(x.truckId===e.id){ x.truckId=""; touch(x); } });
   S.tasks.forEach(k=>{ if(k.link===t+":"+e.id){ k.link=""; touch(k); } });
@@ -9458,12 +9498,15 @@ function deleteStore(s){
   const names=rs.map(r=>title("route", r)), crew=rs.some(r=>r.driverId || r.truckId), tied=S.drivers.filter(d=>d.storeId===s.id);
   const goes=(rs.length>1 ? [rs.length+" routes ("+names.join(", ")+")"] : rs.length ? ["route ("+names[0]+")"] : [])
     .concat("contacts", "activity");
-  confirmBox("Delete store #"+s.num+"?", "Its "+goes.slice(0, -1).join(", ")+" and "+goes[goes.length-1]+" go with it."+(ds.length ? " Its "+plural(ds.length, "document")+(ds.length===1 ? " goes" : " go")+" to the trash, kept "+TRASH_DAYS+" days." : "")
+  confirmBox("Delete store #"+s.num+"?", "Its "+goes.slice(0, -1).join(", ")+" and "+goes[goes.length-1]+" go with it."+(rs.some(r=>routeFrom(r) && routeFrom(r)<todayISO()) ? " The days its routes ran stay in Financials, with what was earned, what’s owed and the drivers’ pay." : "")+(ds.length ? " Its "+plural(ds.length, "document")+(ds.length===1 ? " goes" : " go")+" to the trash, kept "+TRASH_DAYS+" days." : "")
     +(crew ? " Drivers and trucks stay, just off "+(rs.length>1 ? "those routes" : "that route")+"." : "")
     +(tied.length ? " "+(tied.length>1 ? "The "+tied.length+" drivers with this store stay" : "The driver with this store stays")+", with no store." : "")
     +(ts.length ? " "+(ts.length>1 ? ts.length+" tasks linked to it stay" : "The task linked to it stays")+" on your calendar, no longer linked." : "")
     +" You can undo right after.", "Delete store", ()=>{
-    const before=snap(), gone=new Set(rs.map(r=>r.id));
+    /* (1.45, the forensic audit: deleting a store took its routes' work, what was owed for it and the drivers' pay out of every figure) a route
+       that ran keeps its days gone by: it stops yesterday and stays, off the lists; one that never got going goes with the store */
+    const before=snap(), today=todayISO(), run=runKey(), ran=r=>(r.stage===run && !!routeFrom(r) && routeFrom(r)<today) || (r.stage==="closed" && !!parseISO(r.end)), gone=new Set(rs.filter(r=>!ran(r)).map(r=>r.id));
+    rs.filter(ran).forEach(r=>{ if(r.stage===run && !parseISO(r.end)) endRoute(r, addDays(today, -1)); });
     S.routes=S.routes.filter(r=>!gone.has(r.id));
     /* a document only ever goes with a store that exists, and so does a driver */
     trashDocs(ds);
@@ -9913,8 +9956,9 @@ function routeFrom(r){ return r.start || (r.created ? isoOf(new Date(r.created))
    Versions before 1.35 count the minimum */
 function dayStops(rd){ return String((rd && rd.stops)||"").split(",").map(x=>x.trim()==="" ? null : Math.max(0, num(x))); }
 function tripPays(f, rd){
-  /* (1.43) a day marked is paid at the rates kept with it (dayStamp), not today's */
-  const rate=rd && rd.rr!=null && String(rd.rr)!=="" ? num(rd.rr) : f.rate, sr=rd && rd.rs!=null && String(rd.rs)!=="" ? num(rd.rs) : f.stopRate;
+  /* (1.43) a day marked is paid at the rates kept with it (dayStamp), not today's. (1.45, the forensic audit: days marked before the rate was
+     typed stayed at $0) a rate kept as nothing is no rate yet: the route's */
+  const rate=rd && rd.rr!=null && String(rd.rr)!=="" && num(rd.rr)>0 ? num(rd.rr) : f.rate, sr=rd && rd.rs!=null && String(rd.rs)!=="" && (num(rd.rs)>0 || num(rd.rr)>0) ? num(rd.rs) : f.stopRate;
   const n=Math.max(1, tripsOf(rd)), st=sr>0 ? dayStops(rd) : [];
   return Array.from({length:n}, (x, i)=>st[i]==null ? rate : Math.max(rate, Math.round(st[i]*sr*100)/100));
 }
@@ -9951,13 +9995,72 @@ function payerNames(){
   return [...m.entries()].sort((a, b)=>natural(a[1], b[1]));
 }
 function payerName(pk){ const hit=payerNames().find(x=>x[0]===pk); return hit ? hit[1] : pk; }
-function firstRunStart(pk){ const run=runKey(); return S.routes.filter(r=>r.stage===run && payerKey(r.company)===pk).map(routeFrom).filter(Boolean).sort()[0] || ""; }
+/* (1.45, the forensic audit: Pay days started at the first route running now, so the weeks of drivers who'd left were in no row) and the routes that ran
+   and ended */
+function firstRunStart(pk){ const run=runKey(); return S.routes.filter(r=>(r.stage===run || (r.stage==="closed" && parseISO(r.end))) && payerKey(r.company)===pk).map(routeFrom).filter(Boolean).sort()[0] || ""; }
 /* a route that isn't running yet but is on its way: won (accepted or being set up) and with a start date. Money
    counts these too when asked (Routes: Running and coming, on the Week and Reports tabs), from that date */
 function comingRoute(r){ return !!r && !isClosed(r) && r.stage!==runKey() && !earlyRoute(r) && !!parseISO(r.start); }
 /* routes that are coming aren't counted on the Week and Reports tabs any more: they only count what's happened
    (2026-11-28). The Forecast tab is for what's to come */
 function mnComing(){ return false; }
+
+/* ---------- (1.45, the forensic audit: returning, deleting or swapping a truck, or changing its rent, rewrote every week gone by) a truck's
+   days and terms, dated: the trucks a route had before (r.tks), a truck's earlier rent and insurance (t.was), the day it went back (t.back),
+   and the trucks deleted after they'd cost something (kept for the weeks gone by) ---------- */
+function goneTrucks(){ const x=setting("gonetrucks"); return x && Array.isArray(x.list) ? x.list : []; }
+function truckRec(id){ return id ? byId("truck", id) || goneTrucks().find(t=>t.id===id) || null : null; }
+/* the truck a route had on a day: the ones before are kept with it, each up to the day before its "to" */
+function truckOn(r, iso){ const xs=Array.isArray(r.tks) ? r.tks : []; for(const x of xs) if(iso<x.to) return x.id||""; return String(r.truckId||""); }
+/* a route's truck changes from a day: the one it had keeps the days before */
+function routeTruckSet(r, id, on){
+  id=String(id||""); const old=String(r.truckId||""); if(old===id) return false;
+  const from=routeFrom(r), xs=(Array.isArray(r.tks) ? r.tks : []).filter(x=>!parseISO(on) || x.to<=on), last=xs[xs.length-1];
+  if(parseISO(on) && from && from<on && !(last && last.to===on)) xs.push({id:old, to:on});
+  if(xs.length) r.tks=xs; else delete r.tks;
+  r.truckId=id; touch(r); return true;
+}
+/* the day a truck starts on a route that had none: its pickup, when that's after the route began; else the route's first day (all of it) */
+function truckStartOn(r, id){ const t=truckRec(id), p=t && parseISO(t.pickup) ? t.pickup : "", from=routeFrom(r); return p && from && p>from ? p : from; }
+/* a truck's rent, insurance and fuel guess in the week from mon: the ones it had then (was: each up to the Monday "to"), else today's */
+function truckTerms(t, mon){ const xs=t && Array.isArray(t.was) ? t.was : []; for(const x of xs) if(mon<x.to) return x.cost||{}; return (t && t.cost)||{}; }
+/* the part of a week a truck was on rent: all of it, or up to the day it went back, of the six working days */
+function truckShare(t, mon){ const b=t && parseISO(t.back) ? t.back : ""; if(!b) return 1; if(b<mon) return 0; return b>=addDays(mon, 5) ? 1 : (dayDiff(mon, b)+1)/6; }
+/* a truck's rent, insurance or fuel guess about to change: the weeks before this one keep what they were. Not when it had none (that's
+   them being put in), nor when there's nothing before this week. True when it kept them */
+function truckTermsKeep(t){
+  const m=mondayOf(todayISO()), from=parseISO(t.pickup) ? t.pickup : (t.created ? isoOf(new Date(t.created)) : ""), c=t.cost||{};
+  if(!from || mondayOf(from)>=m || !(num(c.monthly) || num(c.ins) || num(c.fuel))) return false;
+  const xs=(Array.isArray(t.was) ? t.was : []).filter(x=>x.to<=m); if(xs.length && xs[xs.length-1].to===m) return false;
+  xs.push({to:m, cost:JSON.parse(JSON.stringify(c))}); t.was=xs; return true;
+}
+/* a truck goes back (Mark as returned, or deleted): on rent up to that day, then off its routes and drivers */
+function truckBack(t, day){
+  if(!parseISO(t.back)) t.back=day;
+  const on=addDays(t.back, 1);
+  S.routes.forEach(r=>{ if(String(r.truckId||"")===t.id) routeTruckSet(r, "", on); });
+  S.drivers.forEach(d=>{ if(d.truckId===t.id){ d.truckId=""; touch(d); } });
+}
+/* a truck deleted after it cost something: a copy kept for the weeks gone by, gone from every list */
+function truckGone(t){
+  const today=todayISO(), m=mondayOf(today), from=parseISO(t.pickup) ? t.pickup : (t.created ? isoOf(new Date(t.created)) : ""), was=S.routes.some(r=>String(r.truckId||"")===t.id || (r.tks||[]).some(x=>x.id===t.id));
+  truckBack(t, isClosed(t) && parseISO(t.back) ? t.back : today);
+  if(!(was || (from && from<m))) return;
+  const x=settingOf("gonetrucks"), list=Array.isArray(x.list) ? x.list.filter(y=>y.id!==t.id) : [];
+  list.push({id:t.id, unit:t.unit||"", vendor:t.vendor||"", pickup:t.pickup||"", back:t.back, stage:"closed", cost:JSON.parse(JSON.stringify(t.cost||{})), was:JSON.parse(JSON.stringify(t.was||[])), created:t.created||0, gone:today});
+  x.list=list; touch(x);
+}
+
+/* (1.45, the forensic audit: deleting a driver with pay still owed took the pay off what's owed) a driver deleted after they drove: a copy
+   kept (a setting, so every computer has it), so the pay still owed to them stays owed and can be marked paid */
+function goneDrivers(){ const x=setting("gonedrivers"); return x && Array.isArray(x.list) ? x.list : []; }
+function driverRec(id){ return id ? byId("driver", id) || goneDrivers().find(d=>d.id===id) || null : null; }
+function driverGone(d){
+  if(!d || !(droveDays(d) || S.money.some(e=>e.driverId===d.id))) return;
+  const x=settingOf("gonedrivers"), list=Array.isArray(x.list) ? x.list.filter(y=>y.id!==d.id) : [];
+  list.push({id:d.id, name:d.name||"", pay:JSON.parse(JSON.stringify(d.pay||{})), payWas:JSON.parse(JSON.stringify(d.payWas||[])), start:d.start||"", left:d.left||"", stage:"closed", created:d.created||0, gone:todayISO()});
+  x.list=list; touch(x);
+}
 
 /* ---------- a week's numbers ---------- */
 /* what a route was set to earn and cost in a week (these are what a locked week keeps); one that's only coming
@@ -9966,16 +10069,25 @@ function routeFacts(r, mon, notBefore){
   const sun=addDays(mon, 6), from=routeFrom(r), end=parseISO(r.end) ? r.end : "";
   if(from && from>sun) return null;
   if(end && end<mon) return null;
-  const n=routeDaysN(r), dates=[0,1,2,3,4,5,6].slice(0, n).map(i=>addDays(mon, i)).filter(iso=>(!from || iso>=from) && (!end || iso<=end) && (!notBefore || iso>=notBefore));
+  /* (1.45, the forensic audit: lowering a driver's days a week from 6 to 5 took every Saturday they'd worked out) a day marked as worked past the
+     days a week counts too */
+  const n=routeDaysN(r), ok=iso=>(!from || iso>=from) && (!end || iso<=end) && (!notBefore || iso>=notBefore);
+  const dates=[0,1,2,3,4,5,6].map(i=>addDays(mon, i)).filter((iso, i)=>ok(iso) && (i<n || (()=>{ const rd=runDay(r.id, iso); return !!(rd && rd.st && rd.st!=="miss"); })()));
   if(!dates.length) return null;
-  const d=byId("driver", r.driverId), tk=byId("truck", r.truckId), tl=tk ? trailerOf(tk) : null, c=tk ? tk.cost||{} : {};
+  /* (1.45) the truck it had that week (most of its days; on a tie the later one), at that week's terms, for the days it was on rent. One it
+     had for fewer of the days is counted as parked that week */
+  const ids=dates.map(iso=>truckOn(r, iso)), cnt=new Map(); ids.forEach(id=>{ if(id) cnt.set(id, (cnt.get(id)||0)+1); });
+  const tid=[...cnt.keys()].sort((a, b)=>cnt.get(b)-cnt.get(a) || ids.lastIndexOf(b)-ids.lastIndexOf(a))[0]||"";
+  const d=byId("driver", r.driverId), tk=truckRec(tid), tl=tk ? trailerOf(tk) : null, c=tk ? truckTerms(tk, mon) : {};
+  /* the days it had the truck (on rent): a week of them is the truck's week; fewer, that part of it (the rest is the truck parked, liveWeek) */
+  const tkDates=tk ? dates.filter((iso, i)=>ids[i]===tid && (!parseISO(tk.back) || iso<=tk.back)) : [], sh=tk ? Math.min(1, tkDates.length/n) : 1;
   return {route:r.id, num:String(r.num||""), store:r.storeId||"", payer:String(r.company||"").trim(), rate:routeDayRate(r), stopRate:num((r.pay||{}).stop), dates:dates, n:n,
     driver:d ? d.id : "", driverName:d ? d.name : "", driverStart:d && parseISO(d.start) ? d.start : "", driverDay:driverDayPay(d, r), driverBasis:d ? ((d.pay||{}).basis||"day") : "",
-    truck:tk ? tk.id : "", unit:tk ? title("truck", tk) : "", truckVendor:tk ? String(tk.vendor||"").trim() : "",
+    truck:tk ? tk.id : "", unit:tk ? title("truck", tk) : "", truckVendor:tk ? String(tk.vendor||"").trim() : "", tkDates:tkDates,
     /* a truck a company takes out of its statements ("Taken out by", 1.29) has no rent here: only what the statement
        took counts (the owner, 2026-11-28: no truck guess until the statements come) */
-    fuelDay:num(c.fuel), insWeek:perWeek(c.ins, c.insPer, n), rentWeek:String(c.takenBy||"").trim() ? 0 : perWeek(c.monthly, c.per, n),
-    takenBy:String(c.takenBy||"").trim(), takenWeek:String(c.takenBy||"").trim() ? perWeek(c.monthly, c.per, n) : 0,
+    fuelDay:num(c.fuel), insWeek:perWeek(c.ins, c.insPer, n)*sh, rentWeek:String(c.takenBy||"").trim() ? 0 : perWeek(c.monthly, c.per, n)*sh,
+    takenBy:String(c.takenBy||"").trim(), takenWeek:String(c.takenBy||"").trim() ? perWeek(c.monthly, c.per, n)*sh : 0,
     trailer:tl ? tl.id : "", trailerNum:tl ? tl.num : "", trailerVendor:tl ? String(tl.vendor||"").trim() : "", trailerWeek:tl ? perWeek(tl.rent, tl.rentPer, n) : 0};
 }
 function liveWeek(mon, coming){
@@ -9987,15 +10099,25 @@ function liveWeek(mon, coming){
   });
   /* (1.43, the audit: one truck driven by two drivers in a week counted its rent and insurance twice) a truck's or trailer's week is shared by
      the routes it was on, by their days */
-  [["truck", ["rentWeek", "insWeek", "takenWeek"]], ["trailer", ["trailerWeek"]]].forEach(([k, ks])=>{ const g=new Map(); routes.forEach(f=>{ const id=f[k]; if(!id) return; if(!g.has(id)) g.set(id, []); g.get(id).push(f); });
+  /* (1.45) a truck: each route has it for the days it had it (routeFacts), a week's worth between them at most; more than that (the same
+     truck on two routes on the same days) is shared by those days */
+  const units=new Map(); routes.forEach(f=>{ if(f.truck && Array.isArray(f.tkDates)) units.set(f.truck, (units.get(f.truck)||0)+f.tkDates.length*6/(f.n||6)); });
+  routes.forEach(f=>{ const u=f.truck ? units.get(f.truck)||0 : 0; if(u>6.0001) ["rentWeek", "insWeek", "takenWeek"].forEach(x=>{ f[x]=(f[x]||0)*6/u; }); });
+  [["trailer", ["trailerWeek"]]].forEach(([k, ks])=>{ const g=new Map(); routes.forEach(f=>{ const id=f[k]; if(!id) return; if(!g.has(id)) g.set(id, []); g.get(id).push(f); });
     g.forEach(fs=>{ if(fs.length<2) return; const tot=fs.reduce((n, f)=>n+f.dates.length, 0); fs.forEach(f=>{ const sh=tot ? f.dates.length/tot : 1/fs.length; ks.forEach(x=>{ f[x]=(f[x]||0)*sh; }); }); }); });
   /* trucks and trailers on rent but on no running route still cost money: they count in "All stores" */
-  const used=new Set(routes.map(f=>f.truck).filter(Boolean)), usedTl=new Set(routes.map(f=>f.trailer).filter(Boolean)), idle=[];
-  S.trucks.forEach(t=>{
-    if(used.has(t.id) || isClosed(t) || !truckOnRent(t)) return;
+  const usedTl=new Set(routes.map(f=>f.trailer).filter(Boolean)), idle=[];
+  /* (1.45, the forensic audit) one that went back is still on rent up to the day it went back (one returned before 1.45 has no day: as before,
+     it isn't counted), and one deleted after it cost something still counts in the weeks gone by; each at that week's terms. One on a route
+     for part of the week is parked the rest of it, on those days (ds) */
+  S.trucks.concat(goneTrucks()).forEach(t=>{
+    if(isClosed(t)){ if(!parseISO(t.back) || t.back<mon) return; } else if(!truckOnRent(t)) return;
     const from=t.pickup || (t.created ? isoOf(new Date(t.created)) : ""); if(from && from>sun) return;
-    const c=t.cost||{}, tb=String(c.takenBy||"").trim(), rent=tb ? 0 : perWeek(c.monthly, c.per, 6), ins=perWeek(c.ins, c.insPer, 6), tw=tb ? perWeek(c.monthly, c.per, 6) : 0;
-    if(rent || ins || tw) idle.push({kind:"truck", id:t.id, label:title("truck", t), vendor:String(t.vendor||"").trim(), rentWeek:rent, insWeek:ins, trailerWeek:0, takenBy:tb, takenWeek:tw});
+    const sh=truckShare(t, mon), left=6*sh-Math.min(6, units.get(t.id)||0); if(!(left>0.0001)) return;
+    const busy=new Set(); routes.forEach(f=>{ if(f.truck===t.id) (f.tkDates||[]).forEach(x=>busy.add(x)); });
+    const ds=[0,1,2,3,4,5].map(i=>addDays(mon, i)).filter(x=>(!parseISO(t.back) || x<=t.back) && !busy.has(x)), fr=left/6;
+    const c=truckTerms(t, mon), tb=String(c.takenBy||"").trim(), rent=tb ? 0 : perWeek(c.monthly, c.per, 6)*fr, ins=perWeek(c.ins, c.insPer, 6)*fr, tw=tb ? perWeek(c.monthly, c.per, 6)*fr : 0;
+    if(rent || ins || tw) idle.push({kind:"truck", id:t.id, label:title("truck", t), vendor:String(t.vendor||"").trim(), rentWeek:rent, insWeek:ins, trailerWeek:0, takenBy:tb, takenWeek:tw, ds:ds.length && ds.length<6 ? ds : null});
   });
   S.trailers.forEach(x=>{
     if(usedTl.has(x.id)) return;
@@ -10044,6 +10166,9 @@ function ledger(mon, coming){
   const inSpan=(k, iso)=>!byPlace.has(k) || stIn.some(x=>payerKey(x.payer)===k && (!parseISO(x.from) || iso>=x.from) && (!parseISO(x.to) || iso<=x.to));
   (data.routes||[]).forEach(f=>{
     const days={}, nd=f.dates.length||1;
+    /* (1.45, the forensic audit: two $300 fill-ups read $1,080, a guess added on every day with nothing typed) with gas typed on some days of the
+       week, the days with none typed cost nothing more; with none typed all week, each day is the truck's fuel guess */
+    const anyGas=f.dates.some(iso=>{ const rd=runDay(f.route, iso); return !!rd && rd.gas!=null && String(rd.gas).trim()!==""; });
     f.dates.forEach(iso=>{
       /* a day marked in Operations: missed, it didn't run; a second trip earns twice; the driver who drove it is the
          one paid (a second trip by their own rule); the gas put in is its fuel. A day before the route's driver starts
@@ -10054,10 +10179,12 @@ function ledger(mon, coming){
       const um=!pre && !off && !nb && !(rd && rd.st) && iso<today;
       const why=off==="closed" ? off : pre ? "notstarted" : off || (rd && rd.st==="miss" ? "missed" : "") || (nb ? "notbilled" : "") || (um ? "unmarked" : ""), ran=!why;
       const gas=rd && rd.gas!=null && String(rd.gas).trim()!=="" ? num(rd.gas) : null;
-      const plan={in:pre ? 0 : f.rate, driver:pre ? 0 : f.driverDay, fuel:pre ? 0 : f.fuelDay, insurance:f.insWeek/nd, truckRent:f.rentWeek/nd, trailerRent:f.trailerWeek/nd};
-      const est={in:ran ? dayIn(f, rd) : 0, driver:ran ? dayPayOf(f, rd) : 0, fuel:ran ? (gas!=null ? gas : f.fuelDay) : 0,
+      /* (1.45) the truck's rent and insurance on the days it was on the route (all of them, in a week kept before 1.45) */
+      const td=Array.isArray(f.tkDates) && f.truck ? f.tkDates : null, onT=!td || td.indexOf(iso)>=0, nt=td ? (td.length||1) : nd;
+      const plan={in:pre ? 0 : f.rate, driver:pre ? 0 : f.driverDay, fuel:pre ? 0 : f.fuelDay, insurance:onT ? f.insWeek/nt : 0, truckRent:onT ? f.rentWeek/nt : 0, trailerRent:f.trailerWeek/nd};
+      const est={in:ran ? dayIn(f, rd) : 0, driver:ran ? dayPayOf(f, rd) : 0, fuel:ran ? (gas!=null ? gas : anyGas ? 0 : f.fuelDay) : 0,
         insurance:plan.insurance, truckRent:plan.truckRent, trailerRent:plan.trailerRent};
-      days[iso]={why:why, plan:plan, est:est, act:Object.assign({}, est), who:dayDriverId(f, rd)};
+      days[iso]={why:why, plan:plan, est:est, act:Object.assign({}, est), who:dayDriverId(f, rd), gasT:gas!=null};
     });
     L.rows.push({f:f, days:days});
   });
@@ -10073,13 +10200,19 @@ function ledger(mon, coming){
       /* (1.43, the audit: a driver covering with no route of their own read twice) a driver's pay goes on the days they drove, on any route;
          pay put in for a route or the whole company goes on the rest. One for the whole company with no days left is said (dupPay) */
       const dc=new Map(), claimed=new Set(); mine.filter(e=>e.driverId).forEach(e=>{ if(!dc.has(e.driverId)) dc.set(e.driverId, []); dc.get(e.driverId).push(e); });
-      dc.forEach((es, id)=>{ const cells=[]; L.rows.forEach(r=>Object.values(r.days).forEach(c=>{ if(c.who===id) cells.push(c); }));
-        if(!cells.length){ es.forEach(e=>L.loose.push(e)); return; }
-        const base=cells.reduce((n, c)=>n+c.est.driver, 0), amt=es.reduce((n, e)=>n+costAmt(e), 0);
+      dc.forEach((es, id)=>{ const all=[]; L.rows.forEach(r=>Object.keys(r.days).forEach(iso=>{ const c=r.days[iso]; if(c.who===id) all.push([iso, c]); }));
+        if(!all.length){ es.forEach(e=>L.loose.push(e)); return; }
+        /* (1.45, the forensic audit: a day marked after the pay was marked paid cost nothing) a payment that says its days goes on those days; the
+           driver's other days keep their pay as worked out */
+        const anyAll=es.some(e=>!Array.isArray(e.days)), ds=new Set(); es.forEach(e=>{ if(Array.isArray(e.days)) e.days.forEach(x=>ds.add(x)); });
+        const cells=(anyAll ? all : all.filter(p=>ds.has(p[0]))).map(p=>p[1]), amt=es.reduce((n, e)=>n+costAmt(e), 0);
+        if(!cells.length){ if(amt) es.forEach(e=>L.loose.push(e)); return; }
+        const base=cells.reduce((n, c)=>n+c.est.driver, 0);
         cells.forEach(c=>{ c.act.driver=base>0 ? amt*c.est.driver/base : amt/cells.length; claimed.add(c); }); });
       const covered=new Set(), specific=[], wide=[];
       mine.filter(e=>!e.driverId).forEach(e=>{ const t=costRows(e, L.rows); if(t===null) wide.push(e); else if(t.length){ specific.push([e, t]); t.forEach(r=>covered.add(r)); } else L.loose.push(e); });
-      const cellsOf=rows=>{ const xs=[]; rows.forEach(r=>Object.values(r.days).forEach(c=>{ if(!claimed.has(c)) xs.push(c); })); return xs; };
+      /* (1.45) the days that ran and no driver's payment has: a day not marked or missed has no pay to put anything on */
+      const cellsOf=rows=>{ const xs=[]; rows.forEach(r=>Object.values(r.days).forEach(c=>{ if(!claimed.has(c) && !c.why) xs.push(c); })); return xs; };
       const spreadC=(amt, cells)=>{ if(!cells.length) return false; const base=cells.reduce((n, c)=>n+c.est.driver, 0); cells.forEach(c=>{ c.act.driver+=base>0 ? amt*c.est.driver/base : amt/cells.length; }); return true; };
       cellsOf([...covered]).forEach(c=>{ c.act.driver=0; });
       const restRows=L.rows.filter(r=>!covered.has(r)); if(wide.length && restRows.length) cellsOf(restRows).forEach(c=>{ c.act.driver=0; });
@@ -10099,20 +10232,31 @@ function ledger(mon, coming){
       }
     });
     const rest=L.rows.filter(r=>!covered.has(r));
-    const zero=rows=>rows.forEach(r=>Object.values(r.days).forEach(c=>{ c.act[tp]=0; }));
+    /* (1.45, the forensic audit: a fuel receipt put in for a driver whose gas is typed each day wiped the gas typed) gas typed on a day is what it
+       cost: a fuel cost put in takes the place of the guesses only, and with none, it's on top */
+    const zero=rows=>rows.forEach(r=>Object.values(r.days).forEach(c=>{ if(tp==="fuel" && c.gasT) return; c.act[tp]=0; }));
     zero([...covered]); if(wide.length && rest.length) zero(rest);
+    /* (1.45, the forensic audit: the week's truck rent put in for the whole company, the amount the app suggested, was counted on top of a parked
+       truck's) one for the whole company takes the place of the parked trucks' guesses too */
+    const idleT=wide.length ? L.idle.filter(x=>!x.zero[tp] && (x.est[tp]||0)>0) : []; idleT.forEach(x=>{ x.act[tp]=0; x.zero[tp]=1; });
     /* the real amount goes where its estimate was: across those routes' days, the way the estimate was */
-    const spread=(amt, rows)=>{
-      const cells=[]; rows.forEach(r=>Object.values(r.days).forEach(c=>cells.push(c)));
-      if(!cells.length) return false;
-      const base=cells.reduce((n, c)=>n+c.est[tp], 0);
-      cells.forEach(c=>{ c.act[tp]+=base>0 ? amt*c.est[tp]/base : amt/cells.length; });
+    const spread=(amt, rows, idle)=>{
+      let cells=[]; rows.forEach(r=>Object.values(r.days).forEach(c=>cells.push(c)));
+      if(tp==="fuel"){ const g=cells.filter(c=>!c.gasT); if(g.length) cells=g; }
+      const ib=(idle||[]).reduce((n, x)=>n+(x.est[tp]||0), 0); if(!cells.length && !(ib>0)) return false;
+      const base=cells.reduce((n, c)=>n+c.est[tp], 0)+ib;
+      cells.forEach(c=>{ c.act[tp]+=base>0 ? amt*c.est[tp]/base : amt/cells.length; }); (idle||[]).forEach(x=>{ x.act[tp]+=base>0 ? amt*(x.est[tp]||0)/base : 0; });
       return true;
     };
     specific.forEach(([e, t])=>spread(costAmt(e), t));
-    wide.forEach(e=>{ if(!rest.length || !spread(costAmt(e), rest)) L.loose.push(e); });
+    wide.forEach(e=>{ if(!spread(costAmt(e), rest, idleT)) L.loose.push(e); });
   });
-  costs.filter(e=>!isPlanType(e.type) && e.date>=mon && e.date<=sun).forEach(e=>L.surprise.push({e:e, rows:costRows(e, L.rows)}));
+  /* (1.45, the forensic audit: an advance bigger than a period's pay was counted as a cost and as that pay) what's taken out of a driver's pay
+     (an advance, a ticket) is part of the pay they earned, not a cost of its own: their pay is counted in full, and the payment keeps it (took).
+     One in a period paid before 1.45 still counts here, as it did */
+  const pp0=payPlan(), oldPaid=e=>S.money.some(r=>r.kind==="cost" && r.type==="driver" && r.driverId===e.driverId && parseISO(r.period) && !Array.isArray(r.days) && e.date>=r.period && e.date<=(parseISO(r.periodTo) ? r.periodTo : addDays(r.period, 7*(pp0 ? pp0.every : 1)-1)));
+  /* (1.45, the forensic audit) tolls aren't money in or out here (the owner, 2026-11-28): one typed under Costs is still money that left the bank */
+  costs.filter(e=>!isPlanType(e.type) && e.type!=="tolls" && e.date>=mon && e.date<=sun && !(e.paidWith==="Taken out of pay" && e.driverId && !oldPaid(e))).forEach(e=>L.surprise.push({e:e, rows:costRows(e, L.rows)}));
   (bankFeeCosts().get(mon)||[]).forEach(e=>L.surprise.push({e:e, rows:null}));   /* (1.43) the bank's fees */
   (escrowKeptCosts().get(mon)||[]).forEach(e=>L.surprise.push({e:e, rows:costRows(e, L.rows)}));   /* (1.44) escrow a company kept */
   /* each company's statement for the week (Operations › Settlements), its numbers added up when there's more than one */
@@ -10150,20 +10294,24 @@ function tally(L, flt, from, to){
       MN_KEYS.forEach(k=>{ add(R.plan, k, c.plan[k]); add(R.act, k, c.act[k]); add(T.plan, k, c.plan[k]); add(T.act, k, c.act[k]); add(T.est, k, c.est[k]); add(dayOf(iso).plan, k, c.plan[k]); add(dayOf(iso).act, k, c.act[k]); });
       add(T.plan, "truckRent|"+r.f.truckVendor, c.plan.truckRent); add(T.act, "truckRent|"+r.f.truckVendor, c.act.truckRent);
       add(T.plan, "trailerRent|"+r.f.trailerVendor, c.plan.trailerRent); add(T.act, "trailerRent|"+r.f.trailerVendor, c.act.trailerRent);
-      if(r.f.takenWeek) R.estRent=(R.estRent||0)+r.f.takenWeek/(r.f.dates.length||1);   /* (1.43) the rent a company takes out, by the day, until its statement */
+      if(r.f.takenWeek){ const td=Array.isArray(r.f.tkDates) && r.f.truck ? r.f.tkDates : null; if(!td || td.indexOf(iso)>=0) R.estRent=(R.estRent||0)+r.f.takenWeek/(td ? (td.length||1) : (r.f.dates.length||1)); }   /* (1.43) the rent a company takes out, by the day, until its statement */
     });
     if(R.sched || R.pre || R.open) T.routes.push(R);
   });
   if(whole){
     const ds=[0,1,2,3,4,5].map(i=>addDays(L.mon, i)).filter(iso=>iso>=from && iso<=to), frac=ds.length/6;
     if(frac) L.idle.forEach(x=>{
+      /* (1.45) a truck parked part of the week: on those days */
+      const ds=x.it && Array.isArray(x.it.ds) ? x.it.ds : null, fx=ds ? ds.filter(iso=>iso>=from && iso<=to).length/ds.length : frac;
       ["truckRent","insurance","trailerRent"].forEach(k=>{
-        const p=(x.est[k]||0)*frac, a=(x.act[k]||0)*frac;
-        add(T.plan, k, p); add(T.act, k, a); add(T.est, k, (x.est[k]||0)*frac); T.idlePlan+=p; T.idle+=a;
+        const p=(x.est[k]||0)*fx, a=(x.act[k]||0)*fx;
+        add(T.plan, k, p); add(T.act, k, a); add(T.est, k, (x.est[k]||0)*fx); T.idlePlan+=p; T.idle+=a;
         if(k!=="insurance"){ add(T.plan, k+"|"+x.it.vendor, p); add(T.act, k+"|"+x.it.vendor, a); }
       });
     });
-    L.loose.forEach(e=>{ if(e.date>=from && e.date<=to){ const a=costAmt(e); add(T.act, e.type, a); T.loose+=a; } });
+    /* (1.45, the forensic audit: a week's truck rent paid the Tuesday after, with nowhere of its own to go, was in no week) one put in for
+       this week counts here, on its day when that's in the week, else on the week's Monday */
+    L.loose.forEach(e=>{ const d=e.date>=L.mon && e.date<=L.sun ? e.date : L.mon; if(d>=from && d<=to){ const a=costAmt(e); add(T.act, e.type, a); T.loose+=a; } });
   }
   L.surprise.forEach(s=>{
     const e=s.e; if(e.date<from || e.date>to) return;
@@ -10203,7 +10351,7 @@ function tally(L, flt, from, to){
   T.estC={fee:0, rent:0}; { const stBy=n=>[...stPk].some(k=>sameCo(k, n));
     byPk.forEach((o, k)=>{ if(!stPk.has(k) && o.act>0) T.estC.fee+=o.act*estFeeRate(k, L.mon); });
     T.routes.forEach(R=>{ if(R.estRent && !stBy(R.f.takenBy)) T.estC.rent+=R.estRent; else R.estRent=0; });
-    if(whole){ const fr=[0,1,2,3,4,5].map(i=>addDays(L.mon, i)).filter(iso=>iso>=from && iso<=to).length/6; L.idle.forEach(x=>{ const tw=x.it.takenWeek||0; if(tw && !stBy(x.it.takenBy)) T.estC.rent+=tw*fr; }); } }
+    if(whole){ const fr=[0,1,2,3,4,5].map(i=>addDays(L.mon, i)).filter(iso=>iso>=from && iso<=to).length/6; L.idle.forEach(x=>{ const tw=x.it.takenWeek||0, ds=Array.isArray(x.it.ds) ? x.it.ds : null, fx=ds ? ds.filter(iso=>iso>=from && iso<=to).length/ds.length : fr; if(tw && !stBy(x.it.takenBy)) T.estC.rent+=tw*fx; }); } }
   /* a fee is only what a statement took: with no statement yet, nothing was paid, so nothing was taken */
   byPk.forEach((o, k)=>{ const rate=feeRate(k); if(!rate) return; add(T.plan, "fee", o.plan*rate); add(T.est, "fee", o.act*rate); });
   (L.settle||[]).forEach(g=>{
@@ -10212,17 +10360,21 @@ function tally(L, flt, from, to){
     const D=stPaidIn(g.pk, g.list, from, to, flt.store, L.rows), here=(byPk.get(g.pk)||{act:0}).act, share=D ? D.part : all>0 ? here/all : !flt.store && from===L.mon ? 1 : 0;
     if(share<=0 && !(D && here>0)) return;
     /* the tolls it paid back on it aren't the routes' money: they pay the toll weeks back (above) */
-    const s=g.s, adj=D ? D.amt-here : (s.gross-s.tolls-all)*share, mine=v=>!!v && sameCo(v, g.name), b=billedOf(g.pk, L.mon, g.list);
-    add(T.act, "in", adj); T.settleIn+=adj; T.held+=s.escrow*share;
+    /* (1.45, the forensic audit: escrow paid back inside a statement's gross was counted as revenue) it's your own money coming back */
+    const s=g.s, eb=stEscrowIn(g.list)/100, adj=D ? D.amt-here : (s.gross-s.tolls-eb-all)*share, mine=v=>!!v && sameCo(v, g.name), b=billedOf(g.pk, L.mon, g.list);
+    add(T.act, "in", adj); T.settleIn+=adj; T.held+=(s.escrow-eb)*share;
     /* split for the page: what was billed next to the days here, and the statement next to what was billed */
     if(b.amt){ T.settleBill+=(b.amt-all)*share; T.settleOver+=(s.gross-s.tolls-b.amt)*share; } else T.settleDays+=adj;
     add(T.act, "fee", s.fee*share); { const gb=givenBack(g.list); add(T.act, "taken", (s.other+gb.unsaid)*share); }   /* given back for a charge is less taken out; with nothing said, it's neither */
+    /* the company's own trucks: what it took out on the statement is their rent, so it isn't counted again. (1.45, the forensic audit: its truck's
+       rent paid by check, with nothing taken out on the statement, was taken off) only as much as it took out */
+    let room=Math.max(0, ((s.other||0)+givenBack(g.list).unsaid)*share);
     T.routes.forEach(R=>[["truckRent", R.f.truckVendor], ["trailerRent", R.f.trailerVendor]].forEach(([k, v])=>{
-      const a=R.act[k]||0; if(a && mine(v)){ R.act[k]=0; add(T.act, k, -a); add(T.act, k+"|"+v, -a); }
+      const a=Math.min(R.act[k]||0, room); if(a>0 && mine(v)){ R.act[k]-=a; room-=a; add(T.act, k, -a); add(T.act, k+"|"+v, -a); }
     }));
     if(whole){
       const frac=[0,1,2,3,4,5].map(i=>addDays(L.mon, i)).filter(iso=>iso>=from && iso<=to).length/6;
-      L.idle.forEach(x=>{ if(!mine(x.it.vendor)) return; ["truckRent","trailerRent"].forEach(k=>{ const a=(x.act[k]||0)*frac; if(a){ add(T.act, k, -a); add(T.act, k+"|"+x.it.vendor, -a); T.idle-=a; } }); });
+      L.idle.forEach(x=>{ if(!mine(x.it.vendor)) return; ["truckRent","trailerRent"].forEach(k=>{ const a=Math.min((x.act[k]||0)*frac, room); if(a>0){ room-=a; add(T.act, k, -a); add(T.act, k+"|"+x.it.vendor, -a); T.idle-=a; } }); });
     }
     T.settle.push({pk:g.pk, name:g.name, list:g.list, s:s, share:share, adj:adj, billed:b, all:all});
   });
@@ -10252,7 +10404,9 @@ function tally(L, flt, from, to){
   T.bonusIn=0;
   if(whole || (flt.payer && !flt.store)) S.money.forEach(e=>{ const fk=String(e.forKey||""); if(e.kind!=="in" || fk.indexOf("bonus:")!==0 || !parseISO(e.date) || e.date<from || e.date>to) return;
     const pk=fk.slice(6, fk.lastIndexOf(":")), a=num(e.amount); if(!(a>0) || (flt.payer && pk!==flt.payer)) return;
-    if(stmts(pk).some(x=>Math.abs(dayDiff(x.mon, e.date))<=21 && rcLinesOf(x).some(l=>l.cat==="bonus" && l.a!=null && Math.abs(l.a-rcC(a))<=1))) return;
+    /* (1.45, the forensic audit: a bonus line with no amount on the statement, then the bonus put in by hand, counted twice) with no amount on it,
+       what the statement paid past the routes */
+    if(stmts(pk).some(x=>Math.abs(dayDiff(x.mon, e.date))<=21 && rcLinesOf(x).some(l=>l.cat==="bonus" && (l.a!=null ? Math.abs(l.a-rcC(a))<=1 : (()=>{ const b=billedOf(pk, x.mon, stmts(pk, x.mon)); return b.amt>0 && Math.abs(rcC(stmtSum(stmts(pk, x.mon)).gross-stmtSum(stmts(pk, x.mon)).tolls-b.amt)-rcC(a))<=100; })())))) return;
     add(T.act, "in", a); T.bonusIn+=a; });
   /* tolls aren't money in or out here (the owner, 2026-11-28: "I don't want tolls showing up as a cost well do that
      tolls cost math somewhere else"): they're in Operations › Tolls, and Pay days counts what the company pays back */
@@ -10289,7 +10443,10 @@ function tallyRange(from, to, flt, coming){
   out.soon={n:soon.length, in:soon.reduce((n, x)=>n+x.in+(x.owed||0), 0), out:soon.reduce((n, x)=>n+x.out, 0)};
   out.planIn=out.plan.in||0; out.actIn=out.act.in||0;
   out.planOut=MN_OUT.reduce((n, k)=>n+(out.plan[k]||0), 0)+(out.plan.fee||0);
-  out.actOut=MN_OUT.reduce((n, k)=>n+(out.act[k]||0), 0)+(out.act.surprise||0)+(out.act.fee||0)+(out.act.taken||0);
+  /* (1.45, the forensic audit: Costs and Reports said $2,880 for a week the Week and the Overview said $3,007.88) with what the companies will take out
+     of the weeks with no statement yet (estC), as the Week and the Overview count it */
+  out.estOut=out.estC.fee+out.estC.rent;
+  out.actOut=MN_OUT.reduce((n, k)=>n+(out.act[k]||0), 0)+(out.act.surprise||0)+(out.act.fee||0)+(out.act.taken||0)+out.estOut;
   return out;
 }
 
@@ -10327,6 +10484,9 @@ function payGot(pk){
     }
     o.got=o.seen+o.hand+o.ap; W.set(m, o);
   });
+  /* (1.45, the forensic audit: weeks a company held stayed owed after their release was put in on Pay days) money put in for the held weeks pays the
+     oldest weeks still owed */
+  { let hl=rcC(sumIn("held:"+pk).amt); [...W.keys()].sort().forEach(m=>{ const o=W.get(m); if(hl<=0 || !(o.rest>0)) return; const u=Math.min(o.rest, hl); o.rest-=u; o.ap+=u; o.got+=u; hl-=u; }); }
   MNC.set(ck, W); return W;
 }
 /* what a company should pay for a week: what its routes earned, less its fee (as its statements show it) and the
@@ -10537,10 +10697,15 @@ function stShy(pk, mon, list, store, asOpen){
   const C=stCompare(pk, list);
   if(C && store){ if(!asOpen && list.some(y=>y.settled)) return 0; const o=C.rows.find(x=>x.ids.indexOf(store)>=0), u=unpaidList(pk, mon).filter(x=>(byId("route", x.route)||{}).storeId===store).reduce((n, x)=>n+x.amt, 0); return o && o.st==="short" ? Math.max(0, zp2(-o.df-u)) : 0; }
   if(C){ const set=!asOpen && list.some(y=>y.settled), a=set ? 0 : stCheck(pk, mon, list).adj||0; return rcShort(pk, mon, a<-1 ? zp2(-a) : 0, set); }
-  if(store) return 0;
-  /* base pay only (1.39); a settled week's disputes stay owed until they're paid back or closed */
+  /* (1.45, the forensic audit: with a statement a route short, the stores didn't add up to all of them) a store's part of it: by what its routes
+     ran that week */
+  if(store){ const all=stShy(pk, mon, list, "", asOpen); if(!(all>0)) return 0; const rows=ledger(mon).rows.filter(r=>payerKey(r.f.payer)===pk), ran=rs=>rs.reduce((n, r)=>n+Object.values(r.days).reduce((m, c)=>m+(c.why ? 0 : c.est.in||0), 0), 0), tot=ran(rows);
+    return tot>0 ? Math.round(all*ran(rows.filter(r=>r.f.store===store))/tot*100)/100 : 0; }
+  /* base pay only (1.39); a settled week's disputes stay owed until they're paid back or closed. (1.45, the forensic audit: a statement that paid an
+     earlier week's day late, and was short one of its own, read paid in full) the days paid late here and the days not paid on it count */
   const s=stmtSum(list), b=billedOf(pk, mon, list), set=!asOpen && list.some(y=>y.settled); if(!b.amt) return 0;
-  if(set || s.gross-s.tolls-rcNotRoutesOf(list, false).a/100-b.amt>=0) return rcShort(pk, mon, 0, set);
+  const N0=stLateNotes(pk, mon);
+  if(set || s.gross-s.tolls-rcNotRoutesOf(list, N0.pA>0).a/100-b.amt+N0.uA-N0.pA>=0) return rcShort(pk, mon, 0, set);
   const a=stCheck(pk, mon, list).adj||0; return rcShort(pk, mon, a<-1 ? Math.round(-a*100)/100 : 0, false);
 }
 /* (1.42, the owner, 2026-12-04, agreed: a week marked settled writes off what's short and isn't disputed; disputes stay owed) what was
@@ -10553,13 +10718,17 @@ function weekEarned(L, T, flt, from, to){
   const mon=L.mon, lo=from && from>mon ? from : mon, hi=to && to<L.sun ? to : L.sun, inR=u=>u.iso>=lo && u.iso<=hi, amt=xs=>xs.reduce((n, u)=>n+u.amt, 0);
   const pks=[...new Set(T.routes.map(R=>payerKey(R.f.payer)).filter(Boolean))].sort((a, b)=>natural(payerName(a), payerName(b))), st=pks.filter(k=>stmts(k, mon).length);
   const ours=u=>T.routes.some(R=>R.f.route===u.route), elsewhere=u=>!flt.store || ((byId("route", u.route)||{}).storeId===flt.store), share=k=>{ const x=(T.settle||[]).find(y=>y.pk===k); return flt.store || !x ? 1 : x.share; };
-  const mine=st.reduce((a, k)=>a.concat(unpaidList(k, mon).filter(u=>ours(u) && inR(u))), []), gone=mine.filter(u=>!u.paidIn), later=mine.filter(u=>u.paidIn && u.paidIn!=="never");
+  /* (1.45, the forensic audit: a week marked settled with a day marked not paid still counted that day as earned) settled, a day not paid on it and
+     not disputed is written off, as what's short is */
+  const setK=new Set(st.filter(k=>stmts(k, mon).some(x=>x.settled))), dsp=u=>S.disputes.some(d=>dpLive(d).open && (d.days||[]).indexOf(u.route+"|"+u.iso)>=0);
+  const mine0=st.reduce((a, k)=>a.concat(unpaidList(k, mon).filter(u=>ours(u) && inR(u)).map(u=>Object.assign({pk:k}, u))), []), wOff=mine0.filter(u=>!u.paidIn && setK.has(u.pk) && !dsp(u)), mine=mine0.filter(u=>wOff.indexOf(u)<0);
+  const gone=mine.filter(u=>!u.paidIn), later=mine.filter(u=>u.paidIn && u.paidIn!=="never");
   const earlier=st.reduce((n, k)=>n+share(k)*amt(unpaidList(k).filter(u=>u.paidIn===mon && elsewhere(u))), 0), short0=(T.settle||[]).reduce((n, x)=>n+stShy(x.pk, mon, x.list, flt.store)*share(x.pk), 0), wo=(T.settle||[]).reduce((n, x)=>n+stWrittenOff(x.pk, mon, x.list, flt.store)*share(x.pk), 0);
   /* money back for this week's base pay on another week's statement, or paid apart, counts here (got), and not in the week of that statement (cr.here) */
   const cr=flt.store ? {mine:0, here:0} : pks.reduce((o, k)=>{ const c=rcCreditsWeek(k, mon), f=share(k); o.mine+=c.mine*f; o.here+=c.here*f; return o; }, {mine:0, here:0});
   const got=Math.round(cr.mine*100)/100, short=Math.max(0, Math.round((short0-got)*100)/100);
   const left=amt(gone), out=T.unpaid+left+short;
-  return {pks:pks, gone:gone, left:left, later:later, short:short, out:out, got:got, wo:Math.round(wo*100)/100, rev:T.actIn+out+amt(later)+got-earlier-cr.here};
+  return {pks:pks, gone:gone, left:left, later:later, short:short, out:out, got:got, wo:Math.round((wo+amt(wOff))*100)/100, rev:T.actIn+out+amt(later)+got-earlier-cr.here};
 }
 /* what a week's costs were, by kind, each to the dollar (so the pieces on the page add up); none that's nothing */
 function weekCosts(T, pks){
@@ -10613,10 +10782,11 @@ function boRange(from, to){
   o.rev=Math.round(o.rev*100)/100; o.spent=Math.round(o.spent*100)/100;   /* (1.43) totals to the cent; a week's own figures to the dollar */
   MNC.set(key, o); return o;
 }
-/* the bank's balance: its file's last line with one, or one typed on that day or after */
+/* the bank's balance: its file's last line with one, or one typed on that day or after. (1.45, the forensic audit: a balance typed in the
+   evening, then the bank's file added an hour later, took the file's payments off again) on the same day, the one put in last */
 function bankBal(){
-  const f=bankChron(bankAllLines().filter(l=>l.bal!=="")).pop(), x=setting("bankbal"), t=x && parseISO(x.on) && String(x.amt==null ? "" : x.amt).trim()!=="" ? {amt:num(x.amt), on:x.on, typed:true, at:x.updated||x.created||0} : null, b=f ? {amt:num(f.bal), on:f.date} : null;
-  return !t || !b ? t || b : t.on>=b.on ? t : b;
+  const f=bankChron(bankAllLines().filter(l=>l.bal!=="")).pop(), x=setting("bankbal"), t=x && parseISO(x.on) && String(x.amt==null ? "" : x.amt).trim()!=="" ? {amt:num(x.amt), on:x.on, typed:true, at:x.updated||x.created||0} : null, b=f ? {amt:num(f.bal), on:f.date, at:f.at||0} : null;
+  return !t || !b ? t || b : t.on>b.on ? t : t.on<b.on ? b : b.at>t.at ? b : t;
 }
 /* charges far over what that payee usually takes (a $20,000 toll top-up when it's usually $100): only a payee that's mostly the same amount, not
    one that's different every time */
@@ -10647,31 +10817,67 @@ function bankDaily(){
    in already isn't counted again. by: company → [{l, c}] (c: cents); none: the ones with no company */
 function bankUntied(){
   if(!MNC) MNC=new Map(); if(MNC.has("bkuntied")) return MNC.get("bkuntied");
-  const M=bankMatch(), R=bankRules(), names=payerNames(), one=names.length===1 ? names[0][0] : "", by=new Map(), none=[], hand=S.money.filter(e=>e.kind==="in" && parseISO(e.date));
+  const M=bankMatch(), R=bankRules(), names=payerNames(), one=names.length===1 ? names[0][0] : "", by=new Map(), none=[], bonus=[], P=cashPairs();
   const back=bankReturned();
   bankAllLines().filter(l=>l.amt>0 && bankCatOf(l, M)==="pay" && !M.byLine.has(l.k) && !back.has(l.k)).sort((a, b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : 0).forEach(l=>{
-    if(hand.some(e=>Math.abs(num(e.amount)-l.amt)<0.01 && Math.abs(dayDiff(e.date, l.date))<=7)) return;
+    /* (1.45) one put in by hand or said seen too is that entry's: each once */
+    if(P.lineUsed.has(l)) return;
     const r=R[bankKey(l)], pk=r && r.pk && names.some(x=>x[0]===r.pk) ? r.pk : one;
     if(!pk){ none.push(l); return; }
+    /* (1.45, the forensic audit: a sign-on bonus paid as its own deposit paid the oldest route week) a deposit that says it's a bonus, or is
+       a third of the company's sign-on bonus, isn't the routes' pay: it waits to be put in as the bonus */
+    const t=payerTerms(payerName(pk)), third=t.bonus>0 ? Math.floor(t.bonus/3*100)/100 : 0;
+    if(/\bBONUS\b/i.test(l.desc) || (third && (Math.abs(l.amt-third)<1 || Math.abs(l.amt-(t.bonus-2*third))<1))){ bonus.push(l); return; }
     if(!by.has(pk)) by.set(pk, []); by.get(pk).push({l:l, c:rcC(l.amt)});
   });
-  const o={by:by, none:none}; MNC.set("bkuntied", o); return o;
+  const o={by:by, none:none, bonus:bonus}; MNC.set("bkuntied", o); return o;
 }
 /* (1.43, the audit: costs only in the bank's file never reached profit) the bank's payment and card fees (sorted as Fees in Bank) count as a
    cost on their day, unless the same amount was put in as a cost within three days. week (Monday) → cost-like entries, never in the app's records */
 function bankFeeCosts(){
   if(!MNC) MNC=new Map(); if(MNC.has("bkfees")) return MNC.get("bkfees");
-  const M=bankMatch(), mine=S.money.filter(e=>e.kind==="cost" && parseISO(e.date)), out=new Map();
-  bankAllLines().forEach(l=>{ if(!(l.amt<0) || !parseISO(l.date) || bankCatOf(l, M)!=="fees") return; const a=Math.round(-l.amt*100)/100;
-    if(mine.some(e=>Math.abs(num(e.amount)-a)<0.005 && Math.abs(dayDiff(e.date, l.date))<=3)) return;
+  /* (1.45, the forensic audit: a $25 fee beside an unrelated $25 ticket, or four $2.50 fees with one typed, counted one) a fee typed as a cost is
+     the bank's line once: a cost of the same amount, put in as a fee, nearest day first, each once */
+  const M=bankMatch(), mine=S.money.filter(e=>e.kind==="cost" && (e.type==="fees" || e.type==="other") && parseISO(e.date)), out=new Map(), used=new Set();
+  bankChron(bankAllLines()).forEach(l=>{ if(!(l.amt<0) || !parseISO(l.date) || bankCatOf(l, M)!=="fees") return; const a=Math.round(-l.amt*100)/100;
+    const twin=mine.filter(e=>!used.has(e) && Math.abs(num(e.amount)-a)<0.005 && Math.abs(dayDiff(e.date, l.date))<=3).sort((p, q)=>Math.abs(dayDiff(p.date, l.date))-Math.abs(dayDiff(q.date, l.date)))[0];
+    if(twin){ used.add(twin); return; }
     const m=mondayOf(l.date); if(!out.has(m)) out.set(m, []); out.get(m).push({id:"bk:"+l.k, kind:"cost", type:"fees", amount:String(a), date:l.date, paidTo:bankWho(l), paidWith:"Bank", note:"", bank:true}); });
   MNC.set("bkfees", out); return out;
 }
-/* (1.43, the audit: the same deposit put in as money in and said seen in the bank counted twice) money put in by hand that's the same as a
-   deposit said seen for one of that company's statements (the same amount, within a week): counted once, as the statement's */
-function handDup(e){
-  if(!e || e.kind!=="in") return false; const fk=String(e.forKey||""), pk=fk.indexOf("pay:")===0 ? fk.slice(4, fk.lastIndexOf(":")) : payerKey(e.payer), a=rcC(e.amount); if(!pk || !(a>0) || !parseISO(e.date)) return false;
-  return S.proofs.some(p=>{ if(Math.abs(Math.round(p.amt||0)-a)>1 || !parseISO(p.date) || Math.abs(dayDiff(p.date, e.date))>7) return false; const st=S.settlements.find(x=>x.id===p.st); return !!st && payerKey(st.payer)===pk; });
+/* (1.45, the forensic audit: money put in by hand, a deposit said seen and the bank's own line for it were matched by amount alone, so one
+   entry cancelled three weekly deposits, two different deposits of the same amount were taken as one, and money put in by hand on top of
+   the bank's file was counted twice) the same money entered two ways, paired one to one, the nearest days first:
+   - a deposit said seen with a company deposit in the bank's file not tied to a statement, of the same amount, within ten days (proofLine);
+   - money put in by hand with a company deposit in the bank's file of the same amount within a week; one tied to a statement only when the
+     money was put in for that statement's week (handLine);
+   - money put in by hand with a deposit said seen for a statement of the week it was put in for (or, put in for no week, the same company's
+     within a week) (handProof).
+   Each entry and each line is in one pair at most. lineUsed: the bank's lines paired with something */
+function cashPairs(){
+  if(!MNC) MNC=new Map(); if(MNC.has("cashpairs")) return MNC.get("cashpairs");
+  const M=bankMatch(), back=bankReturned(), stOf=id=>S.settlements.find(x=>x.id===id), mons=st=>st ? (st.grp ? stGroup(st) : [st]).map(y=>y.mon) : [];
+  const lines=bankAllLines().filter(l=>l.amt>0 && parseISO(l.date) && (!l.cat || l.cat==="pay") && !back.has(l.k)), free=lines.filter(l=>!M.byLine.has(l.k));
+  const wkOf=e=>{ const fk=String(e.forKey||""); return /^pay:/.test(fk) ? fk.slice(fk.lastIndexOf(":")+1) : ""; }, pkOf=e=>{ const fk=String(e.forKey||""); return /^(pay|held|bonus):/.test(fk) ? fk.split(":")[1] : payerKey(e.payer); };
+  const pair=(xs, ys, ok, win, dx, dy)=>{ const c=[]; xs.forEach(x=>ys.forEach(y=>{ if(!ok(x, y)) return; const d=Math.abs(dayDiff(dx(x), dy(y))); if(d<=win) c.push([d, x, y]); }));
+    c.sort((a, b)=>a[0]-b[0]); const out=new Map(), ux=new Set(), uy=new Set(); c.forEach(([, x, y])=>{ if(ux.has(x) || uy.has(y)) return; ux.add(x); uy.add(y); out.set(x, y); }); return out; };
+  const proofs=S.proofs.filter(p=>parseISO(p.date) && !M.bySt.has(p.st) && !!stOf(p.st)), hands=S.money.filter(e=>e.kind==="in" && parseISO(e.date) && rcC(e.amount)>0);
+  const proofLine=pair(proofs, free, (p, l)=>Math.abs(Math.round(p.amt||0)-rcC(l.amt))<=1, 10, p=>p.date, l=>l.date), taken=new Set(proofLine.values());
+  const handLine=pair(hands, lines.filter(l=>!taken.has(l)), (e, l)=>{ if(Math.abs(rcC(e.amount)-rcC(l.amt))>1) return false; const st=M.byLine.get(l.k); if(!st) return true; const wk=wkOf(e); return !!wk && mons(st).indexOf(wk)>=0 && pkOf(e)===payerKey(st.payer); }, 7, e=>e.date, l=>l.date);
+  const handProof=pair(hands.filter(e=>!handLine.has(e)), S.proofs.filter(p=>parseISO(p.date) && !!stOf(p.st)), (e, p)=>{ const st=stOf(p.st), wk=wkOf(e); if(Math.abs(rcC(e.amount)-Math.round(p.amt||0))>1 || pkOf(e)!==payerKey(st.payer)) return false;
+    return wk ? mons(st).indexOf(wk)>=0 : Math.abs(dayDiff(e.date, p.date))<=7; }, 21, e=>e.date, p=>p.date);
+  const lineUsed=new Set([...proofLine.values(), ...handLine.values()]);
+  const o={proofLine:proofLine, handLine:handLine, handProof:handProof, lineUsed:lineUsed, M:M}; MNC.set("cashpairs", o); return o;
+}
+/* money put in by hand that a statement already counts: the same deposit said seen for that statement, or the bank's line tied to it */
+function handDup(e){ if(!e || e.kind!=="in") return false; const P=cashPairs(), l=P.handLine.get(e); return P.handProof.has(e) || (!!l && P.M.byLine.has(l.k)); }
+/* (1.45, the forensic audit: a deposit marked seen, said to be in the typed balance, was added on top of it) is money in or out after the
+   bank balance the app counts from (b)? Its day, when it was put in (at) and, said with it, the balance it's already in (r.inb: that
+   balance's day). On the balance's own day: after a typed one when put in after it was typed */
+function balAfter(b, d, at, r){
+  if(!b || !parseISO(d) || d>todayISO()) return false;
+  if(r && parseISO(r.inb)) return (d<r.inb ? d : r.inb)>b.on;
+  return d>b.on || (d===b.on && !!b.typed && (at||0)>(b.at||0));
 }
 /* (1.43, the audit: a deposit the bank sent back stayed paid) a deposit with a "Returned deposit" line of the same amount after it, each once */
 function bankReturned(){
@@ -10696,24 +10902,34 @@ function stGot(st){ const l=rcBank().bySt.get(st.id); if(l) return {c:rcC(st.net
   /* (1.43) a deposit said seen for two weeks paid together: each week its share */
   const p=rcProof(st.id) || (st.grp ? stGroup(st).map(y=>rcProof(y.id)).find(Boolean) : null); if(!p) return null;
   const gn=st.grp ? rcC(stmtSum(stGroup(st)).net) : 0, a=Math.max(0, Math.round(p.amt||0));
-  return {c:st.grp && gn>0 && p.st!==st.id ? Math.round(rcC(st.net)*Math.min(1, a/gn)) : st.grp && gn>0 && a>=gn-1 ? rcC(st.net) : a, date:p.date, how:"hand"}; }
+  /* (1.45, the forensic audit: part of a two-week deposit was the whole of the first week's and a share of the second's too) each week its share */
+  return {c:st.grp && gn>0 ? (a>=gn-1 ? rcC(st.net) : Math.round(rcC(st.net)*a/gn)) : a, date:p.date, how:"hand"}; }
 /* what the app knows came in and went out after the balance's day: deposits said by hand to be seen in the bank, money put in, costs and
    drivers marked paid. (1.40.1) A statement isn't money in until its deposit is seen; one matched in the bank's file is in the balance */
 function boSince(b){
   const o={in:0, out:0}; if(!b) return o;
   /* (1.42, the audit: payroll paid right after typing the morning's balance came off nothing) one on the balance's own day counts when it
-     was put in after a balance typed that day */
-  const today=todayISO(), M=bankMatch(), hit=(d, at)=>!!parseISO(d) && d<=today && (d>b.on || (d===b.on && !!b.typed && (at||0)>(b.at||0)));
-  S.settlements.forEach(st=>{ if(M.bySt.has(st.id)) return; const p=rcProof(st.id); if(p && hit(p.date, p.at || p.created)) o.in+=Math.max(0, Math.round(p.amt||0))/100; });
-  /* (1.43, the audit: money back paid apart, or an escrow refund by check, never reached cash) unless it's put in as money in too */
-  const inHand=a=>S.money.some(e=>e.kind==="in" && Math.abs(num(e.amount)-a)<0.005);
-  S.recoveries.forEach(r=>{ if(r.kind==="cash" && parseISO(r.verified) && hit(r.verified, r.at)){ const a=Math.round(r.amt||0)/100; if(a>0 && !inHand(a)) o.in+=a; } });
-  S.escrows.forEach(x=>(x.txns||[]).forEach(t0=>{ if(t0.t==="refund" && parseISO(t0.date) && hit(t0.date, t0.at)){ const a=Math.round(t0.amt||0)/100; if(a>0 && !inHand(a)) o.in+=a; } }));
+     was put in after a balance typed that day. (1.45) Said to be in that balance, it isn't (balAfter) */
+  const today=todayISO(), P=cashPairs(), M=P.M, hit=(d, at, r)=>balAfter(b, d, at, r);
+  /* (1.45, the forensic audit: a bank file with no balance column brought a deposit after the typed balance that counted nowhere) the bank's
+     own deposits after the balance's day: there are only any when the balance was typed and the file's later lines have no balance */
+  const back=bankReturned(); bankAllLines().forEach(l=>{ if(l.amt>0 && parseISO(l.date) && l.date>b.on && l.date<=today && !back.has(l.k)) o.in+=l.amt; });
+  /* a deposit said seen that's the bank's line too is that line's (in the balance, or counted just above) */
+  S.settlements.forEach(st=>{ if(M.bySt.has(st.id)) return; const p=rcProof(st.id); if(p && !P.proofLine.has(p) && hit(p.date, p.at || p.created, p)) o.in+=Math.max(0, Math.round(p.amt||0))/100; });
+  /* (1.43, the audit: money back paid apart, or an escrow refund by check, never reached cash) unless it's put in as money in too. (1.45, the
+     forensic audit) money in of the same amount within a week, not any from months before; and escrow that came back printed on a statement
+     is in that statement's deposit, so it isn't counted again */
+  const inHand=(a, d)=>S.money.some(e=>e.kind==="in" && Math.abs(num(e.amount)-a)<0.005 && parseISO(e.date) && Math.abs(dayDiff(e.date, d))<=7);
+  const onSt=(x, t0)=>S.settlements.some(z=>payerKey(z.payer)===payerKey(x.payer) && rcC(z.escrow)<0 && Math.abs(rcC(z.escrow)+t0.amt)<=1 && parseISO(z.mon) && Math.abs(dayDiff(z.mon, t0.date))<=28);
+  S.recoveries.forEach(r=>{ if(r.kind==="cash" && parseISO(r.verified) && hit(r.verified, r.at)){ const a=Math.round(r.amt||0)/100; if(a>0 && !inHand(a, r.verified)) o.in+=a; } });
+  S.escrows.forEach(x=>(x.txns||[]).forEach(t0=>{ if(t0.t==="refund" && parseISO(t0.date) && hit(t0.date, t0.at) && !onSt(x, t0)){ const a=Math.round(t0.amt||0)/100; if(a>0 && !inHand(a, t0.date)) o.in+=a; } }));
   S.money.forEach(e=>{
-    if(e.kind==="in"){ if(hit(e.date, e.created) && !handDup(e)) o.in+=num(e.amount); return; }
+    /* (1.45) money put in by hand that's the bank's line (in the balance, or counted above) or a deposit said seen is counted once */
+    if(e.kind==="in"){ if(!P.handLine.has(e) && !P.handProof.has(e) && hit(e.date, e.created, e)) o.in+=num(e.amount); return; }
     if(e.kind!=="cost") return;
     const own=["Not paid yet","With their pay","Taken out of pay"].indexOf(e.paidWith)<0;
-    if(e.type==="extra" && e.paidOn ? hit(e.paidOn, e.updated) : own && hit(e.date, e.created)) o.out+=num(e.amount);
+    /* (1.45) a bill marked paid later goes by the day it was paid */
+    if(e.type==="extra" && e.paidOn ? hit(e.paidOn, e.updated) : own && (e.paidOn ? hit(e.paidOn, e.paidAt || e.updated) : hit(e.date, e.created))) o.out+=num(e.amount);
   });
   return o;
 }
@@ -10724,8 +10940,11 @@ function boReceived(from, to){
   const covered=d=>!!b0 && d>=b0 && d<=b1 && ms.has(d.slice(0, 7)), o={amt:0, last:b1, n:0};
   const add=(d, a)=>{ if(!parseISO(d) || d>today) return; if(d>o.last) o.last=d; if(d>=from && d<=to){ o.amt+=a; o.n++; } };
   const back=bankReturned(); all.forEach(l=>{ if(l.amt>0 && bankCatOf(l, M)==="pay" && !back.has(l.k)) add(l.date, l.amt); });
-  S.settlements.forEach(st=>{ if(M.bySt.has(st.id)) return; const p=rcProof(st.id); if(p && !covered(p.date)) add(p.date, Math.max(0, Math.round(p.amt||0))/100); });
-  S.money.forEach(e=>{ if(e.kind==="in" && /^(pay|held|bonus):/.test(e.forKey||"") && !covered(e.date) && !handDup(e)) add(e.date, num(e.amount)); });
+  /* (1.45, the forensic audit) what's the bank's own line too (paired one to one) is that line's; the rest counts on its day, also on a day the
+     file covers (money that didn't go through this bank is still money in) */
+  const P=cashPairs();
+  S.settlements.forEach(st=>{ if(M.bySt.has(st.id)) return; const p=rcProof(st.id); if(p && !P.proofLine.has(p)) add(parseISO(p.inb) && p.inb<p.date ? p.inb : p.date, Math.max(0, Math.round(p.amt||0))/100); });
+  S.money.forEach(e=>{ if(e.kind==="in" && /^(pay|held|bonus):/.test(e.forKey||"") && !P.handLine.has(e) && !P.handProof.has(e)) add(e.date, num(e.amount)); });
   o.amt=Math.round(o.amt*100)/100; return o;
 }
 /* the drivers' pay still to pay: each payday up to the next one (list; open: its days aren't over), and what they've earned since, for
@@ -10917,7 +11136,10 @@ function boAttn(D){
   if(late.length) out.push({t:late.length===1 ? "Late settlement" : late.length+" late settlements", s:late[0].name+" was due to pay for "+weekRange(late[0].mon)+" on "+fmtDay(late[0].date, {weekday:"long", month:"short", day:"numeric"}), a:'data-act="ops-settle" data-v="'+esc(late[0].pk)+'"'});
   { const U=bankUntied(), xs=[].concat(...[...U.by.values()].map(b=>b.map(z=>z.l)), U.none);
     if(xs.length){ const tot=xs.reduce((n, l)=>n+l.amt, 0), lx=xs[xs.length-1];
-      out.push({t:plural(xs.length, "deposit")+" not tied to a statement", s:money2(tot)+(U.none.length ? ": say in Bank which company paid "+(U.none.length===1 ? "it" : "them") : ": counted against what "+(U.by.size===1 ? payerName([...U.by.keys()][0]) : "each company")+" owes, the oldest weeks first. Add the statements to tie them"), a:'data-act="bo-bank" data-v="'+lx.date.slice(0, 7)+'"'}); } }
+      out.push({t:plural(xs.length, "deposit")+" not tied to a statement", s:money2(tot)+(U.none.length ? ": say in Bank which company paid "+(U.none.length===1 ? "it" : "them") : ": counted against what "+(U.by.size===1 ? payerName([...U.by.keys()][0]) : "each company")+" owes, the oldest weeks first. Add the statements to tie them"), a:'data-act="bo-bank" data-v="'+lx.date.slice(0, 7)+'"'}); }
+    /* (1.45) a deposit that looks like a sign-on bonus: not counted against the routes, and not revenue until it's put in as the bonus */
+    if((U.bonus||[]).length){ const tot=U.bonus.reduce((n, l)=>n+l.amt, 0), lx=U.bonus[U.bonus.length-1];
+      out.push({t:plural(U.bonus.length, "bonus deposit")+" to put in", s:money2(tot)+": put "+(U.bonus.length===1 ? "it" : "them")+" in on Pay days as the sign-on bonus, so "+(U.bonus.length===1 ? "it counts" : "they count"), a:'data-act="bo-bank" data-v="'+lx.date.slice(0, 7)+'"'}); } }
   if(al) out.push({t:plural(al, "settlement alarm"), s:"A statement doesn’t match what it should", a:'data-act="ops-settle" data-v=""'});
   /* (1.43, the audit) said seen in the bank on a day the bank's file covers, with no such deposit in it */
   { const ms=new Set(S.bank.filter(m=>m.lines.length).map(m=>m.id)), ls=bankAllLines(), no=S.proofs.filter(p=>parseISO(p.date) && ms.has(p.date.slice(0, 7)) && !ls.some(l=>l.amt>0 && Math.abs(rcC(l.amt)-Math.round(p.amt||0))<=1 && Math.abs(dayDiff(l.date, p.date))<=3));
@@ -10925,7 +11147,7 @@ function boAttn(D){
   rcAlerts(null, true).slice(0, 3).forEach(x=>out.push({t:x.t, s:x.s, a:x.act}));
   /* (1.43, the audit: a correction on a later statement counted twice until it was tied by hand) a correction not tied to anything that's the
      same as a difference found on an earlier week of that company: open that week to dispute it and tie the correction */
-  payerNames().forEach(([pk])=>{ const cs=rcCands(pk).filter(l=>rcLeft(l)>0); if(!cs.length) return;
+  payerNames().forEach(([pk])=>{ const AT=rcAutoTies(pk), cs=rcCands(pk).filter(l=>rcLeft(l)>0 && !AT.lines.has(l.x.id+"|"+l.key)); if(!cs.length) return;
     [...new Set(stmts(pk).map(x=>x.mon))].sort().slice(-12).forEach(m=>{ const L=stmts(pk, m); if(L.some(y=>y.settled) || S.disputes.some(d=>payerKey(d.payer)===pk && d.mon===m)) return;
       const sh=rcC(stShy(pk, m, L)); if(sh<100) return; const c=cs.find(l=>l.x.mon>m && Math.abs(rcLeft(l)-sh)<=1); if(!c) return;
       out.push({t:"A correction may pay back a difference", s:rcM(rcLeft(c))+" on "+(c.x.no ? "statement "+c.x.no : capFirst(stFor(c.x)))+" is the same as what’s short for "+capFirst(stFor(L[0]))+". Dispute it and tie the correction, or it’s counted twice", a:'data-act="rx-open" data-v="'+esc(rcUnitKeyOf(L[0]))+'"'}); }); });
@@ -11046,13 +11268,16 @@ function cfRun(D, days, sc){
   /* day by day */
   const byD=new Map(); mv.forEach(m=>{ if(!byD.has(m.d)) byD.set(m.d, []); byD.get(m.d).push(m); });
   let bal=rcC(D.cash), low=null, short=null, deep=null, nNeg=0, inT=0, outT=0; const rows=[], pays=[];
+  /* (1.45, the forensic audit: Careful paid a payroll due today with a deposit due today that wasn't in the bank) Careful pays a day's money out
+     before that day's money comes in, and its low is after the money out */
   for(let i=0; i<=days; i++){
-    const d=addDays(t, i), xs=(byD.get(d)||[]).sort((a, b)=>(b.v>0)-(a.v>0) || Math.abs(b.v)-Math.abs(a.v));
+    const d=addDays(t, i), xs=(byD.get(d)||[]).sort(careful ? (a, b)=>(a.v>0)-(b.v>0) || Math.abs(b.v)-Math.abs(a.v) : (a, b)=>(b.v>0)-(a.v>0) || Math.abs(b.v)-Math.abs(a.v));
     if(i && day){ bal-=day; outT+=day; }
-    xs.forEach(m=>{ bal+=m.v; if(m.v>0) inT+=m.v; else outT-=m.v; });
-    if(!low || bal<low.bal) low={d:d, bal:bal};
-    if(bal<0){ nNeg++; if(!short) short={d:d, bal:bal}; if(!deep || bal<deep.bal) deep={d:d, bal:bal}; }
-    xs.filter(m=>m.k==="pay").forEach(m=>pays.push({d:d, a:-m.v, bal:bal}));
+    let neg=false; const at=()=>{ if(!low || bal<low.bal) low={d:d, bal:bal}; if(bal<0){ neg=true; if(!short) short={d:d, bal:bal}; if(!deep || bal<deep.bal) deep={d:d, bal:bal}; } };
+    if(careful){ xs.filter(m=>m.v<0).forEach(m=>{ bal+=m.v; outT-=m.v; }); at(); xs.filter(m=>m.k==="pay").forEach(m=>pays.push({d:d, a:-m.v, bal:bal})); xs.filter(m=>m.v>0).forEach(m=>{ bal+=m.v; inT+=m.v; }); }
+    else xs.forEach(m=>{ bal+=m.v; if(m.v>0) inT+=m.v; else outT-=m.v; });
+    at(); if(neg) nNeg++;
+    if(!careful) xs.filter(m=>m.k==="pay").forEach(m=>pays.push({d:d, a:-m.v, bal:bal}));
     if(xs.length || !i) rows.push({d:d, xs:xs, bal:bal});
   }
   const next=mv.filter(m=>m.k==="dep").sort((a, b)=>a.d.localeCompare(b.d))[0]||null;
@@ -11122,7 +11347,7 @@ function boFleet(D){
   /* (1.40) fully loaded, apart from the route contribution: after its insurance, rent and other costs put in, its share of the company's
      fee (at the rate on the company's last statement), and what a company that takes the truck's rent out took for it on the week's
      statement, named by its number (its rent isn't in Fleet's costs then, so it's counted once). What isn't known yet is said */
-  const took=o=>{ const tk=byId("truck", o.f.truck), by=tk ? String((tk.cost||{}).takenBy||"").trim() : "", key=tk ? rcUnitKey(tk.unit) : ""; if(!by) return {by:"", a:0, known:true};
+  const took=o=>{ const tk=truckRec(o.f.truck), by=tk ? String((tk.cost||{}).takenBy||"").trim() : "", key=tk ? rcUnitKey(tk.unit) : ""; if(!by) return {by:"", a:0, known:true};
     const sts=[].concat(...[...o.pks].map(pk=>stmts(pk, w.mon))), ls=key.length<3 ? [] : [].concat(...sts.map(x=>rcLinesOf(x).filter(l=>(l.cat==="truck" || l.cat==="trailer") && l.a!=null && rcUnitKey(l.text).indexOf(key)>=0)));
     if(!ls.length && o.est>=0.5) return {by:by, a:o.est, known:true, est:true};   /* (1.43) no statement yet: its rent in Fleet, estimated */
     return {by:by, a:ls.reduce((n, l)=>n+l.a, 0)/100, known:ls.length>0}; };
@@ -11181,7 +11406,7 @@ function boBalDialog(){
       const before=snap(), x=settingOf("bankbal"), now=Date.now(), tick=new Set([...f.querySelectorAll('input[name="bbin"]:checked')].map(i=>i.value)); x.amt=v.toFixed(2); x.on=on;
       /* ticked: seen in the bank on its day; not ticked: it hasn't come (so it's counted as still coming) */
       x.notIn=un.filter(st=>boStDay(st)<=on && !tick.has(st.id)).map(st=>st.id);
-      un.filter(st=>tick.has(st.id)).forEach(st=>{ S.proofs=S.proofs.filter(y=>y.st!==st.id); S.proofs.push({id:"pv-"+rcHash(st.id), st:st.id, date:boStDay(st)<=on ? boStDay(st) : on, amt:rcC(st.net), by:rcWho(), at:now, created:now, updated:now}); });
+      un.filter(st=>tick.has(st.id)).forEach(st=>{ S.proofs=S.proofs.filter(y=>y.st!==st.id); S.proofs.push({id:"pv-"+rcHash(st.id), st:st.id, date:boStDay(st)<=on ? boStDay(st) : on, amt:rcC(st.net), inb:on, by:rcWho(), at:now, created:now, updated:now}); });
       touch(x); MNC=null; save(); render();
       const b2=bankBal(); return ()=>toast("Bank balance: "+bo2(v)+" as of "+boDay(on)+(b2 && !b2.typed ? ". The bank’s file has a later one, so that one shows" : ""), {undo:()=>restore(before), long:!!(b2 && !b2.typed)});
     }});
@@ -11565,6 +11790,8 @@ function vMoneyCosts(){
   /* what the companies keep: their fee, and what their statements took out for their own trucks and trailers */
   if((R.plan.fee||0)>0.5 || (R.act.fee||0)>0.5) rows.push({k:"fee", name:"Company fees", sub:"their share of what they pay", plan:R.plan.fee||0, act:R.act.fee||0, planned:1});
   if(Math.abs(R.act.taken||0)>0.5) rows.push({k:"taken", name:"Taken out by companies", sub:"their trucks and trailers, from their statements", plan:0, act:R.act.taken||0, planned:1});
+  /* (1.45) as the Week and the Overview count it */
+  if((R.estOut||0)>0.5) rows.push({k:"estc", name:"Estimated deductions", sub:"what the companies will take out of the weeks with no statement yet", plan:0, act:R.estOut, planned:1});
   const shownRows=u.type ? rows.filter(x=>x.k===u.type) : rows.filter(x=>x.plan>0.5 || Math.abs(x.act)>0.5);
   const spent=R.actOut, sur=R.surprise.filter(x=>x.e.type!=="extra"), surSum=sur.reduce((n, x)=>n+x.amt, 0);
   const big=rows.reduce((a, x)=>x.act>(a ? a.act : 0) ? x : a, null);
@@ -12257,7 +12484,7 @@ function csvRows(text){
 }
 /* "$1,234.56", "-100.00", "(100.00)": a number, or null for nothing */
 function bankNum(v){
-  const s=String(v==null ? "" : v).trim(); if(!s) return null;
+  const s=String(v==null ? "" : v).trim().replace(/[−–]/g, "-"); if(!s) return null;   /* (1.45) a long minus is a minus */
   const n=parseFloat(s.replace(/[^0-9.]/g, "")); if(!isFinite(n)) return null;
   return /^\(.*\)$/.test(s) || /^-/.test(s.replace(/^\$/, "")) || /^\$?\s*-/.test(s) || /-$/.test(s) ? -n : n;
 }
@@ -12295,7 +12522,11 @@ function bankRead(text){
     const bal=c.bal>=0 ? bankNum(r[c.bal]) : null;
     out.push({date:date, desc:desc, amt:Math.round(amt*100)/100, bal:bal==null ? "" : bal.toFixed(2), type:c.type>=0 ? String(r[c.type]||"").trim() : ""});
   });
-  if(out.length>1 && out[0].date>out[out.length-1].date) out.reverse();   /* the newest first: turned around */
+  /* the newest first: turned around. (1.45, the forensic audit: a one-day file listed newest first took the day's first balance as the last)
+     the running balances say which way it goes (each line's balance is the one before it plus its amount), else the dates do */
+  { let fwd=0, rev=0; for(let i=0; i+1<out.length; i++){ const a=out[i], b=out[i+1]; if(a.bal==="" || b.bal==="") continue; const ab=num(a.bal), bb=num(b.bal);
+      if(Math.abs(ab+b.amt-bb)<0.005) fwd++; if(Math.abs(bb+a.amt-ab)<0.005) rev++; }
+    if(rev>fwd || (rev===fwd && out.length>1 && out[0].date>out[out.length-1].date)) out.reverse(); }
   const seen=new Map(), perDay=new Map();
   out.forEach(l=>{
     const n=perDay.get(l.date)||0; perDay.set(l.date, n+1); l.n=n;
@@ -12416,31 +12647,47 @@ function bankPayUsed(){
     else { const k=e.driverId+"|"+e.date+"|"+(e.created||0), o=old.get(k)||{drv:e.driverId, date:e.date, period:e.period, c:0}; o.c+=rcC(e.amount); old.set(k, o); } });
   if(old.size) bankAllLines().forEach(l=>{ if(l.amt>=0 || l.cat!=="driver" || !l.drv || m.has(l.k)) return;
     for(const [k, o] of old){ if(o.drv===l.drv && o.date===l.date && Math.abs(o.c+rcC(l.amt))<=100){ m.set(l.k, o.period); old.delete(k); break; } } });
+  /* (1.45, the forensic audit: a week paid and marked by hand, then the bank's line for that payment marked the next week paid) a payment marked by
+     hand is the bank's line of that driver for the same amount, from three days before it to a week after: that line paid that period */
+  const hand=new Map(); S.money.forEach(e=>{ if(e.kind!=="cost" || e.type!=="driver" || e.bank || !parseISO(e.period) || !parseISO(e.date)) return;
+    const k=e.driverId+"|"+e.period+"|"+(e.created||0), o=hand.get(k)||{drv:e.driverId, date:e.date, period:e.period, c:0}; o.c+=rcC(e.amount); hand.set(k, o); });
+  if(hand.size) bankChron(bankAllLines()).forEach(l=>{ if(l.amt>=0 || l.cat!=="driver" || !l.drv || m.has(l.k)) return;
+    let best=null, bd=99; hand.forEach((o, k)=>{ const dd=dayDiff(o.date, l.date); if(o.drv===l.drv && o.c>0 && Math.abs(o.c+rcC(l.amt))<=100 && dd>=-3 && dd<=7 && Math.abs(dd)<bd){ bd=Math.abs(dd); best=k; } });
+    if(best){ m.set(l.k, hand.get(best).period); hand.delete(best); } });
   MNC.set("bkpayused", m); return m;
 }
 /* a driver's pay for a pay period marked paid: Driver pay costs, one per week of the period (split by what each week
    came to), with the extra pay that goes with it (Pay your drivers' Mark paid, and the bank's payments) */
 function payMark(d, per, x, amt, on, how, more){
-  const weeks=Object.keys(x.weeks).sort(), wk=weeks.length ? weeks : [per.from], base=wk.reduce((n, m)=>n+(x.weeks[m]||0), 0), now=Date.now();
+  /* (1.45, the forensic audit) the days this payment pays for, kept with it week by week (days): a day marked after it, or a payment deleted,
+     leaves those days owed. The first payment: all the days so far; a later one: the days no payment covered, and the rest of a part payment */
+  const first=!x.paidN, dpw=new Map(), unc=new Map(); (x.dp||[]).forEach(([iso, v])=>{ const m=mondayOf(iso); if(!dpw.has(m)) dpw.set(m, []); dpw.get(m).push(iso); if(!first && !payCovers(x, iso)) unc.set(m, (unc.get(m)||0)+v); });
+  const restW=new Map(); if(!first) S.money.forEach(e=>{ if(e.kind==="cost" && e.type==="driver" && e.driverId===d.id && e.period===per.from && num(e.rest)) restW.set(e.week, (restW.get(e.week)||0)+num(e.rest)); });
+  const dueW=new Map(); unc.forEach((v, m)=>dueW.set(m, v)); restW.forEach((v, m)=>dueW.set(m, (dueW.get(m)||0)+v));
+  const byDue=!first && [...dueW.values()].some(v=>v>0.005), weeks=byDue ? [...dueW.keys()].sort() : Object.keys(x.weeks).sort(), wk=weeks.length ? weeks : [per.from], wOf=m=>byDue ? (dueW.get(m)||0) : (x.weeks[m]||0), base=wk.reduce((n, m)=>n+wOf(m), 0), now=Date.now();
   /* (1.42, the audit: a part payment closed the whole period) what this payment is for: all that's owed, or once part of it was paid, what's
      still to pay. Paid less, the rest stays owed: kept with this payment week by week like the pay (rest), and the part of it that's their
-     pay, not extra pay (already its own cost), stays those weeks' cost (restp). Paying the rest later moves it to that payment */
-  const first=!x.paidN, exts=first ? x.extra : (x.due||[]), ext=exts.reduce((n, e)=>n+num(e.amount), 0), extIds=exts.map(e=>e.id), owe=first ? payOwed(x) : payDue(x);
+     pay, not extra pay (already its own cost), stays those weeks' cost (restp). Paying the rest later moves it to that payment. (1.45, the
+     forensic audit: a part payment smaller than the extra pay counted the extra twice) a payment pays their pay first, then the extra pay;
+     the extra pay is marked paid once some of the payment is for it */
+  const exts=first ? x.extra : (x.extra||[]).filter(e=>!e.paidOn), ext=exts.reduce((n, e)=>n+num(e.amount), 0), extIds=exts.map(e=>e.id), owe=first ? payOwed(x) : payDue(x);
   /* (1.43, the audit: a $40 toll taken from a driver's pay made their pay $40 less) tolls taken out of pay are the driver paying back a toll, not
-     less pay: kept with the payment (took), so the weeks' pay is what they earned */
-  const tk=first ? x.take.filter(e=>!e.id && !e.carry).reduce((n, e)=>n+num(e.amount), 0) : 0;
-  const rest=Math.max(0, Math.round((owe-amt)*100)/100), restp=Math.max(0, Math.round((rest-Math.max(0, ext-amt))*100)/100);
+     less pay: kept with the payment (took), so the weeks' pay is what they earned. (1.45, the forensic audit: an advance bigger than a period's
+     pay was a cost and that pay too) so is everything taken out of pay: an advance, a ticket, what the period before carried over */
+  const tk=first ? x.take.reduce((n, e)=>n+num(e.amount), 0) : 0;
+  const payOwe=Math.max(0, Math.round((owe-ext)*100)/100), pay=Math.max(0, Math.round(Math.min(amt, payOwe)*100)/100), extPaid=Math.round((amt-pay)*100)/100;
+  const rest=Math.max(0, Math.round((owe-amt)*100)/100), restp=Math.max(0, Math.round((payOwe-pay)*100)/100);
   if(!first) S.money.forEach(e=>{ if(e.kind==="cost" && e.type==="driver" && e.driverId===d.id && e.period===per.from && (num(e.rest) || num(e.restp))){ e.rest=""; e.restp=""; touch(e); } });
   /* the extra pay is already its own cost: what's left of the amount is their pay for the weeks */
-  const pay=Math.max(0, Math.round((amt-ext)*100)/100), share=(v, m, i, lft)=>i===wk.length-1 ? lft : Math.round(v*(base ? (x.weeks[m]||0)/base : 1/wk.length)*100)/100;
+  const share=(v, m, i, lft)=>i===wk.length-1 ? lft : Math.round(v*(base ? wOf(m)/base : 1/wk.length)*100)/100;
   let left=pay, lr=rest, lp=restp, lt=tk;
   wk.forEach((m, i)=>{
     const a=share(pay, m, i, left), r=share(rest, m, i, lr), p=share(restp, m, i, lp), t=share(tk, m, i, lt);
     left=Math.round((left-a)*100)/100; lr=Math.round((lr-r)*100)/100; lp=Math.round((lp-p)*100)/100; lt=Math.round((lt-t)*100)/100;
     S.money.push(Object.assign({id:uid("m"), kind:"cost", type:"driver", amount:String(a), date:on, week:m, routeId:"", truckId:"", trailerId:"", driverId:d.id, storeId:"",
-      paidTo:d.name, paidWith:how, note:"Pay for "+periodLabel(per), docId:"", period:per.from, periodTo:per.to, created:now, updated:now}, rest ? {rest:String(r), restp:String(p)} : {}, t ? {took:String(t)} : {}, more||{}));
+      paidTo:d.name, paidWith:how, note:"Pay for "+periodLabel(per), docId:"", period:per.from, periodTo:per.to, days:(dpw.get(m)||[]).slice(), created:now, updated:now}, rest ? {rest:String(r), restp:String(p)} : {}, t ? {took:String(t)} : {}, more||{}));
   });
-  S.money.forEach(e=>{ if(extIds.indexOf(e.id)>=0 && !e.paidOn){ e.paidOn=on; touch(e); } });
+  if(extPaid>0.005 || !(ext>0)) S.money.forEach(e=>{ if(extIds.indexOf(e.id)>=0 && !e.paidOn){ e.paidOn=on; touch(e); } });
 }
 /* the bank's payments that are what the pay list says, for a period not marked paid yet: marked paid. How many */
 function bankAutoPay(){
@@ -12476,7 +12723,7 @@ async function bankFromFiles(files){
   let added=0;
   got.forEach(l=>{
     if(have.has(l.k)) return; have.add(l.k);
-    const s=bankSortNew(l, R); l.cat=s.cat; l.drv=s.drv; l.set=false;
+    const s=bankSortNew(l, R); l.cat=s.cat; l.drv=s.drv; l.set=false; l.at=now;   /* (1.45) when it came in: a balance typed the same day goes by which is later */
     const mon=l.date.slice(0, 7); let m=S.bank.find(x=>x.id===mon);
     if(!m){ m={id:mon, mon:mon, lines:[], created:now, updated:now}; S.bank.push(m); }
     m.lines.push(l); touch(m); added++; months.add(mon);
@@ -12504,13 +12751,17 @@ function bankLineSet(el){
   else{ l.drv=v; l.cat="driver"; }
   l.set=true;
   const rule=l.cat ? {cat:l.cat, drv:l.cat==="driver" ? l.drv : ""} : null;
-  bankRuleSet(key, rule);
+  /* (1.45, the forensic audit: one bonus deposit from a company re-sorted made every deposit from it "other money", and its statements
+     unpaid) a company's deposit sorted as something else is that line only: the company's other deposits stay its pay */
+  const M=bankMatch(), R0=bankRules()[key], co=l.amt>0 && v!=="pay" && (!!(R0 && R0.pk) || bankAllLines().some(y=>y!==l && bankKey(y)===key && M.byLine.has(y.k)));
+  if(!co) bankRuleSet(key, rule);
   let n=0;
-  S.bank.forEach(m=>{ let ch=false; m.lines.forEach(y=>{ if(y===l){ ch=true; return; } if(y.set || bankKey(y)!==key) return; y.cat=rule ? rule.cat : ""; y.drv=rule ? rule.drv : ""; n++; ch=true; }); if(ch) touch(m); });
+  if(!co) S.bank.forEach(m=>{ let ch=false; m.lines.forEach(y=>{ if(y===l){ ch=true; return; } if(y.set || bankKey(y)!==key || M.byLine.has(y.k)) return; y.cat=rule ? rule.cat : ""; y.drv=rule ? rule.drv : ""; n++; ch=true; }); if(ch) touch(m); });
+  else S.bank.forEach(m=>{ if(m.lines.indexOf(l)>=0) touch(m); });
   const paid=bankAutoPay(), d=l.drv ? byId("driver", l.drv) : null;
   MNC=null; save(); renderPage(); renderTop();
   refocus('[data-bank-'+(isCat ? "cat" : "drv")+'="'+CSS.escape(k)+'"]');
-  toast(bankWho(l)+": "+bankCatName(l.cat)+(d ? ", "+d.name : "")+(n ? ", and "+plural(n, "more line")+" from them" : "")+(l.cat ? ". New lines from them will be too" : "")
+  toast(bankWho(l)+": "+bankCatName(l.cat)+(d ? ", "+d.name : "")+(co ? ". Only this line: their other deposits stay their pay" : (n ? ", and "+plural(n, "more line")+" from them" : "")+(l.cat ? ". New lines from them will be too" : ""))
     +(paid ? " · "+plural(paid, "driver")+"’s pay marked paid" : ""), {undo:()=>restore(before), long:true});
 }
 
@@ -12667,6 +12918,13 @@ function OU(){
   return u;
 }
 function opsDay(){ const d=OU().day; return parseISO(d) ? d : todayISO(); }
+/* (1.45, the forensic audit: Today left open past midnight, the first + marked yesterday a second route) a button drawn for today when today is over:
+   the page is drawn again for the new day, and nothing is marked */
+function opsStale(el){
+  const tab=OU().tab||"today";
+  if(VIEW!=="ops" || tab!=="today" || OU().day || !el || !el.dataset || !parseISO(el.dataset.d) || el.dataset.d>=todayISO()) return false;
+  renderPage(); renderTop(); toast("It’s "+fmtDay(todayISO(), {weekday:"long", month:"short", day:"numeric"})+" now: Today shows the new day, so nothing was marked. Press it again for today.", {long:true}); return true;
+}
 function opsWeek(){ const w=OU().week; return mondayOf(parseISO(w) ? w : todayISO()); }
 /* Operations opened on a tab at a day (from Financials, a heads-up, a reminder) */
 function opsShow(tab, iso){
@@ -12717,23 +12975,38 @@ function setRunDay(rid, iso, ch){
   if(d.st && !d.by && !d.who && cur) d.who=cur;
   else if(!d.st && d.who===cur) delete d.who;
   /* (1.43, the audit: changing a rate or pay re-priced weeks already worked) a day marked keeps its prices: the route's day rate and stop rate,
-     and the pay of whoever drove it, as they were when it was marked (or when who drove it changed). Not marked, it has none */
-  if(d.st && d.st!=="miss"){ const r=byId("route", rid), w=d.by || d.who || (r ? r.driverId : "") || ""; if(r && (d.rr==null || (d.dpw||"")!==w)) dayStamp(d, r); }
-  else ["rr","rs","dpw","dp","dd"].forEach(k=>{ delete d[k]; });
+     and the pay of whoever drove it, as they were when it was marked (or when who drove it changed). Not marked, it has none. (1.45, the forensic
+     audit: a day slipped to missed and back, or given to who really drove it, was re-priced at today's rates) missed, it keeps them for when it's
+     marked again; another driver, only the pay is theirs; and a day is priced as things were on that day (asOf) */
+  if(d.st && d.st!=="miss"){ const r=byId("route", rid), w=d.by || d.who || (r ? r.driverId : "") || ""; if(r && d.rr==null) dayStamp(d, r, iso); else if(r && (d.dpw||"")!==w) dayStamp(d, r, iso, "pay"); }
+  else if(!d.st) ["rr","rs","dpw","dp","dd"].forEach(k=>{ delete d[k]; });
   if(Object.keys(d).length){ d.at=Date.now(); x.days[iso]=d; } else delete x.days[iso];
   if(Object.keys(x.days).length) touch(x); else S.runs=S.runs.filter(y=>y!==x);
 }
-/* a day's prices, kept with it: rr the route's day rate, rs its stop rate, and for whoever drove it (dpw) their pay (dp) and a day's pay (dd) */
-function dayStamp(d, r){
-  const id=d.by || d.who || r.driverId || "", w=byId("driver", id);
-  d.rr=Math.round(routeDayRate(r)*10000)/10000; d.rs=num((r.pay||{}).stop); d.dpw=id; d.dp=w ? JSON.parse(JSON.stringify(w.pay||{})) : null; d.dd=w ? Math.round(driverDayPay(w, r)*10000)/10000 : 0;
+/* a day's prices, kept with it: rr the route's day rate, rs its stop rate, and for whoever drove it (dpw) their pay (dp) and a day's pay (dd).
+   (1.45) as they were on that day (iso): a rate or pay changed since keeps the one before it (payWas); part: only the "pay" or the "rate" */
+function dayStamp(d, r, iso, part){
+  const id=d.by || d.who || r.driverId || "", w=driverRec(id), rp=asOfPay(r, iso), wp=w ? asOfPay(w, iso) : null, r2=Object.assign({}, r, {pay:rp});
+  if(part!=="pay"){ d.rr=Math.round(routeDayRate(r2)*10000)/10000; d.rs=num((rp||{}).stop); }
+  if(part!=="rate"){ d.dpw=id; d.dp=w ? JSON.parse(JSON.stringify(wp||{})) : null; d.dd=w ? Math.round(driverDayPay(Object.assign({}, w, {pay:wp}), r2)*10000)/10000 : 0; }
+}
+/* (1.45, the forensic audit: a day worked before a raise and marked after it was priced at the raise) a driver's or route's pay as it was on a
+   day: each change keeps the one before it (payWas, up to the day before "to"); with no day given, today's */
+function asOfPay(e, iso){ const xs=e && Array.isArray(e.payWas) ? e.payWas : []; if(parseISO(iso)) for(const x of xs) if(iso<x.to) return x.pay||{}; return (e && e.pay)||{}; }
+/* a pay or day rate about to change: the days before today keep the one it had. Not when there was none (that's it being put in) */
+function payKeep(e){
+  const t=todayISO(), p=e.pay||{}; if(!(num(p.rate)>0 || num(p.stop)>0)) return false;
+  const xs=(Array.isArray(e.payWas) ? e.payWas : []).filter(x=>x.to<=t); if(xs.length && xs[xs.length-1].to===t) return false;
+  xs.push({to:t, pay:JSON.parse(JSON.stringify(p))}); e.payWas=xs; return true;
 }
 /* (1.43) days marked before 1.43 keep what they're priced at today, done once (so nothing moves); a rate changed after counts from the next day
    marked, unless it's put on the days already marked on purpose (offerRestamp). The number of weeks' marks changed */
 function stampRuns(){
   let n=0;
-  S.runs.forEach(x=>{ const r=byId("route", x.route); if(!r) return; let ch=false;
-    Object.keys(x.days||{}).forEach(iso=>{ const d=x.days[iso]; if(d && d.st && d.st!=="miss" && d.rr==null){ dayStamp(d, r); ch=true; } });
+  /* (1.45, the forensic audit: a week locked before 1.43 was re-priced at today's rates the first time 1.43 started) a locked week keeps what it
+     was locked with */
+  S.runs.forEach(x=>{ const r=byId("route", x.route); if(!r) return; const wk=weekRec(x.mon); if(wk && wk.locked) return; let ch=false;
+    Object.keys(x.days||{}).forEach(iso=>{ const d=x.days[iso]; if(d && d.st && d.st!=="miss" && d.rr==null){ dayStamp(d, r, iso); ch=true; } });
     if(ch){ touch(x); n++; } });
   return n;
 }
@@ -12745,7 +13018,9 @@ function restampDays(t, e, count){
     let ch=false;
     Object.keys(x.days||{}).forEach(iso=>{ const d=x.days[iso]; if(!d || !d.st || d.st==="miss" || d.rr==null) return;
       if(t==="driver" && (d.by || d.who || r.driverId)!==e.id) return;
-      const c=Object.assign({}, d); dayStamp(c, r); if(JSON.stringify([c.rr, c.rs, c.dp, c.dd])===JSON.stringify([d.rr, d.rs, d.dp, d.dd])) return;
+      /* (1.45, the forensic audit: the new pay put on old days moved their route rate too) a driver's pay changes their pay only; a rate, the rate only.
+         The new one: today's, on purpose */
+      const c=Object.assign({}, d); dayStamp(c, r, "", t==="driver" ? "pay" : "rate"); if(JSON.stringify([c.rr, c.rs, c.dp, c.dd])===JSON.stringify([d.rr, d.rs, d.dp, d.dd])) return;
       n++; if(!count){ Object.assign(d, c); ch=true; } });
     if(ch) touch(x); });
   return n;
@@ -12882,8 +13157,10 @@ function syncRoutes(){
       if(routeFrom(cur)<today){ n+=endRoute(cur, addDays(today, -1)); cur=newDriverRoute(d, s, today, cur); n++; }
       else set(cur, "storeId", s.id);
     }
-    /* their truck and days a week; their first route starts no later than their start date */
-    if(d.truckId!=null) set(cur, "truckId", d.truckId||"");
+    /* their truck and days a week; their first route starts no later than their start date. (1.45, the forensic audit: a different truck
+       on a driver re-priced every week gone by) a truck in another's place from today, the one before keeping the days gone by; the first
+       truck a route has, from its pickup (else all of it, as before) */
+    if(d.truckId!=null && String(cur.truckId||"")!==String(d.truckId||"")){ const had=!!cur.truckId || !!(cur.tks||[]).length; routeTruckSet(cur, d.truckId||"", had ? today : truckStartOn(cur, d.truckId)); n++; }
     if(String(d.days||"").trim()) set(cur, "days", String(d.days));
     /* their first route starts on their start date (later only when no day before it says anything) */
     if((rs.length ? rs[0] : cur)===cur && parseISO(d.start) && d.start!==routeFrom(cur) && (d.start<routeFrom(cur) || !markedBefore(cur, d.start))) set(cur, "start", d.start);
@@ -12891,8 +13168,9 @@ function syncRoutes(){
     if(String(s.payer||"").trim()) set(cur, "company", String(s.payer).trim());
     { const p=cur.pay||{}, stop=num(s.stopRate)>0 ? String(num(s.stopRate)) : "", rate=num(s.rate)>0 ? String(num(s.rate)) : "";
       /* a store with neither leaves the route's own pay; one paid by the stop can have no minimum */
-      if((rate || stop) && (p.basis!=="day" || String(num(p.rate)||"")!==rate)){ cur.pay=Object.assign({}, cur.pay||{}, {basis:"day", rate:rate}); touch(cur); n++; }
-      if(String(p.stop||"")!==stop){ cur.pay=Object.assign({}, cur.pay||{}, {stop:stop}); touch(cur); n++; } }
+      /* (1.45, the forensic audit) the days before today keep the rate they had (asOfPay) */
+      if((rate || stop) && (p.basis!=="day" || String(num(p.rate)||"")!==rate)){ payKeep(cur); cur.pay=Object.assign({}, cur.pay||{}, {basis:"day", rate:rate}); touch(cur); n++; }
+      if(String(p.stop||"")!==stop){ payKeep(cur); cur.pay=Object.assign({}, cur.pay||{}, {stop:stop}); touch(cur); n++; } }
   });
   if(n) n+=claimDays();
   return n;
@@ -12990,7 +13268,8 @@ function dayDriverId(f, rd){ return (rd && (rd.by || rd.who)) || f.driver || "";
    the first as a second trip */
 function dayPayOf(f, rd){
   /* (1.43, the audit: a raise re-priced weeks already worked) a day marked keeps the pay of whoever drove it, as it was that day (dayStamp) */
-  const id=dayDriverId(f, rd), kept=rd && rd.dpw && rd.dpw===id && rd.dp && typeof rd.dp==="object" ? rd.dp : null, live=byId("driver", id), w=kept ? Object.assign({}, live||{id:id}, {pay:kept}) : live;
+  /* (1.45, the forensic audit: days marked before the pay was typed stayed at $0) a pay kept as nothing is no pay yet: the driver's */
+  const id=dayDriverId(f, rd), kept=rd && rd.dpw && rd.dpw===id && rd.dp && typeof rd.dp==="object" && (num(rd.dd)>0 || num(rd.dp.rate)>0) ? rd.dp : null, live=driverRec(id), w=kept ? Object.assign({}, live||{id:id}, {pay:kept}) : live;
   { const sv=dayStops(rd).filter(x=>x!=null); if(w && (w.pay||{}).basis==="stop" && num(w.pay.rate)>0 && sv.length) return num(w.pay.rate)*sv.reduce((a, b)=>a+b, 0); }
   const other=id && id!==f.driver ? w : null, d=other || (kept ? w : byId("driver", f.driver));
   const day=kept ? num(rd.dd) : other ? driverDayPay(other, byId("route", f.route) || {days:String(f.n||6), stops:"0"}) : f.driverDay;
@@ -13688,7 +13967,7 @@ function periodLabel(per){
 /* each driver's days in a pay period (only the ones marked), what they come to week by week, what's taken out of
    their pay, and what they've been paid for it */
 function payRows(from, to){
-  const pp=payPlan(), plen=7*(pp ? pp.every : 1), today=todayISO(), m=new Map(), get=id=>{ if(!m.has(id)) m.set(id, {d:byId("driver", id), days:0, two:0, big:false, pay:0, weeks:{}, todo:0, take:[], extra:[], paid:0, paidN:0, paidOn:"", paidAt:0, due:[], rest:0, cover:[], dp:[], unc:0}); return m.get(id); };
+  const pp=payPlan(), plen=7*(pp ? pp.every : 1), today=todayISO(), m=new Map(), get=id=>{ if(!m.has(id)) m.set(id, {d:driverRec(id), days:0, two:0, big:false, pay:0, weeks:{}, todo:0, take:[], extra:[], paid:0, paidN:0, paidOn:"", paidAt:0, due:[], rest:0, cover:[], dp:[], unc:0}); return m.get(id); };
   for(let mon=mondayOf(from); mon<=to; mon=addDays(mon, 7)){
     ledger(mon).rows.forEach(r=>Object.keys(r.days).forEach(iso=>{
       if(iso<from || iso>to) return;
@@ -13703,13 +13982,18 @@ function payRows(from, to){
   S.money.forEach(e=>{
     if(e.kind!=="cost" || !e.driverId) return;
     /* (1.43, the audit: moving the payday by a week made paid weeks owed again) a payment covers the days of the period it was for; one for days
-       only partly in this period counts here for its share of those days' pay */
-    if(e.type==="driver" && parseISO(e.period)){ const a=e.period, b=parseISO(e.periodTo) ? e.periodTo : addDays(a, plen-1); if(a>to || b<from) return;
+       only partly in this period counts here for its share of those days' pay. (1.45, the forensic audit: a day marked after the period was paid,
+       a payment deleted, or the schedule changed from weekly to every two weeks, left pay owed and not owed) a payment covers the days it paid
+       for (days), one from before 1.45 the week it was for; and pay put in under Costs for a driver's week is that week's payment */
+    const pw=e.type==="driver" && !parseISO(e.period) && parseISO(e.week || e.date) ? mondayOf(e.week || e.date) : "";
+    if(e.type==="driver" && (parseISO(e.period) || pw)){ const a=parseISO(e.period) ? e.period : pw, b=parseISO(e.period) ? (parseISO(e.periodTo) ? e.periodTo : addDays(a, plen-1)) : addDays(pw, 6); if(a>to || b<from) return;
       const pt=a===from && b===to ? 1 : payShare(e.driverId, a, b, from, to); if(!(pt>0)) return;
-      const x=get(e.driverId); x.paid+=num(e.amount)*pt; x.rest+=num(e.rest)*pt; x.paidN++; x.cover.push([a, b]); if(!x.paidOn || e.date>x.paidOn) x.paidOn=e.date; x.paidAt=Math.max(x.paidAt, e.created||0); }
+      const x=get(e.driverId); x.paid+=num(e.amount)*pt; x.rest+=num(e.rest)*pt; x.restp=(x.restp||0)+num(e.restp)*pt; x.paidN++; if(!x.paidOn || e.date>x.paidOn) x.paidOn=e.date; x.paidAt=Math.max(x.paidAt, e.created||0);
+      if(Array.isArray(e.days)) x.cover.push({days:e.days}); else if(num(e.amount) || num(e.rest)){ const w0=parseISO(e.week) ? mondayOf(e.week) : pw; x.cover.push(w0 ? {a:w0, b:addDays(w0, 6)} : {a:a, b:b}); } }
     /* extra pay (a bonus, a long day…) with their pay for this period: the period it was added with (1.28.5), or for one
-       from before that or added in Financials, the period its day is in. It's added to what they're owed */
-    else if(e.type==="extra" && (e.period ? e.period>=from && e.period<=to : e.date>=from && e.date<=to)) get(e.driverId).extra.push(e);
+       from before that or added in Financials, the period its day is in. It's added to what they're owed. (1.45, the forensic audit: extra pay
+       put in as handed over in cash was owed again) one paid on its own (cash, a check…) isn't */
+    else if(e.type==="extra" && ["With their pay","Not paid yet",""].indexOf(e.paidWith||"")>=0 && (e.period ? e.period>=from && e.period<=to : e.date>=from && e.date<=to)) get(e.driverId).extra.push(e);
     else if(e.paidWith==="Taken out of pay" && e.date>=from && e.date<=to) get(e.driverId).take.push(e);
   });
   /* a toll that comes out of a driver's pay (Operations › Tolls) */
@@ -13718,18 +14002,25 @@ function payRows(from, to){
   if(pp){ const per=payPeriodOf(from); if(per.from===from && per.to===to) payCarryMap(from).forEach((c, id)=>{ get(id).take.push({type:"advance", amount:String(c), date:from, carry:true}); }); }
   /* extra pay added (or moved here) after their pay for the period was marked paid, and not marked paid on its own: still to pay */
   m.forEach(x=>{ x.due=x.paidN ? x.extra.filter(e=>!e.paidOn && (e.moved||e.created||0)>x.paidAt) : [];
-    /* (1.43) with a payment for only some of the days: the pay of the days no payment covers is still to pay */
-    x.unc=x.paidN ? Math.round(x.dp.filter(([iso])=>!x.cover.some(([a, b])=>iso>=a && iso<=b)).reduce((n, p)=>n+p[1], 0)*100)/100 : 0; });
+    /* (1.43) with a payment for only some of the days: the pay of the days no payment covers is still to pay. (1.45) a cover is the days a
+       payment paid for, or (before 1.45) the days from one day to another */
+    x.unc=x.paidN ? Math.round(x.dp.filter(([iso])=>!payCovers(x, iso)).reduce((n, p)=>n+p[1], 0)*100)/100 : 0; });
   return [...m.values()].filter(x=>x.d && (x.days || x.todo || x.take.length || x.extra.length || x.paidN)).sort((a, b)=>natural(a.d.name, b.d.name));
 }
 function payExtra(x){ return (x.extra||[]).reduce((n, e)=>n+num(e.amount), 0); }
+/* (1.45) a driver's day paid for by a payment of theirs: one of its days, or (before 1.45) in its days from one to another */
+function payCovers(x, iso){ return (x.cover||[]).some(c=>c.days ? c.days.indexOf(iso)>=0 : iso>=c.a && iso<=c.b); }
 /* (1.44) what each driver had taken out of pay past what they earned in the pay period before from, still to take out: carried from period to
    period, once a period */
 function payCarryMap(from){
   if(!MNC) MNC=new Map(); const ck="pcarry|"+from; if(MNC.has(ck)) return MNC.get(ck);
   const out=new Map(), pp=payPlan(), first=boFirst(); MNC.set(ck, out);
   if(!pp || !first || addDays(from, -1)<first) return out;
-  payRows(addDays(from, -7*pp.every), addDays(from, -1)).forEach(x=>{ const over=Math.round((x.take.reduce((n, e)=>n+num(e.amount), 0)-x.pay-payExtra(x))*100)/100; if(over>0.005) out.set(x.d.id, over); });
+  /* (1.45, the forensic audit: a ticket put in to come out of pay for a period already paid was never taken out) what was put in after that
+     period was paid comes out of this one too */
+  payRows(addDays(from, -7*pp.every), addDays(from, -1)).forEach(x=>{ const over=Math.round((x.take.reduce((n, e)=>n+num(e.amount), 0)-x.pay-payExtra(x))*100)/100;
+    const late=x.paidN ? Math.round(x.take.filter(e=>e.id && !e.carry && (e.created||0)>x.paidAt).reduce((n, e)=>n+num(e.amount), 0)*100)/100 : 0, c=Math.max(over, late);
+    if(c>0.005) out.set(x.d.id, c); });
   return out;
 }
 /* (1.43) the share of a payment for a driver's days a..b that falls in from..to: by those days' pay (by the days, with no pay) */
@@ -13793,9 +14084,10 @@ function opsPaySchedDialog(){
 }
 /* a driver paid for a pay period: it goes in Financials as their pay, week by week (it takes the place of the estimate) */
 function opsPaidDialog(did, from){
-  const d=byId("driver", did); if(!d || !payPlan()) return;
+  const d=driverRec(did); if(!d || !payPlan()) return;
   const per=payPeriodOf(from), x=payRows(per.from, per.to).find(y=>y.d.id===did); if(!x) return;
-  if(x.paidN && !(x.rest>0.005)){ if(x.due.length) opsExtraPaidDialog(d, per, x); return; }
+  /* (1.45, the forensic audit: days no payment covers couldn't be marked paid) open for them too */
+  if(x.paidN && !(x.rest>0.005) && !((x.unc||0)>0.005)){ if(x.due.length) opsExtraPaidDialog(d, per, x); return; }
   const take=x.take.reduce((n, e)=>n+num(e.amount), 0), ext=payExtra(x), part=!!x.paidN, owe=part ? payDue(x) : payOwed(x), today=todayISO();
   dialog({title:(part ? "Pay the rest to " : "Pay ")+d.name, ok:"Mark paid", kind:"ops-paid",
     body:(part ? '<p>'+esc(usd(x.paid)+" paid "+fmtDay(x.paidOn, {month:"short", day:"numeric"})+", "+usd(owe)+" still to pay.")+'</p>' : '')+'<p>'+esc(periodLabel(per))+': '+esc(plural(x.days, "day")+(x.two ? ", "+tripWords(x.two, x.big) : ""))+', '+usd(x.pay)
@@ -13803,9 +14095,12 @@ function opsPaidDialog(did, from){
       +(take ? ', less '+usd(take)+' taken out of pay ('+esc(niceList(x.take.map(e=>lowFirst(costLabel(e.type)))))+')' : '')+'.</p>'
       +(x.todo ? '<p class="op-warn">'+ic("alert")+esc(plural(x.todo, "day")+" in this period "+(x.todo===1 ? "isn’t" : "aren’t")+" marked yet, so "+(x.todo===1 ? "it isn’t" : "they aren’t")+" counted.")+'</p>' : '')
       +'<div class="two">'+mnFld("op_amt", "Paid", '<span class="money"><input id="op_amt" name="amount" class="inp" inputmode="decimal" autocomplete="off" value="'+owe+'"></span>')
-      +mnFld("op_on", "Paid on", '<input id="op_on" name="date" type="date" class="inp" value="'+esc(per.pay<=today ? per.pay : today)+'">')+'</div>'
+      /* (1.45, the forensic audit: pay sent today and marked with the payday's date left "to pay" without leaving cash) the day it's sent: today */
+      +mnFld("op_on", "Paid on", '<input id="op_on" name="date" type="date" class="inp" value="'+esc(today)+'">')+'</div>'
       +mnFld("op_how", "Paid with", '<select id="op_how" name="how" class="inp">'+["Bank transfer","Check","Cash","Company card"].map(p=>'<option>'+p+'</option>').join("")+'</select>')
-      +'<p class="fhelp">It goes in Financials as '+esc(d.name)+'’s pay for those weeks.</p>',
+      +'<p class="fhelp">It goes in Financials as '+esc(d.name)+'’s pay for those weeks.</p>'
+      +((b=>b ? '<p class="fhelp" id="op_bal" data-on="'+esc(b.on)+'" hidden>'+esc("That’s before the bank balance of "+fmtDay(b.on, {month:"long", day:"numeric"})+", so it’s taken as already out of it. If you sent it after, put in the day you sent it.")+'</p>' : '')(bankBal())),
+    init:f=>{ const h=$("#op_bal", f), dI=f.elements.date; if(h && dI){ const sh=()=>{ h.hidden=!(parseISO(dI.value) && dI.value<h.dataset.on); }; dI.addEventListener("input", sh); sh(); } },
     onOk:f=>{
       const amt=num(f.elements.amount.value), on=f.elements.date.value;
       if(!(amt>0)){ f.elements.amount.focus(); return "Put in how much you paid."; }
@@ -13912,7 +14207,7 @@ function invoiceLines(pk, mon){
       tripPays(r.f, rd).forEach((a, i)=>{ const st=sv[i], amt=Math.round(a*100)/100, min=st!=null && st*r.f.stopRate<=r.f.rate;
         lines.push({date:iso, driver:d ? d.name : "", unit:r.f.unit, routes:1, rate:amt, amount:amt, note:st==null ? "Route minimum" : plural(st, "stop")+(min ? ", route minimum" : " at "+money2(r.f.stopRate))}); });
       return; }
-    const n=Math.max(1, tripsOf(rd)), rate=Math.round((rd.rr!=null && String(rd.rr)!=="" ? num(rd.rr) : r.f.rate)*100)/100;
+    const n=Math.max(1, tripsOf(rd)), rate=Math.round((rd.rr!=null && String(rd.rr)!=="" && num(rd.rr)>0 ? num(rd.rr) : r.f.rate)*100)/100;
     lines.push({date:iso, driver:d ? d.name : "", unit:r.f.unit, routes:n, rate:rate, amount:Math.round(rate*n*100)/100, note:n===2 ? "Second trip" : n===3 ? "Second and third trips" : n>3 ? (n-1)+" extra trips" : ""});
   }));
   lines.sort((a, b)=>a.date.localeCompare(b.date) || natural(a.driver, b.driver));
@@ -14121,14 +14416,17 @@ function stmtSum(list){
    compare to how many routes we ran ish"): how many were typed with the statement (ran; billed, in dollars, before
    1.26.1), else the invoice made here, else the days marked in Operations. {amt, routes, from} */
 function billedOf(pk, mon, list){
-  const L=list || stmts(pk, mon), r=stRate(pk), ran=L.map(x=>num(x.ran)).find(n=>n>0), C=stCompare(pk, L);
+  const L=list || stmts(pk, mon), ran=L.map(x=>num(x.ran)).find(n=>n>0), C=stCompare(pk, L);
   if(C) return C.n ? {amt:C.ran, routes:C.n, from:"marks"} : {amt:0, routes:0, from:""};   /* it lists its days: next to the days marked */
-  if(byStop(pk)){ const inv=invoiceRec(pk, mon), c=invoiceLines(pk, mon); if(inv && num(inv.total)) return {amt:num(inv.total), routes:inv.routes||0, from:"invoice", no:inv.no}; if(c.lines.length) return {amt:c.total, routes:c.routes, from:"marks"}; }
+  /* (1.45, the forensic audit: an invoice made before the last day was marked, or routes typed with a statement then priced at a day rate changed
+     since, read short) the days as marked, at the prices kept with them; an invoice only when no day is marked; routes typed, at the week's own rate */
+  const c=invoiceLines(pk, mon), r=c.routes ? c.total/c.routes : stRate(pk, addDays(mon, 5)), inv=invoiceRec(pk, mon);
+  if(byStop(pk)){ if(c.lines.length) return {amt:c.total, routes:c.routes, from:"marks"}; if(inv && num(inv.total)) return {amt:num(inv.total), routes:inv.routes||0, from:"invoice", no:inv.no}; }
   if(ran) return {amt:Math.round(ran*r*100)/100, routes:ran, from:"typed"};
   const typed=L.map(x=>String(x.billed||"").trim()).find(Boolean);
   if(typed){ const a=num(typed), n=r ? a/r : 0; return {amt:a, routes:n && Math.abs(n-Math.round(n))<0.01 ? Math.round(n) : 0, from:"typed"}; }
-  const inv=invoiceRec(pk, mon); if(inv && num(inv.total)) return {amt:num(inv.total), routes:inv.routes||0, from:"invoice", no:inv.no};
-  const c=invoiceLines(pk, mon); return c.lines.length ? {amt:c.total, routes:c.routes, from:"marks"} : {amt:0, routes:0, from:""};
+  if(c.lines.length) return {amt:c.total, routes:c.routes, from:"marks"};
+  return inv && num(inv.total) ? {amt:num(inv.total), routes:inv.routes||0, from:"invoice", no:inv.no} : {amt:0, routes:0, from:""};
 }
 /* "the 8 routes you ran" */
 function ranWords(b){ return b && b.routes ? "the "+plural(b.routes, "route")+" you ran" : "the routes you ran"; }
@@ -14139,9 +14437,9 @@ function feeRate(pk){
   const l=stmts(pk).filter(x=>num(x.gross)>0 && num(x.fee)>0).sort((a, b)=>b.mon.localeCompare(a.mon))[0];
   return l ? num(l.fee)/(num(l.gross)-num(l.tollOut)) : 0;
 }
-/* a company's day rate: what most of its routes are paid a day */
-function stRate(pk){
-  const m=new Map(); S.routes.filter(r=>payerKey(r.company)===pk).forEach(r=>{ const v=Math.round(routeDayRate(r)*100)/100; if(v) m.set(v, (m.get(v)||0)+1); });
+/* a company's day rate: what most of its routes are paid a day. (1.45) on a day given: as they were then (asOfPay) */
+function stRate(pk, iso){
+  const m=new Map(); S.routes.filter(r=>payerKey(r.company)===pk).forEach(r=>{ const v=Math.round(routeDayRate(iso ? Object.assign({}, r, {pay:asOfPay(r, iso)}) : r)*100)/100; if(v) m.set(v, (m.get(v)||0)+1); });
   const top=[...m.entries()].sort((a, b)=>b[1]-a[1])[0]; return top ? top[0] : 0;
 }
 /* two ways of writing one company ("ABC", "A.B.C. Trucking, LLC") */
@@ -14623,7 +14921,7 @@ function stLateNotes(pk, mon){
 }
 function stCheck(pk, mon, list){
   const C=stCompare(pk, list); if(C) return stDayCheck(pk, mon, list, C);
-  const s=stmtSum(list), b=billedOf(pk, mon, list), r=stRate(pk), d=b.amt ? Math.round((s.gross-s.tolls-b.amt)*100)/100 : 0, tl=s.tolls>=0.01 ? ', plus '+money2(s.tolls)+' in tolls' : '';
+  const s=stmtSum(list), b=billedOf(pk, mon, list), r=stRate(pk, addDays(mon, 5)), d=b.amt ? Math.round((s.gross-s.tolls-b.amt)*100)/100 : 0, tl=s.tolls>=0.01 ? ', plus '+money2(s.tolls)+' in tolls' : '';
   if(!b.amt) return {html:'<span class="due">The routes you ran aren’t in the app: click to put them in</span>'};
   const N=stLateNotes(pk, mon), adj=Math.round((d+N.uA-N.pA)*100)/100, open=N.open, nt=N.html;
   /* the fuel surcharge and what else it pays besides the routes never make up for routes not paid (1.39): base pay is checked without them */
@@ -14715,7 +15013,7 @@ function stIssues(pk, mon, list, except){
 function stAlarms(pk, mon, list){
   if(!list || !list.length || list.some(x=>x.settled)) return [];
   const ok=new Set([].concat(...list.map(x=>Array.isArray(x.ok) ? x.ok : []))), out=[], ck=stCheck(pk, mon, list);
-  if(ck.short){ const r=byStop(pk) ? 0 : stRate(pk), n=inRoutes(-ck.adj, r); out.push({k:"short", head:n ? plural(n, "route")+" not paid" : money2(-ck.adj)+" short", text:"", mail:""}); }
+  if(ck.short){ const r=byStop(pk) ? 0 : stRate(pk, addDays(mon, 5)), n=inRoutes(-ck.adj, r); out.push({k:"short", head:n ? plural(n, "route")+" not paid" : money2(-ck.adj)+" short", text:"", mail:""}); }
   return out.concat(stIssues(pk, mon, list, "").filter(a=>!ok.has(a.k)));
 }
 /* the alarms still open on the last two months' statements, every company: the Settlements tab's count */
@@ -14784,7 +15082,7 @@ function stLateDialog(key, pk){
 /* a week's alarms, in one red band: short of the routes run (with the days), then each of the rest with "It's fine" */
 function stBand(pk, w){
   const A=stAlarms(pk, w.mon, w.list); if(!A.length) return "";
-  const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=byStop(pk) ? 0 : stRate(pk), sh=A.some(a=>a.k==="short"), id=w.list[0].id, C=stCompare(pk, w.list);
+  const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=byStop(pk) ? 0 : stRate(pk, addDays(w.mon, 5)), sh=A.some(a=>a.k==="short"), id=w.list[0].id, C=stCompare(pk, w.list);
   const ck=sh ? stCheck(pk, w.mon, w.list) : {}, n=sh ? inRoutes(-(ck.adj||0), r) : 0, wkEnd=w.list[0].weekEnd || addDays(w.mon, 5), woNow=sh ? Math.max(0, zp2(stShy(pk, w.mon, w.list)-rcShort(pk, w.mon, 0, true))) : 0;
   let li="";
   if(sh && C) li+=C.rows.filter(o=>o.st==="short").map(o=>'<li class="x">'+ic("xCircle")+'<span><b>'+esc(o.name)+'</b>, '+money2(-o.df)+' short. '+esc(offWords(o))+'.</span></li>').join("");
@@ -14948,7 +15246,7 @@ function stmtDialog(st, pre, file){
       const here=el=>document.activeElement===el;
       /* the routes run come from the app (the days marked in Operations, or the invoice made) until they're typed over */
       const fill=()=>{
-        const pk=E.payer.value, wk=E.weekEnd.value, h=$("#sd_ran_h", f), r=stRate(pk), n=num(E.ran.value);
+        const pk=E.payer.value, wk=E.weekEnd.value, h=$("#sd_ran_h", f), r=stRate(pk, parseISO(wk) ? wk : ""), n=num(E.ran.value);
         if(!parseISO(wk)){ f._app={amt:0, routes:0}; h.textContent="Put in the week first."; return; }
         const b=f._app=billedOf(pk, mondayOf(wk), []);
         if(!f._typed && !here(E.ran)) E.ran.value=b.routes ? String(b.routes) : "";
@@ -15055,7 +15353,7 @@ function stmtDialog(st, pre, file){
       if(st && rcPrev && !why && rcPrintedKey(rcPrev)!==rcPrintedKey(Object.assign({}, st, {no:no, gross:(g+among).toFixed(2), fee:fe.toFixed(2), escrow:es.toFixed(2), other:v.took.toFixed(2), net:net.toFixed(2), tolls:tl ? tl.toFixed(2) : "", tollOut:among ? among.toFixed(2) : "", detail:det}))){ E.why.focus(); return "Say why you’re changing its numbers: it’s kept with the numbers it had."; }
       if(!x){ x={id:id, created:now}; S.settlements.push(x); }
       /* routes typed are kept as routes (ran) and, for versions before 1.26.1, as dollars (billed) */
-      const ranN=f._typed ? Math.max(0, Math.round(num(E.ran.value))) : 0, rate=stRate(pk);
+      const ranN=f._typed ? Math.max(0, Math.round(num(E.ran.value))) : 0, rate=stRate(pk, wk);
       Object.assign(x, {payer:name, no:no, weekEnd:wk, mon:mon, paid:parseISO(E.paid.value) ? E.paid.value : "", ran:ranN ? String(ranN) : "", billed:ranN && rate ? (ranN*rate).toFixed(2) : "",
         gross:(g+among).toFixed(2), fee:fe.toFixed(2), escrow:es.toFixed(2), other:v.took.toFixed(2), net:net.toFixed(2), tolls:tl ? tl.toFixed(2) : "", tollOut:among ? among.toFixed(2) : "", tookSaid:among && f._dt && v.D>0 ? "1" : "", back:v.took<-0.005 && !tl && E.ref.checked ? "refund" : "", detail:det, trucks:(det.match(/(\d+)\s+uncovered truck/i)||[])[1]||String(x.trucks||""),
         file:x.file || (file ? file.name : "")});
@@ -15064,7 +15362,12 @@ function stmtDialog(st, pre, file){
       if(E.rd && E.rd.checked) x.rd="checked";
       /* money put in by hand for that week: the statement takes its place */
       { const hand=E.replace && E.replace.checked ? S.money.filter(e=>e.kind==="in" && e.forKey==="pay:"+pk+":"+mon) : [], dup=E.swap && E.swap.checked ? (f._dup||[]).filter(y=>y!==x) : [];
-        keepWas(x, hand, dup); S.money=S.money.filter(e=>hand.indexOf(e)<0); S.settlements=S.settlements.filter(y=>dup.indexOf(y)<0); f._out=dup; }
+        keepWas(x, hand, dup);
+        /* (1.45, the forensic audit: a corrected statement put in its place dropped the deposit already seen for it) what was said of the one it
+           replaces goes with it: the deposit seen and settled */
+        if(dup.length){ const ids=dup.map(y=>y.id), pv=S.proofs.find(p=>ids.indexOf(p.st)>=0); if(pv && !rcProof(x.id)){ pv.st=x.id; pv.id="pv-"+rcHash(x.id); touch(pv); }
+          const set=dup.map(y=>y.settled).filter(Boolean).sort()[0]; if(set && !x.settled && !E.settled) x.settled=set; }
+        S.money=S.money.filter(e=>hand.indexOf(e)<0); S.settlements=S.settlements.filter(y=>dup.indexOf(y)<0); f._out=dup; }
       touch(x); MNC=null; const rxN=rcAfterIn(x, rcPicks); save(); render();
       const keep=keepOk && E.keep && E.keep.checked, b=billedOf(pk, mon, [x]), dd=b.amt ? num(x.gross)-num(x.tolls)-b.amt : 0, al=stAlarms(pk, mon, stmts(pk, mon)).filter(a=>a.k!=="short");
       return ()=>{
@@ -15079,7 +15382,7 @@ function stmtDialog(st, pre, file){
 /* a week paid short: an email to the company about it (on the computer, with that week's invoice attached) */
 async function stmtEmail(id){
   const st=S.settlements.find(x=>x.id===id); if(!st) return;
-  const pk=payerKey(st.payer), name=payerName(pk), list=stmts(pk, st.mon), sm=stmtSum(list), s=Object.assign({}, sm, {gross:sm.gross-sm.tolls}), b=billedOf(pk, st.mon, list), r=byStop(pk) ? 0 : stRate(pk);
+  const pk=payerKey(st.payer), name=payerName(pk), list=stmts(pk, st.mon), sm=stmtSum(list), s=Object.assign({}, sm, {gross:sm.gross-sm.tolls}), b=billedOf(pk, st.mon, list), r=byStop(pk) ? 0 : stRate(pk, addDays(st.mon, 5));
   const n=b.amt>s.gross ? inRoutes(b.amt-s.gross, r) : 0, det=list.map(y=>y.detail).join(" | "), bs=n ? "" : baseShort(det, s.gross, b.amt), inv=invoiceRec(pk, st.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, st.mon).lines;
   const s0=setting("invoice")||{}, co=s0.company || coName(), wk=fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"long", day:"numeric", year:"numeric"});
   /* its other alarms (since 1.29) go in the same email, one line each */
@@ -15245,6 +15548,9 @@ function rcNotRoutes(lines, late){
   return {ls:ls, a:ls.reduce((n, l)=>n+l.a, 0), only:ls.every(l=>l.cat==="miles")};
 }
 function rcNotRoutesOf(list, late){ return rcNotRoutes([].concat(...(list||[]).map(rcLinesOf)), late); }
+/* (1.45, the forensic audit) escrow paid back inside a statement's gross (a line saying so, when its escrow isn't printed as less than nothing):
+   your own money coming back, not the routes'. Cents */
+function stEscrowIn(list){ return (list||[]).reduce((n, x)=>n+(num(x.escrow)<0 ? 0 : rcLinesOf(x).filter(l=>l.cat==="escrow" && l.a>0 && /refund|return|back|releas/i.test(l.text)).reduce((m, l)=>m+l.a, 0)), 0); }
 
 /* ---------- what's checked together: a statement's week (or the weeks of one that pays two) ---------- */
 function rcUnitKeyOf(x){ return x.grp ? "g|"+payerKey(x.payer)+"|"+x.grp : "w|"+payerKey(x.payer)+"|"+x.mon; }
@@ -15264,7 +15570,7 @@ function rcProof(id){ return S.proofs.find(p=>p.st===id) || null; }
 /* a statement's deposit seen: in the bank's file, or said by hand */
 function rcSeen(x){
   /* (1.43, the audit: two weeks paid in one deposit each read the whole deposit, "$5,316.04 more in the bank") each week its own share */
-  const l=rcBank().bySt.get(x.id), gn=x.grp ? rcC(stmtSum(stGroup(x)).net) : 0, share=a=>x.grp && gn>0 && Math.abs(a-gn)<=1 ? rcC(x.net) : a;
+  const l=rcBank().bySt.get(x.id), gn=x.grp ? rcC(stmtSum(stGroup(x)).net) : 0, share=a=>x.grp && gn>0 ? (Math.abs(a-gn)<=1 ? rcC(x.net) : Math.round(rcC(x.net)*a/gn)) : a;
   if(l) return {date:l.date, amt:share(rcC(l.amt)), how:"bank"};
   const p=rcProof(x.id) || (x.grp ? stGroup(x).map(y=>rcProof(y.id)).find(Boolean) : null); return p ? {date:p.date, amt:share(Math.round(p.amt||0)), how:"hand"} : null; }
 function rcBankLast(){ let d=""; S.bank.forEach(m=>m.lines.forEach(l=>{ if(l.date>d) d=l.date; })); return d; }
@@ -15290,7 +15596,7 @@ function rcRelWords(rel){ const d=rel.filter(r=>r.t==="driver").map(r=>r.name), 
    lists with an amount. One that lists each store's days is checked day by day ---------- */
 function rcBaseOf(U, C){
   const pk=U.pk, o={exp:null, full:0, act:null, owed:0, over:0, sure:true, rule:"", calc:"", lim:[], lines:[], open:[], later:[], never:[], late:[], extra:0, routes:0, from:""};
-  const R=byStop(pk) || C ? null : rcRule(pk, U.weekEnd, "base", ""), rate=R && R.r.per==="route" && num(R.r.amt)>0 ? rcC(R.r.amt) : 0, sr=byStop(pk) ? 0 : rcC(stRate(pk));
+  const R=byStop(pk) || C ? null : rcRule(pk, U.weekEnd, "base", ""), rate=R && R.r.per==="route" && num(R.r.amt)>0 ? rcC(R.r.amt) : 0, sr=byStop(pk) ? 0 : rcC(stRate(pk, U.weekEnd));
   let exp=0, any=false, unpaid=0, late=0, plain=true;
   U.mons.forEach(mon=>{
     unpaidList(pk, mon).forEach(u=>{ (u.paidIn==="never" ? o.never : u.paidIn ? o.later : o.open).push(u); unpaid+=rcC(u.amt); });
@@ -15365,8 +15671,9 @@ function rcCheck(U){
   const B=rcBaseOf(U, C), payL=lines.filter(l=>l.side==="pay" && ["base","tolls"].indexOf(l.cat)<0), NR=rcNotRoutes(lines, B.late.length>0), known=NR.ls, loose=payL.filter(l=>l.a==null);
   if(!C) B.act=rcC(s.gross)-rcC(s.tolls)-NR.a;
   if(B.exp!=null){
-    const v=C ? B.owed : B.exp-B.act, st=C ? (v>1 ? "diff" : B.over>1 ? "over" : "match") : stOf(v, B.sure);
-    const paid=C ? "" : " Paid: "+rcM(rcC(s.gross)-rcC(s.tollOut))+" gross"+(s.tolls>=0.005 && !(num(s.tollOut)>0) ? ", less "+rcM(rcC(s.tolls))+" in tolls" : "")+(known.length ? ", less "+niceList(known.map(l=>rcM(l.a)+" "+rcLineName(l))) : "")+" = "+rcM(B.act)+" for the routes."+(v>1 ? " "+rcM(v)+" short." : v<-1 ? " "+rcM(-v)+" more." : "");
+    /* (1.45) what a correction on a later statement paid back for it (rcAutoTies) isn't short any more */
+    const back=U.draft ? 0 : U.mons.reduce((n, m)=>n+(rcAutoTies(pk).mine.get(m)||0), 0), v=(C ? B.owed : B.exp-B.act)-back, st=C ? (v>1 ? "diff" : B.over>1 ? "over" : "match") : stOf(v, B.sure);
+    const paid=C ? "" : " Paid: "+rcM(rcC(s.gross)-rcC(s.tollOut))+" gross"+(s.tolls>=0.005 && !(num(s.tollOut)>0) ? ", less "+rcM(rcC(s.tolls))+" in tolls" : "")+(known.length ? ", less "+niceList(known.map(l=>rcM(l.a)+" "+rcLineName(l))) : "")+" = "+rcM(B.act)+" for the routes."+(back ? " "+rcM(back)+" of it paid back on a later statement." : "")+(v>1 ? " "+rcM(v)+" short." : v<-1 ? " "+rcM(-v)+" more." : "");
     add({k:"base", cat:"base", name:"Base route pay", exp:B.exp, full:B.full, routes:B.routes, act:B.act, v:v, st:st, calc:B.calc+paid, rule:B.rule, refs:lines.filter(l=>l.cat==="base").map(l=>l.text), rel:rel,
       why:v>1 ? rcWhy(U, v) : "", cov:B.exp>0 ? rcPct(B.act, B.exp) : null, days:[], lines:B.lines, stores:B.stores||null,
       lim:B.lim.concat(loose.length && !C ? ["It lists "+niceList(loose.map(l=>"“"+l.text+"”"))+" with no amount, so "+(loose.length===1 ? "that’s" : "they’re")+" counted in the base pay here."] : [], C ? [] : [name+"’s statement doesn’t list each route, so the base pay is checked as a total, not route by route."])});
@@ -15760,7 +16067,11 @@ function exSettle(pk, mon, list, noSch){
   const fb=gross-tl, fw=tl ? ", tolls left out" : "";
   if(fR && fR.r.per==="percent" && num(fR.r.amt)>0) add("fee", "Admin fee", rcPctC(fb, fR.r.amt), vs, String(+num(fR.r.amt).toFixed(3))+"% of "+rcM(fb)+fw);
   else if(fr>0) add("fee", "Admin fee", rcRnd(fb*fr), "history", String(Math.round(fr*100000)/1000)+"% of "+rcM(fb)+fw+", as on its last statement");
-  let eq=0; S.trucks.forEach(tk=>{ const c=tk.cost||{}; if(tk.stage==="closed" || !(sameCo(tk.vendor, name) || sameCo(c.takenBy, name))) return; const a=rcC(perWeek(c.monthly, c.per, 6)); if(a){ add("truck", "Truck "+title("truck", tk)+" rent", a, "records", "Its rent in Fleet"); eq++; } });
+  /* (1.45, the forensic audit: weeks paid in full owed the truck's rent again once it went back) the trucks on rent that week, at that
+     week's terms: one that went back counts up to the day it did, one picked up later doesn't */
+  let eq=0; S.trucks.concat(goneTrucks()).forEach(tk=>{ const c=truckTerms(tk, mon), sh=truckShare(tk, mon);
+    if((tk.stage==="closed" && !parseISO(tk.back)) || !(sh>0) || (parseISO(tk.pickup) && tk.pickup>addDays(mon, 6)) || !(sameCo(tk.vendor, name) || sameCo(c.takenBy, name))) return;
+    const a=rcC(perWeek(c.monthly, c.per, 6)*sh); if(a){ add("truck", "Truck "+title("truck", tk)+" rent", a, "records", "Its rent in Fleet"); eq++; } });
   S.trailers.forEach(tr=>{ if(!sameCo(tr.vendor, name)) return; const a=rcC(perWeek(tr.rent, tr.rentPer, 6)); if(a){ add("trailer", "Trailer "+tr.num+" rent", a, "records", "Its rent in Fleet"); eq++; } });
   if(V) V.rules.forEach(r=>{ if(r.per==="none" || r.per==="actual" || String(r.amt||"").trim()==="") return;
     if((r.cat==="truck" || r.cat==="trailer") && !eq && r.per==="truck") add(r.cat, r.name || rcCatOf(r.cat)[1], rcC(r.amt)*Math.max(1, (r.ids||[]).length), vs, rcRuleWords(r));
@@ -15793,13 +16104,29 @@ function exKept(U){ const a=S.audits.filter(x=>x.unit===U.key && x.why==="import
    week's statements for other weeks' (here). Settled without money isn't money. Days marked as not paid go by the statement that paid them */
 function rcBaseDp(d){ return (d.cat==="base" || d.cat==="extra") && !/^unpaid/.test(d.k); }
 function rcCreditsWeek(pk, mon){
-  if(!S.recoveries.length) return {mine:0, here:0};
   if(!MNC) MNC=new Map(); const key="rccw|"+pk+"|"+mon; if(MNC.has(key)) return MNC.get(key);
   let mine=0, here=0; const byId=new Map(S.disputes.map(d=>[d.id, d])), stB=new Map(S.settlements.map(x=>[x.id, x]));
   S.recoveries.forEach(r=>{ const d=byId.get(r.dispute), a=Math.round(r.amt||0); if(!d || payerKey(d.payer)!==pk || !rcBaseDp(d)) return;
     if(r.kind==="credit" || r.kind==="offset"){ const x=stB.get(r.st); if(!x || x.mon===d.mon) return; if(d.mon===mon) mine+=a; if(x.mon===mon) here+=a; }
     else if(r.kind==="cash" && d.mon===mon) mine+=a; });
+  /* (1.45) a correction that names the week it pays back, with nothing tied by hand */
+  const A=rcAutoTies(pk); mine+=A.mine.get(mon)||0; here+=A.here.get(mon)||0;
   const o={mine:mine/100, here:here/100}; MNC.set(key, o); return o;
+}
+/* (1.45, the forensic audit: a route left off one statement and paid on the next as a correction was counted in both weeks, and stayed owed) a
+   correction on a later statement that names an earlier week of the same company (its week-ending day), when that week is short and not disputed,
+   pays that week back, up to what's short. mine: week → cents that came back for it; here: the correction's week → cents that weren't its own;
+   lines: the corrections so used */
+function rcAutoTies(pk){
+  if(!MNC) MNC=new Map(); const ck="rcauto|"+pk; if(MNC.has(ck)) return MNC.get(ck);
+  const o={mine:new Map(), here:new Map(), lines:new Set()}; MNC.set(ck, o);
+  const left=new Map(), p2=n=>String(n).padStart(2, "0");
+  stmts(pk).slice().sort((a, b)=>a.mon.localeCompare(b.mon)).forEach(x=>rcLinesOf(x).forEach(l=>{ if(l.cat!=="adj" || !(l.a>0)) return; let a=rcLeft(l); if(a<=0) return;
+    (String(l.text).match(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g)||[]).forEach(t=>{ if(a<=0) return; const p=t.split("/"), iso=(p[2].length===2 ? "20"+p[2] : p[2])+"-"+p2(+p[0])+"-"+p2(+p[1]); if(!parseISO(iso)) return;
+      const m=mondayOf(iso), L=stmts(pk, m); if(!(m<x.mon) || !L.length || S.disputes.some(d=>payerKey(d.payer)===pk && d.mon===m && rcBaseDp(d))) return;
+      if(!left.has(m)) left.set(m, Math.round(stShy(pk, m, L)*100)); const u=Math.min(a, left.get(m)); if(u<=0) return;
+      left.set(m, left.get(m)-u); a-=u; o.mine.set(m, (o.mine.get(m)||0)+u); o.here.set(x.mon, (o.here.get(x.mon)||0)+u); o.lines.add(x.id+"|"+l.key); }); }));
+  return o;
 }
 /* a week's base pay still owed, and what came back for it from elsewhere (a correction on another week's statement, money paid apart), which
    Financials then counts in this week. a: what its statements leave unpaid, in dollars (settled: nothing but what's disputed, since settling
@@ -16551,19 +16878,25 @@ function rxMilesDialog(key){
 }
 /* a deposit seen in the bank, when the bank's file isn't in the app */
 function rxProofDialog(id){
-  const x=S.settlements.find(y=>y.id===id); if(!x) return; const p=rcProof(id);
-  dialog({title:"Seen in the bank", ok:"Save", extra:p ? '<button type="button" class="btn" id="rxPvDel">Take it back</button>' : '', body:'<p>'+esc((x.no ? "Statement "+x.no : capFirst(stFor(x)))+": "+money2(num(x.net))+" to deposit.")+'</p>'
-    +'<div class="rx-f2">'+mnFld("rxPvD", "The day you saw it", '<input id="rxPvD" name="d" type="date" class="inp" value="'+esc(p ? p.date : boStDay(x) && boStDay(x)<=todayISO() ? boStDay(x) : todayISO())+'">')
-    +mnFld("rxPvA", "How much", '<input id="rxPvA" name="a" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(((p ? p.amt : rcC(x.net))/100).toFixed(2))+'">')+'</div>'
-    /* (1.44, the audit: a deposit marked seen on a day after the typed balance, for money already in it, counted twice in cash) asked */
-    +((b=>b && b.typed ? '<fieldset class="bb-un" id="rxPvQ" data-on="'+esc(b.on)+'"'+((p ? p.date : boStDay(x) && boStDay(x)<=todayISO() ? boStDay(x) : todayISO())>b.on ? '' : ' hidden')+'><legend>'+esc("Is this money in the bank balance you typed for "+fmtDay(b.on, {month:"long", day:"numeric"})+"?")+'</legend>'
-      +'<label class="ck-line"><input type="radio" name="inb" value="yes"> '+esc("Yes, it’s in that balance")+'</label><label class="ck-line"><input type="radio" name="inb" value="no"> '+esc("No, it came in after")+'</label></fieldset>' : '')(bankBal())),
-    init:(f, close)=>{ { const q=$("#rxPvQ", f), dI=f.elements.d; if(q && dI) dI.addEventListener("input", ()=>{ q.hidden=!(dI.value>q.dataset.on); }); } const b=$("#rxPvDel"); if(b) b.addEventListener("click", ()=>{ const before=snap(); S.proofs=S.proofs.filter(y=>y.st!==id); MNC=null; save(); render(); close(); toast("Taken back.", {undo:()=>restore(before)}); }); },
+  const x0=S.settlements.find(y=>y.id===id); if(!x0) return;
+  /* (1.45, the forensic audit: one statement for two weeks offered its first week's part of the deposit) the statements paid together are
+     one deposit: seen on the first of them, the whole of it offered */
+  const grp=x0.grp ? stGroup(x0) : [x0], x=grp[0], gid=grp.map(y=>y.id), p=grp.map(y=>rcProof(y.id)).find(Boolean) || null, net=grp.reduce((n, y)=>n+rcC(y.net), 0); id=x.id;
+  const day0=p ? p.date : boStDay(x) && boStDay(x)<=todayISO() ? boStDay(x) : todayISO();
+  dialog({title:"Seen in the bank", ok:"Save", extra:p ? '<button type="button" class="btn" id="rxPvDel">Take it back</button>' : '', body:'<p>'+esc((x.no ? "Statement "+x.no : capFirst(stFor(x)))+(grp.length>1 ? " ("+plural(grp.length, "week")+")" : "")+": "+money2(net/100)+" to deposit.")+'</p>'
+    +'<div class="rx-f2">'+mnFld("rxPvD", "The day you saw it", '<input id="rxPvD" name="d" type="date" class="inp" value="'+esc(day0)+'">')
+    +mnFld("rxPvA", "How much", '<input id="rxPvA" name="a" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(((p ? p.amt : net)/100).toFixed(2))+'">')+'</div>'
+    /* (1.44, the audit: a deposit marked seen on a day after the typed balance, for money already in it, counted twice in cash) asked. (1.45,
+       the forensic audit: marked seen the day the balance was typed it was added on top, and "Yes" changed nothing) asked on that day too,
+       and the answer kept with it */
+    +((b=>b && b.typed ? '<fieldset class="bb-un" id="rxPvQ" data-on="'+esc(b.on)+'"'+(day0>=b.on ? '' : ' hidden')+'><legend>'+esc("Is this money in the bank balance you typed for "+fmtDay(b.on, {month:"long", day:"numeric"})+"?")+'</legend>'
+      +'<label class="ck-line"><input type="radio" name="inb" value="yes"'+(p && p.inb===b.on ? ' checked' : '')+'> '+esc("Yes, it’s in that balance")+'</label><label class="ck-line"><input type="radio" name="inb" value="no"'+(p && !p.inb && p.date>=b.on ? ' checked' : '')+'> '+esc("No, it came in after")+'</label></fieldset>' : '')(bankBal())),
+    init:(f, close)=>{ { const q=$("#rxPvQ", f), dI=f.elements.d; if(q && dI) dI.addEventListener("input", ()=>{ q.hidden=!(dI.value>=q.dataset.on); }); } const b=$("#rxPvDel"); if(b) b.addEventListener("click", ()=>{ const before=snap(); S.proofs=S.proofs.filter(y=>gid.indexOf(y.st)<0); MNC=null; save(); render(); close(); toast("Taken back.", {undo:()=>restore(before)}); }); },
     onOk:f=>{ const d0=f.elements.d.value, s=f.elements.a.value.trim(); if(!parseISO(d0)) return "Pick the day."; if(!/^\$?\s*\d[\d,]*(\.\d{0,2})?$/.test(s)) return "Type the amount, like 5,590.30.";
-      const q=$("#rxPvQ", f), ans=q && d0>q.dataset.on ? (f.querySelector('input[name="inb"]:checked')||{}).value||"" : "-"; if(!ans) return "Say whether this money is in the bank balance you typed.";
-      const d=ans==="yes" ? q.dataset.on : d0;   /* in the balance: seen by its day, so it isn't counted again */
-      const before=snap(), now=Date.now(); S.proofs=S.proofs.filter(y=>y.st!==id); S.proofs.push({id:"pv-"+rcHash(id), st:id, date:d, amt:rcC(s), by:rcWho(), at:now, created:now, updated:now}); MNC=null; save(); render();
-      return ()=>toast("Saved: seen in the bank "+rcD(d)+".", {undo:()=>restore(before)}); }});
+      const q=$("#rxPvQ", f), ans=q && d0>=q.dataset.on ? (f.querySelector('input[name="inb"]:checked')||{}).value||"" : "-"; if(!ans) return "Say whether this money is in the bank balance you typed.";
+      const d=ans==="yes" && d0>q.dataset.on ? q.dataset.on : d0;   /* in the balance: seen by its day, so it isn't counted again */
+      const before=snap(), now=Date.now(); S.proofs=S.proofs.filter(y=>gid.indexOf(y.st)<0); S.proofs.push(Object.assign({id:"pv-"+rcHash(id), st:id, date:d, amt:rcC(s), by:rcWho(), at:now, created:now, updated:now}, ans==="yes" ? {inb:q.dataset.on} : {})); MNC=null; save(); render();
+      return ()=>toast("Saved: seen in the bank "+rcD(d)+(ans==="yes" ? ", in the balance you typed" : "")+".", {undo:()=>restore(before)}); }});
 }
 
 /* ---------- an email about one or more disputes (and differences not disputed yet: they become disputes once it's marked as sent) ---------- */
@@ -17622,6 +17955,7 @@ function costDialog(e, pre){
         $("#mc_weekF", f).hidden=!plan; $("#mc_spanF", f).hidden=!plan; $("#mc_dateL", f).textContent=plan ? "Day paid" : "Day";
         $("#mc_kind", f).textContent=plan ? costLabel(tp)+" has an estimate each week. What you put here is what it really cost for that week, and replaces the estimate."
           : tp==="travel" ? "Getting someone to a job: flights, hotels, a rental car, gas, meals. Under “Goes with”, pick the driver it was for (every driver is there), a store or the whole company."
+          : tp==="tolls" ? "Tolls aren’t counted as a cost in Financials: the companies pay them back on their statements (Operations › Tolls). It still comes off your cash."
           : hire ? "Under “Goes with”, pick the driver it was for (everyone being hired is there). The receipt goes in their documents."
           : "Not planned: it shows as a surprise cost on that day, and in the week’s “What’s different”.";
         /* the drivers, all of them, first in "Goes with" for a hiring or travel cost; what was picked stays picked */
@@ -17636,11 +17970,14 @@ function costDialog(e, pre){
       const E=f.elements, amt=num(E.amount.value);
       if(!(amt>0)){ E.amount.focus(); return "Put in how much it was."; }
       if(!E.date.value){ E.date.focus(); return "Put in the day."; }
-      const before=snap(), x=e || {id:uid("m"), kind:"cost", created:Date.now()}, tp=E.type.value, g=E.goes.value.split(":"), was=e ? e.date : "";
+      const before=snap(), x=e || {id:uid("m"), kind:"cost", created:Date.now()}, tp=E.type.value, g=E.goes.value.split(":"), was=e ? e.date : "", wasBill=!!e && e.paidWith==="Not paid yet";
       Object.assign(x, {kind:"cost", type:tp, amount:String(amt), date:E.date.value, week:isPlanType(tp) ? E.week.value : "", span:isPlanType(tp) && E.span && E.span.value==="month" ? "month" : "", paidTo:E.paidTo.value.trim(), paidWith:E.paidWith.value, note:E.note.value.trim(),
         routeId:g[0]==="route" ? g[1] : "", truckId:g[0]==="truck" ? g[1] : "", trailerId:g[0]==="trailer" ? g[1] : "", driverId:g[0]==="driver" ? g[1] : "", storeId:g[0]==="store" ? g[1] : ""});
       /* extra pay given a new day here goes with the pay period that day is in */
       if(tp==="extra" && x.period && x.date!==was && payPlan()){ x.period=payPeriodOf(x.date).from; x.moved=Date.now(); }
+      /* (1.45, the forensic audit: a bill marked paid weeks after its day came off no cash) a bill paid now: the money left today */
+      if(tp!=="extra"){ const own=["Not paid yet","With their pay","Taken out of pay"].indexOf(x.paidWith)<0, t=todayISO();
+        if(e && e.paidOn==null && own && wasBill && x.date<=t){ x.paidOn=t; x.paidAt=Date.now(); } else if(!own){ delete x.paidOn; delete x.paidAt; } }
       if(f._unfile) x.docId="";
       if(!e) S.money.push(x);
       touch(x); save(); render();
@@ -17665,9 +18002,13 @@ function moneyInDialog(e, pre){
       +'<p class="fhelp" id="mi_hint"></p>'
       +mnFld("mi_amt", 'Amount <span class="req" aria-hidden="true">*</span>', '<span class="money"><input id="mi_amt" name="amount" class="inp" inputmode="decimal" autocomplete="off" required aria-required="true" value="'+esc(d.amount)+'" placeholder="0"></span>')
       +mnFld("mi_note", "Note", '<input id="mi_note" name="note" class="inp" autocomplete="off" value="'+esc(d.note)+'" placeholder="Check #, what the statement says">')
+      /* (1.45, the forensic audit) put in on or after the day of a typed bank balance: is it in that balance already? */
+      +((b=>b && b.typed ? '<fieldset class="bb-un" id="miQ" data-on="'+esc(b.on)+'"'+(d.date>=b.on ? '' : ' hidden')+'><legend>'+esc("Is this money in the bank balance you typed for "+fmtDay(b.on, {month:"long", day:"numeric"})+"?")+'</legend>'
+        +'<label class="ck-line"><input type="radio" name="inb" value="yes"'+(e && e.inb===b.on ? ' checked' : '')+'> '+esc("Yes, it’s in that balance")+'</label><label class="ck-line"><input type="radio" name="inb" value="no"'+(e && !e.inb && e.date>=b.on ? ' checked' : '')+'> '+esc("No, it came in after")+'</label></fieldset>' : '')(bankBal()))
       +mnFile("mi", d.docId, "Statement"),
     init:(f, close)=>{
       const E=f.elements; let lastAuto=isNew ? "" : null;   /* editing: the amount is left alone */
+      { const q=$("#miQ", f); if(q) E.date.addEventListener("input", ()=>{ q.hidden=!(E.date.value>=q.dataset.on); }); }
       const fill=keep=>{
         const pk=payerKey(E.payer.value), P=pk ? paySchedule(pk) : null, today=todayISO(), lo=addDays(today, -91), hi=addDays(today, 21), cur=keep || d.forKey;
         const items=P ? P.items.filter(it=>it.key===cur || ((!it.date || (it.date>=lo && it.date<=hi)) && it.paid<it.expected-0.5 && !(it.kind==="pay" && it.held))) : [];
@@ -17695,8 +18036,10 @@ function moneyInDialog(e, pre){
       if(!who){ E.payer.focus(); return "Put in who paid you."; }
       if(!(amt>0)){ E.amount.focus(); return "Put in how much came in."; }
       if(!E.date.value){ E.date.focus(); return "Put in the day it came in."; }
+      const q=$("#miQ", f), ans=q && E.date.value>=q.dataset.on ? (f.querySelector('input[name="inb"]:checked')||{}).value||"" : "-"; if(!ans) return "Say whether this money is in the bank balance you typed.";
       const before=snap(), x=e || {id:uid("m"), kind:"in", created:Date.now()};
       Object.assign(x, {kind:"in", payer:who, forKey:E.for.value||"other", amount:String(amt), date:E.date.value, note:E.note.value.trim()});
+      if(ans==="yes") x.inb=q.dataset.on; else delete x.inb;
       if(f._unfile) x.docId="";
       if(!e) S.money.push(x);
       touch(x); save(); render();
@@ -19457,9 +19800,9 @@ function onAct(el, ev){
       else opsMark(r, d, order[(order.indexOf(rd.st||"")+1)%order.length], sel);
       break; }
     /* Today's − and +: how many routes the driver completed (0 not marked, 1 done, 2 a second trip, 3 or more its trips) */
-    case "ops-n": { const r=el.dataset.r, d=el.dataset.d, n=Math.max(0, Math.min(MAX_TRIPS, Math.round(+v)||0)), k=n<1 ? "up" : n>=MAX_TRIPS ? "down" : el.dataset.k;
+    case "ops-n": { if(opsStale(el)) break; const r=el.dataset.r, d=el.dataset.d, n=Math.max(0, Math.min(MAX_TRIPS, Math.round(+v)||0)), k=n<1 ? "up" : n>=MAX_TRIPS ? "down" : el.dataset.k;
       opsMark(r, d, n<1 ? "" : n<2 ? "done" : "two", '[data-act="ops-n"][data-k="'+k+'"][data-r="'+r+'"][data-d="'+d+'"]', n); break; }
-    case "ops-s": { const i=+el.dataset.i||0, rd=runDay(el.dataset.r, el.dataset.d)||{}, cur=i<tripsOf(rd) ? dayStops(rd)[i]||0 : 0; opsStops(el.dataset.r, el.dataset.d, i, Math.max(0, cur+(el.dataset.k==="up" ? 1 : -1))); break; }
+    case "ops-s": { if(opsStale(el)) break; const i=+el.dataset.i||0, rd=runDay(el.dataset.r, el.dataset.d)||{}, cur=i<tripsOf(rd) ? dayStops(rd)[i]||0 : 0; opsStops(el.dataset.r, el.dataset.d, i, Math.max(0, cur+(el.dataset.k==="up" ? 1 : -1))); break; }
     /* (1.41) a fuel entry: changed in its own box where it is, or deleted (Undo brings it back) */
     case "ops-fe": { const p=String(v).split("|"), rid=p[0], day=p[1], i=+el.dataset.i||0, xs=fuelList(runDay(rid, day)||{}); if(!xs[i]) break;
       if(el.dataset.k==="del"){ const a=xs[i].a, x=opsRows(day).find(y=>y.f.route===rid); xs.splice(i, 1); fuelSet(rid, day, xs, "Fuel "+fuelAmt(a)+" deleted for "+(x ? opsName(x) : "the driver")); break; }
@@ -19780,9 +20123,15 @@ function commitField(el, final){
     if(other) toast("Tag "+tag+" was on "+title("truck", other)+": it’s on this truck now", {undo:()=>restore(before)});
     return;
   }
+  /* (1.45, the forensic audit: a truck's rent changed today changed every week gone by) the weeks before this one keep what they were */
+  const tkTerm=t==="truck" && /^cost\.(monthly|per|ins|insPer|fuel|takenBy)$/.test(k);
+  if(tkTerm && String(getPath(e, k)==null ? "" : getPath(e, k))!==String(v)) truckTermsKeep(e);
+  /* (1.45, the forensic audit) a driver's pay or a route's rate changed: days before today keep the one before (asOfPay) */
+  if((t==="driver" || t==="route") && /^pay\./.test(k) && String(getPath(e, k)==null ? "" : getPath(e, k))!==String(v)) payKeep(e);
   setPath(e, k, v); touch(e);
   if(final && t==="driver" && k==="name") followOwnerName("driver:"+e.id);
   save();
+  if(final && tkTerm && (e.was||[]).some(x=>x.to===mondayOf(todayISO()))) toast("From this week on: the weeks before keep what they were", {action:{label:"Every week", fn:()=>{ e.was=(e.was||[]).filter(x=>x.to!==mondayOf(todayISO())); if(!e.was.length) delete e.was; touch(e); MNC=null; save(); render(); if(sheet.open) refreshSheet(); toast("Every week has the new one"); }}});
   if(final && ((t==="driver" && /^pay\./.test(k)) || (t==="route" && (/^pay\./.test(k) || k==="days")))) offerRestamp(t, e);
   if(final && el.type==="tel" && phoneProblem(v)) toast(phoneProblem(v));
   const h=$("#shTitle"); if(h && (k==="name"||k==="num"||k==="unit")) h.textContent=title(t,e);
