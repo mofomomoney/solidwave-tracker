@@ -3014,6 +3014,18 @@ body:has(.selbar) .toast{bottom:84px}
   "use strict";
   var log = [
   {
+    "version": "1.44.0",
+    "date": "2026-12-04",
+    "notes": [
+      "Pay list: an advance bigger than a driver's pay now comes out of their next pay period instead of being lost.",
+      "Settlements: adding the same statement PDF again keeps the routes, tolls and pay date you typed on it.",
+      "Statements for two weeks: what's short goes with the first week, where its dispute is, so paying the dispute back clears both weeks.",
+      "Disputes: a day paid on a later statement that hasn't come in yet is no longer counted twice in what you're owed.",
+      "Escrow: you can put in escrow a company kept for good, and it counts as a cost.",
+      "Marking a deposit seen in the bank after you typed the bank balance asks whether that balance already has it."
+    ]
+  },
+  {
     "version": "1.43.0",
     "date": "2026-12-04",
     "notes": [
@@ -3675,7 +3687,7 @@ body:has(.selbar) .toast{bottom:84px}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.43.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.44.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -9816,7 +9828,7 @@ function trailersDialog(link){
    someone to a job, mostly a driver, so it lists the drivers first too */
 const COST_TYPES=[["driver","Driver pay",1,"plan"],["fuel","Fuel",1,"plan"],["insurance","Insurance",1,"plan"],["truckRent","Truck rent",1,"plan"],["trailerRent","Trailer rent",1,"plan"],
   ["drugTest","Drug test",0,"hire"],["mvr","Driving record (MVR)",0,"hire"],["background","Background check",0,"hire"],["physical","DOT physical",0,"hire"],["recruiting","Job ads and recruiters",0,"hire"],
-  ["repair","Repair",0,"other"],["tolls","Tolls",0,"other"],["ticket","Ticket",0,"other"],["claim","Damage claim",0,"other"],["advance","Driver advance",0,"other"],["extra","Extra driver pay",0,"other"],["travel","Travel",0,"other"],["fees","Bank and payment fees",0,"other"],["other","Other",0,"other"]];
+  ["repair","Repair",0,"other"],["tolls","Tolls",0,"other"],["ticket","Ticket",0,"other"],["claim","Damage claim",0,"other"],["advance","Driver advance",0,"other"],["extra","Extra driver pay",0,"other"],["travel","Travel",0,"other"],["fees","Bank and payment fees",0,"other"],["escrowkept","Escrow the company kept",0,"other"],["other","Other",0,"other"]];
 const COST_GROUPS=[["plan","Planned each week"],["hire","Hiring drivers"],["other","Other costs"]];
 function isHireType(k){ const c=COST_TYPES.find(x=>x[0]===k); return !!c && c[3]==="hire"; }
 /* a cost that's mostly for one driver, maybe one still being hired: "Goes with" has every driver, first */
@@ -10095,6 +10107,7 @@ function ledger(mon, coming){
   });
   costs.filter(e=>!isPlanType(e.type) && e.date>=mon && e.date<=sun).forEach(e=>L.surprise.push({e:e, rows:costRows(e, L.rows)}));
   (bankFeeCosts().get(mon)||[]).forEach(e=>L.surprise.push({e:e, rows:null}));   /* (1.43) the bank's fees */
+  (escrowKeptCosts().get(mon)||[]).forEach(e=>L.surprise.push({e:e, rows:costRows(e, L.rows)}));   /* (1.44) escrow a company kept */
   /* each company's statement for the week (Operations › Settlements), its numbers added up when there's more than one */
   const sm=new Map(); S.settlements.forEach(x=>{ if(x.mon!==mon) return; const k=payerKey(x.payer); if(!k) return; if(!sm.has(k)) sm.set(k, []); sm.get(k).push(x); });
   L.settle=[...sm.entries()].map(([pk, list])=>({pk:pk, name:payerName(pk), list:list, s:stmtSum(list)}));
@@ -10510,6 +10523,10 @@ function weekRan(L, T, days){
 }
 /* a statement that paid less than the routes run, not settled, and no day marked as not paid says why: how much is still owed */
 function stShy(pk, mon, list, store, asOpen){
+  /* (1.44, the audit: a statement for two weeks kept its disputes under its first week only, so the second week's shortfall stayed owed once they
+     were paid back) what such a statement is short, all of it, goes with its first week, where its disputes are */
+  const g=!store && list && list[0] && list[0].grp ? stGroup(list[0]) : null, gw=g ? [...new Set(g.map(x=>x.mon))].sort() : [];
+  if(gw.length>1){ if(mon!==gw[0]) return 0; const set=!asOpen && g.some(y=>y.settled), a=set ? 0 : gw.reduce((n, m)=>n+(stCheck(pk, m, stmts(pk, m)).adj||0), 0); return rcShort(pk, mon, a<-1 ? zp2(-a) : 0, set); }
   const C=stCompare(pk, list);
   if(C && store){ if(!asOpen && list.some(y=>y.settled)) return 0; const o=C.rows.find(x=>x.ids.indexOf(store)>=0), u=unpaidList(pk, mon).filter(x=>(byId("route", x.route)||{}).storeId===store).reduce((n, x)=>n+x.amt, 0); return o && o.st==="short" ? Math.max(0, zp2(-o.df-u)) : 0; }
   if(C){ const set=!asOpen && list.some(y=>y.settled), a=set ? 0 : stCheck(pk, mon, list).adj||0; return rcShort(pk, mon, a<-1 ? zp2(-a) : 0, set); }
@@ -10655,6 +10672,13 @@ function bankReturned(){
   const all=bankChron(bankAllLines()), out=new Set(), used=new Set();
   all.forEach(r=>{ if(r.cat!=="returned" || !(r.amt<0)) return; const d=all.filter(l=>l.amt>0 && !out.has(l.k) && Math.abs(l.amt+r.amt)<0.005 && l.date<=r.date).pop(); if(d && !used.has(r.k)){ out.add(d.k); used.add(r.k); } });
   MNC.set("bkret", out); return out;
+}
+/* (1.44) escrow a company kept for good (Settlements › Escrow, Change the balance): a cost on its day. week (Monday) → cost-like entries */
+function escrowKeptCosts(){
+  if(!MNC) MNC=new Map(); if(MNC.has("eskept")) return MNC.get("eskept");
+  const out=new Map(); S.escrows.forEach(a=>(a.txns||[]).forEach((t, i)=>{ if(!t || !t.kept || !(t.amt<0) || !parseISO(t.date)) return; const m=mondayOf(t.date); if(!out.has(m)) out.set(m, []);
+    out.get(m).push({id:"esk:"+a.id+":"+i, kind:"cost", type:"escrowkept", amount:String(Math.round(-t.amt)/100), date:t.date, truckId:a.truckId||"", paidTo:payerName(payerKey(a.payer)), paidWith:"Kept from escrow", note:String(t.why||""), esc:true}); }));
+  MNC.set("eskept", out); return out;
 }
 /* a statement's day: the one it says, else its company's pay day for the week */
 function boStDay(st){ if(parseISO(st.paid)) return st.paid; const t=payerTerms(payerName(payerKey(st.payer))); return parseISO(st.mon) ? payDateOf(t, st.mon) : ""; }
@@ -11421,6 +11445,7 @@ function mnWeekDiff(L, T, flt, attn){
     const e=s.e, wh=goesWithText(e);
     if(e.type==="extra"){ li("i", "dollar", '<b>'+esc("Extra pay · "+(wh || "a driver")+" "+longDay(e.date))+'</b>: '+usd(s.amt)+(String(e.note||"").trim() ? ' ('+esc(e.note.trim())+')' : '')+'.'); return; }
     if(e.bank){ li("i", "dollar", '<b>'+esc("Bank fee · "+(e.paidTo || "the bank")+" "+longDay(e.date))+'</b>: '+usd(s.amt)+'. <button type="button" class="hlink" data-act="bo-bank" data-v="'+e.date.slice(0, 7)+'">Open Bank</button>'); return; }
+    if(e.esc){ li("w", "alert", '<b>'+esc("Escrow kept · "+(e.paidTo || "the company")+" "+longDay(e.date))+'</b>: '+usd(s.amt)+(e.note ? " ("+esc(e.note)+")" : "")+'. <button type="button" class="hlink" data-act="ops-settle" data-v="">Open Settlements</button>'); return; }
     li("w", "alert", '<b>'+esc(costLabel(e.type)+(wh ? " · "+wh : "")+" "+longDay(e.date))+'</b>, not planned: '+usd(s.amt)+(e.paidTo ? ' to '+esc(e.paidTo) : '')+'.'
       +' <button type="button" class="hlink" data-act="mn-entry" data-v="'+e.id+'">Open it</button>'+(e.docId && docById(e.docId) ? '<button type="button" class="hlink" data-act="doc-view" data-v="'+e.docId+'">See the receipt</button>' : ''));
   });
@@ -11558,6 +11583,7 @@ function vMoneyCosts(){
   };
   S.money.filter(e=>e.kind==="cost" && e.date>=P.from && e.date<=P.end && (!u.type || e.type===u.type) && inScope(e)).forEach(e=>lines.push({e:e, date:e.date, plan:isPlanType(e.type)}));
   if(whole && (!u.type || u.type==="fees")) [].concat(...bankFeeCosts().values()).forEach(e=>{ if(e.date>=P.from && e.date<=P.end && e.date<=today) lines.push({e:e, date:e.date, plan:false}); });
+  if(whole && (!u.type || u.type==="escrowkept")) [].concat(...escrowKeptCosts().values()).forEach(e=>{ if(e.date>=P.from && e.date<=P.end && e.date<=today) lines.push({e:e, date:e.date, plan:false}); });
   R.weeks.forEach(w=>{
     const T=w.T, end=[...Object.keys(T.day)].sort().pop() || w.mon;
     if(w.mon>today) return;   /* weeks still to come have nothing to put in yet */
@@ -11577,9 +11603,9 @@ function vMoneyCosts(){
       +'<span class="w"><b>'+esc(costLabel(x.type))+', week of '+esc(fmtDay(x.mon, {month:"short", day:"numeric"}))+'</b><small>Estimated from '+plural(x.n, "route")+'. Click to put in what it really cost</small></span>'
       +'<span class="tags"><span class="tag est">Estimate</span></span><span class="c">'+usd(x.amt)+'</span></button>';
     const e=x.e, wh=goesWithText(e), sub=[x.plan && e.week ? "for the week of "+fmtDay(e.week, {month:"short", day:"numeric"}) : "", wh || "whole company", e.paidTo, e.paidWith].filter(Boolean).join(" · ");
-    return '<button type="button" class="r cl-row" '+(e.bank ? 'data-act="bo-bank" data-v="'+e.date.slice(0, 7)+'"' : 'data-act="mn-entry" data-v="'+e.id+'"')+'><span class="d">'+esc(fmtDay(e.date, {month:"short", day:"numeric"}))+'</span>'
+    return '<button type="button" class="r cl-row" '+(e.bank ? 'data-act="bo-bank" data-v="'+e.date.slice(0, 7)+'"' : e.esc ? 'data-act="ops-settle" data-v=""' : 'data-act="mn-entry" data-v="'+e.id+'"')+'><span class="d">'+esc(fmtDay(e.date, {month:"short", day:"numeric"}))+'</span>'
       +'<span class="w"><b>'+esc(costLabel(e.type)+(e.note ? ": "+e.note : ""))+'</b><small>'+esc(sub)+'</small></span>'
-      +'<span class="tags">'+(e.bank ? '<span class="tag">From the bank</span>' : x.plan ? '' : '<span class="tag">Surprise</span>')+(e.docId && docById(e.docId) ? '<span class="rec" title="Receipt attached">'+ic("note")+'<span class="sr">Receipt attached</span></span>' : '')+'</span>'
+      +'<span class="tags">'+(e.bank ? '<span class="tag">From the bank</span>' : e.esc ? '<span class="tag">From escrow</span>' : x.plan ? '' : '<span class="tag">Surprise</span>')+(e.docId && docById(e.docId) ? '<span class="rec" title="Receipt attached">'+ic("note")+'<span class="sr">Receipt attached</span></span>' : '')+'</span>'
       +'<span class="c">'+usd(e.amount)+'</span></button>';
   };
   h+='<section class="mw-box cl"><div class="mw-box-h"><h2>Every cost</h2>'+pill("all", "All", nAll)+pill("plan", "Planned", nPlan, "blue")+pill("surprise", "Surprise", nSur, "amber")+'</div>'
@@ -11589,7 +11615,7 @@ function vMoneyCosts(){
   return h;
 }
 /* how a week's surprise costs are said ("a repair, 2 drug tests"): most as "a …" and "…s", these their own way */
-const COST_SAY={tolls:["tolls", "tolls"], mvr:["a driving record", "driving records"], recruiting:["a job ad or recruiter", "job ads and recruiters"], travel:["a travel cost", "travel costs"], fees:["a bank fee", "bank fees"], other:["one other", "other"]};
+const COST_SAY={tolls:["tolls", "tolls"], mvr:["a driving record", "driving records"], recruiting:["a job ad or recruiter", "job ads and recruiters"], travel:["a travel cost", "travel costs"], fees:["a bank fee", "bank fees"], escrowkept:["escrow kept", "escrow kept"], other:["one other", "other"]};
 function surCounts(sur){
   if(!sur.length) return "";
   const m=new Map(); sur.forEach(s=>m.set(s.e.type, (m.get(s.e.type)||0)+1));
@@ -12393,7 +12419,7 @@ function payMark(d, per, x, amt, on, how, more){
   const first=!x.paidN, exts=first ? x.extra : (x.due||[]), ext=exts.reduce((n, e)=>n+num(e.amount), 0), extIds=exts.map(e=>e.id), owe=first ? payOwed(x) : payDue(x);
   /* (1.43, the audit: a $40 toll taken from a driver's pay made their pay $40 less) tolls taken out of pay are the driver paying back a toll, not
      less pay: kept with the payment (took), so the weeks' pay is what they earned */
-  const tk=first ? x.take.filter(e=>!e.id).reduce((n, e)=>n+num(e.amount), 0) : 0;
+  const tk=first ? x.take.filter(e=>!e.id && !e.carry).reduce((n, e)=>n+num(e.amount), 0) : 0;
   const rest=Math.max(0, Math.round((owe-amt)*100)/100), restp=Math.max(0, Math.round((rest-Math.max(0, ext-amt))*100)/100);
   if(!first) S.money.forEach(e=>{ if(e.kind==="cost" && e.type==="driver" && e.driverId===d.id && e.period===per.from && (num(e.rest) || num(e.restp))){ e.rest=""; e.restp=""; touch(e); } });
   /* the extra pay is already its own cost: what's left of the amount is their pay for the weeks */
@@ -13679,6 +13705,8 @@ function payRows(from, to){
   });
   /* a toll that comes out of a driver's pay (Operations › Tolls) */
   S.tolls.forEach(r=>r.list.forEach(t=>{ if(t.pay==="driver" && t.drv && t.day>=from && t.day<=to) get(t.drv).take.push({type:"tolls", amount:String(t.amt), date:t.day}); }));
+  /* (1.44, the audit: an advance bigger than the pay lost what was left) what the pay period before took out past its pay comes out of this one */
+  if(pp){ const per=payPeriodOf(from); if(per.from===from && per.to===to) payCarryMap(from).forEach((c, id)=>{ get(id).take.push({type:"advance", amount:String(c), date:from, carry:true}); }); }
   /* extra pay added (or moved here) after their pay for the period was marked paid, and not marked paid on its own: still to pay */
   m.forEach(x=>{ x.due=x.paidN ? x.extra.filter(e=>!e.paidOn && (e.moved||e.created||0)>x.paidAt) : [];
     /* (1.43) with a payment for only some of the days: the pay of the days no payment covers is still to pay */
@@ -13686,6 +13714,15 @@ function payRows(from, to){
   return [...m.values()].filter(x=>x.d && (x.days || x.todo || x.take.length || x.extra.length || x.paidN)).sort((a, b)=>natural(a.d.name, b.d.name));
 }
 function payExtra(x){ return (x.extra||[]).reduce((n, e)=>n+num(e.amount), 0); }
+/* (1.44) what each driver had taken out of pay past what they earned in the pay period before from, still to take out: carried from period to
+   period, once a period */
+function payCarryMap(from){
+  if(!MNC) MNC=new Map(); const ck="pcarry|"+from; if(MNC.has(ck)) return MNC.get(ck);
+  const out=new Map(), pp=payPlan(), first=boFirst(); MNC.set(ck, out);
+  if(!pp || !first || addDays(from, -1)<first) return out;
+  payRows(addDays(from, -7*pp.every), addDays(from, -1)).forEach(x=>{ const over=Math.round((x.take.reduce((n, e)=>n+num(e.amount), 0)-x.pay-payExtra(x))*100)/100; if(over>0.005) out.set(x.d.id, over); });
+  return out;
+}
 /* (1.43) the share of a payment for a driver's days a..b that falls in from..to: by those days' pay (by the days, with no pay) */
 function payShare(id, a, b, from, to){
   const lo=a>from ? a : from, hi=b<to ? b : to; if(lo>hi) return 0;
@@ -13711,12 +13748,12 @@ function vOpsPay(mon){
     +'<span class="ss-acts"><button type="button" class="hlink" data-act="ops-paysched">'+ic("edit")+'Change</button></span></div>';
   if(!rows.length) return h+'<p class="note">Nobody has a day marked in this pay period yet.</p></section>';
   rows.forEach(x=>{
-    const take=x.take.reduce((n, e)=>n+num(e.amount), 0), due=payDue(x), part=x.paidN && (x.rest||0)>0.005, late=x.paidN && due>0;
+    const take=x.take.reduce((n, e)=>n+num(e.amount), 0), due=payDue(x), part=x.paidN && (x.rest||0)>0.005, late=x.paidN && due>0, cy=x.take.filter(e=>e.carry).reduce((n, e)=>n+num(e.amount), 0), ov=take-x.pay-payExtra(x);
     /* each extra pay is a link: change its amount, what it's for or the pay period it goes with, or delete it */
     const exts=x.extra.map(e=>'<button type="button" class="hlink" data-act="ops-extra-e" data-v="'+esc(e.id)+'" title="Change or delete this extra pay">'+esc(usd(num(e.amount))+" extra"+(String(e.note||"").trim() ? " ("+String(e.note).trim()+")" : ""))+'</button>').join(", ");
     h+='<div class="r"><span><b>'+esc(x.d.name)+'</b></span>'
       +'<span class="dim">'+esc(plural(x.days, "day")+(x.two ? " · "+tripWords(x.two, x.big) : ""))+(x.todo ? ' <span class="op-tag">'+ic("clock")+esc(plural(x.todo, "day"))+' not marked</span>' : '')+'</span>'
-      +'<span class="dim">'+esc(payRule(x.d))+(exts ? " · plus "+exts : "")+(take ? esc(" · less "+usd(take)+" taken out of pay") : "")
+      +'<span class="dim">'+esc(payRule(x.d))+(exts ? " · plus "+exts : "")+(take ? esc(" · less "+usd(take)+" taken out of pay"+(cy>0.005 ? ", "+usd(cy)+" of it left from the period before" : "")+(ov>0.005 ? ": "+usd(ov)+" more than their pay, taken out of the next period" : "")) : "")
         +(late ? ' <span class="op-tag">'+ic("clock")+esc(usd(due)+(part ? " still to pay" : " extra still to pay"))+'</span>' : '')
         +' <button type="button" class="hlink" data-act="ops-extra" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("plus")+'Extra pay</button></span>'
       +'<span class="c">'+usd(payOwed(x))+'</span>'
@@ -14867,6 +14904,9 @@ function stmtDialog(st, pre, file){
     onOk:f=>{ const co=f.elements.co.value.trim(); if(!co){ f.elements.co.focus(); return "Type the company’s name."; } return ()=>stmtDialog(null, Object.assign({}, pre, {company:co}), file); }}); return; }
   const d=st ? Object.assign({}, st, num(st.tollOut) ? {gross:(num(st.gross)-num(st.tollOut)).toFixed(2)} : {}) : Object.assign({payer:"", no:"", weekEnd:"", paid:"", billed:"", ran:"", gross:"", fee:"", escrow:"", other:"", net:"", tolls:"", detail:"", trucks:"", settled:""}, pre);
   const guess=st ? payerKey(st.payer) : ((names.find(x=>pre.company && sameCo(x[1], pre.company))||[])[0] || stPayer() || names[0][0]);
+  /* (1.44, the audit: dropping the same PDF in again wiped what was typed on it) the same statement again: the routes, tolls and pay date typed stay */
+  const was=isNew && pre.no && parseISO(pre.weekEnd) ? S.settlements.find(y=>y.id===stmtIdOf(guess, pre.no, mondayOf(pre.weekEnd))) || null : null;
+  if(was) ["ran","billed","tolls","paid"].forEach(k=>{ if(String(d[k]==null ? "" : d[k]).trim()==="" && String(was[k]||"").trim()!=="") d[k]=was[k]; });
   const opts=names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===guess ? " selected" : "")+'>'+esc(x[1])+'</option>').join("");
   const box=(id, nm, label, v, help)=>mnFld(id, label, '<span class="money"><input id="'+id+'" name="'+nm+'" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" placeholder="0.00"></span>'+(help!=null ? '<span class="fhelp" id="'+id+'_h">'+help+'</span>' : ''));
   const keepOk=!!file && CLOUD && CL.user;
@@ -14915,7 +14955,7 @@ function stmtDialog(st, pre, file){
          the gross less the fee and escrow means they added money (plus): with the tolls typed, what they took out is worked out, and the other way round. The
          statement's own number for both together, typed in as a deduction, is put right. Tolls can also be in the gross, or in the deductions when those still
          came out (E.out) */
-      f._tolls=String(d.tolls||"").trim()!==""; f._outSet=!!st; E.out.checked=!!st && num(st.tollOut)>0; f._dt=!!st && st.tookSaid==="1";
+      const sw=st || was; f._tolls=String(d.tolls||"").trim()!==""; f._outSet=!!sw; E.out.checked=!!sw && num(sw.tollOut)>0; f._dt=!!sw && sw.tookSaid==="1";
       const r2=n=>Math.round(n*100)/100, same=(a, b)=>Math.abs(a-b)<0.015;
       const check=now=>{
         now=now===true; const busy=["gross","fee","escrow","net","other"].some(k=>here(E[k])) && !now, inTolls=here(E.tolls) && !now;
@@ -15772,7 +15812,8 @@ function rcFin(D){
     rcRecEvents(d).forEach(e=>{ o.recAll+=e.amt; if(e.date && e.date.slice(0, 7)===today.slice(0, 7)) o.recM+=e.amt; });
     if(!L.open) return; o.nD++;
     /* a correction on a statement whose deposit is still coming is in that deposit already */
-    const inCome=dpRecs(d).filter(r=>!rcVerified(r) && stB.has(r.st) && coming.has(payerKey(d.payer)+"|"+stB.get(r.st).mon)).reduce((n, r)=>n+Math.round(r.amt||0), 0);
+    const inCome=dpRecs(d).filter(r=>!rcVerified(r) && stB.has(r.st) && coming.has(payerKey(d.payer)+"|"+stB.get(r.st).mon)).reduce((n, r)=>n+Math.round(r.amt||0), 0)
+      +dpDaysPaid(d).filter(x=>!x.date && coming.has(payerKey(d.payer)+"|"+x.mon)).reduce((n, x)=>n+x.amt, 0);   /* (1.44, the audit) days paid on it too */
     const wait=Math.max(0, L.cred-inCome), prom=dpProm(d, L), rest=Math.max(0, L.left-L.cred-prom);
     o.wait+=wait; o.promised+=prom; if(rcCatOf(d.cat)[2]==="take") o.dDed+=rest; else o.dPay+=rest; });
   /* (1.42, the owner agreed: a week marked settled writes off what's found on it and not disputed; 1.40 had kept it owed). Written off is
@@ -16233,15 +16274,16 @@ function esTxnDialog(a, kind){
   const pk=payerKey(a.payer), o=esLedger(pk).accts.find(z=>z.a===a), bal=o ? o.bal : 0, ref=kind==="refund";
   dialog({title:(ref ? "Money back for " : "Change the balance of ")+esName(a), ok:"Save",
     body:'<p>'+esc(esName(a)+" holds "+rcM(bal)+" with "+payerName(pk)+".")+'</p>'
-      +(ref ? '' : mnFld("esTd", "What happened", '<select id="esTd" name="dir" class="inp"><option value="add">Add to it</option><option value="off">Take off it</option></select>'))
+      +(ref ? '' : mnFld("esTd", "What happened", '<select id="esTd" name="dir" class="inp"><option value="add">Add to it</option><option value="off">Take off it</option><option value="kept">'+esc(payerName(pk))+' kept it for good (a cost)</option></select>'))
       +'<div class="rx-f2">'+mnFld("esTa", ref ? "How much came back" : "How much", '<span class="money"><input id="esTa" name="a" class="inp" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+(ref && bal>0 ? (bal/100).toFixed(2) : "")+'"></span>')
       +mnFld("esTt", "The day", '<input id="esTt" name="d" type="date" class="inp" value="'+esc(todayISO())+'">')+'</div>'
       +mnFld("esTw", ref ? "How it came back" : "Why", '<textarea id="esTw" name="w" class="inp" rows="2"></textarea>', ref ? "Like “on statement 2001” or “a check”. Kept in its history." : "Only for escrow that isn’t on a statement in the app: a statement in the app is split by truck instead. Kept in its history."),
     onOk:f=>{ const s=f.elements.a.value.trim(), d=f.elements.d.value, w=f.elements.w.value.trim();
       if(!ES_MONEY.test(s) || !(rcC(s)>0)) return "Type how much, like 500.00."; if(!parseISO(d)) return "Pick the day."; if(!w) return ref ? "Say how it came back: it’s kept in its history." : "Say why: it’s kept in its history.";
-      let amt=rcC(s); const off=!ref && f.elements.dir.value==="off"; if((ref || off) && amt>bal) return "That’s more than the "+rcM(bal)+" it holds."; if(off) amt=-amt;
-      const before=snap(), nb=ref ? bal-amt : bal+amt; a.txns=(a.txns||[]).concat([{t:ref ? "refund" : "adjust", amt:amt, date:d, why:w, by:rcWho(), at:Date.now()}]);
-      esLog(a, (ref ? rcM(amt)+" came back" : off ? rcM(-amt)+" taken off it" : rcM(amt)+" added to it")+", "+rcDay(d)+": "+w);
+      let amt=rcC(s); const kept=!ref && f.elements.dir.value==="kept", off=!ref && (f.elements.dir.value==="off" || kept); if((ref || off) && amt>bal) return "That’s more than the "+rcM(bal)+" it holds."; if(off) amt=-amt;
+      /* (1.44, the audit: escrow a company kept had no cost) kept for good: off the balance, and a cost on its day */
+      const before=snap(), nb=ref ? bal-amt : bal+amt; a.txns=(a.txns||[]).concat([Object.assign({t:ref ? "refund" : "adjust", amt:amt, date:d, why:w, by:rcWho(), at:Date.now()}, kept ? {kept:1} : {})]);
+      esLog(a, (ref ? rcM(amt)+" came back" : kept ? rcM(-amt)+" kept by "+payerName(pk)+" (a cost)" : off ? rcM(-amt)+" taken off it" : rcM(amt)+" added to it")+", "+rcDay(d)+": "+w);
       MNC=null; save(); render(); return ()=>toast("Saved. "+esName(a)+" holds "+rcM(nb)+".", {undo:()=>restore(before)}); }});
 }
 /* a statement's escrow split by truck: each box what went to that truck, never more than the statement held in all. What isn't split
@@ -16504,9 +16546,13 @@ function rxProofDialog(id){
   dialog({title:"Seen in the bank", ok:"Save", extra:p ? '<button type="button" class="btn" id="rxPvDel">Take it back</button>' : '', body:'<p>'+esc((x.no ? "Statement "+x.no : capFirst(stFor(x)))+": "+money2(num(x.net))+" to deposit.")+'</p>'
     +'<div class="rx-f2">'+mnFld("rxPvD", "The day you saw it", '<input id="rxPvD" name="d" type="date" class="inp" value="'+esc(p ? p.date : boStDay(x) && boStDay(x)<=todayISO() ? boStDay(x) : todayISO())+'">')
     +mnFld("rxPvA", "How much", '<input id="rxPvA" name="a" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(((p ? p.amt : rcC(x.net))/100).toFixed(2))+'">')+'</div>'
-    +((b=>b && b.typed ? '<p class="fhelp">'+esc("The bank balance you typed is from "+fmtDay(b.on, {month:"long", day:"numeric"})+". If this money is in it, pick that day or one before, so it isn’t counted twice.")+'</p>' : '')(bankBal())),
-    init:(f, close)=>{ const b=$("#rxPvDel"); if(b) b.addEventListener("click", ()=>{ const before=snap(); S.proofs=S.proofs.filter(y=>y.st!==id); MNC=null; save(); render(); close(); toast("Taken back.", {undo:()=>restore(before)}); }); },
-    onOk:f=>{ const d=f.elements.d.value, s=f.elements.a.value.trim(); if(!parseISO(d)) return "Pick the day."; if(!/^\$?\s*\d[\d,]*(\.\d{0,2})?$/.test(s)) return "Type the amount, like 5,590.30.";
+    /* (1.44, the audit: a deposit marked seen on a day after the typed balance, for money already in it, counted twice in cash) asked */
+    +((b=>b && b.typed ? '<fieldset class="bb-un" id="rxPvQ" data-on="'+esc(b.on)+'"'+((p ? p.date : boStDay(x) && boStDay(x)<=todayISO() ? boStDay(x) : todayISO())>b.on ? '' : ' hidden')+'><legend>'+esc("Is this money in the bank balance you typed for "+fmtDay(b.on, {month:"long", day:"numeric"})+"?")+'</legend>'
+      +'<label class="ck-line"><input type="radio" name="inb" value="yes"> '+esc("Yes, it’s in that balance")+'</label><label class="ck-line"><input type="radio" name="inb" value="no"> '+esc("No, it came in after")+'</label></fieldset>' : '')(bankBal())),
+    init:(f, close)=>{ { const q=$("#rxPvQ", f), dI=f.elements.d; if(q && dI) dI.addEventListener("input", ()=>{ q.hidden=!(dI.value>q.dataset.on); }); } const b=$("#rxPvDel"); if(b) b.addEventListener("click", ()=>{ const before=snap(); S.proofs=S.proofs.filter(y=>y.st!==id); MNC=null; save(); render(); close(); toast("Taken back.", {undo:()=>restore(before)}); }); },
+    onOk:f=>{ const d0=f.elements.d.value, s=f.elements.a.value.trim(); if(!parseISO(d0)) return "Pick the day."; if(!/^\$?\s*\d[\d,]*(\.\d{0,2})?$/.test(s)) return "Type the amount, like 5,590.30.";
+      const q=$("#rxPvQ", f), ans=q && d0>q.dataset.on ? (f.querySelector('input[name="inb"]:checked')||{}).value||"" : "-"; if(!ans) return "Say whether this money is in the bank balance you typed.";
+      const d=ans==="yes" ? q.dataset.on : d0;   /* in the balance: seen by its day, so it isn't counted again */
       const before=snap(), now=Date.now(); S.proofs=S.proofs.filter(y=>y.st!==id); S.proofs.push({id:"pv-"+rcHash(id), st:id, date:d, amt:rcC(s), by:rcWho(), at:now, created:now, updated:now}); MNC=null; save(); render();
       return ()=>toast("Saved: seen in the bank "+rcD(d)+".", {undo:()=>restore(before)}); }});
 }
