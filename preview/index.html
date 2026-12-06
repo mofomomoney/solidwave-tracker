@@ -950,12 +950,12 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
 /* Operations › Week in short figures, and Driver pay (1.45.6): small figures in rows, then plain lines */
 .wk-w,.wk-w .dop{min-width:0}
 .wk-ns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.wk-ns.m{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wk-ns.m{grid-template-columns:repeat(3,minmax(min-content,1fr))}
 .wk-ns + .wk-ns{margin-top:10px}
 .wk-n{display:flex;flex-direction:column;gap:4px;min-width:0;padding:11px 13px 12px;border-radius:12px;background:var(--surface-2)}
 :root[data-theme="night"] .wk-n{background:var(--bg)}
 .wk-n > span{font-size:14px;line-height:1.3;color:var(--text-dim)}
-.wk-n > b{font:700 22px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
+.wk-n > b{font:700 22px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
 .wk-n > b small{font:500 15px var(--sans);color:var(--text-dim)}
 .wk-n > b.good{color:var(--green)} .wk-n > b.bad{color:var(--danger)} .wk-n > b.warn{color:var(--warn)}
 .wk-n > .hlink{align-self:flex-start;min-height:0;font-size:14px}
@@ -964,7 +964,7 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
 .wk .op-pd + .op-pd{margin-top:10px}
 .wk-dl{margin:0;padding:0;list-style:none}
 .wk-dl li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--border-soft);font-size:15px;color:var(--text)}
-.wk-who{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0;text-align:left;border-radius:6px}
+.wk-who{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 8px;min-width:0;min-height:32px;text-align:left;border-radius:6px}
 .wk-who b{font-weight:700;overflow-wrap:anywhere} .wk-who span{font-size:13.5px;color:var(--text-dim)}
 @media (hover:hover){ .wk-who:hover b,.dp-nm:hover{text-decoration:underline} }
 .wk-dn{color:var(--text-dim)}
@@ -987,7 +987,7 @@ button.dm:hover{box-shadow:0 0 0 3px var(--accent-soft)}
 .dp-l{margin:8px 0 0;padding:0;list-style:none}
 .dp-r{padding:14px 0 12px;border-top:1px solid var(--border)}
 .dp-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;max-width:600px}
-.dp-nm{min-width:0;text-align:left;font:700 17px/1.3 var(--sans);color:var(--text);border-radius:6px;overflow-wrap:anywhere}
+.dp-nm{min-width:0;min-height:32px;text-align:left;font:700 17px/1.3 var(--sans);color:var(--text);border-radius:6px;overflow-wrap:anywhere}
 .dp-amt{font:700 18px var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
 .dp-f{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
 .dp-w{max-width:600px;margin:6px 0 0;padding:0;list-style:none}
@@ -2688,7 +2688,8 @@ body:has(.selbar) .toast{bottom:84px}
   .wk-ns + .wk-ns{margin-top:6px}
   .wk-n{padding:8px 9px 9px;gap:2px;border-radius:10px}
   .wk-n > span{font-size:12.5px}
-  .wk-n > b{font-size:18px}
+  .wk-n > b{font-size:min(18px,4.4vw)}
+  .wk-who,.dp-nm{min-height:40px}
   .wk-n > b small{font-size:13px}
   .wk-n > .hlink{font-size:13px;min-height:28px;margin-top:2px}
   .wk-say{font-size:13.5px}
@@ -3098,6 +3099,13 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.45.7",
+    "date": "2026-12-05",
+    "notes": [
+      "Operations › Week and Driver pay: the drivers' names are easier to tap, and big amounts stay on one line on small phones."
+    ]
+  },
   {
     "version": "1.45.6",
     "date": "2026-12-05",
