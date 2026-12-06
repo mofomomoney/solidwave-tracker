@@ -417,6 +417,10 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .df-tk .df-ckl{min-height:40px;padding:0 10px;border:1px solid var(--field-border);border-radius:9px;background:var(--field-bg);font-weight:500;color:var(--text)}
 .df-ckl input,.tl-tk input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--accent)}
 .tl-tk{margin:2px 0 4px;font-weight:500}
+/* (1.45.5) Settings › Reminders: a tick, a day and a time a row */
+.rem-r{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,150px) minmax(0,110px);align-items:center;gap:8px 12px;margin:8px 0}
+.rem-r .ck-line input{width:20px;height:20px;accent-color:var(--accent)}
+@media (max-width:760px){ .rem-r{grid-template-columns:1fr 1fr} .rem-r .ck-line{grid-column:1/-1;min-height:44px} }
 @media (max-width:760px){ .df-tk .df-ckl,.tl-tk{min-height:44px} }
 .bb-un{border:0;padding:0;margin:14px 0 0;min-width:0}.bb-un legend{font-weight:600;margin-bottom:6px;padding:0}
 .ck-line input{flex:0 0 auto;width:18px;height:18px;accent-color:var(--accent-strong)}
@@ -3033,6 +3037,13 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.45.5",
+    "date": "2026-12-05",
+    "notes": [
+      "Settings › Reminders: pick a day and time to be reminded to send the week's toll report and invoice (to start: tolls Saturday 5 PM, invoice Tuesday 9 AM). It shows a message with a button to make it, a notification on a computer, and a line in Operations' heads-ups until it's made."
+    ]
+  },
   {
     "version": "1.45.4",
     "date": "2026-12-05",
@@ -6270,7 +6281,7 @@ function remindAt(t, iso){
 }
 function checkReminders(){
   if(SANDBOX) return;
-  opsRemind();
+  opsRemind(); weekRemind();
   if(!S.tasks || !S.tasks.length) return;
   const now=Date.now(), from=isoOf(new Date(now-864e5)), to=isoOf(new Date(now+2*864e5)), seen=S.ui.reminded=S.ui.reminded||{};
   S.tasks.forEach(t=>{
@@ -7252,6 +7263,7 @@ function vSettings(){
     +panel("setCo","note","Your company",
       '<p>The heading on your invoices and toll reports, and the name at the end of the emails the app writes to the companies that pay you.</p>'
       +'<label class="fld" for="setCompany"><span class="fl">Company name</span><input id="setCompany" class="inp" maxlength="80" autocomplete="organization" spellcheck="false" value="'+esc(coName())+'" placeholder="Your company’s name"></label>')
+    +panel("setRem","clock","Reminders", remPanel())
     /* the owner's own stages and steps, for each kind (see flowDialog) */
     +panel("setFlow","steps","Stages and steps",
       '<p>Each driver and truck goes through these stages, and each stage has its steps to tick off. Change them to fit how you work.</p>'
@@ -14010,6 +14022,9 @@ function opsAlerts(){
     if(late.length) li("x", "alert", '<b>'+esc(payerName(pk))+' hasn’t paid back '+money2(zp2(late.reduce((n, w)=>n+w.left, 0)))+' in tolls</b> for the '+(late.length===1 ? "week" : "weeks")+' ending '
       +esc(niceList(late.map(w=>fmtDay(addDays(w.mon, 5), {month:"short", day:"numeric"}))))+'. <button type="button" class="hlink" data-act="ops-tolls" data-v="'+late[0].mon+'">Open Tolls</button>');
   });
+  /* (1.45.5) a reminder for this week's toll report or invoice (one set for Saturday or Sunday), from its day and time: last week's are above */
+  ["toll", "inv"].forEach(k=>{ const R=remDue(k); if(!R || R.mon===lastMon) return;
+    li("w", k==="toll" ? "map" : "note", '<b>'+esc(remWords(R))+'</b>. <button type="button" class="hlink" data-act="'+(k==="toll" ? "zp-report" : "ops-invoice")+'" data-v="'+esc(R.due[0])+'" data-w="'+R.mon+'">'+(k==="toll" ? "Make the toll report" : "Make the invoice")+'</button>'); });
   const pay=payPlan() ? nextPayday(today) : "";
   if(pay && dayDiff(today, pay)<=7){
     const per=periodOfPay(pay), rows=payRows(per.from, per.to), owe=rows.filter(x=>!x.paidN || payDue(x)>0), amt=owe.reduce((n, x)=>n+payDue(x), 0), hol=holidayOf(pay);
@@ -14454,6 +14469,54 @@ function opsExtraDialog(did, from, e){
       save(); render();
       return ()=>toast(usd(amt)+" extra for "+shortName(d)+(why ? " ("+why+")" : "")+", with their pay for "+periodLabel(p), {undo:()=>restore(before)});
     }});
+}
+/* (1.45.5, the owner, 2026-12-05: "I want to set a reminder or warning somewhere in the app where I am reminded to send tolls at the end of
+   the week and settlement invoice Tuesday. Configurable dates of course") Settings › Reminders: a day and a time for each. From then, while
+   that week's toll report or invoice isn't made, a message with its button (and a notification, when they're on), once a week on each
+   computer or phone, and a line in the heads-ups until it's made. A reminder on Saturday or Sunday is for that week; on a weekday, the one
+   before */
+const REM_DEF={toll:{on:"1", day:"6", at:"17"}, inv:{on:"1", day:"2", at:"9"}};
+const REM_DAYS=[["1","Monday"],["2","Tuesday"],["3","Wednesday"],["4","Thursday"],["5","Friday"],["6","Saturday"],["0","Sunday"]];
+function remSet(k){ const x=setting("remind"), o=x && x[k] && typeof x[k]==="object" ? x[k] : {}; return Object.assign({}, REM_DEF[k], o); }
+/* what a reminder asks for now: its week and the companies whose toll report or invoice for it isn't made; null before its day and time */
+function remDue(k){
+  const r=remSet(k); if(r.on!=="1") return null;
+  const now=new Date(), today=todayISO(), d=+r.day, at=addDays(mondayOf(today), (d+6)%7);
+  if(today<at || (today===at && now.getHours()<+r.at)) return null;
+  const mon=d===6 || d===0 ? mondayOf(today) : addDays(mondayOf(today), -7);
+  const due=k==="toll" ? tollPayersAll().filter(pk=>tollItems(pk, mon).n && !tollRepRec(pk, mon)) : opsPayers(mon).filter(pk=>!invoiceRec(pk, mon) && invoiceLines(pk, mon).lines.length);
+  return due.length ? {k:k, mon:mon, due:due} : null;
+}
+function remWords(R){ return (R.k==="toll" ? "Send the toll report" : "Send the invoice")+(R.due.length===1 ? " to "+payerName(R.due[0]) : "s to "+niceList(R.due.map(payerName)))+" for the week of "+weekRange(R.mon); }
+function remOpen(R){ if(R.k==="toll") tollReportDialog(R.due[0], R.mon); else invoiceDialog(R.due[0], R.mon); }
+function weekRemind(){
+  if(SANDBOX) return;
+  const seen=S.ui.reminded=S.ui.reminded||{}, Rs=["toll", "inv"].map(remDue).filter(R=>R && !seen["rem|"+R.k+"|"+R.mon]); if(!Rs.length) return;
+  Rs.forEach(R=>{ seen["rem|"+R.k+"|"+R.mon]=Date.now(); }); saveView();
+  /* both at once: one message, and Operations' heads-ups have a button for each */
+  if(Rs.length===1) toast(remWords(Rs[0])+".", {long:true, action:{label:Rs[0].k==="toll" ? "Make the toll report" : "Make the invoice", fn:()=>remOpen(Rs[0])}});
+  else toast("Send the toll report and the invoice: "+Rs.map(R=>(R.k==="toll" ? "tolls" : "invoice")+" for the week of "+weekRange(R.mon)).join(", ")+".", {long:true, action:{label:"Open Operations", fn:()=>opsShow("today")}});
+  if(window.Notification && Notification.permission==="granted") Rs.forEach(R=>{ const key="rem|"+R.k+"|"+R.mon, msg=remWords(R)+".";
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification("Reminder", {body:msg, tag:key})).catch(()=>{}); return; }
+    try{ const n=new Notification("Reminder", {body:msg, tag:key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); remOpen(R); }; }catch(err){} });
+}
+/* Settings › Reminders: a tick, a day and a time for each */
+function remPanel(){
+  const row=(k, name)=>{ const r=remSet(k);
+    return '<div class="rem-r"><label class="ck-line"><input type="checkbox" data-rem="'+k+'" data-k="on"'+(r.on==="1" ? ' checked' : '')+'><span>'+esc(name)+'</span></label>'
+      +'<select class="inp" data-rem="'+k+'" data-k="day" aria-label="'+esc(name+": the day")+'">'+REM_DAYS.map(o=>'<option value="'+o[0]+'"'+(o[0]===String(r.day) ? ' selected' : '')+'>'+o[1]+'</option>').join("")+'</select>'
+      +'<select class="inp" data-rem="'+k+'" data-k="at" aria-label="'+esc(name+": the time")+'">'+Array.from({length:17}, (z, i)=>i+6).map(h=>'<option value="'+h+'"'+(String(h)===String(r.at) ? ' selected' : '')+'>'+(h%12 || 12)+(h<12 ? " AM" : " PM")+'</option>').join("")+'</select></div>'; };
+  return '<p>On the day and time you pick, the app reminds you to send the week’s toll report and invoice, with a button to make it. It keeps a line in Operations’ heads-ups until it’s made.</p>'
+    +row("toll", "Toll report")+row("inv", "Invoice")
+    +'<p class="fhelp">A reminder on Saturday or Sunday is for that week; on a weekday, for the week before. It shows while the app is open: on a computer, as a notification too.</p>';
+}
+function remSave(el){
+  const k=el.dataset.rem, f=el.dataset.k; if(!REM_DEF[k]) return;
+  const x=settingOf("remind"), o=Object.assign({}, REM_DEF[k], x[k] && typeof x[k]==="object" ? x[k] : {});
+  o[f]=f==="on" ? (el.checked ? "1" : "") : String(el.value); x[k]=o; touch(x); save();
+  if(o.on==="1" && window.Notification && Notification.permission==="default"){ try{ Notification.requestPermission(); }catch(err){} }
+  const name=k==="toll" ? "Toll report" : "Invoice", d=(REM_DAYS.find(z=>z[0]===String(o.day))||["", ""])[1], h=+o.at;
+  toast(o.on==="1" ? name+" reminder: "+d+"s at "+(h%12 || 12)+(h<12 ? " AM" : " PM") : name+" reminder off");
 }
 /* 7 pm: drivers not marked for today (once a day, on this computer) */
 function opsRemind(){
@@ -20423,6 +20486,8 @@ document.addEventListener("change", ev=>{
   if(el.dataset.opsDate!=null){ const v=el.value; if(parseISO(v) && v>="2000-01-01"){ OU().day=v===todayISO() ? "" : v; save(); renderPage(); renderTop(); refocus("[data-ops-date]"); } return; }
   /* Financials › Bank: what a line is, or which driver */
   if(el.dataset.bankCat!=null || el.dataset.bankDrv!=null){ bankLineSet(el); return; }
+  /* Settings › Reminders */
+  if(el.dataset.rem!=null){ remSave(el); return; }
   if(!sheet.open) return;
   const t=sheet.type, e=byId(t, sheet.id); if(!e) return;
   const a=el.dataset.act;
