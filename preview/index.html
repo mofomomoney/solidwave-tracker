@@ -1012,6 +1012,23 @@ button.zp-l{font:inherit;cursor:pointer}
 .zp-w .r.cur{background:var(--accent-soft)}
 .zp-w .r > span:nth-child(5),.zp-w .r > span:nth-child(6){font-size:14px;line-height:1.4;padding:6px 0;white-space:normal}
 .zp-ok{color:var(--green);font-weight:700} .zp-bad{color:var(--danger);font-weight:700} .zp-over{color:var(--amber);font-weight:700} .zp-due{color:var(--text-dim)}
+/* (1.45.1) every week on a phone: a short row a week (the week and its amount, then its report, then what's paid back), nothing sliding sideways */
+.zp-we,.zp-wn{display:none}
+.zp-more{align-self:flex-start}
+@media (max-width:760px){
+  .mw-t.zp-w{min-width:0;overflow:hidden}
+  .mw-t.zp-w .r{min-width:0;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"wk amt" "rep rep" "pb pb";gap:2px 12px;min-height:0;padding:10px 14px}
+  .mw-t.zp-w .r.h,.mw-t.zp-w .r > span:nth-child(2),.mw-t.zp-w .r > span:nth-child(3){display:none}
+  .mw-t.zp-w .r > span:nth-child(1){grid-area:wk}
+  .mw-t.zp-w .r > span:nth-child(4){grid-area:amt;font-weight:700}
+  .mw-t.zp-w .r > span:nth-child(5){grid-area:rep;padding:0}
+  .mw-t.zp-w .r > span:nth-child(6){grid-area:pb;padding:0}
+  .zp-we{display:inline}
+  .zp-wn{display:block;font-size:13px;line-height:1.4;color:var(--text-dim)}
+  .zp-more{min-height:44px}
+  .mw-t.zp-w .zp-nil{display:none}
+  .op .mw-week{flex-wrap:wrap;row-gap:6px}
+}
 .zp-dt{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin:6px 0 12px}
 .zp-d{display:grid;grid-template-columns:minmax(120px,150px) 56px minmax(110px,150px) 104px minmax(180px,1fr);gap:12px;align-items:center;min-height:56px;padding:6px 14px;border-top:1px solid var(--border-soft);font-size:15px;color:var(--text)}
 .zp-d.h{min-height:36px;background:var(--header-bg);font:600 13px var(--sans);color:var(--text-dim);border-top:0}
@@ -3011,6 +3028,14 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.45.1",
+    "date": "2026-12-05",
+    "notes": [
+      "Tolls: Every week (each week's tolls, report and what's paid back) is right under the figures, not under the week's tolls. On a phone it's a short list, nothing sliding sideways. Older weeks, all paid back, are behind Show older weeks.",
+      "Settlements: when you say a statement's base pay is right on its check, the statement list, its red warning and Financials go by it too. Before, the list still said short and Financials still counted it as owed."
+    ]
+  },
   {
     "version": "1.45.0",
     "date": "2026-12-04",
@@ -15120,7 +15145,19 @@ function stLateNotes(pk, mon){
   const notes=[open.length ? dayWords(open)+" not paid yet" : "", later.length ? dayWords(later)+" paid on a later statement" : "", never.length ? dayWords(never)+": they won’t pay" : "", P.length ? dayWords(P)+" paid late here" : ""].filter(Boolean);
   return {uA:amt(U), pA:amt(P), open:open, html:notes.length ? ' · '+esc(notes.join(" · ")) : ''};
 }
+/* (1.45.1, the owner, of a week the statement list called short while Settlements' Overview said nothing was: "It's right" had been
+   pressed on the base pay on the statement's check, and only the check and the Overview went by it) what was decided
+   on the check about the base pay counts everywhere this is used: the list, its alarm and band, and what Financials counts as still owed.
+   "It's right" isn't short; an amount put in is that amount (once, on a two-week statement's first week); a real difference stays as it is */
+function stBaseSaid(list){ const x=list && list[0]; if(!x) return null; const rv=rcReview(rcUnitKeyOf(x), "base"); return rv && rv.say ? rv : null; }
 function stCheck(pk, mon, list){
+  const r=stCheck0(pk, mon, list), rv=r.short ? stBaseSaid(list) : null;
+  if(!rv || rv.say==="real") return r;
+  const first=list[0].grp ? [...new Set(stGroup(list[0]).map(x=>x.mon))].sort()[0]===mon : true;
+  if(rv.say==="amount" && Math.round(rv.amt||0)>100 && first){ const a=zp2(Math.round(rv.amt)/100); return Object.assign({}, r, {adj:-a, html:'<b class="bad">'+money2(a)+' short</b>: the amount put in on its check'}); }
+  return {adj:0, said:true, html:'<span class="due">'+esc(money2(-(r.adj||0))+" under "+ranWords(billedOf(pk, mon, list))+": you said it’s right on its check")+'</span>'};
+}
+function stCheck0(pk, mon, list){
   const C=stCompare(pk, list); if(C) return stDayCheck(pk, mon, list, C);
   const s=stmtSum(list), b=billedOf(pk, mon, list), r=stRate(pk, addDays(mon, 5)), d=b.amt ? Math.round((s.gross-s.tolls-b.amt)*100)/100 : 0, tl=s.tolls>=0.01 ? ', plus '+money2(s.tolls)+' in tolls' : '';
   if(!b.amt) return {html:'<span class="due">The routes you ran aren’t in the app: click to put them in</span>'};
@@ -17924,6 +17961,7 @@ async function tollKeepPdf(file, ids){
 }
 
 /* ---------- the tab ---------- */
+let ZP_ALL=false;   /* (1.45.1) Tolls › Every week: the older weeks, all paid back, shown too */
 function vOpsTolls(){
   const mon=opsWeek(), u=OU(), today=todayISO(), D=d=>fmtDay(d, {weekday:"short", month:"short", day:"numeric"});
   let h=opsBar();
@@ -17940,7 +17978,28 @@ function vOpsTolls(){
       late>=0.01 ? esc(money2(late)+" was due and isn’t paid back") : !stN && stAny ? esc("None of "+name+"’s statements has tolls on it yet") : "", late>=0.01 || (!stN && stAny) ? "bad" : "")
     +mnHead("green", "download", "Paid back", money2(paid), esc(stN ? "on "+plural(stN, "statement") : "on "+name+"’s statements"), "", "")
     +'</div>';
+  /* (1.45.1, the owner: why go to a future week to see it?) every week, its report and whether it's paid
+     back, right under the figures. It was under the week's tolls, so only a week with no tolls showed it. The last four weeks and any not paid
+     back yet show; older ones, all paid back, are behind a link */
+  const mons=[...new Set(S.tolls.map(r=>r.mon))].sort().reverse(), cur=mondayOf(today), when=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"});
+  const wks=mons.map((m, i)=>{
+    const ys=ledger(m).tolls, n=new Set(ys.map(x=>x.rec.tag)).size, ps=[...new Set(ys.filter(x=>!x.t.pay).map(x=>x.pk).filter(Boolean))], nm=pk=>ps.length>1 ? payerName(pk)+": " : "";
+    const rep=m>=cur ? '<span class="zp-due">This week, still going</span>' : ps.map(pk=>{ const rr=tollRepRec(pk, m), since=rr ? ys.filter(x=>x.pk===pk && !x.t.pay && !x.t.rep).length : 0;
+        return rr ? '<span class="'+(since ? "zp-over" : "zp-ok")+'">'+esc(nm(pk)+"Report "+rr.no+", made "+when(rr.made)+(since ? ". "+plural(since, "toll")+" came in after it: "+(since===1 ? "it goes" : "they go")+" on the next one" : ""))+'</span>'
+          : '<span class="zp-over">'+esc(nm(pk)+"Not made yet")+'</span>'; }).join("<br>") || '<span class="zp-due">'+(ys.length && ys.every(x=>x.t.pay) ? "None on a report" : "No company yet: put its truck on a route")+'</span>';
+    const pb=ps.map(pk=>{ const s=tollState(pk, m); return s && s.text!=="Not sent yet" ? '<span class="zp-'+s.cls+'">'+esc(nm(pk)+s.text)+'</span>' : ''; }).filter(Boolean).join("<br>") || '<span class="zp-due zp-nil">–</span>';
+    const done=m<cur && (ps.length ? ps.every(pk=>{ const s=tollState(pk, m); return !!s && s.cls==="ok"; }) : ys.length>0 && ys.every(x=>x.t.pay));
+    return {show:i<4 || !done || m===mon, html:'<button type="button" class="r'+(m===mon ? " cur" : "")+'" data-act="zp-week" data-v="'+m+'" aria-label="'+esc("Week ending "+fmtDay(addDays(m, 5))+": open it")+'"><span><b><span class="zp-we">Week ending </span>'+esc(fmtDay(addDays(m, 5), {month:"short", day:"numeric"}))+'</b><small class="zp-wn">'+esc(plural(ys.length, "toll")+" · "+plural(n, "tag"))+'</small></span>'
+      +'<span class="c">'+ys.length+'</span><span class="c">'+n+'</span><span class="c wk">'+money2(sum(ys))+'</span><span>'+rep+'</span><span>'+pb+'</span></button>'};
+  });
+  const older=wks.filter(w=>!w.show).length;
+  h+='<div class="mw-h2"><h2>Every week</h2></div><div class="op-stw"><div class="mw-t zp-w" role="table" aria-label="Every week"><div class="r h"><span>Week ending</span><span class="c">Tolls</span><span class="c">Tags</span><span class="c">Amount</span><span>Toll report</span><span>Paid back</span></div>'
+    +wks.filter(w=>ZP_ALL || w.show).map(w=>w.html).join("")+'</div></div>'
+    +(older ? '<button type="button" class="hlink zp-more" data-act="zp-all" aria-expanded="'+ZP_ALL+'">'+(ZP_ALL ? "Show fewer weeks" : esc("Show "+plural(older, "older week")+", all paid back"))+'</button>' : '')
+    +'<p class="op-meta">Pick a week to see its tolls below. What a statement paid back goes in Settlements (“Tolls paid back on it”), and it pays the oldest weeks first.</p>';
+  /* the week picked at the top: its tolls by tag, then the tag picked */
   const end=addDays(mon, 5);
+  h+='<div class="mw-h2" id="zpWk"><h2>'+esc("Week of "+weekRange(mon))+'</h2>'+(xs.length ? '<span class="ovb-n">'+esc(plural(xs.length, "toll")+" · "+money2(sum(xs)))+'</span>' : '')+'</div>';
   if(mon<=mondayOf(today) && addDays(end, 7)>=today) h+='<p class="mw-terms">'+ic("info")+'<span>Port Authority tolls (Outerbridge, Goethals, G.W. Bridge) can take up to 6 days to show up. One that comes in after its week’s report goes on the next report.</span></p>';
   if(!xs.length) h+='<p class="op-none">No tolls in the week of '+esc(weekRange(mon))+'.</p>';
   else{
@@ -17974,19 +18033,7 @@ function vOpsTolls(){
           +'<span class="dim zv">'+esc(dv ? shortName(dv) : "")+'</span><span class="c">'+money2(t.amt)+'</span><span class="zk">'+chk+'</span></button>';
       }).join("")+'</div></section>';
   }
-  /* every week: its report and whether it's paid back */
-  const mons=[...new Set(S.tolls.map(r=>r.mon))].sort().reverse(), cur=mondayOf(today), when=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"});
-  h+='<div class="mw-h2"><h2>Every week</h2></div><div class="op-stw"><div class="mw-t zp-w" role="table" aria-label="Every week"><div class="r h"><span>Week ending</span><span class="c">Tolls</span><span class="c">Tags</span><span class="c">Amount</span><span>Toll report</span><span>Paid back</span></div>'
-    +mons.map(m=>{
-      const ys=ledger(m).tolls, n=new Set(ys.map(x=>x.rec.tag)).size, ps=[...new Set(ys.filter(x=>!x.t.pay).map(x=>x.pk).filter(Boolean))], nm=pk=>ps.length>1 ? payerName(pk)+": " : "";
-      const rep=m>=cur ? '<span class="zp-due">This week, still going</span>' : ps.map(pk=>{ const rr=tollRepRec(pk, m), since=rr ? ys.filter(x=>x.pk===pk && !x.t.pay && !x.t.rep).length : 0;
-          return rr ? '<span class="'+(since ? "zp-over" : "zp-ok")+'">'+esc(nm(pk)+"Report "+rr.no+", made "+when(rr.made)+(since ? ". "+plural(since, "toll")+" came in after it: "+(since===1 ? "it goes" : "they go")+" on the next one" : ""))+'</span>'
-            : '<span class="zp-over">'+esc(nm(pk)+"Not made yet")+'</span>'; }).join("<br>") || '<span class="zp-due">'+(ys.length && ys.every(x=>x.t.pay) ? "None on a report" : "No company yet: put its truck on a route")+'</span>';
-      const pb=ps.map(pk=>{ const s=tollState(pk, m); return s && s.text!=="Not sent yet" ? '<span class="zp-'+s.cls+'">'+esc(nm(pk)+s.text)+'</span>' : ''; }).filter(Boolean).join("<br>") || '<span class="zp-due">–</span>';
-      return '<button type="button" class="r'+(m===mon ? " cur" : "")+'" data-act="zp-week" data-v="'+m+'" aria-label="'+esc("Week ending "+fmtDay(addDays(m, 5))+": open it")+'"><span><b>'+esc(fmtDay(addDays(m, 5), {month:"short", day:"numeric"}))+'</b></span>'
-        +'<span class="c">'+ys.length+'</span><span class="c">'+n+'</span><span class="c wk">'+money2(sum(ys))+'</span><span>'+rep+'</span><span>'+pb+'</span></button>';
-    }).join("")+'</div></div>';
-  return h+'<p class="op-meta">Click a week to open it. A company pays its tolls back on its weekly statement: put what a statement paid back in it (Settlements, “Tolls paid back on it”), and it pays the oldest weeks sent first.</p>';
+  return h;
 }
 /* a toll: what it was, who drove that day, and who pays it back */
 function tollDialog(rid, k){
@@ -20057,7 +20104,9 @@ function onAct(el, ev){
     case "zp-report": tollReportDialog(v, el.dataset.w || opsWeek()); break;
     case "zp-tag": OU().tag=v; save(); renderPage(); refocus('[data-act="zp-tag"][data-v="'+CSS.escape(v)+'"]'); break;
     case "zp-toll": { const i=v.indexOf("|"); if(i>0) tollDialog(v.slice(0, i), v.slice(i+1)); break; }
-    case "zp-week": case "ops-tolls": opsShow("tolls", v); break;
+    /* a week picked in Every week: its tolls are under the list, so the page goes to them */
+    case "zp-week": case "ops-tolls": opsShow("tolls", v); if(a==="zp-week"){ const w=$("#zpWk"); if(w) w.scrollIntoView({block:"start"}); } break;
+    case "zp-all": ZP_ALL=!ZP_ALL; renderPage(); refocus('[data-act="zp-all"]'); break;
     case "copy-details": if(e) copyDialog(t, e.id, v); break;
     case "photo-remove": if(e){ setPhoto(e.id, ""); touch(e); save(); render(); refreshSheet(); toast("Photo removed"); } break;
     case "focus": focusTarget(v); break;
