@@ -3489,6 +3489,96 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   .rx-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:20px;align-items:start;max-width:1220px}
   .rx-c1,.rx-c2{display:flex;flex-direction:column;gap:16px;min-width:0}
 }
+/* (1.49) Recruitment: applicants in a plain list with a Call button each; an applicant opened; how a call went */
+.ap{max-width:1240px}
+.ap-f{display:flex}
+.ap-f .lq{flex:1 1 auto;max-width:520px}
+.ap-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-soft)}
+.ap-r{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--border-soft)}
+.ap-r.on{background:var(--accent-soft)}
+.ap-r .lr-ck,.ap-tb .lr-ck{width:36px}
+.ap-main{flex:1 1 auto;min-width:0;display:grid;gap:3px;justify-items:start;text-align:left;padding:6px 8px;margin:0;border:0;border-radius:9px;background:none;color:var(--text);font:inherit;cursor:pointer}
+/* the line over the list, and the filters on as tags that take them off */
+.ap-tb{display:flex;align-items:center;gap:6px;min-height:46px}
+.ap-tbt{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;column-gap:6px;font-size:14px;color:var(--text-muted)}
+.ap-so{color:var(--text-dim);font-weight:600}
+.ap-so::before{content:"· ";font-weight:400;color:var(--text-muted)}
+.ap-fbtn{flex:0 0 auto;margin-left:10px}
+.ap-fbtn .lf-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:2px;border-radius:10px;background:var(--accent);color:var(--on-accent);font:700 12px var(--sans)}
+.ap-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.ap-fchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 12px;border-radius:17px;border:1.5px solid var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong);font:600 13.5px var(--sans);cursor:pointer}
+.ap-fchip svg.i{width:14px;height:14px}
+.ap-fall{font-size:14px;padding:0 6px}
+.ap-fclear{margin-right:auto}
+#apSb{display:contents}
+.ap-int{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font:600 12px var(--sans);vertical-align:2px;background:var(--surface-2);color:var(--text-muted)}
+.ap-int.yes{background:var(--green-soft);color:var(--green)}
+.ap-int.maybe{background:var(--amber-soft);color:var(--amber)}
+/* their answers as small tags; a requirement Indeed says they miss in amber */
+.ap-tags{display:flex;flex-wrap:wrap;gap:4px 6px;margin:1px 0 3px}
+.ap-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:11px;background:var(--surface-2);color:var(--text-dim);font:600 12.5px var(--sans);white-space:nowrap}
+.ap-tag.miss{background:var(--amber-soft);color:var(--amber)}
+.ap-md{display:block}
+.ap-iq{margin-top:16px}
+/* on a phone the Call button is a round phone, so the name and answers have the room */
+@media (max-width:760px){
+  .ap-f .lq{max-width:none}
+  .ap-tbt{flex-direction:column}
+  .ap-so::before{content:none}
+  .ap-call{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;color:var(--accent-strong)}
+  .ap-call span{display:none}
+  .ap-call svg.i{width:20px;height:20px}
+}
+.ap-main:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ap-nm{font:600 16px var(--sans);color:var(--text);overflow-wrap:anywhere}
+.ap-ph{display:none;font-size:14.5px;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.ap-mt{font-size:14px;color:var(--text-muted)}
+.ap-cl{font-size:14px;color:var(--text-dim)}
+.ap-cl.new{color:var(--slate);font-weight:600}
+.ap-cl.due{color:var(--amber);font-weight:600}
+.ap-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.ap-call{min-height:42px;padding:0 16px;font-weight:600}
+.ap-noph{font-size:13px;color:var(--text-muted)}
+.ap-more{margin-top:12px}
+@media (hover:hover){ .ap-main:hover{background:var(--surface-2)} }
+@media (min-width:900px){
+  .ap-main{grid-template-columns:minmax(160px,1.1fr) 132px minmax(190px,1.3fr) minmax(230px,1.6fr);align-items:center;column-gap:18px}
+  .ap-ph{display:block}
+  .ap-acts{width:150px;justify-content:flex-end}
+  .ap-noph{display:none}
+}
+.ap-st{margin:0 0 10px;font-size:15px;color:var(--text-dim)}
+.ap-acts2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.ap-sec{margin-top:18px;padding-top:14px;border-top:1px solid var(--border-soft)}
+.ap-sec h3{margin:0 0 10px;font:600 17px var(--sans);color:var(--text)}
+.ap-dl{margin:0;display:grid;gap:8px}
+.ap-dl div{display:grid;grid-template-columns:minmax(130px,38%) minmax(0,1fr);gap:12px}
+.ap-dl dt{font-size:14px;color:var(--text-muted)}
+.ap-dl dd{margin:0;font-size:14.5px;color:var(--text);overflow-wrap:anywhere}
+.ap-h{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}
+.ap-h li{display:grid;grid-template-columns:136px minmax(0,1fr);gap:12px;font-size:14.5px;color:var(--text)}
+.ap-ht{color:var(--text-muted);font-variant-numeric:tabular-nums}
+.ap-none{margin:0 0 12px;font-size:14px;color:var(--text-muted)}
+.ap-who{margin:0 0 14px;font-size:15px;color:var(--text-dim)}
+.ap-q{border:0;margin:0 0 14px;padding:0;min-width:0}
+.ap-q legend{padding:0;margin:0 0 8px;font:600 15px var(--sans);color:var(--text)}
+.ap-q .fhelp{margin-top:6px}
+.ap-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ap-chip{position:relative;display:inline-flex}
+.ap-chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ap-chip span{display:inline-flex;align-items:center;min-height:42px;padding:0 15px;border-radius:21px;border:1.5px solid var(--border);background:var(--surface);font:500 15px var(--sans);color:var(--text)}
+.ap-chip input:checked + span{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+.ap-chip input:focus-visible + span{box-shadow:var(--focus-ring)}
+.ap-del{margin-right:auto;color:var(--danger)}
+.ap-nocall{margin-right:auto}
+.ind-st{margin:0 0 12px}
+@media (max-width:560px){ .ap-dl div,.ap-h li{grid-template-columns:minmax(0,1fr);gap:2px} }
+/* (1.49) Add from Indeed: what the file holds, then what adding it does */
+.ind-j{margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--text-dim)}
+.ind-l{margin:0 0 12px;padding:0 0 0 18px;font-size:15px;line-height:1.5;color:var(--text)}
+.ind-l li + li{margin-top:4px}
+.ind-c{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;color:var(--text)}
+.ind-c input{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -3535,6 +3625,16 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.49.0",
+    "date": "2026-12-06",
+    "notes": [
+      "Drivers has a new tab, Recruitment, for the people who applied. They stay off the Drivers list until you move them to Lead.",
+      "Each applicant has a Call button. Every call is noted and numbered by itself, and when you come back to the app it asks how the call went: answered or not, what next, when to call back, their email, and your notes.",
+      "Add from Indeed brings in a job's candidates file from Indeed. It asks which store they're for and adds each one with their phone, email, town, the day they applied and their answers. No one is added twice.",
+      "Like on Indeed: sort by newest or oldest or the most years of an experience, filter by when they applied, interest, Indeed's requirements and each screener answer (like forklift years), and tick many at once to move, mark, email or delete them together."
+    ]
+  },
   {
     "version": "1.48.1",
     "date": "2026-12-06",
@@ -4329,7 +4429,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.48.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.49.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -4420,6 +4520,7 @@ const ICON = {
   steps:'<path d="M11 6h10M11 12h10M11 18h10"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
   chat:'<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/>',
   xCircle:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+  funnel:'<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
   pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'
 };
 function ic(n, cls){
@@ -4975,7 +5076,7 @@ const SORT={
 };
 function blank(){
   return {v:1, company:"", stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], trash:[], folders:[], tasks:[], flows:[],
-          runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], contracts:[], audits:[], reviews:[], disputes:[], recoveries:[], proofs:[], escrows:[], lastBackup:null, ui:{showClosed:{}, secClosed:{}}};
+          runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], contracts:[], audits:[], reviews:[], disputes:[], recoveries:[], proofs:[], escrows:[], applicants:[], lastBackup:null, ui:{showClosed:{}, secClosed:{}}};
 }
 /* a store isn't one of the three boards (no stages), but it opens in the same window */
 function all(t){ return t==="store" ? S.stores : S[LIST[t]]; }
@@ -5153,7 +5254,7 @@ function migrate(d){
   const b=blank();
   if(!d || typeof d!=="object") return b;
   for(const k in b) if(d[k]==null) d[k]=b[k];
-  ["stores","routes","drivers","trucks","trailers","money","weeks","payers","scenarios","docs","trash","folders","tasks","runs","settings","invoices","settlements","tolls","tollreps","bank","contracts","audits","reviews","disputes","recoveries","proofs","escrows"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+  ["stores","routes","drivers","trucks","trailers","money","weeks","payers","scenarios","docs","trash","folders","tasks","runs","settings","invoices","settlements","tolls","tollreps","bank","contracts","audits","reviews","disputes","recoveries","proofs","escrows","applicants"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
   /* the bank (since 1.31): a month of the bank's lines */
   d.bank=d.bank.filter(x=>x && x.id && /^\d{4}-\d{2}$/.test(String(x.id)));
   d.bank.forEach(x=>{
@@ -5198,6 +5299,12 @@ function migrate(d){
     d.escrows=d.escrows.filter(x=>x && x.id && x.payer);
     d.escrows.forEach(x=>{ str(x, ["payer","unit","truckId","on","off","replaces","note"]); x.cap=cents(x.cap); x.wk=cents(x.wk); arr(x, "txns"); arr(x, "log");
       x.txns=x.txns.filter(t=>t && typeof t==="object").map(t=>Object.assign(t, {t:t.t==="adjust" ? "adjust" : "refund", amt:cents(t.amt), date:String(t.date||""), why:String(t.why||""), by:String(t.by||"")})); });
+    /* (1.49) an applicant on Recruitment: their details, what they told Indeed, their calls (numbered by their order) and notes */
+    d.applicants=d.applicants.filter(x=>x && typeof x==="object" && x.id);
+    d.applicants.forEach(x=>{ str(x, ["name","phone","email","city","state","storeId","source","applied","job","jobLoc","exp","edu","interest","indeed","st","driverId","back"]); arr(x, "qa"); arr(x, "calls"); arr(x, "log");
+      if(["", "no", "lead"].indexOf(x.st)<0) x.st=""; x.qa=x.qa.filter(q=>Array.isArray(q)).map(q=>[String(q[0]==null ? "" : q[0]), String(q[1]==null ? "" : q[1]), String(q[2]==null ? "" : q[2])]);
+      x.calls=x.calls.filter(c=>c && typeof c==="object" && +c.t>0).map(c=>({t:+c.t, res:String(c.res||""), note:String(c.note||"")}));
+      x.log=x.log.filter(l=>l && typeof l==="object" && +l.t>0).map(l=>Object.assign(l, {t:+l.t, text:String(l.text||"")})); });
     d.settlements.forEach(x=>{ if(x.esc!=null){ if(typeof x.esc!=="object" || Array.isArray(x.esc)) delete x.esc; else { const o={}; Object.keys(x.esc).forEach(k=>{ o[k]=cents(x.esc[k]); }); x.esc=o; } }
       /* (1.40) the escrow split's history, the times each line's amount was asked for, and each line's checks: verified (v), worked out
          from its total (s), from an earlier period (pp), and the changes to its amount (log) */
@@ -5413,13 +5520,14 @@ function records(){
   S.recoveries.forEach(e=>out.push(["recovery_"+e.id, JSON.stringify(e)]));
   S.proofs.forEach(e=>out.push(["proof_"+e.id, JSON.stringify(e)]));
   S.escrows.forEach(e=>out.push(["escrow_"+e.id, JSON.stringify(e)]));
+  S.applicants.forEach(e=>out.push(["applicant_"+e.id, JSON.stringify(e)]));
   return out;
 }
 /* where each kind of record lives in the data (stores, documents, tasks and the owner's stages sit
    beside the three boards). Versions before 1.10 don't know "flow" records, so they leave them be */
 function listKey(t){ return t==="store" ? "stores" : t==="doc" ? "docs" : t==="folder" ? "folders" : t==="task" ? "tasks" : t==="flow" ? "flows" : t==="trailer" ? "trailers" : t==="money" ? "money" : t==="week" ? "weeks" : t==="payer" ? "payers" : t==="scenario" ? "scenarios"
   : t==="run" ? "runs" : t==="setting" ? "settings" : t==="invoice" ? "invoices" : t==="settlement" ? "settlements" : t==="tollweek" ? "tolls" : t==="tollrep" ? "tollreps" : t==="bankmonth" ? "bank"
-  : t==="contract" ? "contracts" : t==="audit" ? "audits" : t==="review" ? "reviews" : t==="dispute" ? "disputes" : t==="recovery" ? "recoveries" : t==="proof" ? "proofs" : t==="escrow" ? "escrows" : LIST[t]; }
+  : t==="contract" ? "contracts" : t==="audit" ? "audits" : t==="review" ? "reviews" : t==="dispute" ? "disputes" : t==="recovery" ? "recoveries" : t==="proof" ? "proofs" : t==="escrow" ? "escrows" : t==="applicant" ? "applicants" : LIST[t]; }
 /* fill in anything a record from an older version of the app left out */
 function fixRecord(t, e){ const d={}, k=listKey(t); d[k]=[e]; migrate(d); return d[k][0]||null; }
 /* a document in the trash is a "doc" record too (trashed set: a computer on an older version keeps it, and its file,
@@ -5686,7 +5794,7 @@ function onRecords(snap){
     /* An empty copy on this computer proves nothing (it may never have synced), so then wait
        for the server's answer. Otherwise build the data from what arrived. */
     if(snap.empty && snap.metadata.fromCache) return;
-    const d={stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], folders:[], tasks:[], flows:[], runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], contracts:[], audits:[], reviews:[], disputes:[], recoveries:[], proofs:[], escrows:[]};
+    const d={stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], folders:[], tasks:[], flows:[], runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], contracts:[], audits:[], reviews:[], disputes:[], recoveries:[], proofs:[], escrows:[], applicants:[]};
     snap.forEach(x=>{ const r=x.data(), k=listKey(r.t); try{ if(k) d[k].push(JSON.parse(r.j)); }catch(err){} });
     const ui=S.ui, lb=S.lastBackup, co=S.company;
     useFlows(d.flows);
@@ -5979,7 +6087,7 @@ function allIssues(){ return TYPES.reduce((n,t)=>n+issuesOfType(t), 0)+storeIssu
 
 function isEmpty(){ return !S.stores.length && !S.routes.length && !S.drivers.length && !S.trucks.length; }
 
-function render(){ MNC=null; renderRail(); renderTop(); renderPage(); noteTopHeight(); }
+function render(){ MNC=null; renderRail(); renderTop(); renderPage(); noteTopHeight(); apPending(); }
 
 function renderRail(){
   /* Operations first: the command center for the day (2026-11-26) */
@@ -6017,7 +6125,7 @@ function renderTop(){
     /* the trucks' page is called Fleet (the owner, 2026-10-19): its trucks and trailers, each on a tab */
     h1=t==="truck" ? "Fleet" : t==="route" ? "Stores" : f.title;
     if(t==="route") sub=[plural(S.stores.length,"store"), plural(S.drivers.filter(driverWorks).length, "driver")+" working"].join(" · ");
-    if(t==="driver") sub=[plural(L.length,"driver"), L.filter(isHiredish).length+" hired", L.filter(d=>!isHiredish(d)).length+" still hiring"].join(" · ");
+    if(t==="driver") sub=S.ui.driverTab==="hiring" ? apTop() : [plural(L.length,"driver"), L.filter(isHiredish).length+" hired", L.filter(d=>!isHiredish(d)).length+" still hiring"].join(" · ");
     if(t==="truck" && trailersOn()){
       const on=S.trailers.filter(x=>trailerTruck(x)).length, rent=S.trailers.reduce((n, x)=>n+tlRent(x), 0);
       sub=[plural(S.trailers.length, "trailer"), on+" on a truck", (S.trailers.length-on)+" not on a truck"].concat(rent ? [money(rent)+"/mo on rent"] : []).join(" · ");
@@ -6028,6 +6136,7 @@ function renderTop(){
     acts = t==="route"
       ? '<button type="button" class="btn primary" data-act="new-store">'+ic("store")+'Add store</button>'
       : t==="truck" && trailersOn() ? '<button type="button" class="btn primary" data-act="tl-new">'+ic("plus")+'Add trailers</button>'
+      : t==="driver" && S.ui.driverTab==="hiring" ? '<button type="button" class="btn" data-act="dr-indeed">'+ic("upload")+'Add from Indeed</button><button type="button" class="btn primary" data-act="ap-add">'+ic("plus")+'Add applicants</button>'
       : '<button type="button" class="btn primary" data-act="new" data-type="'+t+'">'+ic("plus")+'Add '+f.many+'</button>';
   }else if(VIEW==="money"){
     h1="Financials"; sub=moneyTop();
@@ -6055,7 +6164,7 @@ function renderPage(){
   const p=$("#page");
   if(FP && p.contains(FP.sel)) fpClose(false);
   const t=TAB_TYPE[VIEW];
-  p.innerHTML = VIEW==="ops" ? vOps() : trailersOn() ? vTrucksTabs()+vTrailers() : t ? (t==="truck" ? vTrucksTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : vSettings();
+  p.innerHTML = VIEW==="ops" ? vOps() : trailersOn() ? vTrucksTabs()+vTrailers() : hiringOn() ? vDriversTabs()+vRecruit() : t ? (t==="truck" ? vTrucksTabs() : t==="driver" ? vDriversTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : vSettings();
   markMixed(p); fpEnhance(p);
   /* (1.48) Settlements' own views slide the same way on a phone */
   p.querySelectorAll(".ptabs.mn-tabs, .op .rx-seg").forEach(mt=>{ const on=mt.querySelector('[aria-pressed="true"]'), r=on ? on.getBoundingClientRect() : null, c=mt.getBoundingClientRect(); if(r && mt.scrollWidth>mt.clientWidth+1 && r.right>c.right-8) mt.scrollLeft+=r.left-c.left-18; mnTabsEnd(mt); });
@@ -13158,6 +13267,612 @@ function csvRows(text){
   row.push(f); if(row.some(x=>x.trim()!=="")) rows.push(row);
   return rows;
 }
+/* ---------- (1.49) RECRUITMENT, a tab on the Drivers page (the owner, 2026-12-06: "I need under the driver page a new tab Recruitment.
+   This is about to be a very feature heavy tab and a huge part of our business"). An applicant is someone who applied (on Indeed, or
+   added by hand) and isn't a driver yet. They're kept apart (S.applicants), off the Drivers list and everything else, until they're
+   moved to Lead ("move to lead (will show up on driver list now)"). Each one has a Call button: the call is noted by itself and
+   numbered as it's made ("it should note also automatically when i called the first, second however many times"), and coming back
+   to the app asks how it went ("answered? email? move to lead ... and any free text notes") ---------- */
+
+/* Indeed's candidates file (on Indeed: Candidates, pick the job, Export candidates): a row a person. It's read on this device only */
+function indeedName(s){ s=String(s||"").replace(/\s+/g, " ").trim(); return s && (s===s.toUpperCase() || s===s.toLowerCase()) ? s.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (m, a, b)=>a+b.toUpperCase()) : s; }
+/* "Newark, NJ" is a town and a state; anything else is kept as it's written, and "NJ" alone is a state */
+function indeedLoc(s){ s=String(s||"").trim(); if(/^[A-Za-z]{2}$/.test(s) && STATE_NAME[s.toUpperCase()]) return {city:"", state:s.toUpperCase()};
+  const m=s.match(/^(.*?),\s*([A-Za-z]{2})$/); return m && STATE_NAME[m[2].toUpperCase()] ? {city:m[1].trim(), state:m[2].toUpperCase()} : {city:s, state:""}; }
+function indeedRows(text){
+  const rows=csvRows(text); if(rows.length<2) return null;
+  const head=rows[0].map(h=>String(h).trim().toLowerCase()), col=k=>head.indexOf(k), one=v=>String(v||"").replace(/\s+/g, " ").trim(), g=(r, k)=>{ const i=col(k); return i<0 ? "" : one(r[i]); };
+  if(col("name")<0 || col("status")<0 || (col("email")<0 && col("phone")<0)) return null;
+  return rows.slice(1).map(r=>{
+    /* each screener question, its answer, and whether Indeed says it meets the job's requirement ("Yes" or "No") */
+    const qa=[]; for(let n=1; n<=40; n++){ const qi=col("qualification "+n); if(qi<0) break; const q=one(r[qi]); if(q) qa.push([q, one(r[qi+1]), /match/.test(head[qi+2]||"") ? one(r[qi+2]) : ""]); }
+    return {name:indeedName(g(r, "name")), email:g(r, "email"), phone:g(r, "phone").replace(/^'+/, ""), status:g(r, "status"), loc:g(r, "candidate location"), exp:g(r, "relevant experience"),
+      edu:g(r, "education"), job:g(r, "job title"), jobLoc:g(r, "job location"), date:g(r, "date"), interest:g(r, "interest level"), qa:qa};
+  }).filter(x=>x.name);
+}
+function indeedRejected(x){ return String(x.status||"").trim().toLowerCase()==="rejected"; }
+/* the same person in a list (applicants or drivers): by phone, then email, then every word of the shorter name in the other one */
+function personMatch(x, ds){
+  const pd=phoneDigits(x.phone), em=String(x.email||"").trim().toLowerCase(), w=s=>String(s||"").toLowerCase().split(/[^a-z']+/).filter(t=>t.length>1), a=w(x.name);
+  return (pd.length===10 && ds.find(d=>phoneDigits(d.phone)===pd)) || (em && ds.find(d=>String(d.email||"").trim().toLowerCase()===em))
+    || (a.length>=2 && ds.find(d=>{ const b=w(d.name); if(b.length<2) return false; const s=a.length<=b.length ? a : b, l=s===a ? b : a; return s.every(t=>l.indexOf(t)>=0); })) || null;
+}
+
+/* ---- an applicant ---- */
+const AP_RES={answered:"Answered", noanswer:"No answer", voicemail:"Left a voicemail", wrong:"Wrong number"};
+function apById(id){ return id ? S.applicants.find(a=>a.id===id)||null : null; }
+function apIsOpen(a){ return !!a && !a.st; }
+function apLast(a){ return a.calls.length ? a.calls[a.calls.length-1] : null; }
+function apDue(a){ return apIsOpen(a) && !!parseISO(a.back) && a.back<=todayISO(); }
+function apTown(a){ return a.city && a.state ? a.city+", "+a.state : a.city || a.state || ""; }
+function newApplicant(init){
+  const a=Object.assign({id:uid("a"), name:"", phone:"", email:"", city:"", state:"", storeId:"", source:"", applied:"", job:"", jobLoc:"", exp:"", edu:"", interest:"", indeed:"",
+    qa:[], st:"", driverId:"", back:"", calls:[], log:[], created:Date.now(), updated:Date.now()}, init||{});
+  S.applicants.push(a); return a;
+}
+function apTel(a){ const d=phoneDigits(a.phone); return d.length===10 ? "+1"+d : ""; }
+/* when, said short: "today 3:42pm", "yesterday 9am", "Dec 4" */
+function apWhen(t, full){
+  const d=new Date(t), iso=isoOf(d), hm=fmtTimeShort(pad(d.getHours())+":"+pad(d.getMinutes()));
+  if(iso===todayISO()) return (full ? "Today " : "today ")+hm;
+  if(iso===addDays(todayISO(), -1)) return (full ? "Yesterday " : "yesterday ")+hm;
+  return fmtDay(iso, {month:"short", day:"numeric"})+(full ? ", "+hm : "");
+}
+function apCalled(a){ const n=a.calls.length; return n===1 ? "Called once" : n===2 ? "Called twice" : "Called "+n+" times"; }
+/* everything that happened, oldest first: each call by its number, the notes, the texts and emails */
+function apHistory(a){
+  return a.calls.map((c, i)=>({t:c.t, text:"Call "+(i+1)+(c.res ? " · "+AP_RES[c.res] : "")+(c.note ? ": "+c.note : "")}))
+    .concat(a.log.map(l=>({t:l.t, text:l.text}))).sort((x, y)=>x.t-y.t);
+}
+/* what they told Indeed, as one note (it goes with them to the Drivers list) */
+function apIndeedNote(a){
+  if(!a.job && !a.exp && !a.edu && !a.qa.length && !a.interest) return "";
+  const d=parseISO(a.applied) ? fmtDay(a.applied, {month:"short", day:"numeric", year:"numeric"}) : "";
+  return [(a.source==="Indeed" ? "From Indeed: applied" : "Applied")+(d ? " "+d : "")+(a.job ? " for “"+a.job+"”"+(a.jobLoc ? " ("+a.jobLoc+")" : "") : "")+"."]
+    .concat(a.exp ? ["Experience: "+a.exp+"."] : [], a.edu ? ["Education: "+a.edu+"."] : [], a.qa.map(q=>q[0]+" "+(q[1]||"–")+"."), a.interest ? ["Interest: "+(AP_INT[apInt(a)]||a.interest)+"."] : []).join(" ");
+}
+
+/* ---- the Drivers page's two tabs: Drivers, and Recruitment. This device remembers which one was showing (S.ui.driverTab) ---- */
+function hiringOn(){ return VIEW==="drivers" && S.ui.driverTab==="hiring"; }
+function vDriversTabs(){
+  const on=S.ui.driverTab==="hiring", n=all("driver").filter(e=>!isClosed(e)).length, k=S.applicants.filter(apIsOpen).length;
+  const tab=(v, label, c, cur)=>'<button type="button" class="ptab" data-act="driver-tab" data-v="'+v+'" aria-pressed="'+cur+'">'+label+' <span class="tcnt">'+c+'</span></button>';
+  return '<div class="ptabs" role="group" aria-label="Show drivers or recruitment">'+tab("", "Drivers", n, !on)+tab("hiring", "Recruitment", k, on)+'</div>';
+}
+function apTop(){
+  const O=S.applicants.filter(apIsOpen), nc=O.filter(a=>!a.calls.length).length, due=O.filter(apDue).length;
+  return [plural(O.length, "applicant")].concat(nc ? [nc+" not called yet"] : [], due ? [due+" to call back"] : []).join(" · ");
+}
+
+/* ---- the Recruitment list, like Indeed's (the owner, 2026-12-06: "Need the same features you see on indeed. Need to be able to mass
+   select multiple candidates. Also filter by newest oldest forklift years of experience etc."; then of filters stacked down a phone:
+   "This is terrible design"): its tabs and search; one short line with how many there are and one Sort and filter button; the filters
+   on, each a tag that takes it off; a row an applicant with their answers, and a tick box on each to act on many at once. The order and
+   the filters are picked in one sheet (when they applied, the interest mark, Indeed's requirements, each screener question) ---- */
+const AP_TABS=[["", "Open"], ["new", "Not called yet"], ["called", "Called"], ["back", "Call back"], ["no", "Not hired"], ["lead", "Moved to Lead"]];
+const AP_TONE={new:"slate", called:"purple", back:"amber", no:"muted", lead:"green"};
+const AP_INT={yes:"Interested", maybe:"Maybe", no:"Not interested"};
+let APMAX=200;   /* rows shown before "Show more" */
+let SELA=new Set(), APLAST="";   /* the ticked applicants; the last one ticked (shift ticks the ones between) */
+function APU(){
+  const u=S.ui.apl=S.ui.apl && typeof S.ui.apl==="object" ? S.ui.apl : {};
+  ["tab","q","store","sort","days","int","meets"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  if(!u.qf || typeof u.qf!=="object" || Array.isArray(u.qf)) u.qf={};
+  if(!AP_TABS.some(t=>t[0]===u.tab)) u.tab="";
+  return u;
+}
+/* ---- the screener questions: Indeed asks them when someone applies; the answers come with the file ---- */
+function apQKey(q){ return String(q||"").trim().toLowerCase().replace(/\s+/g, " "); }
+function apNum(v){ const m=String(v||"").match(/\d+(\.\d+)?/); return m ? +m[0] : null; }
+function apYN(v){ const s=String(v||"").trim().toLowerCase(); return s==="yes" || s==="y" || s==="true" ? "yes" : s==="no" || s==="n" || s==="false" ? "no" : ""; }
+/* a question said short: "How many years of Forklift experience do you have?" is Forklift */
+function apQShort(q){
+  let s=String(q||"").replace(/\?\s*$/, "").trim(), m=s.match(/years? of (.+?) experience/i);
+  if(m) return capFirst(m[1].trim());
+  if((m=s.match(/commute to ([^,0-9]+)/i))) return "Commute to "+m[1].trim();
+  if(/authori[sz]ed to work/i.test(s)) return "Authorized to work";
+  s=s.replace(/^(are you|do you have|do you|will you be able to|will you|can you|have you|did you)\s+/i, "");
+  return capFirst(s.length>30 ? s.slice(0, 28).replace(/\s+\S*$/, "")+"…" : s);
+}
+function apAns(a, key){ return a.qa.find(x=>apQKey(x[0])===key) || null; }
+/* the questions asked: a number (years), a yes or no, or a few answers to pick from; the ones with numbers first */
+function apQs(){
+  const by=new Map();
+  S.applicants.forEach(a=>a.qa.forEach(q=>{ const k=apQKey(q[0]); if(!k) return; if(!by.has(k)) by.set(k, {key:k, text:q[0], answers:[]}); by.get(k).answers.push(String(q[1]||"").trim()); }));
+  return [...by.values()].map(o=>{
+    const ans=o.answers.filter(Boolean), nums=ans.filter(v=>apNum(v)!=null).length, yn=ans.filter(v=>apYN(v)).length, distinct=[...new Set(ans.map(v=>v.toLowerCase()))];
+    o.kind=!ans.length ? "" : nums>=ans.length*0.8 ? "num" : yn===ans.length ? "yn" : distinct.length<=12 ? "pick" : "";
+    o.vary=distinct.length>1; o.n=ans.length; o.short=apQShort(o.text); o.years=/year/i.test(o.text);
+    o.picks=o.kind==="pick" ? [...new Set(ans)].sort(natural) : [];
+    return o;
+  }).filter(o=>o.kind).sort((x, y)=>(y.kind==="num")-(x.kind==="num") || y.n-x.n);
+}
+/* the interest mark (Indeed's thumbs, or set here): yes, maybe, no or none */
+function apInt(a){ const s=String(a.interest||"").trim().toLowerCase(); return s==="yes" || s==="interested" ? "yes" : s==="maybe" ? "maybe" : s==="reject" || s==="no" || s==="not interested" ? "no" : ""; }
+/* Indeed's requirements: "yes" when every answer it checked meets them, "no" when one or more doesn't, "" when it checked none */
+function apMeets(a){ const ms=a.qa.map(q=>apYN(q[2])).filter(Boolean); return !ms.length ? "" : ms.indexOf("no")>=0 ? "no" : "yes"; }
+function apMissed(a){ return a.qa.filter(q=>apYN(q[2])==="no").map(q=>apQShort(q[0])); }
+function apApplied(a){ return a.applied || isoOf(new Date(a.created||0)); }
+function apFiltersOn(){ const u=APU(); return (u.days ? 1 : 0)+(u.int ? 1 : 0)+(u.meets ? 1 : 0)+(u.store ? 1 : 0)+Object.keys(u.qf).filter(k=>u.qf[k]).length; }
+function apPass(a){
+  const u=APU();
+  if(u.days && apApplied(a)<addDays(todayISO(), -(+u.days-1))) return false;
+  if(u.int && (u.int==="none" ? apInt(a)!=="" : apInt(a)!==u.int)) return false;
+  if(u.meets && apMeets(a)!==u.meets) return false;
+  for(const k of Object.keys(u.qf)){
+    const v=u.qf[k]; if(!v) continue; const q=apAns(a, k); if(!q) return false;
+    if(v.indexOf("min:")===0){ const n=apNum(q[1]); if(n==null || n<+v.slice(4)) return false; }
+    else if(v.indexOf("yn:")===0){ if(apYN(q[1])!==v.slice(3)) return false; }
+    else if(v.indexOf("is:")===0 && String(q[1]||"").trim().toLowerCase()!==v.slice(3)) return false;
+  }
+  return true;
+}
+function apHit(k, a){ return k==="" ? apIsOpen(a) : k==="new" ? apIsOpen(a) && !a.calls.length : k==="called" ? apIsOpen(a) && a.calls.length>0 : k==="back" ? apDue(a) : a.st===k; }
+function apFind(a){ const s=storeById(a.storeId); return [a.name, a.phone, fmtPhone(a.phone), phoneDigits(a.phone), a.email, a.city, a.state, a.job, a.source, s && "#"+s.num, s && s.city].join(" "); }
+/* what gets past the search, the store picked and the filters (skip: leave the store out, to count each one's) */
+function apBase(skipStore){
+  const u=APU(), w=u.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return S.applicants.filter(a=>(skipStore || !u.store || (u.store==="__none" ? !storeById(a.storeId) : a.storeId===u.store)) && (!w.length || qHit(w, apFind(a))) && apPass(a));
+}
+/* who to call first: the ones to call back, then the ones not called yet (newest first), then the rest (the longest since a call first) */
+function apCmp(k){
+  const last=a=>(apLast(a)||{t:0}).t, nm=(a, b)=>natural(a.name, b.name);
+  if(k==="back") return (a, b)=>a.back.localeCompare(b.back) || nm(a, b);
+  if(k==="new") return (a, b)=>apApplied(b).localeCompare(apApplied(a)) || nm(a, b);
+  if(k==="called") return (a, b)=>last(b)-last(a) || nm(a, b);
+  if(k==="no" || k==="lead") return (a, b)=>(b.updated||0)-(a.updated||0) || nm(a, b);
+  const g=a=>apDue(a) ? 0 : a.calls.length ? 2 : 1;
+  return (a, b)=>g(a)-g(b) || (g(a)===0 ? a.back.localeCompare(b.back) : g(a)===1 ? apApplied(b).localeCompare(apApplied(a)) : last(a)-last(b)) || nm(a, b);
+}
+/* the orders: [value, its name in the sheet, how the list line says it] */
+function apSortOpts(){
+  return [["", "Who to call first", ""], ["new", "Newest", "Newest first"], ["old", "Oldest", "Oldest first"], ["name", "Name", "By name"]]
+    .concat(apQs().filter(q=>q.kind==="num").map(q=>["q:"+q.key, "Most "+q.short.toLowerCase(), "Most "+q.short.toLowerCase()+" first"]));
+}
+function apSortCmp(so){
+  const nm=(a, b)=>natural(a.name, b.name);
+  if(so==="new") return (a, b)=>apApplied(b).localeCompare(apApplied(a)) || (b.created||0)-(a.created||0) || nm(a, b);
+  if(so==="old") return (a, b)=>apApplied(a).localeCompare(apApplied(b)) || (a.created||0)-(b.created||0) || nm(a, b);
+  if(so==="name") return nm;
+  if(so.indexOf("q:")===0){ const k=so.slice(2), v=a=>{ const q=apAns(a, k), n=q ? apNum(q[1]) : null; return n==null ? -1 : n; }; return (a, b)=>v(b)-v(a) || nm(a, b); }
+  return null;
+}
+function apShown(){ const u=APU(), k=u.tab; return apBase().filter(a=>apHit(k, a)).sort(apSortCmp(u.sort) || apCmp(k)); }
+function apPicked(){ return apShown().filter(a=>SELA.has(a.id)); }
+function vApTabs(){
+  const base=apBase(), k=APU().tab;
+  return AP_TABS.map(([v, label])=>{
+    const n=base.filter(a=>apHit(v, a)).length;
+    if(!n && v!==k && (v==="back" || v==="no" || v==="lead")) return "";
+    return '<button type="button" class="ltab'+(v ? ' tone-'+AP_TONE[v] : ' all')+'" data-act="ap-tab" data-v="'+v+'" aria-pressed="'+(k===v)+'">'+esc(label)+' <b>'+n+'</b><span class="sr"> '+(n===1 ? "applicant" : "applicants")+'</span></button>';
+  }).join("");
+}
+function apStoreOpts(){
+  const u=APU(), k=u.tab, L=apBase(true).filter(a=>apHit(k, a)), m=new Map(); let none=0;
+  L.forEach(a=>{ const s=storeById(a.storeId); if(s) m.set(s.id, (m.get(s.id)||0)+1); else none++; });
+  if(u.store && u.store!=="__none" && !m.has(u.store) && storeById(u.store)) m.set(u.store, 0);
+  return [{v:"", name:"All stores", n:L.length}].concat([...m.keys()].map(storeById).sort(cmpStores).map(s=>({v:s.id, name:storeLabel(s), n:m.get(s.id)})),
+    none || u.store==="__none" ? [{v:"__none", name:"No store yet", n:none}] : []);
+}
+/* the filters on, said short, each with what takes it off */
+function apActive(){
+  const u=APU(), qs=apQs(), out=[];
+  if(u.days) out.push(["days", u.days==="1" ? "Applied today" : "Applied in the last "+u.days+" days"]);
+  if(u.int) out.push(["int", u.int==="none" ? "Interest not marked" : AP_INT[u.int]]);
+  if(u.meets) out.push(["meets", u.meets==="yes" ? "Meets Indeed’s requirements" : "Misses a requirement"]);
+  Object.keys(u.qf).forEach(k=>{ const v=u.qf[k], q=qs.find(x=>x.key===k), nm=q ? q.short : "Answer"; if(!v) return;
+    out.push(["q:"+k, v.indexOf("min:")===0 ? nm+" "+v.slice(4)+"+"+(!q || q.years ? " yrs" : "") : v.indexOf("yn:")===0 ? nm+": "+(v==="yn:yes" ? "Yes" : "No") : nm+": "+v.slice(3)]); });
+  if(u.store){ const s=storeById(u.store); out.push(["store", s ? storeLabel(s) : "No store yet"]); }
+  return out;
+}
+/* the line over the list: tick all, how many, the order if it isn't the usual one, and Sort and filter; the filters on under it */
+function vApBar(L){
+  const u=APU(), on=L.filter(a=>SELA.has(a.id)).length, act=apActive(), so=apSortOpts().find(o=>o[0]===u.sort);
+  return '<div class="ap-tb">'+(L.length ? '<label class="lr-ck"><input type="checkbox" data-apsel-all="1"'+(on && on===L.length ? ' checked' : '')+(on && on<L.length ? ' data-mixed="1"' : '')
+      +' aria-label="'+esc("Tick all "+plural(L.length, "applicant")+" shown")+'"></label>' : '')
+    +'<span class="ap-tbt"><span class="ap-lhn">'+esc(plural(L.length, "applicant")+(on ? " · "+on+" ticked" : ""))+'</span>'+(u.sort && so ? '<span class="ap-so">'+esc(so[2])+'</span>' : '')+'</span>'
+    +'<button type="button" class="btn sm ap-fbtn" data-act="ap-filters" aria-haspopup="dialog">'+ic("funnel")+'<span>Sort and filter</span>'+(act.length ? '<span class="lf-n">'+act.length+'<span class="sr"> on</span></span>' : '')+'</button></div>'
+    +(act.length ? '<div class="ap-act" role="group" aria-label="Filters on">'+act.map(o=>'<button type="button" class="ap-fchip" data-act="ap-funset" data-v="'+esc(o[0])+'" aria-label="'+esc("Take off: "+o[1])+'"><span>'+esc(o[1])+'</span>'+ic("x")+'</button>').join("")
+      +'<button type="button" class="linkbtn ap-fall" data-act="ap-clear">Clear all</button></div>' : '');
+}
+/* the sheet: the order, then each filter as a row of choices; the button says how many it would show */
+function apState(){ const u=APU(); return {sort:u.sort, days:u.days, int:u.int, meets:u.meets, store:u.store, qf:Object.assign({}, u.qf)}; }
+function apFormState(f){
+  const pick=n=>{ const x=f.querySelector('input[name="'+n+'"]:checked'); return x ? x.value : ""; }, qf={};
+  $$('input[data-apq]:checked', f).forEach(x=>{ if(x.value) qf[x.dataset.apq]=x.value; });
+  return {sort:pick("sort"), days:pick("days"), int:pick("int"), meets:pick("meets"), store:pick("store"), qf:qf};
+}
+function apWith(st, fn){ const u=APU(), keep=apState(); Object.assign(u, st); try{ return fn(); } finally { Object.assign(u, keep); } }
+function apFiltersDialog(){
+  const u=APU(), qs=apQs().filter(q=>q.kind==="num" || q.vary || u.qf[q.key]), st=apStoreOpts();
+  const chip=(name, v, label, on, attr)=>'<label class="ap-chip"><input type="radio" name="'+name+'" value="'+esc(v)+'"'+(on ? ' checked' : '')+(attr||"")+'><span>'+esc(label)+'</span></label>';
+  const group=(title, name, opts, cur, attr)=>'<fieldset class="ap-q"><legend>'+esc(title)+'</legend><div class="ap-chips">'+opts.map(o=>chip(name, o[0], o[1], o[0]===(cur||""), attr)).join("")+'</div></fieldset>';
+  const body=group("Sort by", "sort", apSortOpts(), u.sort)
+    +group("Applied", "days", [["", "Any time"], ["1", "Today"], ["3", "Last 3 days"], ["7", "Last 7 days"], ["14", "Last 14 days"], ["30", "Last 30 days"]], u.days)
+    +(S.applicants.some(a=>apInt(a)) || u.int ? group("Interest", "int", [["", "Any"], ["yes", "Interested"], ["maybe", "Maybe"], ["no", "Not interested"], ["none", "Not marked"]], u.int) : "")
+    +(S.applicants.some(a=>apMeets(a)==="no") || u.meets ? group("Indeed’s requirements", "meets", [["", "Any"], ["yes", "Meets them all"], ["no", "Misses one or more"]], u.meets) : "")
+    +qs.map((q, i)=>group(q.kind==="num" && /experience/i.test(q.text) ? q.short+" experience" : q.short, "q"+i,
+      [["", "Any"]].concat(q.kind==="num" ? [1, 2, 3, 5, 10].map(v=>["min:"+v, v+"+"+(q.years ? " yrs" : "")]) : q.kind==="yn" ? [["yn:yes", "Yes"], ["yn:no", "No"]] : q.picks.map(p=>["is:"+p.toLowerCase(), p])),
+      u.qf[q.key], ' data-apq="'+esc(q.key)+'"')).join("")
+    +(st.length>2 || u.store ? group("Store", "store", st.map(o=>[o.v, o.name+" ("+o.n+")"]), u.store) : "");
+  dialog({title:"Sort and filter", kind:"ap-filters", cls:"ap-fdlg", ok:"Show "+plural(apShown().length, "applicant"), extra:'<button type="button" class="btn ghost ap-fclear" id="apFClear">Clear filters</button>', body:body,
+    init:f=>{
+      const ok=$('button[type="submit"]', f), upd=()=>{ ok.textContent="Show "+plural(apWith(apFormState(f), ()=>apShown().length), "applicant"); };
+      f.addEventListener("change", upd);
+      $("#apFClear", f).addEventListener("click", ()=>{ $$(".ap-chips", f).forEach(g=>{ const first=$("input", g); if(first && first.name!=="sort") first.checked=true; }); upd(); });
+    },
+    onOk:f=>{ Object.assign(APU(), apFormState(f)); APMAX=200; SELA.clear(); save(); return ()=>{ renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); }; }});
+}
+/* a row: the tick box, then the rest opens them; the years they answered and a requirement Indeed says they miss, as tags; the interest mark */
+function vApRow(a, nums){
+  const s=storeById(a.storeId), last=apLast(a), tel=apTel(a), d=a.st==="lead" ? byId("driver", a.driverId) : null, on=SELA.has(a.id), it=apInt(a), miss=apMissed(a);
+  const meta=[parseISO(a.applied) ? "Applied "+fmtDay(a.applied, {month:"short", day:"numeric"}) : "", apTown(a), s ? "#"+s.num : ""].filter(Boolean).join(" · ");
+  const tags=nums.map(q=>{ const x=apAns(a, q.key), n=x ? apNum(x[1]) : null; return n==null ? "" : '<span class="ap-tag">'+esc(q.short+" "+n+(q.years ? (n===1 ? " yr" : " yrs") : ""))+'</span>'; }).join("")
+    +(miss.length ? '<span class="ap-tag miss">'+esc("Misses: "+miss.join(", "))+'</span>' : '');
+  let calls=a.st==="lead" ? "Moved to Lead" : a.st==="no" ? "Not hired" : !a.calls.length ? "Not called yet" : apCalled(a)+" · "+(last.res ? AP_RES[last.res]+" " : "")+apWhen(last.t), cls="";
+  if(apDue(a)){ calls+=" · Call back "+(a.back===todayISO() ? "today" : "(was due "+fmtDay(a.back, {month:"short", day:"numeric"})+")"); cls=" due"; }
+  else if(apIsOpen(a) && parseISO(a.back)) calls+=" · Call back "+(a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back));
+  else if(apIsOpen(a) && !a.calls.length) cls=" new";
+  return '<li class="ap-r'+(on ? ' on' : '')+'"><label class="lr-ck"><input type="checkbox" data-apsel="'+a.id+'"'+(on ? ' checked' : '')+' aria-label="'+esc("Tick "+a.name)+'"></label>'
+    +'<button type="button" class="ap-main" data-act="ap-open" data-v="'+a.id+'">'
+    +'<span class="ap-nm">'+esc(a.name)+(it ? ' <span class="ap-int '+it+'">'+esc(AP_INT[it])+'</span>' : '')+'</span><span class="ap-ph">'+esc(fmtPhone(a.phone)||"No phone")+'</span>'
+    +'<span class="ap-mt">'+(tags ? '<span class="ap-tags">'+tags+'</span>' : '')+'<span class="ap-md">'+esc(meta||"No details yet")+'</span></span>'
+    +'<span class="ap-cl'+cls+'">'+esc(calls)+'</span></button>'
+    +'<span class="ap-acts">'+(a.st==="lead" ? (d ? '<button type="button" class="btn sm" data-act="ap-driver" data-v="'+a.id+'">Open their page</button>' : '')
+      : tel ? '<a class="btn ap-call" href="tel:'+esc(tel)+'" data-act="ap-call" data-v="'+a.id+'" aria-label="'+esc("Call "+a.name)+'">'+ic("phone")+'<span>Call</span></a>' : '<span class="ap-noph">No phone</span>')
+    +'</span></li>';
+}
+/* the bar for the ticked ones: what's done to all of them at once */
+function vApSelBar(){
+  const L=apPicked(); if(!L.length) return "";
+  const open=L.filter(apIsOpen), no=L.filter(a=>a.st==="no"), mails=L.filter(a=>a.email), stores=S.stores.slice().sort(cmpStores);
+  const pick=(id, label, opts)=>'<select class="inp" id="'+id+'" aria-label="'+esc(label)+'">'+opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join("")+'</select>';
+  return '<div class="selbar ap-sb" role="region" aria-label="Ticked applicants"><span class="sb-n">'+esc(plural(L.length, "applicant")+" ticked")+'</span><button type="button" class="hlink" data-act="ap-selclear">Untick all</button>'
+    +(open.length ? '<button type="button" class="btn sm" data-act="ap-blead">Move to Lead</button><button type="button" class="btn sm" data-act="ap-bno">Not hired</button>' : '')
+    +(no.length ? '<button type="button" class="btn sm" data-act="ap-bopen">Back to Recruitment</button>' : '')
+    +(open.length ? pick("apbBack", "Call the ticked applicants back", [["", "Call back…"], ["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"], ["x", "No call back"]]) : '')
+    +pick("apbInt", "Mark the ticked applicants", [["", "Mark as…"], ["yes", "Interested"], ["maybe", "Maybe"], ["no", "Not interested"], ["x", "Not marked"]])
+    +(stores.length ? pick("apbStore", "Move the ticked applicants to a store", [["", "Move to store…"]].concat(stores.map(s=>[s.id, storeName(s)]), [["__none", "No store yet"]])) : '')
+    +(mails.length ? '<button type="button" class="btn sm" data-act="ap-bmail">'+ic("mail")+esc(mails.length===L.length ? "Email them" : "Email the "+mails.length+" with an email")+'</button>' : '')
+    +'<button type="button" class="btn sm danger" data-act="ap-bdel">'+ic("trash")+'Delete</button></div>';
+}
+function vApBody(){
+  if(!S.applicants.length) return '<div class="board-hint">'+ic("driver")+'<span><b>No applicants yet.</b> '
+    +esc("Bring in a job’s candidates from Indeed, or add the people who call or walk in. Each one gets a Call button; when you’re back from a call, the app asks how it went, and every call is noted.")+'</span><span class="grow"></span>'
+    +'<button type="button" class="btn sm" data-act="dr-indeed">'+ic("upload")+'Add from Indeed</button><button type="button" class="btn primary sm" data-act="ap-add">'+ic("plus")+'Add applicants</button></div>';
+  SELA.forEach(id=>{ if(!apById(id)) SELA.delete(id); });
+  const u=APU(), L=apShown(), more=L.length-APMAX, nums=apQs().filter(q=>q.kind==="num").slice(0, 2);
+  return vApBar(L)
+    +(!L.length ? '<div class="lk-empty">No applicants here.'+(u.q || apFiltersOn() ? ' <button type="button" class="linkbtn" data-act="ap-clear">Show them all</button>' : '')+'</div>'
+      : '<ul class="ap-l">'+L.slice(0, APMAX).map(a=>vApRow(a, nums)).join("")+'</ul>'
+        +(more>0 ? '<button type="button" class="btn ap-more" data-act="ap-more">'+esc("Show "+Math.min(more, 200)+" more of "+more)+'</button>' : ''))
+    +'<div id="apSb">'+vApSelBar()+'</div>';
+}
+function vRecruit(){
+  return '<div class="lpage ap">'
+    +'<div class="ltabs" id="apTabs" role="group" aria-label="Show applicants">'+vApTabs()+'</div>'
+    +'<div class="ap-f" role="search"><input id="apq" class="inp lq" type="search" value="'+esc(APU().q)+'" placeholder="Find an applicant: name, phone, town" aria-label="Find an applicant" autocomplete="off"></div>'
+    +'<div id="apBody">'+vApBody()+'</div></div>';
+}
+function apRedraw(){ const tb=$("#apTabs"), bd=$("#apBody"); if(tb) tb.innerHTML=vApTabs(); if(bd){ bd.innerHTML=vApBody(); markMixed(bd); } }
+/* a box ticked or unticked: the rows, the tick-all box and the bar follow, without drawing the list again */
+function apSelSync(){
+  const L=apShown(), on=L.filter(a=>SELA.has(a.id)).length;
+  $$('#apBody input[data-apsel]').forEach(x=>{ const v=SELA.has(x.dataset.apsel); x.checked=v; const li=x.closest("li"); if(li) li.classList.toggle("on", v); });
+  const all=$('#apBody input[data-apsel-all]'); if(all){ all.checked=!!on && on===L.length; all.indeterminate=!!on && on<L.length; }
+  const n=$("#apBody .ap-lhn"); if(n) n.textContent=plural(L.length, "applicant")+(on ? " · "+on+" ticked" : "");
+  const sb=$("#apSb"); if(sb) sb.innerHTML=vApSelBar();
+}
+document.addEventListener("input", ev=>{ const el=ev.target; if(!el || el.id!=="apq") return; APU().q=el.value; APMAX=200; save(); apRedraw(); });
+/* shift held: every row between the last one ticked and this one goes the same way */
+document.addEventListener("click", ev=>{
+  const el=ev.target; if(!el || !el.dataset || el.dataset.apsel==null) return;
+  const id=el.dataset.apsel;
+  if(ev.shiftKey && APLAST && APLAST!==id){ const L=apShown().map(a=>a.id), i=L.indexOf(APLAST), j=L.indexOf(id); if(i>=0 && j>=0) L.slice(Math.min(i, j), Math.max(i, j)+1).forEach(x=>{ if(el.checked) SELA.add(x); else SELA.delete(x); }); }
+});
+document.addEventListener("change", ev=>{
+  const el=ev.target; if(!el || !el.dataset) return;
+  if(el.dataset.apsel!=null){ if(el.checked) SELA.add(el.dataset.apsel); else SELA.delete(el.dataset.apsel); APLAST=el.dataset.apsel; apSelSync(); return; }
+  if(el.dataset.apselAll!=null){ apShown().forEach(a=>{ if(el.checked) SELA.add(a.id); else SELA.delete(a.id); }); apSelSync(); return; }
+  const b={apbBack:"back", apbInt:"int", apbStore:"store"}[el.id]; if(b && el.value) apBulk(b, el.value);
+});
+/* what's done to all the ticked ones at once (Undo puts it back) */
+function apBulk(kind, v){
+  const L=apPicked(); if(!L.length) return;
+  if(kind==="del"){
+    confirmBox("Delete "+plural(L.length, "applicant")+"?", "Their calls and notes go too. You can undo it right after.", "Delete", ()=>{
+      const before=snap(), ids=new Set(L.map(a=>a.id)); S.applicants=S.applicants.filter(a=>!ids.has(a.id)); SELA.clear(); save(); render();
+      toast(plural(L.length, "applicant")+" deleted", {undo:()=>restore(before)}); }, true);
+    return;
+  }
+  if(kind==="mail"){
+    const M=L.filter(a=>a.email); if(!M.length) return;
+    const jobs=[...new Set(M.map(a=>a.job).filter(Boolean))], co=coName(), t=Date.now();
+    const url="mailto:?bcc="+M.map(a=>encodeURIComponent(a.email)).join(",")+"&subject="+encodeURIComponent(jobs.length===1 ? jobs[0] : "Your application"+(co ? " with "+co : ""))
+      +"&body="+encodeURIComponent("Hi,\n\nThanks for applying"+(jobs.length===1 ? " for "+jobs[0] : "")+".\n\n"+(co ? co+"\n" : ""));
+    M.forEach(a=>{ a.log.push({id:uid("l"), t:t, type:"email", text:"Emailed"}); touch(a); }); save();
+    const x=document.createElement("a"); x.href=url; x.click();
+    toast(plural(M.length, "applicant")+" in one email, as BCC so they don’t see each other"+(M.length<L.length ? "; "+(L.length-M.length)+" have no email" : ""));
+    return;
+  }
+  const before=snap(); let msg="";
+  if(kind==="lead"){ const O=L.filter(apIsOpen); O.forEach(apToLead); msg=(O.length===1 ? O[0].name : plural(O.length, "applicant"))+" moved to Lead: on the Drivers list now"; }
+  else if(kind==="no"){ const O=L.filter(apIsOpen); O.forEach(a=>apSetSt(a, "no")); msg=plural(O.length, "applicant")+" marked Not hired"; }
+  else if(kind==="open"){ const O=L.filter(a=>a.st==="no"); O.forEach(a=>apSetSt(a, "")); msg=plural(O.length, "applicant")+" back on Recruitment"; }
+  else if(kind==="back"){ const O=L.filter(apIsOpen); O.forEach(a=>{ a.back=v==="x" ? "" : addDays(todayISO(), +v||0); touch(a); });
+    msg=v==="x" ? "No call back set for "+plural(O.length, "applicant") : plural(O.length, "applicant")+" to call back "+(v==="0" ? "later today" : v==="1" ? "tomorrow" : fmtDay(addDays(todayISO(), +v||0))); }
+  else if(kind==="int"){ L.forEach(a=>{ a.interest=v==="x" ? "" : {yes:"Yes", maybe:"Maybe", no:"Reject"}[v]||""; touch(a); }); msg=plural(L.length, "applicant")+(v==="x" ? " no longer marked" : " marked "+AP_INT[v]); }
+  else if(kind==="store"){ const s=storeById(v); L.forEach(a=>{ a.storeId=s ? s.id : ""; touch(a); }); msg=plural(L.length, "applicant")+(s ? " now for #"+s.num : " with no store now"); }
+  else return;
+  SELA.clear(); save(); render(); toast(msg, {undo:()=>restore(before)});
+}
+
+/* ---- calling: the call is noted as it's made; coming back to the app asks how it went ---- */
+let CALLW=null;   /* the call just made, until the app is back: {id, n, t, away} */
+function apLogCall(a){ a.calls.push({t:Date.now(), res:"", note:""}); touch(a); save(); return a.calls.length; }
+function apCall(id){
+  const a=apById(id); if(!a || !apTel(a)) return;
+  if(dialog.active){ const f=$("#dlgF"); if(dialog.active.kind==="ap-ap" && f){ const r=apSaveForm(f, a); if(typeof r==="string"){ $("#dlgErr").textContent=r; return; } } dialog.active.close(); }
+  const n=apLogCall(a), t=Date.now();
+  CALLW={id:a.id, n:n, t:t, away:false};
+  try{ localStorage.setItem("ptCall", JSON.stringify(CALLW)); }catch(err){}
+  setTimeout(()=>{ renderTop(); if(hiringOn()) apRedraw(); }, 60);
+  location.href="tel:"+apTel(a);
+  /* the desktop app has no phone of its own: if nothing took the call over, it asks right away */
+  if(DESK) setTimeout(()=>{ if(CALLW && CALLW.t===t && !CALLW.away) apAskNow(); }, 2500);
+}
+function apAskNow(){
+  const w=CALLW; CALLW=null; try{ localStorage.removeItem("ptCall"); }catch(err){}
+  const a=w && apById(w.id); if(!a || !a.calls[w.n-1]) return;
+  if(dialog.active){ if(dialog.active.kind==="ap-call") return; dialog.active.close(); }
+  apAsk(a, w.n);
+}
+document.addEventListener("visibilitychange", ()=>{ if(!CALLW) return; if(document.visibilityState==="hidden") CALLW.away=true; else if(CALLW.away) setTimeout(apAskNow, 300); });
+addEventListener("blur", ()=>{ if(CALLW && Date.now()-CALLW.t<120000) CALLW.away=true; });
+addEventListener("focus", ()=>{ if(CALLW && CALLW.away) setTimeout(apAskNow, 300); });
+/* the app was closed during the call (a phone may do that): it asks when it's opened again, within 3 hours */
+function apPending(){
+  if(CALLW || dialog.active) return;
+  let w=null; try{ w=JSON.parse(localStorage.getItem("ptCall")||"null"); }catch(err){}
+  if(!w || !w.id) return;
+  if(Date.now()-(+w.t||0)>3*3600000){ try{ localStorage.removeItem("ptCall"); }catch(err){} return; }
+  if(!apById(w.id)) return;   /* not here yet: the data may still be on its way */
+  CALLW=Object.assign(w, {away:true}); apAskNow();
+}
+function apAsk(a, n){
+  const c=a.calls[n-1]; if(!c) return;
+  const chip=(name, v, label, on)=>'<label class="ap-chip"><input type="radio" name="'+name+'" value="'+v+'"'+(on ? ' checked' : '')+'><span>'+esc(label)+'</span></label>';
+  dialog({title:"How did the call go?", kind:"ap-call", cls:"ap-ask", ok:"Save", cancel:"Skip",
+    extra:'<button type="button" class="btn ghost ap-nocall" data-act="ap-nocall" data-v="'+a.id+'" data-n="'+n+'">Didn’t call</button>',
+    body:'<p class="ap-who"><b>'+esc(a.name)+'</b> · Call '+n+' · '+esc(apWhen(c.t))+'</p>'
+      +'<fieldset class="ap-q"><legend>Did they answer?</legend><div class="ap-chips">'+Object.keys(AP_RES).map(k=>chip("res", k, AP_RES[k], c.res===k)).join("")+'</div></fieldset>'
+      +'<fieldset class="ap-q"><legend>What next?</legend><div class="ap-chips">'+chip("next", "", "Keep in Recruitment", true)+chip("next", "lead", "Move to Lead", false)+chip("next", "no", "Not hired", false)+'</div>'
+      +'<p class="fhelp">Move to Lead puts them on the Drivers list, with these calls and notes.</p></fieldset>'
+      +'<div class="two"><label class="fld" for="ap_back"><span class="fl">Call back</span><select id="ap_back" name="back" class="inp">'
+      +[["", "No"], ["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"]].map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select></label>'
+      +(a.email ? '<div class="fld"><span class="fl">Email</span><span><a class="btn" href="mailto:'+esc(a.email)+'" data-act="ap-email" data-v="'+a.id+'">'+ic("mail")+'Email them</a></span></div>'
+        : '<label class="fld" for="ap_em"><span class="fl">Their email</span><input id="ap_em" name="email" class="inp" type="email" autocomplete="off" placeholder="If they gave you one"></label>')+'</div>'
+      +'<label class="fld" for="ap_note"><span class="fl">Notes</span><textarea id="ap_note" name="note" class="inp" rows="3" placeholder="What they said, when they can start, their CDL…">'+esc(c.note||"")+'</textarea></label>',
+    onOk:f=>{
+      const E=f.elements, pick=k=>{ const x=f.querySelector('input[name="'+k+'"]:checked'); return x ? x.value : ""; }, res=pick("res"), next=pick("next"), em=E.email ? E.email.value.trim() : "";
+      if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ E.email.focus(); return "That email doesn’t look right. Check it, or leave it empty."; }
+      const before=snap(); c.res=AP_RES[res] ? res : ""; c.note=E.note.value.trim(); if(em) a.email=em;
+      a.back=next || E.back.value==="" ? "" : addDays(todayISO(), +E.back.value);
+      let d=null; if(next==="lead") d=apToLead(a); else if(next==="no") apSetSt(a, "no"); touch(a);
+      save(); render();
+      const msg=d ? a.name+" moved to Lead: on the Drivers list now" : next==="no" ? a.name+" marked Not hired"
+        : "Call "+n+" with "+a.name+" saved"+(a.back ? ", call back "+(a.back===todayISO() ? "later today" : a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back)) : "");
+      return ()=>toast(msg, {undo:()=>restore(before)});
+    }});
+}
+function apSms(id){
+  const a=apById(id); if(!a || !apTel(a)) return;
+  a.log.push({id:uid("l"), t:Date.now(), type:"text", text:"Texted"}); touch(a); save();
+  setTimeout(()=>{ if(hiringOn()) apRedraw(); }, 60);
+  location.href="sms:"+apTel(a);
+}
+function apEmail(id){
+  const a=apById(id); if(!a || !a.email) return;
+  const first=String(a.name||"").trim().split(/\s+/)[0]||"", co=coName();
+  const url="mailto:"+encodeURIComponent(a.email)+"?subject="+encodeURIComponent(a.job || "Your application"+(co ? " with "+co : ""))
+    +"&body="+encodeURIComponent("Hi "+first+",\n\nThanks for applying"+(a.job ? " for "+a.job : "")+".\n\n"+(co ? co+"\n" : ""));
+  a.log.push({id:uid("l"), t:Date.now(), type:"email", text:"Emailed"}); touch(a); save();
+  const x=document.createElement("a"); x.href=url; x.click();
+}
+/* Move to Lead: a driver on the Drivers list, in the first stage, with their store, details, what they told Indeed, and every call and note */
+function apToLead(a){
+  const t=Date.now(), d=createEntity("driver", {name:a.name, stage:FLOWS.driver.stages[0].k, phone:a.phone ? fmtPhone(a.phone) : "", email:a.email, city:a.city, state:a.state,
+    storeId:storeById(a.storeId) ? a.storeId : "", source:a.source||"", applied:parseISO(a.applied) ? a.applied : isoOf(new Date(a.created||t))});
+  if(d.phone || d.email) d.checks.dl1=t; if(d.source) d.checks.dl2=t;
+  const ind=apIndeedNote(a); if(ind) d.log.push({id:uid("l"), t:a.created||t, type:"note", text:ind});
+  apHistory(a).forEach(h=>d.log.push({id:uid("l"), t:h.t, type:"note", text:h.text}));
+  a.st="lead"; a.driverId=d.id; a.back=""; a.log.push({id:uid("l"), t:t, type:"st", text:"Moved to Lead"}); touch(a); touch(d);
+  return d;
+}
+function apSetSt(a, st){ a.st=st; if(st) a.back=""; a.log.push({id:uid("l"), t:Date.now(), type:"st", text:st==="no" ? "Not hired" : "Back to Recruitment"}); touch(a); }
+
+/* ---- one applicant, opened: call, text or email them, their details, what they told Indeed, every call and note ---- */
+function apShow(id){
+  const a=apById(id); if(!a) return;
+  const tel=apTel(a), d=a.st==="lead" ? byId("driver", a.driverId) : null, stores=S.stores.slice().sort(cmpStores);
+  const state=a.st==="lead" ? "Moved to Lead"+(d ? ", on the Drivers list" : "") : a.st==="no" ? "Not hired" : !a.calls.length ? "Not called yet"
+    : apCalled(a)+(apLast(a).res ? ", last: "+AP_RES[apLast(a).res] : "")+(parseISO(a.back) ? " · call back "+(a.back===todayISO() ? "today" : fmtDay(a.back)) : "");
+  const acts=(tel && a.st!=="lead" ? '<a class="btn primary" href="tel:'+esc(tel)+'" data-act="ap-call" data-v="'+a.id+'">'+ic("phone")+'Call</a>'
+      +'<a class="btn phone-only" href="sms:'+esc(tel)+'" data-act="ap-text" data-v="'+a.id+'">'+ic("chat")+'Text</a>' : '')
+    +(a.email ? '<a class="btn" href="mailto:'+esc(a.email)+'" data-act="ap-email" data-v="'+a.id+'">'+ic("mail")+'Email</a>' : '')
+    +(a.st==="lead" ? (d ? '<button type="button" class="btn" data-act="ap-driver" data-v="'+a.id+'">Open their page</button>' : '')
+      : a.st==="no" ? '<button type="button" class="btn" data-act="ap-reopen" data-v="'+a.id+'">Back to Recruitment</button>'
+      : '<button type="button" class="btn" data-act="ap-lead" data-v="'+a.id+'">Move to Lead</button><button type="button" class="btn" data-act="ap-no" data-v="'+a.id+'">Not hired</button>');
+  const info=[["Applied", (parseISO(a.applied) ? fmtDay(a.applied, {month:"short", day:"numeric", year:"numeric"}) : "")+(a.job ? (parseISO(a.applied) ? ", for " : "For ")+a.job : "")+(a.jobLoc ? " ("+a.jobLoc+")" : "")],
+    ["Source", a.source], ["Indeed status", a.indeed], ["Experience", a.exp], ["Education", a.edu]].filter(r=>r[1]);
+  const it=apInt(a), ichip=(v, label)=>'<label class="ap-chip"><input type="radio" name="int" value="'+v+'"'+(it===v ? ' checked' : '')+'><span>'+esc(label)+'</span></label>';
+  const H=apHistory(a).reverse();
+  dialog({title:a.name||"Applicant", kind:"ap-ap", wide:true, cls:"ap-dlg", ok:"Save", cancel:"Close",
+    extra:'<button type="button" class="btn ghost ap-del" data-act="ap-del" data-v="'+a.id+'">Delete</button>',
+    body:'<p class="ap-st">'+esc(state)+'</p>'+(acts ? '<div class="ap-acts2">'+acts+'</div>' : '')
+      +'<div class="two">'
+      +'<label class="fld" for="ap_nm"><span class="fl">Full name <span class="req">*</span></span><input id="ap_nm" name="name" class="inp" autocomplete="off" value="'+esc(a.name)+'"></label>'
+      +'<label class="fld" for="ap_ph"><span class="fl">Phone</span><input id="ap_ph" name="phone" class="inp" type="tel" autocomplete="off" value="'+esc(fmtPhone(a.phone))+'"></label>'
+      +'<label class="fld" for="ap_em2"><span class="fl">Email</span><input id="ap_em2" name="email" class="inp" type="email" autocomplete="off" value="'+esc(a.email)+'"></label>'
+      +'<label class="fld" for="ap_tw"><span class="fl">Town</span><input id="ap_tw" name="town" class="inp" autocomplete="off" placeholder="e.g. Newark, NJ" value="'+esc(apTown(a))+'"></label>'
+      +(stores.length ? '<label class="fld" for="ap_st"><span class="fl">Store</span><select id="ap_st" name="store" class="inp"><option value="">No store yet</option>'
+        +stores.map(s=>'<option value="'+s.id+'"'+(s.id===a.storeId ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'</select></label>' : '')
+      +'</div>'
+      +'<fieldset class="ap-q ap-iq"><legend>Interest</legend><div class="ap-chips">'+ichip("yes", "Interested")+ichip("maybe", "Maybe")+ichip("no", "Not interested")+ichip("", "Not marked")+'</div></fieldset>'
+      +(info.length || a.qa.length ? '<section class="ap-sec"><h3>What they told us</h3><dl class="ap-dl">'
+        +info.concat(a.qa.map(q=>[q[0], (q[1]||"–")+(apYN(q[2])==="no" ? " (doesn’t meet the requirement on Indeed)" : "")])).map(r=>'<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join("")+'</dl></section>' : '')
+      +'<section class="ap-sec"><h3>Calls and notes</h3>'+(H.length ? '<ol class="ap-h">'+H.map(h=>'<li><span class="ap-ht">'+esc(apWhen(h.t, true))+'</span><span>'+esc(h.text)+'</span></li>').join("")+'</ol>'
+        : '<p class="ap-none">No calls or notes yet.</p>')
+      +'<label class="fld" for="ap_nt"><span class="fl">Add a note</span><textarea id="ap_nt" name="note" class="inp" rows="2"></textarea></label></section>',
+    onOk:f=>{ const r=apSaveForm(f, a); if(typeof r==="string") return r; save(); render(); return ()=>toast(a.name+" saved"); }});
+}
+/* the opened applicant's boxes, kept (a note typed goes in their history) */
+function apSaveForm(f, a){
+  const E=f.elements; if(!E.name) return null;
+  const name=E.name.value.trim(), ph=E.phone.value.trim(), em=E.email.value.trim(), note=E.note ? E.note.value.trim() : "";
+  if(!name){ E.name.focus(); return "A name is required."; }
+  if(phoneProblem(ph)){ E.phone.focus(); return phoneProblem(ph)+" Check it, or leave it empty."; }
+  if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ E.email.focus(); return "That email doesn’t look right. Check it, or leave it empty."; }
+  const L=indeedLoc(E.town.value);
+  a.name=name; a.phone=ph ? fmtPhone(ph) : ""; a.email=em; a.city=L.city; a.state=L.state; if(E.store) a.storeId=E.store.value;
+  /* the interest mark kept in Indeed's own words (Yes, Maybe, Reject), so a file brought in again reads the same */
+  const iv=f.querySelector('input[name="int"]:checked'); if(iv && iv.value!==apInt(a)) a.interest=iv.value ? {yes:"Yes", maybe:"Maybe", no:"Reject"}[iv.value] : "";
+  if(note){ a.log.push({id:uid("l"), t:Date.now(), type:"note", text:note}); E.note.value=""; }
+  touch(a); return null;
+}
+
+/* ---- adding: by hand, several at a time ---- */
+function apAddDialog(){
+  const stores=S.stores.slice().sort(cmpStores), u=APU(), at=u.store && u.store!=="__none" ? u.store : stores.length===1 ? stores[0].id : "";
+  const line='<div class="mline">'+mf('Full name <span class="req">*</span>', '<input class="inp" name="name" autocomplete="off" placeholder="e.g. Dana Brooks">')
+    +mf("Phone", '<input class="inp" name="phone" type="tel" autocomplete="off" placeholder="e.g. (913)555-0187">')
+    +'<button type="button" class="btn sm icon ghost" data-line-del>'+ic("x")+'</button></div>';
+  dialog({title:"Add applicants", ok:"Add applicant", kind:"ap-add", cls:"many",
+    body:'<div class="mhead drivers" aria-hidden="true"><span>Full name <span class="req">*</span></span><span>Phone</span><span></span></div>'
+      +'<div class="mlines drivers" id="mLines">'+line+'</div>'
+      +'<button type="button" class="hlink madd" id="mMore">'+ic("plus")+'Another applicant</button>'
+      +'<div class="two">'+(stores.length ? '<label class="fld" for="apa_store"><span class="fl">Store</span><select id="apa_store" name="store" class="inp"><option value="">No store yet</option>'
+        +stores.map(s=>'<option value="'+s.id+'"'+(s.id===at ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'</select></label>' : '')
+      +'<label class="fld" for="apa_src"><span class="fl">Source</span><input id="apa_src" name="source" class="inp" list="dl-apsrc" autocomplete="off" placeholder="Indeed, referral, walk-in…"></label></div>'
+      +'<datalist id="dl-apsrc">'+uniqVals(S.applicants.map(x=>x.source).concat(S.drivers.map(x=>x.source)), ["Indeed","Referral","Walk-in","Recruiter"]).map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
+      +'<p class="fhelp">They go on Recruitment, not the Drivers list, until you move them to Lead. Each one gets a Call button.</p>',
+    init:f=>manyLines(f, ()=>line, (ls, ok)=>{
+      ls.forEach((l, i)=>{ const n=ls.length>1 ? " (line "+(i+1)+")" : ""; $('[name="name"]', l).setAttribute("aria-label", "Full name"+n); $('[name="phone"]', l).setAttribute("aria-label", "Phone"+n); });
+      const n=ls.filter(l=>$('[name="name"]', l).value.trim()).length; ok.textContent=n>1 ? "Add "+n+" applicants" : "Add applicant";
+    }),
+    onOk:f=>{
+      const E=f.elements, people=[]; let bad=null, shortPh=null;
+      $$(".mline", f).forEach(l=>{
+        const nm=$('[name="name"]', l), name=nm.value.trim(), phone=$('[name="phone"]', l).value.trim();
+        if(name) people.push({name:name, phone:phone ? fmtPhone(phone) : ""}); else if(phone && !bad) bad=nm;
+        if(phoneProblem(phone) && !shortPh) shortPh=$('[name="phone"]', l);
+      });
+      if(bad){ bad.focus(); return "Each phone number needs a name with it."; }
+      if(shortPh){ shortPh.focus(); return phoneProblem(shortPh.value)+" Check it, or leave it empty."; }
+      if(!people.length){ $('[name="name"]', f).focus(); return "A name is required."; }
+      const before=snap(), sid=E.store ? E.store.value : "", src=E.source.value.trim();
+      const made=people.map(p=>newApplicant({name:p.name, phone:p.phone, storeId:sid, source:src, applied:todayISO()}));
+      S.ui.driverTab="hiring"; APU().tab=""; save(); render();
+      return ()=>toast(made.length===1 ? made[0].name+" added to Recruitment" : plural(made.length, "applicant")+" added to Recruitment", {undo:()=>restore(before)});
+    }});
+}
+
+/* ---- adding from Indeed: what reading the file would do, before anything is changed ---- */
+function indeedPlan(xs, withRejected){
+  const ds=all("driver"), as=S.applicants, seen=new Set(), out={add:[], keep:[], drv:[], skip:[], dup:0};
+  xs.forEach(x=>{
+    const key=phoneDigits(x.phone) || String(x.email||"").toLowerCase() || x.name.toLowerCase(); if(seen.has(key)){ out.dup++; return; } seen.add(key);
+    const a=personMatch(x, as); if(a){ out.keep.push({x:x, a:a}); return; }
+    const d=personMatch(x, ds); if(d){ out.drv.push({x:x, d:d}); return; }
+    const rej=indeedRejected(x); if(rej && !withRejected){ out.skip.push(x); return; }
+    out.add.push({x:x, st:rej ? "no" : ""});
+  });
+  return out;
+}
+/* new ones go on Recruitment for the store picked; one already there gets only what's missing; drivers are left as they are */
+function indeedApply(P, sid){
+  const info=x=>({job:x.job, jobLoc:x.jobLoc, exp:x.exp, edu:x.edu, interest:x.interest, indeed:x.status, qa:x.qa});
+  P.add.forEach(o=>{ const x=o.x, L=indeedLoc(x.loc);
+    newApplicant(Object.assign({name:x.name, phone:x.phone ? fmtPhone(x.phone) : "", email:x.email, city:L.city, state:L.state, storeId:sid||"", source:"Indeed", applied:parseISO(x.date) ? x.date : "", st:o.st}, info(x))); });
+  P.keep.forEach(o=>{ const a=o.a, x=o.x, L=indeedLoc(x.loc), I=info(x);
+    if(!a.phone && x.phone) a.phone=fmtPhone(x.phone); if(!a.email && x.email) a.email=x.email; if(!a.city && !a.state && L.city){ a.city=L.city; a.state=L.state; }
+    if(!a.applied && parseISO(x.date)) a.applied=x.date; if(!a.storeId && sid) a.storeId=sid; if(!a.source) a.source="Indeed";
+    Object.keys(I).forEach(k=>{ if(k==="qa" ? !a.qa.length : !a[k]) a[k]=I[k]; }); if(x.status) a.indeed=x.status; touch(a); });
+}
+function indeedPick(){
+  const inp=document.createElement("input"); inp.type="file"; inp.accept=".csv,text/csv"; inp.hidden=true;
+  inp.addEventListener("change", ()=>{ const f=inp.files && inp.files[0]; inp.remove(); if(!f) return; const rd=new FileReader(); rd.onload=()=>indeedDialog(String(rd.result||"")); rd.readAsText(f); });
+  document.body.appendChild(inp); inp.click();
+}
+function indeedDialog(text){
+  const xs=indeedRows(text);
+  if(!xs || !xs.length){ toast("That isn’t an Indeed candidates file. On Indeed: Candidates, pick the job, then Export candidates."); return; }
+  const jobs=[...new Set(xs.map(x=>x.job).filter(Boolean))], nRej=xs.filter(indeedRejected).length, stores=S.stores.slice().sort(cmpStores);
+  const u=APU(), pre=u.store && storeById(u.store) ? u.store : stores.length===1 ? stores[0].id : "";
+  const names=L=>L.slice(0, 3).map(o=>o.d.name).join(", ")+(L.length>3 ? " and "+(L.length-3)+" more" : "");
+  const sum=withR=>{ const P=indeedPlan(xs, withR), no=P.add.filter(o=>o.st==="no").length;
+    return '<ul class="ind-l"><li><b>'+plural(P.add.length, "new applicant")+'</b>'+esc(" for Recruitment"+(no ? ", "+no+" of them as Not hired" : ""))+'</li>'
+      +(P.keep.length ? '<li>'+esc(P.keep.length+" already on Recruitment: anything missing is filled in")+'</li>' : '')
+      +(P.drv.length ? '<li>'+esc(P.drv.length+" already on the Drivers list ("+names(P.drv)+"): left as they are")+'</li>' : '')
+      +(P.skip.length ? '<li>'+esc(P.skip.length+" Indeed rejected: left out")+'</li>' : '')
+      +(P.dup ? '<li>'+esc(plural(P.dup, "applicant")+" listed twice in the file, added once")+'</li>' : '')+'</ul>'; };
+  dialog({title:"Add applicants from Indeed", ok:"Add them", kind:"dr-indeed", wide:true,
+    body:'<p class="ind-j">'+esc((jobs.length ? jobs.join(" · ")+" · " : "")+plural(xs.length, "applicant")+" in the file")+'</p>'
+      +(stores.length ? '<label class="fld ind-st" for="ind_store"><span class="fl">Which store are they for? <span class="req">*</span></span><select id="ind_store" name="store" class="inp">'
+        +'<option value="">Pick a store</option>'+stores.map(s=>'<option value="'+s.id+'"'+(s.id===pre ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'<option value="__none">No store yet</option></select></label>' : '')
+      +'<div id="indSum">'+sum(true)+'</div>'
+      +(nRej ? '<label class="ind-c"><input type="checkbox" name="rej" checked> '+esc("Add the ones Indeed rejected too, as Not hired ("+nRej+")")+'</label>' : '')
+      +'<p class="fhelp">Each comes with their phone, email, town, the day they applied, and their experience, education and screener answers. They go on Recruitment, not the Drivers list, until you move them to Lead. The file is read on this device only.</p>',
+    onOk:f=>{
+      const st=f.elements.store; if(st && !st.value){ return "Which store are these applicants for? Pick one, or No store yet."; }
+      const sid=st && st.value!=="__none" ? st.value : "", P=indeedPlan(xs, f.elements.rej ? f.elements.rej.checked : true), before=snap(), s=storeById(sid);
+      indeedApply(P, sid); S.ui.driverTab="hiring"; APU().tab=""; save(); render();
+      const msg=P.add.length ? plural(P.add.length, "applicant")+" added to Recruitment"+(s ? " for #"+s.num : "")+(P.keep.length ? ", "+P.keep.length+" updated" : "")
+        : P.keep.length ? P.keep.length+" on Recruitment updated: no one new" : "No one new: they’re all here already";
+      return ()=>toast(msg, {undo:()=>restore(before)});
+    }});
+  const F=$("#dlgF"); if(F) F.addEventListener("change", ev=>{ if(ev.target && ev.target.name==="rej") $("#indSum").innerHTML=sum(ev.target.checked); });
+}
+
+/* ---- what's done on the Recruitment tab and in an opened applicant ---- */
+function apAct(a, el, ev){
+  const v=el.dataset.v, ap=apById(v), inDlg=()=>dialog.active && dialog.active.kind==="ap-ap" ? $("#dlgF") : null;
+  /* a change typed in the opened applicant is kept before anything else is done */
+  const keepForm=()=>{ const f=inDlg(); if(f && ap){ const r=apSaveForm(f, ap); if(typeof r==="string"){ $("#dlgErr").textContent=r; return false; } } return true; };
+  switch(a){
+    case "ap-tab": APU().tab=v||""; APMAX=200; SELA.clear(); save(); apRedraw(); refocus('[data-act="ap-tab"][data-v="'+(v||"")+'"]'); break;
+    case "ap-clear": { const u=APU(); u.q=u.store=u.days=u.int=u.meets=""; u.qf={}; APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus("#apq"); break; }
+    case "ap-more": APMAX+=200; apRedraw(); break;
+    case "ap-filters": apFiltersDialog(); break;
+    case "ap-funset": { const u=APU(); if(v && v.indexOf("q:")===0) delete u.qf[v.slice(2)]; else if(["days","int","meets","store"].indexOf(v)>=0) u[v]=""; APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); break; }
+    case "ap-selclear": SELA.clear(); apSelSync(); refocus('#apBody input[data-apsel-all]'); break;
+    case "ap-blead": apBulk("lead"); break;
+    case "ap-bno": apBulk("no"); break;
+    case "ap-bopen": apBulk("open"); break;
+    case "ap-bmail": apBulk("mail"); break;
+    case "ap-bdel": apBulk("del"); break;
+    case "ap-add": apAddDialog(); break;
+    case "ap-open": apShow(v); break;
+    case "ap-call": if(ev) ev.preventDefault(); apCall(v); break;
+    case "ap-text": if(ev) ev.preventDefault(); if(!keepForm()) break; apSms(v); if(inDlg()){ dialog.active.close(); render(); } break;
+    case "ap-email": if(ev) ev.preventDefault(); if(!keepForm()) break; apEmail(v); break;
+    case "ap-driver": { if(!ap) break; if(!keepForm()) break; if(dialog.active) dialog.active.close(); const d=byId("driver", ap.driverId); save(); render(); if(d) openSheet("driver", d.id); break; }
+    case "ap-lead": case "ap-no": case "ap-reopen": {
+      if(!ap || !keepForm()) break;
+      const before=snap(); let d=null;
+      if(a==="ap-lead") d=apToLead(ap); else apSetSt(ap, a==="ap-no" ? "no" : "");
+      if(dialog.active) dialog.active.close(); save(); render();
+      toast(d ? ap.name+" moved to Lead: on the Drivers list now" : a==="ap-no" ? ap.name+" marked Not hired" : ap.name+" is back on Recruitment", {undo:()=>restore(before)});
+      break; }
+    case "ap-nocall": {
+      const n=+el.dataset.n, c=ap && ap.calls[n-1]; if(dialog.active) dialog.active.close(); if(!c) break;
+      ap.calls.splice(n-1, 1); touch(ap); save(); render(); toast("Call "+n+" taken off "+ap.name+"’s calls"); break; }
+    case "ap-del": {
+      if(!ap) break; if(dialog.active) dialog.active.close();
+      confirmBox("Delete "+ap.name+"?", "Their calls and notes go too. You can undo it right after.", "Delete", ()=>{ const before=snap(); S.applicants=S.applicants.filter(x=>x!==ap); save(); render(); toast(ap.name+" deleted", {undo:()=>restore(before)}); }, true);
+      break; }
+  }
+}
 /* "$1,234.56", "-100.00", "(100.00)": a number, or null for nothing */
 function bankNum(v){
   const s=String(v==null ? "" : v).trim().replace(/[−–]/g, "-"); if(!s) return null;   /* (1.45) a long minus is a minus */
@@ -19959,6 +20674,12 @@ function searchAll(q){
     if(hit([d.name, d.phone, fmtPhone(d.phone), phoneDigits(d.phone), d.email, d.city, d.state, d.state&&stateName(d.state), d.source, (d.cdl||{}).num, s&&"#"+s.num, s&&s.city].join(" ")))
       out.push({type:"driver", e:d, label:title("driver",d), sub:[stageOfE("driver", d).name, s ? storeName(s) : "", fmtPhone(d.phone)].filter(Boolean).join(" · ")});
   });
+  /* (1.49) an applicant on Recruitment (one moved to Lead is found as the driver they are now) */
+  S.applicants.filter(a=>a.st!=="lead").sort((a, b)=>natural(a.name, b.name)).forEach(a=>{
+    const s=storeById(a.storeId);
+    if(hit([a.name, a.phone, fmtPhone(a.phone), phoneDigits(a.phone), a.email, a.city, a.state, a.job, a.source, s&&"#"+s.num, s&&s.city].join(" ")))
+      out.push({type:"applicant", e:a, label:a.name, sub:["Recruitment", a.st==="no" ? "Not hired" : a.calls.length ? apCalled(a) : "Not called yet", fmtPhone(a.phone)].filter(Boolean).join(" · ")});
+  });
   S.trucks.slice().sort(SORT.truck).forEach(tk=>{
     if(hit([tk.unit, tk.ymm, tk.vendor, tk.branch, tk.vin, tk.plate, tk.ezpass, tk.location, tk.state, tk.state&&stateName(tk.state), configLabel(tk)].join(" ")))
       out.push({type:"truck", e:tk, label:title("truck",tk), sub:[configLabel(tk), stageOfE("truck", tk).name].filter(Boolean).join(" · ")});
@@ -20001,12 +20722,12 @@ function renderResults(q){
     box.innerHTML='<div class="none">Nothing matches “'+esc(q.trim())+'”.</div>';
     box.classList.add("on"); inp.removeAttribute("aria-activedescendant"); return;
   }
-  const names={route:"Routes", driver:"Drivers", truck:"Trucks", trailer:"Trailers", store:"Stores", doc:"Documents", task:"Tasks"};
+  const names={route:"Routes", driver:"Drivers", applicant:"Recruitment", truck:"Trucks", trailer:"Trailers", store:"Stores", doc:"Documents", task:"Tasks"};
   let h="", last="";
   results.forEach((r,i)=>{
     if(r.type!==last){ h+='<div class="grp" role="presentation">'+names[r.type]+'</div>'; last=r.type; }
-    const tone=r.type==="store" ? "slate" : r.type==="trailer" ? "teal" : r.type==="doc" ? docKind(r.e.kind)[2] : r.type==="task" ? (isLate(r.e) ? "red" : "blue") : stageOfE(r.type, r.e).tone;
-    const icon=r.type==="store" ? "store" : r.type==="trailer" ? "trailer" : r.type==="doc" ? (r.e.kind==="image" ? "image" : "note") : r.type==="task" ? "task" : FLOWS[r.type].icon;
+    const tone=r.type==="store" || r.type==="applicant" ? "slate" : r.type==="trailer" ? "teal" : r.type==="doc" ? docKind(r.e.kind)[2] : r.type==="task" ? (isLate(r.e) ? "red" : "blue") : stageOfE(r.type, r.e).tone;
+    const icon=r.type==="applicant" ? "driver" : r.type==="store" ? "store" : r.type==="trailer" ? "trailer" : r.type==="doc" ? (r.e.kind==="image" ? "image" : "note") : r.type==="task" ? "task" : FLOWS[r.type].icon;
     const lead=r.type==="driver" ? avatar(r.e,30) : '<span class="ri tone-'+tone+'" aria-hidden="true">'+ic(icon)+'</span>';
     h+='<div class="opt" role="option" id="res-'+i+'" data-res="'+i+'" aria-selected="'+(i===resIdx)+'">'+lead
       +'<span><b>'+esc(r.label)+'</b><small>'+esc(r.sub)+'</small></span></div>';
@@ -20022,7 +20743,8 @@ function closeResults(){
 function pickResult(i){
   const r=results[i]; if(!r) return;
   $("#q").value=""; closeResults(); $("#q").blur(); qShut();
-  if(r.type==="doc") openViewer(r.e); else if(r.type==="task") taskDialog(r.e, {day:r.day}); else if(r.type==="trailer") trailerDialog(r.e); else openSheet(r.type, r.e.id);
+  if(r.type==="applicant"){ S.ui.driverTab="hiring"; save(); const id=r.e.id; if(VIEW==="drivers"){ render(); apShow(id); } else { addEventListener("hashchange", ()=>setTimeout(()=>apShow(id), 0), {once:true}); go("drivers"); } }
+  else if(r.type==="doc") openViewer(r.e); else if(r.type==="task") taskDialog(r.e, {day:r.day}); else if(r.type==="trailer") trailerDialog(r.e); else openSheet(r.type, r.e.id);
 }
 function searchKey(ev){
   const n=results.length, q=$("#q");
@@ -20567,6 +21289,7 @@ if(window.ResizeObserver && $("header.top")) new ResizeObserver(noteTopHeight).o
 
 function onAct(el, ev){
   const a=el.dataset.act, v=el.dataset.v, t=sheet.type, e=sheet.open ? byId(sheet.type, sheet.id) : null;
+  if(a.indexOf("ap-")===0){ apAct(a, el, ev); return; }
   switch(a){
     case "undo": if(toast.undo){ const u=toast.undo; hideToast(); u(); } break;
     case "toast-act": if(toast.action){ const f=toast.action; hideToast(); f(); } break;
@@ -20654,7 +21377,7 @@ function onAct(el, ev){
       refocus('[data-act="'+a+'"][data-v="'+CSS.escape(v)+'"]'); break; }
     case "att-list": {
       const g=Object.keys(NEEDS).find(k=>NEEDS[k][v]); if(!g) break;
-      const u=LU(g); u.q=u.pick=u.stage=""; if(g!=="route") u.view=""; if(g==="truck") S.ui.truckTab=""; S.ui.stateFilter=""; NEED[g]=v; save();
+      const u=LU(g); u.q=u.pick=u.stage=""; if(g!=="route") u.view=""; if(g==="truck") S.ui.truckTab=""; if(g==="driver") S.ui.driverTab=""; S.ui.stateFilter=""; NEED[g]=v; save();
       go({route:"routes", driver:"drivers", truck:"trucks"}[g]); break; }
     case "need-clear": { const lt=TAB_TYPE[VIEW]; if(!lt) break; NEED[lt]=""; renderPage(); refocus("#lq"); break; }
     case "today-late": case "today-all": {
@@ -20748,6 +21471,8 @@ function onAct(el, ev){
     case "fc-copy": { const sc=fcById(v); if(sc) fcCopy(sc); break; }
     case "fc-del": { const sc=fcById(v); if(sc) fcDelete(sc); break; }
     /* the Trucks page's two tabs: its trucks, or the trailers */
+    case "driver-tab": S.ui.driverTab=v==="hiring" ? "hiring" : ""; lpClose(false); save(); renderTop(); renderPage(); refocus('[data-act="driver-tab"][data-v="'+(v==="hiring" ? "hiring" : "")+'"]'); break;
+    case "dr-indeed": indeedPick(); break;
     case "truck-tab": S.ui.truckTab=v||""; lpClose(false); save(); renderTop(); renderPage(); refocus('[data-act="truck-tab"][data-v="'+(v||"")+'"]'); break;
     case "load-example": loadExample(); break;
     case "clear-example": confirmBox("Clear the example data?", "Removes the example stores, routes, drivers, trucks, trailers, tasks and money. Anything you added yourself stays.", "Clear it", clearExample, true); break;
