@@ -3455,7 +3455,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   .op .rx-seg .seg-b + .seg-b{border-left:0}
   .op .rx-seg .seg-b[aria-pressed="true"]{padding:0 10px;background:rgba(255,255,255,.13);color:#fff;font-weight:600}
   .op .rx-seg .tcnt,.op .rx-seg .seg-b[aria-pressed="true"] .tcnt{background:rgba(255,255,255,.16);color:#fff}
-  .op .rx-seg + .rx-cash{margin-top:-12px}
+  .op .rx-seg + .rx-w > .rx-c1 > .rx-cash:first-child{margin-top:-12px}
   .rx-cash{margin:0 -10px;padding:12px 18px 40px;border-radius:0;background:var(--frame)}
   .rx-cash + .rx-sheet{margin:-36px -10px 0;padding:14px 18px 16px;border:0;border-radius:22px 22px 0 0}
   .rx-sheet .rx-pf > b{font-size:min(22px, 5.6vw)}
@@ -3468,6 +3468,27 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 @media (max-width:400px){ .op .rx-seg{gap:0;padding-left:10px;padding-right:10px} .op .rx-seg .seg-b{padding:0 5px;font-size:12.5px} .op .rx-seg .seg-b[aria-pressed="true"]{padding:0 9px} }
 @media (max-width:389px){ .rx-sheet .rx-pf > span{align-items:flex-start;min-height:2.5em;white-space:normal} }
 @media (max-width:359px){ .rx-cash .rx-big > b{font-size:38px} .rx-pair{column-gap:10px} }
+/* ---------- (1.48.1) on a computer (the owner, 2026-12-06: "why are they like this on the desktop app"): Driver pay, Week and
+   Settlements › Overview were a phone-wide column at the left, or stretched edge to edge. From 1240 wide each is two columns, as
+   Financials › Overview is: what it comes to on one side, the detail beside it. Narrower, they stack as before ---------- */
+.rx-w,.rx-c1,.rx-c2{display:contents}
+@media (min-width:1240px){
+  /* Driver pay: the payday on the left, staying in sight; the drivers beside it */
+  .dp-pg{grid-template-columns:minmax(300px,360px) minmax(0,1fr);max-width:1220px;align-items:start}
+  .dp-cash{position:sticky;top:calc(var(--top-h, 72px) + 16px)}
+  .dp-cash .dp-hl{flex-wrap:wrap}
+  /* Week: the numbers and the drivers on the left; the invoice and the money in and out beside them */
+  .wv-bar{max-width:1220px}
+  .wv{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);column-gap:16px;row-gap:10px;max-width:1220px;align-items:start}
+  .wv > *{grid-column:1}
+  .wv > .wv-side{grid-column:2;grid-row:1 / span 3}
+  .wv > .wv-grid{grid-column:1 / -1}
+  .wv-side .wv-pays{grid-template-columns:minmax(0,1fr)}
+  .wv-side .wv-pay:nth-child(2n){border-left:0} .wv-side .wv-pay + .wv-pay{border-top:1px solid var(--border-soft)}
+  /* Settlements: the summary and its figures on the left; what needs attention, what's coming and the differences beside them */
+  .rx-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:20px;align-items:start;max-width:1220px}
+  .rx-c1,.rx-c2{display:flex;flex-direction:column;gap:16px;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -3512,6 +3533,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.48.1",
+    "date": "2026-12-06",
+    "notes": [
+      "On a computer, Driver pay, Week and Settlements use the whole screen in two columns: what it comes to on one side and the detail beside it, instead of a narrow column at the left."
+    ]
+  },
   {
     "version": "1.48.0",
     "date": "2026-12-06",
@@ -14816,7 +14844,7 @@ function vOpsWeek(){
   const rt=r=>Math.round(r)===r ? usd(r) : money2(r), pct=plan ? Math.round(1000*o.routes/plan)/10 : 0, pc=pct>=90 ? "good" : pct>=75 ? "warn" : "bad";
   h+='<div class="wv">';
   /* the scoreboard */
-  h+='<section class="wv-c" aria-label="'+esc("The week of "+weekRange(mon))+'"><div class="wv-k">'
+  h+='<section class="wv-c wv-a" aria-label="'+esc("The week of "+weekRange(mon))+'"><div class="wv-k">'
     +'<div class="wv-kp"><span class="wv-lb">Revenue</span><b>'+usd(rev)+'</b><small>'+esc(!ivN ? "Nothing billed yet" : rates.length===1 ? plural(ivN, "route")+" × "+rt(rates[0]) : plural(ivN, "route")+" billed")+'</small></div>'
     +'<button type="button" class="wv-kp" data-act="wv-costs" data-v="'+mon+'" title="See every expense"><span class="wv-lb">Expenses'+ic("chevR")+'</span><b>'+usd(spent)+'</b><small>'+esc(est>=1 ? usd(est)+" estimated" : sofar ? "Recorded so far" : "Recorded")+'</small></button>'
     +'<div class="wv-kp"><span class="wv-lb">'+(est>=1 || sofar || wT.unpaid>=1 ? "Est. profit" : "Profit")+'</span><b class="'+(prof<0 ? "neg" : "pos")+'">'+usd(prof)+'</b>'
@@ -14826,7 +14854,7 @@ function vOpsWeek(){
     +(past.length ? '<button type="button" class="hlink" data-act="ops-goday" data-v="'+past[0]+'" title="Mark them on Today"><em>'+past.length+'</em> unmarked</button>' : '<span><em>0</em> unmarked</span>')
     +'<span><em class="'+(o.two ? "ext" : "")+'">'+o.two+'</em> extra</span></span></div>'+wvMarks(C0, 60, "wv-mk")+'</div></section>';
   /* the drivers */
-  h+='<section class="wv-c" aria-labelledby="wvDr"><div class="wv-ph"><h3 id="wvDr">Drivers</h3><span class="wv-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
+  h+='<section class="wv-c wv-b" aria-labelledby="wvDr"><div class="wv-ph"><h3 id="wvDr">Drivers</h3><span class="wv-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
     +'<button type="button" class="hlink" data-act="ops-who" data-v="'+mon+'">Swap driver</button></span></div>'
     +'<div role="table" aria-label="Drivers this week"><div class="wv-g h" role="row"><span role="columnheader">Driver</span><span class="n" role="columnheader">Routes</span><span class="n" role="columnheader">Extra</span><span class="n" role="columnheader">Missed</span><span class="n" role="columnheader">Revenue</span><span></span></div>'
     +W.rows.map(R=>{ const f=R.r.f, main=weekDriverOf(f, R.r.days), nm=weekDriverName(f, R.r.days), C=wvCount(R.xs.filter(Boolean), today), s=C.s;
@@ -14836,7 +14864,7 @@ function vOpsWeek(){
     +(W.rows.length>1 ? '<div class="wv-g t" role="row"><span class="wv-who">Total</span><span class="n">'+o.routes+'/'+plan+'</span><span class="n">'+o.two+'</span><span class="n">'+o.miss+'</span><span class="n rev">'+usd(o.billed)+'</span><span></span></div>' : '')+'</div></section>';
   /* billing and the next money in and out */
   const prs=opsPayWhen(mon, cos, W.all).concat([opsPayroll(mon)]).sort((a, b)=>(a.date||"").localeCompare(b.date||""));
-  h+='<section class="wv-c" aria-label="Billing and payments">'+ivs.filter(x=>x.iv.lines.length || x.rec).map(x=>{
+  h+='<section class="wv-c wv-side" aria-label="Billing and payments">'+ivs.filter(x=>x.iv.lines.length || x.rec).map(x=>{
       const when=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"}), st=x.rec ? ["good", x.rec.sent ? "Emailed "+when(x.rec.sent) : "Created "+when(x.rec.made||x.rec.updated||Date.now())] : ["attn", "Not created"];
       return '<div class="wv-inv"><div><b>'+esc(payerName(x.p))+' weekly invoice</b><span><em class="'+st[0]+'">'+esc(st[1])+'</em> · '+esc(plural(x.iv.routes, "route")+" · "+usd(x.iv.total)+" billed")+'</span></div>'
         +'<button type="button" class="btn sm'+(x.rec ? "" : " primary")+' wv-ivb" data-act="ops-invoice" data-v="'+esc(x.p)+'" data-w="'+mon+'">'+(x.rec ? "Open invoice" : "Create invoice")+'</button></div>'; }).join("")
@@ -14845,7 +14873,7 @@ function vOpsWeek(){
   h+='<div class="wv-c wv-more"><button type="button" class="wv-tog" data-act="wv-tog" data-v="wd" aria-expanded="'+!!u.wd+'">Daily breakdown'+ic("chevD")+'</button>'
     +'<button type="button" class="wv-tog" data-act="wv-tog" data-v="wg" aria-expanded="'+!!u.wg+'">Each day, by driver'+ic("chevD")+'</button></div>';
   /* each day: its routes done of planned, extra trips, missed, revenue; a tap opens it on Today */
-  h+='<section class="wv-c" aria-label="Each day"'+(u.wd ? '' : ' hidden')+'><div role="table" aria-label="Each day"><div class="wv-g h" role="row"><span role="columnheader">Day</span><span class="n" role="columnheader">Routes</span><span class="n" role="columnheader">Extra</span><span class="n" role="columnheader">Missed</span><span class="n" role="columnheader">Revenue</span><span></span></div>'
+  h+='<section class="wv-c wv-days" aria-label="Each day"'+(u.wd ? '' : ' hidden')+'><div role="table" aria-label="Each day"><div class="wv-g h" role="row"><span role="columnheader">Day</span><span class="n" role="columnheader">Routes</span><span class="n" role="columnheader">Extra</span><span class="n" role="columnheader">Missed</span><span class="n" role="columnheader">Revenue</span><span></span></div>'
     +W.days.map(iso=>{ const C=wvCount(W.all.filter(x=>x.iso===iso), today), s=C.s;
       return '<button type="button" class="wv-g wv-row'+(iso===today ? " today" : "")+'" role="row" data-act="ops-goday" data-v="'+iso+'" title="'+esc("Open "+fmtDay(iso, {weekday:"long", month:"short", day:"numeric"})+" on Today")+'">'
         +'<span class="wv-who"><b>'+esc(fmtDay(iso, {weekday:"short", month:"short", day:"numeric"}))+'</b>'+wvMarks(C, 24, "wv-ms")+'</span><span class="n">'+(C.plan ? s.routes+'/'+C.plan : 'Off')+'</span><span class="n'+(s.two ? "" : " dim")+'">'+(s.two || "–")+'</span>'
@@ -17341,7 +17369,7 @@ function vRxOver(bar){
   const nx=pk!=="*" ? paySchedule(pk).items.find(it=>it.kind==="pay" && !it.st && !it.held && it.date>=todayISO()) : null, title=pk==="*" ? "Every company’s statements" : payerName(pk)+"’s statements";
   const scope=plural(f.us.length, "statement")+(f.per ? ", "+lowFirst(f.per.length===7 ? rxMonth(f.per) : {"4w":"the last 4 weeks", "13w":"the last 13 weeks", year:"this year"}[f.per]) : "")+(nx ? " · next one "+fmtDay(nx.date, {weekday:"long", month:"short", day:"numeric"}) : "");
   /* the navy band: whose statements and Add a statement, then what's found short and not paid back, large */
-  let h='<div class="rx-cash"><div class="rx-hl"><span class="rx-who"><b>'+esc(title)+'</b><small>'+esc(scope)+'</small></span>'
+  let h='<div class="rx-w"><div class="rx-c1"><div class="rx-cash"><div class="rx-hl"><span class="rx-who"><b>'+esc(title)+'</b><small>'+esc(scope)+'</small></span>'
     +'<button type="button" class="btn primary rx-add" data-act="st-add">'+ic("upload")+'Add a statement</button></div>'
     +kt("found", "rx-big", '<span>Differences not paid back'+go+'</span>'+val(rcM(K.out), K.out>0 ? "bad" : "")+(fsub!=="None" ? '<small>'+esc(fsub)+'</small>' : ''))
     +'<p class="rx-say">'+say+'</p></div>';
@@ -17360,7 +17388,7 @@ function vRxOver(bar){
     +'<div class="rx-grp"><h3>Recovery</h3><div class="rx-rec">'
     +kt("recm", "rx-rf", '<span>Recovered this month</span>'+val(rcM(K.recM), K.recM>0 ? "good" : "")+'<small>Seen in the bank, or settled another way</small>')
     +kt("reca", "rx-rf", '<span>Recovered in all</span>'+val(rcM(K.recAll), K.recAll>0 ? "good" : "")+'<small>'+esc(plural(K.nRec, "dispute"))+'</small>')
-    +kt("avg", "rx-rf", '<span>Average time to resolve</span>'+val(K.avg==null ? "–" : plural(K.avg, "day"))+'<small>'+esc(K.avg==null ? "None resolved yet" : "Over "+plural(K.nAvg, "dispute"))+'</small>')+'</div></div></section>';
+    +kt("avg", "rx-rf", '<span>Average time to resolve</span>'+val(K.avg==null ? "–" : plural(K.avg, "day"))+'<small>'+esc(K.avg==null ? "None resolved yet" : "Over "+plural(K.nAvg, "dispute"))+'</small>')+'</div></div></section></div><div class="rx-c2">';
   h+='<section class="fo" aria-labelledby="rxNT"><div class="fo-h"><h2 id="rxNT">Needs attention</h2>'+(A.length ? '<span class="fo-tag">'+plural(A.length, "thing")+'</span>' : '')+'</div>'
     +(A.length ? '<p class="fo-x rx-sub">The most money first, the surest and the oldest before the rest. Hiding one for a week doesn’t change what’s owed.</p>'+rxAlertList(A, 8) : '<p class="fo-x">Nothing right now.</p>')+'</section>';
   /* (1.40) coming: each week run with no statement yet, what it should deposit and when */
@@ -17379,7 +17407,7 @@ function vRxOver(bar){
         return '<details class="rx-cat"><summary><span class="rx-cn">'+esc(c[1])+'</span><span class="rx-cv">'+(sure.length ? '<b class="bad">'+esc(rcM(sum(sure))+" found")+'</b>' : '')+(may.length ? '<b class="warn">'+esc(rcM(sum(may))+" possible")+'</b>' : '')+'</span>'+ic("chevD", "rx-chev")+'</summary>'
           +'<ul class="rx-cl2">'+xs.map(x=>'<li><button type="button" data-act="rx-open" data-v="'+esc(x.U.key)+'" data-k="'+esc(x.r.k)+'">'+rcChip(x.r.st)+'<span>'+esc(rxUnitWords(x.U)+", "+stFor(x.U.st)+(pk==="*" ? ", "+x.U.name : "")+": "+x.r.name)+(x.r.dp ? '<small>'+esc("Dispute "+x.r.dp.ref)+'</small>' : '')+'</span><em>'+esc(rcM(x.v))+'</em></button></li>').join("")+'</ul></details>'; }).join("")
       : '<p class="fo-x">None found on these statements.</p>')+'</section>';
-  return h;
+  return h+'</div></div>';
 }
 
 /* ---------- a statement's check: each kind of money, what's expected and shown, how it's worked out and the rule used; and what was
