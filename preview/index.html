@@ -3029,6 +3029,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.45.2",
+    "date": "2026-12-05",
+    "notes": [
+      "Toll report: each tag's tolls without the truck number or the driver's name, in the PDF and the Excel."
+    ]
+  },
+  {
     "version": "1.45.1",
     "date": "2026-12-05",
     "notes": [
@@ -17798,15 +17805,18 @@ function tollReportKeep(o){
 }
 function tollPeriod(o){ return fmtDay(o.R.mon, {month:"short", day:"numeric"})+" – "+fmtDay(addDays(o.R.mon, 5), {month:"short", day:"numeric", year:"numeric"}); }
 function tollFileName(o){ return safeFileName("Tolls "+o.no+" - "+o.billTo+" - "+tollPeriod(o)); }
-/* the tolls of a report, a section for each tag (its truck and route), and the late ones together */
+/* (1.45.2, the owner, 2026-12-05: "Please remove the driver name and truck # from the toll report for now") the report shows each tag and
+   its tolls, without the tag's truck or who drove that day. True puts them back on it */
+const TOLL_REP_WHO=false;
+/* the tolls of a report, a section for each tag (its truck and route when TOLL_REP_WHO), and the late ones together */
 function tollGroups(o){
   const by=new Map();
   o.R.own.forEach(x=>{ const k=x.rec.tag; if(!by.has(k)) by.set(k, []); by.get(k).push(x); });
   const sort=a=>a.sort((p, q)=>(p.t.day+(p.t.in||p.t.at)).localeCompare(q.t.day+(q.t.in||q.t.at)));
-  return {tags:[...by.keys()].sort(natural).map(k=>{ const xs=sort(by.get(k)), tk=xs[0].tk, row=xs.find(x=>x.row); return {tag:k, xs:xs, head:"E-ZPass tag "+k+(tk ? " · "+title("truck", tk) : "")+(row ? " · "+fName(row.row.f) : "")}; }), late:sort(o.R.late.slice())};
+  return {tags:[...by.keys()].sort(natural).map(k=>{ const xs=sort(by.get(k)), tk=xs[0].tk, row=xs.find(x=>x.row); return {tag:k, xs:xs, head:"E-ZPass tag "+k+(TOLL_REP_WHO && tk ? " · "+title("truck", tk) : "")+(TOLL_REP_WHO && row ? " · "+fName(row.row.f) : "")}; }), late:sort(o.R.late.slice())};
 }
 function tollReportHTML(o){
-  const G=tollGroups(o), drv=o.R.own.some(x=>tollDriverId(x)), dn=x=>{ const d=byId("driver", tollDriverId(x)); return d ? d.name : ""; };
+  const G=tollGroups(o), drv=TOLL_REP_WHO && o.R.own.some(x=>tollDriverId(x)), dn=x=>{ const d=byId("driver", tollDriverId(x)); return d ? d.name : ""; };
   const tr=(x, extra)=>'<tr><td>'+esc(fmtDay(x.t.day, {weekday:"short", month:"short", day:"numeric"}))+'</td><td>'+esc(tollWhen(x.t))+'</td><td>'+esc(tollWhere(x.t))+'</td><td>'+esc(tollWho(x.t.ag))+'</td>'+extra+'<td class="n">'+money2(x.t.amt)+'</td></tr>';
   const tags=new Set(o.R.own.concat(o.R.late).map(x=>x.rec.tag)).size;
   return '<div class="op-paper">'
@@ -17831,7 +17841,7 @@ function tollReportDoc(o){
 }
 /* the report as an Excel workbook, laid out like the invoice, its sums as formulas */
 function tollReportXlsx(o){
-  const W=xlsxCells(), str=W.str, nm=W.nm, merges=W.merges, G=tollGroups(o), drv=o.R.own.some(x=>tollDriverId(x)), dn=x=>{ const d=byId("driver", tollDriverId(x)); return d ? d.name : ""; };
+  const W=xlsxCells(), str=W.str, nm=W.nm, merges=W.merges, G=tollGroups(o), drv=TOLL_REP_WHO && o.R.own.some(x=>tollDriverId(x)), dn=x=>{ const d=byId("driver", tollDriverId(x)); return d ? d.name : ""; };
   const tags=new Set(o.R.own.concat(o.R.late).map(x=>x.rec.tag)).size;
   str("A1", o.title, 1); str("E1", "TOLLS", 2); merges.push("A1:D2", "E1:F2");
   str("A3", "Toll reimbursement · each E-ZPass toll on "+o.billTo+" routes, by tag and day, as E-ZPass charged it.", 3); merges.push("A3:F3");
