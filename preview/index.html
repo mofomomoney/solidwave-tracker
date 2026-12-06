@@ -1509,7 +1509,8 @@ button.zp-l{font:inherit;cursor:pointer}
 /* the Trucks page's two tabs (Trucks, Trailers); the one showing is underlined */
 .ptabs{display:flex;gap:2px;margin-bottom:12px;border-bottom:1px solid var(--border)}
 .ptab{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;margin-bottom:-1px;border-bottom:3px solid transparent;font-size:15px;font-weight:600;color:var(--text-dim);white-space:nowrap}
-.ptab:hover{color:var(--text);background:var(--surface-2)}
+/* (1.47) only with a mouse: a phone keeps a tapped button "hovered", and the open tab sat in a light box (the owner, 2026-12-06: "what is that") */
+@media (hover:hover){ .ptab:hover{color:var(--text);background:var(--surface-2)} }
 .ptab[aria-pressed="true"]{color:var(--accent-strong);border-bottom-color:var(--accent)}
 .ptab[aria-pressed="true"] .tcnt{background:var(--accent-soft);color:var(--accent-strong)}
 .ptab .tcnt.bad,.ptab[aria-pressed="true"] .tcnt.bad{background:var(--danger-soft);color:var(--danger)}
@@ -3324,6 +3325,74 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
   .bo-amt{font-size:40px} .bo-amt span{font-size:24px}
   .bo-acts .btn{padding:0 12px 0 9px;font-size:14px}
 }
+/* ---------- (1.47) Operations › Driver pay as the owner's approved mockup (2026-12-06), in the Financials design: the payday in a navy
+   band (the arrows, the pay schedule's button, what the payday comes to, then paid, outstanding and how many drivers); a white sheet under
+   it with a driver at a time: name and total, how they're paid and whether they're paid, the weeks on a thin line, then a small Mark paid
+   and Extra pay. On a phone Operations' tabs sit in the navy band, as Financials' do ---------- */
+.dp-pg{display:grid;gap:20px;max-width:760px;min-width:0}
+.dp-cash{padding:16px 20px 20px;border-radius:18px;background:var(--bo-hero);color:#fff}
+.dp-hl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;min-height:36px}
+.dp-nav{display:flex;align-items:center;min-width:0;margin-left:-8px}
+.dp-cash .dop-ar{width:34px;height:34px;margin:0;border-radius:50%;color:var(--bo-hero-t)}
+.dp-cash .dop-ar svg.i{width:18px;height:18px}
+@media (hover:hover){ .dp-cash .dop-ar:hover{background:rgba(255,255,255,.1);color:#fff} }
+.dp-pdl{padding:0 4px;font:600 15.5px/1.2 var(--sans);color:#fff;white-space:nowrap}
+.dp-sched{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px 0 13px;border-radius:17px;background:rgba(255,255,255,.11);font:500 14px var(--sans);color:#fff;white-space:nowrap}
+.dp-sched svg.i{width:14px;height:14px;color:var(--bo-hero-t)}
+@media (hover:hover){ .dp-sched:hover{background:rgba(255,255,255,.18)} }
+.dp-big{display:block;margin-top:10px;font:600 44px/1.05 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.dp-prov{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--bo-hero-t)}
+.dp-prov strong{font-weight:500;color:#fff}
+.dp-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(180,196,220,.17)}
+.dp-split span{display:block;font-size:13px;line-height:1.2;color:var(--bo-hero-t)}
+.dp-split b{display:block;margin-top:6px;font:600 19px/1 var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.dp-split b.warn{color:#FFB27A} .dp-split b.good{color:#7FE3AE}
+.dp-cash .dp-nx{margin:12px 0 0;text-align:left}
+.dp-cash .dp-nx .btn{background:rgba(255,255,255,.11);border-color:transparent;color:#fff}
+.dp-sheet{min-width:0;padding:6px 24px 14px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text)}
+.dp-sheet > .op-warn{margin:12px 0 4px}
+.dp-sheet > .wk-say{margin:14px 0}
+.dp-sheet .dp-l{margin:0}
+.dp-sheet .dp-r{padding:14px 0 13px;border-top:1px solid var(--border-soft)}
+.dp-sheet .dp-r:first-child{border-top:0}
+.dp-sheet .dp-h{align-items:flex-start;gap:12px;max-width:none}
+.dp-sheet .dp-nm{min-height:0;margin:-6px 0;padding:6px 0;font:600 16.5px/1.3 var(--sans);letter-spacing:-.01em;text-wrap:balance}
+.dp-sheet .dp-amt{font:600 19px/1.15 var(--sans);letter-spacing:-.015em;white-space:nowrap}
+.dp-rl{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:4px}
+.dp-sheet .dp-rl .dp-x{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.35;color:var(--text-muted)}
+.dp-st{flex:0 0 auto;font:600 13.5px var(--sans);color:var(--bo-out);white-space:nowrap}
+.dp-sheet .dp-rl .op-paid{flex:0 0 auto;gap:5px;font-size:13.5px;white-space:nowrap}
+.dp-sheet .dp-rl .op-paid svg.i{width:15px;height:15px}
+.dp-sheet .dp-w{max-width:none;margin:10px 0 0;padding:0 0 0 12px;border-left:2px solid var(--border-soft)}
+.dp-sheet .dp-w li{align-items:flex-start;padding:0;border:0;font-size:14px;line-height:1.3}
+.dp-sheet .dp-w li + li{margin-top:6px}
+.dp-sheet .dp-w li > span{min-width:0}
+.dp-sheet .dp-w .wn{display:block;font-weight:500;color:var(--text-dim)}
+.dp-sheet .dp-w .wd{display:block;margin-top:1px;font-size:13px;line-height:1.35;color:var(--text-muted)}
+.dp-sheet .dp-w li.no .wn,.dp-sheet .dp-w li.no .wd{display:inline}
+.dp-sheet .dp-w li > b{font-size:14.5px;font-weight:600}
+.dp-sheet .dp-w .hlink{min-height:0;font-size:14px}
+.dp-sheet .dp-f{gap:6px 10px;margin-top:10px}
+.dp-sheet .dp-mp{min-height:32px;padding:0 13px 0 10px;border-radius:16px}
+.dp-sheet .dp-xp{min-height:32px;font-size:14px}
+@media (max-width:760px){
+  /* Operations' tabs in the navy band, on one line, the open one underlined */
+  .ptabs.op-tabs{margin:-10px -10px 12px;padding:0 12px;background:var(--frame);border-bottom:1px solid rgba(180,196,220,.17)}
+  .ptabs.op-tabs .ptab{min-height:46px;margin-bottom:-1px;border-bottom:3px solid transparent;font-weight:500;color:var(--frame-text)}
+  .ptabs.op-tabs .ptab[aria-pressed="true"]{color:#fff;font-weight:600;border-bottom-color:#2E8DFF}
+  body:has(.dp-cash) .ptabs.op-tabs{margin-bottom:0}
+  body:has(.op-tabs) .ttl h1{font-size:26px;line-height:1.15}
+  body:has(.op-tabs) .ttl .sub{font-size:14px}
+  /* the payday: the navy band, edge to edge; the white sheet over its bottom edge */
+  .dp-pg{gap:0}
+  .dp-cash{margin:0 -10px;padding:14px 18px 44px;border-radius:0;background:var(--frame)}
+  .dp-cash + .dp-sheet{margin:-24px -10px 0;padding:6px 18px 16px;border:0;border-radius:22px 22px 0 0}
+  .dp-sheet .dp-f .btn.sm,.dp-sheet .dp-f .hlink{min-height:36px}
+  .dp-sheet .dp-nm{margin:-9px 0;padding:9px 0;font-size:16.5px}
+}
+@media (max-width:359px){ .dp-big{font-size:40px} .dp-split b{font-size:17px} }
+/* the tabs in the navy band, under a mouse: a faint light behind, the word white */
+@media (max-width:760px) and (hover:hover){ .ptabs.mn-tabs .ptab:hover,.ptabs.op-tabs .ptab:hover{background:rgba(255,255,255,.07);color:#fff} }
 </style>
 </head>
 <body>
@@ -3368,6 +3437,13 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.47.0",
+    "date": "2026-12-06",
+    "notes": [
+      "Operations › Driver pay is redone in the Financials design: the payday at the top with its arrows and a small pay schedule button, what the payday comes to in large type with paid and outstanding apart, and under it each driver in a compact block: their total, how they're paid and whether they're paid, each week of the pay period with days, trips and missed days, and a small Mark paid and Extra pay. On a phone, Operations' tabs sit in the navy band, and the open tab no longer shows a light box behind it."
+    ]
+  },
   {
     "version": "1.46.1",
     "date": "2026-12-06",
@@ -14006,8 +14082,7 @@ function vOps(){
 }
 function opsTop(){
   const u=OU();
-  if(u.tab==="pay"){ if(!payPlan()) return "Driver pay: set your payday"; const per=dpPer(), rows=payRows(per.from, per.to);
-    return ["Payday "+fmtDay(per.pay, {weekday:"long", month:"short", day:"numeric"}), usd(rows.reduce((n, x)=>n+payOwed(x), 0))+" to "+plural(rows.length, "driver")].join(" · "); }
+  if(u.tab==="pay"){ if(!payPlan()) return "Driver pay: set your payday"; return fmtDay(todayISO(), {weekday:"long", month:"long", day:"numeric", year:"numeric"}); }
   if(u.tab==="week"){ const mon=opsWeek(), o=opsSum(opsWeekRows(mon).all); return ["Week of "+weekRange(mon), plural(o.routes, "route")+" marked", usd(o.billed)+" billed"].join(" · "); }
   if(u.tab==="tolls"){ const mon=opsWeek(), xs=ledger(mon).tolls; return ["Week of "+weekRange(mon), plural(xs.length, "toll"), money2(zp2(xs.reduce((n, x)=>n+x.t.amt, 0)))].join(" · "); }
   if(u.tab==="settle"){
@@ -14748,15 +14823,19 @@ function vOpsDriverPay(){
   const today=todayISO(), P=payPlan(), per=dpPer(), up=nextPayday(today), rows=payRows(per.from, per.to), hol=holidayOf(per.pay), n=dayDiff(today, per.pay);
   const weeks=[]; for(let m=per.from; m<=per.to; m=addDays(m, 7)) weeks.push(m);
   const tot=rows.reduce((a, x)=>a+payOwed(x), 0), due=rows.reduce((a, x)=>a+payDue(x), 0);
-  const when=n===0 ? "Today" : n===1 ? "Tomorrow" : n>1 ? "In "+n+" days" : n===-1 ? "Yesterday" : -n+" days ago";
-  const t=(lbl, val, cls)=>'<div class="wk-n"><span>'+lbl+'</span><b'+(cls ? ' class="'+cls+'"' : '')+'>'+val+'</b></div>';
-  let h='<div class="dop-w"><section class="dop dp" aria-labelledby="dpT"><div class="dop-h"><h2 id="dpT">Driver pay</h2></div>'
-    +'<div class="dop-day"><button type="button" class="dop-ar" data-act="dp-pay" data-v="-1" aria-label="Payday before">'+ic("chevL")+'</button>'
-    +'<span class="dp-dl"><b>'+esc("Payday "+fmtDay(per.pay, {weekday:"long", month:"short", day:"numeric"}))+'</b><small>'+esc(when+(hol ? " · "+hol : "")+" · for "+periodLabel(per))+'</small></span>'
-    +'<button type="button" class="dop-ar" data-act="dp-pay" data-v="1" aria-label="Payday after">'+ic("chevR")+'</button></div>'
+  const when=n===0 ? "payday today" : n===1 ? "payday tomorrow" : n>1 ? "payday in "+n+" days" : n===-1 ? "payday was yesterday" : "payday was "+(-n)+" days ago";
+  /* (1.47, the owner's approved mockup of 2026-12-06) the payday in the navy band: the arrows, the pay schedule's button (it was a sentence
+     and "Change paydays"), what the payday comes to, then paid, outstanding and how many drivers */
+  let h='<div class="dp-pg"><div class="dp-cash"><h2 id="dpT" class="sr">Driver pay</h2>'
+    +'<div class="dp-hl"><span class="dp-nav"><button type="button" class="dop-ar" data-act="dp-pay" data-v="-1" aria-label="Payday before">'+ic("chevL")+'</button>'
+    +'<b class="dp-pdl">'+esc("Payday "+fmtDay(per.pay, {weekday:"short", month:"short", day:"numeric"}))+'</b>'
+    +'<button type="button" class="dop-ar" data-act="dp-pay" data-v="1" aria-label="Payday after">'+ic("chevR")+'</button></span>'
+    +'<button type="button" class="dp-sched" data-act="ops-paysched" title="Change paydays" aria-label="'+(P.every===1 ? "Paid every week" : "Paid every two weeks")+': change paydays">'+(P.every===1 ? "Every week" : "Every 2 weeks")+ic("chevD")+'</button></div>'
+    +'<b class="dp-big">'+esc(usd(tot))+'</b>'
+    +'<p class="dp-prov">Accrued for <strong>'+esc(periodLabel(per))+'</strong> · '+esc(when+(hol ? " · "+hol : ""))+'</p>'
+    +'<div class="dp-split"><div><span>Paid</span><b>'+esc(usd(Math.max(0, tot-due)))+'</b></div><div><span>Outstanding</span><b'+(due>0.5 ? ' class="warn"' : rows.length ? ' class="good"' : '')+'>'+esc(usd(due))+'</b></div><div><span>Drivers</span><b>'+rows.length+'</b></div></div>'
     +(per.pay!==up ? '<p class="dp-nx"><button type="button" class="btn sm" data-act="dp-pay" data-v="0">'+ic("calendar")+'Next payday</button></p>' : '')
-    +'<div class="wk-ns m">'+t("Pay for this payday", usd(tot))+t("Still to pay", usd(due), due>0.5 ? "warn" : rows.length ? "good" : "")+t("Drivers", rows.length)+'</div>'
-    +'<p class="wk-say">'+esc((P.every===1 ? "Every week" : "Every two weeks")+": a payday pays for the "+(P.every===1 ? "week" : "two weeks")+" before its week.")+' <button type="button" class="hlink" data-act="ops-paysched">Change paydays</button></p>';
+    +'</div><section class="dp-sheet" aria-labelledby="dpT">';
   /* the payday before, still not all paid */
   if(per.pay===up){ const pv=payPeriodOf(addDays(per.from, -1)), pr=payRows(pv.from, pv.to), pd=pr.reduce((a, x)=>a+payDue(x), 0), who=pr.filter(x=>payDue(x)>0.005).length;
     if(pd>0.5) h+='<p class="op-warn">'+ic("alert")+'<span>'+esc("Payday "+fmtDay(pv.pay, {weekday:"long", month:"short", day:"numeric"})+": "+usd(pd)+" still to pay to "+plural(who, "driver")+".")+' <button type="button" class="hlink" data-act="dp-pay" data-v="-1">See it</button></span></p>'; }
@@ -14764,22 +14843,24 @@ function vOpsDriverPay(){
   h+='<ul class="dp-l">';
   rows.forEach(x=>{
     const take=x.take.reduce((a, e)=>a+num(e.amount), 0), dx=payDue(x), part=x.paidN && (x.rest||0)>0.005, late=x.paidN && dx>0, ov=take-x.pay-payExtra(x);
+    /* each week of the pay period on a thin line: its days, trips, missed and not marked, and its pay; a week not started yet on one line */
     const wl=weeks.map(m=>{
-      const W=x.wk[m]||{days:0, two:0, miss:0, todo:0, pay:0}, fut=m>today, cur=!fut && today<=addDays(m, 6);
+      const W=x.wk[m]||{days:0, two:0, miss:0, todo:0, pay:0}, fut=m>today, cur=!fut && today<=addDays(m, 6), lbl=esc("Week of "+fmtDay(m, {month:"short", day:"numeric"}))+(cur ? ", so far" : "");
+      if(fut && !W.pay) return '<li class="no"><span><span class="wn">'+lbl+'</span> <span class="wd">Not started yet</span></span></li>';
       const bits=fut ? ["Not started yet"] : [W.days ? esc(plural(W.days, "day")) : "No days"].concat(W.two ? [esc(tripWords(W.two, W.big))] : [], W.miss ? ['<em class="bad">'+W.miss+' missed</em>'] : [], W.todo ? ['<em class="warn">'+W.todo+' not marked</em>'] : []);
-      return '<li><span><span class="wn">'+esc("Week of "+fmtDay(m, {month:"short", day:"numeric"}))+(cur ? ", so far" : "")+'</span> <span class="wd">'+bits.join(" · ")+'</span></span><b>'+(fut && !W.pay ? "" : usd(W.pay))+'</b></li>';
+      return '<li><span><span class="wn">'+lbl+'</span> <span class="wd">'+bits.join(" · ")+'</span></span><b>'+usd(W.pay)+'</b></li>';
     }).join("")
       /* each extra pay is a link: change its amount, what it's for or the pay period it goes with, or delete it */
       +x.extra.map(e=>'<li><span><button type="button" class="hlink" data-act="ops-extra-e" data-v="'+esc(e.id)+'" title="Change or delete this extra pay">'+esc("Extra pay"+(String(e.note||"").trim() ? ": "+String(e.note).trim() : ""))+'</button></span><b>'+usd(num(e.amount))+'</b></li>').join("")
       +x.take.map(e=>'<li class="tk"><span>'+esc("Taken out of pay: "+(e.carry ? "left from the payday before" : lowFirst(costLabel(e.type))))+'</span><b>'+usd(num(e.amount))+'</b></li>').join("");
-    /* their name and what they're owed; the weeks; then paid or Mark paid, Extra pay and how they're paid, on one line */
+    /* their name and what they're owed; how they're paid and whether they're paid; the weeks; then Mark paid and Extra pay, small */
     h+='<li class="dp-r"><div class="dp-h"><button type="button" class="dp-nm" data-open="driver:'+x.d.id+'">'+esc(x.d.name)+'</button><b class="dp-amt">'+usd(payOwed(x))+'</b></div>'
+      +'<div class="dp-rl"><span class="dp-x">'+esc(payRule(x.d)+(ov>0.005 ? " · "+usd(ov)+" more taken out than their pay: it comes out of the next payday" : ""))+'</span>'
+      +(x.paidN ? '<span class="op-paid">'+ic("checkCircle")+'Paid '+esc((part ? usd(x.paid)+" " : "")+fmtDay(x.paidOn, {month:"short", day:"numeric"}))+'</span>' : dx>0.005 ? '<span class="dp-st">Not paid</span>' : '')+'</div>'
       +'<ul class="dp-w">'+wl+'</ul>'
-      +'<div class="dp-f">'+(x.paidN ? '<span class="op-paid">'+ic("checkCircle")+'Paid '+esc((part ? usd(x.paid)+" " : "")+fmtDay(x.paidOn, {month:"short", day:"numeric"}))+'</span>' : '')
-      +(late ? '<span class="op-tag">'+ic("clock")+esc(usd(dx)+(part ? " still to pay" : " extra still to pay"))+'</span>' : '')
-      +(!x.paidN || late ? '<button type="button" class="btn sm'+(per.pay<=today ? " primary" : "")+'" data-act="ops-paid" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("check")+(part ? 'Pay the rest' : 'Mark paid')+'</button>' : '')
-      +'<button type="button" class="hlink" data-act="ops-extra" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("plus")+'Extra pay</button>'
-      +'<span class="dp-x">'+esc(payRule(x.d)+(ov>0.005 ? " · "+usd(ov)+" more taken out than their pay: it comes out of the next payday" : ""))+'</span></div></li>';
+      +'<div class="dp-f">'+(late ? '<span class="op-tag">'+ic("clock")+esc(usd(dx)+(part ? " still to pay" : " extra still to pay"))+'</span>' : '')
+      +(!x.paidN || late ? '<button type="button" class="btn sm dp-mp'+(per.pay<=today ? " primary" : "")+'" data-act="ops-paid" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("check")+(part ? 'Pay the rest' : 'Mark paid')+'</button>' : '')
+      +'<button type="button" class="hlink dp-xp" data-act="ops-extra" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("plus")+'Extra pay</button></div></li>';
   });
   return h+'</ul></section></div>';
 }
