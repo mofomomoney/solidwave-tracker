@@ -3029,6 +3029,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.45.3",
+    "date": "2026-12-05",
+    "notes": [
+      "On a phone, Save as PDF on the invoice and the toll report now makes the PDF and opens the share sheet: Save to Files, Mail, Messages or Print. Before, nothing came up."
+    ]
+  },
+  {
     "version": "1.45.2",
     "date": "2026-12-05",
     "notes": [
@@ -14570,7 +14577,7 @@ function invoiceDialog(pk, mon){
     +calc.todo.slice(0, 4).map(t=>fmtDay(t.iso)+" "+(t.name ? shortName({name:t.name}) : "")).join(", ")+(calc.todo.length>4 ? " and more" : "")+".")+'</p>' : '';
   dialog({title:payerName(pk)+"’s invoice · week of "+weekRange(mon), ok:mail ? "Email it to "+payerName(pk) : "Save as Excel", cancel:"Close", kind:"ops-invoice", cls:"opinv",
     extra:mail ? '<button type="button" class="btn left" data-inv="xlsx">'+ic("download")+'Save as Excel</button><button type="button" class="btn" data-inv="pdf">'+ic("download")+'Save as PDF</button>'
-      : '<button type="button" class="btn left" data-inv="print">'+ic("download")+'Print or save as PDF</button>',
+      : '<button type="button" class="btn left" data-inv="print">'+ic("download")+(pdfHere() ? 'Save as PDF' : 'Print or save as PDF')+'</button>',
     body:todo+'<div class="two">'+mnFld("iv_no", "Invoice number", '<input id="iv_no" name="no" class="inp" autocomplete="off" value="'+esc(no)+'">')
       +mnFld("iv_day", "Issue date", '<input id="iv_day" name="issued" type="date" class="inp" value="'+esc(had && had.issued ? had.issued : today)+'">')+'</div>'
       +'<div class="two">'+mnFld("iv_to", "Bill to", '<input id="iv_to" name="billTo" class="inp" autocomplete="off" value="'+esc(py.billTo || payerName(pk))+'" placeholder="Their company’s name">')
@@ -14607,6 +14614,7 @@ function invoiceKeep(inv, sent){
 }
 async function invoiceOut(kind, inv){
   const name=invFileName(inv);
+  if(kind==="print" && pdfHere()){ pdfShare(pdfwPaper(invoiceHTML(inv), name), name+".pdf"); return; }
   if(kind==="print"){
     const fr=document.createElement("iframe"); fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
     fr.srcdoc=invoiceDoc(inv); document.body.appendChild(fr);
@@ -17765,7 +17773,7 @@ function tollReportDialog(pk, mon){
   const no=had ? had.no : String(Math.max(1, parseInt(s.next, 10) || 1));
   const read=f=>({R:R, no:f.elements.no.value.trim(), billTo:f.elements.billTo.value.trim() || name, issued:todayISO(),
     title:String(s0.title || coName() || s0.company || "").toUpperCase(), company:s0.company || ""}), noName="Put your company’s name in Settings › Your company first: it’s the report’s heading.";
-  dialog({title:name+"’s toll report · week of "+weekRange(mon), ok:desk ? "Save as PDF" : "Print or save as PDF", cancel:"Close", kind:"zp-report", cls:"opinv",
+  dialog({title:name+"’s toll report · week of "+weekRange(mon), ok:desk || pdfHere() ? "Save as PDF" : "Print or save as PDF", cancel:"Close", kind:"zp-report", cls:"opinv",
     extra:'<button type="button" class="btn left" data-zpr="xlsx">'+ic("download")+'Save as Excel</button>',
     body:(R.late.length ? '<p class="fhelp">'+esc(plural(R.late.length, "toll")+" from earlier weeks came in after "+(R.late.length===1 ? "its week’s report was" : "their weeks’ reports were")+" made, so "+(R.late.length===1 ? "it’s" : "they’re")+" on this one.")+'</p>' : '')
       +(had ? '<p class="fhelp">'+esc("Report "+had.no+" was made "+fmtDay(isoOf(new Date(had.made)), {month:"short", day:"numeric"})+". Saving it again keeps its number.")+'</p>' : '')
@@ -17867,6 +17875,7 @@ function tollReportXlsx(o){
 }
 async function tollReportOut(kind, o, before){
   const name=tollFileName(o), undo=before ? {undo:()=>restore(before)} : {};
+  if(kind==="print" && pdfHere()){ toast("Toll report "+o.no+" made: "+plural(o.R.n, "toll")+", "+money2(o.R.total), Object.assign({long:true}, undo)); pdfShare(pdfwPaper(tollReportHTML(o), name), name+".pdf"); return; }
   if(kind==="print"){
     const fr=document.createElement("iframe"); fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
     fr.srcdoc=tollReportDoc(o); document.body.appendChild(fr);
@@ -18956,6 +18965,87 @@ async function docDownload(d){
 }
 /* the name it was really saved as, ending and all (it may have been typed over in the Save window) */
 function savedToast(path, name){ toast("Saved “"+(String(path||"").split(/[\\/]/).pop() || name)+"”", {action:{label:"Show in folder", fn:()=>DESK.showFile(path)}}); }
+/* ---------- (1.45.3, the owner, 2026-12-05: "On the phone when I click create pdf nothing comes up") a phone doesn't print a page it
+   isn't showing, so there the invoice and the toll report are drawn into a PDF file right here, from the same page the app shows (its
+   heading, details, tables and totals), and handed to the phone's share sheet: Save to Files, Mail, Messages, Print ---------- */
+function pdfHere(){ return !(DESK && DESK.pdf) && (matchMedia("(pointer:coarse)").matches || PHONE.matches); }
+/* the widths of Helvetica's letters (of 1000), from the space to the tilde, then Helvetica Bold's */
+const PDFW_N=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const PDFW_B=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const PDFW_X={8211:[150,556,556], 8212:[151,1000,1000], 8217:[146,222,278], 8216:[145,222,278], 8220:[147,333,500], 8221:[148,333,500], 8226:[149,350,350], 8230:[133,1000,1000], 183:[183,278,278], 215:[215,584,584], 160:[32,278,278], 8722:[45,333,333], 8239:[32,278,278], 8201:[32,278,278]};
+function pdfwCode(ch){ const c=ch.charCodeAt(0); if(c>=32 && c<127) return c; if(PDFW_X[c]) return PDFW_X[c][0]; return c>=161 && c<=255 ? c : 63; }
+function pdfwW(s, size, bold, sp){ let w=0; for(const ch of String(s)){ const c=ch.charCodeAt(0), x=PDFW_X[c]; w+=c>=32 && c<127 ? (bold ? PDFW_B : PDFW_N)[c-32] : x ? x[bold ? 2 : 1] : 556; } return w*size/1000+(sp||0)*String(s).length; }
+function pdfwEsc(s){ let o=""; for(const ch of String(s)){ const c=pdfwCode(ch); o+=c===40 || c===41 || c===92 ? "\\"+String.fromCharCode(c) : c<32 || c>126 ? "\\"+c.toString(8).padStart(3, "0") : String.fromCharCode(c); } return o; }
+/* a page the app draws (.op-paper: heading, a line under it, details in two columns, tables with a dark header row, totals, the small
+   print) as a letter-size PDF, a new page with the table's header again when it runs over */
+function pdfwPaper(html, title){
+  const P=new DOMParser().parseFromString('<div>'+html+'</div>', "text/html").querySelector(".op-paper"); if(!P) return null;
+  const W=612, H=792, M=40, CW=W-2*M, pages=[], f=n=>(Math.round(n*100)/100).toString();
+  const NAVY="0.043 0.122 0.267", BLUE="0 0.275 0.761", GRAY="0.29 0.333 0.408", INK="0.09 0.125 0.184", LINE="0.89 0.91 0.937", SUB="0.949 0.961 0.976";
+  let ops=[], y=H-M;
+  const txt=(s, x, yy, size, bold, rgb, sp)=>ops.push("BT /"+(bold ? "F2" : "F1")+" "+size+" Tf "+(sp ? sp+" Tc " : "0 Tc ")+rgb+" rg "+f(x)+" "+f(yy)+" Td ("+pdfwEsc(s)+") Tj ET");
+  const box=(x, yy, w, h, rgb)=>ops.push(rgb+" rg "+f(x)+" "+f(yy)+" "+f(w)+" "+f(h)+" re f");
+  const rule=(x1, yy, x2, lw, rgb)=>ops.push(lw+" w "+rgb+" RG "+f(x1)+" "+f(yy)+" m "+f(x2)+" "+f(yy)+" l S");
+  const fit=(s, max, size, bold)=>{ s=String(s||""); if(pdfwW(s, size, bold)<=max) return s; while(s.length>1 && pdfwW(s+"…", size, bold)>max) s=s.slice(0, -1); return s.replace(/\s+$/, "")+"…"; };
+  const wrap=(s, max, size, bold)=>{ const out=[]; let cur=""; String(s||"").split(/\s+/).filter(Boolean).forEach(w=>{ const t=cur ? cur+" "+w : w; if(pdfwW(t, size, bold)<=max || !cur) cur=t; else { out.push(cur); cur=w; } }); if(cur) out.push(cur); return out; };
+  const page=()=>{ pages.push(ops); ops=[]; y=H-M; };
+  const clean=t=>String(t||"").replace(/\s+/g, " ").trim();
+  [...P.children].forEach(el=>{
+    const cl=el.classList;
+    if(cl.contains("iv-ph")){ const b=el.querySelector("b"), sp=el.querySelector("span"), size=16;
+      y-=size; txt(clean(b && b.textContent), M, y, size, true, NAVY, 0.8); if(sp){ const t=clean(sp.textContent); txt(t, M+CW-pdfwW(t, size, true, 1.9)+1.9, y, size, true, BLUE, 1.9); }
+      y-=9; rule(M, y, M+CW, 2.2, BLUE); y-=14; return; }
+    if(cl.contains("iv-sub") || cl.contains("iv-fine")){ const size=cl.contains("iv-fine") ? 8.5 : 9; if(cl.contains("iv-fine")) y-=6;
+      wrap(clean(el.textContent), CW, size, false).forEach(l=>{ if(y-size-3<M) page(); y-=size+2.5; txt(l, M, y, size, false, GRAY); }); y-=7; return; }
+    if(cl.contains("iv-meta")){ const items=[...el.children].map(d=>{ const i=d.querySelector("i"), lab=clean(i && i.textContent); return [lab, clean(d.textContent).slice(lab.length).trim()]; }), half=(CW-24)/2;
+      for(let k=0; k<items.length; k+=2){ if(y-14<M) page(); y-=12.5; [items[k], items[k+1]].forEach((it, j)=>{ if(!it) return; const x=M+j*(half+24); txt(fit(it[0], 92, 8.5, true), x, y, 8.5, true, GRAY); txt(fit(it[1], half-98, 9.5, false), x+98, y, 9.5, false, INK); }); }
+      y-=12; return; }
+    if(cl.contains("iv-sec")){ if(y-40<M) page(); y-=(cl.contains("zp") ? 8 : 2)+9; txt(clean(el.textContent), M, y, 9, true, NAVY); y-=6; return; }
+    if(el.tagName==="TABLE"){
+      const hs=[...el.querySelectorAll("thead th")].map(th=>({t:clean(th.textContent), r:th.classList.contains("n")})), n=hs.length; if(!n) return;
+      const rows=[...el.querySelectorAll("tbody tr")].map(tr=>({sub:tr.classList.contains("zp-sub"), cells:[...tr.children].map(td=>({t:clean(td.textContent), span:+td.getAttribute("colspan")||1, r:td.classList.contains("n")}))}));
+      /* each column as wide as what's in it, then fitted to the page: the words give way, the amounts don't */
+      const need=hs.map(h=>pdfwW(h.t, 8.5, true)+12);
+      rows.forEach(r=>{ let c=0; r.cells.forEach(cell=>{ if(cell.span===1 && c<n) need[c]=Math.max(need[c], pdfwW(cell.t, 9, r.sub)+12); c+=cell.span; }); });
+      const num=hs.map(h=>h.r), fixed=need.reduce((s, w, i)=>s+(num[i] ? w : 0), 0), flex=need.reduce((s, w, i)=>s+(num[i] ? 0 : w), 0), room=Math.max(40, CW-fixed);
+      const ws=need.map((w, i)=>num[i] ? w : flex ? w*room/flex : w), sc=ws.reduce((s, w)=>s+w, 0)>CW ? CW/ws.reduce((s, w)=>s+w, 0) : 1; for(let i=0; i<n; i++) ws[i]*=sc;
+      const xs=ws.map((w, i)=>M+ws.slice(0, i).reduce((s, v)=>s+v, 0));
+      const head=()=>{ y-=16; box(M, y, CW, 16, NAVY); hs.forEach((h, i)=>{ const t=fit(h.t, ws[i]-12, 8.5, true); txt(t, h.r ? xs[i]+ws[i]-6-pdfwW(t, 8.5, true) : xs[i]+6, y+5, 8.5, true, "1 1 1"); }); };
+      if(y-32<M) page(); head();
+      rows.forEach(r=>{
+        if(y-14<M){ page(); head(); }
+        y-=14; if(r.sub) box(M, y, CW, 14, SUB);
+        let c=0; r.cells.forEach(cell=>{ if(c>=n) return; const w=ws.slice(c, c+cell.span).reduce((s, v)=>s+v, 0), right=cell.r || (cell.span===1 && num[c]), t=fit(cell.t, w-12, 9, r.sub);
+          txt(t, right ? xs[c]+w-6-pdfwW(t, 9, r.sub) : xs[c]+6, y+4, 9, r.sub, r.sub ? NAVY : INK); c+=cell.span; });
+        rule(M, y, M+CW, 0.6, LINE); });
+      y-=6; return; }
+    if(cl.contains("iv-tot")){ const ts=[...el.children].map(s=>clean(s.textContent)).filter(Boolean); if(y-24<M) page(); y-=16;
+      let x=M+CW; ts.slice().reverse().forEach(t=>{ const w=pdfwW(t, 10.5, true); txt(t, x-w, y, 10.5, true, NAVY); x-=w+22; }); y-=4; return; }
+    const t=clean(el.textContent); if(t) wrap(t, CW, 9, false).forEach(l=>{ if(y-12<M) page(); y-=11.5; txt(l, M, y, 9, false, INK); });
+  });
+  pages.push(ops);
+  /* the file: a catalog, its pages, the two fonts, and each page's drawing */
+  const objs=[], add=s=>{ objs.push(s); return objs.length; }, cat=add(""), pgs=add(""), f1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"), f2=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"), kids=[];
+  pages.forEach(o=>{ const s=o.join("\n"), c=add("<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream"); kids.push(add("<< /Type /Page /Parent "+pgs+" 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 "+f1+" 0 R /F2 "+f2+" 0 R >> >> /Contents "+c+" 0 R >>")); });
+  objs[cat-1]="<< /Type /Catalog /Pages "+pgs+" 0 R >>"; objs[pgs-1]="<< /Type /Pages /Kids ["+kids.map(k=>k+" 0 R").join(" ")+"] /Count "+kids.length+" >>";
+  const info=add("<< /Title ("+pdfwEsc(title||"")+") /Producer (SolidWave Tracker) >>");
+  let out="%PDF-1.4\n%âãÏÓ\n"; const at=[];
+  objs.forEach((o, i)=>{ at.push(out.length); out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"; });
+  const xr=out.length; out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+at.map(n=>String(n).padStart(10, "0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(objs.length+1)+" /Root "+cat+" 0 R /Info "+info+" 0 R >>\nstartxref\n"+xr+"\n%%EOF\n";
+  const b=new Uint8Array(out.length); for(let i=0; i<out.length; i++) b[i]=out.charCodeAt(i) & 255; return b;
+}
+/* the PDF to the phone's share sheet (a fresh tap asked for if the phone wants one), or saved where it can't share */
+function pdfShare(bytes, name){
+  if(!bytes){ toast("Couldn’t make the PDF. Use Save as Excel instead.", {long:true}); return; }
+  const blob=new Blob([bytes], {type:"application/pdf"}), file=new File([blob], name, {type:"application/pdf"});
+  if(navigator.canShare && navigator.share && navigator.canShare({files:[file]})){
+    const send=()=>navigator.share({files:[file], title:name}).catch(err=>{
+      if(err && err.name==="NotAllowedError") toast("“"+name+"” is ready.", {long:true, action:{label:"Share it", fn:send}});
+      else if(err && err.name!=="AbortError"){ fileOut(blob, name); toast("Saved “"+name+"”"); } });
+    send(); return;
+  }
+  fileOut(blob, name); toast("Saved “"+name+"”");
+}
 function fileOut(blob, name){
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
