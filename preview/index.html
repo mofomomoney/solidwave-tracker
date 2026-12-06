@@ -413,6 +413,11 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .dlg-b .three{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
 .tk-hint{margin-top:-6px}
 .ck-line{display:flex;align-items:center;gap:10px;min-height:32px;font-weight:600;cursor:pointer}
+/* (1.45.4) a truck's or trailer's rent taken out of a company's pay: a tick in a box like the other values */
+.df-tk .df-ckl{min-height:40px;padding:0 10px;border:1px solid var(--field-border);border-radius:9px;background:var(--field-bg);font-weight:500;color:var(--text)}
+.df-ckl input,.tl-tk input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--accent)}
+.tl-tk{margin:2px 0 4px;font-weight:500}
+@media (max-width:760px){ .df-tk .df-ckl,.tl-tk{min-height:44px} }
 .bb-un{border:0;padding:0;margin:14px 0 0;min-width:0}.bb-un legend{font-weight:600;margin-bottom:6px;padding:0}
 .ck-line input{flex:0 0 auto;width:18px;height:18px;accent-color:var(--accent-strong)}
 /* the photo window: the pictures among a driver's documents, and the circle the face is framed in */
@@ -3029,6 +3034,13 @@ body:has(.selbar) .toast{bottom:84px}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.45.4",
+    "date": "2026-12-05",
+    "notes": [
+      "Trucks and trailers: a tick for rent the company takes out of your pay, on the truck's page and the trailer's form. It fills in the company that pays the truck's store. Financials then counts what the statement took and no longer counts the rent a second time."
+    ]
+  },
+  {
     "version": "1.45.3",
     "date": "2026-12-05",
     "notes": [
@@ -4161,6 +4173,15 @@ function trailerTruck(x){ return x ? byId("truck", x.truckId) : null; }
 function trailerKind(x){ const o=TRAILER_KIND.find(k=>k[0]===x.kind); return x.kind && o ? o[1] : ""; }
 function trailerTitle(x){ return "Trailer "+(x.num||""); }
 function trailerSub(x){ return [trailerKind(x), x.vin ? "VIN "+x.vin : "No VIN yet"].filter(Boolean).join(" · "); }
+/* (1.45.4) the company a truck works for: the one that pays the store of the driver it's with (else the last driver it had); with one
+   company in the app, that one */
+function truckCompany(t){
+  if(!t) return "";
+  const run=runKey(), rs=S.routes.filter(r=>r.truckId===t.id), r=rs.find(x=>x.stage===run) || rs.sort((a, b)=>(b.updated||0)-(a.updated||0))[0];
+  const co=r ? String(r.company||"").trim() : "";
+  if(co) return payerName(payerKey(co)) || co;
+  const ps=payerNames(); return ps.length===1 ? ps[0][1] : "";
+}
 /* the next trailer's number: one past the highest in the naming the trailers use ("TR-01" to start) */
 function nextTrailerNum(){
   const taken=new Set(S.trailers.map(x=>String(x.num||"").trim().toUpperCase()));
@@ -4189,7 +4210,7 @@ function deleteTrailer(x){
 /* the trailer's form: new (from a truck, it goes on that truck) or one already here, with Delete */
 function trailerDialog(x, pre){
   pre=pre||{};
-  const isNew=!x, d=x || {num:nextTrailerNum(), kind:"", vendor:pre.vendor||"", rent:"", vin:"", plate:"", plateState:"", regExp:"", inspExp:"", notes:"", truckId:pre.truckId||""};
+  const isNew=!x, d=x || {num:nextTrailerNum(), kind:"", vendor:pre.vendor||"", rent:"", takenBy:"", vin:"", plate:"", plateState:"", regExp:"", inspExp:"", notes:"", truckId:pre.truckId||""};
   const fld=(id, label, input, req)=>'<label class="fld" for="'+id+'"><span class="fl">'+label+(req ? ' <span class="req" aria-hidden="true">*</span>' : '')+'</span>'+input+'</label>';
   const opts=(list, v)=>list.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===v ? ' selected' : '')+'>'+esc(o[1])+'</option>').join("");
   const trucks=S.trucks.filter(t=>!isClosed(t) || t.id===d.truckId).sort(SORT.truck).map(t=>{ const has=trailerOf(t);
@@ -4204,6 +4225,11 @@ function trailerDialog(x, pre){
       +fld("tl_rent", "Rent", '<span class="mn-rent"><span class="money"><input id="tl_rent" name="rent" class="inp" inputmode="decimal" value="'+esc(d.rent||"")+'" autocomplete="off" placeholder="0"></span>'
         +'<select name="rentPer" class="inp" aria-label="Rent is">'+RENT_PER.map(o=>'<option value="'+o[0]+'"'+(o[0]===(d.rentPer||"month") ? ' selected' : '')+'>'+capFirst(o[1])+'</option>').join("")+'</select></span>')+'</div>'
       +'<datalist id="dl-tlven">'+tlVendors().map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
+      /* (1.45.4, the owner, 2026-12-05: the Ryder trailer's rent "is being taken out by RAS too", and "add a box that I can click to
+         checkmark"): ticked, the company that pays its truck's store takes its rent out of your pay, so Financials counts what the
+         statement took, not its rent as well */
+      +(co=>'<label class="ck-line tl-tk" for="tl_take"><input type="checkbox" id="tl_take" name="taken"'+(String(d.takenBy||"").trim() ? ' checked' : '')+'><span>'
+        +esc((String(d.takenBy||"").trim() || co || "The company")+" takes its rent out of your pay")+'</span></label>')(truckCompany(byId("truck", d.truckId)))
       +fld("tl_vin", "VIN", '<input id="tl_vin" name="vin" class="inp mono" value="'+esc(d.vin)+'" maxlength="17" autocomplete="off" spellcheck="false" style="text-transform:uppercase" placeholder="17 letters and numbers" aria-describedby="tl_vin_h">'
         +'<span class="fhelp" id="tl_vin_h">The trailer’s own VIN, on its registration and on a plate near the front.</span>')
       +'<div class="two">'
@@ -4220,9 +4246,12 @@ function trailerDialog(x, pre){
       const E=f.elements, num=E.num.value.trim().toUpperCase();
       if(!num){ E.num.focus(); return "Give it a trailer number or name."; }
       if(S.trailers.some(o=>o!==x && String(o.num||"").trim().toUpperCase()===num)){ E.num.focus(); return "Trailer "+num+" is already here."; }
+      const took=E.taken.checked ? String(d.takenBy||"").trim() || truckCompany(byId("truck", E.truck.value)) : "";
+      if(E.taken.checked && !took){ E.taken.focus(); return "Put it on a truck whose driver works at a store first: the store says which company pays."; }
       const before=snap(), tr=x || {id:uid("tl"), created:Date.now()}, tk=byId("truck", E.truck.value);
       Object.assign(tr, {num:num, kind:E.kind.value, vin:E.vin.value.replace(/\s+/g, "").toUpperCase(), plate:E.plate.value.trim().toUpperCase(), plateState:E.plateState.value,
-        regExp:E.regExp.value, inspExp:E.inspExp.value, notes:E.notes.value.trim(), vendor:E.vendor.value.trim(), rent:E.rent.value.trim(), rentPer:E.rentPer.value});
+        regExp:E.regExp.value, inspExp:E.inspExp.value, notes:E.notes.value.trim(), vendor:E.vendor.value.trim(), rent:E.rent.value.trim(), rentPer:E.rentPer.value, takenBy:took});
+      MNC=null;
       if(tk){ const old=trailerOf(tk); if(old && old!==tr){ old.truckId=""; touch(old); } }
       tr.truckId=tk ? tk.id : "";
       if(!x) S.trailers.push(tr);
@@ -4519,7 +4548,9 @@ const FIELDS={
       {k:"cost.per", l:"Rent is", t:"select", opts:RENT_PER, ph:"A month"},
       /* the company that takes the rent out of its statements (a rental truck the company gets for you): Financials then counts
          only what the statement took, with no rent guess, and Settlements warns when it takes more than this rent (1.29) */
-      {k:"cost.takenBy", l:"Taken out by", list:"company", ph:"The company, if they take it out of your pay"},
+      /* (1.45.4, the owner, 2026-12-05: "Can you just add a box that I can click to checkmark and it'll auto add whatever vendor") ticked,
+         it's the company that pays the store its driver works at */
+      {k:"cost.takenBy", l:"Rent taken out of pay", t:"taken", w:2},
       {k:"cost.mile", l:"Per mile", t:"money"},
       {k:"cost.fuel", l:"Fuel a day, a guess", t:"money"},
       {k:"cost.ins", l:"Insurance", t:"money"},
@@ -4817,7 +4848,7 @@ function migrate(d){
   d.settings=d.settings.filter(x=>x && x.id);
   d.invoices=d.invoices.filter(x=>x && x.id);
   d.invoices.forEach(x=>{ if(!Array.isArray(x.lines)) x.lines=[]; ["payer","name","mon","no","issued","billTo","company"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); });
-  d.trailers.forEach(x=>{ if(!x.id) x.id=uid("tl"); ["num","kind","vin","plate","plateState","regExp","inspExp","notes","truckId","vendor","rent","rentPer"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); });
+  d.trailers.forEach(x=>{ if(!x.id) x.id=uid("tl"); ["num","kind","vin","plate","plateState","regExp","inspExp","notes","truckId","vendor","rent","rentPer","takenBy"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); });
   d.money.forEach(x=>{ if(!x.id) x.id=uid("m"); ["kind","type","amount","date","week","payer","forKey","routeId","truckId","trailerId","driverId","storeId","paidTo","paidWith","note","docId","period"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); if(x.kind!=="in") x.kind="cost"; });
   d.weeks.forEach(x=>{ if(!x.id && x.mon) x.id="wk"+x.mon; if(!x.off || typeof x.off!=="object") x.off={}; if(!x.locked || typeof x.locked!=="object") x.locked=null; });
   d.payers.forEach(x=>{ if(!x.id) x.id=uid("py"); ["name","payDay","lag","hold","start","bonus","deducts","every","from"].forEach(k=>{ if(typeof x[k]!=="string") x[k]=x[k]==null ? "" : String(x[k]); }); });
@@ -6932,7 +6963,7 @@ function vTrailerRow(x){
     +'<span'+dim(tk)+'>'+esc(tk ? "On "+title("truck", tk) : "Not on a truck")+'</span>'
     +'<span'+dim(x.vin)+(x.vin ? ' title="'+esc(x.vin)+'"' : '')+'>'+esc(x.vin ? "VIN "+x.vin : "No VIN yet")+'</span>'
     +'<span'+dim(plate)+'>'+esc(plate || "No plate yet")+'</span>'
-    +'<span'+dim(rent)+'>'+esc(rent ? rentText(x.rent, x.rentPer) : "No rent yet")+'</span>'
+    +'<span'+dim(rent)+'>'+esc(rent ? rentText(x.rent, x.rentPer)+(String(x.takenBy||"").trim() ? ", taken out by "+String(x.takenBy).trim() : "") : "No rent yet")+'</span>'
     +'<span class="lc-is">'+expiryBadge("truck", x)+'</span>'
     +'</button></li>';
 }
@@ -7525,11 +7556,11 @@ function payerRename(from, to){
   /* (1.45, the forensic audit: a locked week kept the old name, so its routes read as unpaid and its statement counted whole on top; and a difference
      said to be right came back) what was said about a statement's differences, the weeks locked, and the trucks the company rents you or takes out */
   S.reviews.forEach(r=>{ const u=uk(r.unit); if(u!==r.unit){ r.unit=u; r.id="fd-"+rcHash(u+"|"+r.k); touch(r); n++; } });
-  S.weeks.forEach(w=>{ if(!w.locked) return; let ch=false; (w.locked.routes||[]).forEach(f=>{ ["payer","takenBy","truckVendor","trailerVendor"].forEach(k=>{ if(is(f[k])){ f[k]=nm; ch=true; } }); });
+  S.weeks.forEach(w=>{ if(!w.locked) return; let ch=false; (w.locked.routes||[]).forEach(f=>{ ["payer","takenBy","truckVendor","trailerVendor","trailerTakenBy"].forEach(k=>{ if(is(f[k])){ f[k]=nm; ch=true; } }); });
     (w.locked.idle||[]).forEach(it=>{ ["vendor","takenBy"].forEach(k=>{ if(is(it[k])){ it[k]=nm; ch=true; } }); }); if(ch){ touch(w); n++; } });
   S.trucks.concat(goneTrucks()).forEach(t=>{ let ch=false; if(is(t.vendor)){ t.vendor=nm; ch=true; } if(t.cost && is(t.cost.takenBy)){ t.cost.takenBy=nm; ch=true; } (t.was||[]).forEach(x=>{ if(x.cost && is(x.cost.takenBy)){ x.cost.takenBy=nm; ch=true; } }); if(ch){ touch(t); n++; } });
   if(goneTrucks().length) touch(settingOf("gonetrucks"));
-  S.trailers.forEach(x=>{ if(is(x.vendor)){ x.vendor=nm; touch(x); n++; } });
+  S.trailers.forEach(x=>{ let ch=false; if(is(x.vendor)){ x.vendor=nm; ch=true; } if(is(x.takenBy)){ x.takenBy=nm; ch=true; } if(ch){ touch(x); n++; } });
   return n;
 }
 /* ---------- a store's Overview, like the route, driver and truck pages (the owner, 2026-10-19: a small Todoist,
@@ -8028,6 +8059,10 @@ function fieldText(fd, val){
 }
 function specField(t, e, fd){
   if(fd.t==="calc") return '<div class="df calc"><span class="df-l">'+esc(fd.l)+'</span><span class="df-t" data-calc="'+esc(fd.l)+'">'+esc(fd.calc(e))+'</span></div>';
+  /* (1.45.4) a tick: the company that takes it out of your pay, filled in from its store */
+  if(fd.t==="taken"){ const cur=String(getPath(e, fd.k)||"").trim(), co=cur || (t==="truck" ? truckCompany(e) : ""), id=fid(fd.k);
+    return '<div class="df df-tk'+(fd.w===2 ? " w2" : "")+'"><span class="df-l" aria-hidden="true">'+esc(fd.l)+'</span><label class="ck-line df-ckl" for="'+id+'"><input type="checkbox" id="'+id+'" data-taken="'+esc(fd.k)+'"'+(cur ? ' checked' : '')+'>'
+      +'<span>'+esc((co || "The company")+" takes it out of your pay")+'</span></label></div>'; }
   const id=fid(fd.k), raw=getPath(e, fd.k), val=raw==null ? "" : String(raw), empty=!val.trim();
   const span=fd.w==="full" ? " full" : fd.w===2 ? " w2" : "";
   if(sheet.edit===fd.k) return '<div class="df editing'+span+'"><label class="df-l" for="'+id+'">'+esc(fd.l)+'</label>'+fieldInput(t, e, fd, id, val)
@@ -10328,7 +10363,10 @@ function routeFacts(r, mon, notBefore){
        took counts (the owner, 2026-11-28: no truck guess until the statements come) */
     fuelDay:num(c.fuel), insWeek:perWeek(c.ins, c.insPer, n)*sh, rentWeek:String(c.takenBy||"").trim() ? 0 : perWeek(c.monthly, c.per, n)*sh,
     takenBy:String(c.takenBy||"").trim(), takenWeek:String(c.takenBy||"").trim() ? perWeek(c.monthly, c.per, n)*sh : 0,
-    trailer:tl ? tl.id : "", trailerNum:tl ? tl.num : "", trailerVendor:tl ? String(tl.vendor||"").trim() : "", trailerWeek:tl ? perWeek(tl.rent, tl.rentPer, n) : 0};
+    trailer:tl ? tl.id : "", trailerNum:tl ? tl.num : "", trailerVendor:tl ? String(tl.vendor||"").trim() : "",
+    /* (1.45.4) a trailer a company takes out of its statements: no rent here, only an estimate until the statement, as a truck's */
+    trailerTakenBy:tl ? String(tl.takenBy||"").trim() : "", trailerWeek:tl && !String(tl.takenBy||"").trim() ? perWeek(tl.rent, tl.rentPer, n) : 0,
+    trailerTakenWeek:tl && String(tl.takenBy||"").trim() ? perWeek(tl.rent, tl.rentPer, n) : 0};
 }
 function liveWeek(mon, coming){
   const run=runKey(), sun=addDays(mon, 6), today=todayISO();
@@ -10343,7 +10381,7 @@ function liveWeek(mon, coming){
      truck on two routes on the same days) is shared by those days */
   const units=new Map(); routes.forEach(f=>{ if(f.truck && Array.isArray(f.tkDates)) units.set(f.truck, (units.get(f.truck)||0)+f.tkDates.length*6/(f.n||6)); });
   routes.forEach(f=>{ const u=f.truck ? units.get(f.truck)||0 : 0; if(u>6.0001) ["rentWeek", "insWeek", "takenWeek"].forEach(x=>{ f[x]=(f[x]||0)*6/u; }); });
-  [["trailer", ["trailerWeek"]]].forEach(([k, ks])=>{ const g=new Map(); routes.forEach(f=>{ const id=f[k]; if(!id) return; if(!g.has(id)) g.set(id, []); g.get(id).push(f); });
+  [["trailer", ["trailerWeek", "trailerTakenWeek"]]].forEach(([k, ks])=>{ const g=new Map(); routes.forEach(f=>{ const id=f[k]; if(!id) return; if(!g.has(id)) g.set(id, []); g.get(id).push(f); });
     g.forEach(fs=>{ if(fs.length<2) return; const tot=fs.reduce((n, f)=>n+f.dates.length, 0); fs.forEach(f=>{ const sh=tot ? f.dates.length/tot : 1/fs.length; ks.forEach(x=>{ f[x]=(f[x]||0)*sh; }); }); }); });
   /* trucks and trailers on rent but on no running route still cost money: they count in "All stores" */
   const usedTl=new Set(routes.map(f=>f.trailer).filter(Boolean)), idle=[];
@@ -10362,8 +10400,8 @@ function liveWeek(mon, coming){
   S.trailers.forEach(x=>{
     if(usedTl.has(x.id)) return;
     const from=x.created ? isoOf(new Date(x.created)) : ""; if(from && from>sun) return;
-    const rent=perWeek(x.rent, x.rentPer, 6);
-    if(rent) idle.push({kind:"trailer", id:x.id, label:x.num, vendor:String(x.vendor||"").trim(), rentWeek:0, insWeek:0, trailerWeek:rent});
+    const tb=String(x.takenBy||"").trim(), wk=perWeek(x.rent, x.rentPer, 6), rent=tb ? 0 : wk, tw=tb ? wk : 0;
+    if(rent || tw) idle.push({kind:"trailer", id:x.id, label:x.num, vendor:String(x.vendor||"").trim(), rentWeek:0, insWeek:0, trailerWeek:rent, takenBy:tb, takenWeek:tw});
   });
   return {routes:routes, idle:idle};
 }
@@ -10535,6 +10573,7 @@ function tally(L, flt, from, to){
       add(T.plan, "truckRent|"+r.f.truckVendor, c.plan.truckRent); add(T.act, "truckRent|"+r.f.truckVendor, c.act.truckRent);
       add(T.plan, "trailerRent|"+r.f.trailerVendor, c.plan.trailerRent); add(T.act, "trailerRent|"+r.f.trailerVendor, c.act.trailerRent);
       if(r.f.takenWeek){ const td=Array.isArray(r.f.tkDates) && r.f.truck ? r.f.tkDates : null; if(!td || td.indexOf(iso)>=0) R.estRent=(R.estRent||0)+r.f.takenWeek/(td ? (td.length||1) : (r.f.dates.length||1)); }   /* (1.43) the rent a company takes out, by the day, until its statement */
+      if(r.f.trailerTakenWeek) R.estRentT=(R.estRentT||0)+r.f.trailerTakenWeek/(r.f.dates.length||1);   /* (1.45.4) a trailer's, the same */
     });
     if(R.sched || R.pre || R.open) T.routes.push(R);
   });
@@ -10590,7 +10629,7 @@ function tally(L, flt, from, to){
      the trucks it takes out ("Taken out by") at their rent in Fleet, by the days here. Estimated and said so (weekCosts); never money in */
   T.estC={fee:0, rent:0}; { const stBy=n=>[...stPk].some(k=>sameCo(k, n));
     byPk.forEach((o, k)=>{ if(!stPk.has(k) && o.act>0) T.estC.fee+=o.act*estFeeRate(k, L.mon); });
-    T.routes.forEach(R=>{ if(R.estRent && !stBy(R.f.takenBy)) T.estC.rent+=R.estRent; else R.estRent=0; });
+    T.routes.forEach(R=>{ if(R.estRent && !stBy(R.f.takenBy)) T.estC.rent+=R.estRent; else R.estRent=0; if(R.estRentT && !stBy(R.f.trailerTakenBy)) T.estC.rent+=R.estRentT; else R.estRentT=0; });
     if(whole){ const fr=[0,1,2,3,4,5].map(i=>addDays(L.mon, i)).filter(iso=>iso>=from && iso<=to).length/6; L.idle.forEach(x=>{ const tw=x.it.takenWeek||0, ds=Array.isArray(x.it.ds) ? x.it.ds : null, fx=ds ? ds.filter(iso=>iso>=from && iso<=to).length/ds.length : fr; if(tw && !stBy(x.it.takenBy)) T.estC.rent+=tw*fx; }); } }
   /* a fee is only what a statement took: with no statement yet, nothing was paid, so nothing was taken */
   byPk.forEach((o, k)=>{ const rate=feeRate(k); if(!rate) return; add(T.plan, "fee", o.plan*rate); add(T.est, "fee", o.act*rate); });
@@ -11583,7 +11622,7 @@ function boFleet(D){
   if(!w) return head+'<p class="fo-x">No completed routes yet.</p></section>';
   const g=new Map();
   w.T.routes.forEach(R=>{ const n=w.W.by.get(R.f.route)||0; if(R.f.coming || !n) return; const k=R.f.truck || "r:"+R.f.route, a=R.act, ex=(R.sur||{}).extra||0, pk=payerKey(R.f.payer), rv=(a.in||0)+(R.owed||0), o=g.get(k)||{f:R.f, who:[], rid:R.f.route, n:0, rev:0, drv:0, fuel:0, eq:0, fee:0, pks:new Set()};
-    o.who.push(fName(R.f)); o.n+=n; o.rev+=rv; o.est=(o.est||0)+(R.estRent||0); o.drv+=(a.driver||0)+ex; o.fuel+=a.fuel||0; o.eq+=(a.insurance||0)+(a.truckRent||0)+(a.trailerRent||0)+R.surprise-ex; o.fee+=rv*feeRate(pk); o.pks.add(pk); g.set(k, o); });
+    o.who.push(fName(R.f)); o.n+=n; o.rev+=rv; o.est=(o.est||0)+(R.estRent||0)+(R.estRentT||0); o.drv+=(a.driver||0)+ex; o.fuel+=a.fuel||0; o.eq+=(a.insurance||0)+(a.truckRent||0)+(a.trailerRent||0)+R.surprise-ex; o.fee+=rv*feeRate(pk); o.pks.add(pk); g.set(k, o); });
   /* (1.40) fully loaded, apart from the route contribution: after its insurance, rent and other costs put in, its share of the company's
      fee (at the rate on the company's last statement), and what a company that takes the truck's rent out took for it on the week's
      statement, named by its number (its rent isn't in Fleet's costs then, so it's counted once). What isn't known yet is said */
@@ -15219,7 +15258,7 @@ function stTakenItems(pk, mon){
   S.trucks.forEach(t=>{ const c=t.cost||{};
     if(isClosed(t) || !(sameCo(t.vendor, name) || sameCo(c.takenBy, name)) || (parseISO(t.pickup) && t.pickup>sun)) return;
     const wk=perWeek(c.monthly, c.per, 6); if(wk>0) out.push({label:"truck "+title("truck", t), wk:wk}); });
-  S.trailers.forEach(x=>{ if(!sameCo(x.vendor, name)) return; const wk=perWeek(x.rent, x.rentPer, 6); if(wk>0) out.push({label:"trailer "+x.num, wk:wk}); });
+  S.trailers.forEach(x=>{ if(!(sameCo(x.vendor, name) || sameCo(x.takenBy, name))) return; const wk=perWeek(x.rent, x.rentPer, 6); if(wk>0) out.push({label:"trailer "+x.num, wk:wk}); });
   return out;
 }
 /* what's wrong with a week's statements, besides being short of the routes run. list: its statements, or the one
@@ -15754,7 +15793,7 @@ function rcRuleRef(R){ return R ? "“"+(R.r.name || rcCatOf(R.r.cat)[1])+"”: 
 function rcFleet(pk, cat, text){
   const name=payerName(pk), T=rcUnitKey(text), on=u=>{ const k=rcUnitKey(u); return k.length>=3 && T.indexOf(k)>=0; };
   if(cat==="truck"){ const t=S.trucks.find(x=>on(x.unit)); if(!t) return null; const c=t.cost||{}; return {t:t, wk:Math.round(perWeek(c.monthly, c.per, 6)*100), mine:sameCo(t.vendor, name) || sameCo(c.takenBy, name), label:"Truck "+title("truck", t)}; }
-  if(cat==="trailer"){ const xs=S.trailers.filter(x=>sameCo(x.vendor, name)), t=xs.find(x=>on(x.num)) || (xs.length===1 && !rcHasUnit(text) ? xs[0] : null); if(!t) return null; return {t:t, wk:Math.round(perWeek(t.rent, t.rentPer, 6)*100), mine:true, label:"Trailer "+t.num}; }
+  if(cat==="trailer"){ const xs=S.trailers.filter(x=>sameCo(x.vendor, name) || sameCo(x.takenBy, name)), t=xs.find(x=>on(x.num)) || (xs.length===1 && !rcHasUnit(text) ? xs[0] : null); if(!t) return null; return {t:t, wk:Math.round(perWeek(t.rent, t.rentPer, 6)*100), mine:true, label:"Trailer "+t.num}; }
   return null;
 }
 
@@ -16325,7 +16364,7 @@ function exSettle(pk, mon, list, noSch){
   let eq=0; S.trucks.concat(goneTrucks()).forEach(tk=>{ const c=truckTerms(tk, mon), sh=truckShare(tk, mon);
     if((tk.stage==="closed" && !parseISO(tk.back)) || !(sh>0) || (parseISO(tk.pickup) && tk.pickup>addDays(mon, 6)) || !(sameCo(tk.vendor, name) || sameCo(c.takenBy, name))) return;
     const a=rcC(perWeek(c.monthly, c.per, 6)*sh); if(a){ add("truck", "Truck "+title("truck", tk)+" rent", a, "records", "Its rent in Fleet"); eq++; } });
-  S.trailers.forEach(tr=>{ if(!sameCo(tr.vendor, name)) return; const a=rcC(perWeek(tr.rent, tr.rentPer, 6)); if(a){ add("trailer", "Trailer "+tr.num+" rent", a, "records", "Its rent in Fleet"); eq++; } });
+  S.trailers.forEach(tr=>{ if(!(sameCo(tr.vendor, name) || sameCo(tr.takenBy, name))) return; const a=rcC(perWeek(tr.rent, tr.rentPer, 6)); if(a){ add("trailer", "Trailer "+tr.num+" rent", a, "records", "Its rent in Fleet"); eq++; } });
   if(V) V.rules.forEach(r=>{ if(r.per==="none" || r.per==="actual" || String(r.amt||"").trim()==="") return;
     if((r.cat==="truck" || r.cat==="trailer") && !eq && r.per==="truck") add(r.cat, r.name || rcCatOf(r.cat)[1], rcC(r.amt)*Math.max(1, (r.ids||[]).length), vs, rcRuleWords(r));
     if(r.cat==="wc" || r.cat==="other"){ const n=r.per==="driver" ? new Set(B.lines.map(l=>l.driver)).size : r.per==="week" ? 1 : 0; if(n) add(r.cat, r.name || rcCatOf(r.cat)[1], rcC(r.amt)*n, vs, rcRuleWords(r)+(r.per==="driver" ? ", "+plural(n, "driver") : "")); } });
@@ -17407,7 +17446,7 @@ function rxTermsFromApp(pk){
   if(fr>0) add({name:"Admin fee", cat:"fee", per:"percent", amt:String(Math.round(fr*1000000)/10000)});
   const er=stUsual(xs.filter(x=>num(x.trucks)>0 && num(x.escrow)>0).map(x=>num(x.escrow)/num(x.trucks)), 0.01); if(er) add({name:"Escrow", cat:"escrow", per:"truck", amt:r2(er)});
   S.trucks.forEach(t=>{ const c=t.cost||{}; if(!(sameCo(t.vendor, name) || sameCo(c.takenBy, name))) return; const wk=perWeek(c.monthly, c.per, 6); if(wk>0) add({name:"Truck "+title("truck", t)+" rent", cat:"truck", per:"truck", amt:r2(wk), ids:[String(t.unit||"").trim()].filter(Boolean)}); });
-  S.trailers.forEach(t=>{ if(!sameCo(t.vendor, name)) return; const wk=perWeek(t.rent, t.rentPer, 6); if(wk>0) add({name:"Trailer "+t.num+" rent", cat:"trailer", per:"truck", amt:r2(wk), ids:[String(t.num||"").trim()].filter(Boolean)}); });
+  S.trailers.forEach(t=>{ if(!(sameCo(t.vendor, name) || sameCo(t.takenBy, name))) return; const wk=perWeek(t.rent, t.rentPer, 6); if(wk>0) add({name:"Trailer "+t.num+" rent", cat:"trailer", per:"truck", amt:r2(wk), ids:[String(t.num||"").trim()].filter(Boolean)}); });
   if(tollPayback(pk).reps.size) add({name:"Tolls paid back", cat:"tolls", per:"actual"});
   return rxNewVer(pk, rcVers(pk).length ? todayISO() : "", rules, "app");
 }
@@ -20387,6 +20426,10 @@ document.addEventListener("change", ev=>{
   if(!sheet.open) return;
   const t=sheet.type, e=byId(t, sheet.id); if(!e) return;
   const a=el.dataset.act;
+  /* (1.45.4) a truck's rent taken out of a company's pay, ticked: the company is the one that pays its store */
+  if(el.dataset.taken!=null){ const co=el.checked ? truckCompany(e) : "";
+    if(el.checked && !co){ el.checked=false; toast("Put this truck on a driver at a store first: the store says which company pays.", {long:true}); return; }
+    commitField({dataset:{f:el.dataset.taken}, value:co, tagName:"SELECT"}, true); renderSheet(false); refocus('#sheet [data-taken]'); return; }
   /* a store's window: a driver added to the store (one already here, or a new one) */
   if(a==="stage"){ setStage(t, e, el.value); return; }
   if(a==="check"){
