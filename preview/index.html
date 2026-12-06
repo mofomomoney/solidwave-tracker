@@ -3212,6 +3212,118 @@ body:has(.selbar) .toast{bottom:84px}
   .dop-stn h3{font-size:18px}
 }
 @media (max-width:380px){ .dop-c.v2 .dop-cf.zero .dop-nl{display:none} }
+/* ---------- (1.46) Financials › Overview as the owner's approved mockup (2026-12-06): the cash in a navy band, its buttons beside it;
+   a white sheet under it with what needs attention, receivables and operating profit side by side (a dotted amber line under a figure
+   that still includes estimated deductions, and how much in amber), and the 14-day cash outlook: the lowest projected balance, then
+   the money that moves on the day it moves, + in green, − in orange. On a phone Financials' tabs slide in the navy band, the white
+   sheet runs edge to edge over the band's bottom edge, and the bottom bar floats, light, the open page tinted ---------- */
+:root{--bo-in:#1E9A5A;--bo-out:#B4530F;--bo-out-dot:#D2671D;--bo-est:#A26100;--bo-est-line:rgba(162,97,0,.75)}
+:root[data-theme="night"]{--bo-in:#2FB873;--bo-out:#FF9A5C;--bo-out-dot:#E07A32;--bo-est:#F0B95C;--bo-est-line:rgba(240,185,92,.8)}
+/* the top bar's Money in and Cost step aside while the cash's own show */
+body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [data-act="mn-cost"]{display:none}
+.bo-cash{padding:18px 20px 20px;border-radius:18px;background:var(--bo-hero);color:#fff}
+.bo-cl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;min-height:38px}
+.bo-cn{display:inline-flex;align-items:center;gap:2px;font:500 15px/1.2 var(--sans);color:var(--bo-hero-t)}
+.bo-cash .bo-re{width:36px;height:36px;margin:0;border-radius:50%;color:var(--bo-hero-t)}
+.bo-cash .bo-re svg.i{width:17px;height:17px}
+@media (hover:hover){ .bo-cash .bo-re:hover{background:rgba(255,255,255,.1);color:#fff} }
+.bo-acts{display:flex;flex-wrap:wrap;gap:8px}
+.bo-acts .btn{min-height:38px;padding:0 15px 0 12px;border-radius:19px;font-size:15px}
+.bo-acts .btn:not(.primary){background:rgba(255,255,255,.11);border-color:transparent;color:#fff}
+@media (hover:hover){ .bo-acts .btn:not(.primary):hover{background:rgba(255,255,255,.18);border-color:transparent;color:#fff} }
+.bo-amt{display:block;margin:10px 0 0;font:600 44px/1.05 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.bo-amt span{font-size:26px;font-weight:500;letter-spacing:-.01em;color:rgba(255,255,255,.66)}
+.bo-amt.none{font-size:26px;letter-spacing:-.01em}
+.bo-put{margin-top:12px}
+.bo-prov{margin:11px 0 0;font-size:14.5px;line-height:1.4;color:var(--bo-hero-t)}
+.bo-prov strong{font-weight:500;color:#fff;font-variant-numeric:tabular-nums}
+/* nothing needs attention: one small line, not a section */
+.bo-ok{display:inline-flex;align-items:center;gap:7px;min-height:28px;margin:0;padding:4px 12px 4px 6px;border-radius:14px;background:var(--green-soft);color:var(--green);font-size:13.5px;line-height:1.3}
+.bo-ok .ck{flex:0 0 auto;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--bo-in);color:#fff}
+.bo-ok .ck svg.i{width:10px;height:10px;stroke-width:3.6}
+.bo-ok b{font-weight:600}
+.bo-ok.warn{gap:8px;padding-left:8px;background:var(--amber-soft);color:var(--amber)} .bo-ok.warn .ck{background:none;color:var(--amber)} .bo-ok.warn .ck svg.i{width:16px;height:16px;stroke-width:2.2}
+/* what you're owed and what you've made: the two figures after the cash */
+.bo-pair{display:grid;grid-template-columns:minmax(0,1.13fr) 1px minmax(0,1fr);column-gap:14px;margin-top:18px;padding-bottom:20px;border-bottom:1px solid var(--border-soft)}
+.bo-vr{background:var(--border-soft)}
+.bo-kf{min-width:0}
+.bo-kl{display:block;font:500 14.5px/1.2 var(--sans);color:var(--text-dim)}
+.bo-kv{display:block;margin-top:8px;font:600 30px/1.05 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+.bo-kv.bad{color:var(--danger)}
+.bo-kv.est{text-decoration:underline dotted var(--bo-est-line);text-decoration-thickness:2px;text-underline-offset:6px}
+.bo-ks{display:block;font-size:13px;line-height:1.42;color:var(--text-muted);text-wrap:pretty}
+.bo-kv + .bo-ks{margin-top:8px}
+.bo-ks.warn{font-weight:600;color:var(--amber)}
+.bo-es{color:var(--bo-est)}
+.bo-kd{display:block;margin-top:10px;font-size:13px;line-height:1.35;color:var(--text-muted)}
+.bo-kd em{font-style:normal;font-weight:500;color:var(--text-dim)} .bo-kd b{font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums}
+/* the 14-day cash outlook: the lowest projected balance, then what moves, on the day it moves */
+.bo-ol{padding-top:20px}
+.bo-olh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.bo-olh h3{margin:0;font:600 18px/1.25 var(--sans);color:var(--text)}
+.bo-olh > b{font:600 19.5px/1 var(--sans);letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+.bo-olh > b.good{color:var(--green)} .bo-olh > b.warn{color:var(--amber)} .bo-olh > b.bad{color:var(--danger)} .bo-olh > b.none{font-size:15px;font-weight:500;color:var(--text-muted)}
+.bo-ols{margin:5px 0 0;font-size:13.5px;line-height:1.35;color:var(--text-muted)}
+.bo-ols.lead{font-weight:500;color:var(--text-dim)}
+.bo-ols.lead + .bo-ols{margin-top:2px}
+.bo-tx{margin:17px 0 0;padding:0;list-style:none}
+.bo-tx li{position:relative;display:grid;grid-template-columns:52px 24px minmax(0,1fr);align-items:start}
+.bo-tx li + li{margin-top:22px}
+.bo-tx li:not(:last-child)::after{content:"";position:absolute;left:63px;top:14px;bottom:-30px;width:2px;border-radius:1px;background:var(--border-soft)}
+.bo-tx .d small{display:block;font:600 11.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.bo-tx .d b{display:block;margin-top:5px;font:600 15.5px/1 var(--sans);color:var(--text);white-space:nowrap}
+.bo-tx .nd{position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-3);color:#fff;box-shadow:0 0 0 3px var(--surface)}
+.bo-tx .nd svg.i{width:13px;height:13px;stroke-width:2.7}
+.bo-tx .in .nd{background:var(--bo-in)} .bo-tx .out .nd{background:var(--bo-out-dot)}
+.bo-tx .r{min-width:0;padding-left:12px}
+.bo-tx .l1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.bo-tx .l1 > span{font:500 15.5px/1.25 var(--sans);color:var(--text)}
+.bo-tx .l1 > b{font:600 16.5px/1 var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+.bo-tx .in .l1 > b{color:var(--green)} .bo-tx .out .l1 > b{color:var(--bo-out)} .bo-tx .l1 > b.warn{color:var(--amber)} .bo-tx .l1 > b.dim{font-weight:500;color:var(--text-muted)}
+.bo-tx .l2{margin-top:4px;font-size:13.5px;line-height:1.3;color:var(--text-muted)}
+.bo-tx .r > .btn{margin-top:8px}
+@media (max-width:760px){ .bo-kd .no{display:block;margin-top:2px} .bo-kd .sep{display:none} }
+@media (max-width:760px){
+  /* Financials' tabs in the navy band, on one line that slides; the open one underlined */
+  .ptabs.mn-tabs{flex-wrap:nowrap;gap:20px;margin:-10px -10px 12px;padding:0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--frame);border-bottom:1px solid rgba(180,196,220,.17)}
+  /* more tabs to slide to: the row fades into the navy at its right edge, until it's slid to its end */
+  .ptabs.mn-tabs::after{content:"";position:sticky;right:-18px;flex:0 0 56px;margin-left:-56px;background:linear-gradient(90deg,transparent,var(--frame) 80%);pointer-events:none;transition:opacity .15s}
+  .ptabs.mn-tabs.end::after{opacity:0}
+  body:has(.bo-cash) .ptabs.mn-tabs{margin-bottom:0}
+  .ptabs.mn-tabs::-webkit-scrollbar{display:none}
+  .ptabs.mn-tabs .ptab{flex:0 0 auto;min-height:46px;padding:0;margin-bottom:-1px;border-bottom:3px solid transparent;font-size:15px;font-weight:500;color:var(--frame-text)}
+  .ptabs.mn-tabs .ptab[aria-pressed="true"]{color:#fff;font-weight:600;border-bottom-color:#2E8DFF}
+  /* the page's name bigger on Financials, today's date or what the tab shows under it */
+  body:has(.mn-tabs) .ttl h1{font-size:26px;line-height:1.15}
+  body:has(.mn-tabs) .ttl .sub{font-size:14px}
+  /* the search and settings buttons: round, no outline */
+  .top .acts > .btn.icon{border-radius:50%;border-color:transparent;background:rgba(255,255,255,.08)}
+  /* the cash: the navy band, edge to edge; the white sheet over its bottom edge */
+  .bo-c{gap:14px}
+  .bo-cash{margin:0 -10px;padding:14px 18px 44px;border-radius:0;background:var(--frame)}
+  .bo-cash + .bo-sheet{margin:-38px -10px 0;padding:18px 18px 20px;border:0;border-radius:22px 22px 0 0}
+  .bo-kv{font-size:min(30px, 7.7vw)}
+  /* the bottom bar: light and floating, as a phone draws its own; the open page tinted */
+  .rail{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:5px;gap:0;border:0;border-radius:31px;
+    background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+    box-shadow:0 10px 30px rgba(var(--shade),.14),0 1px 3px rgba(var(--shade),.08),inset 0 0 0 .5px rgba(var(--shade),.12)}
+  .navbtn{min-height:52px;border:0;border-radius:26px;color:#55627A;font-weight:500}
+  .navbtn[aria-current="page"]{background:rgba(0,105,236,.10);color:var(--accent);font-weight:600}
+  .navbtn .dot{box-shadow:0 0 0 2px #fff}
+  .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  :root[data-theme="night"] .rail{background:rgba(14,31,63,.88);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(255,255,255,.12)}
+  :root[data-theme="night"] .navbtn{color:#AFC0DA}
+  :root[data-theme="night"] .navbtn[aria-current="page"]{background:rgba(61,139,255,.2);color:#8FBCFF}
+  :root[data-theme="night"] .navbtn .dot{box-shadow:0 0 0 2px #0E1F3F}
+}
+@media (max-width:760px) and (hover:hover){ .navbtn:hover{background:rgba(var(--shade),.06);color:var(--text);border-color:transparent} :root[data-theme="night"] .navbtn:hover{background:rgba(255,255,255,.08);color:#fff} }
+@media (max-width:359px){
+  .bo-pair{grid-template-columns:minmax(0,1fr);row-gap:16px}
+  .bo-vr{display:none}
+  .bo-pair > .bo-kf + .bo-vr + .bo-kf{padding-top:16px;border-top:1px solid var(--border-soft)}
+  .bo-amt{font-size:40px} .bo-amt span{font-size:24px}
+  .bo-acts .btn{padding:0 12px 0 9px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -3256,6 +3368,13 @@ body:has(.selbar) .toast{bottom:84px}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.46.0",
+    "date": "2026-12-06",
+    "notes": [
+      "Financials › Overview is redone as the approved design: the cash balance in the navy band with Money in and Cost beside it; under it what needs attention in one small line, receivables and operating profit side by side (a figure that still includes estimated deductions is marked and says how much), and the 14-day cash outlook: the lowest projected balance, then money coming in (+) and going out (−) on the day it moves. Upcoming payroll is the drivers' pay alone; unpaid bills get their own line. On a phone, Financials' tabs slide in the navy band and the bottom bar floats, lighter."
+    ]
+  },
   {
     "version": "1.45.9",
     "date": "2026-12-05",
@@ -5946,7 +6065,12 @@ function renderPage(){
   const t=TAB_TYPE[VIEW];
   p.innerHTML = VIEW==="ops" ? vOps() : trailersOn() ? vTrucksTabs()+vTrailers() : t ? (t==="truck" ? vTrucksTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : vSettings();
   markMixed(p); fpEnhance(p);
+  const mt=p.querySelector(".ptabs.mn-tabs");
+  if(mt){ const on=mt.querySelector('.ptab[aria-pressed="true"]'), r=on ? on.getBoundingClientRect() : null, c=mt.getBoundingClientRect(); if(r && mt.scrollWidth>mt.clientWidth+1 && r.right>c.right-8) mt.scrollLeft+=r.left-c.left-18; mnTabsEnd(mt); }
 }
+/* (1.46) a sliding row of tabs fades at its right edge while there are more to slide to */
+function mnTabsEnd(el){ el.classList.toggle("end", el.scrollLeft+el.clientWidth>=el.scrollWidth-2); }
+document.addEventListener("scroll", e=>{ const el=e.target; if(el && el.classList && el.classList.contains("mn-tabs")) mnTabsEnd(el); }, true);
 /* and any list a part of the page brings when it's drawn on its own (the ticked bar under a list) */
 if(window.MutationObserver && $("#page")) new MutationObserver(()=>fpEnhance($("#page"))).observe($("#page"), {childList:true, subtree:true});
 
@@ -11127,13 +11251,13 @@ function termsText(t){
 /* ---------- the tab ---------- */
 function vMoney(){
   const u=MU();
-  const tabs='<div class="ptabs" role="group" aria-label="Financials">'+[["over","Overview"],["week","Week"],["pay","Pay days"],["costs","Costs"],["reports","Reports"],["bank","Bank"],["forecast","Forecast"]]
+  const tabs='<div class="ptabs mn-tabs" role="group" aria-label="Financials">'+[["over","Overview"],["week","Week"],["pay","Pay days"],["costs","Costs"],["reports","Reports"],["bank","Bank"],["forecast","Forecast"]]
     .map(t=>'<button type="button" class="ptab" data-act="mn-tab" data-v="'+t[0]+'" aria-pressed="'+(u.tab===t[0])+'">'+t[1]+'</button>').join("")+'</div>';
   return tabs+'<div class="mw">'+(u.tab==="pay" ? vMoneyPay() : u.tab==="costs" ? vMoneyCosts() : u.tab==="reports" ? vMoneyReports() : u.tab==="bank" ? vMoneyBank() : u.tab==="forecast" ? vMoneyForecast() : u.tab==="week" ? vMoneyWeek() : vMoneyOver())+'</div>';
 }
 function moneyTop(){
   const u=MU(), f=moneyFilter(), s=storeById(f.store), where=s ? storeName(s) : f.payer ? "Paid by "+payerName(f.payer) : "All stores";
-  if(u.tab==="over") return "Overview · the business at a glance";
+  if(u.tab==="over") return fmtDay(todayISO(), {weekday:"long", month:"long", day:"numeric", year:"numeric"});
   if(u.tab==="week"){ const T=tally(ledger(moneyWeek(), mnComing()), f), so=T.soon.n;
     return "Week of "+weekRange(moneyWeek())+" · "+where+" · "+(so ? plural(T.routes.length-so, "route")+" running, "+so+" coming" : plural(T.routes.length, "route")); }
   if(u.tab==="forecast"){ const sc=fcCur();
@@ -11614,19 +11738,16 @@ function boSpan(D){
 }
 /* (1.40) the top of the page answers eight questions, from the owner's brief of 2026-12-03: how much cash there is today, what's owed,
    when it comes, what's disputed, the payroll and costs due, the profit so far, whether the next two weeks are safe, and what needs
-   attention. Each answer is worked out the same way as the part of the page that says more about it */
+   attention. Each answer is worked out the same way as the part of the page that says more about it.
+   (1.46, the owner's approved mockup of 2026-12-06) the cash is boCash's, in the navy band. Here, on the white sheet under it: what needs
+   attention in one small line; receivables and operating profit side by side (a figure that still includes estimated deductions has a
+   dotted amber line under it and says how much); then the 14-day cash outlook: the lowest projected balance, and the money that moves,
+   each on its day, + coming in and − going out. Upcoming payroll is the drivers' pay alone; unpaid bills, which used to be added into
+   it, have a line of their own. Nothing is worked out differently */
 function boAnswers(D, g, payDay){
-  const b=D.bal, p=D.pay, t=D.today, X=D.rx||{}, old=b ? dayDiff(b.on, t) : 0, moved=D.since.in>=0.01 || D.since.out>=0.01, dl=d=>fmtDay(d, {weekday:"short", month:"short", day:"numeric"}), md=d=>fmtDay(d, {month:"short", day:"numeric"});
-  const qa=(q, a, s, c)=>'<div><dt>'+q+'</dt><dd><b'+(c ? ' class="'+c+'"' : '')+'>'+a+'</b>'+(s ? '<small>'+esc(s)+'</small>' : '')+'</dd></div>';
-  /* (1.41, the owner: "reducing excessive explanatory text and improving the hierarchy") the cash balance first and largest; then
-     receivables and operating profit, what's disputed and what's due out, the projected low and the next settlement, what needs you.
-     Each is worked out as before; the longer words are in the parts below (Business health keeps the profit since you began) */
-  const cash=b ? '<b>'+bo2(D.cash)+'</b><small>'+esc((moved ? "Bank "+money2(b.amt)+" on "+md(b.on)+[D.since.in>=0.01 ? ", +"+money2(D.since.in)+" received" : "", D.since.out>=0.01 ? ", "+money2(D.since.out)+" paid since" : ""].join("")
-      : "Bank balance as of "+(old<1 ? "today" : md(b.on)))+(old>3 ? " · "+old+" days old" : ""))+'</small>'
-    : '<b class="none">Not entered</b><button type="button" class="btn" data-act="bo-bal">Enter the bank balance</button>';
+  const p=D.pay, t=D.today, X=D.rx||{}, dl=d=>fmtDay(d, {weekday:"short", month:"short", day:"numeric"});
   /* the next settlement the forecast expects, after what the company takes out */
   const F=cfRun(D, 30, "exp"), nx=F ? F.next : D.owed.filter(x=>x.date && !x.held).map(x=>({d:x.date<t ? t : x.date, v:rcC(x.amt), pk:x.pk, lbl:x.st ? "sch" : "est"}))[0], late=D.owed.filter(x=>x.late).length;
-  const when=nx ? rcM(nx.v)+" "+(nx.d===t ? "today" : "on "+dl(nx.d)) : late ? "Late" : "None due";
   const whenS=nx ? payerName(nx.pk)+(nx.lbl==="sch" ? " · per statement" : " · estimated, after deductions")+(late ? " · "+plural(late, "week")+" late" : "") : late ? plural(late, "week")+" late"+(D.owed.some(x=>x.late && x.st) ? ", not confirmed in the bank" : ", no statement") : "No routes awaiting payment";
   const open=S.disputes.filter(d=>dpLive(d).open), dis=open.reduce((n, d)=>n+dpLive(d).left, 0), gx=rcC(D.owed.reduce((n, x)=>n+Math.max(0, (x.gross!=null ? x.gross : x.amt)-x.amt), 0));
   const m0=t.slice(0, 8)+"01", M=boRange(m0<D.first ? D.first : m0, t), pm=M.rev-M.spent, inc=D.attn.some(a=>a.cost);
@@ -11635,18 +11756,42 @@ function boAnswers(D, g, payDay){
   /* (1.43, the audit: "Short Tue, Dec 8" when the money ran short today, and green with nothing to spare) the first day it's short; green only
      with a week's costs to spare */
   const cush=C ? rcRnd(C.day*7)+cfWkPay(D) : 0, sd=X0=>X0.short.d===t ? "today" : dl(X0.short.d);
-  const low=!C ? qa("Projected low, 14 days", "Needs bank balance", "", "") : !C.short ? qa("Projected low, 14 days", esc(bo2(C.low.bal/100)), (C.low.d===t ? "Today" : dl(C.low.d))+" · work already done"+(C.low.bal<cush ? " · less than a week’s costs to spare" : "")+(C.appDay ? " · day-to-day costs from the app" : ""), C.low.bal<cush ? "warn" : "good")
-    : E && !E.short ? qa("Projected low, 14 days", esc(bo2(C.low.bal/100)), "Short from "+sd(C)+" unless expected receipts arrive", "warn")
-    : qa("Projected low, 14 days", esc(bo2((E || C).deep.bal/100)), "Short from "+sd(E || C)+(E ? ", even with expected receipts" : ""), "bad");
-  const due=Math.round(((p ? p.due || (g ? g.amt : 0) : 0)+D.bills)*100)/100, att=(D.rows||[]).length, bills=D.bills>=0.01 ? usd(D.bills)+" unpaid bills" : "";
-  return '<div class="bo-hero"><span>Cash balance</span>'+cash
-    +'<dl class="bo-hs bo-qa">'+qa("Receivables", esc(rcM(X.total||0)), X.total>=100 ? "Expected deposits"+(gx>=100 ? " · "+rcM(X.total+gx)+" before deductions" : "")+(dis>=100 ? " · "+rcM(dis)+" disputed" : "") : "None", "")
-    +qa("Operating profit", esc(usd(pm)), "Month to date"+(M.est>=1 ? " · includes "+usd(M.est)+" estimated" : "")+(inc ? " · some costs not entered" : ""), pm<0 ? "bad" : "")
-    +qa("Disputed", esc(rcM(dis)), open.length ? plural(open.length, "open dispute")+(X.promised>=100 ? " · "+rcM(X.promised)+" promised" : "") : "None open", "")
-    +(p ? qa("Upcoming obligations", esc(usd(due)), "Payroll "+lowFirst(payDay)+(bills ? " · "+bills : ""), "") : '<div><dt>Upcoming obligations</dt><dd><button type="button" class="btn" data-act="ops-paysched">Set your payday</button>'+(bills ? '<small>'+esc(bills)+'</small>' : '')+'</dd></div>')
-    +low
-    +qa("Next settlement", esc(when), whenS, late && !nx ? "warn" : "")
-    +qa("Needs attention", att ? esc(plural(att, "item")) : "None", att ? "Listed below" : "All clear", att ? "warn" : "good")+'</dl></div>';
+  const low=!C ? {v:"Needs bank balance", c:"none", s:""}
+    : !C.short ? {v:bo2(C.low.bal/100), c:C.low.bal<cush ? "warn" : "good", s:(C.low.d===t ? "Today" : dl(C.low.d))+" · work already done"+(C.low.bal<cush ? " · less than a week’s costs to spare" : "")+(C.appDay ? " · day-to-day costs from the app" : "")}
+    : E && !E.short ? {v:bo2(C.low.bal/100), c:"warn", s:"Short from "+sd(C)+" unless expected receipts arrive"}
+    : {v:bo2((E || C).deep.bal/100), c:"bad", s:"Short from "+sd(E || C)+(E ? ", even with expected receipts" : "")};
+  const pay=p ? Math.round((p.due || (g ? g.amt : 0))*100)/100 : 0, att=(D.rows||[]).length;
+  const ok=att ? '<p class="bo-ok warn"><span class="ck" aria-hidden="true">'+ic("bang")+'</span><span><b>'+esc(plural(att, "item"))+(att===1 ? " needs" : " need")+' attention</b> · listed below</span></p>'
+    : '<p class="bo-ok"><span class="ck" aria-hidden="true">'+ic("check")+'</span><span><b>All clear</b> · Nothing needs attention</span></p>';
+  const kd='<span class="bo-kd"><em>Disputed</em> <b>'+esc(rcM(dis))+'</b><span class="no"><span class="sep"> · </span>'+esc(open.length ? plural(open.length, "open dispute")+(X.promised>=100 ? " · "+rcM(X.promised)+" promised" : "") : "None open")+'</span></span>';
+  const pair='<div class="bo-pair"><div class="bo-kf"><span class="bo-kl">Receivables</span><b class="bo-kv">'+esc(rcM(X.total||0))+'</b>'
+    +(X.total>=100 ? '<span class="bo-ks">Expected deposits</span>'+(gx>=100 ? '<span class="bo-ks">'+esc(rcM(X.total+gx))+' before deductions</span>' : '') : '<span class="bo-ks">None</span>')+kd+'</div>'
+    +'<i class="bo-vr" aria-hidden="true"></i>'
+    +'<div class="bo-kf"><span class="bo-kl">Operating profit</span><b class="bo-kv'+(pm<0 ? " bad" : "")+(M.est>=1 ? " est" : "")+'">'+esc(usd(pm))+'</b><span class="bo-ks">Month to date</span>'
+    +(M.est>=1 ? '<span class="bo-ks">Includes <span class="bo-es">'+esc(usd(M.est))+' in estimated deductions</span></span>' : '')+(inc ? '<span class="bo-ks warn">Some costs not entered</span>' : '')+'</div></div>';
+  /* the money that moves: each on its day (+ in, − out), the ones with no day after them */
+  const day=d=>'<div class="d"><small>'+esc(d===t ? "Today" : fmtDay(d, {weekday:"short"}))+'</small><b>'+esc(fmtDay(d, {month:"short", day:"numeric"}))+'</b></div>';
+  const row=(cls, d, name, amt, sub, more)=>({d:d||"", h:'<li class="'+cls+'">'+(d ? day(d) : '<div class="d"></div>')+'<span class="nd" aria-hidden="true">'+(cls==="in" ? ic("inArrow") : cls==="out" ? ic("outArrow") : "")+'</span>'
+    +'<div class="r"><div class="l1"><span>'+esc(name)+'</span>'+amt+'</div>'+(sub ? '<div class="l2">'+esc(sub)+'</div>' : '')+(more||"")+'</div></li>'});
+  const rows=[nx ? row("in", nx.d, "Next settlement", '<b>+'+esc(rcM(nx.v))+'</b>', whenS) : row("no", "", "Next settlement", '<b class="'+(late ? "warn" : "dim")+'">'+(late ? "Late" : "None due")+'</b>', whenS),
+    p ? row(pay>=0.5 ? "out" : "no", g ? g.pay : "", "Upcoming payroll", '<b'+(pay>=0.5 ? '' : ' class="dim"')+'>'+(pay>=0.5 ? "−" : "")+esc(usd(pay))+'</b>', !g ? "Nothing due" : g.pay<t ? "Driver pay · was due" : g.open ? "Driver pay so far" : "Driver pay due")
+      : row("no", "", "Upcoming payroll", '', '', '<button type="button" class="btn sm" data-act="ops-paysched">Set your payday</button>')]
+    .concat(D.bills>=0.01 ? [row("out", "", "Unpaid bills", '<b>−'+esc(usd(D.bills))+'</b>', "Costs marked not paid yet")] : [])
+    .sort((a, b)=>(a.d ? 0 : 1)-(b.d ? 0 : 1) || (a.d<b.d ? -1 : a.d>b.d ? 1 : 0));
+  return ok+pair+'<div class="bo-ol"><div class="bo-olh"><h3>14-day cash outlook</h3><b class="'+low.c+'">'+esc(low.v)+'</b></div>'
+    +'<p class="bo-ols lead">Lowest projected balance</p>'+(low.s ? '<p class="bo-ols">'+esc(low.s)+'</p>' : '')
+    +'<ol class="bo-tx">'+rows.map(r=>r.h).join("")+'</ol></div>';
+}
+/* (1.46) the cash it opens on, in the navy band: the balance with its cents smaller, where it comes from, and the buttons that change it
+   beside it (the top bar's own Money in and Cost step aside while these show) */
+function boCash(D){
+  const b=D.bal, t=D.today, old=b ? dayDiff(b.on, t) : 0, md=d=>fmtDay(d, {month:"short", day:"numeric"}), moved=D.since.in>=0.01 || D.since.out>=0.01;
+  const cts=s=>{ const i=s.lastIndexOf("."); return i>0 ? esc(s.slice(0, i))+'<span>'+esc(s.slice(i))+'</span>' : esc(s); };
+  const said=!b ? "" : (moved ? ["Bank <strong>"+esc(money2(b.amt))+"</strong> on "+esc(md(b.on))].concat(D.since.in>=0.01 ? ["<strong>+"+esc(money2(D.since.in))+"</strong> received"] : [], D.since.out>=0.01 ? ["<strong>"+esc(money2(D.since.out))+"</strong> paid since"] : []).join(" · ")
+    : "Bank balance as of "+esc(old<1 ? "today" : md(b.on)))+(old>3 ? " · "+old+" days old" : "");
+  return '<div class="bo-cash"><div class="bo-cl"><span class="bo-cn">Cash balance<button type="button" class="bo-re" data-act="bo-bal" aria-label="Update the bank balance" title="Update the bank balance">'+ic("refresh")+'</button></span>'
+    +'<span class="bo-acts"><button type="button" class="btn" data-act="mn-in">'+ic("plus")+'Money in</button><button type="button" class="btn primary" data-act="mn-cost">'+ic("plus")+'Cost</button></span></div>'
+    +(b ? '<b class="bo-amt">'+cts(bo2(D.cash))+'</b><p class="bo-prov">'+said+'</p>' : '<b class="bo-amt none">Not entered</b><button type="button" class="btn bo-put" data-act="bo-bal">Enter the bank balance</button>')+'</div>';
 }
 /* 1: the eight answers; the business's performance; the week so far; what to reconcile */
 function boPanel(D){
@@ -11662,8 +11807,7 @@ function boPanel(D){
   const week='<div class="bo-ms">'+boTile("Earned revenue", usd(w.rev))+boTile(of("estc") ? "Costs" : "Recorded costs", usd(w.spent), of("estc") ? "Includes "+usd(of("estc"))+" estimated" : "")+boTile("Route contribution", usd(contr), "", contr>0 ? "good" : contr<0 ? "bad" : "")+boTile("Active trucks", String(nT))+'</div>'
     +'<div class="fo-tl bo-tl"><span>Weekly route target</span><b>'+w.W.ran+' / '+tgt+'</b></div><div class="fo-tb" role="meter" aria-valuemin="0" aria-valuemax="'+tgt+'" aria-valuenow="'+Math.min(w.W.ran, tgt)+'" aria-label="Completed routes this week"><span style="width:'+Math.min(100, tp)+'%"></span></div>';
   const at=D.rows;
-  return '<section class="fo" aria-labelledby="boT"><div class="fo-h bo-h"><div><h2 id="boT">Business overview</h2><span class="fo-tag">'+esc(fmtDay(t, {weekday:"long", month:"long", day:"numeric", year:"numeric"}))+'</span></div>'
-    +'<button type="button" class="bo-re" data-act="bo-bal" aria-label="Update the bank balance" title="Update the bank balance">'+ic("refresh")+'</button></div>'+hero
+  return boCash(D)+'<section class="fo bo-sheet" aria-labelledby="boT"><h2 id="boT" class="sr">Business overview</h2>'+hero
     +sec("Business performance", '<div class="seg bo-seg" role="group" aria-label="Business performance for">'+BO_SPANS.map(x=>'<button type="button" class="seg-b" data-act="bo-span" data-v="'+x[0]+'" aria-pressed="'+(sp.k===x[0])+'">'+x[1]+'</button>').join("")+'</div>', perf)
     +sec("Current week", '<button type="button" class="hlink" data-act="bo-week" data-v="'+w.mon+'">Open the week</button>', week)
     +(at.length ? sec("Financial reconciliation required", "", '<ul class="fo-at">'+at.map(a=>'<li><button type="button" '+a.a+'>'+ic("bang")+'<span><b>'+esc(a.t)+'</b><small>'+esc(a.s)+'</small></span>'+ic("chevR")+'</button></li>').join("")+'</ul>') : "")
