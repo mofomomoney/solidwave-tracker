@@ -3308,7 +3308,7 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
     background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
     box-shadow:0 10px 30px rgba(var(--shade),.14),0 1px 3px rgba(var(--shade),.08),inset 0 0 0 .5px rgba(var(--shade),.12)}
   .navbtn{min-height:52px;border:0;border-radius:26px;color:#55627A;font-weight:500}
-  .navbtn[aria-current="page"]{background:rgba(0,105,236,.10);color:var(--accent);font-weight:600}
+  .navbtn[aria-current="page"]{background:rgba(0,105,236,.10);color:var(--accent-strong);font-weight:600}
   .navbtn .dot{box-shadow:0 0 0 2px #fff}
   .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   :root[data-theme="night"] .rail{background:rgba(14,31,63,.88);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(255,255,255,.12)}
@@ -3370,6 +3370,13 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.46.1",
+    "date": "2026-12-06",
+    "notes": [
+      "On a phone, the bottom bar's open page is labeled in a darker blue, easier to read."
+    ]
+  },
   {
     "version": "1.46.0",
     "date": "2026-12-06",
@@ -4136,7 +4143,7 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.46.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.46.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
