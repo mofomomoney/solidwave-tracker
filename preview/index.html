@@ -420,6 +420,93 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .tl-tk{margin:2px 0 4px;font-weight:500}
 /* (1.45.5) Settings › Reminders: a tick, a day and a time a row */
 .rem-r{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,150px) minmax(0,110px);align-items:center;gap:8px 12px;margin:8px 0}
+/* (1.54) the bell at the top, its list, and Settings › Notifications */
+.nb-bell{position:relative}
+.top .acts > .btn.icon.nb-bell.on{background:#fff;color:var(--frame)}
+.nb-badge{position:absolute;top:-5px;right:-6px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#D42A20;color:#fff;font:700 12px/21px var(--sans);text-align:center;box-shadow:0 0 0 2.5px var(--frame);pointer-events:none}
+.nb-panel{position:fixed;z-index:90;width:468px;max-width:calc(100vw - 24px);max-height:calc(100vh - 96px);display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:var(--surface);box-shadow:0 26px 64px -22px rgba(0,19,52,.5),0 0 0 1px var(--border)}
+.nb-head{display:flex;align-items:center;gap:10px;padding:16px 18px 12px}
+.nb-head h2{margin:0;font:700 19px/1.2 var(--sans);color:var(--text)}
+.nb-head .nb-cnt{padding:2px 9px;border-radius:11px;background:var(--danger-soft);color:var(--danger);font:700 12.5px/18px var(--sans)}
+.nb-head .nb-all{margin-left:auto;min-height:36px;padding:0 6px;border:0;background:none;color:var(--accent-strong);font:600 14.5px var(--sans);cursor:pointer}
+.nb-head .nb-hb{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:10px;background:var(--surface-2);color:var(--text-dim);cursor:pointer}
+.nb-head .nb-hb svg.i{width:18px;height:18px}
+.nb-head .nb-x{display:none}
+.nb-seg{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 12px;border-bottom:1px solid var(--border-soft)}
+.nb-seg button{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--surface-2);color:var(--text-dim);font:600 13.5px var(--sans);cursor:pointer}
+.nb-seg button[aria-pressed="true"]{background:var(--frame);color:#fff}
+.nb-list{overflow:auto;margin:0;padding:0;list-style:none}
+.nb-sec{padding:12px 18px 2px;color:var(--text-muted);font:600 13px var(--sans)}
+.nb-item{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:13px 18px 14px 22px;border-bottom:1px solid var(--border-soft);cursor:default}
+.nb-item.new::before{content:"";position:absolute;left:9px;top:27px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.nb-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;flex:0 0 auto}
+.nb-ic svg.i{width:19px;height:19px}
+.nb-ic.g{background:var(--green-soft);color:var(--green)} .nb-ic.b{background:var(--accent-soft);color:var(--accent-strong)}
+.nb-ic.a{background:var(--amber-soft);color:var(--amber)} .nb-ic.r{background:var(--danger-soft);color:var(--danger)} .nb-ic.n{background:var(--surface-2);color:var(--text-dim)}
+.nb-t{min-width:0}
+.nb-ln{display:flex;align-items:baseline;gap:10px}
+.nb-ln b{flex:1 1 auto;min-width:0;color:var(--text);font:600 15px/1.35 var(--sans)}
+.nb-item:not(.new) .nb-ln b{font-weight:500}
+.nb-ln time{flex:0 0 auto;color:var(--text-muted);font-size:12.5px;white-space:nowrap}
+.nb-t p{margin:3px 0 0;color:var(--text-dim);font-size:13.5px;line-height:1.4}
+.nb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nb-acts .btn{min-height:34px;padding:0 12px;font-size:13.5px}
+.nb-later{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--text-dim);font:600 13.5px var(--sans);cursor:pointer}
+.nb-later svg.i{width:15px;height:15px}
+@media (hover:hover){ .nb-later:hover{background:var(--surface-2);color:var(--text)} .nb-seg button:not([aria-pressed="true"]):hover{color:var(--text)} }
+.nb-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 20px 30px;color:var(--text-dim);text-align:center}
+.nb-empty svg.i{width:30px;height:30px;color:var(--green)}
+.nb-empty b{color:var(--text);font:600 16px var(--sans)}
+.nb-foot{display:flex;justify-content:center;padding:10px 18px;border-top:1px solid var(--border-soft)}
+.nb-foot button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:0;background:none;color:var(--accent-strong);font:600 14.5px var(--sans);cursor:pointer}
+.nb-foot svg.i{width:16px;height:16px}
+@media (max-width:760px){
+  .nb-panel{top:0!important;right:0!important;left:0;bottom:0;width:auto;max-width:none;max-height:none;border-radius:0;box-shadow:none}
+  .nb-head{padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+  .nb-head .nb-x{display:grid;width:44px;height:44px} .nb-head .nb-hb{width:44px;height:44px}
+  .nb-head .nb-all{display:none}
+  .nb-seg{padding:0 16px 12px}
+  .nb-seg button{min-height:36px}
+  .nb-item{padding:14px 16px 15px 22px}
+  .nb-ln b{font-size:16px} .nb-t p{font-size:14.5px}
+  .nb-acts .btn,.nb-later{min-height:42px}
+  .nb-mall{display:flex;justify-content:center;padding:6px 16px 10px} .nb-mall button{min-height:44px;border:0;background:none;color:var(--accent-strong);font:600 15px var(--sans)}
+}
+@media (min-width:761px){ .nb-mall{display:none} }
+.settings > .nbs-p{column-span:all;margin-bottom:18px}
+.nbs-p .set-b > p:first-child{margin-top:0}
+.nbs-g{margin:6px 0 22px}
+.nbs-g > h3{display:flex;align-items:center;gap:10px;margin:0 0 2px;padding-bottom:10px;border-bottom:1px solid var(--border);font:700 17px var(--sans);color:var(--text)}
+.nbs-g > h3 .nb-ic{width:32px;height:32px} .nbs-g > h3 .nb-ic svg.i{width:16px;height:16px}
+.nbs-h,.nbs-r{display:grid;grid-template-columns:112px minmax(0,1.3fr) minmax(0,1.4fr) 150px;gap:16px;align-items:center}
+.nbs-h{padding:8px 0 4px;color:var(--text-muted);font:600 13px var(--sans)}
+.nbs-r{min-height:62px;padding:9px 0;border-bottom:1px solid var(--border-soft)}
+.nbs-r.off .nbs-n b,.nbs-r.off .nbs-n small,.nbs-r.off .nbs-w{color:var(--text-muted)}
+.nbs-n b{display:block;color:var(--text);font:600 15px/1.35 var(--sans)}
+.nbs-n small{display:block;margin-top:2px;color:var(--text-dim);font-size:13.5px}
+.nbs-n .inp{width:100%}
+.nbs-w{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--text-dim);font-size:14px}
+.nbs-w input.inp,.nbs-w .fp-btn{flex:0 0 auto;width:auto;max-width:100%}
+.nbs-w .fp-btn{min-width:84px}
+.nbs-sw{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--text);font:600 14px var(--sans);cursor:pointer}
+.nbs-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.nbs-sw i{position:relative;width:42px;height:24px;border-radius:12px;background:#C7D0DC;flex:0 0 auto;transition:background-color .15s}
+.nbs-sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.nbs-sw input:checked + i{background:var(--accent)} .nbs-sw input:checked + i::after{left:21px}
+.nbs-sw input:focus-visible + i{box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+.nbs-r.off .nbs-sw{color:var(--text-muted)}
+.nbs-tk{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--text);font:500 14px var(--sans);cursor:pointer}
+.nbs-tk input{width:20px;height:20px;margin:0;accent-color:var(--accent-strong)}
+.nbs-own{display:flex;align-items:center;gap:4px}
+.nbs-del{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:9px;background:none;color:var(--text-muted);cursor:pointer}
+.nbs-del svg.i{width:17px;height:17px}
+@media (hover:hover){ .nbs-del:hover{background:var(--danger-soft);color:var(--danger)} }
+.nbs-add{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px;padding:0 14px;border:1.5px dashed var(--border);border-radius:10px;background:none;color:var(--accent-strong);font:600 14.5px var(--sans);cursor:pointer}
+@media (max-width:760px){
+  .nbs-h{display:none}
+  .nbs-r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n s" "w w" "p p";gap:8px 12px;padding:14px 0}
+  .nbs-r > .nbs-sw{grid-area:s} .nbs-r > .nbs-n{grid-area:n} .nbs-r > .nbs-w{grid-area:w} .nbs-r > .nbs-tk,.nbs-r > .nbs-own{grid-area:p}
+}
 .rem-r .ck-line input{width:20px;height:20px;accent-color:var(--accent)}
 @media (max-width:760px){ .rem-r{grid-template-columns:1fr 1fr} .rem-r .ck-line{grid-column:1/-1;min-height:44px} }
 @media (max-width:760px){ .df-tk .df-ckl,.tl-tk{min-height:44px} }
@@ -3809,6 +3896,15 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.54.0",
+    "date": "2026-12-07",
+    "notes": [
+      "A bell at the top of the app, with a count of what's new. It tells you when an applicant sends their documents (and when all of them are in), when one hasn't sent them after a few days, the morning check-ins in one line, a driver asking for diesel, a CDL or medical card running out, the weekly invoice and the toll report, payday coming up, a statement's pay that's late, routes not marked, and your own reminders. Each line has a button that does the thing, Remind me later, and Mark all read.",
+      "Settings › Notifications takes the place of Reminders and keeps your invoice and toll report times. Turn each one on or off, pick when, and choose Pops up or Bell only. Add your own reminders: once, every day, every week or every month. What you've read is the same on every computer and phone.",
+      "SolidWave's online applicant form: after an applicant sends everything, a 10-second countdown takes them to the drivers page on solidwavelogistics.com."
+    ]
+  },
+  {
     "version": "1.53.1",
     "date": "2026-12-06",
     "notes": [
@@ -5851,7 +5947,7 @@ function deskText(){
   S.drivers.forEach(d=>{ if(PHOTOS[d.id]) photos[d.id]=PHOTOS[d.id]; });
   return JSON.stringify({app:"project-tracker", v:1, saved:new Date().toISOString(), data:S, photos:photos});
 }
-function save(){ MNC=null; syncRoutes(); if(SANDBOX) return; clearTimeout(saveTimer); saveTimer=setTimeout(flush, 180); }
+function save(){ MNC=null; if(NB) NB.at=0; syncRoutes(); if(SANDBOX) return; clearTimeout(saveTimer); saveTimer=setTimeout(flush, 180); }
 function flush(){
   clearTimeout(saveTimer); saveTimer=null;
   if(SANDBOX) return;
@@ -6628,7 +6724,9 @@ function renderTop(){
   acts+='<button type="button" class="btn icon ghost phone-only q-btn" data-act="q-open" aria-label="Search drivers, stores, trucks and trailers" aria-expanded="'+($(".top") && $(".top").classList.contains("q-on"))+'">'+ic("search")+'</button>';
   acts+='<button type="button" class="btn icon ghost phone-only" data-nav="settings" aria-label="Settings"'+(VIEW==="settings"?' aria-current="page"':'')+'>'+ic("settings")+'</button>';
   $("#ttl").innerHTML='<h1>'+esc(h1)+'</h1><span class="sub">'+esc(sub)+'</span>';
+  acts=nbBellHtml()+acts;
   $("#acts").innerHTML=acts;
+  nbBadge();
   const ban=$("#tutBanner");
   ban.hidden=!TUT.on;
   ban.innerHTML=TUT.on ? ic("cap")+'<span class="msg"><strong>Tutorial</strong> · You’re practicing. Nothing here is saved.</span>'
@@ -7231,7 +7329,7 @@ function remindAt(t, iso){
 }
 function checkReminders(){
   if(SANDBOX) return;
-  opsRemind(); weekRemind();
+  nbCheck();
   if(!S.tasks || !S.tasks.length) return;
   const now=Date.now(), from=isoOf(new Date(now-864e5)), to=isoOf(new Date(now+2*864e5)), seen=S.ui.reminded=S.ui.reminded||{};
   S.tasks.forEach(t=>{
@@ -8209,11 +8307,10 @@ function vSettings(){
   const th=currentTheme(), ex=hasExample();
   const counts=plural(S.stores.length,"store")+" · "+plural(S.drivers.length,"driver")+" · "+plural(S.trucks.length,"truck")+" · "+plural(S.tasks.length,"task");
   const panel=(id, icon, head, body)=>'<section class="panel" aria-labelledby="'+id+'"><div class="panel-h"><h2 id="'+id+'">'+ic(icon)+esc(head)+'</h2></div><div class="set-b">'+body+'</div></section>';
-  return '<div class="settings">'
+  return '<div class="settings">'+nbSetSection()
     +panel("setCo","note","Your company",
       '<p>The heading on your invoices and toll reports, and the name at the end of the emails the app writes to the companies that pay you.</p>'
       +'<label class="fld" for="setCompany"><span class="fl">Company name</span><input id="setCompany" class="inp" maxlength="80" autocomplete="organization" spellcheck="false" value="'+esc(coName())+'" placeholder="Your company’s name"></label>')
-    +panel("setRem","clock","Reminders", remPanel())
     /* the owner's own stages and steps, for each kind (see flowDialog) */
     +panel("setFlow","steps","Stages and steps",
       '<p>Each driver and truck goes through these stages, and each stage has its steps to tick off. Change them to fit how you work.</p>'
@@ -16939,7 +17036,7 @@ function remSet(k){ const x=setting("remind"), o=x && x[k] && typeof x[k]==="obj
 function remDue(k){
   const r=remSet(k); if(r.on!=="1") return null;
   const now=new Date(), today=todayISO(), d=+r.day, at=addDays(mondayOf(today), (d+6)%7);
-  if(today<at || (today===at && now.getHours()<+r.at)) return null;
+  if(today<at || (today===at && now.getHours()*60+now.getMinutes()<nbMin(r.at))) return null;
   const mon=d===6 || d===0 ? mondayOf(today) : addDays(mondayOf(today), -7);
   const due=k==="toll" ? tollPayersAll().filter(pk=>tollItems(pk, mon).n && !tollRepRec(pk, mon)) : opsPayers(mon).filter(pk=>!invoiceRec(pk, mon) && invoiceLines(pk, mon).lines.length);
   return due.length ? {k:k, mon:mon, due:due} : null;
@@ -16988,6 +17085,332 @@ function opsRemind(){
     if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification("Operations", {body:msg, tag:key})).catch(()=>{}); return; }
     try{ const n=new Notification("Operations", {body:msg, tag:key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); opsShow("today", day); }; }catch(err){}
   }
+}
+
+/* ---------- (1.54) THE BELL (the owner, 2026-12-07: "at the top of the app, i need a notification bell. this needs to give me reminders
+   and shit like for example a application successfully uploaded all their documents and submitted the form. reminder of sending invoices
+   and toll statements. this needs to be highly configurable"; then, from the pictures: "Build it"). What it says is worked out from the
+   records each time, so every phone and computer says the same; what's been read, put off or done is kept in the account (setting
+   "nstate"), so reading it on one clears it on the others. Each kind can be turned off, timed, and set to pop up (setting "notify"; the
+   invoice's and toll report's day and time are still the 1.45.5 reminders' own, setting "remind"). It only knows while the app is open:
+   a phone's alerts with the app closed would need a server (Firebase's pay-as-you-go plan), left for later ---------- */
+var NB={list:null, at:0, open:false, f:"", late:null, lateAt:0};
+const NB_DEF={app:{on:"1", pop:"1"}, apwait:{on:"1", pop:"", n:"2"}, ck:{on:"1", pop:"", at:"07:30"}, diesel:{on:"1", pop:"1"}, rcpt:{on:"", pop:""},
+  exp:{on:"1", pop:"", n:"30"}, inv:{pop:"1"}, toll:{pop:"1"}, pay:{on:"1", pop:"", n:"1", at:"09:00"}, late:{on:"1", pop:""}, unmk:{on:"1", pop:"1", when:"same", at:"19:00"}};
+const NB_GROUPS=[["", "All"], ["app", "Applicants"], ["drv", "Drivers"], ["money", "Money"], ["route", "Routes"], ["own", "Your reminders"]];
+const NB_TIMES=(()=>{ const out=[]; for(let m=5*60; m<=22*60; m+=30) out.push(pad(Math.floor(m/60))+":"+pad(m%60)); return out; })();
+/* a time as minutes: "07:30", or a whole hour ("9", the reminders' old way) */
+function nbMin(s){ s=String(s==null ? "" : s).trim(); if(/^\d{1,2}$/.test(s)) return +s*60; const m=mins(s); return m==null ? 0 : m; }
+function nbHHMM(s){ const m=nbMin(s); return pad(Math.floor(m/60))+":"+pad(m%60); }
+function nbAt(iso, hhmm){ const d=parseISO(iso); if(!d) return 0; d.setHours(0, nbMin(hhmm), 0, 0); return d.getTime(); }
+function nbCfg(k){
+  const x=setting("notify"), o=x && x[k] && typeof x[k]==="object" && !Array.isArray(x[k]) ? x[k] : {}, c=Object.assign({}, NB_DEF[k]||{}, o);
+  if(k==="inv" || k==="toll"){ const r=remSet(k); c.on=r.on; c.day=String(r.day); c.at=String(r.at); }
+  return c;
+}
+function nbOwnList(){ const x=setting("notify"); return x && Array.isArray(x.own) ? x.own : []; }
+function nbSeen(){ const x=setting("nstate"); return {read:(x && x.read)||{}, snooze:(x && x.snooze)||{}, done:(x && x.done)||{}}; }
+/* read, put off or done: kept in the account (a month's worth) */
+function nbMark(ids, field, val){
+  if(!ids.length) return;
+  const x=settingOf("nstate"), now=Date.now(); ["read", "snooze", "done"].forEach(f=>{ if(!x[f] || typeof x[f]!=="object") x[f]={}; });
+  ids.forEach(id=>{ x[field][id]=val; if(field==="snooze") delete x.read[id]; });
+  ["read", "done"].forEach(f=>Object.keys(x[f]).forEach(k=>{ if(now-(+x[f][k]||0)>31*864e5) delete x[f][k]; }));
+  Object.keys(x.snooze).forEach(k=>{ if(+x.snooze[k]<now-864e5) delete x.snooze[k]; });
+  touch(x); save();
+}
+function nbFirst(name){ return String(name||"").trim().split(/\s+/)[0] || "them"; }
+/* a reminder of your own: the last time it came round, up to now */
+function nbOccur(r, now){
+  const today=todayISO(), at=r.at||"09:00";
+  if(r.rep==="once"){ const t=parseISO(r.date) ? nbAt(r.date, at) : 0; return t && t<=now ? {iso:r.date, at:t} : null; }
+  for(let i=0; i<=31; i++){
+    const iso=addDays(today, -i), d=parseISO(iso), t=nbAt(iso, at); if(t>now) continue;
+    if(r.rep==="day" || (r.rep==="week" && d.getDay()===+r.wd) || (r.rep==="month" && d.getDate()===Math.min(28, Math.max(1, +r.md||1)))) return {iso:iso, at:t};
+  }
+  return null;
+}
+const NB_WD=["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+function nbNth(n){ n=+n; const s=["th", "st", "nd", "rd"], v=n%100; return n+(s[(v-20)%10] || s[v] || s[0]); }
+function nbOwnWords(r){
+  const at=fmtTime(nbHHMM(r.at||"09:00"));
+  return r.rep==="once" ? "Once, "+fmtDay(r.date, {weekday:"short", month:"short", day:"numeric"})+" at "+at : r.rep==="day" ? "Every day at "+at
+    : r.rep==="month" ? "Every month on the "+nbNth(Math.min(28, Math.max(1, +r.md||1)))+" at "+at : "Every "+NB_WD[+r.wd||0]+" at "+at;
+}
+/* the time beside a line: minutes ago, a time today, Yesterday, a weekday, a date */
+function nbWhen(t){
+  const now=Date.now(), d=now-t, iso=isoOf(new Date(t)), today=todayISO();
+  if(d>=0 && d<3600e3) return d<90e3 ? "Just now" : Math.round(d/60e3)+" min ago";
+  if(iso===today) return ckTime(t);
+  if(iso===addDays(today, -1)) return "Yesterday";
+  return dayDiff(iso, today)<7 ? fmtDay(iso, {weekday:"short"}) : fmtDay(iso, {month:"short", day:"numeric"});
+}
+/* everything the bell has to say now, newest first */
+function nbItems(){
+  if(SANDBOX || !S || !Array.isArray(S.applicants) || !Array.isArray(S.checkins)) return [];
+  const now=Date.now(), today=todayISO(), out=[], add=o=>out.push(o), on=k=>nbCfg(k).on==="1";
+  /* applicants: what they sent through their online form (the note the app keeps when it comes in) */
+  if(on("app")) S.applicants.forEach(a=>(Array.isArray(a.log) ? a.log : []).forEach(l=>{
+    if(!l || l.type!=="docs" || String(l.id||"").charAt(0)!=="l" || now-(+l.t||0)>14*864e5) return;
+    const c=apDqCount(a), whole=c.n>0 && c.got>=c.n, signed=/background check form/.test(String(l.text||""));
+    add({id:"app|"+a.id+"|"+l.id, k:"app", g:"app", tone:"g", icon:"fileCheck", at:+l.t,
+      title:whole ? a.name+" sent all "+(c.n===1 ? "their document" : "their documents")+(signed ? " and signed the form" : "") : a.name+" sent "+(signed ? "the background form" : "documents")+" online",
+      detail:"Applicant · "+c.got+" of "+c.n+" documents received",
+      acts:[{label:"Open "+nbFirst(a.name), attrs:'data-act="ap-open" data-v="'+esc(a.id)+'"', primary:1}]});
+  }));
+  /* applicants asked for documents who haven't sent them, after the days set */
+  const aw=nbCfg("apwait");
+  if(aw.on==="1") S.applicants.forEach(a=>{
+    if(!apIsOpen(a) || apDqState(a)!=="wait") return;
+    const q=apDq(a), last=Math.max(0, ...apDqItems().map(i=>+((q[i.k]||{}).req)||0)); if(!last) return;
+    const due=last+Math.max(1, +aw.n||2)*864e5; if(now<due) return;
+    const c=apDqCount(a);
+    add({id:"apwait|"+a.id+"|"+last, k:"apwait", g:"app", tone:"a", icon:"clock", at:due, due:1, title:a.name+" hasn’t sent their documents",
+      detail:"Asked "+fmtDay(isoOf(new Date(last)), {month:"short", day:"numeric"})+" · "+c.got+" of "+c.n+" received",
+      acts:[{label:"Open "+nbFirst(a.name), attrs:'data-act="ap-open" data-v="'+esc(a.id)+'"', primary:1}]});
+  });
+  /* drivers: the morning's check-ins, one line for everyone (once the company uses them) */
+  const ckc=nbCfg("ck");
+  if(ckc.on==="1" && (S.checkins.length || all("driver").some(e=>e.ck && e.ck.t)) && now>=nbAt(today, ckc.at)){
+    const rows=opsRows(today).filter(x=>x.st!=="off" && x.st!=="pre" && opsDriver(x)), not=rows.filter(x=>!ckOf(opsDriver(x).id, today));
+    if(rows.length) add({id:"ck|"+today, k:"ck", g:"drv", tone:"b", icon:"driver", at:nbAt(today, ckc.at),
+      title:(rows.length-not.length)+" of "+plural(rows.length, "driver")+" checked in", detail:not.length ? "Not yet: "+opsNames(not) : "Everyone’s checked in.",
+      acts:[{label:"See who", attrs:'data-act="ops-goday" data-v="'+today+'"'}]});
+  }
+  /* a driver asking for diesel, until the fuel's on their day */
+  if(on("diesel")) S.checkins.forEach(c=>{
+    if(!c || c.kind==="fuel" || !c.diesel || c.day<addDays(today, -1) || c.day>today) return;
+    const x=opsRows(c.day).find(y=>{ const d=opsDriver(y); return d && d.id===c.driverId; }), d=byId("driver", c.driverId); if(!x || !d) return;
+    const fuel=fuelList(x.rd||{}).reduce((n, e)=>n+num(e.a), 0), amt=num(c.amt); if(fuel>0 && fuel>=amt) return;
+    const tk=byId("truck", c.truckId);
+    add({id:"diesel|"+c.id, k:"diesel", g:"drv", tone:"a", icon:"truck", at:+c.at||nbAt(c.day, "06:00"), title:d.name+" needs diesel"+(amt>0 ? ": about "+fuelAmt(amt) : ""),
+      detail:"Asked in "+(c.day===today ? "this morning’s" : fmtDay(c.day, {weekday:"long"})+"’s")+" check-in"+(tk && tk.unit ? " · "+tk.unit : ""),
+      acts:(amt>0 ? [{label:"Add "+fuelAmt(amt)+" fuel", attrs:'data-act="ck-fuel" data-v="'+esc(c.id)+'" data-r="'+esc(x.f.route)+'" data-d="'+c.day+'"', primary:1}] : [])
+        .concat([{label:"Open Today", attrs:'data-act="ops-goday" data-v="'+c.day+'"'}])});
+  });
+  /* a fuel receipt sent */
+  if(on("rcpt")) S.checkins.forEach(c=>{
+    if(!c || c.kind!=="fuel" || c.day<addDays(today, -1)) return;
+    const d=byId("driver", c.driverId); if(!d) return; const tk=byId("truck", c.truckId);
+    add({id:"rcpt|"+c.id, k:"rcpt", g:"drv", tone:"n", icon:"note", at:+c.at||nbAt(c.day, "12:00"), title:d.name+" sent a fuel receipt: "+fuelAmt(num(c.amt)),
+      detail:[ckGal(c)||"", tk && tk.unit ? tk.unit : ""].filter(Boolean).join(" · ") || "From their check-in link", acts:[{label:"Open Today", attrs:'data-act="ops-goday" data-v="'+c.day+'"'}]});
+  });
+  /* a CDL or a medical card running out (or just run out), the days set ahead */
+  const ex=nbCfg("exp"), ahead=Math.max(1, +ex.n||30);
+  if(ex.on==="1") all("driver").forEach(d=>{
+    if(isClosed(d) || !isHiredish(d)) return;
+    const c=d.cdl||{}; [["CDL", c.exp], ["medical card", c.med]].forEach(p=>{
+      const n=daysUntil(p[1]); if(n==null || n>ahead || n<-30) return;
+      add({id:"exp|"+d.id+"|"+p[0]+"|"+p[1], k:"exp", g:"drv", tone:n<0 ? "r" : "a", icon:"calendar", at:Math.min(now, nbAt(addDays(p[1], -ahead), "08:00")), due:1,
+        title:shortName(d)+"’s "+p[0]+(n<0 ? " ran out " : " runs out ")+fmtDay(p[1], {month:"short", day:"numeric"}),
+        detail:n<0 ? "Expired "+plural(-n, "day")+" ago" : n===0 ? "Today" : n===1 ? "Tomorrow" : "In "+n+" days",
+        acts:[{label:"Open "+shortName(d), attrs:'data-open="driver:'+esc(d.id)+'"', primary:1}]});
+    });
+  });
+  /* money: the week's invoice and toll report, from their day and time, until they're made */
+  ["inv", "toll"].forEach(k=>{
+    const R=remDue(k); if(!R) return;
+    const pk=R.due[0], more=R.due.length>1 ? " and "+plural(R.due.length-1, "more company", "more companies") : "", r=remSet(k), d=+r.day, at=nbAt(addDays(mondayOf(today), (d+6)%7), String(r.at));
+    let detail="Week of "+weekRange(R.mon);
+    if(k==="inv"){ const L=invoiceLines(pk, R.mon); detail+=" · "+plural(L.routes||0, "route")+" · "+usd(L.total||0); }
+    else { const T=tollItems(pk, R.mon); detail+=" · "+plural(T.n||0, "toll")+" · "+money2(T.total||0); }
+    add({id:k+"|"+R.mon+"|"+pk, k:k, g:"money", tone:"b", icon:k==="inv" ? "note" : "map", at:Math.min(now, at||now), due:1,
+      title:(k==="inv" ? "Send the invoice to " : "Send the toll report to ")+payerName(pk)+more, detail:detail,
+      acts:[{label:k==="inv" ? "Make the invoice" : "Make the toll report", attrs:'data-act="'+(k==="inv" ? "ops-invoice" : "zp-report")+'" data-v="'+esc(pk)+'" data-w="'+R.mon+'"', primary:1}]});
+  });
+  /* payday, the days set before it, while there's pay still to give */
+  const pc=nbCfg("pay"), pay=pc.on==="1" && payPlan() ? nextPayday(today) : "";
+  if(pay){
+    const from=addDays(pay, -Math.max(0, +pc.n||0)), at=nbAt(from, pc.at);
+    if(today>=from && now>=at){
+      const per=periodOfPay(pay), rows=payRows(per.from, per.to), owe=rows.filter(x=>!x.paidN || payDue(x)>0), amt=owe.reduce((n, x)=>n+payDue(x), 0);
+      if(owe.length) add({id:"pay|"+pay, k:"pay", g:"money", tone:"b", icon:"calendar", at:at, due:1,
+        title:"Payday "+(pay===today ? "today" : fmtDay(pay, {weekday:"long", month:"short", day:"numeric"}))+": "+usd(amt)+" to "+plural(owe.length, "driver"), detail:"For "+periodLabel(per),
+        acts:[{label:"See who gets what", attrs:'data-act="ops-gopay" data-v="'+pay+'"', primary:1}]});
+    }
+  }
+  /* a statement's pay date gone by and its deposit not seen in the bank (worked out with Financials' own numbers, every 10 minutes) */
+  if(on("late")){
+    if(!NB.late || now-NB.lateAt>600e3){ let D=null; try{ D=boData(); }catch(err){} NB.late=(D && Array.isArray(D.owed) ? D.owed : []).filter(o=>o.st && o.late && parseISO(o.date)); NB.lateAt=now; }
+    NB.late.forEach(o=>{ const at=nbAt(addDays(o.date, 1), "08:00"); if(now<at) return;
+      add({id:"late|"+(o.sid || o.pk+"|"+o.mon), k:"late", g:"money", tone:"r", icon:"alert", at:at, due:1, title:o.name+"’s pay is late: "+money2(o.amt),
+        detail:"Week ending "+fmtDay(addDays(o.mon, 5), {month:"short", day:"numeric"})+" · reported for "+fmtDay(o.date, {month:"short", day:"numeric"})+" · not seen in the bank yet",
+        acts:[{label:"Open Settlements", attrs:'data-act="ops-settle" data-v="'+esc(o.pk)+'"', primary:1}]}); });
+  }
+  /* routes not marked: a day's, from the time set (that evening or the next morning), until they're marked; the last week */
+  const uc=nbCfg("unmk");
+  if(uc.on==="1"){
+    const yest=addDays(today, -1);
+    for(let i=7; i>=0; i--){
+      const iso=addDays(today, -i), show=nbAt(uc.when==="next" ? addDays(iso, 1) : iso, uc.at); if(now<show) continue;
+      const xs=opsRows(iso).filter(x=>!x.st); if(!xs.length) continue;
+      add({id:"unmk|"+iso, k:"unmk", g:"route", tone:"r", icon:"alert", at:show, due:1,
+        title:plural(xs.length, "route")+" from "+(iso===today ? "today" : iso===yest ? "yesterday" : fmtDay(iso, {weekday:"long"}))+" "+(xs.length===1 ? "isn’t" : "aren’t")+" marked",
+        detail:fmtDay(iso, {weekday:"short", month:"short", day:"numeric"})+" · "+opsNames(xs), acts:[{label:"Mark them", attrs:'data-act="ops-goday" data-v="'+iso+'"', primary:1}]});
+    }
+  }
+  /* your own reminders */
+  nbOwnList().forEach(r=>{
+    if(!r || r.on!=="1" || !String(r.text||"").trim()) return;
+    const oc=nbOccur(r, now); if(!oc) return; const id="own|"+r.id+"|"+oc.iso;
+    add({id:id, k:"own", g:"own", tone:"n", icon:"bell", at:oc.at, due:1, own:1, pop:r.pop==="1", title:String(r.text).trim(), detail:nbOwnWords(r),
+      acts:[{label:"Done", attrs:'data-act="nb-done" data-v="'+esc(id)+'"', primary:1, keep:1}]});
+  });
+  const seen=nbSeen();
+  return out.filter(o=>!seen.done[o.id] && !(+seen.snooze[o.id]>now)).map(o=>Object.assign(o, {unread:!seen.read[o.id], pop:o.own ? o.pop : nbCfg(o.k).pop==="1"}))
+    .sort((a, b)=>b.at-a.at);
+}
+function nbList(fresh){ if(fresh || !NB.list || Date.now()-NB.at>20000){ NB.list=nbItems(); NB.at=Date.now(); } return NB.list; }
+function nbBellHtml(){
+  if(SANDBOX || !NB) return "";
+  return '<button type="button" class="btn icon ghost nb-bell'+(NB.open ? ' on' : '')+'" id="nbBell" data-act="nb-toggle" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="'+NB.open+'">'+ic("bell")+'<span class="nb-badge" hidden></span></button>';
+}
+function nbBadge(){
+  const b=NB ? $("#nbBell") : null; if(!b) return;
+  const n=nbList().filter(o=>o.unread).length, s=b.querySelector(".nb-badge");
+  s.textContent=n>99 ? "99+" : String(n); s.hidden=!n;
+  b.setAttribute("aria-label", n ? "Notifications, "+n+" new" : "Notifications");
+}
+function nbRefresh(){ nbList(true); nbBadge(); if(NB.open) nbDraw(); }
+function nbOpen(){ NB.open=true; nbList(true); nbBadge(); nbDraw(); const b=$("#nbBell"); if(b){ b.setAttribute("aria-expanded", "true"); b.classList.add("on"); } const f=$("#nbPanel .nb-hb"); if(f) f.focus({preventScroll:true}); }
+function nbClose(){ NB.open=false; const p=$("#nbPanel"); if(p) p.remove(); const b=$("#nbBell"); if(b){ b.setAttribute("aria-expanded", "false"); b.classList.remove("on"); } }
+function nbDraw(){
+  let p=$("#nbPanel");
+  if(!p){
+    p=document.createElement("div"); p.id="nbPanel"; p.className="nb-panel"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Notifications"); document.body.appendChild(p);
+    /* a line's button marks it read and closes the list (what it does happens as usual); a tap on the line marks it read */
+    p.addEventListener("click", ev=>{
+      const b=ev.target.closest("[data-nb]"); if(b){ nbMark([b.dataset.nb], "read", Date.now()); setTimeout(()=>{ nbClose(); nbRefresh(); }, 0); return; }
+      const li=ev.target.closest(".nb-item"); if(li && !ev.target.closest("button,a") && li.classList.contains("new")){ nbMark([li.dataset.id], "read", Date.now()); nbRefresh(); }
+    });
+  }
+  const L=nbList(), f=NB.f, shown=L.filter(o=>!f || o.g===f), nNew=L.filter(o=>o.unread).length, gs=NB_GROUPS.filter(g=>!g[0] || L.some(o=>o.g===g[0]) || g[0]===f);
+  const item=o=>'<li class="nb-item'+(o.unread ? ' new' : '')+'" data-id="'+esc(o.id)+'"><span class="nb-ic '+o.tone+'" aria-hidden="true">'+ic(o.icon)+'</span><div class="nb-t">'
+    +'<div class="nb-ln"><b>'+(o.unread ? '<span class="sr">New: </span>' : '')+esc(o.title)+'</b><time>'+esc(nbWhen(o.at))+'</time></div>'+(o.detail ? '<p>'+esc(o.detail)+'</p>' : '')
+    +'<div class="nb-acts">'+o.acts.map(a=>'<button type="button" class="btn sm'+(a.primary ? ' primary' : '')+'" '+a.attrs+(a.keep ? '' : ' data-nb="'+esc(o.id)+'"')+'>'+esc(a.label)+'</button>').join("")
+    +(o.due ? '<button type="button" class="nb-later" data-act="nb-later" data-v="'+esc(o.id)+'">'+ic("clock")+'Remind me later</button>' : '')+'</div></div></li>';
+  const neu=shown.filter(o=>o.unread), old=shown.filter(o=>!o.unread);
+  p.innerHTML='<div class="nb-head"><h2>Notifications</h2>'+(nNew ? '<span class="nb-cnt">'+nNew+' new</span>' : '')
+    +(nNew ? '<button type="button" class="nb-all" data-act="nb-read-all">Mark all read</button>' : '<span style="margin-left:auto"></span>')
+    +'<button type="button" class="nb-hb" data-act="nb-set" aria-label="Notification settings" title="Notification settings">'+ic("settings")+'</button>'
+    +'<button type="button" class="nb-hb nb-x" data-act="nb-close" aria-label="Close notifications">'+ic("x")+'</button></div>'
+    +(L.length ? '<div class="nb-seg" role="group" aria-label="Show">'+gs.map(g=>'<button type="button" data-act="nb-f" data-v="'+g[0]+'" aria-pressed="'+(f===g[0])+'">'+esc(g[1])+'</button>').join("")+'</div>' : '')
+    +(nNew ? '<div class="nb-mall"><button type="button" data-act="nb-read-all">Mark all read</button></div>' : '')
+    +(shown.length ? '<ul class="nb-list">'+(neu.length ? '<li class="nb-sec" role="presentation">New</li>'+neu.map(item).join("") : '')+(old.length ? '<li class="nb-sec" role="presentation">Earlier</li>'+old.map(item).join("") : '')+'</ul>'
+      : '<div class="nb-empty">'+ic("checkCircle")+'<b>You’re all caught up</b><span>'+esc(f ? "Nothing here right now." : "New things show up here as they happen.")+'</span></div>')
+    +'<div class="nb-foot"><button type="button" data-act="nb-set">'+ic("settings")+'Notification settings</button></div>';
+  /* under the bell on a computer (a phone's fills the screen) */
+  const b=$("#nbBell"), r=b ? b.getBoundingClientRect() : null;
+  if(r && innerWidth>760){ p.style.top=Math.round(r.bottom+10)+"px"; p.style.right=Math.max(12, Math.round(innerWidth-r.right-6))+"px"; }
+}
+/* put off: two hours, or tomorrow at 8 when that would run past 8 in the evening */
+function nbLater(id){
+  const now=new Date(); let until=new Date(now.getTime()+2*3600e3);
+  if(until.getHours()>=20 || until.getDate()!==now.getDate()){ until=new Date(now); until.setDate(until.getDate()+1); until.setHours(8, 0, 0, 0); }
+  nbMark([id], "snooze", until.getTime()); nbRefresh();
+  const same=isoOf(until)===todayISO();
+  toast("I’ll remind you "+(same ? "at "+ckTime(until.getTime()) : "tomorrow at 8:00 AM"), {undo:()=>{ const x=settingOf("nstate"); if(x.snooze) delete x.snooze[id]; touch(x); save(); nbRefresh(); }});
+}
+function nbAskPerm(){ if(window.Notification && Notification.permission==="default"){ try{ Notification.requestPermission(); }catch(err){} } }
+/* every half minute (checkReminders): the count, and a pop-up for what's new and set to pop up. Once per device each; something that
+   happened pops up only if it's within the last two hours, a reminder when it comes due */
+function nbCheck(){
+  if(SANDBOX || !S) return;
+  const L=nbList(true), now=Date.now(), pop=S.ui.nbPop=S.ui.nbPop||{};
+  nbBadge(); if(NB.open) nbDraw();
+  const fresh=L.filter(o=>o.unread && o.pop && !pop[o.id] && (o.due || now-o.at<2*3600e3)); if(!fresh.length) return;
+  fresh.forEach(o=>{ pop[o.id]=now; }); Object.keys(pop).forEach(k=>{ if(now-pop[k]>31*864e5) delete pop[k]; }); saveView();
+  toast(fresh.length===1 ? fresh[0].title : fresh[0].title+" (and "+plural(fresh.length-1, "more")+")", {long:true, action:{label:"Open", fn:()=>nbOpen()}});
+  if(window.Notification && Notification.permission==="granted") fresh.slice(0, 3).forEach(o=>{
+    const head=(NB_GROUPS.find(g=>g[0]===o.g)||["", "Reminder"])[1];
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification(head, {body:o.title, tag:o.id})).catch(()=>{}); return; }
+    try{ const n=new Notification(head, {body:o.title, tag:o.id}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); nbOpen(); }; }catch(err){}
+  });
+}
+/* closed by a tap outside it, Escape, or a new page; kept under the bell when the window changes size */
+document.addEventListener("click", ev=>{ if(!NB.open) return; const t=ev.target; if(t.closest && (t.closest("#nbPanel") || t.closest("#nbBell"))) return; nbClose(); });
+document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && NB.open){ nbClose(); const b=$("#nbBell"); if(b) b.focus(); } });
+window.addEventListener("resize", ()=>{ if(NB.open) nbDraw(); });
+
+/* Settings › Notifications: every kind, its switch, when, and whether it pops up; your own reminders under them */
+function nbSetSection(){
+  if(SANDBOX) return "";
+  return '<section class="panel nbs-p" id="setNotify" aria-labelledby="setNt"><div class="panel-h"><h2 id="setNt">'+ic("bell")+'Notifications</h2></div><div class="set-b">'+nbSetBody()+'</div></section>';
+}
+function nbSetBody(){
+  const sel=(k, f, opts, cur, label, own)=>'<select class="inp" '+(own ? 'data-nb-own="'+esc(own)+'"' : 'data-nb-set="'+k+'"')+' data-f="'+f+'" aria-label="'+esc(label)+'">'
+    +opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(o[0])===String(cur) ? ' selected' : '')+'>'+esc(o[1])+'</option>').join("")+'</select>';
+  const times=(k, cur, label, own)=>sel(k, "at", NB_TIMES.map(x=>[x, fmtTime(x)]), nbHHMM(cur), label, own);
+  const sw=(attrs, on, label)=>'<label class="nbs-sw"><input type="checkbox" '+attrs+' data-f="on"'+(on ? ' checked' : '')+' aria-label="'+esc(label)+'"><i aria-hidden="true"></i><span>'+(on ? "On" : "Off")+'</span></label>';
+  const tk=(attrs, on, label)=>'<label class="nbs-tk"><input type="checkbox" '+attrs+' data-f="pop"'+(on ? ' checked' : '')+' aria-label="'+esc(label)+'"><span>'+(on ? "Pops up" : "Bell only")+'</span></label>';
+  const row=(k, name, note, when)=>{ const c=nbCfg(k), on=c.on==="1";
+    return '<div class="nbs-r'+(on ? '' : ' off')+'">'+sw('data-nb-set="'+k+'"', on, name)+'<div class="nbs-n"><b>'+esc(name)+'</b>'+(note ? '<small>'+esc(note)+'</small>' : '')+'</div>'
+      +'<div class="nbs-w">'+when+'</div>'+tk('data-nb-set="'+k+'"', c.pop==="1", name+": pop up")+'</div>'; };
+  const head=(col)=>'<div class="nbs-h" aria-hidden="true"><span>Notify me</span><span>'+col+'</span><span>When</span><span>'+(DESK ? "On this computer" : "On this device")+'</span></div>';
+  const grp=(tone, icon, title, rows, col)=>'<div class="nbs-g"><h3><span class="nb-ic '+tone+'" aria-hidden="true">'+ic(icon)+'</span>'+esc(title)+'</h3>'+head(col||"About")+rows+'</div>';
+  const C=k=>nbCfg(k), nOpts=xs=>xs.map(n=>[String(n), String(n)]);
+  const own=nbOwnList().map(r=>{ const on=r.on==="1", id=r.id, rep=r.rep||"week";
+    const when=sel("", "rep", [["once", "Once, on"], ["day", "Every day"], ["week", "Every"], ["month", "Every month on the"]], rep, "How often", id)
+      +(rep==="once" ? '<input class="inp" type="date" data-nb-own="'+esc(id)+'" data-f="date" value="'+esc(r.date||todayISO())+'" aria-label="The day">'
+        : rep==="week" ? sel("", "wd", NB_WD.map((w, i)=>[String(i), w]).slice(1).concat([["0", "Sunday"]]), String(r.wd||"1"), "The day of the week", id)
+        : rep==="month" ? sel("", "md", Array.from({length:28}, (z, i)=>[String(i+1), nbNth(i+1)]), String(r.md||"1"), "The day of the month", id) : "")
+      +'<span>at</span>'+times("", r.at||"09:00", "The time", id);
+    return '<div class="nbs-r'+(on ? '' : ' off')+'">'+sw('data-nb-own="'+esc(id)+'"', on, r.text||"Your reminder")
+      +'<div class="nbs-n"><input class="inp" data-nb-own="'+esc(id)+'" data-f="text" maxlength="160" value="'+esc(r.text||"")+'" placeholder="What to remind you about" aria-label="What to remind you about"></div>'
+      +'<div class="nbs-w">'+when+'</div><div class="nbs-own">'+tk('data-nb-own="'+esc(id)+'"', r.pop==="1", (r.text||"Your reminder")+": pop up")
+      +'<button type="button" class="nbs-del" data-act="nb-own-del" data-v="'+esc(id)+'" aria-label="'+esc("Delete the reminder "+(r.text||""))+'" title="Delete">'+ic("trash")+'</button></div></div>'; }).join("");
+  return '<p>What the bell at the top tells you about, and when. Each change is kept right away, on every device. Pop-ups show while the app is open'+(DESK ? ', as a Windows notification too' : '')+'.</p>'
+    +grp("g", "fileCheck", "Applicants",
+        row("app", "An applicant sends their documents", "They filled in the online form; says when all of them are in", "Right away")
+      + row("apwait", "An applicant hasn’t sent their documents", "A nudge to follow up", "After "+sel("apwait", "n", nOpts([1, 2, 3, 5, 7]), C("apwait").n, "Days after they were asked")+" days"))
+    +grp("b", "driver", "Drivers",
+        row("ck", "Morning check-ins", "One line for everyone, not one per driver", "A summary at "+times("ck", C("ck").at, "The time of the summary"))
+      + row("diesel", "A driver asks for diesel", "From their morning check-in; clears once the fuel is on their day", "Right away")
+      + row("rcpt", "A driver sends a fuel receipt", "", "Right away")
+      + row("exp", "A CDL or medical card is running out", "", sel("exp", "n", nOpts([7, 14, 30, 60, 90]), C("exp").n, "Days before")+" days before"))
+    +grp("a", "dollar", "Money",
+        row("inv", "Send the weekly invoice", "Clears itself once the invoice is made", "Every "+sel("inv", "day", REM_DAYS, C("inv").day, "The invoice’s day")+" at "+times("inv", C("inv").at, "The invoice’s time"))
+      + row("toll", "Send the toll report", "Clears itself once it’s made", "Every "+sel("toll", "day", REM_DAYS, C("toll").day, "The toll report’s day")+" at "+times("toll", C("toll").at, "The toll report’s time"))
+      + row("pay", "Payday coming up", "Who gets what, and how much", sel("pay", "n", [["0", "On payday"], ["1", "1 day before"], ["2", "2 days before"], ["3", "3 days before"]], C("pay").n, "When before payday")+" at "+times("pay", C("pay").at, "The time"))
+      + row("late", "A statement’s pay is late", "Its reported pay date passed and nothing’s seen in the bank", "The morning after"))
+    +grp("r", "route", "Routes",
+        row("unmk", "Routes not marked", "Routes still without Completed or Missed; clears once they’re marked", sel("unmk", "when", [["same", "The same day"], ["next", "The next morning"]], C("unmk").when, "Which day")+" at "+times("unmk", C("unmk").at, "The time")))
+    +'<div class="nbs-g"><h3><span class="nb-ic n" aria-hidden="true">'+ic("bell")+'</span>Your own reminders</h3>'+(own ? head("Reminder")+own : '<p class="fhelp">Anything you want reminded of, once or on repeat: “Call Ryder about T-776 every Monday at 10 AM”.</p>')
+    +'<button type="button" class="nbs-add" data-act="nb-own-add">'+ic("plus")+'Add a reminder</button></div>';
+}
+function nbRedrawSet(){ const s=$("#setNotify .set-b"); if(s) s.innerHTML=nbSetBody(); }
+function nbSetChange(el){
+  const k=el.dataset.nbSet, f=el.dataset.f, val=el.type==="checkbox" ? (el.checked ? "1" : "") : String(el.value);
+  if((k==="inv" || k==="toll") && f!=="pop"){ const x=settingOf("remind"), o=Object.assign({}, REM_DEF[k], x[k] && typeof x[k]==="object" ? x[k] : {}); o[f]=val; x[k]=o; touch(x); }
+  else { const x=settingOf("notify"), o=Object.assign({}, x[k] && typeof x[k]==="object" && !Array.isArray(x[k]) ? x[k] : {}); o[f]=val; x[k]=o; touch(x); }
+  save();
+  if(val==="1" && (f==="pop" || (f==="on" && nbCfg(k).pop==="1"))) nbAskPerm();
+  const r=el.closest(".nbs-r"), w=el.parentNode.querySelector("span");
+  if(f==="on"){ if(r) r.classList.toggle("off", val!=="1"); if(w) w.textContent=val==="1" ? "On" : "Off"; }
+  if(f==="pop" && w) w.textContent=val==="1" ? "Pops up" : "Bell only";
+  nbRefresh();
+}
+function nbOwnChange(el){
+  const x=settingOf("notify"); if(!Array.isArray(x.own)) x.own=[];
+  const r=x.own.find(o=>o.id===el.dataset.nbOwn), f=el.dataset.f; if(!r) return;
+  r[f]=el.type==="checkbox" ? (el.checked ? "1" : "") : String(el.value).slice(0, 160); touch(x); save();
+  if(f==="pop" && r.pop==="1") nbAskPerm();
+  if(f==="rep"){ nbRedrawSet(); refocus('[data-nb-own="'+CSS.escape(r.id)+'"][data-f="rep"]'); }
+  else { const row=el.closest(".nbs-r"), w=el.parentNode.querySelector("span");
+    if(f==="on"){ if(row) row.classList.toggle("off", r.on!=="1"); if(w) w.textContent=r.on==="1" ? "On" : "Off"; }
+    if(f==="pop" && w) w.textContent=r.pop==="1" ? "Pops up" : "Bell only"; }
+  nbRefresh();
+}
+function nbOwnAdd(){
+  const x=settingOf("notify"); if(!Array.isArray(x.own)) x.own=[];
+  const id="r"+Date.now().toString(36);
+  x.own.push({id:id, text:"", rep:"week", wd:String(new Date().getDay()), md:String(Math.min(28, new Date().getDate())), date:todayISO(), at:"09:00", on:"1", pop:"1"});
+  touch(x); save(); nbRedrawSet();
+  setTimeout(()=>{ const i=$('[data-nb-own="'+CSS.escape(id)+'"][data-f="text"]'); if(i) i.focus(); }, 0);
+}
+function nbOwnDel(id){
+  const before=snap(), x=settingOf("notify"); x.own=(Array.isArray(x.own) ? x.own : []).filter(o=>o.id!==id); touch(x); save(); nbRedrawSet(); nbRefresh();
+  toast("Reminder deleted", {undo:()=>{ restore(before); nbRefresh(); }});
 }
 
 /* ---------- invoices (the owner's own sheet: one line per driver per day, the routes, the rate, the amount) ---------- */
@@ -22726,6 +23149,16 @@ function onAct(el, ev){
     /* Driver pay: the payday before or after, or the next one */
     case "dp-pay": { const P=payPlan(); if(!P) break; const up=nextPayday(todayISO()), cur=dpPer().pay; OU().pd=+v ? addDays(cur, 7*P.every*(+v)) : ""; if(OU().pd===up) OU().pd="";
       save(); renderPage(); renderTop(); refocus('[data-act="dp-pay"][data-v="'+(+v ? v : "1")+'"]'); break; }
+    /* (1.54) the bell */
+    case "nb-toggle": if(NB.open) nbClose(); else nbOpen(); break;
+    case "nb-close": nbClose(); { const b=$("#nbBell"); if(b) b.focus(); } break;
+    case "nb-f": NB.f=NB.f===v ? "" : (v||""); nbDraw(); refocus('#nbPanel [data-act="nb-f"][data-v="'+(v||"")+'"]'); break;
+    case "nb-read-all": nbMark((NB.list||[]).filter(o=>o.unread).map(o=>o.id), "read", Date.now()); nbRefresh(); break;
+    case "nb-later": nbLater(v); break;
+    case "nb-done": nbMark([v], "done", Date.now()); nbMark([v], "read", Date.now()); nbRefresh(); toast("Done", {undo:()=>{ const x=settingOf("nstate"); if(x.done) delete x.done[v]; touch(x); save(); nbRefresh(); }}); break;
+    case "nb-set": nbClose(); go("settings"); setTimeout(()=>{ const s=$("#setNotify"); if(s) s.scrollIntoView({block:"start"}); }, 60); break;
+    case "nb-own-add": nbOwnAdd(); break;
+    case "nb-own-del": nbOwnDel(v); break;
     case "ops-gopay": opsShow("pay", v); break;
     case "wv-costs": wvCostsDialog(v); break;
     case "ops-fx": case "ops-fadd": { const p=String(v||"").split("|"); if(!parseISO(p[1])) break; const was=DOPFX.has(v); dopFxClose(v);
@@ -22935,6 +23368,8 @@ document.addEventListener("click", ev=>{
 document.addEventListener("change", ev=>{
   const el=ev.target;
   if(el.id==="photoInput" || el.id==="importInput" || el.id==="setCompany") return;
+  if(el.dataset.nbSet!=null){ nbSetChange(el); return; }
+  if(el.dataset.nbOwn!=null){ nbOwnChange(el); return; }
   if(el.id==="docInput"){ if(el.files && el.files.length) addDocsDialog(el.files, docPickFor); return; }
   /* Operations › Tolls: the truck a tag is on, from the week shown on */
   if(el.dataset.zptag!=null){ tollLinkPick(el.dataset.zptag, el.value, el.dataset.w); return; }

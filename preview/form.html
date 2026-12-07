@@ -76,12 +76,24 @@ input:focus,select:focus,button:focus-visible,a:focus-visible,canvas:focus-visib
 .doc.bad .add{border-color:var(--danger)}
 .cnt{margin:16px 0 0;font-size:15px;font-weight:600;color:var(--muted);text-align:center}
 .cnt.ok{color:var(--green)}
-.sheet.fin{display:flex;align-items:center;justify-content:center;background:none;box-shadow:none;padding:20px 0 32px}
+.sheet.fin{display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;box-shadow:none;padding:20px 0 32px}
 .fin-box{width:100%;max-width:540px;margin:0 auto;padding:26px 24px;border-radius:16px;font-size:19px;line-height:1.55;text-align:center}
 .fin-box p{margin:0}
 .fin-box p + p{margin-top:14px}
 @media (min-width:700px){ .fin-box{font-size:20px;padding:32px 36px} }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* (2026-12-07) after a SolidWave applicant sends everything: a ring that runs down for 10 seconds with the seconds in the middle, then the
+   website's driver page */
+.go{width:100%;max-width:540px;margin:20px auto 0;padding:26px 20px;border-radius:16px;background:#fff;text-align:center;box-shadow:0 1px 2px rgba(0,19,52,.06),0 14px 30px -18px rgba(0,19,52,.35)}
+.go-ring{position:relative;width:120px;height:120px;margin:0 auto}
+.go-ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.go-ring circle{fill:none;stroke-width:10}
+.go-ring .trk{stroke:#DCE6F5}
+.go-ring .arc{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:289.03;stroke-dashoffset:0;animation:go-run 10s linear forwards}
+.go-n{position:absolute;inset:0;display:grid;place-items:center;font:700 44px/1 var(--sans);color:var(--text)}
+.go-n.tick{animation:go-tick .5s ease-out}
+@keyframes go-run{to{stroke-dashoffset:289.03}}
+@keyframes go-tick{0%{transform:scale(1.28);opacity:.35}100%{transform:scale(1);opacity:1}}
 @media (min-width:700px){ .hd{padding:34px 20px 40px} h1{font-size:30px} .logo{height:46px} .sheet{padding:10px 32px 28px;margin-top:-18px} }
 </style>
 </head>
@@ -242,6 +254,28 @@ function done(){
   /* in the middle of what's left of the screen under the dark top */
   const fit=()=>{ m.style.minHeight=Math.max(240, innerHeight-$(".hd").offsetHeight+12)+"px"; }; fit(); addEventListener("resize", fit);
   window.scrollTo(0, 0);
+  if(LK.brand==="solidwave") goDrive(m);
+}
+/* (the owner, 2026-12-07: "Give a 10 second timer when the driver finishes his forms and reroute to the driver page of our website. Make
+   sure that timer is animated and visible") SolidWave's applicants: under the thank-you, a ring that runs down over 10 seconds with the
+   seconds counting down in the middle, then the website's driver page, always ("I dont need any of this shit down here just send them
+   no matter what": no words or buttons under the ring) */
+const DRIVE_PAGE="https://solidwavelogistics.com/drive.html", GO_SECS=10;
+function goDrive(m){
+  const box=document.createElement("div"); box.className="go";
+  box.innerHTML='<div class="go-ring" role="timer" aria-label="Seconds until the driver page opens"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="46"/><circle class="arc" cx="60" cy="60" r="46"/></svg><b class="go-n">'+GO_SECS+'</b></div>'
+    +'<p class="sr" role="status">Taking you to the SolidWave driver page in '+GO_SECS+' seconds.</p>';
+  m.appendChild(box);
+  const n=box.querySelector(".go-n"), t0=performance.now();
+  let left=GO_SECS, gone=false;
+  const tick=()=>{
+    if(gone) return;
+    const ms=performance.now()-t0, l=Math.max(0, GO_SECS-Math.floor(ms/1000));
+    if(l!==left){ left=l; n.textContent=l; n.classList.remove("tick"); void n.offsetWidth; n.classList.add("tick"); }
+    if(ms>=GO_SECS*1000){ gone=true; location.assign(DRIVE_PAGE); return; }
+    setTimeout(tick, 100);
+  };
+  setTimeout(tick, 100);
 }
 start();
 </script>
