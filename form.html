@@ -256,8 +256,10 @@ async function cardRead(inp, id){
 function cardCheck(kind, r, inp, id){
   const cdl=kind==="cdl", bg=!!LK.form, w=$("#cf"), fld=(label, html)=>'<label class="f"><span>'+esc(label)+'</span>'+html+'</label>';
   w.querySelector(".cf").innerHTML='<h2 id="cfT" tabindex="-1">'+(cdl ? "Check your CDL" : "Check your medical card")+'</h2><p class="note">'+(cdl ? "We read these from your photo. Fix anything that’s wrong." : "We read this from your photo. Fix it if it’s wrong.")+'</p>'
-    +(cdl && bg ? fld("License number", '<input type="text" id="cfNum" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(r.num||"")+'">')
-      +'<div class="two">'+fld("State that issued it", stateSel("cfSt"))+fld("Date of birth", '<input type="date" id="cfDob" value="'+esc(r.dob||"")+'">')+'</div>' : '')
+    /* (1.57.1, the owner: "this didnt fill out in the driver details") the number and the state on every CDL (they go on the driver page);
+       the date of birth only for the background form */
+    +(cdl ? fld("License number", '<input type="text" id="cfNum" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(r.num||"")+'">')
+      +'<div class="two">'+fld("State that issued it", stateSel("cfSt"))+(bg ? fld("Date of birth", '<input type="date" id="cfDob" value="'+esc(r.dob||"")+'">') : '')+'</div>' : '')
     +'<div class="two">'+fld("Expires", '<input type="date" id="cfExp" value="'+esc(r.exp||"")+'">')
     +(cdl ? fld("Class", '<select id="cfCls"><option value="">Pick</option><option>A</option><option>B</option><option>C</option></select>') : '')+'</div>'
     +'<button type="button" class="send" id="cfOk">'+(cdl ? "These are right" : "This is right")+'</button><button type="button" class="lnk cf-again" id="cfAgain">Take the photo again</button>';
@@ -268,7 +270,7 @@ function cardCheck(kind, r, inp, id){
     const v=x=>{ const e=$("#"+x); return e ? e.value.trim() : ""; }, s=$("#s-"+id);
     if(cdl){
       if(bg){ const put=(fid, val)=>{ const e=$("#"+fid); if(e && val){ e.value=val; bad(fid, ""); } }; put("dl", v("cfNum").toUpperCase()); put("dlState", v("cfSt")); put("dob", v("cfDob")); }
-      CDLX={cdlExp:v("cfExp"), cdlCls:v("cfCls")};
+      CDLX={cdlExp:v("cfExp"), cdlCls:v("cfCls"), cdlNum:v("cfNum").toUpperCase(), cdlSt:v("cfSt")};
     } else MEDX={medExp:v("cfExp")};
     if(s) s.textContent="Photo added · "+(cdl ? "details checked" : "expiry checked")+" ✓";
     shut(); inp.focus();
@@ -325,7 +327,7 @@ function show(){
   const isCard=n=>/\bcdl\b|medical/i.test(n), cards=items.filter(isCard), rest=items.filter(n=>!isCard(n)), reads=bg && cards.some(n=>/\bcdl\b/i.test(n));
   let h='<form id="F" novalidate>';
   if(cards.length) h+='<section><h2>Start with your '+(cards.length>1 ? "cards" : "card")+'</h2><p class="note">Take a clear photo of each: the whole card, flat, in good light. '
-    +(reads ? "We read your license details and fill them in below, and you check them." : "We read the dates from them, and you check them.")+' (Google reads the photos; they aren’t kept.)</p><ul class="docs">'+slots(cards)+'</ul></section>';
+    +(reads ? "We read your license details and fill them in below, and you check them." : cards.some(n=>/\bcdl\b/i.test(n)) ? "We read your license details from "+(cards.length>1 ? "them" : "it")+", and you check them." : "We read its expiration date, and you check it.")+' (Google reads the photos; they aren’t kept.)</p><ul class="docs">'+slots(cards)+'</ul></section>';
   if(bg) h+='<section><h2>About you</h2><p class="note">As on your driver’s license.</p>'
     +'<fieldset class="chips"><legend>I’m applying as</legend>'+["Driver", "Helper", "Owner"].map((r, i)=>'<label class="chip"><input type="radio" name="role" value="'+r.toLowerCase()+'"'+(i===0 ? ' checked' : '')+'><span>'+r+'</span></label>').join("")+'</fieldset>'
     +field("name", "Full name", inp("name", "text", 'autocomplete="name" autocapitalize="words"'), true)
@@ -417,7 +419,7 @@ async function send(){
   const data=bg ? {role:($('input[name="role"]:checked')||{}).value||"driver", name:v("name"), phone:v("phone"), email:v("email"), address:v("address"), city:v("city"), state:v("state"), zip:v("zip"),
     dob:d ? d.slice(5, 7)+"/"+d.slice(8, 10)+"/"+d.slice(0, 4) : "", ssn:v("ssn"), dl:v("dl").toUpperCase(), dlState:v("dlState"), date:pad2(now.getMonth()+1)+"/"+pad2(now.getDate())+"/"+now.getFullYear()} : {};
   /* (1.56) the CDL's expiry and class, read from its photo */
-  if(CDLX.cdlExp || CDLX.cdlCls) Object.assign(data, {cdlExp:CDLX.cdlExp||"", cdlCls:CDLX.cdlCls||""});
+  if(CDLX.cdlExp || CDLX.cdlCls || CDLX.cdlNum || CDLX.cdlSt) Object.assign(data, {cdlExp:CDLX.cdlExp||"", cdlCls:CDLX.cdlCls||"", cdlNum:CDLX.cdlNum||"", cdlSt:CDLX.cdlSt||""});
   if(MEDX.medExp) data.medExp=MEDX.medExp;
   const btn=$("#send"); btn.disabled=true; btn.textContent="Sending…";
   try{

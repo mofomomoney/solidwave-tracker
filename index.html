@@ -3927,6 +3927,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.57.1",
+    "date": "2026-12-07",
+    "notes": [
+      "The CDL # and the state that issued it now go on the driver's page too: from the applicant's online form (the CDL window asks for them on every CDL), on Move to Lead, and from Read the card on a CDL photo you already have (it fills them when the page has none). The buttons are now Read the card, and Read CDLs & medical cards for ticked drivers or applicants."
+    ]
+  },
+  {
     "version": "1.57.0",
     "date": "2026-12-07",
     "notes": [
@@ -4863,7 +4870,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.57.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.57.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -7633,7 +7640,7 @@ function selBar(t){
     +f.stages.map(s=>'<option value="'+s.k+'">'+esc(s.name)+'</option>').join("")+(t==="driver" ? '<option value="left">'+esc(LEFT.name)+'</option>' : '')+'<option value="closed">'+esc(f.closed.name)+'</option></select>'
     +'<select class="inp" id="bkTick" data-act="bulk-tick" aria-label="'+esc("Tick a step on the ticked "+f.many)+'"><option value="">Tick a step…</option>'+steps+'</select>'
     +'<button type="button" class="btn sm" data-act="bulk-set">'+ic("edit")+'Fill in…</button>'
-    +(t==="driver" && docReadOn() ? '<button type="button" class="btn sm" data-act="bulk-read">'+ic("fileCheck")+'Read CDL &amp; medical dates</button>' : '')
+    +(t==="driver" && docReadOn() ? '<button type="button" class="btn sm" data-act="bulk-read">'+ic("fileCheck")+'Read CDLs &amp; medical cards</button>' : '')
     +'<button type="button" class="btn sm danger" data-act="bulk-del">'+ic("trash")+'Delete</button>'
     +'</div>';
 }
@@ -14019,7 +14026,7 @@ function vApSelBar(){
     +(stores.length ? pick("apbStore", "Move the ticked applicants to a store", [["", "Move to store…"]].concat(stores.map(s=>[s.id, storeName(s)]), [["__none", "No store yet"]])) : '')
     +(mails.length ? '<button type="button" class="btn sm" data-act="ap-bmail">'+ic("mail")+esc(mails.length===L.length ? "Email them" : "Email the "+mails.length+" with an email")+'</button>' : '')
     +(mails.length ? '<button type="button" class="btn sm" data-act="ap-bdq">'+ic("mail")+'Ask for documents</button>' : '')
-    +(docReadOn() ? '<button type="button" class="btn sm" data-act="read-ap">'+ic("fileCheck")+'Read CDL &amp; medical dates</button>' : '')
+    +(docReadOn() ? '<button type="button" class="btn sm" data-act="read-ap">'+ic("fileCheck")+'Read CDLs &amp; medical cards</button>' : '')
     +'<button type="button" class="btn sm danger" data-act="ap-bdel">'+ic("trash")+'Delete</button></div>';
 }
 function vApBody(){
@@ -14187,7 +14194,7 @@ function apToLead(a){
   const t=Date.now(), d=createEntity("driver", {name:a.name, stage:FLOWS.driver.stages[0].k, phone:a.phone ? fmtPhone(a.phone) : "", email:a.email, city:a.city, state:a.state,
     storeId:storeById(a.storeId) ? a.storeId : "", source:a.source||"", applied:parseISO(a.applied) ? a.applied : isoOf(new Date(a.created||t))});
   /* (1.56) the CDL's expiry and class read from its photo, so the bell warns before it runs out */
-  if(a.cdlExp || a.cdlCls || a.medExp) d.cdl=Object.assign({}, d.cdl, a.cdlExp ? {exp:a.cdlExp} : {}, a.cdlCls ? {cls:a.cdlCls} : {}, a.medExp ? {med:a.medExp} : {});
+  if(a.cdlExp || a.cdlCls || a.medExp || a.cdlNum || a.cdlSt) d.cdl=Object.assign({}, d.cdl, a.cdlExp ? {exp:a.cdlExp} : {}, a.cdlCls ? {cls:a.cdlCls} : {}, a.medExp ? {med:a.medExp} : {}, a.cdlNum ? {num:a.cdlNum} : {}, a.cdlSt ? {state:a.cdlSt} : {});
   if(d.phone || d.email) d.checks.dl1=t; if(d.source) d.checks.dl2=t;
   const ind=apIndeedNote(a); if(ind) d.log.push({id:uid("l"), t:a.created||t, type:"note", text:ind});
   apHistory(a).forEach(h=>d.log.push({id:uid("l"), t:h.t, type:"note", text:h.text}));
@@ -14629,11 +14636,15 @@ async function apIntakeTake(ds){
       const pdf=pdfFillForm(new Uint8Array(await r.arrayBuffer()), apIntakeVals(dt), sig);
       await apDqStore(a, bgi ? bgi.k : "background", pdf, {id:t+"-form", name:(bgi ? bgi.name.split(",")[0] : "Background check authorization")+" – "+a.name+" (signed online)", ext:"pdf", mime:"application/pdf", kind:"pdf", at:at}); form=true;
     }
-    /* what they typed that the app keeps on its own (never the Social Security number, date of birth or license: those are only on the form) */
+    /* what they typed that the app keeps on its own (never the Social Security number or date of birth: those are only on the form) */
     if(!a.email && dt.email) a.email=String(dt.email).trim(); if(!a.phone && phoneDigits(dt.phone).length===10) a.phone=fmtPhone(dt.phone);
-    /* (1.56) the CDL's expiry and class, read from its photo on the form; onto their driver page too when they're a lead already */
+    /* (1.56) the CDL's expiry and class, read from its photo on the form; (1.57.1, the owner: "this didnt fill out in the driver details") its
+       number and the state that issued it too, as typed on the background form or checked in the photo's window; onto their driver page
+       too when they're a lead already */
     if(parseISO(dt.cdlExp)) a.cdlExp=dt.cdlExp; if(/^[ABC]$/.test(String(dt.cdlCls||""))) a.cdlCls=dt.cdlCls; if(parseISO(dt.medExp)) a.medExp=dt.medExp;
-    { const ld=a.driverId ? byId("driver", a.driverId) : null; if(ld && (a.cdlExp || a.cdlCls || a.medExp)){ ld.cdl=ld.cdl||{}; if(a.cdlExp && !ld.cdl.exp) ld.cdl.exp=a.cdlExp; if(a.cdlCls && !ld.cdl.cls) ld.cdl.cls=a.cdlCls; if(a.medExp && !ld.cdl.med) ld.cdl.med=a.medExp; touch(ld); } }
+    { const num=String(dt.dl||dt.cdlNum||"").trim().toUpperCase().slice(0, 30), st=String(dt.dlState||dt.cdlSt||"").trim().toUpperCase(); if(num) a.cdlNum=num; if(STATE_NAME[st]) a.cdlSt=st; }
+    { const ld=a.driverId ? byId("driver", a.driverId) : null; if(ld && (a.cdlExp || a.cdlCls || a.medExp || a.cdlNum || a.cdlSt)){ ld.cdl=ld.cdl||{}; if(a.cdlExp && !ld.cdl.exp) ld.cdl.exp=a.cdlExp; if(a.cdlCls && !ld.cdl.cls) ld.cdl.cls=a.cdlCls; if(a.medExp && !ld.cdl.med) ld.cdl.med=a.medExp;
+      if(a.cdlNum && !ld.cdl.num) ld.cdl.num=a.cdlNum; if(a.cdlSt && !ld.cdl.state) ld.cdl.state=a.cdlSt; touch(ld); } }
     if(!a.city && !a.state && dt.city){ a.city=String(dt.city).trim(); a.state=String(dt.state||"").trim(); }
     const lid="l"+t; if(!a.log.some(l=>l.id===lid)) a.log.push({id:lid, t:at, type:"docs", text:"Sent online: "+[form ? "the background check form, filled in and signed" : "", photos ? plural(photos, "photo") : ""].filter(Boolean).join(", and ")});
     /* (1.57) the link it came through is used: their link now (a replaced one leaves theirs as it is), its page saying it was sent */
@@ -22258,8 +22269,8 @@ const VW={id:null, url:"", state:"", back:null, after:null};
 /* ---------- (1.56, the owner: "add the medical card. I want to be able to run these on existing documents as well. add that functionality
    somewhere") a CDL or DOT medical card already kept, read by Google through the account's reader (signed in): the CDL's expiry and class
    and the medical card's expiry go on the driver's page (an applicant's, for when they're moved to Lead). Only a date that's missing, or
-   later than the one there, is put in. One from its picture window (Read the dates), or many from the Drivers' and Recruitment's
-   tick bars ---------- */
+   later than the one there, is put in; (1.57.1) the CDL # and the state that issued it when the page has none. One from its picture window
+   (Read the card), or many from the Drivers' and Recruitment's tick bars ---------- */
 /* (1.56) what a photo's text says (Google reads the photo through the account's reader; this picks the numbers out). The same in
    checkin.html and form.html: odo (a dashboard: the odometer), rcpt (a fuel receipt: its total and gallons), cdl (a CDL's front) */
 const RD=(()=>{
@@ -22382,9 +22393,13 @@ async function docReadOne(d){
   const said=[], later=(was, v)=>!!v && (!parseISO(was) || v>was), on=v=>fmtDay(v, {month:"short", day:"numeric", year:"numeric"}), e=own.e, drv=own.type==="driver";
   if(drv) e.cdl=e.cdl||{};
   let found=false;
-  if(kind==="cdl"){ const r=RD.cdl(j.text); found=!!(r.exp || r.cls);
+  if(kind==="cdl"){ const r=RD.cdl(j.text); found=!!(r.exp || r.cls || r.num || r.st);
     if(later(drv ? e.cdl.exp : e.cdlExp, r.exp)){ if(drv) e.cdl.exp=r.exp; else e.cdlExp=r.exp; said.push("CDL expires "+on(r.exp)); }
-    if(r.cls && !(drv ? e.cdl.cls : e.cdlCls)){ if(drv) e.cdl.cls=r.cls; else e.cdlCls=r.cls; said.push("Class "+r.cls); } }
+    if(r.cls && !(drv ? e.cdl.cls : e.cdlCls)){ if(drv) e.cdl.cls=r.cls; else e.cdlCls=r.cls; said.push("Class "+r.cls); }
+    /* (1.57.1, the owner: "this didnt fill out in the driver details") the CDL # and the state that issued it, when their page has none */
+    const num=String(r.num||"").trim().toUpperCase().slice(0, 30);
+    if(num && !(drv ? e.cdl.num : e.cdlNum)){ if(drv) e.cdl.num=num; else e.cdlNum=num; said.push("CDL # "+num); }
+    if(STATE_NAME[r.st] && !(drv ? e.cdl.state : e.cdlSt)){ if(drv) e.cdl.state=r.st; else e.cdlSt=r.st; said.push("issued in "+r.st); } }
   else { const r=RD.med(j.text); found=!!r.exp;
     if(later(drv ? e.cdl.med : e.medExp, r.exp)){ if(drv) e.cdl.med=r.exp; else e.medExp=r.exp; said.push("Medical card expires "+on(r.exp)); } }
   if(said.length) touch(e);
@@ -22397,8 +22412,8 @@ async function docReadThis(id, btn){
   const r=await docReadOne(d);
   if(btn && document.contains(btn)){ btn.disabled=false; btn.innerHTML=was; }
   if(!r){ toast("Couldn’t read it. Check the internet, and that it’s a clear photo of the card.", {long:true}); return; }
-  if(!r.found){ toast("No dates could be read from this photo.", {long:true}); return; }
-  if(!r.said.length){ toast("Nothing new: "+shortName(r.who)+"’s page already has these dates.", {long:true}); return; }
+  if(!r.found){ toast("Nothing could be read from this photo.", {long:true}); return; }
+  if(!r.said.length){ toast("Nothing new: "+shortName(r.who)+"’s page already has these.", {long:true}); return; }
   save(); render(); toast("From the photo: "+r.said.join(", ")+". On "+shortName(r.who)+"’s page.", {long:true, undo:()=>restore(before)});
 }
 /* the ticked drivers' or applicants' CDLs and medical cards, one after another */
@@ -22413,7 +22428,7 @@ async function docReadMany(type, ids){
     if(!r) failed++; else if(!r.found) none++; else if(r.said.length) put+=r.said.length; else same++;
   }
   if(put) save(); render();
-  const bits=[put ? plural(put, "date")+" put on their pages" : "", same ? same+" already up to date" : "", none ? none+" with no dates to read" : "", failed ? failed+" couldn’t be read" : ""].filter(Boolean);
+  const bits=[put ? plural(put, "detail")+" put on their pages" : "", same ? same+" already up to date" : "", none ? none+" with nothing to read" : "", failed ? failed+" couldn’t be read" : ""].filter(Boolean);
   toast("Read "+plural(docs.length, "photo")+": "+bits.join(", ")+".", put ? {long:true, undo:()=>restore(before)} : {long:true});
 }
 async function openViewer(d){
@@ -22468,7 +22483,7 @@ function viewerDraw(){
     +'<div class="vw-acts">'
     +'<button type="button" class="btn sm" data-act="doc-download" data-v="'+d.id+'">'+ic("download")+'Download</button>'
     +'<button type="button" class="btn sm" data-act="doc-email" data-v="'+d.id+'">'+ic("mail")+'Email</button>'
-    +(docReadKind(d) && docReadOwner(d) && docReadOn() ? '<button type="button" class="btn sm" data-act="doc-read" data-v="'+d.id+'">'+ic("fileCheck")+'Read the dates</button>' : '')
+    +(docReadKind(d) && docReadOwner(d) && docReadOn() ? '<button type="button" class="btn sm" data-act="doc-read" data-v="'+d.id+'">'+ic("fileCheck")+'Read the card</button>' : '')
     +(DESK && DESK.openFile && VW.state!=="none" ? '<button type="button" class="btn sm" data-act="doc-open" data-v="'+d.id+'">'+ic("external")+'Open in its program</button>' : '')
     +'<button type="button" class="btn sm icon ghost" data-act="doc-edit" data-v="'+d.id+'" aria-label="Rename or tag">'+ic("edit")+'</button>'
     +'<button type="button" class="btn sm icon ghost danger" data-act="doc-del" data-v="'+d.id+'" aria-label="Delete this document">'+ic("trash")+'</button>'
