@@ -3923,6 +3923,14 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.55.3",
+    "date": "2026-12-07",
+    "notes": [
+      "In an applicant's window, View on a document opens the picture, and closing the picture now brings you back to their window at the same document (before, it closed their window too).",
+      "With Gmail connected, every email in the app opens the Gmail window: an applicant's Email button, asking for documents by email, several applicants at once (in Bcc, so they don't see each other), a contact's email, and the dispute emails (Send it from your Gmail). Emails started in an applicant's window bring you back to it."
+    ]
+  },
+  {
     "version": "1.55.2",
     "date": "2026-12-07",
     "notes": [
@@ -4835,7 +4843,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.55.2", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.55.3", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -14044,7 +14052,7 @@ function apBulk(kind, v){
     const M=L.filter(a=>a.email); if(!M.length) return;
     const m=apDqText(null), url="mailto:?bcc="+M.map(a=>encodeURIComponent(a.email)).join(",")+"&subject="+encodeURIComponent(m.subject)+"&body="+encodeURIComponent(m.body);
     M.forEach(a=>apDqMark(a, "email")); SELA.clear(); save(); render();
-    const x=document.createElement("a"); x.href=url; x.click();
+    mailtoGo(url, {title:"Ask "+plural(M.length, "applicant")+" for their documents"});
     toast("Asked "+plural(M.length, "applicant")+" for their documents, in one email as BCC"+(M.length<L.length ? "; "+(L.length-M.length)+" have no email" : ""), {long:true});
     return;
   }
@@ -14054,7 +14062,7 @@ function apBulk(kind, v){
     const url="mailto:?bcc="+M.map(a=>encodeURIComponent(a.email)).join(",")+"&subject="+encodeURIComponent(jobs.length===1 ? jobs[0] : "Your application"+(co ? " with "+co : ""))
       +"&body="+encodeURIComponent("Hi,\n\nThanks for applying"+(jobs.length===1 ? " for "+jobs[0] : "")+".\n\n"+(co ? co+"\n" : ""));
     M.forEach(a=>{ a.log.push({id:uid("l"), t:t, type:"email", text:"Emailed"}); touch(a); }); save();
-    const x=document.createElement("a"); x.href=url; x.click();
+    mailtoGo(url, {title:"Email "+plural(M.length, "applicant")});
     toast(plural(M.length, "applicant")+" in one email, as BCC so they don’t see each other"+(M.length<L.length ? "; "+(L.length-M.length)+" have no email" : ""));
     return;
   }
@@ -14148,7 +14156,8 @@ function apEmail(id){
   const url="mailto:"+encodeURIComponent(a.email)+"?subject="+encodeURIComponent(a.job || "Your application"+(co ? " with "+co : ""))
     +"&body="+encodeURIComponent("Hi "+first+",\n\nThanks for applying"+(a.job ? " for "+a.job : "")+".\n\n"+(co ? co+"\n" : ""));
   a.log.push({id:uid("l"), t:Date.now(), type:"email", text:"Emailed"}); touch(a); save();
-  const x=document.createElement("a"); x.href=url; x.click();
+  const back=dialog.active && dialog.active.kind==="ap-ap" ? ()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); } : null;
+  mailtoGo(url, {title:"Email "+a.name, back:back});
 }
 /* Move to Lead: a driver on the Drivers list, in the first stage, with their store, details, what they told Indeed, and every call and note */
 function apToLead(a){
@@ -14226,7 +14235,8 @@ function apDqSend(a, how){
   }else{
     if(!a.email){ toast("There’s no email for "+a.name+". Add it on their page, or ask by text."); return; }
     apDqMark(a, "email"); save();
-    const x=document.createElement("a"); x.href="mailto:"+encodeURIComponent(a.email)+"?subject="+encodeURIComponent(m.subject)+"&body="+encodeURIComponent(m.body); x.click();
+    const back=dialog.active && dialog.active.kind==="ap-ap" ? ()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); } : null;
+    mailtoGo("mailto:"+encodeURIComponent(a.email)+"?subject="+encodeURIComponent(m.subject)+"&body="+encodeURIComponent(m.body), {title:"Ask "+a.name+" for their documents", back:back});
   }
   setTimeout(()=>{ render(); apDqRedraw(a); }, 60);
 }
@@ -15031,7 +15041,13 @@ function apAct(a, el, ev){
       ap.log.push({id:uid("l"), t:Date.now(), type:"note", text:s}); touch(ap); save(); render();
       const sec=$("#cpAc"); if(sec) sec.innerHTML=vApActivity(ap); toast("Note added"); refocus('[data-act="ap-note"]'); break; }
     case "ap-dqadd": if(ap && el.dataset.k && keepForm()) apDqPick(ap, el.dataset.k); break;
-    case "ap-dqview": { const d=ap ? apDqDoc(ap, el.dataset.k) : null; if(!d || !keepForm()) break; if(dialog.active) dialog.active.close(); save(); render(); openViewer(d); break; }
+    case "ap-dqview": { const d=ap ? apDqDoc(ap, el.dataset.k) : null; if(!d || !keepForm()) break; const id=ap.id, k=el.dataset.k;
+      if(dialog.active) dialog.active.close(); save(); render(); openViewer(d);
+      /* (1.55.3, the owner: "every time i hit the view for the images, i click close, and it closes out of this page") closing the
+         picture opens their window again, at the same document */
+      VW.after=()=>setTimeout(()=>{ if(dialog.active || !apById(id)) return; apShow(id);
+        setTimeout(()=>{ const b=$('#dlg [data-act="ap-dqview"][data-k="'+CSS.escape(k)+'"]'); if(b){ b.scrollIntoView({block:"center"}); b.focus({preventScroll:true}); } }, 40); }, 0);
+      break; }
     case "ap-dqmail": case "ap-dqsms": if(ap && keepForm()) apDqSend(ap, a==="ap-dqmail" ? "email" : "text"); break;
     case "ap-dqset": { if(ap && !keepForm()) break; const id=ap ? ap.id : ""; if(dialog.active) dialog.active.close(); save(); render(); apDqSettings(id ? ()=>setTimeout(()=>apShow(id), 0) : null); break; }
     case "ap-add": apAddDialog(); break;
@@ -17425,6 +17441,38 @@ const MAIL_RE=/^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]+$
 function mailAddrs(v){ return String(v||"").split(/[\s,;]+/).map(s=>s.replace(/^<|>$/g, "").trim()).filter(Boolean); }
 /* o: {title, to, cc, subject, body, files:[{name, mime, data}], fromName, sent({to, cc}), eml()}: eml is the way without Gmail */
 function mailOut(o){ if(MAILG && DESK && DESK.gmail) mailDialog(o); else if(o.eml) o.eml(); }
+/* (1.55.4, the owner: "that email link is using the old .eml method. can u make sure they're all updated wherever we can email?")
+   every email the app starts without a file (an applicant, several applicants as Bcc, a contact's email) opens the Gmail window when
+   Gmail is connected; else the email program, as before. url: the mailto: it would have opened */
+function mailtoParse(url){
+  const s=String(url||"").replace(/^mailto:/i, ""), i=s.indexOf("?"), dec=v=>{ try{ return decodeURIComponent(v); }catch(err){ return v; } }, o={to:dec(i<0 ? s : s.slice(0, i)), cc:"", bcc:"", subject:"", body:""};
+  (i<0 ? "" : s.slice(i+1)).split("&").forEach(p=>{ const j=p.indexOf("="), k=(j<0 ? p : p.slice(0, j)).toLowerCase(); if(k in o && k!=="to") o[k]=dec(j<0 ? "" : p.slice(j+1)); });
+  return o;
+}
+function mailtoGo(url, opts){
+  if(MAILG && DESK && DESK.gmail){ const m=mailtoParse(url); mailDialog(Object.assign({title:"Email", to:m.to, cc:m.cc, bcc:m.bcc, subject:m.subject, body:m.body, files:[]}, opts||{})); return; }
+  const x=document.createElement("a"); x.href=url; x.click();
+}
+/* a window that writes its own email (a dispute's, with To, Subject and the email in it): with Gmail connected its button sends it from
+   there, then the window's own button runs (kept as asked, or as sent) */
+function mailOn(){ return !!(MAILG && DESK && DESK.gmail); }
+async function mailSendHere(btn, f, m){
+  const err=$("#dlgErr"), to=mailAddrs(m.to), wrong=to.find(a=>!MAIL_RE.test(a));
+  if(!to.length || wrong){ if(err) err.textContent=!to.length ? "Put in who it goes to." : "“"+wrong+"” isn’t an email address."; return; }
+  if(!String(m.body||"").trim()){ if(err) err.textContent="The email is empty."; return; }
+  const was=btn.innerHTML; btn.disabled=true; btn.textContent="Sending…"; if(err) err.textContent="";
+  const r=await Promise.resolve().then(()=>DESK.gmail.send({to:to, cc:[], subject:String(m.subject||"").trim(), body:m.body, fromName:coName()||"", files:[]})).catch(e=>({ok:false, error:String((e && e.message) || e)}));
+  if(r && r.ok){ f.dataset.sent=to[0]; f.requestSubmit(); return; }
+  btn.disabled=false; btn.innerHTML=was; if(err) err.textContent=(r && r.error) || "Gmail didn’t send it. Try again.";
+}
+/* a plain email link anywhere (a contact's, a driver's): the Gmail window too, when Gmail is connected */
+document.addEventListener("click", ev=>{
+  const a=ev.target && ev.target.closest ? ev.target.closest('a[href^="mailto:"]') : null;
+  if(!a || a.dataset.act || !(MAILG && DESK && DESK.gmail) || ev.defaultPrevented) return;
+  ev.preventDefault();
+  const who=(a.getAttribute("aria-label")||"").replace(/^(click to )?email\s*/i, "").trim();
+  mailtoGo(a.getAttribute("href"), {title:"Email"+(who ? " "+who : "")});
+}, true);
 function mailDialog(o){
   const files=(o.files||[]).slice(); let busy=false, open=true, shut=null;
   const list=()=>files.length ? files.map((f, i)=>'<li>'+ic("note")+'<span class="ml-fn">'+esc(f.name)+'</span><small>'+esc(fmtSize(f.data.byteLength))+'</small>'
@@ -17433,11 +17481,14 @@ function mailDialog(o){
     body:'<p class="ml-from">From your Gmail, <b>'+esc(MAILG.user)+'</b>. Nothing goes until you press Send.</p>'
       +mnFld("ml_to", "To", '<input id="ml_to" name="to" class="inp" autocomplete="off" spellcheck="false" value="'+esc(o.to||"")+'" placeholder="Their email (more than one: commas between)">')
       +mnFld("ml_cc", "Cc", '<input id="ml_cc" name="cc" class="inp" autocomplete="off" spellcheck="false" value="'+esc(o.cc||"")+'" placeholder="Anyone to copy in (if anyone)">')
+      /* (1.55.4) several applicants in one email: each gets it without seeing the others' addresses */
+      +(o.bcc ? mnFld("ml_bcc", "Bcc", '<input id="ml_bcc" name="bcc" class="inp" autocomplete="off" spellcheck="false" value="'+esc(mailAddrs(o.bcc).join(", "))+'">', "They each get it, without seeing each other’s address") : '')
       +mnFld("ml_sub", "Subject", '<input id="ml_sub" name="sub" class="inp" autocomplete="off" value="'+esc(o.subject||"")+'">')
       +mnFld("ml_body", "Message", '<textarea id="ml_body" name="body" class="inp" rows="7">'+esc(o.body||"")+'</textarea>')
       +'<div class="fld"><span class="fl">Attached</span><ul class="ml-files" id="mlFiles">'+list()+'</ul>'
       +'<button type="button" class="btn sm ml-add" data-ml-add>'+ic("plus")+'Attach another file</button></div>',
-    onClose:()=>{ open=false; },
+    /* (1.55.4) o.back: the window it was opened from (an applicant's) comes back when it's sent or closed */
+    onClose:()=>{ open=false; if(o.back) setTimeout(o.back, 0); },
     init:(f, close)=>{
       shut=close;
       /* Enter in a box doesn't send it: only Send does */
@@ -17454,19 +17505,19 @@ function mailDialog(o){
     },
     onOk:f=>{
       if(busy) return "";
-      const E=f.elements, to=mailAddrs(E.to.value), cc=mailAddrs(E.cc.value), wrong=to.concat(cc).find(a=>!MAIL_RE.test(a));
-      if(!to.length){ E.to.focus(); return "Put in who it goes to."; }
-      if(wrong){ (to.indexOf(wrong)>=0 ? E.to : E.cc).focus(); return "“"+wrong+"” isn’t an email address."; }
+      const E=f.elements, to=mailAddrs(E.to.value), cc=mailAddrs(E.cc.value), bcc=E.bcc ? mailAddrs(E.bcc.value) : [], all=to.concat(cc, bcc), wrong=all.find(a=>!MAIL_RE.test(a));
+      if(!all.length){ E.to.focus(); return "Put in who it goes to."; }
+      if(wrong){ (to.indexOf(wrong)>=0 ? E.to : cc.indexOf(wrong)>=0 ? E.cc : E.bcc).focus(); return "“"+wrong+"” isn’t an email address."; }
       if(!E.sub.value.trim()){ E.sub.focus(); return "Put in a subject."; }
       busy=true; const go=f.querySelector('button[type="submit"]'), no=f.querySelector('[data-dlg="cancel"]');
       go.disabled=true; go.textContent="Sending…"; if(no) no.disabled=true; $("#dlgErr").textContent="";
-      Promise.resolve().then(()=>DESK.gmail.send({to:to, cc:cc, subject:E.sub.value.trim(), body:E.body.value, fromName:o.fromName || coName() || "", files:files}))
+      Promise.resolve().then(()=>DESK.gmail.send({to:to, cc:cc, bcc:bcc, subject:E.sub.value.trim(), body:E.body.value, fromName:o.fromName || coName() || "", files:files}))
         .catch(err=>({ok:false, error:"Couldn’t send it ("+String((err && err.message) || err).slice(0, 120)+")."}))
         .then(r=>{
           if(r && r.ok){
             if(open && shut) shut();
-            const more=to.length+cc.length-1;
-            toast("Sent to "+to[0]+(more>0 ? " and "+more+" more" : "")+", from your Gmail.", {long:true});
+            const more=all.length-1;
+            toast("Sent to "+all[0]+(more>0 ? " and "+more+" more" : "")+", from your Gmail.", {long:true});
             if(o.sent) o.sent({to:to.join(", "), cc:cc.join(", ")});
             return;
           }
@@ -20034,11 +20085,12 @@ function rxItemMail(U){
   dialog({title:"Ask "+U.name+" for each line’s amount", ok:"Mark it as asked", cancel:"Close", wide:true, cls:"rx-mail",
     body:mnFld("rxIT", "To", '<input id="rxIT" name="to" class="inp" autocomplete="off" value="'+esc(to)+'">')+mnFld("rxIS", "Subject", '<input id="rxIS" name="sub" class="inp" autocomplete="off" value="'+esc(subject)+'">')
       +mnFld("rxIB", "Email", '<textarea id="rxIB" name="body" class="inp rx-mb" rows="12">'+esc(body)+'</textarea>')
-      +'<div class="rx-acts"><button type="button" class="btn sm" id="rxICopy">'+ic("copy")+'Copy it</button><button type="button" class="btn sm" id="rxIOpen">'+ic("mail")+'Open it in your email app</button></div>'
-      +'<p class="fhelp">The app doesn’t send anything. Send it yourself, then mark it as asked here: it’s kept with the statement.</p>',
+      +'<div class="rx-acts"><button type="button" class="btn sm" id="rxICopy">'+ic("copy")+'Copy it</button><button type="button" class="btn sm'+(mailOn() ? ' primary' : '')+'" id="rxIOpen">'+ic("mail")+(mailOn() ? 'Send it from your Gmail' : 'Open it in your email app')+'</button></div>'
+      +'<p class="fhelp">'+(mailOn() ? "Send it from your Gmail here and it’s kept as asked with the statement. Or send it another way, then mark it as asked." : "The app doesn’t send anything. Send it yourself, then mark it as asked here: it’s kept with the statement.")+'</p>',
     init:f=>{ $("#rxICopy").addEventListener("click", ()=>{ const t="Subject: "+f.elements.sub.value+"\n\n"+f.elements.body.value; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast("Copied. Paste it into an email."), ()=>{ f.elements.body.select(); try{ document.execCommand("copy"); toast("Copied the email."); }catch(e){ toast("Select the email and copy it."); } }); });
-      $("#rxIOpen").addEventListener("click", ()=>{ window.open("mailto:"+encodeURIComponent(f.elements.to.value.trim())+"?subject="+encodeURIComponent(f.elements.sub.value)+"&body="+encodeURIComponent(f.elements.body.value)); toast("Opening a new email in your email app. It isn’t sent until you send it.", {long:true}); }); },
-    onOk:f=>{ const before=snap(), x=U.list[0], o={at:Date.now(), by:rcWho(), to:f.elements.to.value.trim(), sub:f.elements.sub.value.trim()}; x.asked=(Array.isArray(x.asked) ? x.asked : []).concat([o]).slice(-12); touch(x); save(); renderPage(); return ()=>toast("Kept: asked "+rcD(todayISO())+".", {undo:()=>restore(before)}); }});
+      $("#rxIOpen").addEventListener("click", ()=>{ if(mailOn()){ mailSendHere($("#rxIOpen"), f, {to:f.elements.to.value, subject:f.elements.sub.value, body:f.elements.body.value}); return; }
+        window.open("mailto:"+encodeURIComponent(f.elements.to.value.trim())+"?subject="+encodeURIComponent(f.elements.sub.value)+"&body="+encodeURIComponent(f.elements.body.value)); toast("Opening a new email in your email app. It isn’t sent until you send it.", {long:true}); }); },
+    onOk:f=>{ const before=snap(), x=U.list[0], o={at:Date.now(), by:rcWho(), to:f.elements.to.value.trim(), sub:f.elements.sub.value.trim()}, sent=f.dataset.sent; x.asked=(Array.isArray(x.asked) ? x.asked : []).concat([o]).slice(-12); touch(x); save(); renderPage(); return ()=>toast((sent ? "Sent to "+sent+" from your Gmail. " : "")+"Kept: asked "+rcD(todayISO())+".", {long:!!sent, undo:()=>restore(before)}); }});
 }
 
 /* ---------- Financials: what you're owed, each part apart, so nothing is counted twice; what's disputed isn't cash ---------- */
@@ -20186,8 +20238,8 @@ function rxMailDialog(o){
       +mnFld("rxMTo", "To", '<input id="rxMTo" name="to" class="inp" autocomplete="off" value="'+esc(to)+'">')
       +mnFld("rxMS", "Subject", '<input id="rxMS" name="sub" class="inp" autocomplete="off" value="'+esc(T0.subject)+'">')
       +mnFld("rxMB", "Email", '<textarea id="rxMB" name="body" class="inp rx-mb" rows="12">'+esc(T0.body)+'</textarea>')
-      +'<div class="rx-acts"><button type="button" class="btn sm" id="rxMCopy">'+ic("copy")+'Copy it</button><button type="button" class="btn sm" id="rxMOpen">'+ic("mail")+'Open it in your email app</button><button type="button" class="btn sm" id="rxMSave">'+ic("download")+'Save it as a file</button><button type="button" class="hlink" id="rxMRe" hidden>Write it again from the ticks</button></div>'
-      +'<p class="fhelp">The app doesn’t send anything. Send it yourself, then mark it as sent here: the dispute keeps it, and its follow-up is set a week out.</p>',
+      +'<div class="rx-acts"><button type="button" class="btn sm" id="rxMCopy">'+ic("copy")+'Copy it</button><button type="button" class="btn sm'+(mailOn() ? ' primary' : '')+'" id="rxMOpen">'+ic("mail")+(mailOn() ? 'Send it from your Gmail' : 'Open it in your email app')+'</button><button type="button" class="btn sm" id="rxMSave">'+ic("download")+'Save it as a file</button><button type="button" class="hlink" id="rxMRe" hidden>Write it again from the ticks</button></div>'
+      +'<p class="fhelp">'+(mailOn() ? "Send it from your Gmail here and it’s marked as sent: the dispute keeps it, and its follow-up is set a week out. Or send it another way, then mark it as sent." : "The app doesn’t send anything. Send it yourself, then mark it as sent here: the dispute keeps it, and its follow-up is set a week out.")+'</p>',
     init:f=>{
       let edited=false; const sub=f.elements.sub, body=f.elements.body, re=$("#rxMRe"), picked=()=>{ const ck=[...f.querySelectorAll('input[name="it"]')]; return ck.length ? ck.filter(c=>c.checked).map(c=>items[+c.value]) : items; };
       const redo=()=>{ const xs=picked(); if(!xs.length) return; const T=rxMailText(xs, follow); sub.value=T.subject; body.value=T.body; edited=false; re.hidden=true; };
@@ -20195,7 +20247,9 @@ function rxMailDialog(o){
       [sub, body].forEach(x=>x.addEventListener("input", ()=>{ edited=true; }));
       re.addEventListener("click", redo);
       $("#rxMCopy").addEventListener("click", ()=>{ const t="Subject: "+sub.value+"\n\n"+body.value; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast("Copied. Paste it into an email."), ()=>{ body.select(); try{ document.execCommand("copy"); toast("Copied the email."); }catch(e){ toast("Select the email and copy it."); } }); });
-      $("#rxMOpen").addEventListener("click", ()=>{ window.open("mailto:"+encodeURIComponent(f.elements.to.value.trim())+"?subject="+encodeURIComponent(sub.value)+"&body="+encodeURIComponent(body.value)); toast("Opening a new email in your email app. It isn’t sent until you send it.", {long:true}); });
+      $("#rxMOpen").addEventListener("click", ()=>{
+        if(mailOn()){ if(!picked().length){ $("#dlgErr").textContent="Tick what it’s about."; return; } mailSendHere($("#rxMOpen"), f, {to:f.elements.to.value, subject:sub.value, body:body.value}); return; }
+        window.open("mailto:"+encodeURIComponent(f.elements.to.value.trim())+"?subject="+encodeURIComponent(sub.value)+"&body="+encodeURIComponent(body.value)); toast("Opening a new email in your email app. It isn’t sent until you send it.", {long:true}); });
       $("#rxMSave").addEventListener("click", ()=>rxSaveText(safeFileName("Email to "+name+" - "+sub.value)+".txt", "To: "+f.elements.to.value.trim()+"\r\nSubject: "+sub.value+"\r\n\r\n"+body.value.replace(/\r?\n/g, "\r\n")));
     },
     onOk:f=>{
@@ -20207,7 +20261,8 @@ function rxMailDialog(o){
       ds.forEach(d=>{ if(["detected","review","ready"].indexOf(d.status)>=0) d.status="sent"; if(!parseISO(d.sub)) d.sub=today; d.last=today; if(!parseISO(d.next) || d.next<=today) d.next=addDays(today, 7); if(grp && !d.group) d.group=grp;
         d.log=(d.log||[]).concat([{at:now, by:who, t:"mail", sub:sub, to:to, text:"Subject: "+sub+"\n\n"+body}]); touch(d); });
       MNC=null; made.forEach(U=>{ const U2=rcUnitByKey(U.key); if(U2) rcSnap(U2, "dispute"); }); save(); render();
-      return ()=>toast("Marked as sent: "+niceList(ds.map(d=>d.ref))+". Follow up "+rcD(ds[0].next)+".", {undo:()=>restore(before)});
+      const sent=f.dataset.sent;
+      return ()=>toast((sent ? "Sent to "+sent+" from your Gmail. " : "")+"Marked as sent: "+niceList(ds.map(d=>d.ref))+". Follow up "+rcD(ds[0].next)+".", {long:!!sent, undo:()=>restore(before)});
     }});
 }
 
@@ -22136,12 +22191,12 @@ async function docEmail(d){
 }
 
 /* ---------- the preview window ---------- */
-const VW={id:null, url:"", state:"", back:null};
+const VW={id:null, url:"", state:"", back:null, after:null};
 async function openViewer(d){
   if(!d) return;
   if(!$("#viewer").hidden && VW.id===d.id) return;
   if(VW.url){ URL.revokeObjectURL(VW.url); VW.url=""; }
-  if($("#viewer").hidden) VW.back=document.activeElement;
+  if($("#viewer").hidden){ VW.back=document.activeElement; VW.after=null; }
   VW.id=d.id; VW.state=canPreview(d) ? "loading" : "none";
   $("#viewer").hidden=false; document.body.classList.add("locked");
   viewerDraw();
@@ -22162,6 +22217,8 @@ function closeViewer(){
   if(!sheet.open) document.body.classList.remove("locked");
   if(VW.back && document.contains(VW.back)) VW.back.focus({preventScroll:true});
   VW.back=null;
+  /* (1.55.3) what was open before it (an applicant's window) comes back */
+  const after=VW.after; VW.after=null; if(after) after();
 }
 function viewerDraw(){
   const d=docById(VW.id), box=$("#viewer .viewer");
