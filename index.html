@@ -2374,6 +2374,11 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
 .td-n{font-size:14px;color:var(--text-muted)}
 /* under "To do in …": what the list is and which step moves it on */
 .td-why{margin:10px 0 2px;font-size:14px;line-height:1.5;color:var(--text-dim)}
+/* (1.58) a new driver's start date come: Did they start? on the green, They started beside it */
+.td-start{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--green-soft);color:var(--text);font:600 15px var(--sans)}
+.td-start > span{display:inline-flex;align-items:center;gap:8px}
+.td-start > span svg.i{width:18px;height:18px;color:var(--green)}
+.td-row .hlink.danger{color:var(--danger)}
 /* a store's routes, drivers and contacts: a row each, a thin line between */
 .td .sv-list{margin:0}
 .td .sv-list > .sv-row,.td .sv-line{border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
@@ -3609,6 +3614,11 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 .ap-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-soft)}
 .ap-r{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--border-soft)}
 .ap-r.on{background:var(--accent-soft)}
+/* (1.58) every document in: the whole row light green, to check them, then Move to Lead */
+.ap-r.ready{background:var(--green-soft);box-shadow:inset 4px 0 0 var(--green);padding-left:10px;padding-right:8px}
+.ap-r.ready.on{background:var(--accent-soft)}
+.ap-r.ready .ap-tag{background:var(--surface)}
+.ap-cl.ready{color:var(--green);font-weight:700}
 .ap-r .lr-ck,.ap-tb .lr-ck{width:36px}
 .ap-main{flex:1 1 auto;min-width:0;display:grid;gap:3px;justify-items:start;text-align:left;padding:6px 8px;margin:0;border:0;border-radius:9px;background:none;color:var(--text);font:inherit;cursor:pointer}
 /* the line over the list, and the filters on as tags that take them off */
@@ -3839,6 +3849,8 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 .cp-sh .pm,.cp-oa .pm{position:relative;display:inline-flex}
 .cp-oa .pm-menu{left:0;right:auto}
 .cp-got{list-style:none;margin:0;padding:0}
+.cp-ready{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:9px 12px;border-radius:10px;background:var(--green-soft);color:var(--green);font:600 14.5px var(--sans)}
+.cp-ready svg.i{flex:0 0 auto;width:17px;height:17px}
 .cp-got li{display:flex;align-items:center;gap:10px;min-height:62px;padding:4px 0;border-bottom:1px solid var(--border-soft)}
 .cp-ck{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;margin-left:-8px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .cp-ck > span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--green);color:var(--surface)}
@@ -3926,6 +3938,16 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.58.0",
+    "date": "2026-12-07",
+    "notes": [
+      "Recruitment: an applicant whose documents are all in shows light green, saying to check them, then Move to Lead.",
+      "SolidWave's driver stages are now Lead, Background, Onboarding, Active. In Lead, their documents show on their Overview with a button to email them all to the company that pays their store; once it's sent from your Gmail, they move to Background. Background: the results email, then Background check passed (Didn't pass marks them Not hired). Onboarding: direct deposit, start date, Moffett training if needed, and a truck if there is one.",
+      "On a new driver's start date, the bell and their page ask if they started; They started moves them to Active. Its switch is in Settings › Notifications.",
+      "Pages are simpler: a stage's steps show straight away, without the heading, progress bar or explanation above them, and tasks are gone from the pages (no Tasks part, no Add to my tasks)."
+    ]
+  },
   {
     "version": "1.57.1",
     "date": "2026-12-07",
@@ -4870,7 +4892,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.57.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.58.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -5313,12 +5335,15 @@ const AUTO={
   rs2: r => !!truckOf(r),
   dh3: d => routesOfDriver(d).length>0,
   tu1: t => !!(String(t.vin||"").trim() && String(t.plate||"").trim()),
-  tu5: t => driversOfTruck(t).length>0
+  tu5: t => driversOfTruck(t).length>0,
+  /* (1.58) Onboarding: their start date in, a truck on them */
+  dh6: d => !!parseISO(d.start),
+  dh7: d => !!truckOf(d)
 };
 const AUTO_HINT={rs1:"Ticks itself when a driver is on the route", rs2:"Ticks itself when a truck is on the route",
   dh3:"Ticks itself when they’re working at a store", tu1:"Ticks itself when the VIN and plate are filled in",
-  tu5:"Ticks itself when a driver has it (on the driver’s page)"};
-const AUTO_FOCUS={rs1:"f_driverId", rs2:"f_truckId", dh3:"f_storeId", tu1:"f_vin", tu5:""};
+  tu5:"Ticks itself when a driver has it (on the driver’s page)", dh6:"Ticks itself when their start date is in", dh7:"Ticks itself when a truck is on them"};
+const AUTO_FOCUS={rs1:"f_driverId", rs2:"f_truckId", dh3:"f_storeId", tu1:"f_vin", tu5:"", dh6:"f_start", dh7:"f_truckId"};
 
 /* ---------- the owner's own stages (the owner, 2026-10-15: "I want to be able to edit the things inside
    of each stage… remove one of the stages if it doesnt make sense"). BASE is what the app came with;
@@ -5358,6 +5383,28 @@ function useFlows(list){
     stages.forEach(s=>{ const b=BASE[t].find(x=>x.k===s.k); s.hint=b ? b.hint : ""; });
     FLOWS[t].stages=stages;
   });
+}
+/* (1.58, the owner, 2026-12-07, about a new driver's page: "Show all the documents here and next step is to Email it to [the contractor] ... After I
+   successfully email it, We are now in the background phase: 1. Awaiting Email from Home Depot/First Advantage. 2. pass/fail background.
+   Once both of these are checked we move them to the Pre-Start (name it something real). In this phase, We need their direct deposit. We
+   need to figure out their start date. Schedule Moffett training if needed. Truck information if we have the truck. Then once its the start
+   date neeed a reminder or notification to confirm they've begun and it will move them into Active") SolidWave's own driver stages, put in
+   once (changes made after in Settings › Stages and steps stay). Other accounts keep theirs */
+function hireFlow(){
+  if(!CL.user || !ownAccount() || setting("hire158") || !Array.isArray(S.flows)) return false;
+  const pays=[...new Set(S.stores.map(s=>String(s.payer||"").trim()).filter(Boolean))], to=pays.length===1 ? pays[0] : "the contractor";
+  const stages=[
+    {k:"lead", name:"Lead", tone:"slate", items:[["dl1", "Contact info captured"], ["dl4", "Documents emailed to "+to, "gate"]]},
+    {k:"background", name:"Background", tone:"indigo", items:[["db6", "Email from Home Depot / First Advantage received"], ["db7", "Background check passed", "gate"]]},
+    {k:"hired", name:"Onboarding", tone:"teal", items:[["dh5", "Direct deposit info received"], ["dh6", "Start date set", "auto"], ["dh2", "Moffett training scheduled, if needed"], ["dh7", "Truck assigned, if we have one", "auto"]]},
+    {k:"active", name:"Active", tone:"green", items:[["da1", "30-day check-in"]]}];
+  /* anyone in a stage that's gone goes to the nearest one kept before it */
+  const keep=new Set(stages.map(s=>s.k)), was=FLOWS.driver.stages.map(s=>s.k);
+  S.drivers.forEach(d=>{ if(d.stage==="closed" || keep.has(d.stage)) return; let i=was.indexOf(d.stage); while(i>0 && !keep.has(was[i])) i--; d.stage=i>=0 && keep.has(was[i]) ? was[i] : "lead"; touch(d); });
+  S.flows=S.flows.filter(x=>x && x.id!=="driver"); S.flows.push({id:"driver", stages:stages, updated:Date.now()});
+  const x=settingOf("hire158"); x.at=Date.now(); touch(x);
+  useFlows(S.flows); fixStages();
+  return true;
 }
 /* anything left in a stage that isn't there any more (one taken out on another computer while this one
    was offline) goes to the first stage; a list's tab or a page showing one goes back to the start */
@@ -5555,8 +5602,9 @@ const LEFT={k:"left", name:"Left", tone:"muted", hint:"Drove for us and stopped"
 function stageOfE(t, e){ return t==="driver" && isLeft(e) ? LEFT : stageOf(t, e ? e.stage : ""); }
 /* the days in Operations said to be a driver's (marked, covered, or kept when their route changed), on any route */
 function droveDays(d){ let n=0; if(d) S.runs.forEach(x=>Object.values(x.days||{}).forEach(y=>{ if(y && (y.by===d.id || y.who===d.id)) n++; })); return n; }
-/* the way out for a driver who's hired, on a route or has driven is Left; for the rest, Not hired */
-function leftFirst(d){ return !!d && !isClosed(d) && (isHiredish(d) || routesOfDriver(d).length>0 || droveDays(d)>0); }
+/* the way out for a driver who's hired, on a route or has driven is Left; for the rest, Not hired. (1.58) One still getting ready to start
+   (Onboarding, the stage before Active) who hasn't driven isn't "left": Not hired */
+function leftFirst(d){ const pre=hireStartStage(); return !!d && !isClosed(d) && ((isHiredish(d) && !(pre && d.stage===pre.k)) || routesOfDriver(d).length>0 || droveDays(d)>0); }
 /* a list's tab (or a board's column) a record is in: drivers who left have their own, apart from Not hired */
 function inStage(t, e, k){ return k==="left" ? t==="driver" && isLeft(e) : k==="closed" && t==="driver" ? isClosed(e) && !isLeft(e) : e.stage===k; }
 function truckReady(t){ return reached("truck", t, ["service"]); }
@@ -6256,10 +6304,10 @@ function onRecords(snap){
     S=migrate(d); S.ui=ui; S.lastBackup=lb; S.company=co; splitTrash();
     fixStages();
     CL.shadow.clear(); records().forEach(([id, j])=>CL.shadow.set(id, j));
-    const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), stamped=stampRuns(), named=takeNewCompany();
+    const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), stamped=stampRuns(), named=takeNewCompany(), hiring=hireFlow();
     CL.ready=true; gateOn(false);
     render(); applyRemote(); cloudStatus(); backupNow();
-    if(unsent || filled || moved || stamped || named) save();
+    if(unsent || filled || moved || stamped || named || hiring) save();
     purgeTrash();
     setTimeout(()=>sweepFiles(false), 30000);   /* files left behind by deleted documents */
     if(snap.empty) setTimeout(offerOldData, 400);
@@ -8525,7 +8573,7 @@ function payerRename(from, to){
    each part on its own band): what needs attention (amber), its routes, its drivers, its contacts, its tasks
    and the latest note, one under the other, white and light blue-gray in turn. Each row opens what it's about ---------- */
 function vStoreOverview(s){
-  return '<div class="td">'+storeAttention(s)+storeDriversBlock(s)+storeContactsBlock(s)+tdTasks("store", s)+tdLatest("store", s)+'</div>';
+  return '<div class="td">'+storeAttention(s)+storeDriversBlock(s)+storeContactsBlock(s)+tdLatest("store", s)+'</div>';
 }
 /* its open problems, and its routes past the early stages that still need a driver or a truck, each with
    the link that fixes it (Pick one opens that route's list, ready to type a name) */
@@ -9300,14 +9348,15 @@ function pkKey(ev, m){
    special about it, with a thin line between rows and "+ Add" at the end. The phone, email, store and route
    are in the page's header ---------- */
 function vOverview(t, e){
-  return '<div class="td">'+tdAttention(t, e)+tdSteps(t, e)+tdTasks(t, e)+tdLatest(t, e)+'</div>';
+  /* (1.58, the owner: "We don't do tasks anymore") no Tasks part */
+  return '<div class="td">'+tdAttention(t, e)+tdSteps(t, e)+tdHireDocs(t, e)+tdLatest(t, e)+'</div>';
 }
 /* a part's heading: its name, then a count or a link right after it, on a thin line */
 function tdHead(title, id, after){
   return '<div class="td-h"><h3 id="'+id+'">'+esc(title)+'</h3>'+(after||'')+'</div>';
 }
 /* a step that ticks itself: what to do so it does (the button opens the box it waits for) */
-const AUTO_GO={rs1:"Put a driver on it", rs2:"Put a truck on it", dh3:"Pick their store", tu1:"Fill in the VIN and plate", tu5:""};
+const AUTO_GO={rs1:"Put a driver on it", rs2:"Put a truck on it", dh3:"Pick their store", tu1:"Fill in the VIN and plate", tu5:"", dh6:"Pick their start date", dh7:"Put a truck on them"};
 /* the first step of the stage it's in that isn't done: the one the list puts first */
 function nextStep(t, e){ return isClosed(e) ? null : itemsFor(t, e, e.stage).find(it=>!isDone(t, e, it)) || null; }
 /* what needs attention, a row each: open problems, paperwork running out, and what's still missing, each with
@@ -9326,7 +9375,8 @@ function tdAttention(t, e){
     '<button type="button" class="hlink" data-act="sheet-tab" data-v="notes">See it</button>')));
   expiries(t, e).forEach(x=>rows.push(row(x.level==="bad" ? "bad" : "warn", "clock", esc(x.text), "",
     '<button type="button" class="hlink" data-act="focus" data-v="'+(t==="driver" ? (x.label==="CDL"?"f_cdl_exp":"f_cdl_med") : (x.label==="Registration"?"f_regExp":"f_inspExp"))+'">Change the date</button>')));
-  const miss=missingOf(t, e);
+  /* (1.58, the owner: "lets simplify this") a new driver in Lead or Background isn't asked for a pay rate and start date yet */
+  const miss=t==="driver" && (e.stage==="lead" || e.stage==="background") ? [] : missingOf(t, e);
   if(miss.length) rows.push(row("warn", "edit", esc("Fill in the "+niceList(miss.map(m=>m.l))), "",
     '<button type="button" class="hlink" data-act="focus" data-v="'+fid(miss[0].k)+'">Fill '+(miss.length===1 ? "it" : "them")+' in</button>'));
   if(!rows.length) return '';
@@ -9365,20 +9415,14 @@ function tdSteps(t, e){
   const st=stageOf(t, k), i=stageIdx(t, k), here=!closed && k===e.stage, nx=f.stages[i+1];
   const items=itemsFor(t, e, k), todo=items.filter(it=>!isDone(t, e, it)), done=items.filter(it=>isDone(t, e, it));
   const first=here ? todo[0] || null : null;
-  const addable=here && stepsCanAdd(t, e) ? stepsToAdd(t, e, k) : [];
-  const count=!items.length ? "No steps yet" : done.length+" of "+items.length+" done";
-  /* what this list is (the owner: "explain or highlight something to make it stand out separate why it's different
-     than tasks"): the stage's own checklist, on the stage's blue, its name in an arrow like the bar's, how far
-     along it is, and a sentence on what it's for and which step moves it on. Tasks, below, have a day and time */
+  /* (1.58, the owner: "I don't need all that junk on top of the checklist. Just straight forward the item. We don't do tasks anymore") the
+     stage's steps straight away, on the stage's blue: no heading, count, bar, sentence or task buttons above them (the stage bar at the
+     top says which stage it is). A new driver's last stage before Active: on their start date it asks if they started */
   const gate=items.find(it=>it.kind==="gate");
-  const why=here && items.length ? '<b>What has to happen for '+esc(title(t, e))+' in the “'+esc(st.name)+'” stage'+(nx ? '' : ' (the last one)')+'.</b> Tick each step when it’s done.'
-    +(nx ? (gate ? ' Ticking “'+esc(gate.label)+'” moves '+them+' to '+esc(nx.name)+'.' : ' Then use Move to '+esc(nx.name)+' at the top.') : '') : '';
-  let h='<section class="td-sec stage td-steps" aria-labelledby="tdS">'
-    +'<div class="td-h"><h3 id="tdS"><span class="td-stage'+(here ? '' : ' other')+'">'+esc(st.name)+'</span> stage checklist</h3><span class="td-n">'+esc(count)+'</span>'
-    +(addable.length>1 ? '<button type="button" class="hlink" data-act="stage-tasks" data-stage="'+esc(k)+'">'+ic("calPlus")+'Add all to my tasks</button>' : '')+'</div>'
-    +(items.length ? '<div class="td-bar" role="progressbar" aria-label="'+esc(st.name+" steps done")+'" aria-valuemin="0" aria-valuemax="'+items.length+'" aria-valuenow="'+done.length+'">'
-      +'<span style="width:'+Math.round(done.length/items.length*100)+'%"></span></div>' : '')
-    +(why ? '<p class="td-why">'+why+'</p>' : '');
+  const startAsk=t==="driver" && here && !gate && nx && nx.k===hireActive().k;
+  let h='<section class="td-sec stage td-steps" aria-label="'+esc(st.name+" checklist")+'">';
+  if(startAsk && parseISO(e.start) && e.start<=todayISO()) h+='<div class="td-start" role="status"><span>'+ic("calendar")+esc((e.start===todayISO() ? "Their start date is today" : "Their start date was "+fmtDay(e.start, {weekday:"short", month:"short", day:"numeric"}))+". Did they start?")+'</span>'
+    +'<button type="button" class="btn sm primary" data-act="drv-started">'+ic("check")+'They started</button><button type="button" class="linkbtn" data-act="auto-go" data-item="dh6">Change the date</button></div>';
   if(!here) h+='<p class="td-line">'+(closed ? "Marked "+esc(lowFirst(stageOfE(t, e).name))+"." : They+' in '+esc(now)+' now.')
     +' <button type="button" class="linkbtn" data-act="stage-view" data-v="">Show '+esc(closed ? stageOfE(t, e).name : now)+'</button>'
     +' <button type="button" class="btn sm" data-act="move-here" data-v="'+esc(k)+'">Move '+them+' to '+esc(st.name)+'</button></p>';
@@ -9714,13 +9758,16 @@ document.addEventListener("touchend", ev=>{ if(!LP) return; clearTimeout(LP.time
    them on, it ticks itself) and the button that gets one that ticks itself done. Done ones are crossed out */
 function tdStep(t, e, it, nx, first){
   const done=isDone(t, e, it), id="ck_"+it.id, isNext=!!first && first.id===it.id, them=t==="driver" ? "them" : "it", auto=it.kind==="auto";
-  const note=auto ? (done ? "Done for you" : AUTO_HINT[it.id]||"Ticks itself")
+  const note=auto ? (done ? (it.id==="dh6" && parseISO(e.start) ? "Starts "+fmtDay(e.start, {weekday:"short", month:"short", day:"numeric"}) : "Done for you") : AUTO_HINT[it.id]||"Ticks itself")
     : it.kind==="gate" && nx && !done ? "Ticking it moves "+them+" to "+nx.name : "";
-  const meta=[], acts=[], chip=!done && !auto ? stepTaskChip(t, e, it) : '';
-  if(chip) meta.push(chip);
+  /* (1.58, the owner: "We don't do tasks anymore") no task day or Add to my tasks on a step */
+  const meta=[], acts=[];
   if(note) meta.push('<span class="td-note">'+esc(note)+'</span>');
+  /* (1.58) a new driver's documents emailed from here (it ticks itself once it's sent, which moves them on); a background check that
+     didn't pass: Not hired */
+  if(t==="driver" && it.id==="dl4" && !done) meta.unshift('<button type="button" class="btn sm primary" data-act="hire-mail">'+ic("mail")+esc("Email the documents to "+hirePayer(e).label)+'</button>');
+  if(t==="driver" && it.id==="db7" && !done) acts.push('<button type="button" class="hlink danger" data-act="bg-fail">'+ic("xCircle")+'Didn’t pass</button>');
   if(!done && auto && AUTO_FOCUS[it.id]) meta.push('<button type="button" class="'+(isNext ? "btn sm" : "hlink")+'" data-act="auto-go" data-item="'+it.id+'">'+esc(AUTO_GO[it.id]||"Do it")+(isNext ? ic("next") : '')+'</button>');
-  else if(!done && !chip && stepsCanAdd(t, e)) acts.push('<button type="button" class="hlink td-hov" data-act="step-task" data-item="'+it.id+'">'+ic("calPlus")+'Add to my tasks</button>');
   if(it.kind==="custom") acts.push('<button type="button" class="hlink td-hov" data-act="del-item" data-item="'+it.id+'" aria-label="Remove the step '+esc(it.label)+'">'+ic("x")+'Remove</button>');
   const name=esc(it.label)+(isNext ? '<span class="td-next">Next</span>' : '');
   const lead=auto
@@ -9732,6 +9779,77 @@ function tdStep(t, e, it, nx, first){
     +'<div class="td-c"><div class="td-l1">'+title+acts.join("")+'</div>'+(meta.length ? '<div class="td-m">'+meta.join("")+'</div>' : '')+'</div></li>';
 }
 
+/* ---------- (1.58) a new driver, from Lead to Active (the owner, 2026-12-07: "Show all the documents here and next step is to Email it to
+   [the contractor] (Needs to be a button here) After I successfully email it, We are now in the background phase ... Then once its the start date
+   neeed a reminder or notification to confirm they've begun and it will move them into Active") ---------- */
+/* who a new driver's documents go to: the company that pays their store, else the only one there is */
+function hirePayer(d){
+  const s=d ? storeById(d.storeId) : null, n=s ? String(s.payer||"").trim() : "", names=[...new Set(S.stores.map(x=>String(x.payer||"").trim()).filter(Boolean))];
+  const name=n || (names.length===1 ? names[0] : "");
+  return {name:name, label:name || "the contractor", py:name ? payerRec(name) : null};
+}
+/* the stage a driver starts from: the one just before the last (Active) */
+function hireStartStage(){ const st=FLOWS.driver.stages; return st.length>1 ? st[st.length-2] : null; }
+function hireActive(){ const st=FLOWS.driver.stages; return st[st.length-1]; }
+/* their documents on their Overview, until they're Active */
+function tdHireDocs(t, e){
+  if(t!=="driver" || isClosed(e) || e.stage===hireActive().k) return '';
+  const key="driver:"+e.id, ds=docsOf(key);
+  return '<section class="td-sec td-docs" aria-labelledby="tdD">'+tdHead("Documents", "tdD", '<span class="td-n">'+esc(ds.length ? String(ds.length) : "None yet")+'</span>'
+      +'<button type="button" class="hlink" data-act="doc-add" data-v="'+key+'">'+ic("upload")+'Add documents</button>')
+    +(ds.length ? '<ul class="dlines">'+ds.map(d=>docLine(d)).join("")+'</ul>' : '<p class="td-line">Their documents show here: the ones they sent online, and any you add.</p>')
+    +'</section>';
+}
+/* emailed: every document on their page attached, from your Gmail (or the email program, or a phone's share sheet). Sent from your Gmail,
+   the step ticks itself and they move on; the address is kept with the company for the next one */
+async function hireMail(d){
+  const ds=docsOf("driver:"+d.id);
+  if(!ds.length){ toast("No documents on "+shortName(d)+"’s page yet. Add them first.", {long:true}); return; }
+  const P=hirePayer(d), co=coName()||"", files=[];
+  toast("Getting "+shortName(d)+"’s documents ready…");
+  for(const x of ds){ try{ const b=await docBlob(x); if(b) files.push({name:docFileName(x), mime:x.mime||b.type||"application/octet-stream", data:new Uint8Array(await b.arrayBuffer())}); }catch(err){ /* left off: it can be attached in the email */ } }
+  if(!files.length){ toast("Couldn’t open their documents. Check the internet and try again.", {long:true}); return; }
+  const subject="New driver: "+d.name+" · documents", body="Hello,\n\nAttached are "+d.name+"’s documents:\n"+ds.map(x=>"- "+x.name).join("\n")+"\n\nThank you,\n"+co;
+  const done=r=>{
+    const x=byId("driver", d.id); if(!x) return;
+    if(r && P.name){ const pm=payerMake(P.name); pm.docsEmail=r.to; pm.docsCc=r.cc; touch(pm); }
+    x.log=Array.isArray(x.log) ? x.log : []; x.log.push({id:uid("l"), t:Date.now(), type:"note", text:"Documents emailed to "+P.label+(r && r.to ? " ("+r.to+")" : "")}); touch(x);
+    if(!(x.checks && x.checks.dl4)) toggleCheck("driver", x, "dl4", true); else { save(); render(); refreshSheet(); }
+  };
+  const moveOn={label:"Sent it? Move them on", fn:()=>done(null)};
+  mailOut({title:"Email "+shortName(d)+"’s documents to "+P.label, to:(P.py && P.py.docsEmail)||"", cc:(P.py && P.py.docsCc)||"", subject:subject, body:body, files:files, fromName:co, sent:r=>done(r),
+    eml:async()=>{
+      if(DESK && DESK.emailFile){
+        toast("Opening a new email with their documents attached…", {long:true});
+        const r=await DESK.emailFile({files:files, to:(P.py && P.py.docsEmail)||"", subject:subject, body:body});
+        toast(r && r.ok ? "A new email with "+plural(files.length, "document")+" attached is opening in Outlook." : "Couldn’t attach them for you. Their folder is open, so drag them into the email.", {long:true, action:moveOn});
+        return;
+      }
+      /* a phone: its share sheet (Mail, Gmail…) with the documents in it; one that wants a fresh tap asks for one */
+      const fl=files.map(f=>new File([f.data], f.name, {type:f.mime}));
+      if(navigator.canShare && navigator.share && navigator.canShare({files:fl})){
+        const send=()=>navigator.share({files:fl, title:subject, text:body}).then(()=>toast("Shared. Once the email is sent:", {long:true, action:moveOn})).catch(err=>{
+          if(err && err.name==="NotAllowedError") toast("Their documents are ready to send.", {long:true, action:{label:"Send them", fn:send}});
+          else if(err && err.name!=="AbortError") toast("Couldn’t open the share sheet. Email them from the computer app.", {long:true});
+        });
+        send(); return;
+      }
+      toast("Email them from the computer app: it attaches their documents.", {long:true});
+    }});
+}
+/* the background check didn't pass: Not hired, with a note (Undo puts them back) */
+function hireFail(d){
+  if(!d || isClosed(d)) return;
+  setStage("driver", d, "closed");
+  d.log=Array.isArray(d.log) ? d.log : []; d.log.push({id:uid("l"), t:Date.now(), type:"note", text:"Didn’t pass the background check"}); touch(d);
+  save(); render(); if(sheet.open) refreshSheet();
+}
+/* they started: Active, their start date kept (today if there was none). Undo takes both back */
+function driverStarted(d){
+  if(!d || isClosed(d)) return;
+  setStage("driver", d, hireActive().k);
+  if(!parseISO(d.start)){ d.start=todayISO(); touch(d); save(); render(); if(sheet.open) refreshSheet(); }
+}
 /* ---------- checklist steps on the task list. A step's task remembers it (from: "step:driver:<id>:<step>"),
    and ticking either one off ticks the other ---------- */
 function stepKey(t, e, itemId){ return "step:"+t+":"+e.id+":"+itemId; }
@@ -9766,6 +9884,8 @@ function stepTaskChip(t, e, it){
 function setCheck(t, e, itemId, on){
   e.checks=e.checks||{};
   if(on) e.checks[itemId]=Date.now(); else delete e.checks[itemId];
+  /* (1.58) a background check passed: its results email came too ("Once both of these are checked we move them") */
+  if(on && t==="driver" && itemId==="db7" && !e.checks.db6) e.checks.db6=Date.now();
   touch(e);
   if(!on) return null;
   const f=FLOWS[t], si=f.stages.findIndex(s=>s.items.some(a=>a[0]===itemId && a[2]==="gate")), cur=stageIdx(t, e.stage);
@@ -14001,10 +14121,14 @@ function vApRow(a, nums){
     +(miss.length ? '<span class="ap-tag miss">'+esc("Misses: "+miss.join(", "))+'</span>' : '')
     +(dc.asked ? '<span class="ap-tag'+(dc.got>=dc.n ? ' in' : '')+'">'+esc(dc.got>=dc.n ? "Documents all in" : "Documents "+dc.got+" of "+dc.n)+'</span>' : '');
   let calls=a.st==="lead" ? "Moved to Lead" : a.st==="no" ? "Not hired" : !a.calls.length ? "Not called yet" : apCalled(a)+" · "+(last.res ? AP_RES[last.res]+" " : "")+apWhen(last.t), cls="";
-  if(apDue(a)){ calls+=" · Call back "+(a.back===todayISO() ? "today" : "(was due "+fmtDay(a.back, {month:"short", day:"numeric"})+")"); cls=" due"; }
+  /* (1.58, the owner: "highlight the whole block of the applicant in a nice light green letting us know to verify the documents ... then
+     after verified we move them over to lead") every document in, still here: green, to check them, then Move to Lead */
+  const ready=apIsOpen(a) && dc.n>0 && dc.got>=dc.n;
+  if(ready){ calls="Documents all in: check them, then Move to Lead"; cls=" ready"; }
+  else if(apDue(a)){ calls+=" · Call back "+(a.back===todayISO() ? "today" : "(was due "+fmtDay(a.back, {month:"short", day:"numeric"})+")"); cls=" due"; }
   else if(apIsOpen(a) && parseISO(a.back)) calls+=" · Call back "+(a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back));
   else if(apIsOpen(a) && !a.calls.length) cls=" new";
-  return '<li class="ap-r'+(on ? ' on' : '')+'"><label class="lr-ck"><input type="checkbox" data-apsel="'+a.id+'"'+(on ? ' checked' : '')+' aria-label="'+esc("Tick "+a.name)+'"></label>'
+  return '<li class="ap-r'+(on ? ' on' : '')+(ready ? ' ready' : '')+'"><label class="lr-ck"><input type="checkbox" data-apsel="'+a.id+'"'+(on ? ' checked' : '')+' aria-label="'+esc("Tick "+a.name)+'"></label>'
     +'<button type="button" class="ap-main" data-act="ap-open" data-v="'+a.id+'">'
     +'<span class="ap-nm">'+esc(a.name)+(it ? ' <span class="ap-int '+it+'">'+esc(AP_INT[it])+'</span>' : '')+'</span><span class="ap-ph">'+esc(fmtPhone(a.phone)||"No phone")+'</span>'
     +'<span class="ap-mt">'+(tags ? '<span class="ap-tags">'+tags+'</span>' : '')+'<span class="ap-md">'+esc(meta||"No details yet")+'</span></span>'
@@ -14306,6 +14430,8 @@ function vApDocs(a){
       +(noForm ? '<p class="cp-ow">'+esc("The background form isn’t linked yet, so their link only asks for photos. Add the form’s link in Manage document requirements.")+'</p>' : '')
       +'</div>';
   }
+  /* (1.58) every one in, still in Recruitment: check them, then Move to Lead */
+  if(!out.length && got.length && apIsOpen(a)) s+='<p class="cp-ready">'+ic("checkCircle")+'<span>All in. Check each one, then Move to Lead.</span></p>';
   if(got.length) s+='<ul class="cp-got">'+got.map(i=>{ const x=q[i.k], d=apDqDoc(a, i.k), nm=apDocTitle(i.name);
     return '<li><button type="button" class="cp-ck" data-act="ap-dqtick" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc(nm+": received. Tap if it isn’t")+'"><span>'+ic("check")+'</span></button>'
       +'<span class="cp-gx"><span>'+esc(nm)+'</span><small>'+esc("Received "+day(x.got)+(/\bcdl\b/i.test(i.name) && parseISO(a.cdlExp) ? " · Expires "+fmtDay(a.cdlExp, {month:"short", day:"numeric", year:"numeric"}) : /medical/i.test(i.name) && parseISO(a.medExp) ? " · Expires "+fmtDay(a.medExp, {month:"short", day:"numeric", year:"numeric"}) : ""))+'</small></span>'
@@ -17050,7 +17176,8 @@ function opsRemind(){
    a phone's alerts with the app closed would need a server (Firebase's pay-as-you-go plan), left for later ---------- */
 var NB={list:null, at:0, open:false, f:"", late:null, lateAt:0};
 const NB_DEF={app:{on:"1", pop:"1"}, apwait:{on:"1", pop:"", n:"2"}, ck:{on:"1", pop:"", at:"07:30"}, diesel:{on:"1", pop:"1"}, rcpt:{on:"", pop:""},
-  exp:{on:"1", pop:"", n:"30"}, inv:{pop:"1"}, toll:{pop:"1"}, pay:{on:"1", pop:"", n:"1", at:"09:00"}, late:{on:"1", pop:""}, unmk:{on:"1", pop:"1", when:"same", at:"19:00"}};
+  exp:{on:"1", pop:"", n:"30"}, inv:{pop:"1"}, toll:{pop:"1"}, pay:{on:"1", pop:"", n:"1", at:"09:00"}, late:{on:"1", pop:""}, unmk:{on:"1", pop:"1", when:"same", at:"19:00"},
+  start:{on:"1", pop:"1", at:"08:00"}};
 const NB_GROUPS=[["", "All"], ["app", "Applicants"], ["drv", "Drivers"], ["money", "Money"], ["route", "Routes"], ["own", "Your reminders"]];
 const NB_TIMES=(()=>{ const out=[]; for(let m=5*60; m<=22*60; m+=30) out.push(pad(Math.floor(m/60))+":"+pad(m%60)); return out; })();
 /* a time as minutes: "07:30", or a whole hour ("9", the reminders' old way) */
@@ -17152,6 +17279,16 @@ function nbItems(){
       detail:[ckGal(c)||"", tk && tk.unit ? tk.unit : ""].filter(Boolean).join(" · ") || "From their check-in link", acts:[{label:"Open Today", attrs:'data-act="ops-goday" data-v="'+c.day+'"'}]});
   });
   /* a CDL or a medical card running out (or just run out), the days set ahead */
+  /* (1.58, the owner: "once its the start date neeed a reminder or notification to confirm they've begun and it will move them into
+     Active") a new driver's start date come: did they start? They started moves them on */
+  const sc=nbCfg("start"), pre=hireStartStage();
+  if(sc.on==="1" && pre) all("driver").forEach(d=>{
+    if(isClosed(d) || d.stage!==pre.k || !parseISO(d.start) || d.start>today) return;
+    add({id:"start|"+d.id+"|"+d.start, k:"start", g:"drv", tone:"g", icon:"driver", at:nbAt(d.start, sc.at), due:1,
+      title:d.start===today ? d.name+" starts today: did they start?" : d.name+" was to start "+fmtDay(d.start, {month:"short", day:"numeric"})+": did they start?",
+      detail:"Driver · "+pre.name,
+      acts:[{label:"They started", attrs:'data-act="drv-started" data-v="'+esc(d.id)+'"', primary:1}, {label:"Open "+shortName(d), attrs:'data-open="driver:'+esc(d.id)+'"'}]});
+  });
   const ex=nbCfg("exp"), ahead=Math.max(1, +ex.n||30);
   if(ex.on==="1") all("driver").forEach(d=>{
     if(isClosed(d) || !isHiredish(d)) return;
@@ -17324,7 +17461,8 @@ function nbSetBody(){
         row("ck", "Morning check-ins", "One line for everyone, not one per driver", "A summary at "+times("ck", C("ck").at, "The time of the summary"))
       + row("diesel", "A driver asks for diesel", "From their morning check-in; clears once the fuel is on their day", "Right away")
       + row("rcpt", "A driver sends a fuel receipt", "", "Right away")
-      + row("exp", "A CDL or medical card is running out", "", sel("exp", "n", nOpts([7, 14, 30, 60, 90]), C("exp").n, "Days before")+" days before"))
+      + row("exp", "A CDL or medical card is running out", "", sel("exp", "n", nOpts([7, 14, 30, 60, 90]), C("exp").n, "Days before")+" days before")
+      + row("start", "A new driver’s start date", "Asks if they started; They started moves them to "+hireActive().name, "On the day at "+times("start", C("start").at, "The time to ask")))
     +grp("a", "dollar", "Money",
         row("inv", "Send the weekly invoice", "Clears itself once the invoice is made", "Every "+sel("inv", "day", REM_DAYS, C("inv").day, "The invoice’s day")+" at "+times("inv", C("inv").at, "The invoice’s time"))
       + row("toll", "Send the toll report", "Clears itself once it’s made", "Every "+sel("toll", "day", REM_DAYS, C("toll").day, "The toll report’s day")+" at "+times("toll", C("toll").at, "The toll report’s time"))
@@ -23451,6 +23589,10 @@ function onAct(el, ev){
     case "sheet-step": stepSheet(+v); break;
     case "sheet-delete": if(e){ if(t==="store") deleteStore(e); else askDelete(t, e); } break;
     case "advance": { if(!e) break; const nx=nextStage(t, e.stage); if(nx) setStage(t, e, nx.k); break; }
+    /* (1.58) a new driver: their documents emailed, a background check that didn't pass, their first day */
+    case "hire-mail": if(e && t==="driver") hireMail(e); break;
+    case "bg-fail": if(e && t==="driver") hireFail(e); break;
+    case "drv-started": { const d=v ? byId("driver", v) : (e && t==="driver" ? e : null); if(d){ if(NB.open) nbClose(); driverStarted(d); } break; }
     case "photo": if(e && t==="driver") photoDialog(e); break;
     /* Operations */
     /* Driver pay: the payday before or after, or the next one */
