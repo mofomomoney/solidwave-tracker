@@ -2933,6 +2933,7 @@ body:has(.selbar) .toast{bottom:84px}
   /* five buttons fit a phone's bottom bar; Settings moves to a gear at the top */
   .navbtn.nav-set{display:none}
   .phone-only{display:inline-flex}
+  .wide-only{display:none}
   .state-filter{margin:0 0 14px}
   .sf-anchor{width:100%}
   .sf-btn{min-height:66px;padding:8px 20px 8px 18px;gap:12px}
@@ -3684,6 +3685,24 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 .ap-none{margin:0 0 12px;font-size:14px;color:var(--text-muted)}
 .ap-who{margin:0 0 14px;font-size:15px;color:var(--text-dim)}
 .ap-q{border:0;margin:0 0 14px;padding:0;min-width:0}
+/* (1.59) the interview in the call's window: behind Start interview, a question a row with its answer under it */
+.iv{margin:0 0 16px}
+.iv-go{width:100%;justify-content:center;min-height:48px;font-size:15.5px}
+.iv-hd{margin:2px 0 6px;font:700 17px var(--sans);color:var(--text)}
+.iv-l{list-style:none;margin:0;padding:0}
+.iv-q{padding:10px 0;border-top:1px solid var(--border-soft)}
+.iv-q:first-child{border-top:0;padding-top:4px}
+.iv-h{display:flex;align-items:flex-start;gap:8px}
+.iv-t{flex:1;min-width:0;padding-top:9px;font:600 15px var(--sans);line-height:1.35;color:var(--text)}
+.iv-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-right:-8px;border:0;border-radius:8px;background:none;color:var(--text-muted);cursor:pointer}
+.iv-x svg.i{width:16px;height:16px}
+.iv-x:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+@media (hover:hover){ .iv-x:hover{background:var(--surface-2);color:var(--danger)} }
+.iv-yn{margin:6px 0 2px}
+.iv-n{width:100%;margin-top:8px}
+.iv-add{display:flex;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--border-soft)}
+.iv-add .inp{flex:1;min-width:0}
+.iv-add .btn{flex:0 0 auto}
 .ap-q legend{padding:0;margin:0 0 8px;font:600 15px var(--sans);color:var(--text)}
 .ap-q .fhelp{margin-top:6px}
 .ap-chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -3938,6 +3957,14 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.59.0",
+    "date": "2026-12-07",
+    "notes": [
+      "Interview in the call's window: Start interview (the blue button) shows your hiring questions, with Yes and No for the yes-or-no ones and a box for the rest. Answers keep as you give them, show in their window under Interview (with Edit), and go on their driver page when they move to Lead. Add question at the bottom adds one to everyone's interview; × takes one off (with Undo).",
+      "Text them the form link right from the call's window: the document request with their link, in a text (on the computer: Copy the message). Log a call, in their window under Activity, opens the same window without calling, for when they call you back."
+    ]
+  },
   {
     "version": "1.58.0",
     "date": "2026-12-07",
@@ -4892,7 +4919,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.58.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.59.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -5797,7 +5824,10 @@ function migrate(d){
       x.log=x.log.filter(l=>l && typeof l==="object" && +l.t>0).map(l=>Object.assign(l, {t:+l.t, text:String(l.text||"")}));
       if(!x.dq || typeof x.dq!=="object" || Array.isArray(x.dq)) x.dq={};
       if(x.lk!=null && (typeof x.lk!=="object" || typeof x.lk.t!=="string" || !(+x.lk.exp>0))) delete x.lk;
-      if(x.lkOld!=null){ x.lkOld=Array.isArray(x.lkOld) ? x.lkOld.filter(t=>typeof t==="string" && t).slice(0, 5) : []; if(!x.lkOld.length) delete x.lkOld; } });
+      if(x.lkOld!=null){ x.lkOld=Array.isArray(x.lkOld) ? x.lkOld.filter(t=>typeof t==="string" && t).slice(0, 5) : []; if(!x.lkOld.length) delete x.lkOld; }
+      /* (1.59) their interview's answers, by question */
+      if(x.iv!=null){ if(typeof x.iv!=="object" || Array.isArray(x.iv) || !x.iv.ans || typeof x.iv.ans!=="object" || Array.isArray(x.iv.ans)) delete x.iv;
+        else Object.keys(x.iv.ans).forEach(k=>{ const y=x.iv.ans[k]; if(!y || typeof y!=="object") delete x.iv.ans[k]; else { y.q=String(y.q||""); y.v=y.v==="yes" || y.v==="no" ? y.v : ""; y.note=String(y.note||""); } }); } });
     /* (1.53) a driver's morning check-in: the day, the truck and its mileage (with a photo of the dashboard, kept apart), their routes
        and the stops on each, diesel; and each driver's own check-in link */
     d.checkins=d.checkins.filter(x=>x && typeof x==="object" && x.id && x.driverId && parseISO(x.day));
@@ -14264,30 +14294,101 @@ function apPending(){
   if(!apById(w.id)) return;   /* not here yet: the data may still be on its way */
   CALLW=Object.assign(w, {away:true}); apAskNow();
 }
-function apAsk(a, n){
+/* ---- (1.59, the owner, 2026-12-07: "when I call them through the app. I want to go through some hiring questions if I can add that as I
+   talk to them ... And I should be able to add more whenever. These questions need to be hidden behind a start interview button (blue white
+   text style like we do)") the interview: the account's own questions (setting "interview"), else these. A yes-or-no question gets Yes and
+   No and a box for details; the rest a box for their answer. Answers keep as they're given (on the applicant: iv.ans, by question) ---- */
+const AP_IV_DEF=[["q1", "Do you have a CDL A license?"], ["q2", "How long have you been driving commercial?"], ["q3", "Are you okay with a 1099?"],
+  ["q4", "Do you have a criminal background?"], ["q5", "How many years forklift certified? Moffett experience?"], ["q6", "Are you okay with delivering to New York?"],
+  ["q7", "Is your medical DOT current?"]];
+function apIvQs(){
+  const x=setting("interview");
+  if(x && Array.isArray(x.qs)) return x.qs.filter(q=>q && q.id && String(q.q||"").trim()).map(q=>({id:String(q.id), q:String(q.q).trim()}));
+  /* SolidWave's delivering to New York is its own; another company starts without it */
+  return AP_IV_DEF.filter(d=>d[0]!=="q6" || ownAccount()).map(d=>({id:d[0], q:d[1]}));
+}
+function apIvSetQs(list){ const x=settingOf("interview"); x.qs=list.map(q=>({id:q.id, q:q.q})); touch(x); }
+function apIvYN(q){ return /^(do|does|did|are|is|was|were|have|has|had|can|could|will|would|should)\b/i.test(String(q||"").trim()); }
+function apIv(a){ if(!a.iv || typeof a.iv!=="object" || Array.isArray(a.iv)) a.iv={}; if(!a.iv.ans || typeof a.iv.ans!=="object" || Array.isArray(a.iv.ans)) a.iv.ans={}; return a.iv; }
+function apIvHas(x){ return !!x && (x.v==="yes" || x.v==="no" || !!String(x.note||"").trim()); }
+function apIvSay(x){ return [x.v==="yes" ? "Yes" : x.v==="no" ? "No" : "", String(x.note||"").trim()].filter(Boolean).join(" · "); }
+/* their answers, the questions asked now first, then any to a question taken off since */
+function apIvRows(a){
+  const ans=(a.iv && a.iv.ans) || {}, qs=apIvQs(), ids=new Set(qs.map(q=>q.id));
+  return qs.map(q=>[q.q, ans[q.id]]).concat(Object.keys(ans).filter(k=>!ids.has(k)).map(k=>[String(ans[k].q||""), ans[k]])).filter(r=>r[0] && apIvHas(r[1]));
+}
+function apIvCount(a){ const ans=(a.iv && a.iv.ans) || {}; return apIvQs().filter(q=>apIvHas(ans[q.id])).length; }
+/* the interview in the call's window: behind Start interview, its questions, and + Add question */
+function apIvHTML(a, open){
+  const qs=apIvQs(), ans=apIv(a).ans, n=apIvCount(a);
+  const row=q=>{ const x=ans[q.id]||{}, yn=apIvYN(q.q), nm="iv_"+q.id;
+    return '<li class="iv-q"><div class="iv-h"><span class="iv-t" id="ivt_'+esc(q.id)+'">'+esc(q.q)+'</span><button type="button" class="iv-x" data-iv-del="'+esc(q.id)+'" aria-label="'+esc("Take the question off: "+q.q)+'" title="Take the question off">'+ic("x")+'</button></div>'
+      +(yn ? '<div class="ap-chips iv-yn" role="radiogroup" aria-labelledby="ivt_'+esc(q.id)+'">'+[["yes", "Yes"], ["no", "No"]].map(o=>'<label class="ap-chip"><input type="radio" name="'+nm+'" value="'+o[0]+'" data-iv-v="'+esc(q.id)+'"'+(x.v===o[0] ? ' checked' : '')+'><span>'+o[1]+'</span></label>').join("")+'</div>' : '')
+      +'<input class="inp iv-n" data-iv-n="'+esc(q.id)+'" value="'+esc(x.note||"")+'" placeholder="'+(yn ? "Details, if any" : "Their answer")+'" aria-label="'+esc((yn ? "Details: " : "Their answer: ")+q.q)+'" autocomplete="off"></li>'; };
+  return '<div class="iv" id="apIv">'
+    +(open ? '' : '<button type="button" class="btn primary iv-go" data-iv-go>'+ic("chat")+esc(n ? "Continue the interview ("+n+" of "+qs.length+" answered)" : "Start interview")+'</button>')
+    +'<div class="iv-b"'+(open ? '' : ' hidden')+'><h3 class="iv-hd">Interview</h3><ol class="iv-l">'+qs.map(row).join("")+'</ol>'
+    +'<div class="iv-add"><input class="inp" id="apIvNew" maxlength="160" placeholder="Another question to ask everyone" aria-label="Another question to ask everyone" autocomplete="off">'
+    +'<button type="button" class="btn" data-iv-add>'+ic("plus")+'Add question</button></div></div></div>';
+}
+/* the interview's answers and buttons, worked in the call's window (f) */
+function apIvWire(f, a){
+  const redraw=()=>{ const el=$("#apIv", f); if(el) el.outerHTML=apIvHTML(a, true); };
+  const keep=(id, patch)=>{ const q=apIvQs().find(x=>x.id===id), iv=apIv(a), x=iv.ans[id]=Object.assign(iv.ans[id]||{}, patch, {q:q ? q.q : (iv.ans[id]||{}).q||"", t:Date.now()}); iv.at=Date.now(); touch(a); save(); return x; };
+  f.addEventListener("change", ev=>{ const t=ev.target; if(t && t.dataset && t.dataset.ivV) keep(t.dataset.ivV, {v:t.value}); });
+  f.addEventListener("input", ev=>{ const t=ev.target; if(t && t.dataset && t.dataset.ivN) keep(t.dataset.ivN, {note:t.value}); });
+  f.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target && ev.target.id==="apIvNew"){ ev.preventDefault(); const b=$("[data-iv-add]", f); if(b) b.click(); } });
+  f.addEventListener("click", ev=>{
+    const go=ev.target.closest("[data-iv-go]"), add=ev.target.closest("[data-iv-add]"), del=ev.target.closest("[data-iv-del]");
+    if(go){ redraw(); const i=$(".iv-q input", f); if(i) i.focus(); return; }
+    if(add){ const inp=$("#apIvNew", f), q=inp ? inp.value.trim() : ""; if(!q){ if(inp) inp.focus(); return; }
+      apIvSetQs(apIvQs().concat({id:uid("iq"), q:q})); save(); redraw(); const n=$("#apIvNew", f); if(n) n.focus();
+      toast("Added: everyone’s interview asks it now"); return; }
+    if(del){ const id=del.dataset.ivDel, before=apIvQs(), q=before.find(x=>x.id===id); if(!q) return;
+      apIvSetQs(before.filter(x=>x.id!==id)); save(); redraw();
+      toast("“"+q.q+"” taken off the interview", {undo:()=>{ apIvSetQs(before); save(); if(document.contains(f)) redraw(); }}); }
+  });
+}
+/* what they said, as one note (it goes with them to the Drivers list) */
+function apIvNote(a){ const r=apIvRows(a); return r.length ? "Interview: "+r.map(x=>x[0]+" "+apIvSay(x[1])+".").join(" ") : ""; }
+/* back: the window to open again after (the applicant's, when it was opened from there) */
+function apAsk(a, n, back, ivOpen){
   const c=a.calls[n-1]; if(!c) return;
   const chip=(name, v, label, on, cls)=>'<label class="ap-chip'+(cls||"")+'"><input type="radio" name="'+name+'" value="'+v+'"'+(on ? ' checked' : '')+'><span>'+esc(label)+'</span></label>';
   dialog({title:"How did the call go?", kind:"ap-call", cls:"ap-ask", ok:"Save", cancel:"Skip",
-    init:f=>{ f.addEventListener("change", ev=>{
-      const t=ev.target; if(!t || t.name!=="res" || t.value!=="answered") return;
-      const now=f.querySelector('input[name="dq"]:checked'); if(!now || now.value) return;
-      const want=f.querySelector('input[name="dq"][value="email"]') || (matchMedia("(max-width:760px)").matches ? f.querySelector('input[name="dq"][value="text"]') : null); if(want) want.checked=true;
-    }); },
+    onClose:back ? ()=>setTimeout(()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); }, 0) : null,
+    init:f=>{
+      f.addEventListener("change", ev=>{
+        const t=ev.target; if(!t || t.name!=="res" || t.value!=="answered") return;
+        const m=f.querySelector('input[name="dqmail"]'); if(m && !m.dataset.touched) m.checked=true;
+      });
+      f.addEventListener("click", ev=>{
+        const m=ev.target.closest('input[name="dqmail"]'); if(m) m.dataset.touched="1";
+        /* (1.59, the owner: "from that same popup there should be a button where I can text them the form link and document request") */
+        const sms=ev.target.closest("[data-dq-sms]"), cp=ev.target.closest("[data-dq-copy]"), said=$("#apDqSaid", f);
+        if(sms){ apDqSend(a, "text"); if(said) said.textContent="Texted just now. Their link is in the message."; sms.lastChild.textContent="Text it again"; }
+        if(cp){ const link=apLink(a), m2=apDqText(a, link); apDqMark(a, "text"); save(); copyText(m2.body, "message", cp); if(said) said.textContent="Copied: paste it in a text to them."; }
+      });
+      apIvWire(f, a);
+    },
     extra:'<button type="button" class="btn ghost ap-nocall" data-act="ap-nocall" data-v="'+a.id+'" data-n="'+n+'">Didn’t call</button>',
     body:'<p class="ap-who"><b>'+esc(a.name)+'</b> · Call '+n+' · '+esc(apWhen(c.t))+'</p>'
       +'<fieldset class="ap-q"><legend>Did they answer?</legend><div class="ap-chips">'+Object.keys(AP_RES).map(k=>chip("res", k, AP_RES[k], c.res===k)).join("")+'</div></fieldset>'
+      +apIvHTML(a, !!ivOpen)
       +'<fieldset class="ap-q"><legend>What next?</legend><div class="ap-chips">'+chip("next", "", "Keep in Recruitment", true)+chip("next", "lead", "Move to Lead", false)+chip("next", "no", "Not hired", false)+'</div>'
       +'<p class="fhelp">Move to Lead puts them on the Drivers list, with these calls and notes.</p></fieldset>'
-      +(apDqState(a)!=="in" ? '<fieldset class="ap-q ap-dqq"><legend>Ask for their documents?</legend><div class="ap-chips">'+chip("dq", "", "Not now", true)
-        +(a.email ? chip("dq", "email", "By email", false) : "")+(apTel(a) ? chip("dq", "text", "By text", false, " phone-only") : "")+'</div>'
-        +'<p class="fhelp">'+esc(apDqItems().map(i=>i.name.split(",")[0]).join(", "))+'.</p></fieldset>' : '')
+      +(apDqState(a)!=="in" && (apTel(a) || a.email) ? '<fieldset class="ap-q ap-dqq"><legend>Form link and documents</legend><div class="ap-chips iv-sms">'
+        +(apTel(a) ? '<button type="button" class="btn phone-only" data-dq-sms>'+ic("chat")+'<span>Text them the form link</span></button>'
+          +'<button type="button" class="btn wide-only" data-dq-copy>'+ic("copy")+'Copy the message to text them</button>' : '')
+        +(a.email ? '<label class="ap-chip"><input type="checkbox" name="dqmail" value="1"><span>Email it to them when I save</span></label>' : '')+'</div>'
+        +'<p class="fhelp" id="apDqSaid">'+esc("The document request ("+apDqItems().map(i=>i.name.split(",")[0]).join(", ")+") with their form link.")+'</p></fieldset>' : '')
       +'<div class="two"><label class="fld" for="ap_back"><span class="fl">Call back</span><select id="ap_back" name="back" class="inp">'
       +[["", "No"], ["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"]].map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select></label>'
       +(a.email ? '<div class="fld"><span class="fl">Email</span><span><a class="btn" href="mailto:'+esc(a.email)+'" data-act="ap-email" data-v="'+a.id+'">'+ic("mail")+'Email them</a></span></div>'
         : '<label class="fld" for="ap_em"><span class="fl">Their email</span><input id="ap_em" name="email" class="inp" type="email" autocomplete="off" placeholder="If they gave you one"></label>')+'</div>'
       +'<label class="fld" for="ap_note"><span class="fl">Notes</span><textarea id="ap_note" name="note" class="inp" rows="3" placeholder="What they said, when they can start, their CDL…">'+esc(c.note||"")+'</textarea></label>',
     onOk:f=>{
-      const E=f.elements, pick=k=>{ const x=f.querySelector('input[name="'+k+'"]:checked'); return x ? x.value : ""; }, res=pick("res"), next=pick("next"), dqh=pick("dq"), em=E.email ? E.email.value.trim() : "";
+      const E=f.elements, pick=k=>{ const x=f.querySelector('input[name="'+k+'"]:checked'); return x ? x.value : ""; }, res=pick("res"), next=pick("next"), dqh=f.querySelector('input[name="dqmail"]:checked') ? "email" : "", em=E.email ? E.email.value.trim() : "";
       if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ E.email.focus(); return "That email doesn’t look right. Check it, or leave it empty."; }
       const before=snap(); c.res=AP_RES[res] ? res : ""; c.note=E.note.value.trim(); if(em) a.email=em;
       a.back=next || E.back.value==="" ? "" : addDays(todayISO(), +E.back.value);
@@ -14321,6 +14422,8 @@ function apToLead(a){
   if(a.cdlExp || a.cdlCls || a.medExp || a.cdlNum || a.cdlSt) d.cdl=Object.assign({}, d.cdl, a.cdlExp ? {exp:a.cdlExp} : {}, a.cdlCls ? {cls:a.cdlCls} : {}, a.medExp ? {med:a.medExp} : {}, a.cdlNum ? {num:a.cdlNum} : {}, a.cdlSt ? {state:a.cdlSt} : {});
   if(d.phone || d.email) d.checks.dl1=t; if(d.source) d.checks.dl2=t;
   const ind=apIndeedNote(a); if(ind) d.log.push({id:uid("l"), t:a.created||t, type:"note", text:ind});
+  /* (1.59) what they said in the interview, as one note */
+  const ivn=apIvNote(a); if(ivn) d.log.push({id:uid("l"), t:(a.iv && +a.iv.at) || t, type:"note", text:ivn});
   apHistory(a).forEach(h=>d.log.push({id:uid("l"), t:h.t, type:"note", text:h.text}));
   const dc=apDqCount(a);
   if(dc.asked){ const q=apDq(a), L=apDqItems(), inn=L.filter(i=>q[i.k] && q[i.k].got).map(i=>i.name), out=L.filter(i=>!(q[i.k] && q[i.k].got)).map(i=>i.name);
@@ -15039,7 +15142,10 @@ function vApActivity(a){
     if(j-i>1) s+='<li class="cp-fold"><span class="ti" aria-hidden="true"><i></i></span><details><summary>'+esc(plural(j-i-1, "earlier document request"))+'</summary><ol class="cp-tl">'+L.slice(i+1, j).map(li).join("")+'</ol></details></li>';
     i=j;
   }
-  return '<div class="cp-sh"><h3>Activity</h3><button type="button" class="cp-lk" data-act="ap-note" data-v="'+a.id+'">'+ic("plus")+'Add note</button></div>'
+  /* (1.59, the owner: "i should be able to get to this popup outside of just hitting that call button just in case they call me back")
+     Log a call: the call's window with the interview, without calling */
+  return '<div class="cp-sh"><h3>Activity</h3>'+(a.st!=="lead" ? '<button type="button" class="cp-lk" data-act="ap-logcall" data-v="'+a.id+'">'+ic("phone")+'Log a call</button>' : '')
+    +'<button type="button" class="cp-lk" data-act="ap-note" data-v="'+a.id+'">'+ic("plus")+'Add note</button></div>'
     +'<div class="cp-nb" id="cpNb" hidden><label class="fld" for="ap_nt"><span class="fl">Note</span><textarea id="ap_nt" class="inp" rows="3"></textarea></label>'
     +'<div class="cp-nba"><button type="button" class="btn" data-act="ap-notecancel" data-v="'+a.id+'">Cancel</button><button type="button" class="btn primary" data-act="ap-notesave" data-v="'+a.id+'">Save note</button></div></div>'
     +(L.length ? '<ol class="cp-tl">'+s+'</ol>' : '<p class="cp-none">No calls or notes yet.</p>');
@@ -15049,6 +15155,12 @@ function vApContact(a){
   const row=(icon, text, none)=>'<li'+(none ? ' class="none"' : '')+'>'+ic(icon)+'<span>'+esc(text)+'</span></li>';
   return '<div class="cp-sh"><h3>Contact details</h3><button type="button" class="cp-lk" data-act="ap-edit" data-v="'+a.id+'">Edit</button></div><ul class="cp-ct">'
     +row("phone", a.phone ? fmtPhone(a.phone) : "No phone number", !a.phone)+row("mail", a.email || "No email", !a.email)+row("calendar", when+(a.source ? " · "+a.source : ""))+'</ul>';
+}
+/* (1.59) what they said in the interview, with Edit (the call's window, the interview open) */
+function vApIv(a){
+  const r=apIvRows(a), n=apIvQs().length;
+  return '<div class="cp-sh"><h3>Interview</h3><span class="cp-cnt">'+esc(apIvCount(a)+" of "+n+" answered")+'</span><button type="button" class="cp-lk" data-act="ap-ivedit" data-v="'+a.id+'">'+ic("edit")+'Edit</button></div>'
+    +'<dl class="ap-dl">'+r.map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(apIvSay(x[1]))+'</dd></div>').join("")+'</dl>';
 }
 /* what they told Indeed: the job, their answers (a miss of Indeed's requirement said) */
 function vApTold(a){
@@ -15077,6 +15189,7 @@ function apShow(id){
         +stores.map(s=>'<option value="'+s.id+'"'+(s.id===a.storeId ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'</select></label>' : '')
       +'<label class="cp-int" for="ap_int"><span class="fl">Interest level</span><select id="ap_int" class="inp">'+opt("yes", "Interested")+opt("maybe", "Maybe")+opt("no", "Not interested")+opt("", "Not marked")+'</select></label>'
       +'<section class="cp-sec" id="apDq">'+vApDocs(a)+'</section>'
+      +(apIvRows(a).length ? '<section class="cp-sec" id="cpIv">'+vApIv(a)+'</section>' : '')
       +'<section class="cp-sec" id="cpCt">'+vApContact(a)+'</section>'
       +(told ? '<section class="cp-sec">'+told+'</section>' : '')
       +'<section class="cp-sec" id="cpAc">'+vApActivity(a)+'</section>',
@@ -15234,6 +15347,9 @@ function apAct(a, el, ev){
       break; }
     case "ap-edit": if(ap){ if(dialog.active) dialog.active.close(); apEditDialog(ap); } break;
     case "ap-note": { const nb=$("#cpNb"); if(nb){ nb.hidden=false; const t=$("#ap_nt"); if(t) t.focus(); } break; }
+    /* (1.59) the call's window without calling (they called back), or to go on with their interview: back to them after */
+    case "ap-logcall": { if(!ap || !keepForm()) break; if(dialog.active) dialog.active.close(); const n=apLogCall(ap); render(); apAsk(ap, n, true); break; }
+    case "ap-ivedit": { if(!ap || !keepForm()) break; if(dialog.active) dialog.active.close(); const n=ap.calls.length || apLogCall(ap); apAsk(ap, n, true, true); break; }
     case "ap-notecancel": { const nb=$("#cpNb"), t=$("#ap_nt"); if(t) t.value=""; if(nb) nb.hidden=true; refocus('[data-act="ap-note"]'); break; }
     case "ap-notesave": {
       const t=$("#ap_nt"), s=t ? t.value.trim() : ""; if(!ap) break;
