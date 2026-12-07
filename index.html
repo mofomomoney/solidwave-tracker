@@ -3764,346 +3764,6 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   .cp-hd{padding:8px 10px 14px 16px}
   .cp-b{font-size:14.5px;padding:0 6px}
 }
-/* ============================================================
-   Dispatch navy (v3, the owner's approved direction of 2026-12-06): the shared pieces, the shell, Operations › Today.
-   Its rules are in "Design system v3 - Dispatch Navy (official).md": navy is the ground (the rail, a page's strip of figures, the phone's
-   band and bar); the accent blue is only for what can be pressed or what is chosen; DIN (Bahnschrift on Windows, DIN Alternate on Apple)
-   for figures, dates and unit numbers; a status is a word with a dot, said once. The other pages take these pieces as they're redone.
-   ============================================================ */
-:root{--num:"Bahnschrift","DIN Alternate","DIN Condensed",var(--sans);--n-text:#C3CEE0;--n-muted:#93A9CB;--n-line:rgba(180,196,220,.16);--n-good:#4FD08F;--n-bad:#FF8F86;--n-blue:#7FB2FF}
-
-/* ---- the shell on a computer: the navy rail, its names under its icons, the open one marked in blue; a white top bar, a section with
-   tabs showing its name small over them ---- */
-@media (min-width:761px){
-  .rail{padding-top:78px;gap:4px}
-  .brand{left:9px;top:18px} .brand img{width:66px;height:auto}
-  .navbtn{min-height:60px;gap:5px;border:0;font-size:11.5px}
-  .navbtn svg.i{width:22px;height:22px}
-  .navbtn[aria-current="page"]{background:rgba(255,255,255,.09);color:#fff}
-  .navbtn[aria-current="page"] svg.i{color:var(--n-blue)}
-  .navbtn[aria-current="page"]::before{content:"";position:absolute;left:-8px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
-  .navbtn.tut-on::before{display:none}
-  .top{min-height:60px;padding:10px var(--gutter);background:var(--surface);border-bottom:1px solid var(--border)}
-  .ttl{margin-left:0}
-  .ttl h1{font:700 20px/1.25 var(--sans);letter-spacing:-.2px;color:var(--text)}
-  .ttl .sub{color:var(--text-muted)}
-  .ttl .sub:empty{display:none}
-  .top .btn:not(.primary){background:var(--surface);border-color:var(--border);color:var(--text)}
-  .search input{background:var(--surface-2);border-color:var(--border);color:var(--text)}
-  .search input::placeholder{color:var(--text-muted)}
-  .search > svg.i{color:var(--text-muted)}
-  .search kbd{background:var(--surface);border-color:var(--border);color:var(--text-muted)}
-  body:has(#page > .ptabs:first-child) .top{min-height:0;padding-bottom:2px;border-bottom-color:transparent}
-  body:has(#page > .ptabs:first-child) .ttl h1{font:700 11.5px/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted)}
-  #page > .ptabs:first-child{position:sticky;top:var(--top-h,60px);z-index:25;gap:24px;margin:-20px calc(-1 * var(--gutter)) 18px;padding:0 var(--gutter);background:var(--surface);border-bottom:1px solid var(--border)}
-  #page > .ptabs:first-child .ptab{min-height:44px;padding:0;border-bottom-width:2px;font-size:14px;color:var(--text-muted)}
-  #page > .ptabs:first-child .ptab[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--accent)}
-}
-@media (min-width:761px) and (hover:hover){
-  .top .btn:not(.primary):hover{background:var(--surface-2);border-color:var(--accent);color:var(--accent-strong)}
-  #page > .ptabs:first-child .ptab:hover{color:var(--text)}
-}
-/* ---- the phone's bar: navy and docked under the page, so it never covers what's on it ---- */
-@media (max-width:760px){
-  .rail{left:0;right:0;bottom:0;padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:0;border:0;border-radius:0;background:var(--frame);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -1px 0 var(--n-line),0 -10px 26px -16px rgba(0,19,52,.5)}
-  .navbtn{min-height:50px;border:0;border-radius:12px;color:var(--n-muted);font-weight:600}
-  .navbtn[aria-current="page"]{background:transparent;color:#fff}
-  .navbtn[aria-current="page"] svg.i{color:var(--n-blue)}
-  .navbtn[aria-current="page"]::before{content:"";position:absolute;top:-5px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
-  .navbtn .dot{box-shadow:0 0 0 2px var(--frame)}
-  .main{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
-  :root[data-theme="night"] .rail{background:var(--frame);box-shadow:0 -1px 0 rgba(255,255,255,.08)}
-  :root[data-theme="night"] .navbtn{color:var(--n-muted)}
-  :root[data-theme="night"] .navbtn[aria-current="page"]{background:transparent;color:#fff}
-  :root[data-theme="night"] .navbtn .dot{box-shadow:0 0 0 2px var(--frame)}
-}
-@media (max-width:760px) and (hover:hover){ .navbtn:hover{background:rgba(255,255,255,.07);color:#fff} :root[data-theme="night"] .navbtn:hover{background:rgba(255,255,255,.07);color:#fff} }
-
-/* ---- Operations › Today ---- */
-.tdy{display:flex;flex-direction:column;gap:14px;min-width:0}
-.tdy .gs-left{margin:0}
-/* the day on its slim navy strip */
-.tdy-strip{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:12px 16px 12px 20px;border-radius:14px;background:var(--frame);color:#fff}
-.tdy-day{display:flex;flex-direction:column;gap:4px;padding-right:20px}
-.tdy-eb{font:600 11px/14px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--n-muted)}
-.tdy-dl{display:flex;align-items:center;gap:6px}
-.tdy-ar{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--n-line);color:#fff;touch-action:manipulation}
-.tdy-ar svg.i{width:17px;height:17px}
-.tdy-date{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 6px;border-radius:9px}
-.tdy-date b{font:600 24px/30px var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tdy-dli{width:16px;height:16px;color:var(--n-muted)}
-.tdy-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:pointer}
-.tdy-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
-.tdy-date:focus-within{outline:2.5px solid var(--n-blue);outline-offset:2px}
-.tdy-strip .btn{background:rgba(255,255,255,.08);border-color:var(--n-line);color:#fff}
-.tdy-ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.35fr);min-width:0}
-.tdy-ks:empty{display:none}
-.tdy-k{display:flex;flex-direction:column;gap:1px;min-width:0;padding:2px 16px;border-left:1px solid var(--n-line)}
-.tdy-k > span{font:600 10.5px/14px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--n-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tdy-k > b{font:600 22px/28px var(--num);font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
-.tdy-k > b .of{font-size:15px;font-weight:500;color:var(--n-muted)}
-.tdy-k > b small{margin-left:6px;font:500 13px var(--sans);color:var(--n-muted)}
-.tdy-k > b.good{color:var(--n-good)} .tdy-k > b.bad{color:var(--n-bad)}
-.tdy-k > small{font-size:11.5px;line-height:15px;color:var(--n-text)}
-.tdy-bar{display:block;height:4px;margin-top:7px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden} .tdy-bar i{display:block;height:100%;border-radius:2px;background:var(--accent)}
-.tdy-sa{grid-column-end:-1;justify-self:end;padding-left:16px}
-@media (hover:hover){ .tdy-ar:hover,.tdy-strip .btn:hover{background:rgba(255,255,255,.15);border-color:var(--n-line);color:#fff} }
-/* the store, what to show, a name or a truck */
-.tdy-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
-.tdy-pick:empty{display:none} .tdy-pick .lp-btn{min-height:36px;max-width:none} .tdy-pick .lp-v{max-width:none}
-.tdy-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
-.tdy-seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:30px;padding:0 11px;border-radius:7px;font:600 13px var(--sans);color:var(--text-dim);white-space:nowrap}
-.tdy-seg em,.tdy-chip em{font:600 12px var(--num);font-style:normal;color:var(--text-muted)}
-.tdy-seg button[aria-pressed="true"],.tdy-chip[aria-pressed="true"]{background:var(--frame);color:#fff;box-shadow:none}
-.tdy-seg button[aria-pressed="true"] em,.tdy-chip[aria-pressed="true"] em{color:var(--n-text)}
-.tdy-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:9px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);font:600 13px var(--sans);color:var(--text-dim);white-space:nowrap}
-.tdy-chip svg.i{width:15px;height:15px;color:var(--amber)}
-.tdy-chip[aria-pressed="true"] svg.i{color:var(--n-text)}
-.tdy-find{position:relative;display:flex;align-items:center;flex:0 1 260px;min-width:180px}
-.tdy-find svg.i{position:absolute;left:11px;width:16px;height:16px;color:var(--text-muted);pointer-events:none}
-.tdy-find input{width:100%;height:36px;padding:0 12px 0 34px;border:1px solid var(--border);border-radius:9px;background:var(--surface);font-size:14px;color:var(--text)}
-.tdy-find input::placeholder{color:var(--text-muted)}
-.tdy-find input:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus-ring)}
-.tdy-foldall{margin-left:auto}
-@media (hover:hover){ .tdy-seg button:not([aria-pressed="true"]):hover,.tdy-chip:not([aria-pressed="true"]):hover{background:var(--surface-2);color:var(--text)} }
-/* what needs doing, a card a kind */
-.tdy-att{display:flex;flex-direction:column;gap:8px}
-.tdy-att:not(:has(.tdy-al,li)){display:none}
-.tdy-fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px} .tdy-fg:empty{display:none}
-.tdy-al,.tdy-heads li{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border-soft),var(--shadow);font-size:13.5px;line-height:1.4;color:var(--text-dim)}
-.tdy-al > svg.i,.tdy-heads li > svg.i{width:18px;height:18px;margin-top:1px}
-.tdy-al b{display:block;font-weight:600;color:var(--text)} .tdy-al small{display:block;font-size:12.5px;line-height:1.35;color:var(--text-muted)}
-.tdy-heads li b{font-weight:600;color:var(--text)} .tdy-heads li .hlink{min-height:24px}
-/* the heads-ups (days not marked, invoices, tolls, payday): one list under the cards */
-.tdy-heads{display:flex;flex-direction:column;grid-column:1/-1;margin:0;padding:2px 0;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border-soft),var(--shadow)}
-.tdy-heads li{padding:9px 14px;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--border-soft)}
-.tdy-heads li:first-child{border-top:0}
-.tdy-al.warn > svg.i,.tdy-heads li.w > svg.i{color:var(--amber)} .tdy-al.bad > svg.i,.tdy-heads li.x > svg.i{color:var(--danger)} .tdy-al.dim > svg.i,.tdy-heads li.i > svg.i{color:var(--accent-strong)}
-/* a store: its heading, its column names inside, its drivers, its total */
-#tdyGroups{display:flex;flex-direction:column;gap:14px;min-width:0}
-.tdy-st{min-width:0;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border-soft),var(--shadow)}
-.tdy-sh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:11px 14px 11px 8px;border-bottom:1px solid var(--border-soft)}
-.tdy-st.fold .tdy-sh{border-bottom:0}
-.tdy-fold{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--text-muted)} .tdy-fold svg.i{width:17px;height:17px;transition:transform .15s}
-.tdy-st.fold .tdy-fold svg.i{transform:rotate(-90deg)}
-@media (hover:hover){ .tdy-fold:hover{background:var(--surface-2);color:var(--text)} }
-.tdy-stn{flex:1 1 min(320px,calc(100% - 50px));min-width:0} .tdy-stn h3{margin:0;font:600 15px/1.3 var(--sans);color:var(--text)} .tdy-stn span{display:block;font-size:12.5px;line-height:1.35;color:var(--text-muted)}
-.tdy-mk{font-size:12.5px;color:var(--text-muted);white-space:nowrap} .tdy-mk b{font:600 14px var(--num);color:var(--text)}
-.tdy-sa2{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.tdy-t{--cols:minmax(0,1.45fr) minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1.65fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.8fr) minmax(0,.75fr) 66px;--areas:"who eq st rt rev pay fu lf nt"}
-.tdy-t.wck{--cols:minmax(0,1.4fr) minmax(0,1.25fr) minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.65fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.8fr) minmax(0,.75fr) 66px;--areas:"who eq ck st rt rev pay fu lf nt"}
-.tdy-h,.tdy-r,.tdy-tot{display:grid;grid-template-columns:var(--cols);grid-template-areas:var(--areas);column-gap:12px;align-items:center;padding:0 14px}
-.tdy-h{min-height:36px;background:var(--surface-2)}
-.tdy-hc{padding:8px 0;font:600 10.5px/13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
-.tdy-hc.r{text-align:right}
-.tdy-r{position:relative;min-height:58px;border-top:1px solid var(--border-soft)}
-.tdy-r:has(.tdy-fpw:not([hidden])){z-index:6}
-.tdy-c{min-width:0;padding:9px 0}
-.tdy-c.r{text-align:right}
-.tdy-c-who{grid-area:who} .tdy-c-eq{grid-area:eq} .tdy-c-ck{grid-area:ck} .tdy-c-st{grid-area:st} .tdy-c-rt{grid-area:rt} .tdy-c-rev{grid-area:rev} .tdy-c-pay{grid-area:pay} .tdy-c-fu{grid-area:fu} .tdy-c-lf{grid-area:lf} .tdy-c-nt{grid-area:nt;text-align:right}
-.tdy-fw{display:contents}
-.tdy-l{display:none}
-.tdy-who{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;border-radius:8px;text-align:left}
-.tdy-nm{display:flex;flex-direction:column;min-width:0}
-.tdy-nm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:600 14px/1.3 var(--sans);color:var(--text)}
-.tdy-sn,.tdy-pu{display:none}
-.tdy-nw{white-space:nowrap}
-.tdy-nm small{display:block;font-size:12.5px;line-height:1.35;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tdy-nm small > span + span::before{content:"\00a0· "}
-.tdy-pu .tdy-nw::before{content:none!important}
-.tdy-nm small > .tdy-pu + span::before{content:none}
-@media (hover:hover){ button.tdy-who:hover b{text-decoration:underline} }
-.tdy-plates{display:flex;flex-wrap:wrap;gap:4px}
-.tdy-plate{display:inline-flex;align-items:stretch;height:24px;border-radius:6px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border);overflow:hidden;white-space:nowrap}
-.tdy-plate svg.i{box-sizing:content-box;width:12px;height:14px;padding:5px 4px;background:var(--frame);color:#fff}
-.tdy-plate.tl svg.i{background:#26467A}
-.tdy-plate b{padding:0 7px 0 5px;font:600 12.5px/24px var(--num);letter-spacing:.03em;color:var(--text)}
-.tdy-c-eq small{display:block;margin-top:3px;font-size:12px;line-height:1.3;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tdy-none{font-size:12.5px;color:var(--text-muted)}
-/* the status, said once */
-.tdy-p{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 8px;border-radius:11px;background:var(--surface-2);font:600 12px/1 var(--sans);color:var(--text-dim);white-space:nowrap}
-.tdy-p::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.tdy-p.good{background:var(--green-soft);color:var(--green)} .tdy-p.bad{background:var(--danger-soft);color:var(--danger)} .tdy-p.warn{background:var(--amber-soft);color:var(--amber)}
-/* the routes: − n +, Mark missed (Undo missed), or the stops a route at a time */
-.tdy-cf{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
-.tdy-step{display:inline-flex;align-items:center;height:32px;border-radius:9px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
-.tdy-b{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--text);touch-action:manipulation}
-.tdy-b svg.i{width:15px;height:15px} .tdy-b:disabled{color:var(--text-muted);opacity:.5;cursor:default}
-.tdy-step b{min-width:22px;text-align:center;font:600 16px/30px var(--num);font-variant-numeric:tabular-nums;color:var(--text)}
-.tdy-step small{display:none}
-.tdy-miss{min-height:32px;padding:0 11px;border-radius:9px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);font:600 12.5px var(--sans);color:var(--text-dim);white-space:nowrap;touch-action:manipulation}
-@media (hover:hover){ .tdy-b:not(:disabled):hover{background:var(--surface-2)} .tdy-miss:hover{box-shadow:inset 0 0 0 1px var(--danger);color:var(--danger)} }
-.tdy-offt{font-size:12.5px;line-height:1.35;color:var(--text-muted)}
-.tdy-cf.stops{flex-direction:column;align-items:flex-start}
-.tdy-s1,.tdy-sr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
-.tdy-sr em{margin-right:2px;font-style:normal;font-size:12px;color:var(--text-muted);white-space:nowrap}
-.tdy-sr .tdy-b{box-shadow:inset 0 0 0 1px var(--border)}
-.tdy-si{width:56px;height:30px;padding:0 4px;text-align:center;font:600 15px var(--num)}
-.tdy-cf:not(.zero) .tdy-si:placeholder-shown{border-color:var(--amber)} .tdy-cf:not(.zero) .tdy-si::placeholder{color:var(--amber)}
-.tdy-say{margin:0;font-size:12px;line-height:1.35;color:var(--text-muted)} .tdy-say:empty{display:none}
-.tdy-more{min-height:28px;font-size:12.5px}
-/* the money: DIN figures that line up */
-.tdy-c.r > b,.tdy-fr > b{font:600 15px/20px var(--num);font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
-.tdy-c.r > b.dim,.tdy-fr > b.dim{font-weight:500;color:var(--text-muted)}
-.tdy-c.r > b.warn,.tdy-fr > b.warn{font:600 13px/20px var(--sans);color:var(--amber)}
-.tdy-c.r > b.bad{color:var(--danger)}
-/* fuel: its total, ⌄ for its entries, + to add; the dropdown under it */
-.tdy-fr{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px}
-.tdy-ft,.tdy-fp{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border-radius:7px} .tdy-ft svg.i,.tdy-fp svg.i{width:14px;height:14px}
-.tdy-ft{color:var(--text-muted)} .tdy-ft[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent-strong)}
-.tdy-fp{background:var(--accent-soft);color:var(--accent-strong)} .tdy-fp.need{background:var(--amber-soft);color:var(--amber)}
-@media (hover:hover){ .tdy-ft:hover{background:var(--surface-2);color:var(--text)} .tdy-fp:hover{filter:brightness(.95)} }
-.tdy-fpw{position:absolute;grid-area:fu;top:100%;right:-8px;z-index:12;width:268px;margin-top:-4px;padding:10px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border),var(--shadow-lift);text-align:left}
-.tdy-fh{display:flex;justify-content:space-between;margin:0;padding:0 2px 6px;font:600 11px/14px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted)} .tdy-fh span{font-weight:500;letter-spacing:0;text-transform:none}
-.tdy-fe{display:flex;align-items:center;gap:8px;min-height:38px;padding:2px;border-top:1px solid var(--border-soft)}
-.tdy-fa{min-height:32px;padding:0 2px;font:600 15px/1 var(--num);color:var(--text)}
-.tdy-ftm{flex:1 1 auto;font-size:12px;color:var(--text-muted)}
-.tdy-fx{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--text-muted)} .tdy-fx svg.i{width:14px;height:14px}
-@media (hover:hover){ .tdy-fa:hover{color:var(--accent-strong)} .tdy-fx:hover{background:var(--danger-soft);color:var(--danger)} }
-.tdy-g{position:relative;display:block;margin-top:8px}
-.tdy-fe .tdy-g{flex:1 1 auto;margin:0}
-.tdy-g .inp{height:38px;padding:0 10px 0 22px;font:600 15px var(--num)}
-.tdy-g i{position:absolute;left:10px;top:0;font:600 15px/38px var(--num);font-style:normal;color:var(--text-muted);pointer-events:none}
-.tdy-g .inp:placeholder-shown{padding-left:10px;font:500 14px var(--sans)} .tdy-g .inp:placeholder-shown + i{display:none}
-.tdy-g.need .inp:placeholder-shown{border-color:var(--amber)}
-.tdy-fhint{margin:6px 2px 0;font-size:11.5px;line-height:1.35;color:var(--text-muted)}
-/* a note */
-.tdy-ntb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--text-muted)} .tdy-ntb span{display:none} .tdy-ntb svg.i{width:15px;height:15px}
-@media (hover:hover){ .tdy-ntb:hover{background:var(--surface-2);color:var(--accent-strong)} }
-.tdy-nt{grid-column:1/-1;grid-row:2;padding:0 0 10px}
-.tdy-nt .inp{height:36px}
-/* check-in, easy to see */
-.tdy-ck{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
-.tdy-ckc{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 8px 4px 6px;border-radius:8px;font-size:12px;line-height:15px}
-.tdy-ckc > svg.i{flex:0 0 auto;width:14px;height:14px}
-.tdy-ckc b{font-weight:600;white-space:nowrap} .tdy-ckc span{display:flex;flex-direction:column;min-width:0} .tdy-ckc small{font-size:11.5px;line-height:14px}
-.tdy-ckc.in{background:var(--green-soft);color:var(--green)} .tdy-ckc.no{background:var(--amber-soft);color:var(--amber)} .tdy-ckc.past{background:var(--surface-2);color:var(--text-muted)}
-.tdy-ckc em{font-style:normal;font-weight:600}
-.tdy-ckp{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border-radius:6px;color:inherit} .tdy-ckp svg.i{width:14px;height:14px}
-.tdy-ck .hlink{min-height:24px;font-size:12px}
-.tdy-ck p{display:flex;align-items:flex-start;flex-wrap:wrap;gap:2px 5px;margin:0;font-size:12px;line-height:1.35;color:var(--text-muted)}
-.tdy-ck p > svg.i{flex:0 0 auto;margin-top:1px} .tdy-ck p > span{flex:1 1 calc(100% - 26px);min-width:0}
-.tdy-ck p svg.i{width:13px;height:13px} .tdy-ckd.done{color:var(--green)}
-/* a store's total */
-.tdy-tot{grid-template-areas:"tl tl tl tr rev pay fu lf ." ;min-height:40px;border-top:1px solid var(--border-soft);background:var(--surface-2);border-radius:0 0 14px 14px}
-.tdy-t.wck .tdy-tot{grid-template-areas:"tl tl tl tl tr rev pay fu lf ."}
-.tdy-tl{grid-area:tl;font-size:12.5px;font-weight:600;color:var(--text-dim)} .tdy-tr{grid-area:tr;font-size:12.5px;color:var(--text-muted)}
-.tdy-tot .tdy-c{padding:8px 0} .tdy-tot .tdy-c.r > b{font-size:14px;color:var(--text-dim)}
-.tdy-def{display:flex;align-items:flex-start;gap:8px;margin:0;padding:0 4px;font-size:12.5px;line-height:1.45;color:var(--text-muted)} .tdy-def svg.i{width:15px;height:15px;margin-top:1px} .tdy-def b{color:var(--text-dim)}
-/* a tablet: the truck goes under the name, the rest stays in its columns */
-@media (min-width:761px) and (max-width:1180px){
-  .tdy-t{--cols:minmax(0,1.6fr) minmax(0,.85fr) minmax(0,1.5fr) minmax(0,.66fr) minmax(0,.66fr) minmax(0,.86fr) minmax(0,.8fr) 64px;--areas:"who st rt rev pay fu lf nt"}
-  .tdy-t.wck{--cols:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,.85fr) minmax(0,1.5fr) minmax(0,.66fr) minmax(0,.66fr) minmax(0,.86fr) minmax(0,.8fr) 64px;--areas:"who ck st rt rev pay fu lf nt"}
-  .tdy-c-eq,.tdy-hc.eq{display:none}
-  .tdy-pu{display:inline}
-  .tdy-nm small > .tdy-pu + span::before{content:"\00a0· "}
-  .tdy-tot{grid-template-areas:"tl tl tr rev pay fu lf ."} .tdy-t.wck .tdy-tot{grid-template-areas:"tl tl tl tr rev pay fu lf ."}
-  .tdy-strip{grid-template-columns:minmax(0,1fr) auto}
-  .tdy-ks{grid-column:1/-1;grid-row:2;margin-top:12px;padding-top:12px;border-top:1px solid var(--n-line)}
-  .tdy-k:first-child{padding-left:0;border-left:0}
-  .tdy-ks{grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr)) minmax(0,1.5fr)}
-}
-/* a narrow tablet and a phone: a card a driver, as the owner arranged it (who and the status; check-in and Note; Routes beside Fuel;
-   the fuel dropdown; Revenue, Driver pay and Contribution); each store's heading over its cards and its total */
-@media (max-width:960px){
-  .tdy-st{background:transparent;box-shadow:none;border-radius:0}
-  #tdyGroups{gap:0} .tdy-st + .tdy-st{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
-  .tdy-sh{padding:6px 2px 10px;border:0;gap:6px 8px}
-  .tdy-fold{width:36px;height:44px;margin-left:-6px}
-  .tdy-stn h3{font-size:16px}
-  .tdy-h{display:none}
-  .tdy-t{display:flex;flex-direction:column;gap:12px}
-  .tdy-r,.tdy-t.wck .tdy-r{display:flex;flex-wrap:wrap;align-items:stretch;column-gap:10px;padding:16px;border:0;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border-soft),0 1px 2px rgba(var(--shade),.05),0 8px 20px -14px rgba(var(--shade),.25)}
-  .tdy-r::before{content:"";order:7;flex:0 0 100%;height:0;margin-top:16px;border-top:1px solid var(--border-soft)}
-  .tdy-r::after{content:"";order:4;flex:0 0 100%;height:0}
-  .tdy-r .tdy-c-nt:empty{display:none}
-  .tdy-r .tdy-c-who{order:1;flex:1 1 calc(100% - 150px);min-width:0} .tdy-r .tdy-c-st{order:2;flex:0 0 auto}
-  .tdy-r .tdy-c-ck{order:3;flex:1 1 calc(100% - 130px);min-width:0} .tdy-r .tdy-c-nt{order:4;flex:0 0 auto;margin-left:auto}
-  .tdy-r:not(:has(.tdy-c-ck)) .tdy-c-nt{flex:1 1 100%;text-align:right}
-  .tdy-r .tdy-c-rt{order:5;flex:0 1 auto;min-width:0} .tdy-r .tdy-c-fu{order:6;flex:1 1 auto}
-  .tdy-r .tdy-fpw{order:8} .tdy-r .tdy-c-rev{order:9} .tdy-r .tdy-c-pay{order:10} .tdy-r .tdy-c-lf{order:11} .tdy-r .tdy-nt{order:12}
-  .tdy-r .tdy-c-rev,.tdy-r .tdy-c-pay,.tdy-r .tdy-c-lf{flex:1 1 0;min-width:0}
-  .tdy-c{padding:0}
-  .tdy-c-eq{display:none}
-  .tdy-who{gap:12px} .tdy-who .av{width:44px!important;height:44px!important;font-size:15px!important}
-  .tdy-fn{display:none} .tdy-sn{display:inline} .tdy-pu{display:inline}
-  .tdy-nm small > .tdy-pu + span::before{content:"\00a0· "}
-  .tdy-nm b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal;font:700 20px/1.25 var(--sans);letter-spacing:-.01em}
-  .tdy-nm small{font-size:14px;line-height:1.35;white-space:normal}
-  .tdy-c-st{align-self:start;padding-top:8px}
-  .tdy-p{height:28px;padding:0 12px 0 10px;border-radius:14px;font-size:13.5px} .tdy-p::before{width:8px;height:8px}
-  .tdy-c-ck{align-self:center;margin-top:12px}
-  .tdy-c-nt{align-self:center;margin-top:12px}
-  .tdy-ntb{display:inline-flex;gap:6px;width:auto;height:36px;padding:0 2px;color:var(--accent-strong);font:600 16px var(--sans)} .tdy-ntb span{display:inline} .tdy-ntb svg.i{width:16px;height:16px}
-  .tdy-l{display:block;margin-bottom:7px;font-size:14.5px;font-weight:500;color:var(--text-muted)}
-  .tdy-r .tdy-c-rt,.tdy-r .tdy-c-fu{margin-top:12px}
-  .tdy-r .tdy-c.r{text-align:left} .tdy-r .tdy-c.tdy-c-fu{text-align:right}
-  .tdy-step{height:46px;border-radius:13px} .tdy-b{width:42px;height:44px} .tdy-b svg.i{width:17px;height:17px} .tdy-step b{font-size:21px;line-height:44px}
-  .tdy-miss{min-height:46px;padding:0 14px;border-radius:13px;font-size:14.5px}
-  .tdy-si{width:64px;height:44px;font-size:17px}
-  .tdy-sr .tdy-b{width:44px;height:44px}
-  .tdy-fr{gap:4px} .tdy-fr > b{font-size:25px;line-height:30px;margin-right:2px}
-  .tdy-ft{width:32px;height:44px} .tdy-fp{width:46px;height:46px;border-radius:13px} .tdy-ft svg.i,.tdy-fp svg.i{width:18px;height:18px}
-  .tdy-fpw{position:static;flex:1 1 100%;width:auto;margin:12px 0 0}
-  .tdy-fe{min-height:48px} .tdy-fa{min-height:44px;font-size:17px} .tdy-fx{width:44px;height:44px}
-  .tdy-g .inp{height:48px;font-size:17px} .tdy-g i{font-size:17px;line-height:48px} .tdy-g .inp:placeholder-shown{font-size:16px}
-  .tdy-r .tdy-c-rev,.tdy-r .tdy-c-pay,.tdy-r .tdy-c-lf{padding-top:14px}
-  .tdy-c.r > b{font-size:26px;line-height:32px} .tdy-c.r > b.warn{font-size:15px;line-height:20px}
-  .tdy-c-lf > b.pos{color:var(--green)}
-  .tdy-nt{flex:1 1 100%;grid-column:auto;grid-row:auto;padding:12px 0 0} .tdy-nt .inp{height:44px;font-size:16px}
-  .tdy-ckc{font-size:14px;line-height:18px;padding:0;background:transparent!important} .tdy-ckc small{font-size:13px}
-  .tdy-ck p{font-size:13px} .tdy-ck p > svg.i{width:14px;height:14px;margin-top:2px}
-  .tdy-ck .hlink{min-height:32px;font-size:14px}
-  .tdy-tot,.tdy-t.wck .tdy-tot{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"tl tl tr tr" "rev pay fu lf";gap:6px 10px;min-height:0;padding:4px 4px 0;border:0;border-radius:0;background:transparent}
-  .tdy-tot .tdy-c{padding:0} .tdy-tot .tdy-c.r{text-align:left} .tdy-tot .tdy-l{display:block;margin:0 0 1px;font-size:11.5px}
-  .tdy-tot .tdy-c.r > b{font-size:15px;line-height:19px} .tdy-tr{text-align:right} .tdy-te{display:none}
-}
-/* a tablet held upright: the cards two by two */
-@media (min-width:761px) and (max-width:960px){
-  .tdy-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .tdy-tot{grid-column:1/-1}
-  .tdy-mk{margin-left:auto}
-  .tdy-k > span{display:flex;align-items:flex-end;min-height:28px;white-space:normal}
-}
-/* a phone: the day in the navy band under Operations' tabs, the filters a line each, everything a thumb's size */
-@media (max-width:760px){
-  .tdy{gap:12px}
-  .tdy-strip{grid-template-columns:minmax(0,1fr);margin:-12px -10px 0;padding:4px 16px 16px;border-radius:0}
-  .tdy-day{padding:0 52px 0 0}
-  .tdy-eb{display:none}
-  .tdy-dl{gap:8px;flex-wrap:wrap}
-  .tdy-ar{flex:0 0 44px;width:44px;height:44px;border-radius:13px}
-  .tdy-date{min-width:0} .tdy-date b{overflow:hidden;text-overflow:ellipsis}
-  .tdy-date b{font-size:19px}
-  .tdy-tdy{min-height:36px;border-radius:18px}
-  .tdy-sa{position:absolute;top:4px;right:16px;padding:0}
-  .tdy-ckl{width:44px;min-height:44px;padding:0;border-radius:13px} .tdy-ckl span{display:none}
-  .tdy-ks{grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));row-gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--n-line)}
-  .tdy-k{padding:0 0 0 10px}
-  .tdy-k.k-rt,.tdy-k.k-fu{padding-left:0;border-left:0}
-  .tdy-k > b{font-size:19px;line-height:24px}
-  .tdy-k > small{display:none}
-  .tdy-k.k-lf{grid-column:span 2} .tdy-k.k-lf > small{display:block}
-  .tdy-tools{gap:8px}
-  .tdy-pick{flex:1 1 100%} .tdy-pick .lp{width:100%} .tdy-pick .lp-btn{width:100%;min-height:44px}
-  .tdy-seg{flex:1 1 100%} .tdy-seg button{flex:1 1 auto;gap:5px;min-height:38px;padding:0 4px;font-size:12.5px}
-  .tdy-find{flex:1 1 100%;order:3;min-width:0} .tdy-find input{height:44px;font-size:16px}
-  .tdy-chip{order:4;flex:1 1 auto;justify-content:center;min-height:44px}
-  .tdy-foldall{order:5;flex:1 1 auto;min-height:44px;margin-left:0}
-  .tdy-al,.tdy-heads li{font-size:14px} .tdy-heads li{padding:11px 14px}
-  .tdy-stn{flex-basis:calc(100% - 50px)}
-  .tdy-mk{order:3;flex:1 1 auto;padding-left:38px}
-  .tdy-sa2{order:4;flex:1 1 100%} .tdy-sa2 .btn{flex:1 1 auto;min-height:44px}
-  .tdy-def{padding:0 2px}
-}
-/* the narrowest phones: Operations' five tabs and the day's row still fit */
-@media (max-width:380px){
-  .ptabs.op-tabs .ptab{padding:0 4px;font-size:13.5px}
-  .tdy-dli{display:none} .tdy-date b{font-size:17px} .tdy-tdy{padding:0 8px}
-  .tdy-day{padding-right:48px} .tdy-dl{gap:8px 4px} .tdy-date{padding:0 4px}
-  .tdy-nm b{font-size:18px}
-}
-@media (max-width:340px){ .tdy-k > span{letter-spacing:.04em} }
 </style>
 </head>
 <body>
@@ -4150,6 +3810,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.53.1",
+    "date": "2026-12-06",
+    "notes": [
+      "Operations › Today, the left bar, the tabs along the top and the phone's bottom bar are back to the look they had before 1.53.0. The drivers' check-in stays: it shows on each driver's card in Today."
+    ]
+  },
   {
     "version": "1.53.0",
     "date": "2026-12-06",
@@ -5024,7 +4691,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.53.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.53.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -6725,7 +6392,7 @@ function renderTop(){
   const live=t=>all(t).filter(e=>!isClosed(e));
   let h1="", sub="", acts="";
   if(VIEW==="ops"){
-    h1="Operations"; sub=(OU().tab||"today")==="today" ? "" : opsTop();
+    h1="Operations"; sub=opsTop();
     if(OU().tab==="settle") acts='<button type="button" class="btn primary" data-act="st-add">'+ic("upload")+'Add a statement</button>';
     else if(OU().tab==="tolls") acts='<button type="button" class="btn" data-act="zp-add">'+ic("upload")+'Add tolls</button>';
   }else if(TAB_TYPE[VIEW]){
@@ -14906,33 +14573,32 @@ function ckAct(a, el, ev){
       renderPage(); break; }
   }
 }
-/* in a driver's row: their check-in that day (when, the truck's mileage and the miles since its last reading, their routes and stops, a
-   photo), their numbers put on the day with one tap when they differ, the diesel they asked for; today, not checked in yet (a link to text) */
+/* on a driver's card: their check-in that day (when, the truck's mileage and the miles since its last reading, their routes and stops, a
+   photo), their numbers put on the day with one tap when they differ, the diesel they asked for; today, not checked in yet */
 function dopCk(x, day, d){
   if(!d) return "";
   const c=ckOf(d.id, day), rs=ckFuels(d.id, day);
-  if(!c){ const r=rs.length ? dopRcpt(x, day, d, rs) : "";
-    return day===todayISO() ? '<div class="tdy-ck"><span class="tdy-ckc no">'+ic("clock")+'<b>Not checked in</b></span>'+ckSendBtn(d, "hlink tdy-ckb")+r+'</div>'
-      : day<todayISO() ? '<div class="tdy-ck"><span class="tdy-ckc past">'+ic("clock")+'<b>No check-in</b></span>'+r+'</div>' : r ? '<div class="tdy-ck">'+r+'</div>' : ""; }
+  if(!c && rs.length) return '<div class="dop-ck">'+dopRcpt(x, day, d, rs)+'</div>';
+  /* not checked in: said only once the company uses check-ins (a link made, or one in) */
+  if(!c) return day===todayISO() && CLOUD && (S.checkins.length || all("driver").some(e=>e.ck && e.ck.t)) ? '<div class="dop-ck none"><span>'+ic("clock")+'Not checked in yet</span>'+ckSendBtn(d, "hlink")+'</div>' : "";
   const tk=byId("truck", c.truckId), p=ckPrev(c), mi=p ? c.odo-p.odo : null, n=tripsOf(x.rd), ds=dayStops(x.rd), sv=ckStops(c);
   const same=n===Math.min(MAX_TRIPS, c.trips) && (!stopJob(x) || sv.every((s, i)=>ds[i]===s)), fuel=fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0), sent=c.diesel && fuel>0 && fuel>=num(c.amt||0);
   const at=' data-v="'+c.id+'" data-r="'+x.f.route+'" data-d="'+day+'"', full=d.name;
-  return '<div class="tdy-ck"><span class="tdy-ckc in">'+ic("checkCircle")+'<span><b>In at '+esc(ckTime(c.at))+'</b><small>'+esc([tk && tk.unit!==x.f.unit ? tk.unit : "", fmtMiles(c.odo)+" mi"].filter(Boolean).join(" "))
-    +(mi==null ? "" : mi<0 ? ' <em class="bad">'+esc("lower than "+fmtMiles(p.odo))+'</em>' : esc(" (+"+fmtMiles(mi)+")"))+'</small></span>'
-    +(c.file ? '<button type="button" class="tdy-ckp" data-act="ck-photo" data-v="'+c.id+'" aria-label="'+esc("Dashboard photo "+full+" sent")+'" title="Dashboard photo">'+ic("camera")+'</button>' : '')+'</span>'
-    +'<p class="tdy-ckrs">'+esc(ckRS(c))+'</p>'
-    +(same ? '' : '<button type="button" class="hlink tdy-cka" data-act="ck-use"'+at+'>'+ic("check")+esc("Use "+(stopJob(x) ? ckRS(c) : plural(Math.min(MAX_TRIPS, c.trips), "route")))+'</button>')
+  return '<div class="dop-ck"><p class="dop-ckl">'+ic("checkCircle")+'<span><b>Checked in '+esc(ckTime(c.at))+'</b> · '+esc([tk ? tk.unit : "", fmtMiles(c.odo)+" mi"].filter(Boolean).join(" "))
+    +(mi==null ? "" : mi<0 ? ' <em class="bad">'+esc("lower than "+fmtMiles(p.odo))+'</em>' : esc(" (+"+fmtMiles(mi)+")"))+' · '+esc(ckRS(c))+'</span>'
+    +(c.file ? '<button type="button" class="dop-ckp" data-act="ck-photo" data-v="'+c.id+'" aria-label="'+esc("Dashboard photo "+full+" sent")+'" title="Dashboard photo">'+ic("camera")+'</button>' : '')+'</p>'
+    +(same ? '' : '<p class="dop-cka"><button type="button" class="hlink" data-act="ck-use"'+at+'>'+ic("check")+esc("Use "+(stopJob(x) ? ckRS(c) : plural(Math.min(MAX_TRIPS, c.trips), "route")))+'</button></p>')
     +(rs.length ? dopRcpt(x, day, d, rs) : '')
-    +(c.diesel && !rs.length ? '<p class="tdy-ckd'+(sent ? ' done' : '')+'">'+ic(sent ? "checkCircle" : "bang")+'<span>'+esc(sent ? "Diesel: "+fuelAmt(fuel)+" in fuel" : "Needs diesel"+(num(c.amt)>0 ? ": about "+fuelAmt(c.amt) : ""))+'</span>'
+    +(c.diesel && !rs.length ? '<p class="dop-ckd'+(sent ? ' done' : '')+'">'+ic(sent ? "checkCircle" : "bang")+'<span>'+esc(sent ? "Diesel: "+fuelAmt(fuel)+" in fuel" : "Needs diesel"+(num(c.amt)>0 ? ": about "+fuelAmt(c.amt) : ""))+'</span>'
       +(!sent && num(c.amt)>0 ? '<button type="button" class="hlink" data-act="ck-fuel"'+at+'>'+ic("plus")+esc("Add "+fuelAmt(c.amt)+" fuel")+'</button>' : '')+'</p>' : '')
-    +(c.note ? '<p class="tdy-ckn">'+esc("“"+c.note+"”")+'</p>' : '')+'</div>';
+    +(c.note ? '<p class="dop-ckn">'+esc("“"+c.note+"”")+'</p>' : '')+'</div>';
 }
-/* in a row: the fuel receipts a driver sent that day (each with its photo), and when the day's fuel isn't what they say, one tap makes it */
+/* on a card: the fuel receipts a driver sent that day (each with its photo), and when the day's fuel isn't what they say, one tap makes it */
 function dopRcpt(x, day, d, rs){
   const t=rs.reduce((a, r)=>a+num(r.amt), 0), fuel=fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0), off=Math.abs(t-fuel)>0.005;
-  return '<p class="tdy-ckr">'+ic("note")+'<span>'+esc((rs.length>1 ? "Fuel receipts: " : "Fuel receipt: ")+rs.map(r=>fuelAmt(r.amt)+(ckGal(r) ? " ("+ckGal(r)+")" : "")).join(", "))+'</span>'
-    +rs.filter(r=>r.file).map((r, i)=>'<button type="button" class="tdy-ckp" data-act="ck-photo" data-v="'+r.id+'" aria-label="'+esc("Fuel receipt"+(rs.length>1 ? " "+(i+1) : "")+" from "+d.name)+'" title="Fuel receipt">'+ic("camera")+'</button>').join("")+'</p>'
-    +(off ? '<button type="button" class="hlink tdy-cka" data-act="ck-rcpt" data-v="'+d.id+'" data-r="'+x.f.route+'" data-d="'+day+'">'+ic("check")+esc((fuel>0 ? "Make the day’s fuel " : "Add the fuel: ")+fuelAmt(t)+(fuel>0 ? " (now "+fuelAmt(fuel)+")" : ""))+'</button>' : '');
+  return '<p class="dop-ckr">'+ic("note")+'<span>'+esc((rs.length>1 ? "Fuel receipts: " : "Fuel receipt: ")+rs.map(r=>fuelAmt(r.amt)+(ckGal(r) ? " ("+ckGal(r)+")" : "")).join(", "))+'</span>'
+    +rs.filter(r=>r.file).map((r, i)=>'<button type="button" class="dop-ckp" data-act="ck-photo" data-v="'+r.id+'" aria-label="'+esc("Fuel receipt"+(rs.length>1 ? " "+(i+1) : "")+" from "+d.name)+'" title="Fuel receipt">'+ic("camera")+'</button>').join("")+'</p>'
+    +(off ? '<p class="dop-cka"><button type="button" class="hlink" data-act="ck-rcpt" data-v="'+d.id+'" data-r="'+x.f.route+'" data-d="'+day+'">'+ic("check")+esc((fuel>0 ? "Make the day’s fuel " : "Add the fuel: ")+fuelAmt(t)+(fuel>0 ? " (now "+fuelAmt(fuel)+")" : ""))+'</button></p>' : '');
 }
 /* a truck's Mileage tab: every reading the drivers sent, newest first, with the miles since the one before; the last week's and month's miles */
 function vTruckMiles(t){
@@ -16087,7 +15753,13 @@ function opsBarInner(){
   const day=opsDay();
   return opsStorePicker(day);
 }
-
+/* beside the title: back to today, and any day from the calendar */
+function opsDayTools(){
+  const day=opsDay(), today=todayISO();
+  return (CLOUD ? '<button type="button" class="btn sm" data-act="ck-links" data-v="'+day+'">'+ic("link")+'Check-in links</button>' : '')   /* (1.53) */
+    +(day!==today ? '<button type="button" class="btn sm" data-act="ops-day" data-v="0">Today</button>' : '')
+    +'<span class="dop-cal" title="Pick a day">'+ic("calendar")+'<input type="date" data-ops-date value="'+day+'" aria-label="Pick a day"></span>';
+}
 /* the store the day is for (the owner, 2026-12-02: "I want a filter at the top that allows me to select which store I'm operating on for
    the day"): always there, with every store someone works at; with one, it says that store */
 function opsStorePicker(day){
@@ -16193,112 +15865,38 @@ function crewDialog(){
       return ()=>toast(plural(made+put, "driver")+" working at "+storeName(s)+(pay ? "" : ". Put in their pay on their pages"), {long:!pay, undo:()=>restore(before)});
     }});
 }
-/* ---------- Operations › Today in Dispatch navy (v3, the owner's approved design, 2026-12-06): the day on a slim navy strip (its date and
-   arrows, routes completed, revenue, driver pay, fuel, route contribution, Check-in links); the store and what to show; what needs doing,
-   a card a kind; a panel a store with its column names inside it and its total; a row a driver (on a phone, a card in the owner's own
-   arrangement). The status is said once, and the controls are the ones the cards always had, wired the same way: Mark missed (Undo
-   missed once missed, approved 2026-12-06), the routes − and +, the stops a route at a time, fuel's dropdown, a note. Route contribution
-   is revenue less driver pay and fuel, worked out as the day's figure always was ---------- */
 function vOpsToday(){
   if(gsShown()) return '<div class="dop-w">'+vGetStarted()+'</div>';
-  const day=opsDay(), u=OU(), today=todayISO(), yr=day.slice(0, 4)!==today.slice(0, 4) ? {year:"numeric"} : {};
-  const long=fmtDay(day, Object.assign({weekday:"long", month:"long", day:"numeric"}, yr)), going=S.routes.some(r=>r.stage===runKey());
-  const rows=going ? opsRows(day).filter(x=>!u.store || x.f.store===u.store) : [];
-  const page=inner=>'<div class="tdy">'+tdyStrip(day, long, yr, rows)+gsLine()+inner+'</div>', heads=opsAlerts(true);
-  /* what needs doing: the day's own (live, as fuel and stops are typed) and the heads-ups, which show on every day, a day nobody works too */
-  const att=flags=>'<section class="tdy-att" aria-label="Needs attention"><div class="tdy-fg" id="dopFg">'+(flags||'')+'</div>'+(heads ? '<ul class="tdy-heads" role="list">'+heads+'</ul>' : '')+'</section>';
-  if(!going) return page('<div class="tdy-tools"><div class="tdy-pick" id="lFilters" role="group" aria-label="Which store">'+opsBarInner()+'</div></div>'+att()
-    +'<div class="board-hint">'+ic("pulse")+'<span><b>No drivers working yet.</b> Operations lists every driver who’s Active at a store (or Hired with a start date): one row each, every day they work.</span>'
-    +'<button type="button" class="btn sm" data-nav="routes">'+ic("store")+'Open Stores</button></div>');
-  if(!rows.length) return page(tdyTools(rows, day, false)+att()+'<p class="op-none">No drivers work '+(u.store && storeById(u.store) ? 'at '+esc(storeName(storeById(u.store)))+' ' : '')+'on '+esc(fmtDay(day, {weekday:"long", month:"long", day:"numeric"}))+'.</p>');
-  return page(tdyTools(rows, day, true)+att(dopFlags(rows, day))
-    +'<div id="tdyGroups">'+tdyGroups(rows, day)+'</div>'
-    +'<p class="tdy-def">'+ic("info")+'<span><b>Route contribution</b> is revenue less driver pay and fuel. It isn’t operating profit: truck rent, insurance, the company’s fee and other costs come out in Financials.</span></p>');
-}
-/* what Today shows (a status, who isn't checked in, a name or truck typed) and which stores are folded: this window only, never saved */
-const OPSF={st:"", ck:false, q:""}, TDYFOLD=new Set();
-/* the check-in column: once the company uses check-ins (a link made, or one in), as the cards said "Not checked in yet" (1.53) */
-function tdyCkOn(){ return CLOUD && (S.checkins.length>0 || all("driver").some(e=>e.ck && e.ck.t)); }
-function tdyHit(x, day){
-  const n=tripsOf(x.rd), q=OPSF.q.trim().toLowerCase(), d=opsDriver(x);
-  if(OPSF.st==="todo" && !(!x.st && day<=todayISO())) return false;
-  if(OPSF.st==="done" && !(n>0)) return false;
-  if(OPSF.st==="miss" && x.st!=="miss") return false;
-  if(OPSF.ck && (x.st==="off" || x.st==="pre" || !d || ckOf(d.id, day))) return false;
-  if(q){ const tk=byId("truck", x.f.truck); if(![d ? d.name : "", x.f.unit, tk ? tk.unit : "", x.f.trailerNum].some(s=>String(s||"").toLowerCase().indexOf(q)>=0)) return false; }
-  return true;
-}
-/* the day on its navy strip: the date (it opens the calendar) and its arrows, Today on another day, the five figures, Check-in links */
-function tdyStrip(day, long, yr, rows){
-  const today=todayISO();
-  return '<section class="tdy-strip" aria-label="'+esc(long)+'"><div class="tdy-day"><span class="tdy-eb">'+(day===today ? "Today" : "Daily operations")+'</span><div class="tdy-dl">'
-    +'<button type="button" class="tdy-ar" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button>'
-    +'<span class="tdy-date" title="Pick a day"><b>'+esc(fmtDay(day, Object.assign({weekday:"short", month:"short", day:"numeric"}, yr)))+'</b>'+ic("calendar", "tdy-dli")
-    +'<input type="date" data-ops-date value="'+day+'" aria-label="'+esc(long+": pick another day")+'"></span>'
-    +'<button type="button" class="tdy-ar" data-act="ops-day" data-v="1" aria-label="Next day">'+ic("chevR")+'</button>'
-    +(day!==today ? '<button type="button" class="btn sm tdy-tdy" data-act="ops-day" data-v="0">Today</button>' : '')+'</div></div>'
-    +'<div class="tdy-ks" id="dopTs">'+(rows.length ? dopTiles(rows) : '')+'</div>'
-    +(CLOUD ? '<div class="tdy-sa"><button type="button" class="btn sm tdy-ckl" data-act="ck-links" data-v="'+day+'" aria-label="Check-in links">'+ic("link")+'<span>Check-in links</span></button></div>' : '')+'</section>';
-}
-/* the store (as before), what to show, a name or a truck, and folding every store */
-function tdyTools(rows, day, full){
-  const t=todayISO(), c=f=>rows.filter(f).length, groups=new Set(rows.map(x=>x.f.store||"")).size;
-  const seg=[["", "All", rows.length], ["todo", "Not marked", c(x=>!x.st && day<=t)], ["done", "Completed", c(x=>tripsOf(x.rd)>0)], ["miss", "Missed", c(x=>x.st==="miss")]];
-  const ck=full && tdyCkOn() ? c(x=>x.st!=="off" && x.st!=="pre" && opsDriver(x) && !ckOf(opsDriver(x).id, day)) : -1;
-  return '<div class="tdy-tools"><div class="tdy-pick" id="lFilters" role="group" aria-label="Which store">'+opsBarInner()+'</div>'
-    +(full ? '<div class="tdy-seg" role="group" aria-label="Show">'+seg.map(s=>'<button type="button" data-act="ops-flt" data-v="'+s[0]+'" aria-pressed="'+(OPSF.st===s[0])+'">'+s[1]+'<em>'+s[2]+'</em></button>').join("")+'</div>'
-      +(ck>=0 ? '<button type="button" class="tdy-chip" data-act="ops-flt" data-v="ck" aria-pressed="'+OPSF.ck+'">'+ic("clock")+(day===t ? "Not checked in" : "No check-in")+'<em>'+ck+'</em></button>' : '')
-      +'<label class="tdy-find">'+ic("search")+'<span class="sr">Find a driver or truck</span><input type="search" data-ops-find placeholder="Find a driver or truck" autocomplete="off" spellcheck="false" value="'+esc(OPSF.q)+'"></label>'
-      +(groups>1 ? '<button type="button" class="btn sm ghost tdy-foldall" data-act="ops-fold" data-v="*" aria-pressed="'+(TDYFOLD.size>0)+'">'+ic(TDYFOLD.size ? "chevR" : "chevD")+(TDYFOLD.size ? "Open every store" : "Fold every store")+'</button>' : '') : '')+'</div>';
-}
-/* the stores, each a panel, the ones with no store last; only the drivers that fit what's picked */
-function tdyGroups(rows, day){
-  const names=dopNames(rows), groups=new Map(), ck=tdyCkOn();
+  const day=opsDay(), u=OU(), today=todayISO(), alerts=opsAlerts();
+  const said=Object.assign({weekday:"long", month:"long", day:"numeric"}, day.slice(0, 4)!==today.slice(0, 4) ? {year:"numeric"} : {});
+  const page=(inner, many)=>'<div class="dop-w'+(many ? ' many' : '')+'"><section class="dop dop-today" aria-labelledby="dopT"><div class="dop-h"><h2 id="dopT">Daily operations</h2>'
+    +'<div class="dop-fl">'+opsDayTools()+'</div></div>'+gsLine()
+    +'<div class="dop-pick" id="lFilters" role="group" aria-label="Which store">'+opsBarInner()+'</div>'
+    /* (1.41) the day's date opens the calendar too; on a phone it's where the calendar is, with Today beside it on another day */
+    +'<div class="dop-day"><button type="button" class="dop-ar" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button><span class="dop-dl"><b>'+esc(fmtDay(day, said))+'</b>'+ic("calendar", "dop-dli")
+    +'<input type="date" data-ops-date value="'+day+'" aria-label="'+esc(fmtDay(day, said)+": pick another day")+'"></span>'
+    +'<button type="button" class="dop-ar" data-act="ops-day" data-v="1" aria-label="Next day">'+ic("chevR")+'</button>'
+    +(day!==today ? '<button type="button" class="btn sm dop-tdy" data-act="ops-day" data-v="0">Today</button>' : '')+'</div>'
+    +inner+'</section>'+(alerts ? '<div class="dop-side">'+alerts+'</div>' : '')+'</div>';
+  if(!S.routes.some(r=>r.stage===runKey()))
+    return page('<div class="board-hint">'+ic("pulse")+'<span><b>No drivers working yet.</b> Operations lists every driver who’s Active at a store (or Hired with a start date): one card each, every day they work.</span>'
+      +'<button type="button" class="btn sm" data-nav="routes">'+ic("store")+'Open Stores</button></div>');
+  const rows=opsRows(day).filter(x=>!u.store || x.f.store===u.store);
+  if(!rows.length) return page('<p class="op-none">No drivers work '+(u.store && storeById(u.store) ? 'at '+esc(storeName(storeById(u.store)))+' ' : '')+'on '+esc(fmtDay(day, {weekday:"long", month:"long", day:"numeric"}))+'.</p>');
+  const names=dopNames(rows), groups=new Map();
   rows.forEach(x=>{ const k=x.f.store||""; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
-  const shown=[...groups.keys()].sort((a, b)=>(!a)-(!b) || cmpStores(storeById(a), storeById(b))).map(k=>[k, groups.get(k).filter(x=>tdyHit(x, day))]).filter(g=>g[1].length);
-  if(!shown.length) return '<p class="op-none tdy-nomatch">No drivers fit what’s picked. <button type="button" class="hlink" data-act="ops-flt" data-v="clear">Show everyone</button></p>';
-  return shown.map(([k, list])=>tdyStore(k, groups.get(k), list, day, names, ck)).join("");
+  let h='<div class="dop-ts" id="dopTs">'+dopTiles(rows)+'</div>';
+  [...groups.keys()].sort((a, b)=>(!a)-(!b) || cmpStores(storeById(a), storeById(b))).forEach(k=>{
+    const list=groups.get(k), s=storeById(k), id="opg-"+(k||"none"), todo=list.filter(x=>!x.st).length;
+    h+='<section class="dop-s" aria-labelledby="'+id+'"><div class="dop-sh"><span class="dop-stn"><h3 id="'+id+'">'+esc(s ? (s.retailer || "Store")+" #"+s.num : "No store yet")+'</h3>'
+      +(s ? '<span class="dop-city">'+esc([s.city, s.state].filter(Boolean).join(", "))+'</span>' : '')+'</span>'
+      +'<span class="dop-sa">'+(todo>1 && !list.every(stopJob) ? '<button type="button" class="btn sm" data-act="ops-rest" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("check")+'Mark the rest completed</button>' : '')
+      +'<button type="button" class="hlink" data-act="ops-swap" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("repeat")+'Swap drivers</button></span>'
+      +(s && num(s.stopRate)>0 ? '<span class="dop-how">'+esc("Paid by the stop: "+stopText(s.stopRate)+" each"+(num(s.rate)>0 ? ", "+stopText(s.rate)+" minimum a route" : ""))+'</span>' : '')+'</div>'
+      +'<div class="dop-cs">'+list.map(x=>dopCard(x, day, names.get(x.f.route))).join("")+'</div></section>';
+  });
+  return page(h+'<div class="dop-fg" id="dopFg">'+dopFlags(rows, day)+'</div>', rows.length>8);
 }
-function tdyStore(k, all, list, day, names, ck){
-  const s=storeById(k), title=s ? (s.retailer || "Store")+" #"+s.num : "No store yet", id="opg-"+(k||"none"), fold=TDYFOLD.has(k), todo=all.filter(x=>!x.st).length;
-  const payers=[...new Set(all.map(x=>x.f.payer ? payerName(payerKey(x.f.payer)) : "").filter(Boolean))];
-  const rate=s && num(s.stopRate)>0 ? "Paid by the stop: "+stopText(s.stopRate)+" each"+(num(s.rate)>0 ? ", "+stopText(s.rate)+" minimum a route" : "") : s && num(s.rate)>0 ? usd(num(s.rate))+" a route" : "";
-  const sub=[s ? [s.city, s.state].filter(Boolean).join(", ") : "", payers.length===1 ? "Paid by "+payers[0] : "", rate].filter(Boolean).join(" · ");
-  const hd=[["", "Driver"], ["eq", "Truck and trailer"]].concat(ck ? [["", "Check-in"]] : [], [["", "Status"], ["", "Routes"], ["r", "Revenue"], ["r", "Driver pay"], ["r", "Fuel"], ["r", "Route contribution"], ["", '<span class="sr">Note</span>']]);
-  return '<section class="tdy-st'+(fold ? ' fold' : '')+'" aria-labelledby="'+id+'"><header class="tdy-sh">'
-    +'<button type="button" class="tdy-fold" data-act="ops-fold" data-v="'+esc(k)+'" aria-expanded="'+!fold+'" aria-controls="'+id+'-t" aria-label="'+esc((fold ? "Open " : "Fold ")+title)+'">'+ic("chevD")+'</button>'
-    +'<div class="tdy-stn"><h3 id="'+id+'">'+esc(title)+'</h3>'+(sub ? '<span>'+esc(sub)+'</span>' : '')+'</div>'
-    +'<span class="tdy-mk" data-tdym="'+esc(k)+'">'+tdyMarked(all)+'</span>'
-    +'<span class="tdy-sa2">'+(todo>1 && !all.every(stopJob) ? '<button type="button" class="btn sm primary" data-act="ops-rest" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("check")+'Mark the rest completed</button>' : '')
-    +'<button type="button" class="btn sm" data-act="ops-swap" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("repeat")+'Swap drivers</button></span></header>'
-    +'<div class="tdy-t'+(ck ? ' wck' : '')+'" id="'+id+'-t" role="table" aria-label="'+esc("Drivers at "+title)+'"'+(fold ? ' hidden' : '')+'>'
-    +'<div class="tdy-h" role="row">'+hd.map(h=>'<span role="columnheader" class="tdy-hc'+(h[0] ? ' '+h[0] : '')+'">'+h[1]+'</span>').join("")+'</div>'
-    +list.map(x=>dopCard(x, day, names.get(x.f.route), ck)).join("")
-    +'<div class="tdy-tot" role="row" data-tdyt="'+esc(k)+'">'+tdyTot(all, s)+'</div></div></section>';
-}
-function tdyMarked(all){ const s=all.filter(x=>x.st!=="pre" && x.st!=="off"), m=s.filter(x=>x.st).length; return '<b>'+m+'</b> of <b>'+s.length+'</b> marked'; }
-/* a store's own total, worked out the way the day's figures are (opsSum) */
-function tdyTot(all, s){
-  const o=opsSum(all), live=all.filter(x=>x.st!=="off" && x.st!=="pre"), of=live.reduce((n, x)=>n+Math.max(1, tripsOf(x.rd)), 0), left=Math.round(o.billed)-Math.round(o.pay+o.gas);
-  const v=(cls, lbl, val, vc)=>'<span role="cell" class="tdy-c '+cls+' r"><span class="tdy-l">'+lbl+'</span><b'+(vc ? ' class="'+vc+'"' : '')+'>'+val+'</b></span>';
-  return '<span role="cell" class="tdy-tl">'+esc((s ? (s.retailer || "Store")+" #"+s.num : "No store")+" total")+'</span><span role="cell" class="tdy-tr">'+o.routes+' of '+plural(of, "route")+'</span>'
-    +v("tdy-c-rev", "Revenue", usd(o.billed))+v("tdy-c-pay", "Driver pay", usd(o.pay))+v("tdy-c-fu", "Fuel", usd(o.gas))+v("tdy-c-lf", "Route contribution", usd(left), left<0 ? "bad" : "")+'<span role="cell" class="tdy-te"></span>';
-}
-/* a driver's day changed in place (stops, fuel, a note): the day's figures, what needs doing, the drivers' contribution, each store's total */
-function tdyRefresh(day, rows){
-  rows=rows || opsRows(day).filter(x=>!OU().store || x.f.store===OU().store);
-  const ts=$("#dopTs"), fg=$("#dopFg");
-  if(ts) ts.innerHTML=dopTiles(rows);
-  if(fg) fg.innerHTML=dopFlags(rows, day);
-  rows.forEach(x=>{ const b=$('[data-dop="left|'+x.f.route+"|"+day+'"]'); if(!b) return;
-    if(tripsOf(x.rd)>0){ const v=dayIn(x.f, x.rd)-x.c.est.driver-fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0); b.textContent=usd(v); b.className=v<0 ? "bad" : "pos"; }
-    else{ b.textContent=x.st==="miss" ? "$0" : "–"; b.className="dim"; } });
-  const by=new Map(); rows.forEach(x=>{ const k=x.f.store||""; if(!by.has(k)) by.set(k, []); by.get(k).push(x); });
-  by.forEach((list, k)=>{ const t=$('[data-tdyt="'+CSS.escape(k)+'"]'), m=$('[data-tdym="'+CSS.escape(k)+'"]'); if(t) t.innerHTML=tdyTot(list, storeById(k)); if(m) m.innerHTML=tdyMarked(list); });
-}
-/* a name or a truck typed: the stores drawn again under the box, so typing goes on */
-document.addEventListener("input", ev=>{ const el=ev.target; if(!el || !el.dataset || el.dataset.opsFind==null) return; OPSF.q=el.value;
-  const box=$("#tdyGroups"); if(!box) return; const day=opsDay(), u=OU(); box.innerHTML=tdyGroups(opsRows(day).filter(x=>!u.store || x.f.store===u.store), day); });
 /* first names on the cards, as in the owner's picture; two the same on one day get their last initial, then their full name */
 function dopNames(rows){
   const first=d=>String(d.name||"").trim().split(/\s+/)[0] || "Unnamed", by=new Map(), out=new Map();
@@ -16333,11 +15931,12 @@ function fuelSet(rid, day, xs, say, keep){
   toast(say, {undo:()=>restore(before)});
 }
 function fuelPatch(rid, day){
-  const u=OU(), rows=opsRows(day).filter(x=>!u.store || x.f.store===u.store), x=rows.find(y=>y.f.route===rid), key=rid+"|"+day, card=$('[data-card="'+key+'"]');
+  const u=OU(), rows=opsRows(day).filter(x=>!u.store || x.f.store===u.store), x=rows.find(y=>y.f.route===rid), key=rid+"|"+day, card=$('[data-card="'+key+'"]'), ts=$("#dopTs"), fg=$("#dopFg");
   if(!x || !card){ renderPage(); return; }
   const ran=tripsOf(x.rd)>0, d=opsDriver(x), full=d ? d.name : "No driver", tmp=document.createElement("div"), fb=$('[data-dopf="'+key+'"]', card);
   if(fb){ tmp.innerHTML=dopFuelFig(x.rd, ran, key, full); fb.replaceWith(tmp.firstElementChild); }
-  tdyRefresh(day, rows);
+  if(ts) ts.innerHTML=dopTiles(rows);
+  if(fg) fg.innerHTML=dopFlags(rows, day);
 }
 /* a fuel amount typed in its box (added), or over an entry (changed; nothing takes it away) */
 function opsFuelBox(el){
@@ -16356,32 +15955,26 @@ document.addEventListener("keydown", ev=>{ const el=ev.target; if(ev.key!=="Esca
 /* a driver's day that's counted in stops: their store pays by the stop, or they do (the owner, 2026-12-02, of a screen that asked for routes
    at such a store: "if the store is stop based make sure the config when that store is selected changes to what makes sense") */
 function stopJob(x){ return x.f.stopRate>0 || driverStops(opsDriver(x)); }
-/* the day's five figures on the strip, from what's marked (opsSum, as before): each route completed counts one, out of at least one a
-   driver; driver pay and the fuel typed in; route contribution is revenue less both, before rent, insurance and fees */
+/* the day's four figures, from what's marked: each route completed counts one, out of at least one a driver; the costs
+   recorded are the drivers' pay and the fuel typed in */
 function dopTiles(rows){
-  const o=opsSum(rows), live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), of=live.reduce((n, x)=>n+Math.max(1, tripsOf(x.rd)), 0), left=Math.round(o.billed)-Math.round(o.pay+o.gas);
-  const ran=rows.filter(x=>tripsOf(x.rd)>0), fuelN=ran.reduce((n, x)=>n+fuelList(x.rd).length, 0), pays=[...new Set(rows.map(x=>x.f.payer ? payerName(payerKey(x.f.payer)) : "").filter(Boolean))];
-  const k=(cls, lbl, val, sub, vc, bar)=>'<div class="tdy-k '+cls+'"><span>'+lbl+'</span><b'+(vc ? ' class="'+vc+'"' : '')+'>'+val+'</b>'+(bar!=null ? '<i class="tdy-bar" aria-hidden="true"><i style="width:'+bar+'%"></i></i>' : '<small>'+esc(sub)+'</small>')+'</div>';
+  const o=opsSum(rows), of=rows.filter(x=>x.st!=="off" && x.st!=="pre").reduce((n, x)=>n+Math.max(1, tripsOf(x.rd)), 0), cost=Math.round(o.pay+o.gas), left=Math.round(o.billed)-cost;
+  const t=(lbl, val, cls)=>'<div class="dop-t"><span>'+lbl+'</span><b'+(cls ? ' class="'+cls+'"' : '')+'>'+val+'</b></div>';
   /* all of them by the stop: the stops lead, with the routes beside them */
-  const byS=live.length>0 && live.every(stopJob), n=byS ? live.reduce((a, x)=>a+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((b, v)=>b+(v||0), 0), 0) : 0;
-  return (byS ? k("k-rt", "Stops completed", n+'<small>'+o.routes+" of "+plural(of, "route")+'</small>', "", of && o.routes===of ? "good" : "", of ? Math.round(o.routes/of*100) : 0)
-      : k("k-rt", "Routes completed", o.routes+'<span class="of">/'+of+'</span>', "", of && o.routes===of ? "good" : "", of ? Math.round(o.routes/of*100) : 0))
-    +k("k-rv", "Revenue", usd(o.billed), pays.length===1 ? "Billed to "+pays[0] : pays.length ? "Billed to "+plural(pays.length, "company", "companies") : "Nothing billed yet")
-    +k("k-dp", "Driver pay", usd(o.pay), plural(ran.length, "driver"))
-    +k("k-fu", "Fuel", usd(o.gas), plural(fuelN, "entry", "entries"))
-    +k("k-lf", "Route contribution", usd(left), "Before rent, insurance and fees", left<0 ? "bad" : "");
+  const live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), byS=live.length>0 && live.every(stopJob), n=byS ? live.reduce((a, x)=>a+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((b, v)=>b+(v||0), 0), 0) : 0;
+  return (byS ? t("Stops completed", n+'<small>'+o.routes+" of "+plural(of, "route")+'</small>', of && o.routes===of ? "good" : "") : t("Routes completed", o.routes+" / "+of, of && o.routes===of ? "good" : ""))+t("Revenue", usd(o.billed))
+    +t("Driver pay and fuel", usd(cost))+t("Route contribution", usd(left), left>0 ? "good" : left<0 ? "bad" : "");
 }
-/* what's still missing for the day, a card a kind: fuel for a driver who ran, routes with no stops, who missed and what that costs, who isn't
-   marked, diesel asked for, who hasn't checked in (once check-ins are in use) */
+/* what's still missing for the day, under the cards: fuel for a driver who ran, who missed and what that costs, who isn't marked */
 function dopFlags(rows, day){
-  const today=todayISO(), out=[], li=(cls, icon, words)=>{ const i=words.indexOf(": "); out.push('<div class="tdy-al '+cls+'">'+ic(icon)+'<span>'+(i>0 ? '<b>'+esc(words.slice(0, i))+'</b><small>'+esc(capFirst(words.slice(i+2)))+'</small>' : '<b>'+esc(words)+'</b>')+'</span></div>'); };
+  const today=todayISO(), out=[], li=(cls, icon, words)=>out.push('<p class="'+cls+'">'+ic(icon)+'<span>'+esc(words)+'</span></p>');
   const gas=rows.filter(x=>(x.st==="done" || x.st==="two") && !dopGas(x)).length, miss=rows.filter(x=>x.st==="miss"), todo=rows.filter(x=>!x.st).length;
   if(gas) li("warn", "bang", plural(gas, "missing fuel entry", "missing fuel entries"));
   const left=rows.reduce((n, x)=>n+stopsLeft(x.f, x.rd), 0);
   if(left) li("warn", "bang", plural(left, "route")+" with no stops entered"+(rows.some(x=>x.f.stopRate>0 && stopsLeft(x.f, x.rd)) ? ": counted at the minimum" : ""));
   if(miss.length){
     const pks=[...new Set(miss.map(x=>payerKey(x.f.payer)).filter(Boolean))], amt=usd(miss.reduce((n, x)=>n+x.f.rate, 0));
-    li("bad", "xCircle", (miss.length===1 ? dopNames(rows).get(miss[0].f.route)+" missed" : plural(miss.length, "driver")+" missed")+": "+(pks.length===1 ? payerName(pks[0])+" won’t pay "+amt : amt+" not paid"));
+    li("bad", "xCircle", (miss.length===1 ? dopNames(rows).get(miss[0].f.route) : plural(miss.length, "driver"))+" missed: "+(pks.length===1 ? payerName(pks[0])+" won’t pay "+amt : amt+" not paid"));
   }
   if(todo && day<=today) li("dim", "clock", plural(todo, "driver")+" not marked yet"+(day===today && new Date().getHours()<19 ? ": you’ll get a reminder at 7 pm" : ""));
   /* (1.53) diesel asked for and not in the fuel yet; today, who hasn't checked in (once check-ins are in use) */
@@ -16392,73 +15985,67 @@ function dopFlags(rows, day){
   if(day===today && notIn && S.checkins.length) li("dim", "clock", plural(notIn, "driver")+" not checked in yet");
   return out.join("");
 }
-/* a driver's day: a row (a card on a phone). The status once, then the controls as they always worked: Mark missed while no route is
-   marked (Undo missed once missed); − and + for the routes, or the stops a route at a time where it's paid by the stop; fuel's dropdown;
-   a note. Their revenue, pay (how it adds up when you point at it) and route contribution */
-function dopCard(x, day, nm, ck){
-  const f=x.f, rd=x.rd, st=x.st, d=opsDriver(x), full=d ? d.name : "No driver", n=tripsOf(rd), ran=n>0, key=f.route+"|"+day, at=' data-r="'+f.route+'" data-d="'+day+'"', off=st==="off" || st==="pre";
+function dopCard(x, day, nm){
+  const f=x.f, rd=x.rd, st=x.st, d=opsDriver(x), full=d ? d.name : "No driver", n=tripsOf(rd), ran=n>0, key=f.route+"|"+day, at=' data-r="'+f.route+'" data-d="'+day+'"';
   const pill=ran ? ["good", "Completed"] : st==="miss" ? ["bad", "Missed"] : st==="pre" ? ["", "Not started"] : st==="off" ? ["", dayOff(mondayOf(day), f.route, day)==="closed" ? "Closed" : "Called off"]
     : day>todayISO() ? ["", "Not yet"] : ["warn", "Not marked"];
-  const tk=byId("truck", f.truck), unit=String(f.unit || (tk && tk.unit) || ""), tl=String(f.trailerNum||""), what=tk ? dopTruck(f).filter(w=>w!==f.unit).join(" ") : "";
-  const rule=d ? payRule(d).split(" · ")[0].replace(/ (per \w+)$/, (m, w)=>{ const p=DRIVER_PAY.find(y=>y[1]===w); return p ? p[2] : m; }) : "", cover=rd.by && rd.by!==f.driver ? "for "+(f.driverName ? shortName({name:f.driverName}) : "no one") : "";
-  const cell=(cls, inner)=>'<div class="tdy-c '+cls+'" role="cell">'+inner+'</div>';
-  const who=(d ? '<button type="button" class="tdy-who" data-open="driver:'+d.id+'" title="'+esc(full)+'">' : '<span class="tdy-who">')+(d ? avatar(d, 32) : '<span class="av" style="width:32px;height:32px" aria-hidden="true"></span>')
-    +'<span class="tdy-nm"><b><span class="tdy-fn">'+esc(full)+'</span><span class="tdy-sn">'+esc(nm || full)+'</span></b><small><span class="tdy-pu">'+[unit || "No truck yet", tl ? "Trailer "+tl : ""].filter(Boolean).map(w=>'<span class="tdy-nw">'+esc(w)+'</span>').join("\u00a0· ")+'</span>'
-    +[cover, rule].filter(Boolean).map(w=>'<span>'+esc(w)+'</span>').join("")+'</small></span>'+(d ? '</button>' : '</span>');
-  const eq=unit || tl ? '<span class="tdy-plates">'+(unit ? '<span class="tdy-plate">'+ic("truck")+'<b>'+esc(unit)+'</b></span>' : '')+(tl ? '<span class="tdy-plate tl">'+ic("trailer")+'<b>'+esc(tl)+'</b></span>' : '')+'</span>'+(what ? '<small>'+esc(what)+'</small>' : '') : '<span class="tdy-none">No truck yet</span>';
-  /* the routes: as the cards had them */
-  const miss=lbl=>'<button type="button" class="tdy-miss'+(st==="miss" ? " on" : "")+'" data-act="ops-set" data-v="miss"'+at+(lbl ? '' : ' hidden')+'>'+(st==="miss" ? "Undo missed" : "Mark missed")+'</button>';
-  let rt='<span class="tdy-l">'+(!off && stopJob(x) ? "Stops completed" : "Routes")+'</span>';
-  if(st==="pre") rt+='<span class="tdy-offt">'+esc("Starts "+fmtDay(f.driverStart, {weekday:"short", month:"short", day:"numeric"}))+(f.driver ? ' <button type="button" class="hlink" data-act="drv-start" data-v="'+f.driver+'" aria-label="'+esc("Change "+full+"’s start date")+'">Change</button>' : '')+'</span>';
-  else if(st==="off") rt+='<span class="tdy-offt">'+(dayOff(mondayOf(day), f.route, day)==="closed" ? "Closed: no routes this day" : "Called off in Financials")+'</span>';
-  else if(stopJob(x)){ const sv=dayStops(rd), N=Math.max(1, n), ab=k=>' data-act="ops-s" data-k="'+k+'"'+at;
-    const line=i=>'<div class="tdy-sr">'+(N>1 ? '<em>Route '+(i+1)+'</em>' : '')+'<button type="button" class="tdy-b"'+ab("down")+' data-i="'+i+'" aria-label="'+esc("One less stop for "+full)+'"'+(ran ? '' : ' disabled')+'>'+ic("minus")+'</button>'
-      +'<input class="inp tdy-si" inputmode="numeric" autocomplete="off" data-ops-stops="'+key+'|'+i+'" placeholder="'+(ran ? "?" : "0")+'" aria-label="'+esc("Stops "+full+" completed"+(N>1 ? ", route "+(i+1) : ""))+'" value="'+(ran && sv[i]!=null ? sv[i] : "")+'">'
-      +'<button type="button" class="tdy-b"'+ab("up")+' data-i="'+i+'" aria-label="'+esc("One more stop for "+full)+'">'+ic("plus")+'</button></div>';
-    rt+='<div class="tdy-cf stops'+(ran ? '' : ' zero')+'"><div class="tdy-s1">'+line(0)+miss(!ran)+'</div>'+Array.from({length:N-1}, (z, i)=>line(i+1)).join("")
-      +(n<MAX_TRIPS ? '<button type="button" class="hlink tdy-more" data-act="ops-n" data-k="up" data-v="'+(N+1)+'"'+at+(ran ? '' : ' hidden')+'>'+ic("plus")+(N>1 ? "Another route today" : "Second route today")+'</button>' : '')
-      +'<p class="tdy-say" data-dop="say|'+key+'">'+esc(dopStopSay(f, rd, d))+'</p></div>'; }
-  else { const step=(k, to, icon, label, dis)=>'<button type="button" class="tdy-b" data-act="ops-n" data-k="'+k+'" data-v="'+to+'"'+at+' aria-label="'+esc(label)+'"'+(dis ? ' disabled' : '')+'>'+ic(icon)+'</button>';
-    rt+='<div class="tdy-cf'+(ran ? '' : ' zero')+'"><span class="tdy-step" role="group" aria-label="'+esc("Routes "+full+" completed")+'">'+step("down", n-1, "minus", "One less route for "+full, n<1)+'<b>'+n+'</b>'
-      +'<small aria-hidden="true">'+(n===1 ? "route" : "routes")+'</small>'+step("up", n+1, "plus", "One more route for "+full, n>=MAX_TRIPS)+'</span>'+(ran ? '' : miss(true))+'</div>'; }
-  /* what they brought in, their pay (how it adds up when you point at it) and their route contribution */
+  const who=(d ? avatar(d, 42) : '<span class="av" style="width:42px;height:42px" aria-hidden="true"></span>')+'<span class="dop-nm"><b>'+esc(nm)+'</b><small>'
+    +dopTruck(f).concat(rd.by && rd.by!==f.driver ? "for "+(f.driverName ? shortName({name:f.driverName}) : "no one") : []).map(w=>'<span>'+esc(w)+'</span>').join(" ")+'</small></span>';
+  let h='<article class="dop-c v2" data-card="'+key+'" aria-label="'+esc(full)+'"><div class="dop-ch">'+(d ? '<button type="button" class="dop-who" data-open="driver:'+d.id+'" title="'+esc(full)+'">'+who+'</button>' : '<span class="dop-who">'+who+'</span>')
+    +'<span class="dop-p '+pill[0]+'" data-dop="pill|'+key+'">'+pill[1]+'</span></div>';
+  if(st==="pre") return h+'<p class="dop-off">'+ic("calendar")+'<span>'+esc("Starts "+fmtDay(f.driverStart, {weekday:"short", month:"short", day:"numeric"}))+'</span>'
+    +(f.driver ? '<button type="button" class="hlink" data-act="drv-start" data-v="'+f.driver+'" aria-label="'+esc("Change "+full+"’s start date")+'">Change</button>' : '')+'</p></article>';
+  if(st==="off") return h+'<p class="dop-off">'+ic("xCircle")+'<span>'+(dayOff(mondayOf(day), f.route, day)==="closed" ? "Closed: no routes this day" : "Called off in Financials")+'</span></p></article>';
+  h+=dopCk(x, day, d);   /* (1.53) their morning check-in */
+  /* what they brought in, their pay (how it adds up when you point at it) and their fuel */
   let how="";
   if(ran){ const base=dayPayOf(f, Object.assign({}, rd, {st:"done"})), each=n>1 ? (x.c.est.driver-base)/(n-1) : 0;
     how=n<2 ? "" : Math.abs(each-base)<0.5 ? n+" × "+usd(base) : each<0.5 ? (n>2 ? "Extra trips" : "Second trip")+" not paid extra" : usd(base)+" + "+(n>2 ? (n-1)+" × " : "")+usd(each);
     const ov=overPay(d, rd); if(ov>0) how=usd(x.c.est.driver-ov)+" + "+stopText(ov)+" for the stops over "+num(d.pay.over); }
-  const none=st==="miss" ? "$0" : "–", fuelT=fuelList(rd).reduce((a, e)=>a+num(e.a), 0), lv=ran ? dayIn(f, rd)-x.c.est.driver-fuelT : 0;
-  const fig=(cls, lbl, val, vc, tip, id)=>cell(cls+" r", '<span class="tdy-l">'+lbl+'</span><b'+(id ? ' data-dop="'+id+'|'+key+'"' : '')+(vc ? ' class="'+vc+'"' : '')+(tip ? ' title="'+esc(tip)+'"' : '')+'>'+val+'</b>');
-  const rev=off ? fig("tdy-c-rev", "Revenue", "–", "dim") : ran && !f.rate && !f.stopRate ? fig("tdy-c-rev", "Revenue", "No day rate", "warn", "", "rev") : fig("tdy-c-rev", "Revenue", ran ? usd(dayIn(f, rd)) : none, ran ? "" : "dim", "", "rev");
-  const pay=off ? fig("tdy-c-pay", "Driver pay", "–", "dim") : ran && !(x.c.est.driver>0) ? fig("tdy-c-pay", "Driver pay", d && (d.pay||{}).basis==="stop" && num(d.pay.rate)>0 ? "Enter stops" : "No pay rate", "warn", "", "pay")
-    : fig("tdy-c-pay", "Driver pay", ran ? usd(x.c.est.driver) : none, ran ? "" : "dim", how, "pay");
-  const lf=off ? fig("tdy-c-lf", "Contribution", "–", "dim") : fig("tdy-c-lf", "Contribution", ran ? usd(lv) : none, ran ? (lv<0 ? "bad" : "pos") : "dim", ran ? "Revenue less driver pay and fuel" : "", "left");
-  const fu=off || st==="miss" ? cell("tdy-c-fu r", '<span class="tdy-l">Fuel</span><span class="tdy-fr"><b class="dim">–</b></span>') : dopFuelFig(rd, ran, key, full);
-  return '<div class="tdy-r" role="row" data-card="'+key+'" aria-label="'+esc(full)+'">'+cell("tdy-c-who", who)+cell("tdy-c-eq", eq)+(ck ? cell("tdy-c-ck", off ? '' : dopCk(x, day, d)) : '')
-    +cell("tdy-c-st", '<span class="tdy-p '+pill[0]+'" data-dop="pill|'+key+'">'+pill[1]+'</span>')+cell("tdy-c-rt", rt)+rev+pay+fu+lf
-    +cell("tdy-c-nt", off || rd.note ? '' : '<button type="button" class="tdy-ntb" data-act="ops-note" aria-label="'+esc("Add a note for "+full)+'">'+ic("edit")+'<span>Note</span></button>')
-    +(off ? '' : '<div class="tdy-nt"'+(rd.note ? '' : ' hidden')+'><input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="'+esc("Note for "+full)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div>')+'</div>';
+  const fig=(lbl, val, cls, tip, id)=>'<div><span class="dop-fl">'+lbl+'</span><b'+(id ? ' data-dop="'+id+'|'+key+'"' : '')+(cls ? ' class="'+cls+'"' : '')+(tip ? ' title="'+esc(tip)+'"' : '')+'>'+val+'</b></div>', none=st==="miss" ? "$0" : "–";
+  h+='<div class="dop-fs">'+(ran && !f.rate && !f.stopRate ? fig("Revenue", "No day rate", "warn") : fig("Revenue", ran ? usd(dayIn(f, rd)) : none, ran || st==="miss" ? "" : "dim", "", "rev"))
+    +(ran && !(x.c.est.driver>0) ? fig("Driver pay", d && (d.pay||{}).basis==="stop" && num(d.pay.rate)>0 ? "Enter stops" : "No pay rate", "warn", "", "pay") : fig("Driver pay", ran ? usd(x.c.est.driver) : none, ran || st==="miss" ? "" : "dim", how, "pay"))
+    +(st==="miss" ? fig("Fuel", "–", "dim") : dopFuelFig(rd, ran, key, full))+'</div>';
+  /* by the stop: the stops, a route at a time, with − and + or typed in. The first ones complete the route; none left takes it away. A
+     second route has its own */
+  if(stopJob(x)){ const sv=dayStops(rd), N=Math.max(1, n), ab=k=>' data-act="ops-s" data-k="'+k+'"'+at;
+    const line=i=>'<div class="dop-sr">'+(N>1 ? '<em>Route '+(i+1)+'</em>' : '')+'<button type="button" class="dop-b"'+ab("down")+' data-i="'+i+'" aria-label="'+esc("One less stop for "+full)+'"'+(ran ? '' : ' disabled')+'>'+ic("minus")+'</button>'
+      +'<input class="inp dop-si" inputmode="numeric" autocomplete="off" data-ops-stops="'+key+'|'+i+'" placeholder="'+(ran ? "?" : "0")+'" aria-label="'+esc("Stops "+full+" completed"+(N>1 ? ", route "+(i+1) : ""))+'" value="'+(ran && sv[i]!=null ? sv[i] : "")+'">'
+      +'<button type="button" class="dop-b"'+ab("up")+' data-i="'+i+'" aria-label="'+esc("One more stop for "+full)+'">'+ic("plus")+'</button></div>';
+    return h+'<div class="dop-cf stops'+(ran ? '' : ' zero')+'"><div class="dop-cl"><span>Stops completed</span>'+(rd.note ? '' : '<button type="button" class="hlink" data-act="ops-note" aria-label="'+esc("Add a note for "+full)+'">'+ic("edit")+'Note</button>')+'</div>'
+      +'<div class="dop-ss"><div class="dop-s1"><button type="button" class="dop-m'+(st==="miss" ? " on" : "")+'" data-act="ops-set" data-v="miss"'+at+' aria-pressed="'+(st==="miss")+'"'+(ran ? ' hidden' : '')+'>'+(st==="miss" ? "Missed" : "Mark missed")+'</button>'+line(0)+'</div>'
+      +Array.from({length:N-1}, (z, i)=>line(i+1)).join("")
+      +(n<MAX_TRIPS ? '<button type="button" class="hlink dop-more" data-act="ops-n" data-k="up" data-v="'+(N+1)+'"'+at+(ran ? '' : ' hidden')+'>'+ic("plus")+(N>1 ? "Another route today" : "Second route today")+'</button>' : '')+'</div></div>'
+      +'<p class="dop-say" data-dop="say|'+key+'">'+esc(dopStopSay(f, rd, d))+'</p>'
+      +'<div class="dop-nt"'+(rd.note ? '' : ' hidden')+'><input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="'+esc("Note for "+full)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div></article>'; }
+  const step=(k, to, icon, label, off)=>'<button type="button" class="dop-b" data-act="ops-n" data-k="'+k+'" data-v="'+to+'"'+at+' aria-label="'+esc(label)+'"'+(off ? ' disabled' : '')+'>'+ic(icon)+'</button>';
+  return h+'<div class="dop-cf'+(ran ? '' : ' zero')+'"><div class="dop-cl">'+(rd.note ? '' : '<button type="button" class="hlink" data-act="ops-note" aria-label="'+esc("Add a note for "+full)+'">'+ic("edit")+'Note</button>')+'</div>'
+    +'<div class="dop-n" role="group" aria-label="'+esc("Routes "+full+" completed")+'">'
+    +(ran ? '' : '<button type="button" class="dop-m'+(st==="miss" ? " on" : "")+'" data-act="ops-set" data-v="miss"'+at+' aria-pressed="'+(st==="miss")+'">'+(st==="miss" ? "Missed" : "Mark missed")+'</button>')
+    +'<span class="dop-nl" aria-hidden="true">Routes</span><span class="dop-step">'+step("down", n-1, "minus", "One less route for "+full, n<1)+'<b>'+n+'</b>'+step("up", n+1, "plus", "One more route for "+full, n>=MAX_TRIPS)+'</span></div></div>'
+    +'<div class="dop-nt"'+(rd.note ? '' : ' hidden')+'><input class="inp" autocomplete="off" data-ops-note="'+key+'" aria-label="'+esc("Note for "+full)+'" placeholder="Add a note" value="'+esc(rd.note||"")+'"></div></article>';
 }
 /* (1.41) the card's fuel: the day's total among its figures; under them each entry (a tap changes it, × deletes it) and a box that adds one,
    with the number keyboard */
 function fuelAmt(v){ v=num(v); return Math.abs(v-Math.round(v))<0.005 ? usd(v) : money2(v); }
-function dopFuelBox(key, full, need, more){ return '<span class="tdy-g'+(need ? ' need' : '')+'"><input class="inp" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-ops-fuel="'+key+'" aria-label="'+esc((more ? "Add another fuel entry for " : "Add fuel for ")+full)+'" placeholder="Add fuel"><i aria-hidden="true">$</i></span>'; }
+function dopFuelBox(key, full, need, more){ return '<span class="dop-g'+(need ? ' need' : '')+'"><input class="inp" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-ops-fuel="'+key+'" aria-label="'+esc((more ? "Add another fuel entry for " : "Add fuel for ")+full)+'" placeholder="'+(more ? "+ Fuel" : "Add fuel")+'"><i aria-hidden="true">$</i></span>'; }
 /* (1.45.9) the card whose fuel dropdown is open (⌄ or + opens it; a tap anywhere else or Escape closes it) */
 const DOPFX=new Set();
 function dopFxClose(keep){ [...DOPFX].forEach(k=>{ if(k===keep) return; DOPFX.delete(k); const p=k.split("|"); if(VIEW==="ops") fuelPatch(p[0], p[1]); }); }
-document.addEventListener("click", ev=>{ if(!DOPFX.size) return; const t=ev.target; if(t && t.closest && t.closest(".tdy-fpw,.tdy-ft,.tdy-fp")) return; dopFxClose(""); });
+document.addEventListener("click", ev=>{ if(!DOPFX.size) return; const t=ev.target; if(t && t.closest && t.closest(".dop-fpop,.dop-ft,.dop-fp")) return; dopFxClose(""); });
 document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && DOPFX.size && !(ev.target && ev.target.dataset && ev.target.dataset.opsFe!=null)) dopFxClose(""); });
-/* (1.45.9, kept in v3) the fuel figure: the day's total (– with none), ⌄ when there are entries and + to add one; both open one dropdown from the
+/* (1.45.9, the owner, of a card that showed the total and then its entries again in a row: "Why would u show the fuel entries twice… Do it
+   like this") the fuel figure: the day's total (– with none), ⌄ when there are entries and + to add one; both open one dropdown from the
    figure with the entries (a tap changes one, × deletes it) and a box that adds one. It's in the page closed, so its box is always there */
 function dopFuelFig(rd, ran, key, full){
   const xs=fuelList(rd), t=xs.reduce((n, e)=>n+num(e.a), 0), open=DOPFX.has(key), need=ran && !xs.length;
-  return '<div class="tdy-fw" data-dopf="'+key+'"><div class="tdy-c tdy-c-fu r" role="cell"><span class="tdy-l">Fuel</span><span class="tdy-fr"><b'+(xs.length ? '' : ' class="'+(need ? "warn" : "dim")+'"')+'>'+(xs.length ? fuelAmt(t) : "–")+'</b>'
-    +(xs.length ? '<button type="button" class="tdy-ft" data-act="ops-fx" data-v="'+key+'" aria-expanded="'+open+'" aria-label="'+esc((open ? "Hide" : "Show")+" the "+plural(xs.length, "fuel entry", "fuel entries")+" for "+full)+'">'+ic("chevD")+'</button>' : '')
-    +'<button type="button" class="tdy-fp'+(need ? ' need' : '')+'" data-act="ops-fadd" data-v="'+key+'" aria-label="'+esc("Add a fuel entry for "+full)+'">'+ic("plus")+'</button></span></div>'
-    +'<div class="tdy-fpw" role="group" aria-label="'+esc("Fuel for "+full)+'" data-dopu="'+key+'"'+(open ? '' : ' hidden')+'><p class="tdy-fh">Fuel entries<span>'+esc(plural(xs.length, "entry", "entries"))+'</span></p>'
-    +xs.map((e, i)=>'<span class="tdy-fe"><button type="button" class="tdy-fa" data-act="ops-fe" data-k="edit" data-i="'+i+'" data-v="'+key+'" aria-label="'+esc("Change the "+fuelAmt(e.a)+" fuel for "+full)+'">'+fuelAmt(e.a)+'</button>'
-      +'<span class="tdy-ftm">'+(e.at ? esc(new Date(e.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})) : '')+'</span>'
-      +'<button type="button" class="tdy-fx" data-act="ops-fe" data-k="del" data-i="'+i+'" data-v="'+key+'" aria-label="'+esc("Delete the "+fuelAmt(e.a)+" fuel for "+full)+'">'+ic("x")+'</button></span>').join("")
-    +dopFuelBox(key, full, need, xs.length>0)+'<p class="tdy-fhint">Enter adds it. Tap an amount to change it.</p></div></div>';
+  return '<div class="dop-fv" data-dopf="'+key+'"><span class="dop-fl">Fuel</span><span class="dop-fr"><b'+(xs.length ? '' : ' class="'+(need ? "warn" : "dim")+'"')+'>'+(xs.length ? fuelAmt(t) : "–")+'</b>'
+    +(xs.length ? '<button type="button" class="dop-ft" data-act="ops-fx" data-v="'+key+'" aria-expanded="'+open+'" aria-label="'+esc((open ? "Hide" : "Show")+" the "+plural(xs.length, "fuel entry", "fuel entries")+" for "+full)+'">'+ic("chevD")+'</button><i class="dop-fsep" aria-hidden="true"></i>' : '')
+    +'<button type="button" class="dop-fp" data-act="ops-fadd" data-v="'+key+'" aria-label="'+esc("Add a fuel entry for "+full)+'">'+ic("plus")+'</button></span>'
+    +'<div class="dop-fpop" role="group" aria-label="'+esc("Fuel for "+full)+'" data-dopu="'+key+'"'+(open ? '' : ' hidden')+'>'
+    +xs.map((e, i)=>'<span class="dop-fe"><button type="button" class="dop-fa" data-act="ops-fe" data-k="edit" data-i="'+i+'" data-v="'+key+'" aria-label="'+esc("Change the "+fuelAmt(e.a)+" fuel for "+full)+'">'+fuelAmt(e.a)+'</button>'
+      +'<button type="button" class="dop-fx" data-act="ops-fe" data-k="del" data-i="'+i+'" data-v="'+key+'" aria-label="'+esc("Delete the "+fuelAmt(e.a)+" fuel for "+full)+'">'+ic("x")+'</button></span>').join("")
+    +dopFuelBox(key, full, need, xs.length>0)+'</div></div>';
 }
 /* a route's stops: the first ones complete it, none left takes it away. The card is changed where it is (not drawn again), so a click on the
    next box lands; only when a second route comes or goes is the page drawn again */
@@ -16470,21 +16057,21 @@ function opsStops(rid, day, i, v){
   if(n!==had && Math.max(n, had)>1){ renderPage(); renderTop(); } else dopPatch(rid, day);
   if(n!==had){ renderTop(); const x=opsRows(day).find(y=>y.f.route===rid); toast((x ? opsName(x) : "The route")+", "+fmtDay(day)+": "+(n ? plural(v, "stop")+" completed" : "not marked"), {undo:()=>restore(before)}); }
 }
-/* a driver's row and the day's figures, from what's marked now */
+/* a driver's card and the day's figures, from what's marked now */
 function dopPatch(rid, day){
-  const rows=opsRows(day).filter(x=>!OU().store || x.f.store===OU().store), x=rows.find(y=>y.f.route===rid), key=rid+"|"+day, card=$('[data-card="'+key+'"]');
+  const rows=opsRows(day).filter(x=>!OU().store || x.f.store===OU().store), x=rows.find(y=>y.f.route===rid), key=rid+"|"+day, card=$('[data-card="'+key+'"]'), ts=$("#dopTs"), fg=$("#dopFg");
   if(x && card){
     const n=tripsOf(x.rd), ran=n>0, d=opsDriver(x), ds=dayStops(x.rd), put=(k, t, c)=>{ const b=$('[data-dop="'+k+'|'+key+'"]', card); if(b){ b.textContent=t; if(c!=null) b.className=c; } };
     put("rev", !ran ? "–" : !x.f.rate && !x.f.stopRate ? "No day rate" : usd(dayIn(x.f, x.rd)), !ran ? "dim" : !x.f.rate && !x.f.stopRate ? "warn" : "");
     put("pay", !ran ? "–" : x.c.est.driver>0 ? usd(x.c.est.driver) : d && (d.pay||{}).basis==="stop" && num(d.pay.rate)>0 ? "Enter stops" : "No pay rate", !ran ? "dim" : x.c.est.driver>0 ? "" : "warn");
-    put("say", dopStopSay(x.f, x.rd, d)); put("pill", ran ? "Completed" : day>todayISO() ? "Not yet" : "Not marked", "tdy-p "+(ran ? "good" : day>todayISO() ? "" : "warn"));
-    const m=$(".tdy-miss", card), more=$(".tdy-more", card), cf=$(".tdy-cf", card), g=$(".tdy-g", card), fp=$(".tdy-fp", card);
-    if(m){ m.hidden=ran; if(!ran){ m.classList.remove("on"); m.textContent="Mark missed"; } } if(more) more.hidden=!ran; if(cf) cf.classList.toggle("zero", !ran);
-    const need=ran && !fuelList(x.rd).length; if(g) g.classList.toggle("need", need); if(fp) fp.classList.toggle("need", need);
+    put("say", dopStopSay(x.f, x.rd, d)); put("pill", ran ? "Completed" : day>todayISO() ? "Not yet" : "Not marked", "dop-p "+(ran ? "good" : day>todayISO() ? "" : "warn"));
+    const m=$(".dop-m", card), more=$(".dop-more", card), cf=$(".dop-cf", card), g=$(".dop-g", card);
+    if(m){ m.hidden=ran; if(!ran){ m.classList.remove("on"); m.setAttribute("aria-pressed", "false"); m.textContent="Mark missed"; } } if(more) more.hidden=!ran; if(cf) cf.classList.toggle("zero", !ran); if(g) g.classList.toggle("need", ran && !fuelList(x.rd).length);
     $$("[data-ops-stops]", card).forEach(b=>{ const i=+b.dataset.opsStops.split("|")[2], t=ran && ds[i]!=null ? String(ds[i]) : ""; if(b.value!==t) b.value=t; b.placeholder=ran ? "?" : "0"; });
     $$('[data-act="ops-s"][data-k="down"]', card).forEach(b=>{ b.disabled=!ran; });
   }
-  tdyRefresh(day, rows);
+  if(ts) ts.innerHTML=dopTiles(rows);
+  if(fg) fg.innerHTML=dopFlags(rows, day);
 }
 /* under the stops: what the store pays, and the driver's own rule, or what it came to */
 function dopStopSay(f, rd, d){
@@ -16507,7 +16094,9 @@ function opsBox(el){
   if(gas && v!=="" && el.value!==v) el.value=v;
   if(String(rd[gas ? "gas" : "note"]||"")===v) return;
   setRunDay(rid, day, gas ? {gas:v} : {note:v}); save();
-  tdyRefresh(day);
+  const u=OU(), rows=opsRows(day).filter(x=>!u.store || x.f.store===u.store), ts=$("#dopTs"), fg=$("#dopFg");
+  if(ts) ts.innerHTML=dopTiles(rows);
+  if(fg) fg.innerHTML=dopFlags(rows, day);
 }
 /* (1.42) the days gone by in the last two weeks that nobody marked: they aren't counted until they are (the owner: "need an alarm") */
 function opsTodoDays(){
@@ -16516,7 +16105,7 @@ function opsTodoDays(){
   MNC.set(ck, todo); return todo;
 }
 /* the heads-ups under the day: days nobody marked, a driver who keeps missing, last week not invoiced, payday */
-function opsAlerts(asItems){
+function opsAlerts(){
   const today=todayISO(), items=[], li=(cls, icon, html)=>items.push('<li class="'+cls+'">'+ic(icon)+'<span>'+html+'</span></li>');
   const ns=[]; let low=false; for(let i=14; i>=1; i--){ const iso=addDays(today, -i), xs=opsRows(iso), n=xs.reduce((a, x)=>a+stopsLeft(x.f, x.rd), 0); if(n){ ns.push([iso, n]); if(xs.some(x=>x.f.stopRate>0 && stopsLeft(x.f, x.rd))) low=true; } }
   if(ns.length) li("w", "bang", '<b>'+plural(ns.reduce((a, x)=>a+x[1], 0), "route")+' with no stops entered</b>'+(low ? ', counted at the minimum' : '')+': '+esc(ns.slice(0, 3).map(x=>fmtDay(x[0])).join("; "))+(ns.length>3 ? " and "+plural(ns.length-3, "more day") : "")+'. <button type="button" class="hlink" data-act="ops-goday" data-v="'+ns[0][0]+'">Open '+esc(fmtDay(ns[0][0]))+'</button>');
@@ -16572,7 +16161,6 @@ function opsAlerts(asItems){
     if(owe.length) li("i", "calendar", '<b>Payday '+esc(dayWord(pay)==="Today" ? "today" : fmtDay(pay, {weekday:"long", month:"short", day:"numeric"}))+'</b>: '+usd(amt)+' to '+plural(owe.length, "driver")+' for '+esc(periodLabel(per))+'.'
       +(hol ? ' It’s '+esc(hol)+': pay '+esc(fmtDay(addDays(pay, -1), {weekday:"long"}))+'?' : '')+' <button type="button" class="hlink" data-act="ops-gopay" data-v="'+pay+'">See who gets what</button>');
   }
-  if(asItems) return items.join("");
   return items.length ? '<section class="ovb slate mw-diff"><div class="ovb-h"><span class="ovb-i" aria-hidden="true">'+ic("flag")+'</span><h3>Heads-ups</h3></div><ul>'+items.join("")+'</ul></section>' : "";
 }
 const HOLIDAYS={"01-01":"New Year’s Day", "07-04":"Independence Day", "12-25":"Christmas Day"};
@@ -22488,8 +22076,8 @@ const TSTEPS=[
     fix:()=>{ if(dialog.active) dialog.active.close(); }},
   {id:"ops-day", part:3, info:true, needs:["driver"],
     title:()=>"Every day, every driver",
-    text:()=>"This is where you mark each day: "+bold("+")+" for each route a driver completed (a second trip is one more), or "+bold("Missed")+". Type their fuel in its box. Two drivers at a store the same week are just two drivers here. Invoices, pay and Financials all count these days.",
-    target:()=>VIEW==="ops" && !sheet.open ? $("#page .tdy-r") || $("#page .op-box") || $("#page .ptabs") : null,
+    text:()=>"This is where you mark each day: "+bold("+")+" for each route a driver completed (a second trip is one more), or "+bold("Missed")+". Type their fuel in its box. Two drivers at a store the same week are just two cards here. Invoices, pay and Financials all count these days.",
+    target:()=>VIEW==="ops" && !sheet.open ? $("#page .dop-c") || $("#page .op-box") || $("#page .ptabs") : null,
     fix:()=>{ if(dialog.active) dialog.active.close(); if(sheet.open) closeSheet(); go("ops"); }},
 
   {id:"done", center:true,
@@ -22960,14 +22548,10 @@ function onAct(el, ev){
     /* (1.41) a fuel entry: changed in its own box where it is, or deleted (Undo brings it back) */
     case "ops-fe": { const p=String(v).split("|"), rid=p[0], day=p[1], i=+el.dataset.i||0, xs=fuelList(runDay(rid, day)||{}); if(!xs[i]) break;
       if(el.dataset.k==="del"){ const a=xs[i].a, x=opsRows(day).find(y=>y.f.route===rid); xs.splice(i, 1); fuelSet(rid, day, xs, "Fuel "+fuelAmt(a)+" deleted for "+(x ? opsName(x) : "the driver")); break; }
-      const box=el.closest(".tdy-fe"); if(!box) break;
-      box.innerHTML='<span class="tdy-g"><input class="inp tdy-fei" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-ops-fe="'+esc(rid+"|"+day+"|"+i)+'" aria-label="'+esc(el.getAttribute("aria-label")||"Fuel")+'" value="'+esc(xs[i].a)+'"><i aria-hidden="true">$</i></span>';
+      const box=el.closest(".dop-fe"); if(!box) break;
+      box.innerHTML='<span class="dop-g"><input class="inp dop-fei" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-ops-fe="'+esc(rid+"|"+day+"|"+i)+'" aria-label="'+esc(el.getAttribute("aria-label")||"Fuel")+'" value="'+esc(xs[i].a)+'"><i aria-hidden="true">$</i></span>';
       const inp=box.querySelector("input"); if(inp){ inp.focus(); inp.select(); } break; }
-    case "ops-note": { const c=el.closest(".tdy-r"), b=c && $(".tdy-nt", c); if(b){ b.hidden=false; el.hidden=true; $(".inp", b).focus(); } break; }
-    case "ops-flt": { if(v==="clear"){ OPSF.st=""; OPSF.ck=false; OPSF.q=""; } else if(v==="ck") OPSF.ck=!OPSF.ck; else OPSF.st=OPSF.st===v ? "" : (v||"");
-      renderPage(); refocus(v==="clear" ? "[data-ops-find]" : '[data-act="ops-flt"][data-v="'+(v||"")+'"]'); break; }
-    case "ops-fold": { if(v==="*"){ if(TDYFOLD.size) TDYFOLD.clear(); else opsRows(opsDay()).forEach(x=>TDYFOLD.add(x.f.store||"")); } else if(TDYFOLD.has(v||"")) TDYFOLD.delete(v||""); else TDYFOLD.add(v||"");
-      renderPage(); refocus('[data-act="ops-fold"][data-v="'+CSS.escape(v||"")+'"]'); break; }
+    case "ops-note": { const c=el.closest(".dop-c"), b=c && $(".dop-nt", c); if(b){ b.hidden=false; el.hidden=true; $(".inp", b).focus(); } break; }
     case "ops-rest": { const sk=el.dataset.s||"", rows=opsRows(v).filter(x=>(x.f.store||"")===sk && !x.st); if(!rows.length) break;
       const before=snap(); rows.forEach(x=>setRunDay(x.f.route, v, {st:"done"})); save(); renderPage(); renderTop();
       toast("Marked "+plural(rows.length, "driver")+" completed", {undo:()=>restore(before)}); break; }
