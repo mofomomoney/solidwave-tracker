@@ -3646,6 +3646,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.51.2",
+    "date": "2026-12-06",
+    "notes": [
+      "Asking an applicant for their documents sends their own link to fill in the background form, sign it and add their photos again (the text had the plain form instead, and its link twice). The online form now asks for the selfie too."
+    ]
+  },
+  {
     "version": "1.51.1",
     "date": "2026-12-06",
     "notes": [
@@ -4481,7 +4488,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.51.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.51.2", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -13780,6 +13787,9 @@ function apSetSt(a, st){ a.st=st; if(st) a.back=""; a.log.push({id:uid("l"), t:D
    the files go to their driver page and the selfie becomes their photo ---------- */
 const AP_DQ_DEF=["Social Security card", "CDL, front and back", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"];
 const AP_DQ_MSG="Hi {first},\n\nThanks for talking with me. To move forward, please send:\n{list}\n\nYou can reply with photos.\n\n{company}";
+/* (1.51.2) the background check form among the documents: a "background check" or "background form", or an authorization; never the
+   selfie "with a solid background" (the owner's text had the form's link after both). form.html picks it out the same way */
+function apIsBgForm(n){ return /background\s*(check|form)|authori[sz]/i.test(String(n||"")); }
 function apDqCfg(){
   const x=setting("recruit")||{}, items=(Array.isArray(x.items) ? x.items : []).map(s=>String(s||"").trim()).filter(Boolean);
   /* (1.51.1) SolidWave's own account has its form's link without pasting it (signed in; other accounts paste theirs) */
@@ -13795,7 +13805,7 @@ function apDqDoc(a, k){ const x=apDq(a)[k]; return x && x.doc ? docById(x.doc) :
 /* the message: their first name, the documents still to come (all of them the first time), the form (its link, or attached by hand), the company */
 function apDqText(a, link){
   const c=apDqCfg(), q=a ? apDq(a) : {}, L=apDqItems(), miss=L.filter(i=>!(q[i.k] && q[i.k].got)), items=miss.length ? miss : L;
-  const list=items.map((i, n)=>(n+1)+". "+i.name+(/background/i.test(i.name) && !link ? (c.form ? ". The form: "+c.form : " (the form is attached)") : "")).join("\n")
+  const list=items.map((i, n)=>(n+1)+". "+i.name+(apIsBgForm(i.name) && !link ? (c.form ? ". The form: "+c.form : " (the form is attached)") : "")).join("\n")
     +(link ? "\n\n"+(c.form ? "Fill out the background form, sign it and add your photos, all on your phone, here:" : "Add your photos on your phone here:")+"\n"+link : "");
   const first=a ? String(a.name||"").trim().split(/\s+/)[0] : "";
   return {subject:c.subject, body:c.msg.replace(/\{first\}/g, first||"there").replace(/\{list\}/g, list).replace(/\{company\}/g, coName()).replace(/\n{3,}/g, "\n\n").trim()+"\n"};
@@ -13831,7 +13841,7 @@ function apDqTick(a, k){
 /* the list in an applicant's window: a round tick each, when it was asked for and came in, its file; asking by email or text */
 function vApDocs(a){
   const q=apDq(a), L=apDqItems(), c=apDqCount(a), tel=apTel(a), day=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"});
-  const cf=apDqCfg(), noForm=!cf.form && L.some(i=>/background/i.test(i.name));
+  const cf=apDqCfg(), noForm=!cf.form && L.some(i=>apIsBgForm(i.name));
   return '<h3>Documents <span class="ap-dqn">'+esc(c.asked ? c.got+" of "+c.n+" received" : "Not asked for yet")+'</span></h3>'
     +'<p class="ap-dqh">'+esc("A tick means you have it. Ask by text or email asks for everything not ticked, with a link where they fill in the background form, sign it and add their photos.")+'</p>'
     +(noForm ? '<p class="ap-dqw">'+esc("The background form isn’t linked yet, so the link only asks for photos. Add the form’s link in Change the list or message.")+'</p>' : '')
@@ -14052,9 +14062,14 @@ function apFormUrl(){ return CL.user && ownAccount() ? "https://solidwavelogisti
 function apToken(){ const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", r=new Uint8Array(24); crypto.getRandomValues(r); return Array.from(r, b=>c[b%c.length]).join(""); }
 /* their link: one with more than a day left is used again; signed out (or the desktop app's practice), none */
 /* links are made only once the database is set to keep them (checked as the app starts: reading one that isn't there is allowed) */
+/* (1.51.2) the answer is also heard when the server only confirms what the device had saved: opened again, the device's saved "not there"
+   came first and the server's same answer was never heard, so links were never made and the message had the plain PDF instead. Once
+   heard, it's remembered on the device, so a request made right after opening (or with no signal) has its link too */
 let LINKS_OK=false;
+try{ LINKS_OK=localStorage.getItem("ptLinksOk")==="1"; }catch(err){}
 function apLinksCheck(){
-  try{ const un=FB.onSnapshot(FB.doc(CL.db, "links", "check"), s=>{ if(s.metadata && s.metadata.fromCache) return; LINKS_OK=true; un(); }, ()=>{ LINKS_OK=false; }); CL.unsub.push(un); }catch(err){ LINKS_OK=false; }
+  try{ const un=FB.onSnapshot(FB.doc(CL.db, "links", "check"), {includeMetadataChanges:true}, s=>{ if(s.metadata && s.metadata.fromCache) return; LINKS_OK=true; try{ localStorage.setItem("ptLinksOk", "1"); }catch(err){} un(); },
+    err=>{ if(err && err.code==="permission-denied"){ LINKS_OK=false; try{ localStorage.removeItem("ptLinksOk"); }catch(e){} } }); CL.unsub.push(un); }catch(err){}
 }
 function apLink(a){
   if(!LINKS_OK || !CLOUD || !CL.user || !CL.db || !a) return "";
@@ -14107,7 +14122,7 @@ async function apIntakeTake(ds){
       const it=L.find(i=>i.k===f.k), nm=String(f.name||(it ? it.name.split(",")[0] : "Document")).replace(/[:]/g, " –")+" – "+a.name;
       await apDqStore(a, it ? it.k : f.k, b64Bytes(b64), {id:t+"-"+slugOf(f.k)+"-"+f.i, name:nm, ext:"jpg", mime:"image/jpeg", kind:"image", at:at}); photos++;
     }
-    const bgi=L.find(i=>/background/i.test(i.name)), dt=x.data||{};
+    const bgi=L.find(i=>apIsBgForm(i.name)), dt=x.data||{};
     if(dt.name && c.form){
       const r=await fetch(c.form, {cache:"no-cache"}); if(!r.ok) throw new Error("form");
       let sig=null; try{ sig=JSON.parse(x.sig||"null"); }catch(err){}

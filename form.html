@@ -111,7 +111,7 @@ function field(id, label, html, req, extra){ return '<label class="f'+(extra||""
 function inp(id, type, attrs){ return '<input id="'+id+'" name="'+id+'" type="'+type+'" '+(attrs||"")+' aria-describedby="e-'+id+'">'; }
 function stateSel(id){ return '<select id="'+id+'" name="'+id+'" aria-describedby="e-'+id+'"><option value="">Pick</option>'+STATES.map(s=>'<option>'+s+'</option>').join("")+'</select>'; }
 function show(){
-  const co=LK.company||"the company", items=(LK.items||[]).filter(n=>!/background/i.test(n)), bg=!!LK.form;
+  const co=LK.company||"the company", items=(LK.items||[]).filter(n=>!/background\s*(check|form)|authori[sz]/i.test(n)), bg=!!LK.form;   /* (1.51.2) the background form is filled in above, not a photo; the selfie "with a solid background" is a photo (the app's apIsBgForm) */
   /* (the owner: "At the top in the form I need the header to be Glad you're here {first name}. Sub header: background authorization and
      documents. Solidwave logo somewhere") the company's logo when the link comes from SolidWave's own account, else its name */
   if(LK.brand==="solidwave") $("#logo").hidden=false; else $("#co").textContent=LK.company||"";
