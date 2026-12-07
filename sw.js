@@ -1,13 +1,13 @@
-/* SolidWave Tracker's offline helper (made by web.js; version 1.52.2, code 90858e491f) */
+/* SolidWave Tracker's offline helper (made by web.js; version 1.53.0, code 334ca6e4dd) */
 "use strict";
-const KEEP = "solidwave-90858e491f";
+const KEEP = "solidwave-334ca6e4dd";
 const SHELL = ["./","index.html","vendor/firebase.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","brand/logo-dark.png","brand/logo-light.png"];
 self.addEventListener("install", ev => { ev.waitUntil(caches.open(KEEP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", ev => { ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== KEEP).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", ev => {
   const req = ev.request, url = new URL(req.url);
-  /* (1.51) the online form is the server's only, never kept here (and never kept as the app) */
-  if (req.method !== "GET" || url.origin !== location.origin || url.pathname.indexOf("/preview/") >= 0 || /\/form\.html$/.test(url.pathname)) return;
+  /* (1.51) the online form, and (1.53) the drivers' check-in, are the server's only, never kept here (and never kept as the app) */
+  if (req.method !== "GET" || url.origin !== location.origin || url.pathname.indexOf("/preview/") >= 0 || /\/(form|checkin)\.html$/.test(url.pathname)) return;
   if (req.mode === "navigate") {
     /* (1.49.1) always asked of the server (it answers "same as before" when nothing changed), never the phone's own 10-minute copy:
        a release showed up only some opens later (the owner, 2026-12-06: "I don't see it in the phone app I've closed it like 6 times") */

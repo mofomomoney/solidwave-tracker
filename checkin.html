@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#001334">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Check-in">
+<title>Daily check-in</title>
+<!-- (1.53) a driver's morning check-in (the owner, 2026-12-06: "Every morning I request from the drivers their starting mileage and how many
+     routes and stops total. They also ask me for diesel. They send me pictures of their hud with the mileage ... I want to text them a link
+     where they can fill that out quickly during their shift. I want those images and numbers fed back into the app"), and their fuel
+     receipts ("They also send gas receipts after they've filled"). Each driver has their own link and keeps it; what they send goes
+     straight to the company's account in SolidWave Tracker. Nothing is kept on this page. -->
+<style>
+:root{--navy:#001334;--accent:#0069EC;--accent-strong:#0046C2;--accent-soft:#E3EEFF;--text:#0B1730;--dim:#25344F;--muted:#4F607A;--line:#C9D4E2;--soft:#DFE6EF;--bg:#F4F6F9;--danger:#B91C1C;--amber:#8A5A12;--amber-soft:#F8EEDB;--green:#1F6B43;--green-soft:#E2F1E8;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans)}
+.hd{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 26px}
+.hd-in,.main{max-width:640px;margin:0 auto}
+.co{margin:0 0 6px;font-size:14px;font-weight:600;letter-spacing:.02em;color:#B4C4DC;text-transform:uppercase}
+.logo{display:block;height:34px;width:auto;max-width:70%;margin:0 0 14px}
+h1{margin:0;font-size:24px;line-height:1.25}
+.sub2{margin:6px 0 0;font-size:17px;font-weight:600;color:#DCE6F5}
+.sub{margin:8px 0 0;font-size:15px;color:#DCE6F5}
+.main{padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+.sheet{background:#fff;margin-top:-12px;border-radius:16px 16px 0 0;padding:6px 18px 24px;box-shadow:0 1px 2px rgba(0,19,52,.06)}
+section{padding:18px 0 8px;border-bottom:1px solid var(--soft)}
+section:last-of-type{border-bottom:0}
+h2{margin:0 0 4px;font-size:19px;line-height:1.3}
+.f{display:block;margin:0 0 14px}
+.f > span{display:block;margin:0 0 6px;font-size:14.5px;font-weight:600;color:var(--dim)}
+.f > span b{color:var(--danger);font-weight:600}
+input[type=text],select,textarea{width:100%;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font:18px var(--sans);appearance:none;-webkit-appearance:none}
+textarea{min-height:76px;font-size:16px;resize:vertical}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 23px,calc(100% - 13px) 23px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+.big{font-size:24px!important;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.hint{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.hint.up,.warn.up{margin:-8px 0 14px}
+.hint.up:empty{display:none}
+.lbl{display:block;margin:0 0 6px;font-size:14.5px;font-weight:600;color:var(--dim)}
+.lbl b{color:var(--danger);font-weight:600}
+.err{display:block;margin-top:6px;font-size:14.5px;font-weight:600;color:var(--danger)}
+.warn{display:block;margin-top:6px;font-size:14.5px;font-weight:600;color:var(--amber)}
+.bad input,.bad select,.bad textarea{border-color:var(--danger)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0 0 14px;padding:0}
+.chips legend{padding:0;margin:0 0 8px;font-size:14.5px;font-weight:600;color:var(--dim)}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:48px;padding:0 18px;border:1.5px solid var(--line);border-radius:24px;background:#fff;font-size:17px;font-weight:600}
+.chip input:checked + span{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong)}
+.chip input:focus-visible + span{box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+.shot{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.thumb{width:84px;height:84px;flex:0 0 auto;border-radius:10px;object-fit:cover;background:var(--soft)}
+.add{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border:1.5px solid var(--accent-strong);border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);font:700 16px var(--sans);cursor:pointer;white-space:nowrap}
+.add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.add:focus-within{box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+.shot small{display:block;font-size:14px;color:var(--muted)}
+.bad .add{border-color:var(--danger)}
+.stops,.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}
+.tot{margin:-4px 0 14px;font-size:15px;font-weight:600;color:var(--dim)}
+/* morning check-in or fuel receipt */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 0 4px;padding:4px;border-radius:12px;background:var(--bg)}
+.mode{min-height:46px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--dim);font:600 16px var(--sans);cursor:pointer}
+.mode[aria-pressed="true"]{background:#fff;color:var(--accent-strong);box-shadow:0 1px 3px rgba(0,19,52,.16)}
+@media (max-width:360px){ .mode{font-size:14.5px;padding:0 4px} }
+.send{width:100%;min-height:56px;margin:18px 0 8px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:700 18px var(--sans);cursor:pointer}
+.send[disabled]{opacity:.6;cursor:default}
+.fine{margin:6px 0 0;font-size:13.5px;color:var(--muted);text-align:center}
+.box{margin:18px 0 0;padding:16px;border-radius:12px;background:#fff;font-size:16px}
+.box.no{border:1.5px solid var(--danger);background:#FBE8E8;color:var(--danger)}
+.box.was{margin:14px 0 0;border:1.5px solid var(--line);background:var(--bg);color:var(--dim);font-size:15px}
+.top-err{margin:12px 0 0}
+.sheet.fin{display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;box-shadow:none;padding:20px 0 32px}
+.fin-box{width:100%;max-width:540px;margin:0 auto;padding:26px 22px;border-radius:16px;border:1.5px solid var(--green);background:var(--green-soft);color:var(--green);font-size:18px;line-height:1.5;text-align:center}
+.fin-box p{margin:0}
+.fin-box ul{list-style:none;margin:14px 0 0;padding:0;color:var(--text);font-size:16px}
+.fin-box li + li{margin-top:4px}
+.fin-box .again{margin-top:14px;font-size:15px;color:var(--dim)}
+.next{width:100%;max-width:540px;min-height:52px;margin:16px auto 0;border:1.5px solid var(--accent-strong);border-radius:12px;background:#fff;color:var(--accent-strong);font:700 16px var(--sans);cursor:pointer}
+@media (min-width:700px){ .hd{padding:34px 20px 40px} h1{font-size:30px} .logo{height:42px} .sheet{padding:10px 32px 28px;margin-top:-18px} }
+</style>
+</head>
+<body>
+<header class="hd"><div class="hd-in"><img class="logo" id="logo" src="brand/logo-dark.png" alt="SolidWave Logistics" hidden><p class="co" id="co"></p>
+<h1 id="h1">Good morning</h1><p class="sub2" id="sub2">Daily check-in</p><p class="sub" id="hi">Opening…</p></div></header>
+<main class="main"><div class="sheet" id="main" aria-live="polite"></div></main>
+<script src="vendor/firebase.js"></script>
+<script>
+"use strict";
+const FIREBASE_CONFIG={apiKey:"AIzaSyAvU18_iou84OFNlAnjkJRwn1Ni47uPJzM", authDomain:"project-tractor.firebaseapp.com",
+  projectId:"project-tractor", storageBucket:"project-tractor.firebasestorage.app",
+  messagingSenderId:"949162479161", appId:"1:949162479161:web:5c0dac9c6285a7f0b207e8"};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
+const P=new URLSearchParams(location.search), T=(P.get("t")||"").replace(/[^A-Za-z0-9]/g, "").slice(0, 40), DEMO=!!window.__ckDemo || P.get("demo")==="1";
+/* the link; the photo picked (base64); a mileage warning already shown; the morning check-in ("in") or a fuel receipt ("fuel"); a check-in
+   sent on this visit */
+let LK=null, db=null, PHOTO=null, ASKED="", MODE="in", SENT=null;
+const pad2=n=>String(n).padStart(2, "0"), now=new Date(), DAY=now.getFullYear()+"-"+pad2(now.getMonth()+1)+"-"+pad2(now.getDate());
+const DAYSAID=now.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"});
+const miles=n=>Math.round(+n||0).toLocaleString("en-US"), money=n=>"$"+(+n||0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+function stop(msg){ $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
+async function start(){
+  if(DEMO){ LK={uid:"demo", kind:"ck", first:"Pat", company:"SolidWave Logistics", brand:"solidwave", trucks:[{id:"t1", u:"T-12"}, {id:"t2", u:"T-14"}], truck:"t1", last:{t1:[128238, "2026-12-05"]}, exp:Date.now()+864e5}; return show(); }
+  if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
+  try{
+    const app=FB.initializeApp(FIREBASE_CONFIG, "checkin"); db=FB.initializeFirestore(app, {});
+    LK=await new Promise((ok, no)=>{ const un=FB.onSnapshot(FB.doc(db, "links", T), s=>{ un(); ok(s.exists() ? s.data() : null); }, no); });
+  }catch(e){ return stop("This page couldn’t open. Check your signal, then open the link again."); }
+  if(!LK || LK.kind!=="ck") return stop("This link isn’t good anymore. Ask for a new one.");
+  if(!(+LK.exp>Date.now())) return stop("This link has expired. Ask for a new one.");
+  show();
+}
+function field(id, label, html, req){ return '<label class="f" id="f-'+id+'"><span>'+esc(label)+(req ? ' <b aria-hidden="true">*</b>' : '')+'</span>'+html+'<span class="err" id="e-'+id+'" hidden></span></label>'; }
+function checkedIn(){ return SENT || (LK.seen && LK.seen.day===DAY ? LK.seen : null); }
+function show(){
+  if(LK.brand==="solidwave") $("#logo").hidden=false; else $("#co").textContent=LK.company||"";
+  const hr=now.getHours();
+  $("#h1").textContent=(hr<12 ? "Good morning" : hr<17 ? "Good afternoon" : "Hello")+(LK.first ? ", "+LK.first : "");
+  /* checked in already today: most likely a fuel receipt now */
+  MODE=checkedIn() || P.get("fuel")==="1" ? "fuel" : "in";
+  draw();
+}
+function truckBox(){ const trucks=Array.isArray(LK.trucks) ? LK.trucks : []; return trucks.length ? field("truck", MODE==="fuel" ? "Truck you filled up" : "Truck you’re driving today", '<select id="truck" aria-describedby="e-truck"><option value="">Pick your truck</option>'+trucks.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===LK.truck ? ' selected' : '')+'>'+esc(t.u)+'</option>').join("")+'</select>', true) : ""; }
+function photoBox(what, hint){ return '<div class="f" id="f-photo"><span class="lbl">'+esc(what)+' <b aria-hidden="true">*</b></span>'
+  +'<div class="shot"><img class="thumb" id="thumb" alt="" hidden><div><label class="add"><span id="addTx">Take photo</span><input type="file" accept="image/*" id="photo" aria-label="'+esc("Take a photo: "+what)+'" aria-describedby="e-photo"></label><small id="phTx">'+esc(hint)+'</small></div></div>'
+  +'<span class="err" id="e-photo" hidden></span></div>'; }
+/* the page for what they're sending: the morning check-in or a fuel receipt */
+function draw(){
+  const co=LK.company||"the company", was=checkedIn(), m=$("#main");
+  $("#sub2").textContent=(MODE==="fuel" ? "Fuel receipt" : "Daily check-in")+" · "+DAYSAID;
+  $("#hi").textContent=MODE==="fuel" ? "Send it right after you fill up. It goes straight to "+co+"." : "Takes a minute. It goes straight to "+co+".";
+  const mb=(k, label)=>'<button type="button" class="mode" data-mode="'+k+'" aria-pressed="'+(MODE===k)+'">'+label+'</button>';
+  let h='<div class="modes" role="group" aria-label="What are you sending?">'+mb("in", "Morning check-in")+mb("fuel", "Fuel receipt")+'</div>';
+  if(MODE==="in"){
+    h+=(was ? '<div class="box was">'+esc("You checked in today at "+new Date(+was.at).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"})+". Send it again only to fix something.")+'</div>' : '')+'<form id="F" novalidate>';
+    h+='<section><h2>Your truck</h2>'+truckBox()+photoBox("Photo of the dashboard with the mileage", "The miles should be easy to read.")
+      +field("odo", "Starting mileage", '<input type="text" id="odo" class="big" inputmode="numeric" autocomplete="off" placeholder="e.g. 128,450" aria-describedby="e-odo odoH">', true)
+      +'<span class="hint up" id="odoH"></span><span class="warn up" id="w-odo" role="alert" hidden></span></section>';
+    h+='<section><h2>Today’s work</h2>'
+      +'<fieldset class="chips" id="f-trips"><legend>How many routes today?</legend>'+[1, 2, 3, 4].map(n=>'<label class="chip"><input type="radio" name="trips" value="'+n+'"'+(n===1 ? ' checked' : '')+'><span>'+n+'</span></label>').join("")+'</fieldset>'
+      +'<div class="stops" id="stops"></div><p class="tot" id="tot" aria-live="polite"></p></section>';
+    h+='<section><h2>Diesel</h2>'
+      +'<fieldset class="chips" id="f-diesel"><legend>Do you need diesel today?</legend><label class="chip"><input type="radio" name="diesel" value="no" checked><span>No</span></label><label class="chip"><input type="radio" name="diesel" value="yes"><span>Yes</span></label></fieldset>'
+      +'<div id="amtW" hidden>'+field("amt", "About how much? ($)", '<input type="text" id="amt" class="big" inputmode="decimal" autocomplete="off" placeholder="e.g. 150" aria-describedby="e-amt">', true)+'</div></section>';
+    h+='<section>'+field("note", "Anything else? (optional)", '<textarea id="note" maxlength="500" placeholder="e.g. Check engine light came on"></textarea>', false)+'</section>';
+    h+='<div class="err top-err" id="e-all" role="alert" hidden></div><button type="submit" class="send" id="send">Send check-in</button>'
+      +'<p class="fine">Tip: add this page to your home screen to open it fast each morning.</p></form>';
+  }else{
+    /* (the owner: "They also send gas receipts after they've filled") */
+    h+='<form id="F" novalidate><section><h2>Your fuel receipt</h2>'+truckBox()+photoBox("Photo of the receipt", "The total and gallons should be easy to read.")
+      +'<div class="two">'+field("amt", "Total ($)", '<input type="text" id="amt" class="big" inputmode="decimal" autocomplete="off" placeholder="e.g. 142.37" aria-describedby="e-amt">', true)
+      +field("gal", "Gallons (optional)", '<input type="text" id="gal" class="big" inputmode="decimal" autocomplete="off" placeholder="e.g. 38.2" aria-describedby="e-gal">', false)+'</div>'
+      +field("note", "Anything else? (optional)", '<textarea id="note" maxlength="500" placeholder="e.g. Paid with my own card"></textarea>', false)+'</section>'
+      +'<div class="err top-err" id="e-all" role="alert" hidden></div><button type="submit" class="send" id="send">Send receipt</button></form>';
+  }
+  m.classList.remove("fin"); m.style.minHeight=""; m.innerHTML=h;
+  $$(".mode").forEach(b=>b.addEventListener("click", ()=>{ if(MODE===b.dataset.mode) return; MODE=b.dataset.mode; PHOTO=null; ASKED=""; draw(); }));
+  $("#F").addEventListener("submit", ev=>{ ev.preventDefault(); MODE==="fuel" ? sendFuel() : send(); });
+  $("#photo").addEventListener("change", ()=>pick($("#photo")));
+  const tk=$("#truck"); if(tk) tk.addEventListener("change", lastSay);
+  if(MODE==="in"){
+    $$('input[name="trips"]').forEach(x=>x.addEventListener("change", stopsDraw));
+    $$('input[name="diesel"]').forEach(x=>x.addEventListener("change", ()=>{ const y=($('input[name="diesel"]:checked')||{}).value==="yes"; $("#amtW").hidden=!y; if(y) $("#amt").focus(); }));
+    const odo=$("#odo"); odo.addEventListener("input", ()=>{ const d=odo.value.replace(/\D/g, "").slice(0, 7); odo.value=d ? (+d).toLocaleString("en-US") : ""; ASKED=""; $("#w-odo").hidden=true; });
+    stopsDraw(); lastSay();
+  }
+}
+/* the truck's last reading we have, to check the number against */
+function truckId(){ const t=$("#truck"); return t ? t.value : ""; }
+function lastOf(){ const l=LK.last && LK.last[truckId()]; return Array.isArray(l) && +l[0]>0 ? l : null; }
+function lastSay(){ const l=lastOf(), h=$("#odoH"); if(!h) return; h.textContent=l ? "Last reading we have for this truck: "+miles(l[0])+" ("+new Date(l[1]+"T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric"})+")" : ""; ASKED=""; }
+/* a box of stops for each route */
+function stopsDraw(){
+  const n=+(($('input[name="trips"]:checked')||{}).value||1), box=$("#stops"), was=$$("#stops input").map(x=>x.value);
+  box.innerHTML=Array.from({length:n}, (z, i)=>field("s"+i, n>1 ? "Stops, route "+(i+1) : "Total stops", '<input type="text" id="s'+i+'" class="big" inputmode="numeric" autocomplete="off" placeholder="e.g. 70" aria-describedby="e-s'+i+'" value="'+esc(was[i]||"")+'">', true)).join("");
+  $$("#stops input").forEach(x=>x.addEventListener("input", ()=>{ x.value=x.value.replace(/\D/g, "").slice(0, 4); totSay(); }));
+  totSay();
+}
+function totSay(){ const xs=$$("#stops input"), t=xs.reduce((a, x)=>a+(+x.value||0), 0); $("#tot").textContent=xs.length>1 && t ? "Total: "+t+" stops" : ""; }
+/* the photo: made smaller so it goes quickly (a receipt a little less, so its small print stays readable); kept here until it's sent */
+async function pick(inp){
+  const f=inp.files && inp.files[0]; if(!f) return;
+  $("#phTx").textContent="Getting it ready…";
+  try{
+    const url=URL.createObjectURL(f), img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
+    let side=MODE==="fuel" ? 1800 : 1280, q=0.74, data="";
+    for(let k=0; k<5; k++){ const s=Math.min(1, side/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*s); c.height=Math.round(img.naturalHeight*s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); data=c.toDataURL("image/jpeg", q); if(data.length<900000) break; side=Math.round(side*0.8); q=Math.max(0.5, q-0.08); }
+    URL.revokeObjectURL(url);
+    PHOTO=data.split(",")[1]; const t=$("#thumb"); t.src=data; t.hidden=false; $("#addTx").textContent="Retake"; $("#phTx").textContent="Photo added";
+    $("#f-photo").classList.remove("bad"); $("#e-photo").hidden=true;
+  }catch(e){ $("#phTx").textContent="That picture couldn’t be read. Try again."; }
+  inp.value="";
+}
+function bad(id, msg){ const f=$("#f-"+id), e=$("#e-"+id); if(f) f.classList.toggle("bad", !!msg); if(e){ e.textContent=msg||""; e.hidden=!msg; } return msg ? id : ""; }
+function stopAt(firstBad){
+  const first=firstBad.find(Boolean), all=$("#e-all"); if(!first){ all.hidden=true; return false; }
+  all.textContent="Fill in what’s marked in red, then send."; all.hidden=false;
+  const el=first==="photo" ? $("#photo") : $("#"+first); if(el){ el.focus({preventScroll:true}); (el.closest(".f")||el).scrollIntoView({block:"center", behavior:"smooth"}); }
+  return true;
+}
+/* one write: users/<account>/checkins/<link>_<day>_<code> */
+async function put(data){
+  if(DEMO){ await new Promise(r=>setTimeout(r, 600)); return; }
+  const r=Array.from(crypto.getRandomValues(new Uint8Array(6)), b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");
+  const b=FB.writeBatch(db); b.set(FB.doc(db, "users", LK.uid, "checkins", T+"_"+DAY.replace(/-/g, "")+"_"+r), data); await b.commit();
+}
+function failed(e, again){
+  const btn=$("#send"), all=$("#e-all"); btn.disabled=false; btn.textContent=again;
+  all.textContent=/permission/i.test(String(e && (e.code || e.message))) ? "This link isn’t good anymore. Ask for a new one." : "It didn’t go through. Check your signal and tap Send again.";
+  all.hidden=false;
+}
+async function send(){
+  const odo=+($("#odo").value.replace(/\D/g, "")||0), trips=+(($('input[name="trips"]:checked')||{}).value||1), dsl=($('input[name="diesel"]:checked')||{}).value==="yes";
+  const sv=$$("#stops input").map(x=>x.value.trim()), amt=dsl ? +String($("#amt").value).replace(/[^0-9.]/g, "") : 0, firstBad=[];
+  firstBad.push($("#truck") ? bad("truck", truckId() ? "" : "Pick the truck you’re driving.") : "",
+    bad("photo", PHOTO ? "" : "Take a photo of the dashboard with the mileage."),
+    bad("odo", odo>0 ? "" : "Type the mileage from the dashboard."));
+  sv.forEach((v, i)=>firstBad.push(bad("s"+i, /^\d+$/.test(v) ? "" : "How many stops?")));
+  if(dsl) firstBad.push(bad("amt", amt>0 ? "" : "About how much diesel, in dollars?"));
+  if(stopAt(firstBad)) return;
+  /* a mileage lower than the last reading, or far over it: said once; Send again sends it as it is */
+  const l=lastOf(), w=$("#w-odo");
+  if(l && ASKED!==String(odo) && (odo<+l[0] || odo-+l[0]>1500)){
+    ASKED=String(odo); w.textContent=odo<+l[0] ? "That’s lower than the last reading ("+miles(l[0])+"). Check the number, or tap Send again if it’s right." : "That’s "+miles(odo-+l[0])+" miles more than the last reading ("+miles(l[0])+"). Check the number, or tap Send again if it’s right.";
+    w.hidden=false; $("#e-all").hidden=true; $("#odo").focus({preventScroll:true}); $("#odo").scrollIntoView({block:"center", behavior:"smooth"}); return;
+  }
+  const btn=$("#send"); btn.disabled=true; btn.textContent="Sending…";
+  const data={t:T, at:Date.now(), day:DAY, kind:"in", truck:truckId(), odo:odo, trips:trips, stops:sv.slice(0, trips).join(","), diesel:dsl, amt:dsl ? String(Math.round(amt*100)/100) : "", note:$("#note").value.trim().slice(0, 500), photo:PHOTO};
+  try{ await put(data); SENT={day:DAY, at:data.at}; done(data); }catch(e){ failed(e, "Send check-in"); }
+}
+async function sendFuel(){
+  const amt=+String($("#amt").value).replace(/[^0-9.]/g, ""), galRaw=String($("#gal").value).trim(), gal=+galRaw.replace(/[^0-9.]/g, ""), firstBad=[];
+  firstBad.push($("#truck") ? bad("truck", truckId() ? "" : "Pick the truck you filled up.") : "",
+    bad("photo", PHOTO ? "" : "Take a photo of the receipt."),
+    bad("amt", amt>0 ? "" : "Type the total from the receipt."),
+    bad("gal", !galRaw || gal>0 ? "" : "Gallons is a number, or leave it empty."));
+  if(stopAt(firstBad)) return;
+  const btn=$("#send"); btn.disabled=true; btn.textContent="Sending…";
+  const data={t:T, at:Date.now(), day:DAY, kind:"fuel", truck:truckId(), amt:String(Math.round(amt*100)/100), gal:galRaw ? String(Math.round(gal*100)/100) : "", note:$("#note").value.trim().slice(0, 500), photo:PHOTO};
+  try{ await put(data); done(data); }catch(e){ failed(e, "Send receipt"); }
+}
+/* sent: what they sent; after a check-in, a receipt can follow; the same link works tomorrow */
+function done(x){
+  $("#h1").textContent="Thanks"+(LK.first ? ", "+LK.first : "")+"!";
+  $("#hi").textContent="";
+  const tk=(LK.trucks||[]).find(t=>t.id===x.truck), m=$("#main");
+  let said;
+  if(x.kind==="fuel") said='<p><b>Your receipt is in.</b></p><ul><li>'+esc((tk ? tk.u+": " : "")+money(x.amt)+(x.gal ? ", "+(+x.gal)+" gallons" : ""))+'</li></ul>';
+  else { const sv=x.stops.split(",").map(v=>+v||0), tot=sv.reduce((a, b)=>a+b, 0);
+    said='<p><b>You’re checked in for today.</b></p><ul><li>'+esc((tk ? tk.u+": " : "")+miles(x.odo)+" miles")+'</li><li>'+esc(x.trips+(x.trips>1 ? " routes" : " route")+", "+tot+(tot===1 ? " stop" : " stops"))+'</li>'
+      +(x.diesel ? '<li>'+esc("Diesel: about $"+(+x.amt).toLocaleString("en-US")+" asked for")+'</li>' : '')+'</ul>'; }
+  m.classList.add("fin");
+  m.innerHTML='<div class="fin-box" role="status">'+said+'<p class="again">Use this same link tomorrow morning.</p></div>'
+    +'<button type="button" class="next" id="next">'+(x.kind==="fuel" ? "Send another receipt" : "Filled up? Send the fuel receipt")+'</button>';
+  $("#next").addEventListener("click", ()=>{ MODE="fuel"; PHOTO=null; ASKED=""; draw(); window.scrollTo(0, 0); });
+  fitDone(); window.scrollTo(0, 0);
+}
+/* the thank-you in the middle of what's left of the screen under the dark top */
+function fitDone(){ const m=$("#main"); m.style.minHeight=m.classList.contains("fin") ? Math.max(240, innerHeight-$(".hd").offsetHeight+12)+"px" : ""; }
+addEventListener("resize", fitDone);
+start();
+</script>
+</body>
+</html>
