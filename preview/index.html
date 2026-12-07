@@ -3921,6 +3921,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.55.2",
+    "date": "2026-12-07",
+    "notes": [
+      "The bell no longer says an applicant sent documents when you've only asked them for documents. Each time you sent a documents request it showed a “sent documents online” line; now it only shows when they actually send something through the form."
+    ]
+  },
+  {
     "version": "1.55.1",
     "date": "2026-12-07",
     "notes": [
@@ -17207,9 +17214,11 @@ function nbWhen(t){
 function nbItems(){
   if(SANDBOX || !S || !Array.isArray(S.applicants) || !Array.isArray(S.checkins)) return [];
   const now=Date.now(), today=todayISO(), out=[], add=o=>out.push(o), on=k=>nbCfg(k).on==="1";
-  /* applicants: what they sent through their online form (the note the app keeps when it comes in) */
+  /* applicants: what they sent through their online form (the note the app keeps when it comes in: "Sent online: …"). (1.55.2) Only
+     that note: "Documents asked for by text", kept when you ask, is a docs note too, and the bell had said they'd sent documents
+     each time you asked (the owner: "what keeps triggering these notifications?") */
   if(on("app")) S.applicants.forEach(a=>(Array.isArray(a.log) ? a.log : []).forEach(l=>{
-    if(!l || l.type!=="docs" || String(l.id||"").charAt(0)!=="l" || now-(+l.t||0)>14*864e5) return;
+    if(!l || l.type!=="docs" || !/^Sent online:/.test(String(l.text||"")) || now-(+l.t||0)>14*864e5) return;
     const c=apDqCount(a), whole=c.n>0 && c.got>=c.n, signed=/background check form/.test(String(l.text||""));
     add({id:"app|"+a.id+"|"+l.id, k:"app", g:"app", tone:"g", icon:"fileCheck", at:+l.t,
       title:whole ? a.name+" sent all "+(c.n===1 ? "their document" : "their documents")+(signed ? " and signed the form" : "") : a.name+" sent "+(signed ? "the background form" : "documents")+" online",
