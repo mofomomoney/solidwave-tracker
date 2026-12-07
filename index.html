@@ -3596,6 +3596,9 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 @media (hover:hover){ .ap-dqt:hover{border-color:var(--green)} }
 /* (1.51) an applicant's online form link */
 .ap-lk{margin:10px 0 0;font-size:14px;color:var(--text-muted)}
+/* (1.51.1) what a tick means, and a form not linked */
+.ap-dqh{margin:0 0 10px;font-size:14px;color:var(--text-muted)}
+.ap-dqw{margin:0 0 10px;padding:8px 12px;border-radius:9px;background:var(--amber-soft);color:var(--amber);font-size:14px}
 </style>
 </head>
 <body>
@@ -3642,6 +3645,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.51.1",
+    "date": "2026-12-06",
+    "notes": [
+      "An applicant's documents list now says what a tick means (you have it) and that asking asks for everything not ticked; each says Received or not received yet, and the online form asks the background questions without setting up its link first. The links applicants get now open on solidwavelogistics.com."
+    ]
+  },
   {
     "version": "1.51.0",
     "date": "2026-12-06",
@@ -4471,7 +4481,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.51.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.51.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -13772,7 +13782,9 @@ const AP_DQ_DEF=["Social Security card", "CDL, front and back", "DOT medical car
 const AP_DQ_MSG="Hi {first},\n\nThanks for talking with me. To move forward, please send:\n{list}\n\nYou can reply with photos.\n\n{company}";
 function apDqCfg(){
   const x=setting("recruit")||{}, items=(Array.isArray(x.items) ? x.items : []).map(s=>String(s||"").trim()).filter(Boolean);
-  return {items:items.length ? items : AP_DQ_DEF, subject:String(x.subject||"").trim() || "Next step: your documents", msg:String(x.msg||"").trim() ? String(x.msg) : AP_DQ_MSG, form:String(x.form||"").trim()};
+  /* (1.51.1) SolidWave's own account has its form's link without pasting it (signed in; other accounts paste theirs) */
+  return {items:items.length ? items : AP_DQ_DEF, subject:String(x.subject||"").trim() || "Next step: your documents", msg:String(x.msg||"").trim() ? String(x.msg) : AP_DQ_MSG,
+    form:String(x.form||"").trim() || (CL.user && ownAccount() ? "https://solidwavelogistics.com/forms/background-check-authorization.pdf" : "")};
 }
 function apDqItems(){ const seen=new Set(); return apDqCfg().items.map(n=>({k:apQKey(n), name:n})).filter(i=>!seen.has(i.k) && !!seen.add(i.k)); }
 function apDq(a){ if(!a.dq || typeof a.dq!=="object" || Array.isArray(a.dq)) a.dq={}; return a.dq; }
@@ -13797,6 +13809,7 @@ function apDqMark(a, how){
 }
 function apDqSend(a, how){
   if(!a) return;
+  if(apDqCount(a).got>=apDqCount(a).n){ toast("You have all of "+a.name+"’s documents already. Untick one to ask for it again.", {long:true}); return; }
   const link=apLink(a), m=apDqText(a, link), tel=apTel(a);
   if(how==="text"){
     if(!tel){ toast("There’s no phone number for "+a.name+"."); return; }
@@ -13818,8 +13831,12 @@ function apDqTick(a, k){
 /* the list in an applicant's window: a round tick each, when it was asked for and came in, its file; asking by email or text */
 function vApDocs(a){
   const q=apDq(a), L=apDqItems(), c=apDqCount(a), tel=apTel(a), day=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"});
-  return '<h3>Documents <span class="ap-dqn">'+esc(c.asked ? c.got+" of "+c.n+" in" : "Not asked for yet")+'</span></h3><ul class="ap-dq">'
-    +L.map(i=>{ const x=q[i.k]||{}, d=apDqDoc(a, i.k), when=[x.req ? "Asked "+day(x.req) : "", x.got ? "In "+day(x.got) : ""].filter(Boolean).join(" · ");
+  const cf=apDqCfg(), noForm=!cf.form && L.some(i=>/background/i.test(i.name));
+  return '<h3>Documents <span class="ap-dqn">'+esc(c.asked ? c.got+" of "+c.n+" received" : "Not asked for yet")+'</span></h3>'
+    +'<p class="ap-dqh">'+esc("A tick means you have it. Ask by text or email asks for everything not ticked, with a link where they fill in the background form, sign it and add their photos.")+'</p>'
+    +(noForm ? '<p class="ap-dqw">'+esc("The background form isn’t linked yet, so the link only asks for photos. Add the form’s link in Change the list or message.")+'</p>' : '')
+    +'<ul class="ap-dq">'
+    +L.map(i=>{ const x=q[i.k]||{}, d=apDqDoc(a, i.k), when=x.got ? "Received "+day(x.got) : x.req ? "Asked "+day(x.req)+", not received yet" : "Not asked for yet";
       return '<li class="ap-dqi'+(x.got ? ' got' : '')+'"><button type="button" class="ap-dqt" data-act="ap-dqtick" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-pressed="'+!!x.got+'" aria-label="'+esc(i.name+(x.got ? ": in. Tap if it isn’t" : ": tap when it’s in"))+'">'+ic("check")+'</button>'
         +'<span class="ap-dqx"><span class="ap-dqnm">'+esc(i.name)+'</span>'+(when ? '<small>'+esc(when)+'</small>' : '')+'</span>'
         +(d ? '<button type="button" class="btn sm" data-act="ap-dqview" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("View "+i.name)+'">'+ic("eye")+'View</button>'
@@ -14028,6 +14045,10 @@ function pdfFillForm(bytes, vals, sig){
    into the account (users/<uid>/intake/<token>), and here the company's own background form is filled in with it (pdfFillForm), kept
    with them like any document, the photos too, and the list ticked. Then what they sent and the link are taken off the server ---------- */
 const FORM_URL="https://mofomomoney.github.io/solidwave-tracker/form.html";
+/* (1.51.1) SolidWave's own links open on its own website, so that's the address the applicant sees (the owner: "i cant have the website
+   name link at the top being mofomomoney.github.io how do we mask that or hide that??"); the same page, put there by the website's
+   tools/sync-hiring.js */
+function apFormUrl(){ return CL.user && ownAccount() ? "https://solidwavelogistics.com/hiring" : FORM_URL; }
 function apToken(){ const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", r=new Uint8Array(24); crypto.getRandomValues(r); return Array.from(r, b=>c[b%c.length]).join(""); }
 /* their link: one with more than a day left is used again; signed out (or the desktop app's practice), none */
 /* links are made only once the database is set to keep them (checked as the app starts: reading one that isn't there is allowed) */
@@ -14041,7 +14062,7 @@ function apLink(a){
   if(!lk){ lk={t:apToken(), exp:now+7*864e5}; a.lk=lk; touch(a); }
   const c=apDqCfg();
   try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "links", lk.t), {uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", company:coName(), brand:ownAccount() ? "solidwave" : "", items:c.items, form:c.form, exp:lk.exp}); b.commit().catch(()=>{}); }catch(err){ return ""; }
-  return FORM_URL+"?t="+lk.t;
+  return apFormUrl()+"?t="+lk.t;
 }
 function apLinkOpen(a){ return !!(a && a.lk && a.lk.t && +a.lk.exp>Date.now()); }
 
@@ -14269,7 +14290,7 @@ function apAct(a, el, ev){
     case "ap-bmail": apBulk("mail"); break;
     case "ap-bdel": apBulk("del"); break;
     case "ap-bdq": apBulk("dq"); break;
-    case "ap-lkcopy": if(ap && apLinkOpen(ap)) copyText(FORM_URL+"?t="+ap.lk.t, "link", el); break;
+    case "ap-lkcopy": if(ap && apLinkOpen(ap)) copyText(apFormUrl()+"?t="+ap.lk.t, "link", el); break;
     case "ap-dqtick": if(ap && el.dataset.k && keepForm()) apDqTick(ap, el.dataset.k); break;
     case "ap-dqadd": if(ap && el.dataset.k && keepForm()) apDqPick(ap, el.dataset.k); break;
     case "ap-dqview": { const d=ap ? apDqDoc(ap, el.dataset.k) : null; if(!d || !keepForm()) break; if(dialog.active) dialog.active.close(); save(); render(); openViewer(d); break; }
