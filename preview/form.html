@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Background authorization and documents</title>
+<!-- (1.51) the page an applicant opens from the link in the documents request (the owner, 2026-12-06: "on the website can they like
+     fill it out in a user friendly matter than when it submits it adds it on the form automatically. Should also be a place to sign
+     as well"). Their answers, signature and photos go straight to the company's own account in SolidWave Tracker, through their
+     personal link; the app fills in the company's background check form with them. Nothing is kept on this page or this phone. -->
+<style>
+:root{--navy:#001334;--accent:#0069EC;--accent-strong:#0046C2;--accent-soft:#E3EEFF;--text:#0B1730;--dim:#25344F;--muted:#4F607A;--line:#C9D4E2;--soft:#DFE6EF;--bg:#F4F6F9;--danger:#B91C1C;--green:#1F6B43;--green-soft:#E2F1E8;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans)}
+.hd{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 26px}
+.hd-in,.main{max-width:640px;margin:0 auto}
+.co{margin:0 0 6px;font-size:14px;font-weight:600;letter-spacing:.02em;color:#B4C4DC;text-transform:uppercase}
+h1{margin:0;font-size:24px;line-height:1.25}
+.sub{margin:8px 0 0;font-size:15px;color:#DCE6F5}
+.logo{display:block;height:38px;width:auto;max-width:70%;margin:0 0 16px}
+.sub2{margin:6px 0 0;font-size:17px;font-weight:600;color:#DCE6F5}
+.main{padding:0 16px 40px}
+.sheet{background:#fff;margin-top:-12px;border-radius:16px 16px 0 0;padding:6px 18px 24px;box-shadow:0 1px 2px rgba(0,19,52,.06)}
+section{padding:18px 0 6px;border-bottom:1px solid var(--soft)}
+section:last-of-type{border-bottom:0}
+h2{margin:0 0 4px;font-size:19px;line-height:1.3}
+.note{margin:0 0 14px;font-size:14.5px;color:var(--muted)}
+.f{display:block;margin:0 0 14px}
+.f > span{display:block;margin:0 0 6px;font-size:14.5px;font-weight:600;color:var(--dim)}
+.f > span b{color:var(--danger);font-weight:600}
+input[type=text],input[type=tel],input[type=email],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font:16px var(--sans);appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input:focus,select:focus,button:focus-visible,a:focus-visible,canvas:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.three{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 12px}
+@media (max-width:420px){ .three{grid-template-columns:1fr 1fr} .three .f:first-child{grid-column:1 / -1} }
+.err{display:block;margin-top:6px;font-size:14px;color:var(--danger)}
+.bad input,.bad select{border-color:var(--danger)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0 0 14px;padding:0}
+.chips legend{padding:0;margin:0 0 8px;font-size:14.5px;font-weight:600;color:var(--dim)}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:22px;background:#fff;font-size:16px}
+.chip input:checked + span{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+.chip input:focus-visible + span{box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+.read{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;color:var(--accent-strong);font-weight:600;text-decoration:none}
+.agree{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;font-size:15.5px}
+.agree input{width:22px;height:22px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--accent-strong)}
+.pad{position:relative;border:1.5px solid var(--line);border-radius:12px;background:#fff;touch-action:none}
+.pad canvas{display:block;width:100%;height:190px;border-radius:12px;cursor:crosshair}
+.pad .hint{position:absolute;left:16px;right:16px;bottom:44px;border-top:1.5px solid var(--line);padding-top:6px;font-size:13.5px;color:var(--muted);pointer-events:none}
+.pad.signed .hint span{visibility:hidden}
+.padb{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px;font-size:14px;color:var(--muted)}
+.lnk{min-height:40px;padding:0 6px;border:0;background:none;color:var(--accent-strong);font:600 15px var(--sans);cursor:pointer}
+.docs{list-style:none;margin:0 0 6px;padding:0}
+.doc{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-top:1px solid var(--soft)}
+.doc:first-child{border-top:0}
+.doc .nm{flex:1 1 auto;min-width:0}
+.doc .nm small{display:block;color:var(--muted);font-size:13.5px}
+.thumb{width:52px;height:52px;flex:0 0 auto;border-radius:8px;object-fit:cover;background:var(--soft)}
+.add{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font:600 15px var(--sans);cursor:pointer;white-space:nowrap}
+.add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.add:focus-within{box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+.send{width:100%;min-height:54px;margin:18px 0 8px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:700 17px var(--sans);cursor:pointer}
+.send[disabled]{opacity:.6;cursor:default}
+.fine{margin:0;font-size:13.5px;color:var(--muted);text-align:center}
+.box{margin:18px 0 0;padding:16px;border-radius:12px;background:#fff;font-size:16px}
+.box.ok{border:1.5px solid var(--green);background:var(--green-soft);color:var(--green)}
+.box.no{border:1.5px solid var(--danger);background:#FBE8E8;color:var(--danger)}
+.top-err{margin:12px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:700px){ .hd{padding:34px 20px 40px} h1{font-size:30px} .logo{height:46px} .sheet{padding:10px 32px 28px;margin-top:-18px} }
+</style>
+</head>
+<body>
+<header class="hd"><div class="hd-in"><img class="logo" id="logo" src="../brand/logo-dark.png" alt="SolidWave Logistics" hidden><p class="co" id="co"></p>
+<h1 id="h1">Glad you’re here</h1><p class="sub2">Background authorization and documents</p><p class="sub" id="hi">Opening…</p></div></header>
+<main class="main"><div class="sheet" id="main" aria-live="polite"></div></main>
+<script src="vendor/firebase.js"></script>
+<script>
+"use strict";
+window.__formDemo=true;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
+const P=new URLSearchParams(location.search), T=(P.get("t")||"").replace(/[^A-Za-z0-9]/g, "").slice(0, 40), DEMO=!!window.__formDemo || P.get("demo")==="1";
+const STATES="AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+let LK=null, db=null;
+const SIG={w:0, h:0, s:[]}, PH={};   /* the signature's strokes; the photos picked, by document */
+function keyOf(n){ return String(n||"").trim().toLowerCase().replace(/\s+/g, " "); }
+function slug(s){ return keyOf(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "doc"; }
+function stop(msg){ $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
+async function start(){
+  if(DEMO){ LK={uid:"demo", first:"Pat", company:"SolidWave Logistics", brand:"solidwave", form:"#", exp:Date.now()+864e5,
+    items:["Social Security card", "CDL, front and back", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"]}; return show(); }
+  if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
+  try{
+    const app=FB.initializeApp(FIREBASE_CONFIG, "form"); db=FB.initializeFirestore(app, {});
+    LK=await new Promise((ok, no)=>{ const un=FB.onSnapshot(FB.doc(db, "links", T), s=>{ un(); ok(s.exists() ? s.data() : null); }, no); });
+  }catch(e){ return stop("This page couldn’t open. Check your signal, then open the link again."); }
+  if(!LK) return stop("This link was already used or isn’t good anymore. Ask for a new one.");
+  if(!(+LK.exp>Date.now())) return stop("This link has expired. Ask for a new one.");
+  show();
+}
+function field(id, label, html, req, extra){ return '<label class="f'+(extra||"")+'" id="f-'+id+'"><span>'+esc(label)+(req ? ' <b aria-hidden="true">*</b>' : '')+'</span>'+html+'<span class="err" id="e-'+id+'" hidden></span></label>'; }
+function inp(id, type, attrs){ return '<input id="'+id+'" name="'+id+'" type="'+type+'" '+(attrs||"")+' aria-describedby="e-'+id+'">'; }
+function stateSel(id){ return '<select id="'+id+'" name="'+id+'" aria-describedby="e-'+id+'"><option value="">Pick</option>'+STATES.map(s=>'<option>'+s+'</option>').join("")+'</select>'; }
+function show(){
+  const co=LK.company||"the company", items=(LK.items||[]).filter(n=>!/background/i.test(n)), bg=!!LK.form;
+  /* (the owner: "At the top in the form I need the header to be Glad you're here {first name}. Sub header: background authorization and
+     documents. Solidwave logo somewhere") the company's logo when the link comes from SolidWave's own account, else its name */
+  if(LK.brand==="solidwave") $("#logo").hidden=false; else $("#co").textContent=LK.company||"";
+  $("#h1").textContent="Glad you’re here"+(LK.first ? ", "+LK.first : "");
+  $("#hi").textContent="It takes about 5 minutes. What you send goes straight to "+co+" over a secure connection.";
+  let h='<form id="F" novalidate>';
+  if(bg) h+='<section><h2>About you</h2><p class="note">As on your driver’s license.</p>'
+    +'<fieldset class="chips"><legend>I’m applying as</legend>'+["Driver", "Helper", "Owner"].map((r, i)=>'<label class="chip"><input type="radio" name="role" value="'+r.toLowerCase()+'"'+(i===0 ? ' checked' : '')+'><span>'+r+'</span></label>').join("")+'</fieldset>'
+    +field("name", "Full name", inp("name", "text", 'autocomplete="name" autocapitalize="words"'), true)
+    +'<div class="two">'+field("phone", "Phone", inp("phone", "tel", 'autocomplete="tel" inputmode="tel"'), true)+field("email", "Email", inp("email", "email", 'autocomplete="email" autocapitalize="off" spellcheck="false"'), true)+'</div></section>'
+    +'<section><h2>Your address</h2>'+field("address", "Street address", inp("address", "text", 'autocomplete="street-address"'), true)
+    +'<div class="three">'+field("city", "City", inp("city", "text", 'autocomplete="address-level2"'), true)+field("state", "State", stateSel("state"), true)+field("zip", "ZIP", inp("zip", "text", 'inputmode="numeric" autocomplete="postal-code" maxlength="10"'), true)+'</div></section>'
+    +'<section><h2>For the background check</h2><p class="note">Only '+esc(co)+' sees these.</p>'
+    +'<div class="two">'+field("dob", "Date of birth", inp("dob", "date", 'autocomplete="bday" max="'+new Date().toISOString().slice(0, 10)+'"'), true)+field("ssn", "Social Security number", inp("ssn", "text", 'inputmode="numeric" autocomplete="off" maxlength="11" placeholder="###-##-####"'), true)+'</div>'
+    +'<div class="two">'+field("dl", "Driver’s license number", inp("dl", "text", 'autocomplete="off" autocapitalize="characters" spellcheck="false"'), true)+field("dlState", "State that issued it", stateSel("dlState"), true)+'</div></section>'
+    +'<section><h2>Read and sign</h2><p class="note">'+esc(co)+' and its customer will run a background check and a driving record check. Read the authorization before you sign.</p>'
+    +(LK.form && LK.form!=="#" ? '<a class="read" href="'+esc(LK.form)+'" target="_blank" rel="noopener">Read the authorization (PDF)</a>' : '<span class="read">Read the authorization (PDF)</span>')
+    +'<label class="agree" id="f-agree"><input type="checkbox" id="agree" aria-describedby="e-agree"><span>I’ve read the authorization, and I agree to it.</span></label><span class="err" id="e-agree" hidden></span>'
+    +'<div class="pad" id="pad"><canvas id="sig" aria-label="Sign here with your finger" role="img"></canvas><div class="hint"><span>Sign above the line with your finger</span></div></div>'
+    +'<div class="padb"><span id="today"></span><button type="button" class="lnk" id="clear">Clear the signature</button></div><span class="err" id="e-sig" hidden></span></section>';
+  if(items.length) h+='<section><h2>Your documents</h2><p class="note">Take a clear photo of each one, or pick one you have.</p><ul class="docs">'
+    +items.flatMap(n=>/front and back/i.test(n) ? [[n, 0, n.replace(/,?\s*front and back/i, "")+": front"], [n, 1, n.replace(/,?\s*front and back/i, "")+": back"]] : [[n, 0, n]]).map(([n, i, label])=>{ const id="p-"+slug(n)+"-"+i;
+      return '<li class="doc"><img class="thumb" id="t-'+id+'" alt="" hidden><span class="nm">'+esc(label)+'<small id="s-'+id+'">No photo yet</small></span>'
+        +'<label class="add"><span id="b-'+id+'">Add photo</span><input type="file" accept="image/*" data-k="'+esc(keyOf(n))+'" data-i="'+i+'" data-n="'+esc(label)+'" data-id="'+id+'" aria-label="'+esc("Add a photo: "+label)+'"></label></li>'; }).join("")+'</ul></section>';
+  h+='<div class="err top-err" id="e-all" role="alert" hidden></div><button type="submit" class="send" id="send">Send to '+esc(co)+'</button>'
+    +'<p class="fine">'+(bg ? "By sending, your typed answers and your signature are your electronic signature on the authorization." : "Your photos go only to "+esc(co)+".")+'</p></form>';
+  $("#main").innerHTML=h;
+  if(bg){ padStart(); $("#today").textContent="Signed today, "+new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); }
+  $("#F").addEventListener("submit", ev=>{ ev.preventDefault(); send(); });
+  $$('input[type=file]').forEach(x=>x.addEventListener("change", ()=>pick(x)));
+  const ssn=$("#ssn"); if(ssn) ssn.addEventListener("input", ()=>{ const d=ssn.value.replace(/\D/g, "").slice(0, 9); ssn.value=d.length>5 ? d.slice(0, 3)+"-"+d.slice(3, 5)+"-"+d.slice(5) : d.length>3 ? d.slice(0, 3)+"-"+d.slice(3) : d; });
+}
+/* the signing box: each stroke of the finger (or mouse), kept as points in the box's own size */
+function padStart(){
+  const c=$("#sig"), pad=$("#pad"), x=c.getContext("2d");
+  const fit=()=>{ const r=c.getBoundingClientRect(), k=window.devicePixelRatio||1; c.width=Math.round(r.width*k); c.height=Math.round(r.height*k); x.setTransform(k, 0, 0, k, 0, 0); SIG.w=Math.round(r.width); SIG.h=Math.round(r.height); redraw(); };
+  const redraw=()=>{ x.clearRect(0, 0, c.width, c.height); x.strokeStyle="#122244"; x.lineWidth=2.6; x.lineCap="round"; x.lineJoin="round";
+    SIG.s.forEach(st=>{ x.beginPath(); x.moveTo(st[0], st[1]); if(st.length<4) x.lineTo(st[0]+0.5, st[1]); for(let i=2; i+1<st.length; i+=2) x.lineTo(st[i], st[i+1]); x.stroke(); }); pad.classList.toggle("signed", SIG.s.length>0); };
+  let cur=null;
+  const at=ev=>{ const r=c.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(r.width, ev.clientX-r.left))), Math.round(Math.max(0, Math.min(r.height, ev.clientY-r.top)))]; };
+  c.addEventListener("pointerdown", ev=>{ ev.preventDefault(); c.setPointerCapture(ev.pointerId); cur=at(ev); SIG.s.push(cur); redraw(); });
+  c.addEventListener("pointermove", ev=>{ if(!cur) return; ev.preventDefault(); const p=at(ev), n=cur.length; if(Math.abs(p[0]-cur[n-2])+Math.abs(p[1]-cur[n-1])<2) return; cur.push(p[0], p[1]); redraw(); });
+  const end=()=>{ cur=null; const e=$("#e-sig"); if(SIG.s.length && e) e.hidden=true; };
+  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+  $("#clear").addEventListener("click", ()=>{ SIG.s.length=0; redraw(); });
+  addEventListener("resize", ()=>{ const w=SIG.w; fit(); if(w && SIG.w!==w && SIG.s.length){ const k=SIG.w/w; SIG.s=SIG.s.map(st=>st.map((v, i)=>i%2 ? v : Math.round(v*k))); redraw(); } });
+  fit();
+}
+/* a photo picked: made smaller (a long side of 1600) and kept here until it's sent */
+async function pick(inp){
+  const f=inp.files && inp.files[0], id=inp.dataset.id; if(!f) return;
+  const s=$("#s-"+id), t=$("#t-"+id), b=$("#b-"+id);
+  s.textContent="Getting it ready…";
+  try{
+    const url=URL.createObjectURL(f), img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
+    const k=Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const data=c.toDataURL("image/jpeg", 0.82); PH[id]={k:inp.dataset.k, i:+inp.dataset.i, name:inp.dataset.n, b64:data.split(",")[1]};
+    t.src=data; t.hidden=false; s.textContent="Photo added"; b.textContent="Change";
+  }catch(e){ s.textContent="That picture couldn’t be read. Try another."; }
+  inp.value="";
+}
+function bad(id, msg){ const f=$("#f-"+id), e=$("#e-"+id); if(f) f.classList.toggle("bad", !!msg); if(e){ e.textContent=msg||""; e.hidden=!msg; } return msg ? id : ""; }
+async function send(){
+  const v=id=>{ const x=$("#"+id); return x ? x.value.trim() : ""; }, bg=!!LK.form, firstBad=[];
+  if(bg){
+    const ph=v("phone").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""), ssn=v("ssn").replace(/\D/g, ""), dob=v("dob");
+    firstBad.push(bad("name", v("name") ? "" : "Your full name, please."), bad("phone", ph.length===10 ? "" : "A phone number has 10 digits."),
+      /* (the owner: "Email is a required field") */
+      bad("email", !v("email") ? "Your email, please." : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email")) ? "" : "That email doesn’t look right."),
+      bad("address", v("address") ? "" : "Your street address, please."), bad("city", v("city") ? "" : "Your city."), bad("state", v("state") ? "" : "Pick your state."),
+      bad("zip", /^\d{5}(-?\d{4})?$/.test(v("zip")) ? "" : "A ZIP has 5 digits."), bad("dob", /^\d{4}-\d\d-\d\d$/.test(dob) && dob<new Date().toISOString().slice(0, 10) ? "" : "Your date of birth, please."),
+      bad("ssn", ssn.length===9 ? "" : "A Social Security number has 9 digits."), bad("dl", v("dl") ? "" : "Your driver’s license number, please."), bad("dlState", v("dlState") ? "" : "Pick the state that issued it."),
+      bad("agree", $("#agree").checked ? "" : "Tick this to agree to the authorization."));
+    const se=$("#e-sig"); if(!SIG.s.length){ se.textContent="Sign in the box with your finger."; se.hidden=false; firstBad.push("sig"); } else se.hidden=true;
+  }
+  const first=firstBad.find(Boolean), all=$("#e-all");
+  if(!bg && !Object.keys(PH).length){ all.textContent="Add at least one photo."; all.hidden=false; return; }
+  if(first){ all.textContent="Fix what’s marked in red, then send again."; all.hidden=false; const el=$("#"+(first==="sig" ? "sig" : first)); if(el){ el.focus({preventScroll:true}); el.scrollIntoView({block:"center", behavior:"smooth"}); } return; }
+  all.hidden=true;
+  const now=new Date(), pad2=n=>String(n).padStart(2, "0"), d=v("dob");
+  const data=bg ? {role:($('input[name="role"]:checked')||{}).value||"driver", name:v("name"), phone:v("phone"), email:v("email"), address:v("address"), city:v("city"), state:v("state"), zip:v("zip"),
+    dob:d ? d.slice(5, 7)+"/"+d.slice(8, 10)+"/"+d.slice(0, 4) : "", ssn:v("ssn"), dl:v("dl").toUpperCase(), dlState:v("dlState"), date:pad2(now.getMonth()+1)+"/"+pad2(now.getDate())+"/"+now.getFullYear()} : {};
+  const btn=$("#send"); btn.disabled=true; btn.textContent="Sending…";
+  try{
+    if(DEMO){ await new Promise(r=>setTimeout(r, 600)); return done(); }
+    const b=FB.writeBatch(db), files=[];
+    Object.keys(PH).forEach(id=>{ const p=PH[id], parts=[]; for(let i=0; i<p.b64.length; i+=900000) parts.push(p.b64.slice(i, i+900000));
+      parts.forEach((d, n)=>b.set(FB.doc(db, "users", LK.uid, "intake", T, "parts", slug(p.k)+"-"+p.i+"-"+n), {k:p.k, i:p.i, n:n, d:d}));
+      files.push({k:p.k, i:p.i, c:parts.length, name:p.name}); });
+    b.set(FB.doc(db, "users", LK.uid, "intake", T), {at:Date.now(), data:data, sig:bg ? JSON.stringify(SIG) : "", files:files});
+    await b.commit();
+    done();
+  }catch(e){
+    btn.disabled=false; btn.textContent="Send to "+(LK.company||"the company");
+    all.textContent=/permission/i.test(String(e && (e.code || e.message))) ? "This link was already used or isn’t good anymore. Ask for a new one." : "It didn’t go through. Check your signal and tap Send again.";
+    all.hidden=false;
+  }
+}
+/* sent ("When they submit. Thank them and say we will be in contact with you shortly regarding the status of your hiring") */
+function done(){
+  $("#h1").textContent="Thank you"+(LK.first ? ", "+LK.first : "")+"!";
+  $("#hi").textContent="";
+  $("#main").innerHTML='<div class="box ok" role="status"><b>We received everything you sent.</b> We will be in contact with you shortly regarding the status of your hiring. You can close this page.</div>';
+  window.scrollTo(0, 0);
+}
+start();
+</script>
+</body>
+</html>

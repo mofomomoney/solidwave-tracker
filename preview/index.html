@@ -3594,6 +3594,8 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 .ap-tag.in{background:var(--green-soft);color:var(--green)}
 .ap-dqq .fhelp{margin-top:6px}
 @media (hover:hover){ .ap-dqt:hover{border-color:var(--green)} }
+/* (1.51) an applicant's online form link */
+.ap-lk{margin:10px 0 0;font-size:14px;color:var(--text-muted)}
 </style>
 </head>
 <body>
@@ -3638,6 +3640,15 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.51.0",
+    "date": "2026-12-06",
+    "notes": [
+      "Asking an applicant for their documents now sends them a personal link: on their phone they type their details, sign with a finger and add photos of their documents.",
+      "What they send comes into the app by itself: your background check form filled in and signed, their photos with their documents, and their list ticked off.",
+      "Each link works for 7 days and only for them; their Social Security number and license stay on the signed form, kept in your account."
+    ]
+  },
   {
     "version": "1.50.0",
     "date": "2026-12-06",
@@ -5537,7 +5548,8 @@ function migrate(d){
       if(["", "no", "lead"].indexOf(x.st)<0) x.st=""; x.qa=x.qa.filter(q=>Array.isArray(q)).map(q=>[String(q[0]==null ? "" : q[0]), String(q[1]==null ? "" : q[1]), String(q[2]==null ? "" : q[2])]);
       x.calls=x.calls.filter(c=>c && typeof c==="object" && +c.t>0).map(c=>({t:+c.t, res:String(c.res||""), note:String(c.note||"")}));
       x.log=x.log.filter(l=>l && typeof l==="object" && +l.t>0).map(l=>Object.assign(l, {t:+l.t, text:String(l.text||"")}));
-      if(!x.dq || typeof x.dq!=="object" || Array.isArray(x.dq)) x.dq={}; });
+      if(!x.dq || typeof x.dq!=="object" || Array.isArray(x.dq)) x.dq={};
+      if(x.lk!=null && (typeof x.lk!=="object" || typeof x.lk.t!=="string" || !(+x.lk.exp>0))) delete x.lk; });
     d.settlements.forEach(x=>{ if(x.esc!=null){ if(typeof x.esc!=="object" || Array.isArray(x.esc)) delete x.esc; else { const o={}; Object.keys(x.esc).forEach(k=>{ o[k]=cents(x.esc[k]); }); x.esc=o; } }
       /* (1.40) the escrow split's history, the times each line's amount was asked for, and each line's checks: verified (v), worked out
          from its total (s), from an earlier period (pp), and the changes to its amount (log) */
@@ -6010,6 +6022,8 @@ function startSync(user){
   CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("records")), {includeMetadataChanges:true}, onRecords, cloudFail));
   CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("photos")), onPhotos, cloudFail));
   CL.unsub.push(FB.onSnapshot(FB.doc(CL.db, ...at("meta", "app")), onMeta, cloudFail));
+  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("intake")), apIntakeSnap, ()=>{}));   /* (1.51) the online form */
+  apLinksCheck();
 }
 /* signed out: drop this person's data from the screen (it stays in their account) */
 function stopSync(){
@@ -6320,7 +6334,7 @@ function allIssues(){ return TYPES.reduce((n,t)=>n+issuesOfType(t), 0)+storeIssu
 
 function isEmpty(){ return !S.stores.length && !S.routes.length && !S.drivers.length && !S.trucks.length; }
 
-function render(){ MNC=null; renderRail(); renderTop(); renderPage(); noteTopHeight(); apPending(); }
+function render(){ MNC=null; renderRail(); renderTop(); renderPage(); noteTopHeight(); apPending(); apIntakeRetry(); }
 
 function renderRail(){
   /* Operations first: the command center for the day (2026-11-26) */
@@ -13968,9 +13982,10 @@ function apDqCount(a){ const q=apDq(a), L=apDqItems(); return {got:L.filter(i=>q
 function apDqState(a){ const c=apDqCount(a); return !c.asked ? "none" : c.got>=c.n ? "in" : "wait"; }
 function apDqDoc(a, k){ const x=apDq(a)[k]; return x && x.doc ? docById(x.doc) : null; }
 /* the message: their first name, the documents still to come (all of them the first time), the form (its link, or attached by hand), the company */
-function apDqText(a){
+function apDqText(a, link){
   const c=apDqCfg(), q=a ? apDq(a) : {}, L=apDqItems(), miss=L.filter(i=>!(q[i.k] && q[i.k].got)), items=miss.length ? miss : L;
-  const list=items.map((i, n)=>(n+1)+". "+i.name+(/background/i.test(i.name) ? (c.form ? ". The form: "+c.form : " (the form is attached)") : "")).join("\n");
+  const list=items.map((i, n)=>(n+1)+". "+i.name+(/background/i.test(i.name) && !link ? (c.form ? ". The form: "+c.form : " (the form is attached)") : "")).join("\n")
+    +(link ? "\n\n"+(c.form ? "Fill out the background form, sign it and add your photos, all on your phone, here:" : "Add your photos on your phone here:")+"\n"+link : "");
   const first=a ? String(a.name||"").trim().split(/\s+/)[0] : "";
   return {subject:c.subject, body:c.msg.replace(/\{first\}/g, first||"there").replace(/\{list\}/g, list).replace(/\{company\}/g, coName()).replace(/\n{3,}/g, "\n\n").trim()+"\n"};
 }
@@ -13983,7 +13998,7 @@ function apDqMark(a, how){
 }
 function apDqSend(a, how){
   if(!a) return;
-  const m=apDqText(a), tel=apTel(a);
+  const link=apLink(a), m=apDqText(a, link), tel=apTel(a);
   if(how==="text"){
     if(!tel){ toast("There’s no phone number for "+a.name+"."); return; }
     apDqMark(a, "text"); save();
@@ -14012,7 +14027,8 @@ function vApDocs(a){
           : '<button type="button" class="btn sm" data-act="ap-dqadd" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Add "+i.name)+'">'+ic("upload")+'Add</button>')+'</li>'; }).join("")+'</ul>'
     +'<div class="ap-dqb">'+(a.email ? '<button type="button" class="btn" data-act="ap-dqmail" data-v="'+a.id+'">'+ic("mail")+(c.asked ? "Ask again by email" : "Ask by email")+'</button>' : '')
     +(tel ? '<button type="button" class="btn phone-only" data-act="ap-dqsms" data-v="'+a.id+'">'+ic("chat")+(c.asked ? "Ask again by text" : "Ask by text")+'</button>' : '')
-    +'<button type="button" class="hlink" data-act="ap-dqset" data-v="'+a.id+'">Change the list or message</button></div>';
+    +'<button type="button" class="hlink" data-act="ap-dqset" data-v="'+a.id+'">Change the list or message</button></div>'
+    +(apLinkOpen(a) ? '<p class="ap-lk">'+esc("Their online form is open until "+fmtDay(isoOf(new Date(+a.lk.exp)), {month:"short", day:"numeric"})+".")+' <button type="button" class="hlink" data-act="ap-lkcopy" data-v="'+a.id+'">Copy the link</button></p>' : '');
 }
 function apDqRedraw(a){ const el=$("#apDq"); if(el && a && dialog.active && dialog.active.kind==="ap-ap") el.innerHTML=vApDocs(a); }
 /* their folder in Documents: Recruitment › their name, made with their first file */
@@ -14085,6 +14101,212 @@ function apDqSettings(then){
       return ()=>toast("Saved: the documents and the message");
     }});
 }
+
+/* ---------- (1.51) filling in a fillable PDF form, in the app itself (no outside tool): the boxes it names are found by their names
+   ("Full Name", "Date of Birth", "Social Security Number"…), the answers are written on the page in Helvetica where the boxes are
+   (the boxes filled are taken off, so nothing can be typed over them), a tick box picked is ticked, and a signature picture goes on
+   the signature line. The original file is kept as it is: the changes are added at its end, the way PDF editors save ---------- */
+const PDF_HELV=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function pdfTextW(s, size){ let w=0; for(const ch of String(s)){ const c=ch.charCodeAt(0); w+=(c>=32 && c<=126 ? PDF_HELV[c-32] : 556); } return w*size/1000; }
+function pdfStr(s){ return "("+String(s).replace(/[^\x20-\x7e]/g, "?").replace(/([()\\])/g, "\\$1")+")"; }
+/* what a box is for, from its name */
+function pdfFieldKey(name){
+  const n=String(name||"").toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+  if(/sign/.test(n)) return "sign";
+  if(/birth|\bdob\b/.test(n)) return "dob";
+  if(/social|\bssn\b/.test(n)) return "ssn";
+  if(/issuing/.test(n)) return "dlState";
+  if(/licen[cs]e|\bdl\b|id number/.test(n)) return "dl";
+  if(/e ?mail/.test(n)) return "email";
+  if(/phone|cell|mobile/.test(n)) return "phone";
+  if(/^(full )?name$|applicant name|^name /.test(n)) return "name";
+  if(/address|street/.test(n)) return "address";
+  if(/^city/.test(n)) return "city";
+  if(/^state$/.test(n)) return "state";
+  if(/zip|postal/.test(n)) return "zip";
+  if(/^date$|date signed|signature date|^today/.test(n)) return "date";
+  if(/^(owner|driver|helper)$/.test(n)) return "role:"+n;
+  return "";
+}
+/* bytes in, bytes out. vals: name, email, phone, address, city, state, zip, dob, ssn, dl, dlState, date, role ("driver"…);
+   sig: {jpg: the signature as JPEG bytes, w, h} or null */
+function pdfFillForm(bytes, vals, sig){
+  const L=bytes.length; let s=""; for(let i=0; i<L; i+=32768) s+=String.fromCharCode.apply(null, bytes.subarray(i, Math.min(L, i+32768)));
+  const objs={}, re=/(\d+)\s+0\s+obj\b([\s\S]*?)\bendobj/g; let m;
+  while((m=re.exec(s))) objs[m[1]]=m[2];   /* the last of each number is the one in use */
+  const sx=s.lastIndexOf("startxref"), prev=+((s.slice(sx).match(/startxref\s+(\d+)/)||[])[1]);
+  const tr=s.lastIndexOf("trailer"), trailer=tr>=0 ? s.slice(tr, sx) : "";
+  const size=+((trailer.match(/\/Size\s+(\d+)/)||[])[1]), root=(trailer.match(/\/Root\s+(\d+)\s+0\s+R/)||[])[1], id=(trailer.match(/\/ID\s*\[[^\]]*\]/)||[""])[0];
+  if(!prev || !size || !root || !objs[root]) throw new Error("This PDF can’t be filled in here.");
+  const dictOf=t=>t.replace(/\bstream[\s\S]*$/, "");
+  const pageNum=Object.keys(objs).find(n=>/\/Type\s*\/Page(?![a-z])/.test(dictOf(objs[n])));
+  if(!pageNum) throw new Error("No page in this PDF.");
+  const page=dictOf(objs[pageNum]);
+  /* the boxes on the page */
+  const annRefs=((page.match(/\/Annots\s*\[([^\]]*)\]/)||[])[1]||"").match(/\d+\s+0\s+R/g)||[];
+  const fields=annRefs.map(r=>{ const n=r.split(/\s+/)[0], t=dictOf(objs[n]||""); const nm=(t.match(/\/T\s*\(((?:[^()\\]|\\.)*)\)/)||[])[1];
+    const rect=((t.match(/\/Rect\s*\[([^\]]*)\]/)||[])[1]||"").trim().split(/\s+/).map(Number);
+    return {n:n, t:t, name:nm||"", key:pdfFieldKey(nm), ft:(t.match(/\/FT\s*\/(\w+)/)||[])[1]||"", rect:rect, v:(t.match(/\/V\s*\(((?:[^()\\]|\\.)*)\)/)||[])[1]||""}; });
+  const MB=((page.match(/\/MediaBox\s*\[([^\]]*)\]/)||[])[1]||"0 0 612 792").trim().split(/\s+/).map(Number), W=MB[2]||612, H=MB[3]||792;
+  /* the text: each box we have an answer for, and no answer of its own already */
+  let draw="", gone=new Set(), objsOut=[], next=size;
+  fields.forEach(f=>{
+    if(f.ft!=="Tx" || !f.key || f.key==="sign" || f.v || f.rect.length<4) return;
+    const val=String(vals[f.key]||"").trim(); if(!val) return;
+    const x1=Math.min(f.rect[0], f.rect[2]), y1=Math.min(f.rect[1], f.rect[3]), w=Math.abs(f.rect[2]-f.rect[0]), h=Math.abs(f.rect[3]-f.rect[1]);
+    let size=Math.min(10, Math.max(6, h-3)); while(size>6 && pdfTextW(val, size)>w-4) size-=0.5;
+    draw+="BT /F1 "+size+" Tf 0 g "+(x1+2).toFixed(2)+" "+(y1+Math.max(2, (h-size*0.72)/2)).toFixed(2)+" Td "+pdfStr(val)+" Tj ET\n";
+    gone.add(f.n);
+  });
+  /* the signature: on a signature box if there is one, else on the line left of Date, from the page's margin */
+  /* the signature, drawn as the strokes made with a finger (sig: {w, h, s:[[x, y, x, y…]…]} in the signing box's own size), so it's
+     sharp and has no background to cover the words around it */
+  if(sig && sig.w && sig.h && Array.isArray(sig.s) && sig.s.length){
+    const sb=fields.find(f=>f.key==="sign" && f.rect.length===4), df=fields.find(f=>f.key==="date" && f.rect.length===4);
+    let bx;
+    if(sb) bx=[Math.min(sb.rect[0], sb.rect[2]), Math.min(sb.rect[1], sb.rect[3]), Math.abs(sb.rect[2]-sb.rect[0]), Math.max(18, Math.abs(sb.rect[3]-sb.rect[1]))];
+    else if(df){
+      const R=fields.filter(f=>f.rect.length===4), right=Math.max(...R.map(f=>Math.max(f.rect[0], f.rect[2]))), left=Math.max(24, W-right), y=Math.min(df.rect[1], df.rect[3]);
+      /* up to the row above, never over its words */
+      const above=R.map(f=>Math.min(f.rect[1], f.rect[3])).filter(v=>v>Math.max(df.rect[1], df.rect[3])), room=above.length ? Math.min(...above)-y-4 : 30;
+      bx=[left+4, y+1, Math.max(60, Math.min(df.rect[0], df.rect[2])-left-18), Math.max(14, Math.min(30, room))];
+    }
+    if(bx){
+      const k=Math.min(bx[2]/sig.w, bx[3]/sig.h), px=v=>(bx[0]+v*k).toFixed(2), py=v=>(bx[1]+(sig.h-v)*k).toFixed(2);
+      draw+="q 0.07 0.13 0.27 RG "+Math.max(0.8, Math.min(1.6, 3*k)).toFixed(2)+" w 1 J 1 j\n";
+      sig.s.forEach(st=>{ if(!Array.isArray(st) || st.length<2) return; let p=px(st[0])+" "+py(st[1])+" m";
+        if(st.length<4) p+=" "+px(st[0]+0.5)+" "+py(st[1])+" l"; for(let i=2; i+1<st.length; i+=2) p+=" "+px(st[i])+" "+py(st[i+1])+" l"; draw+=p+" S\n"; });
+      draw+="Q\n";
+      if(sb) gone.add(sb.n);
+    }
+  }
+  /* the tick boxes: the one picked on, the others off */
+  const role=String(vals.role||"").toLowerCase();
+  const boxes=fields.filter(f=>f.ft==="Btn" && /^role:/.test(f.key));
+  const parts=[], add=x=>parts.push(typeof x==="string" ? Uint8Array.from(x, c=>c.charCodeAt(0)&255) : x);
+  let pos=L+1; const at={}, put=(n, body)=>{ at[n]=pos; const head=n+" 0 obj\n"; add(head); pos+=head.length; if(typeof body==="string"){ add(body); pos+=body.length; } else body.forEach(b=>{ add(b); pos+=(typeof b==="string" ? b.length : b.length); }); add("\nendobj\n"); pos+=8; };
+  add("\n");
+  if(role && boxes.length) boxes.forEach(f=>{
+    const on=(f.t.match(/\/AP\s*<<\s*\/N\s*<<([^>]*)>>/)||[])[1]||"", onName=((on.match(/\/(\w+)\s+\d+\s+0\s+R/g)||[]).map(x=>x.match(/\/(\w+)/)[1]).find(x=>x!=="Off"))||"Yes", pick=f.key==="role:"+role;
+    let t=f.t.replace(/\/AS\s*\/\w+/, "/AS/"+(pick ? onName : "Off")).replace(/\/V\s*\/\w+/, "/V/"+(pick ? onName : "Off"));
+    if(!/\/AS\s*\//.test(t)) t=t.replace(/>>\s*$/, "/AS/"+(pick ? onName : "Off")+">>");
+    put(f.n, t.trim());
+  });
+  if(draw){
+    const xo=next++, cs=next++, q0=next++, resNum=(page.match(/\/Resources\s+(\d+)\s+0\s+R/)||[])[1];
+    const body="q\n"+draw+"Q\n";
+    put(xo, "<</Type/XObject/Subtype/Form/BBox[0 0 "+W+" "+H+"]/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>>>>>/Length "+body.length+">>\nstream\n"+body+"endstream");
+    const c1="Q\nq /FillSig Do Q\n"; put(cs, "<</Length "+c1.length+">>\nstream\n"+c1+"endstream");
+    put(q0, "<</Length 2>>\nstream\nq\nendstream");
+    /* the page's own resources get the overlay (a reference: that object; written in the page: there) */
+    const addXo=d=>/\/XObject\s*<</.test(d) ? d.replace(/\/XObject\s*<</, "/XObject<</FillSig "+xo+" 0 R ") : d.replace(/^\s*<</, "<</XObject<</FillSig "+xo+" 0 R>>");
+    let pg=page.trim();
+    if(resNum && objs[resNum] && !/\bstream\b/.test(objs[resNum])) put(resNum, addXo(dictOf(objs[resNum]).trim()));
+    else if(/\/Resources\s*<</.test(pg)) pg=pg.replace(/\/Resources\s*<</, "/Resources<</XObject<</FillSig "+xo+" 0 R>>");
+    else pg=pg.replace(/>>\s*$/, "/Resources<</XObject<</FillSig "+xo+" 0 R>>>>");
+    const cont=(pg.match(/\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/)||[])[1]||"";
+    const list=(cont.match(/\d+\s+0\s+R/g)||[]);
+    pg=pg.replace(/\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/, "/Contents["+[q0+" 0 R"].concat(list, [cs+" 0 R"]).join(" ")+"]");
+    if(gone.size) pg=pg.replace(/\/Annots\s*\[([^\]]*)\]/, (x, a)=>"/Annots["+(a.match(/\d+\s+0\s+R/g)||[]).filter(r=>!gone.has(r.split(/\s+/)[0])).join(" ")+"]");
+    put(pageNum, pg);
+    /* and the form's list of boxes without the ones filled in */
+    if(gone.size){ const cat=dictOf(objs[root]).trim(); if(/\/Fields\s*\[/.test(cat)) put(root, cat.replace(/\/Fields\s*\[([^\]]*)\]/, (x, a)=>"/Fields["+(a.match(/\d+\s+0\s+R/g)||[]).filter(r=>!gone.has(r.split(/\s+/)[0])).join(" ")+"]")); }
+  }
+  const nums=Object.keys(at).map(Number).sort((a, b)=>a-b);
+  if(!nums.length) return bytes;
+  let xr="xref\n"; nums.forEach(n=>{ xr+=n+" 1\n"+String(at[n]).padStart(10, "0")+" 00000 n \n"; });
+  const xpos=pos;
+  xr+="trailer\n<</Size "+Math.max(size, next)+"/Root "+root+" 0 R"+(id ? id : "")+"/Prev "+prev+">>\nstartxref\n"+xpos+"\n%%EOF\n";
+  add(xr);
+  const total=L+parts.reduce((n, p)=>n+p.length, 0), out=new Uint8Array(total); out.set(bytes, 0); let o=L; parts.forEach(p=>{ out.set(p, o); o+=p.length; });
+  return out;
+}
+
+/* ---------- (1.51) THE ONLINE FORM (the owner, 2026-12-06: "on the website can they like fill it out in a user friendly matter than when
+   it submits it adds it on the form automatically. Should also be a place to sign as well", then "BUILD THAT SHIT!!!"). Asking for
+   documents makes the applicant a personal link (links/<token>: the account, their first name, the company, the list, the form's
+   link, open 7 days). On it (form.html, with the phone app) they type their details, sign with a finger and add their photos; it goes
+   into the account (users/<uid>/intake/<token>), and here the company's own background form is filled in with it (pdfFillForm), kept
+   with them like any document, the photos too, and the list ticked. Then what they sent and the link are taken off the server ---------- */
+const FORM_URL="https://mofomomoney.github.io/solidwave-tracker/form.html";
+function apToken(){ const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", r=new Uint8Array(24); crypto.getRandomValues(r); return Array.from(r, b=>c[b%c.length]).join(""); }
+/* their link: one with more than a day left is used again; signed out (or the desktop app's practice), none */
+/* links are made only once the database is set to keep them (checked as the app starts: reading one that isn't there is allowed) */
+let LINKS_OK=false;
+function apLinksCheck(){
+  try{ const un=FB.onSnapshot(FB.doc(CL.db, "links", "check"), s=>{ if(s.metadata && s.metadata.fromCache) return; LINKS_OK=true; un(); }, ()=>{ LINKS_OK=false; }); CL.unsub.push(un); }catch(err){ LINKS_OK=false; }
+}
+function apLink(a){
+  if(!LINKS_OK || !CLOUD || !CL.user || !CL.db || !a) return "";
+  const now=Date.now(); let lk=a.lk && a.lk.t && +a.lk.exp>now+864e5 ? a.lk : null;
+  if(!lk){ lk={t:apToken(), exp:now+7*864e5}; a.lk=lk; touch(a); }
+  const c=apDqCfg();
+  try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "links", lk.t), {uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", company:coName(), brand:ownAccount() ? "solidwave" : "", items:c.items, form:c.form, exp:lk.exp}); b.commit().catch(()=>{}); }catch(err){ return ""; }
+  return FORM_URL+"?t="+lk.t;
+}
+function apLinkOpen(a){ return !!(a && a.lk && a.lk.t && +a.lk.exp>Date.now()); }
+
+/* what they sent, picked up by whichever of the account's devices is open (the same names everywhere, so two at once make no copies) */
+const APIN=new Set(), APPEND=new Map();
+function apIntakeSnap(snap){ snap.docChanges().forEach(ch=>{ if(ch.type!=="removed") apIntakeTake(ch.doc); else APPEND.delete(ch.doc.id); }); }
+/* one waiting for its applicant (their record not here yet): tried again as the data comes in */
+function apIntakeRetry(){ if(!APPEND.size || !CL.ready) return; [...APPEND.values()].forEach(ds=>{ if(S.applicants.some(p=>p.lk && p.lk.t===ds.id)){ APPEND.delete(ds.id); apIntakeTake(ds); } }); }
+function b64Bytes(s){ const b=atob(s), u=new Uint8Array(b.length); for(let i=0; i<b.length; i++) u[i]=b.charCodeAt(i); return u; }
+/* the details typed on the page, as the form's boxes want them */
+function apIntakeVals(d){
+  const ph=phoneDigits(d.phone), ssn=String(d.ssn||"").replace(/\D/g, "");
+  return {name:String(d.name||"").trim(), email:String(d.email||"").trim(), phone:ph.length===10 ? "("+ph.slice(0, 3)+") "+ph.slice(3, 6)+"-"+ph.slice(6) : String(d.phone||""), address:String(d.address||"").trim(),
+    city:String(d.city||"").trim(), state:String(d.state||"").trim(), zip:String(d.zip||"").trim(), dob:String(d.dob||""), ssn:ssn.length===9 ? ssn.slice(0, 3)+"-"+ssn.slice(3, 5)+"-"+ssn.slice(5) : String(d.ssn||""),
+    dl:String(d.dl||"").trim(), dlState:String(d.dlState||"").trim(), date:String(d.date||""), role:String(d.role||"driver")};
+}
+/* a file kept with them: in Documents (their folder, or their driver page once they're a Lead), the list ticked. Its names come from
+   what was sent, so a second device doing the same keeps one */
+async function apDqStore(a, k, bytes, o){
+  const did="d"+o.id, fid="f"+o.id; if(S.docs.some(d=>d.id===did) || S.trash.some(d=>d.id===did)) return docById(did);
+  const parts=await putFile(fid, bytes, ()=>{});
+  const d={id:did, name:o.name, ext:o.ext, mime:o.mime, kind:o.kind, size:bytes.length, file:fid, parts:parts, storeId:"", driverId:"", tags:[], folderId:"", apId:a.id, apItem:k, created:o.at||Date.now(), updated:Date.now()};
+  const drv=a.st==="lead" ? byId("driver", a.driverId) : null;
+  if(drv){ setDocOwner(d, "driver:"+drv.id); d.folderId=(ownFolder("driver:"+drv.id, true)||{}).id||""; } else d.folderId=apFolder(a).id;
+  docCache.set(fid, new Blob([bytes], {type:o.mime}));
+  if(!S.docs.some(x=>x.id===did)) S.docs.push(d);
+  const x=apDq(a)[k]=apDq(a)[k]||{}; x.got=x.got||Date.now(); x.doc=x.doc||d.id; touch(a);
+  return d;
+}
+async function apIntakeTake(ds){
+  const t=ds.id; if(APIN.has(t) || !CL.user) return;
+  const a=S.applicants.find(p=>p.lk && p.lk.t===t);
+  if(!a){ APPEND.set(t, ds); return; }
+  APIN.add(t);
+  const uid=CL.user.uid, x=ds.data()||{}, at=+x.at||Date.now(), c=apDqCfg(), L=apDqItems();
+  try{
+    const ps=await FB.getDocs(FB.collection(CL.db, "users", uid, "intake", t, "parts")), chunks={};
+    ps.forEach(p=>{ const d=p.data(); (chunks[d.k+"|"+d.i]=chunks[d.k+"|"+d.i]||[])[+d.n]=String(d.d||""); });
+    let photos=0, form=false;
+    for(const f of (Array.isArray(x.files) ? x.files : [])){
+      const b64=(chunks[f.k+"|"+f.i]||[]).join(""); if(!b64) continue;
+      const it=L.find(i=>i.k===f.k), nm=String(f.name||(it ? it.name.split(",")[0] : "Document")).replace(/[:]/g, " –")+" – "+a.name;
+      await apDqStore(a, it ? it.k : f.k, b64Bytes(b64), {id:t+"-"+slugOf(f.k)+"-"+f.i, name:nm, ext:"jpg", mime:"image/jpeg", kind:"image", at:at}); photos++;
+    }
+    const bgi=L.find(i=>/background/i.test(i.name)), dt=x.data||{};
+    if(dt.name && c.form){
+      const r=await fetch(c.form, {cache:"no-cache"}); if(!r.ok) throw new Error("form");
+      let sig=null; try{ sig=JSON.parse(x.sig||"null"); }catch(err){}
+      const pdf=pdfFillForm(new Uint8Array(await r.arrayBuffer()), apIntakeVals(dt), sig);
+      await apDqStore(a, bgi ? bgi.k : "background", pdf, {id:t+"-form", name:(bgi ? bgi.name.split(",")[0] : "Background check authorization")+" – "+a.name+" (signed online)", ext:"pdf", mime:"application/pdf", kind:"pdf", at:at}); form=true;
+    }
+    /* what they typed that the app keeps on its own (never the Social Security number, date of birth or license: those are only on the form) */
+    if(!a.email && dt.email) a.email=String(dt.email).trim(); if(!a.phone && phoneDigits(dt.phone).length===10) a.phone=fmtPhone(dt.phone);
+    if(!a.city && !a.state && dt.city){ a.city=String(dt.city).trim(); a.state=String(dt.state||"").trim(); }
+    const lid="l"+t; if(!a.log.some(l=>l.id===lid)) a.log.push({id:lid, t:at, type:"docs", text:"Sent online: "+[form ? "the background check form, filled in and signed" : "", photos ? plural(photos, "photo") : ""].filter(Boolean).join(", and ")});
+    delete a.lk; touch(a); save(); render(); apDqRedraw(a);
+    const b=FB.writeBatch(CL.db); ps.forEach(p=>b.delete(p.ref)); b.delete(FB.doc(CL.db, "users", uid, "intake", t)); b.delete(FB.doc(CL.db, "links", t)); await b.commit();
+    toast(a.name+" sent their "+(form ? "background form"+(photos ? " and documents" : "") : "documents")+" online", {long:true});
+  }catch(err){
+    APIN.delete(t);
+    if(String(err && err.message)==="form") toast("What "+a.name+" sent is here, but the background form couldn’t be opened from its link. Check Change the list or message.", {long:true});
+  }
+}
+function slugOf(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "doc"; }
 
 /* ---- one applicant, opened: call, text or email them, their details, what they told Indeed, every call and note ---- */
 function apShow(id){
@@ -14248,6 +14470,7 @@ function apAct(a, el, ev){
     case "ap-bmail": apBulk("mail"); break;
     case "ap-bdel": apBulk("del"); break;
     case "ap-bdq": apBulk("dq"); break;
+    case "ap-lkcopy": if(ap && apLinkOpen(ap)) copyText(FORM_URL+"?t="+ap.lk.t, "link", el); break;
     case "ap-dqtick": if(ap && el.dataset.k && keepForm()) apDqTick(ap, el.dataset.k); break;
     case "ap-dqadd": if(ap && el.dataset.k && keepForm()) apDqPick(ap, el.dataset.k); break;
     case "ap-dqview": { const d=ap ? apDqDoc(ap, el.dataset.k) : null; if(!d || !keepForm()) break; if(dialog.active) dialog.active.close(); save(); render(); openViewer(d); break; }
