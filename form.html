@@ -72,6 +72,15 @@ input:focus,select:focus,button:focus-visible,a:focus-visible,canvas:focus-visib
 .box.ok{border:1.5px solid var(--green);background:var(--green-soft);color:var(--green)}
 .box.no{border:1.5px solid var(--danger);background:#FBE8E8;color:var(--danger)}
 .top-err{margin:12px 0 0}
+.doc.bad .nm small{color:var(--danger);font-weight:600}
+.doc.bad .add{border-color:var(--danger)}
+.cnt{margin:16px 0 0;font-size:15px;font-weight:600;color:var(--muted);text-align:center}
+.cnt.ok{color:var(--green)}
+.sheet.fin{display:flex;align-items:center;justify-content:center;background:none;box-shadow:none;padding:20px 0 32px}
+.fin-box{width:100%;max-width:540px;margin:0 auto;padding:26px 24px;border-radius:16px;font-size:19px;line-height:1.55;text-align:center}
+.fin-box p{margin:0}
+.fin-box p + p{margin-top:14px}
+@media (min-width:700px){ .fin-box{font-size:20px;padding:32px 36px} }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (min-width:700px){ .hd{padding:34px 20px 40px} h1{font-size:30px} .logo{height:46px} .sheet{padding:10px 32px 28px;margin-top:-18px} }
 </style>
@@ -97,7 +106,7 @@ function slug(s){ return keyOf(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, 
 function stop(msg){ $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
 async function start(){
   if(DEMO){ LK={uid:"demo", first:"Pat", company:"SolidWave Logistics", brand:"solidwave", form:"#", exp:Date.now()+864e5,
-    items:["Social Security card", "CDL, front and back", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"]}; return show(); }
+    items:["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"]}; return show(); }
   if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
   try{
     const app=FB.initializeApp(FIREBASE_CONFIG, "form"); db=FB.initializeFirestore(app, {});
@@ -132,16 +141,18 @@ function show(){
     +'<label class="agree" id="f-agree"><input type="checkbox" id="agree" aria-describedby="e-agree"><span>I’ve read the authorization, and I agree to it.</span></label><span class="err" id="e-agree" hidden></span>'
     +'<div class="pad" id="pad"><canvas id="sig" aria-label="Sign here with your finger" role="img"></canvas><div class="hint"><span>Sign above the line with your finger</span></div></div>'
     +'<div class="padb"><span id="today"></span><button type="button" class="lnk" id="clear">Clear the signature</button></div><span class="err" id="e-sig" hidden></span></section>';
-  if(items.length) h+='<section><h2>Your documents</h2><p class="note">Take a clear photo of each one, or pick one you have.</p><ul class="docs">'
-    +items.flatMap(n=>/front and back/i.test(n) ? [[n, 0, n.replace(/,?\s*front and back/i, "")+": front"], [n, 1, n.replace(/,?\s*front and back/i, "")+": back"]] : [[n, 0, n]]).map(([n, i, label])=>{ const id="p-"+slug(n)+"-"+i;
+  /* (1.52.1) a document "front and back" asks for both sides, but not SolidWave's CDL (the owner: "we don't need the back") */
+  const sides=n=>/front and back/i.test(n) && LK.brand!=="solidwave", short=n=>n.replace(/,?\s*front and back/i, "");
+  if(items.length) h+='<section><h2>Your documents</h2><p class="note">Take a clear photo of each one, or pick one you have. All of them are needed before you can send.</p><ul class="docs">'
+    +items.flatMap(n=>sides(n) ? [[n, 0, short(n)+": front"], [n, 1, short(n)+": back"]] : [[n, 0, short(n)]]).map(([n, i, label])=>{ const id="p-"+slug(n)+"-"+i;
       return '<li class="doc"><img class="thumb" id="t-'+id+'" alt="" hidden><span class="nm">'+esc(label)+'<small id="s-'+id+'">No photo yet</small></span>'
         +'<label class="add"><span id="b-'+id+'">Add photo</span><input type="file" accept="image/*" data-k="'+esc(keyOf(n))+'" data-i="'+i+'" data-n="'+esc(label)+'" data-id="'+id+'" aria-label="'+esc("Add a photo: "+label)+'"></label></li>'; }).join("")+'</ul></section>';
-  h+='<div class="err top-err" id="e-all" role="alert" hidden></div><button type="submit" class="send" id="send">Send to '+esc(co)+'</button>'
+  h+=(items.length ? '<p class="cnt" id="cnt"></p>' : '')+'<div class="err top-err" id="e-all" role="alert" hidden></div><button type="submit" class="send" id="send">Send to '+esc(co)+'</button>'
     +'<p class="fine">'+(bg ? "By sending, your typed answers and your signature are your electronic signature on the authorization." : "Your photos go only to "+esc(co)+".")+'</p></form>';
   $("#main").innerHTML=h;
   if(bg){ padStart(); $("#today").textContent="Signed today, "+new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); }
   $("#F").addEventListener("submit", ev=>{ ev.preventDefault(); send(); });
-  $$('input[type=file]').forEach(x=>x.addEventListener("change", ()=>pick(x)));
+  $$('input[type=file]').forEach(x=>x.addEventListener("change", ()=>pick(x))); cnt();
   const ssn=$("#ssn"); if(ssn) ssn.addEventListener("input", ()=>{ const d=ssn.value.replace(/\D/g, "").slice(0, 9); ssn.value=d.length>5 ? d.slice(0, 3)+"-"+d.slice(3, 5)+"-"+d.slice(5) : d.length>3 ? d.slice(0, 3)+"-"+d.slice(3) : d; });
 }
 /* the signing box: each stroke of the finger (or mouse), kept as points in the box's own size */
@@ -160,6 +171,8 @@ function padStart(){
   addEventListener("resize", ()=>{ const w=SIG.w; fit(); if(w && SIG.w!==w && SIG.s.length){ const k=SIG.w/w; SIG.s=SIG.s.map(st=>st.map((v, i)=>i%2 ? v : Math.round(v*k))); redraw(); } });
   fit();
 }
+/* (1.52.1) how many of the photos are in, over the Send button */
+function cnt(){ const n=$$('input[type=file]').length, k=$$('input[type=file]').filter(x=>PH[x.dataset.id]).length, c=$("#cnt"); if(!c) return; c.textContent=k+" of "+n+" photos added"; c.classList.toggle("ok", n>0 && k===n); }
 /* a photo picked: made smaller (a long side of 1600) and kept here until it's sent */
 async function pick(inp){
   const f=inp.files && inp.files[0], id=inp.dataset.id; if(!f) return;
@@ -170,7 +183,7 @@ async function pick(inp){
     const k=Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
     const data=c.toDataURL("image/jpeg", 0.82); PH[id]={k:inp.dataset.k, i:+inp.dataset.i, name:inp.dataset.n, b64:data.split(",")[1]};
-    t.src=data; t.hidden=false; s.textContent="Photo added"; b.textContent="Change";
+    t.src=data; t.hidden=false; s.textContent="Photo added"; b.textContent="Change"; const li=inp.closest(".doc"); if(li) li.classList.remove("bad"); cnt();
   }catch(e){ s.textContent="That picture couldn’t be read. Try another."; }
   inp.value="";
 }
@@ -188,9 +201,17 @@ async function send(){
       bad("agree", $("#agree").checked ? "" : "Tick this to agree to the authorization."));
     const se=$("#e-sig"); if(!SIG.s.length){ se.textContent="Sign in the box with your finger."; se.hidden=false; firstBad.push("sig"); } else se.hidden=true;
   }
-  const first=firstBad.find(Boolean), all=$("#e-all");
-  if(!bg && !Object.keys(PH).length){ all.textContent="Add at least one photo."; all.hidden=false; return; }
-  if(first){ all.textContent="Fix what’s marked in red, then send again."; all.hidden=false; const el=$("#"+(first==="sig" ? "sig" : first)); if(el){ el.focus({preventScroll:true}); el.scrollIntoView({block:"center", behavior:"smooth"}); } return; }
+  /* (1.52.1) every photo asked for, before it can go (the owner: "Block them from sending until all documents are uploaded") */
+  const slots=$$('input[type=file]'), miss=slots.filter(x=>!PH[x.dataset.id]);
+  slots.forEach(x=>{ const li=x.closest(".doc"), s=$("#s-"+x.dataset.id), m=!PH[x.dataset.id]; if(li) li.classList.toggle("bad", m); if(m && s) s.textContent="Add this photo"; });
+  const fields=firstBad.filter(Boolean).length, all=$("#e-all");
+  if(fields || miss.length){
+    all.textContent=fields ? "Fix what’s marked in red, then send again." : miss.length===1 ? "Add the last photo, then send." : "Add the "+miss.length+" photos still missing, then send.";
+    all.hidden=false;
+    const first=firstBad.find(Boolean), el=first ? $("#"+(first==="sig" ? "sig" : first)) : miss[0];
+    if(el){ el.focus({preventScroll:true}); (el.closest(".doc")||el).scrollIntoView({block:"center", behavior:"smooth"}); }
+    return;
+  }
   all.hidden=true;
   const now=new Date(), pad2=n=>String(n).padStart(2, "0"), d=v("dob");
   const data=bg ? {role:($('input[name="role"]:checked')||{}).value||"driver", name:v("name"), phone:v("phone"), email:v("email"), address:v("address"), city:v("city"), state:v("state"), zip:v("zip"),
@@ -211,11 +232,17 @@ async function send(){
     all.hidden=false;
   }
 }
-/* sent ("When they submit. Thank them and say we will be in contact with you shortly regarding the status of your hiring") */
+/* sent: (1.52.1) SolidWave's in the owner's words, what happens next ("Center that green box and make the text bigger. The green box should
+   now say: ..."); another company's says it will be in touch */
 function done(){
   $("#h1").textContent="Thank you"+(LK.first ? ", "+LK.first : "")+"!";
   $("#hi").textContent="";
-  $("#main").innerHTML='<div class="box ok" role="status"><b>We received everything you sent.</b> We will be in contact with you shortly regarding the status of your hiring. You can close this page.</div>';
+  const said=LK.brand==="solidwave"
+    ? '<p><b>We’ve received all your documents.</b> Within the next 1–2 days, please check your inbox and spam folders for an email from Home Depot/First Advantage to complete your background check.</p><p>Once completed, expect a follow-up email within a few days confirming your results.</p>'
+    : '<p><b>We’ve received everything you sent.</b> '+esc(LK.company||"We")+' will be in contact with you shortly regarding the status of your hiring.</p>';
+  const m=$("#main"); m.classList.add("fin"); m.innerHTML='<div class="box ok fin-box" role="status">'+said+'</div>';
+  /* in the middle of what's left of the screen under the dark top */
+  const fit=()=>{ m.style.minHeight=Math.max(240, innerHeight-$(".hd").offsetHeight+12)+"px"; }; fit(); addEventListener("resize", fit);
   window.scrollTo(0, 0);
 }
 start();

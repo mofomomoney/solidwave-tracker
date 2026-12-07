@@ -3751,6 +3751,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.52.1",
+    "date": "2026-12-06",
+    "notes": [
+      "The online form asks for the front of the CDL only, and can't be sent until every photo asked for is added (it says which are missing). After sending, applicants see what happens next with the background check."
+    ]
+  },
+  {
     "version": "1.52.0",
     "date": "2026-12-06",
     "notes": [
@@ -14115,19 +14122,30 @@ function apSetSt(a, st){ a.st=st; if(st) a.back=""; a.log.push({id:uid("l"), t:D
    in a message that can be changed once for everyone; each applicant has the list, when each was asked for and came in, and its file
    (kept in Documents › Recruitment › their name, like every other document: online, only for the account's own logins). Moved to Lead,
    the files go to their driver page and the selfie becomes their photo ---------- */
-const AP_DQ_DEF=["Social Security card", "CDL, front and back", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"];
+const AP_DQ_DEF=["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"];   /* (1.52.1) the CDL's front only: "we don't need the back" */
 const AP_DQ_MSG="Hi {first},\n\nThanks for talking with me. To move forward, please send:\n{list}\n\nYou can reply with photos.\n\n{company}";
 /* (1.51.2) the background check form among the documents: a "background check" or "background form", or an authorization; never the
    selfie "with a solid background" (the owner's text had the form's link after both). form.html picks it out the same way */
 function apIsBgForm(n){ return /background\s*(check|form)|authori[sz]/i.test(String(n||"")); }
 function apDqCfg(){
-  const x=setting("recruit")||{}, items=(Array.isArray(x.items) ? x.items : []).map(s=>String(s||"").trim()).filter(Boolean);
+  /* (1.52.1) SolidWave's own list, if it was saved with "CDL, front and back", reads "CDL" ("we don't need the back") */
+  const x=setting("recruit")||{}, items=(Array.isArray(x.items) ? x.items : []).map(s=>String(s||"").trim()).filter(Boolean).map(s=>ownAccount() && /^CDL,\s*front and back$/i.test(s) ? "CDL" : s);
   /* (1.51.1) SolidWave's own account has its form's link without pasting it (signed in; other accounts paste theirs) */
   return {items:items.length ? items : AP_DQ_DEF, subject:String(x.subject||"").trim() || "Next step: your documents", msg:String(x.msg||"").trim() ? String(x.msg) : AP_DQ_MSG,
     form:String(x.form||"").trim() || (CL.user && ownAccount() ? "https://solidwavelogistics.com/forms/background-check-authorization.pdf" : "")};
 }
 function apDqItems(){ const seen=new Set(); return apDqCfg().items.map(n=>({k:apQKey(n), name:n})).filter(i=>!seen.has(i.k) && !!seen.add(i.k)); }
-function apDq(a){ if(!a.dq || typeof a.dq!=="object" || Array.isArray(a.dq)) a.dq={}; return a.dq; }
+/* (1.52.1) "CDL, front and back" is "CDL" now: what was asked for or kept under the old name counts as the new one, once the list has it */
+const AP_DQ_WAS={"cdl, front and back":"cdl"};
+function apDq(a){
+  if(!a.dq || typeof a.dq!=="object" || Array.isArray(a.dq)) a.dq={};
+  const q=a.dq;
+  for(const o in AP_DQ_WAS){ const n=AP_DQ_WAS[o]; if(!q[o] || !apDqItems().some(i=>i.k===n)) continue;
+    const x=q[n]||{}, y=q[o], z={}, req=Math.max(+x.req||0, +y.req||0), got=x.got||y.got, doc=x.doc||y.doc; if(req) z.req=req; if(got) z.got=got; if(doc) z.doc=doc; q[n]=z; delete q[o]; }
+  return q;
+}
+/* a document sent online, under its name in the list (or the name it had when their link was made) */
+function apDqItemOf(L, k){ return L.find(i=>i.k===k) || L.find(i=>i.k===AP_DQ_WAS[k]) || null; }
 /* how many are in, of the list; and whether any was asked for (or came in) */
 function apDqCount(a){ const q=apDq(a), L=apDqItems(); return {got:L.filter(i=>q[i.k] && q[i.k].got).length, n:L.length, asked:L.some(i=>q[i.k] && (q[i.k].req || q[i.k].got))}; }
 function apDqState(a){ const c=apDqCount(a); return !c.asked ? "none" : c.got>=c.n ? "in" : "wait"; }
@@ -14484,7 +14502,7 @@ async function apIntakeTake(ds){
     let photos=0, form=false;
     for(const f of (Array.isArray(x.files) ? x.files : [])){
       const b64=(chunks[f.k+"|"+f.i]||[]).join(""); if(!b64) continue;
-      const it=L.find(i=>i.k===f.k), nm=String(f.name||(it ? it.name.split(",")[0] : "Document")).replace(/[:]/g, " –")+" – "+a.name;
+      const it=apDqItemOf(L, f.k), nm=String(f.name||(it ? it.name.split(",")[0] : "Document")).replace(/[:]/g, " –")+" – "+a.name;
       await apDqStore(a, it ? it.k : f.k, b64Bytes(b64), {id:t+"-"+slugOf(f.k)+"-"+f.i, name:nm, ext:"jpg", mime:"image/jpeg", kind:"image", at:at}); photos++;
     }
     const bgi=L.find(i=>apIsBgForm(i.name)), dt=x.data||{};
