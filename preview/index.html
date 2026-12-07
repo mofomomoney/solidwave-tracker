@@ -3110,7 +3110,8 @@ body:has(.selbar) .toast{bottom:84px}
   .fo-x{font-size:14px}
   /* dialogs: a sheet from the bottom of the part of the screen the keyboard leaves (--vvt, --vvh from the phone), its buttons in reach */
   .dlg-scrim{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh);align-items:flex-end;padding:0}
-  .dlg{width:100%;max-height:calc(var(--vvh,100dvh) - 8px);border-radius:16px 16px 0 0;border-bottom:0}
+  /* (1.52.2) below the status bar: the phone app draws under it, and a window's top (the applicant's close) was hidden there */
+  .dlg{width:100%;max-height:calc(var(--vvh,100dvh) - 8px - env(safe-area-inset-top, 0px));border-radius:16px 16px 0 0;border-bottom:0}
   .dlg > form{flex:1 1 auto;min-height:0}
   .dlg-b{overscroll-behavior:contain}
   .dlg-f{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -3750,6 +3751,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.52.2",
+    "date": "2026-12-06",
+    "notes": [
+      "On a phone, windows start below the clock and battery at the top, so an applicant's window can be closed again (its close button was hidden under them)."
+    ]
+  },
   {
     "version": "1.52.1",
     "date": "2026-12-06",
