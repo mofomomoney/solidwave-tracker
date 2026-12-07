@@ -3921,6 +3921,14 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.56.0",
+    "date": "2026-12-07",
+    "notes": [
+      "Photos fill in the boxes. On the drivers' check-in, the dashboard photo fills in the starting mileage and a fuel receipt fills in the total and gallons. The applicant form now starts with the CDL and the DOT medical card: after each photo, a window shows what was read (license number, state, date of birth, expiration date, class) for the applicant to fix or confirm, and only then is it filled in (never their name). A photo that can't be read is taken off with a message to take it again, on the form and the check-in. The CDL's and medical card's expiration dates go on the driver's page, so the bell warns before they run out.",
+      "CDL and medical card photos you already have can be read too: Read the dates in a photo's window, or tick drivers (or applicants in Recruitment) and press Read CDL & medical dates. Only a date that's missing, or later than the one there, goes on their page, with Undo."
+    ]
+  },
+  {
     "version": "1.55.3",
     "date": "2026-12-07",
     "notes": [
@@ -7813,6 +7821,7 @@ function selBar(t){
     +f.stages.map(s=>'<option value="'+s.k+'">'+esc(s.name)+'</option>').join("")+(t==="driver" ? '<option value="left">'+esc(LEFT.name)+'</option>' : '')+'<option value="closed">'+esc(f.closed.name)+'</option></select>'
     +'<select class="inp" id="bkTick" data-act="bulk-tick" aria-label="'+esc("Tick a step on the ticked "+f.many)+'"><option value="">Tick a step…</option>'+steps+'</select>'
     +'<button type="button" class="btn sm" data-act="bulk-set">'+ic("edit")+'Fill in…</button>'
+    +(t==="driver" && docReadOn() ? '<button type="button" class="btn sm" data-act="bulk-read">'+ic("fileCheck")+'Read CDL &amp; medical dates</button>' : '')
     +'<button type="button" class="btn sm danger" data-act="bulk-del">'+ic("trash")+'Delete</button>'
     +'</div>';
 }
@@ -14198,6 +14207,7 @@ function vApSelBar(){
     +(stores.length ? pick("apbStore", "Move the ticked applicants to a store", [["", "Move to store…"]].concat(stores.map(s=>[s.id, storeName(s)]), [["__none", "No store yet"]])) : '')
     +(mails.length ? '<button type="button" class="btn sm" data-act="ap-bmail">'+ic("mail")+esc(mails.length===L.length ? "Email them" : "Email the "+mails.length+" with an email")+'</button>' : '')
     +(mails.length ? '<button type="button" class="btn sm" data-act="ap-bdq">'+ic("mail")+'Ask for documents</button>' : '')
+    +(docReadOn() ? '<button type="button" class="btn sm" data-act="read-ap">'+ic("fileCheck")+'Read CDL &amp; medical dates</button>' : '')
     +'<button type="button" class="btn sm danger" data-act="ap-bdel">'+ic("trash")+'Delete</button></div>';
 }
 function vApBody(){
@@ -14364,6 +14374,8 @@ function apEmail(id){
 function apToLead(a){
   const t=Date.now(), d=createEntity("driver", {name:a.name, stage:FLOWS.driver.stages[0].k, phone:a.phone ? fmtPhone(a.phone) : "", email:a.email, city:a.city, state:a.state,
     storeId:storeById(a.storeId) ? a.storeId : "", source:a.source||"", applied:parseISO(a.applied) ? a.applied : isoOf(new Date(a.created||t))});
+  /* (1.56) the CDL's expiry and class read from its photo, so the bell warns before it runs out */
+  if(a.cdlExp || a.cdlCls || a.medExp) d.cdl=Object.assign({}, d.cdl, a.cdlExp ? {exp:a.cdlExp} : {}, a.cdlCls ? {cls:a.cdlCls} : {}, a.medExp ? {med:a.medExp} : {});
   if(d.phone || d.email) d.checks.dl1=t; if(d.source) d.checks.dl2=t;
   const ind=apIndeedNote(a); if(ind) d.log.push({id:uid("l"), t:a.created||t, type:"note", text:ind});
   apHistory(a).forEach(h=>d.log.push({id:uid("l"), t:h.t, type:"note", text:h.text}));
@@ -14474,7 +14486,7 @@ function vApDocs(a){
   }
   if(got.length) s+='<ul class="cp-got">'+got.map(i=>{ const x=q[i.k], d=apDqDoc(a, i.k), nm=apDocTitle(i.name);
     return '<li><button type="button" class="cp-ck" data-act="ap-dqtick" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc(nm+": received. Tap if it isn’t")+'"><span>'+ic("check")+'</span></button>'
-      +'<span class="cp-gx"><span>'+esc(nm)+'</span><small>'+esc("Received "+day(x.got))+'</small></span>'
+      +'<span class="cp-gx"><span>'+esc(nm)+'</span><small>'+esc("Received "+day(x.got)+(/\bcdl\b/i.test(i.name) && parseISO(a.cdlExp) ? " · Expires "+fmtDay(a.cdlExp, {month:"short", day:"numeric", year:"numeric"}) : /medical/i.test(i.name) && parseISO(a.medExp) ? " · Expires "+fmtDay(a.medExp, {month:"short", day:"numeric", year:"numeric"}) : ""))+'</small></span>'
       +(d ? '<button type="button" class="cp-lk" data-act="ap-dqview" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("View "+nm)+'">View'+ic("chevR")+'</button>'
         : '<button type="button" class="cp-lk" data-act="ap-dqadd" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Add the file for "+nm)+'">'+ic("upload")+'Add file</button>')+'</li>'; }).join("")+'</ul>';
   return s+'<button type="button" class="cp-lk cp-man" data-act="ap-dqset" data-v="'+a.id+'">Manage document requirements</button>';
@@ -14777,6 +14789,9 @@ async function apIntakeTake(ds){
     }
     /* what they typed that the app keeps on its own (never the Social Security number, date of birth or license: those are only on the form) */
     if(!a.email && dt.email) a.email=String(dt.email).trim(); if(!a.phone && phoneDigits(dt.phone).length===10) a.phone=fmtPhone(dt.phone);
+    /* (1.56) the CDL's expiry and class, read from its photo on the form; onto their driver page too when they're a lead already */
+    if(parseISO(dt.cdlExp)) a.cdlExp=dt.cdlExp; if(/^[ABC]$/.test(String(dt.cdlCls||""))) a.cdlCls=dt.cdlCls; if(parseISO(dt.medExp)) a.medExp=dt.medExp;
+    { const ld=a.driverId ? byId("driver", a.driverId) : null; if(ld && (a.cdlExp || a.cdlCls || a.medExp)){ ld.cdl=ld.cdl||{}; if(a.cdlExp && !ld.cdl.exp) ld.cdl.exp=a.cdlExp; if(a.cdlCls && !ld.cdl.cls) ld.cdl.cls=a.cdlCls; if(a.medExp && !ld.cdl.med) ld.cdl.med=a.medExp; touch(ld); } }
     if(!a.city && !a.state && dt.city){ a.city=String(dt.city).trim(); a.state=String(dt.state||"").trim(); }
     const lid="l"+t; if(!a.log.some(l=>l.id===lid)) a.log.push({id:lid, t:at, type:"docs", text:"Sent online: "+[form ? "the background check form, filled in and signed" : "", photos ? plural(photos, "photo") : ""].filter(Boolean).join(", and ")});
     delete a.lk; touch(a); save(); render(); apDqRedraw(a);
@@ -22393,6 +22408,167 @@ async function docEmail(d){
 
 /* ---------- the preview window ---------- */
 const VW={id:null, url:"", state:"", back:null, after:null};
+/* ---------- (1.56, the owner: "add the medical card. I want to be able to run these on existing documents as well. add that functionality
+   somewhere") a CDL or DOT medical card already kept, read by Google through the account's reader (signed in): the CDL's expiry and class
+   and the medical card's expiry go on the driver's page (an applicant's, for when they're moved to Lead). Only a date that's missing, or
+   later than the one there, is put in. One from its picture window (Read the dates), or many from the Drivers' and Recruitment's
+   tick bars ---------- */
+/* (1.56) what a photo's text says (Google reads the photo through the account's reader; this picks the numbers out). The same in
+   checkin.html and form.html: odo (a dashboard: the odometer), rcpt (a fuel receipt: its total and gallons), cdl (a CDL's front) */
+const RD=(()=>{
+  const pad=n=>String(n).padStart(2, "0");
+  const STATE_NAMES=[["DISTRICT OF COLUMBIA","DC"],["NORTH CAROLINA","NC"],["SOUTH CAROLINA","SC"],["NORTH DAKOTA","ND"],["SOUTH DAKOTA","SD"],["WEST VIRGINIA","WV"],["NEW HAMPSHIRE","NH"],["RHODE ISLAND","RI"],
+    ["MASSACHUSETTS","MA"],["PENNSYLVANIA","PA"],["CONNECTICUT","CT"],["MISSISSIPPI","MS"],["NEW JERSEY","NJ"],["NEW MEXICO","NM"],["CALIFORNIA","CA"],["LOUISIANA","LA"],["MINNESOTA","MN"],["TENNESSEE","TN"],
+    ["WASHINGTON","WA"],["WISCONSIN","WI"],["NEW YORK","NY"],["KENTUCKY","KY"],["MICHIGAN","MI"],["MARYLAND","MD"],["DELAWARE","DE"],["COLORADO","CO"],["ARKANSAS","AR"],["ILLINOIS","IL"],["INDIANA","IN"],
+    ["MISSOURI","MO"],["NEBRASKA","NE"],["OKLAHOMA","OK"],["VIRGINIA","VA"],["VERMONT","VT"],["ARIZONA","AZ"],["ALABAMA","AL"],["FLORIDA","FL"],["GEORGIA","GA"],["MONTANA","MT"],["WYOMING","WY"],
+    ["ALASKA","AK"],["HAWAII","HI"],["KANSAS","KS"],["NEVADA","NV"],["OREGON","OR"],["IDAHO","ID"],["MAINE","ME"],["TEXAS","TX"],["UTAH","UT"],["IOWA","IA"],["OHIO","OH"]];
+  /* a dashboard: the number that fits the truck's last reading (never the clock, a trip meter or the range left); with no last reading, the
+     one after "ODO", else the biggest printed */
+  function odo(text, words, last){
+    const cand=[], add=(raw, h)=>{ const d=String(raw||"").replace(/,(?=\d{3}\b)/g, "").replace(/(mi|miles|km)$/i, ""); if(/^\d{4,7}$/.test(d)) cand.push({v:+d, h:+h||0}); };
+    const ws=words && words.length ? words : String(text||"").split(/\s+/).map(t=>({t:t, h:0}));
+    ws.forEach(w=>{ const t=String(w.t||"").trim(); if(!t || /[:°.\/]/.test(t)) return; add(t, w.h); });
+    if(!cand.length) return null;
+    const L=+last||0;
+    if(L>0){ const fit=cand.filter(c=>c.v>=L && c.v<=L+6000); if(!fit.length) return null; fit.sort((a, b)=>(b.h-a.h) || (a.v-b.v)); return fit[0].v; }
+    const lab=String(text||"").match(/\bODO(?:METER)?\b[^\d\n]{0,12}(\d{1,3}(?:,\d{3})+|\d{4,7})\b/i);
+    if(lab){ const v=+lab[1].replace(/,/g, ""); if(v>=1000) return v; }
+    /* a truck's odometer has 5 digits or more: among those when there are any (not the engine's 1,500 rpm), the biggest printed */
+    const five=cand.filter(c=>c.v>=10000), big=(five.length ? five : cand.filter(c=>c.v>=1000)).sort((a, b)=>(b.h-a.h) || (b.v-a.v));
+    return big.length ? big[0].v : null;
+  }
+  /* a fuel receipt: the total (the amount on a line that says total, sale or amount, never a subtotal, tax or price a gallon) and the gallons */
+  function rcpt(text){
+    const lines=String(text||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    const money=s=>(String(s).match(/\$?\s?\d{1,4}(?:,\d{3})*\.\d{2}(?!\d)/g)||[]).map(x=>+x.replace(/[^\d.]/g, ""));
+    let total=null;
+    lines.forEach((l, i)=>{
+      if(!/\b(total|amount|sale|purchase|fuel\s*total|amt)\b/i.test(l) || /sub\s*-?\s*total|\btax\b|\/\s*gal|per\s*gal|price|unit|rewards?|points?|savings?|discount/i.test(l)) return;
+      const a=money(l).concat(money(l).length ? [] : money(lines[i+1]||""));
+      a.forEach(v=>{ if(total==null || v>total) total=v; });
+    });
+    if(total==null){ const all=lines.filter(l=>!/\/\s*gal|per\s*gal|price|rewards?|points?|savings?|balance/i.test(l)).flatMap(money); if(all.length) total=Math.max(...all); }
+    let gal=null;
+    for(let i=0; i<lines.length && gal==null; i++){
+      const l=lines[i];
+      if(!/\b(gal(?:lon)?s?|volume|vol|qty|quantity)\b/i.test(l) || /price|\/\s*gal|per\s*gal|ppg|\$\s*\/|unit/i.test(l)) continue;
+      const m=(l+" "+(/\d\.\d/.test(l) ? "" : (lines[i+1]||""))).match(/(?<![\d.$])(\d{1,3}\.\d{2,4})(?![\d])/);
+      if(m) gal=+m[1];
+    }
+    if(gal==null){ const m=String(text||"").match(/(?<![\d.$])(\d{1,3}\.\d{3,4})\s*(?:G|GAL|GALS)\b/i); if(m) gal=+m[1]; }
+    /* read in columns (the "Qty" far from its number): the first number with 3 or 4 decimals that isn't a price a gallon ("@ 5.499/ G") */
+    if(gal==null){ for(const l of lines){ if(/@|\/|\$|price|ppg|per\s*gal|unit/i.test(l)) continue; const m=l.match(/(?<![\d.])(\d{1,3}\.\d{3,4})(?![\d])/); if(m){ gal=+m[1]; break; } } }
+    if(gal!=null && !(gal>=1 && gal<=400)) gal=null;
+    if(total!=null && !(total>=1 && total<=5000)) total=null;
+    return {total:total, gal:gal};
+  }
+  /* a CDL's front: its number, the state that issued it (its name at the top), the date of birth, when it expires and its class */
+  function cdl(text, today){
+    const U=String(text||"").toUpperCase(), lines=U.split(/\r?\n/).map(s=>s.trim()).filter(Boolean), now=today || new Date().toISOString().slice(0, 10);
+    let st="";
+    for(const l of lines.slice(0, 8)){ const hit=STATE_NAMES.find(s=>new RegExp("\\b"+s[0]+"\\b").test(l)); if(hit){ st=hit[1]; break; } }
+    const dates=[];
+    U.replace(/\b(0?[1-9]|1[0-2])[\/\-.](0?[1-9]|[12]\d|3[01])[\/\-.]((?:19|20)\d{2})\b/g, (m, mo, d, y, at)=>{ dates.push({iso:y+"-"+pad(mo)+"-"+pad(d), at:at}); return m; });
+    const after=re=>{ const m=re.exec(U); if(!m) return ""; const x=dates.find(z=>z.at>=m.index && z.at-m.index<=40); return x ? x.iso : ""; };
+    const y16=(+now.slice(0, 4)-16)+now.slice(4);
+    let dob=after(/\bDOB\b|\bDATE OF BIRTH\b|\bBIRTH\s*DATE\b/), exp=after(/\bEXP(?:IRES|IRATION|\.)?\b/);
+    if(!dob || dob>y16){ const old=dates.filter(z=>z.iso<=y16).sort((a, b)=>a.iso<b.iso ? -1 : 1); dob=old.length ? old[0].iso : ""; }
+    if(!exp || exp<=now){ const fut=dates.filter(z=>z.iso>now).sort((a, b)=>a.iso<b.iso ? 1 : -1); exp=fut.length ? fut[0].iso : ""; }
+    const clean=c=>{ c=String(c||"").split(/\n/)[0].replace(/\s+(?:CLASS|EXP|DOB|ISS|END|REST|SEX|HGT|EYES|DD|DUPS|ORGAN|VETERAN)\b.*$/, "").replace(/\s+\d?[A-Z]$/, "").trim();
+      const bare=c.replace(/[\s-]/g, ""); return bare.length>=5 && bare.length<=20 && /\d{4}/.test(bare) && !/^\d{1,2}[\/.-]\d/.test(c) ? c.replace(/\s+/g, " ") : ""; };
+    let num="";
+    for(const re of [/\b4D\s*(?:DLN|DL|LIC(?:ENSE)?\s*(?:NO\.?|#)?|NO\.?)?\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/, /\bDLN\b\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/,
+      /\bDL\s*(?:NO\.?|#|NUMBER)\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/, /\bLIC(?:ENSE)?\s*(?:NO\.?|#|NUMBER)\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/,
+      /\bDL\b\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/, /\bID\s*(?:NO\.?|#)?\s*[:#.]?\s*(\d[\d \-]{6,16})/]){
+      const m=re.exec(U); if(m){ num=clean(m[1]); if(num) break; }
+    }
+    /* Google often reads a card's labels as one group and its values as another: then the number is the first line shaped like one
+       (a letter or two and digits, or digits with spaces or dashes; not a date, a ZIP or an address) after the label, else the first anywhere */
+    if(!num){
+      const shaped=l=>{ if(!/^[A-Z]{0,3}\d[\d \-]*$/.test(l) || /\d[\/.]\d/.test(l)) return ""; const bare=l.replace(/[\s-]/g, ""); return bare.length>=5 && bare.length<=20 && /\d{4}/.test(bare) && (/[A-Z]/.test(bare) || bare.length>=6) ? l.replace(/\s+/g, " ") : ""; };
+      const lab=lines.findIndex(l=>/\b(?:4D|DLN|DL|LIC(?:ENSE)?\s*(?:NO|#|NUMBER)|ID\s*(?:NO|#)?)\b/.test(l)), pick=xs=>{ for(const l of xs){ const s=shaped(l); if(s) return s; } return ""; };
+      num=(lab>=0 ? pick(lines.slice(lab+1, lab+12)) : "") || pick(lines);
+    }
+    const cm=U.match(/\bCLASS\s*[:.]?\s*([ABC])\b/);
+    return {num:num, st:st, dob:dob, exp:exp, cls:cm ? cm[1] : ""};
+  }
+  /* a DOT medical card (the Medical Examiner's Certificate, the big form or the wallet card): when it expires, the date in its
+     "Expiration Date" box (not the form's own OMB date at the top, not the day it was signed); else its latest date still to come */
+  function med(text, today){
+    const U=String(text||"").toUpperCase(), now=today || new Date().toISOString().slice(0, 10), dates=[];
+    U.replace(/\b(0?[1-9]|1[0-2])[\/\-.](0?[1-9]|[12]\d|3[01])[\/\-.]((?:19|20)\d{2})\b/g, (m, mo, d, y, at)=>{ dates.push({iso:y+"-"+pad(mo)+"-"+pad(d), at:at}); return m; });
+    const firstAfter=i=>{ const x=dates.filter(z=>z.at>i).sort((a, b)=>a.at-b.at)[0]; return x ? x.iso : ""; };
+    const signedAt=U.search(/DATE\s*CERTIFICATE\s*SIGNED|DATE\s*SIGNED|EXAM(?:INATION)?\s*DATE/), signed=signedAt>=0 ? firstAfter(signedAt) : "";
+    let exp="";
+    const re=/(?:CERTIFICATE\s*)?EXPIRATION\s*DATE|EXPIRES/g; let m;
+    while((m=re.exec(U))){ if(/OMB[^\n]{0,40}$/.test(U.slice(Math.max(0, m.index-50), m.index))) continue; const d=firstAfter(m.index); if(d && d!==signed){ exp=d; break; } }
+    if(!exp || exp<=now){ const later=dates.map(z=>z.iso).filter(d=>d>now && d!==signed).sort().pop(); exp=later || ""; }
+    return {exp:exp};
+  }
+  return {odo:odo, rcpt:rcpt, cdl:cdl, med:med};
+})();
+function docReadKind(d){ if(!d || d.kind!=="image") return ""; const n=String(d.apItem||d.name||""); return /medical/i.test(n) ? "med" : /\bcdl\b|driver.?s? licen[cs]e/i.test(n) ? "cdl" : ""; }
+function docReadOwner(d){ const drv=d && d.driverId ? byId("driver", d.driverId) : null; if(drv) return {type:"driver", e:drv}; const a=d && !d.driverId && d.apId ? apById(d.apId) : null; return a ? {type:"applicant", e:a} : null; }
+function docReadOn(){ return !!(CLOUD && CL.user && typeof FIREBASE_CONFIG!=="undefined" && FIREBASE_CONFIG.projectId); }
+/* the picture, at most 1,600 across, as the forms send theirs */
+async function docReadB64(d){
+  const blob=await docBlob(d); if(!blob) return "";
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
+    const k=Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+  }catch(err){ return ""; }finally{ URL.revokeObjectURL(url); }
+}
+async function docReadCall(kind, b64){
+  if(!docReadOn() || !b64) return null;
+  try{
+    const tok=await CL.user.getIdToken(), ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 30000);
+    const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/readPhoto", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+tok}, body:JSON.stringify({kind:kind, img:b64}), signal:ctl.signal});
+    clearTimeout(tm); if(!r.ok) return null; const j=await r.json(); return j && j.ok ? j : null;
+  }catch(err){ return null; }
+}
+/* one document read: {found, said} (what it put on the page, in words; none when the dates there are as late), or null when it couldn't be read */
+async function docReadOne(d){
+  const kind=docReadKind(d), own=docReadOwner(d); if(!kind || !own) return null;
+  const j=await docReadCall(kind, await docReadB64(d)); if(!j) return null;
+  const said=[], later=(was, v)=>!!v && (!parseISO(was) || v>was), on=v=>fmtDay(v, {month:"short", day:"numeric", year:"numeric"}), e=own.e, drv=own.type==="driver";
+  if(drv) e.cdl=e.cdl||{};
+  let found=false;
+  if(kind==="cdl"){ const r=RD.cdl(j.text); found=!!(r.exp || r.cls);
+    if(later(drv ? e.cdl.exp : e.cdlExp, r.exp)){ if(drv) e.cdl.exp=r.exp; else e.cdlExp=r.exp; said.push("CDL expires "+on(r.exp)); }
+    if(r.cls && !(drv ? e.cdl.cls : e.cdlCls)){ if(drv) e.cdl.cls=r.cls; else e.cdlCls=r.cls; said.push("Class "+r.cls); } }
+  else { const r=RD.med(j.text); found=!!r.exp;
+    if(later(drv ? e.cdl.med : e.medExp, r.exp)){ if(drv) e.cdl.med=r.exp; else e.medExp=r.exp; said.push("Medical card expires "+on(r.exp)); } }
+  if(said.length) touch(e);
+  return {found:found, said:said, who:e};
+}
+async function docReadThis(id, btn){
+  const d=docById(id); if(!d) return;
+  if(!docReadOn()){ toast("Reading needs the app signed in and online."); return; }
+  const before=snap(), was=btn ? btn.innerHTML : ""; if(btn){ btn.disabled=true; btn.textContent="Reading…"; }
+  const r=await docReadOne(d);
+  if(btn && document.contains(btn)){ btn.disabled=false; btn.innerHTML=was; }
+  if(!r){ toast("Couldn’t read it. Check the internet, and that it’s a clear photo of the card.", {long:true}); return; }
+  if(!r.found){ toast("No dates could be read from this photo.", {long:true}); return; }
+  if(!r.said.length){ toast("Nothing new: "+shortName(r.who)+"’s page already has these dates.", {long:true}); return; }
+  save(); render(); toast("From the photo: "+r.said.join(", ")+". On "+shortName(r.who)+"’s page.", {long:true, undo:()=>restore(before)});
+}
+/* the ticked drivers' or applicants' CDLs and medical cards, one after another */
+async function docReadMany(type, ids){
+  if(!docReadOn()){ toast("Reading needs the app signed in and online."); return; }
+  const set=new Set(ids), docs=S.docs.filter(d=>docReadKind(d) && (type==="driver" ? set.has(d.driverId) : !d.driverId && set.has(d.apId)));
+  if(!docs.length){ toast("None of them has a CDL or medical card photo kept.", {long:true}); return; }
+  const before=snap(); let put=0, same=0, none=0, failed=0;
+  for(let i=0; i<docs.length; i++){
+    toast("Reading "+(i+1)+" of "+plural(docs.length, "photo")+"…", {long:true});
+    const r=await docReadOne(docs[i]);
+    if(!r) failed++; else if(!r.found) none++; else if(r.said.length) put+=r.said.length; else same++;
+  }
+  if(put) save(); render();
+  const bits=[put ? plural(put, "date")+" put on their pages" : "", same ? same+" already up to date" : "", none ? none+" with no dates to read" : "", failed ? failed+" couldn’t be read" : ""].filter(Boolean);
+  toast("Read "+plural(docs.length, "photo")+": "+bits.join(", ")+".", put ? {long:true, undo:()=>restore(before)} : {long:true});
+}
 async function openViewer(d){
   if(!d) return;
   if(!$("#viewer").hidden && VW.id===d.id) return;
@@ -22445,6 +22621,7 @@ function viewerDraw(){
     +'<div class="vw-acts">'
     +'<button type="button" class="btn sm" data-act="doc-download" data-v="'+d.id+'">'+ic("download")+'Download</button>'
     +'<button type="button" class="btn sm" data-act="doc-email" data-v="'+d.id+'">'+ic("mail")+'Email</button>'
+    +(docReadKind(d) && docReadOwner(d) && docReadOn() ? '<button type="button" class="btn sm" data-act="doc-read" data-v="'+d.id+'">'+ic("fileCheck")+'Read the dates</button>' : '')
     +(DESK && DESK.openFile && VW.state!=="none" ? '<button type="button" class="btn sm" data-act="doc-open" data-v="'+d.id+'">'+ic("external")+'Open in its program</button>' : '')
     +'<button type="button" class="btn sm icon ghost" data-act="doc-edit" data-v="'+d.id+'" aria-label="Rename or tag">'+ic("edit")+'</button>'
     +'<button type="button" class="btn sm icon ghost danger" data-act="doc-del" data-v="'+d.id+'" aria-label="Delete this document">'+ic("trash")+'</button>'
@@ -23247,6 +23424,9 @@ function onAct(el, ev){
     case "doc-clear": S.ui.docKind=S.ui.docStore=S.ui.docTag=S.ui.docQ=""; save(); renderPage(); refocus("#df_kind"); break;
     case "tags-manage": tagsDialog(); break;
     case "vw-close": closeViewer(); break;
+    case "doc-read": docReadThis(v, el); break;
+    case "bulk-read": docReadMany("driver", picked("driver").map(e=>e.id)); break;
+    case "read-ap": docReadMany("applicant", apPicked().map(a=>a.id)); break;
     case "vw-retry": { const d=docById(VW.id); if(d){ VW.id=null; openViewer(d); } break; }
     case "tutorial": tutStart(); break;
     case "sf-toggle": {

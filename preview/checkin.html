@@ -102,6 +102,132 @@ const P=new URLSearchParams(location.search), T=(P.get("t")||"").replace(/[^A-Za
 /* the link; the photo picked (base64); a mileage warning already shown; the morning check-in ("in") or a fuel receipt ("fuel"); a check-in
    sent on this visit */
 let LK=null, db=null, PHOTO=null, ASKED="", MODE="in", SENT=null;
+/* (1.56) Google reads a photo through the account's reader (Firebase, functions/index.js): only with this page's live link, and nothing is
+   kept. It answers the photo's text, or nothing (no signal, a link that's done): then the boxes are typed as before */
+async function readPhoto(kind, b64){
+  if(DEMO || !T || !b64 || typeof FIREBASE_CONFIG==="undefined" || !FIREBASE_CONFIG.projectId) return null;
+  try{
+    const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 20000);
+    const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/readPhoto", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({t:T, kind:kind, img:b64}), signal:ctl.signal});
+    clearTimeout(tm); if(!r.ok) return null; const j=await r.json(); return j && j.ok ? j : null;
+  }catch(e){ return null; }
+}
+/* (1.56) what a photo's text says (Google reads the photo through the account's reader; this picks the numbers out). The same in
+   checkin.html and form.html: odo (a dashboard: the odometer), rcpt (a fuel receipt: its total and gallons), cdl (a CDL's front) */
+const RD=(()=>{
+  const pad=n=>String(n).padStart(2, "0");
+  const STATE_NAMES=[["DISTRICT OF COLUMBIA","DC"],["NORTH CAROLINA","NC"],["SOUTH CAROLINA","SC"],["NORTH DAKOTA","ND"],["SOUTH DAKOTA","SD"],["WEST VIRGINIA","WV"],["NEW HAMPSHIRE","NH"],["RHODE ISLAND","RI"],
+    ["MASSACHUSETTS","MA"],["PENNSYLVANIA","PA"],["CONNECTICUT","CT"],["MISSISSIPPI","MS"],["NEW JERSEY","NJ"],["NEW MEXICO","NM"],["CALIFORNIA","CA"],["LOUISIANA","LA"],["MINNESOTA","MN"],["TENNESSEE","TN"],
+    ["WASHINGTON","WA"],["WISCONSIN","WI"],["NEW YORK","NY"],["KENTUCKY","KY"],["MICHIGAN","MI"],["MARYLAND","MD"],["DELAWARE","DE"],["COLORADO","CO"],["ARKANSAS","AR"],["ILLINOIS","IL"],["INDIANA","IN"],
+    ["MISSOURI","MO"],["NEBRASKA","NE"],["OKLAHOMA","OK"],["VIRGINIA","VA"],["VERMONT","VT"],["ARIZONA","AZ"],["ALABAMA","AL"],["FLORIDA","FL"],["GEORGIA","GA"],["MONTANA","MT"],["WYOMING","WY"],
+    ["ALASKA","AK"],["HAWAII","HI"],["KANSAS","KS"],["NEVADA","NV"],["OREGON","OR"],["IDAHO","ID"],["MAINE","ME"],["TEXAS","TX"],["UTAH","UT"],["IOWA","IA"],["OHIO","OH"]];
+  /* a dashboard: the number that fits the truck's last reading (never the clock, a trip meter or the range left); with no last reading, the
+     one after "ODO", else the biggest printed */
+  function odo(text, words, last){
+    const cand=[], add=(raw, h)=>{ const d=String(raw||"").replace(/,(?=\d{3}\b)/g, "").replace(/(mi|miles|km)$/i, ""); if(/^\d{4,7}$/.test(d)) cand.push({v:+d, h:+h||0}); };
+    const ws=words && words.length ? words : String(text||"").split(/\s+/).map(t=>({t:t, h:0}));
+    ws.forEach(w=>{ const t=String(w.t||"").trim(); if(!t || /[:°.\/]/.test(t)) return; add(t, w.h); });
+    if(!cand.length) return null;
+    const L=+last||0;
+    if(L>0){ const fit=cand.filter(c=>c.v>=L && c.v<=L+6000); if(!fit.length) return null; fit.sort((a, b)=>(b.h-a.h) || (a.v-b.v)); return fit[0].v; }
+    const lab=String(text||"").match(/\bODO(?:METER)?\b[^\d\n]{0,12}(\d{1,3}(?:,\d{3})+|\d{4,7})\b/i);
+    if(lab){ const v=+lab[1].replace(/,/g, ""); if(v>=1000) return v; }
+    /* a truck's odometer has 5 digits or more: among those when there are any (not the engine's 1,500 rpm), the biggest printed */
+    const five=cand.filter(c=>c.v>=10000), big=(five.length ? five : cand.filter(c=>c.v>=1000)).sort((a, b)=>(b.h-a.h) || (b.v-a.v));
+    return big.length ? big[0].v : null;
+  }
+  /* a fuel receipt: the total (the amount on a line that says total, sale or amount, never a subtotal, tax or price a gallon) and the gallons */
+  function rcpt(text){
+    const lines=String(text||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    const money=s=>(String(s).match(/\$?\s?\d{1,4}(?:,\d{3})*\.\d{2}(?!\d)/g)||[]).map(x=>+x.replace(/[^\d.]/g, ""));
+    let total=null;
+    lines.forEach((l, i)=>{
+      if(!/\b(total|amount|sale|purchase|fuel\s*total|amt)\b/i.test(l) || /sub\s*-?\s*total|\btax\b|\/\s*gal|per\s*gal|price|unit|rewards?|points?|savings?|discount/i.test(l)) return;
+      const a=money(l).concat(money(l).length ? [] : money(lines[i+1]||""));
+      a.forEach(v=>{ if(total==null || v>total) total=v; });
+    });
+    if(total==null){ const all=lines.filter(l=>!/\/\s*gal|per\s*gal|price|rewards?|points?|savings?|balance/i.test(l)).flatMap(money); if(all.length) total=Math.max(...all); }
+    let gal=null;
+    for(let i=0; i<lines.length && gal==null; i++){
+      const l=lines[i];
+      if(!/\b(gal(?:lon)?s?|volume|vol|qty|quantity)\b/i.test(l) || /price|\/\s*gal|per\s*gal|ppg|\$\s*\/|unit/i.test(l)) continue;
+      const m=(l+" "+(/\d\.\d/.test(l) ? "" : (lines[i+1]||""))).match(/(?<![\d.$])(\d{1,3}\.\d{2,4})(?![\d])/);
+      if(m) gal=+m[1];
+    }
+    if(gal==null){ const m=String(text||"").match(/(?<![\d.$])(\d{1,3}\.\d{3,4})\s*(?:G|GAL|GALS)\b/i); if(m) gal=+m[1]; }
+    /* read in columns (the "Qty" far from its number): the first number with 3 or 4 decimals that isn't a price a gallon ("@ 5.499/ G") */
+    if(gal==null){ for(const l of lines){ if(/@|\/|\$|price|ppg|per\s*gal|unit/i.test(l)) continue; const m=l.match(/(?<![\d.])(\d{1,3}\.\d{3,4})(?![\d])/); if(m){ gal=+m[1]; break; } } }
+    if(gal!=null && !(gal>=1 && gal<=400)) gal=null;
+    if(total!=null && !(total>=1 && total<=5000)) total=null;
+    return {total:total, gal:gal};
+  }
+  /* a CDL's front: its number, the state that issued it (its name at the top), the date of birth, when it expires and its class */
+  function cdl(text, today){
+    const U=String(text||"").toUpperCase(), lines=U.split(/\r?\n/).map(s=>s.trim()).filter(Boolean), now=today || new Date().toISOString().slice(0, 10);
+    let st="";
+    for(const l of lines.slice(0, 8)){ const hit=STATE_NAMES.find(s=>new RegExp("\\b"+s[0]+"\\b").test(l)); if(hit){ st=hit[1]; break; } }
+    const dates=[];
+    U.replace(/\b(0?[1-9]|1[0-2])[\/\-.](0?[1-9]|[12]\d|3[01])[\/\-.]((?:19|20)\d{2})\b/g, (m, mo, d, y, at)=>{ dates.push({iso:y+"-"+pad(mo)+"-"+pad(d), at:at}); return m; });
+    const after=re=>{ const m=re.exec(U); if(!m) return ""; const x=dates.find(z=>z.at>=m.index && z.at-m.index<=40); return x ? x.iso : ""; };
+    const y16=(+now.slice(0, 4)-16)+now.slice(4);
+    let dob=after(/\bDOB\b|\bDATE OF BIRTH\b|\bBIRTH\s*DATE\b/), exp=after(/\bEXP(?:IRES|IRATION|\.)?\b/);
+    if(!dob || dob>y16){ const old=dates.filter(z=>z.iso<=y16).sort((a, b)=>a.iso<b.iso ? -1 : 1); dob=old.length ? old[0].iso : ""; }
+    if(!exp || exp<=now){ const fut=dates.filter(z=>z.iso>now).sort((a, b)=>a.iso<b.iso ? 1 : -1); exp=fut.length ? fut[0].iso : ""; }
+    const clean=c=>{ c=String(c||"").split(/\n/)[0].replace(/\s+(?:CLASS|EXP|DOB|ISS|END|REST|SEX|HGT|EYES|DD|DUPS|ORGAN|VETERAN)\b.*$/, "").replace(/\s+\d?[A-Z]$/, "").trim();
+      const bare=c.replace(/[\s-]/g, ""); return bare.length>=5 && bare.length<=20 && /\d{4}/.test(bare) && !/^\d{1,2}[\/.-]\d/.test(c) ? c.replace(/\s+/g, " ") : ""; };
+    let num="";
+    for(const re of [/\b4D\s*(?:DLN|DL|LIC(?:ENSE)?\s*(?:NO\.?|#)?|NO\.?)?\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/, /\bDLN\b\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/,
+      /\bDL\s*(?:NO\.?|#|NUMBER)\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/, /\bLIC(?:ENSE)?\s*(?:NO\.?|#|NUMBER)\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/,
+      /\bDL\b\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/, /\bID\s*(?:NO\.?|#)?\s*[:#.]?\s*(\d[\d \-]{6,16})/]){
+      const m=re.exec(U); if(m){ num=clean(m[1]); if(num) break; }
+    }
+    /* Google often reads a card's labels as one group and its values as another: then the number is the first line shaped like one
+       (a letter or two and digits, or digits with spaces or dashes; not a date, a ZIP or an address) after the label, else the first anywhere */
+    if(!num){
+      const shaped=l=>{ if(!/^[A-Z]{0,3}\d[\d \-]*$/.test(l) || /\d[\/.]\d/.test(l)) return ""; const bare=l.replace(/[\s-]/g, ""); return bare.length>=5 && bare.length<=20 && /\d{4}/.test(bare) && (/[A-Z]/.test(bare) || bare.length>=6) ? l.replace(/\s+/g, " ") : ""; };
+      const lab=lines.findIndex(l=>/\b(?:4D|DLN|DL|LIC(?:ENSE)?\s*(?:NO|#|NUMBER)|ID\s*(?:NO|#)?)\b/.test(l)), pick=xs=>{ for(const l of xs){ const s=shaped(l); if(s) return s; } return ""; };
+      num=(lab>=0 ? pick(lines.slice(lab+1, lab+12)) : "") || pick(lines);
+    }
+    const cm=U.match(/\bCLASS\s*[:.]?\s*([ABC])\b/);
+    return {num:num, st:st, dob:dob, exp:exp, cls:cm ? cm[1] : ""};
+  }
+  /* a DOT medical card (the Medical Examiner's Certificate, the big form or the wallet card): when it expires, the date in its
+     "Expiration Date" box (not the form's own OMB date at the top, not the day it was signed); else its latest date still to come */
+  function med(text, today){
+    const U=String(text||"").toUpperCase(), now=today || new Date().toISOString().slice(0, 10), dates=[];
+    U.replace(/\b(0?[1-9]|1[0-2])[\/\-.](0?[1-9]|[12]\d|3[01])[\/\-.]((?:19|20)\d{2})\b/g, (m, mo, d, y, at)=>{ dates.push({iso:y+"-"+pad(mo)+"-"+pad(d), at:at}); return m; });
+    const firstAfter=i=>{ const x=dates.filter(z=>z.at>i).sort((a, b)=>a.at-b.at)[0]; return x ? x.iso : ""; };
+    const signedAt=U.search(/DATE\s*CERTIFICATE\s*SIGNED|DATE\s*SIGNED|EXAM(?:INATION)?\s*DATE/), signed=signedAt>=0 ? firstAfter(signedAt) : "";
+    let exp="";
+    const re=/(?:CERTIFICATE\s*)?EXPIRATION\s*DATE|EXPIRES/g; let m;
+    while((m=re.exec(U))){ if(/OMB[^\n]{0,40}$/.test(U.slice(Math.max(0, m.index-50), m.index))) continue; const d=firstAfter(m.index); if(d && d!==signed){ exp=d; break; } }
+    if(!exp || exp<=now){ const later=dates.map(z=>z.iso).filter(d=>d>now && d!==signed).sort().pop(); exp=later || ""; }
+    return {exp:exp};
+  }
+  return {odo:odo, rcpt:rcpt, cdl:cdl, med:med};
+})();
+/* (1.56, the owner: "Especially with the driver check in to pull in the fuel receipt and the mileage") the mileage read from the dashboard
+   photo (the number that fits the truck's last reading), the total and gallons from a receipt: put in the boxes when they're empty (or
+   still what was read before), and the driver checks them before sending */
+let RSEQ=0, TRIES={};
+async function fillFrom(mode, b64){
+  const seq=++RSEQ, tx=$("#phTx"); if(tx) tx.textContent="Photo added · reading it…";
+  const j=await readPhoto(mode==="fuel" ? "rcpt" : "odo", b64); if(seq!==RSEQ || MODE!==mode) return;
+  const said=[], put=(id, v, what)=>{ const x=$("#"+id); if(!x || v==null || v==="") return; if(x.value && x.dataset.read!==x.value) return; x.value=v; x.dataset.read=x.value; bad(id, ""); said.push(what); };
+  let none=false;
+  if(j && mode!=="fuel"){ const l=lastOf(), v=RD.odo(j.text, j.words, l ? +l[0] : 0); if(v){ put("odo", (+v).toLocaleString("en-US"), "the mileage"); ASKED=""; const w=$("#w-odo"); if(w) w.hidden=true; } else if(!RD.odo(j.text, j.words, 0)) none=true; }
+  if(j && mode==="fuel"){ const r=RD.rcpt(j.text); if(r.total==null) none=true; else { put("amt", r.total.toFixed(2), "the total"); if(r.gal!=null) put("gal", String(r.gal), "the gallons"); } }
+  /* (1.56, the owner: "on failure notify that the image cannot be read and the user needs to reupload the photo in question") a photo with
+     no miles (or no total) to read is taken off to take again; the second time it stays and they type the number */
+  if(none){
+    const what=mode==="fuel" ? "the total" : "the miles";
+    TRIES[mode]=(TRIES[mode]||0)+1;
+    if(TRIES[mode]<2){ PHOTO=null; const t=$("#thumb"); if(t){ t.hidden=true; t.removeAttribute("src"); } $("#addTx").textContent="Take photo"; $("#f-photo").classList.add("bad");
+      if(tx) tx.textContent="This photo can’t be read. Take it again so "+what+(mode==="fuel" ? " is" : " are")+" clear and in focus."; return; }
+    if(tx) tx.textContent="This photo still can’t be read. Type "+what+" and send it as it is."; return;
+  }
+  if(tx) tx.textContent=said.length ? "Photo added. "+said.join(" and ").replace(/^t/, "T")+(said.length>1 ? " are" : " is")+" filled in from it: check "+(said.length>1 ? "them" : "it")+" before you send." : "Photo added";
+}
 const pad2=n=>String(n).padStart(2, "0"), now=new Date(), DAY=now.getFullYear()+"-"+pad2(now.getMonth()+1)+"-"+pad2(now.getDate());
 const DAYSAID=now.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"});
 const miles=n=>Math.round(+n||0).toLocaleString("en-US"), money=n=>"$"+(+n||0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -196,6 +322,7 @@ async function pick(inp){
     URL.revokeObjectURL(url);
     PHOTO=data.split(",")[1]; const t=$("#thumb"); t.src=data; t.hidden=false; $("#addTx").textContent="Retake"; $("#phTx").textContent="Photo added";
     $("#f-photo").classList.remove("bad"); $("#e-photo").hidden=true;
+    fillFrom(MODE, PHOTO);
   }catch(e){ $("#phTx").textContent="That picture couldn’t be read. Try again."; }
   inp.value="";
 }
