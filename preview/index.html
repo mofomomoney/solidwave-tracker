@@ -3921,6 +3921,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.55.1",
+    "date": "2026-12-07",
+    "notes": [
+      "The applicant's online form fills in the phone number their link was sent to (they can still change it). Their name isn't filled in: typing it is part of checking who they are. Links sent before this update don't have it."
+    ]
+  },
+  {
     "version": "1.55.0",
     "date": "2026-12-07",
     "notes": [
@@ -14689,7 +14696,9 @@ function apLink(a){
   const k=apLinkAsk(a); if(!k.form && !k.items.some(n=>!apIsBgForm(n))) return "";   /* nothing the page could take: the form is sent by hand */
   const now=Date.now(); let lk=a.lk && a.lk.t && +a.lk.exp>now+864e5 ? a.lk : null;
   if(!lk){ lk={t:apToken(), exp:now+7*864e5}; a.lk=lk; touch(a); }
-  try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "links", lk.t), {uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", company:coName(), brand:ownAccount() ? "solidwave" : "", items:k.items, form:k.form, exp:lk.exp}); b.commit().catch(()=>{}); }catch(err){ return ""; }
+  /* (1.55.1) the phone number the link goes to, so the form has it filled in (the owner: "the phone would be nice to be prefilled") */
+  const ph=String(a.phone||"").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""), phone=ph.length===10 ? ph : "";
+  try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "links", lk.t), {uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", phone:phone, company:coName(), brand:ownAccount() ? "solidwave" : "", items:k.items, form:k.form, exp:lk.exp}); b.commit().catch(()=>{}); }catch(err){ return ""; }
   return apFormUrl()+"?t="+lk.t;
 }
 function apLinkOpen(a){ return !!(a && a.lk && a.lk.t && +a.lk.exp>Date.now()); }
