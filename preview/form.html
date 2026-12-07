@@ -283,11 +283,26 @@ async function start(){
   if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
   try{
     const app=FB.initializeApp(FIREBASE_CONFIG, "form"); db=FB.initializeFirestore(app, {});
-    LK=await new Promise((ok, no)=>{ const un=FB.onSnapshot(FB.doc(db, "links", T), s=>{ un(); ok(s.exists() ? s.data() : null); }, no); });
+    LK=await linkRead();
   }catch(e){ return stop("This page couldn’t open. Check your signal, then open the link again."); }
-  if(!LK) return stop("This link was already used or isn’t good anymore. Ask for a new one.");
-  if(!(+LK.exp>Date.now())) return stop("This link has expired. Ask for a new one.");
+  const why=linkWhy(LK); if(why) return stop(why);
   show();
+}
+/* (1.57) the link as the server has it: what the phone has saved (nothing, the first time) isn't the answer, so a weak signal is said as
+   that, not as a link that isn't good anymore */
+function linkRead(){
+  return new Promise((ok, no)=>{ let un=null; const tm=setTimeout(()=>{ if(un) un(); no(new Error("slow")); }, 20000);
+    un=FB.onSnapshot(FB.doc(db, "links", T), {includeMetadataChanges:true}, s=>{ if(s.metadata && s.metadata.fromCache) return; clearTimeout(tm); if(un) un(); ok(s.exists() ? s.data() : null); }, e=>{ clearTimeout(tm); no(e); }); });
+}
+/* (1.57, the owner: "What would also trigger link does no longer valid") what the page says when a link can't be used: sent through
+   already, a newer one sent, past its 7 days, or not there at all (not saved online yet, or used before the page could say so) */
+function linkWhy(l){
+  const day=t=>new Date(+t).toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"}), co=l && l.company ? l.company : "the company";
+  if(!l) return "This link isn’t working. It may have been used already, or it isn’t ready yet: try again in a few minutes, or ask for a new one.";
+  if(l.used) return "You already sent this on "+day(l.used)+". Thank you! If anything else is needed, "+co+" will send you a new link.";
+  if(l.gone) return "A newer link was sent to you, so this one is turned off. Open the newest link in your messages.";
+  if(!(+l.exp>Date.now())) return "This link expired on "+day(l.exp)+". Ask "+co+" for a new one.";
+  return "";
 }
 function field(id, label, html, req, extra){ return '<label class="f'+(extra||"")+'" id="f-'+id+'"><span>'+esc(label)+(req ? ' <b aria-hidden="true">*</b>' : '')+'</span>'+html+'<span class="err" id="e-'+id+'" hidden></span></label>'; }
 function inp(id, type, attrs){ return '<input id="'+id+'" name="'+id+'" type="'+type+'" '+(attrs||"")+' aria-describedby="e-'+id+'">'; }
@@ -414,8 +429,11 @@ async function send(){
     done();
   }catch(e){
     btn.disabled=false; btn.textContent="Send to "+(LK.company||"the company");
-    all.textContent=/permission/i.test(String(e && (e.code || e.message))) ? "This link was already used or isn’t good anymore. Ask for a new one." : "It didn’t go through. Check your signal and tap Send again.";
-    all.hidden=false;
+    let msg="It didn’t go through. Check your signal and tap Send again.";
+    /* (1.57) refused: why, from the link as it is now (a newer one sent, past its days); still good, it may have gone through already */
+    if(/permission/i.test(String(e && (e.code || e.message)))){ let l=null; try{ l=await linkRead(); }catch(err){}
+      msg=linkWhy(l) || "This couldn’t be sent through this link. It may have gone through already: ask "+(LK.company||"the company")+" if they got it, or for a new link."; }
+    all.textContent=msg; all.hidden=false;
   }
 }
 /* sent: (1.52.1) SolidWave's in the owner's words, what happens next ("Center that green box and make the text bigger. The green box should

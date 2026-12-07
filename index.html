@@ -3827,6 +3827,10 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 .cp-oa{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin-top:2px}
 .cp-oar{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;margin-left:auto}
 .cp-oall{padding:2px 0 4px;border-top:1px solid rgba(0,0,0,.08)}
+/* (1.57) their form link: until when it works, and New link right beside it */
+.cp-lkr{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;padding:2px 0 4px;border-top:1px solid rgba(0,0,0,.08);font-size:13.5px;color:var(--text-muted)}
+:root[data-theme="night"] .cp-lkr{border-top-color:rgba(255,255,255,.1)}
+.cp-lkr .cp-lk[disabled]{color:var(--text-muted);cursor:default;text-decoration:none}
 .cp-dlg .cp-ow{margin:4px 0 8px;font-size:13.5px;color:var(--o)}
 .cp-lk{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--accent-strong);font:600 14px var(--sans);white-space:nowrap;cursor:pointer}
 .cp-lk svg.i{flex:0 0 auto;width:15px;height:15px}
@@ -3922,6 +3926,14 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.57.0",
+    "date": "2026-12-07",
+    "notes": [
+      "New link for an applicant's form: in their window, under Documents, the form link's line says until when it works, with New link right beside it. New link makes a fresh link that works for 7 days and turns the old one off, and it's saved online before it says it's ready. Then tap Send reminder to send it. Anything already sent through the old link still comes in.",
+      "The form says why a link can't be used: already sent through, a newer link was sent, or past its 7 days (with the date). With a weak signal it now says to check the signal, instead of saying the link isn't good anymore. The drivers' check-in does the same for a weak signal."
+    ]
+  },
   {
     "version": "1.56.0",
     "date": "2026-12-07",
@@ -4851,7 +4863,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.56.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.57.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -5729,7 +5741,8 @@ function migrate(d){
       x.calls=x.calls.filter(c=>c && typeof c==="object" && +c.t>0).map(c=>({t:+c.t, res:String(c.res||""), note:String(c.note||"")}));
       x.log=x.log.filter(l=>l && typeof l==="object" && +l.t>0).map(l=>Object.assign(l, {t:+l.t, text:String(l.text||"")}));
       if(!x.dq || typeof x.dq!=="object" || Array.isArray(x.dq)) x.dq={};
-      if(x.lk!=null && (typeof x.lk!=="object" || typeof x.lk.t!=="string" || !(+x.lk.exp>0))) delete x.lk; });
+      if(x.lk!=null && (typeof x.lk!=="object" || typeof x.lk.t!=="string" || !(+x.lk.exp>0))) delete x.lk;
+      if(x.lkOld!=null){ x.lkOld=Array.isArray(x.lkOld) ? x.lkOld.filter(t=>typeof t==="string" && t).slice(0, 5) : []; if(!x.lkOld.length) delete x.lkOld; } });
     /* (1.53) a driver's morning check-in: the day, the truck and its mileage (with a photo of the dashboard, kept apart), their routes
        and the stops on each, diesel; and each driver's own check-in link */
     d.checkins=d.checkins.filter(x=>x && typeof x==="object" && x.id && x.driverId && parseISO(x.day));
@@ -14280,6 +14293,9 @@ function vApDocs(a){
         return '<div class="cp-od"><b>'+esc(apDocTitle(i.name))+'</b><small>'+esc((apIsBgForm(i.name) ? "Signed form" : "Photo")+(x.req ? " · Requested "+day(x.req) : ""))+'</small>'
           +'<div class="cp-oa">'+(out.length===1 ? ask : '')+right(i)+'</div></div>'; }).join("")
       +(out.length>1 && ask ? '<div class="cp-oa cp-oall">'+ask+'</div>' : '')
+      /* (1.57) their link: until when it works (or since when it hasn't), New link beside it */
+      +(apLinksOn() && a.lk && a.lk.t ? '<div class="cp-lkr"><span>'+esc(+a.lk.exp>Date.now() ? "Form link works until "+fmtDay(isoOf(new Date(+a.lk.exp)), {weekday:"short", month:"short", day:"numeric"}) : "Form link expired "+day(+a.lk.exp))+'</span>'
+        +'<button type="button" class="cp-lk" data-act="ap-lknew" data-v="'+a.id+'">'+ic("refresh")+'New link</button></div>' : '')
       +(noForm ? '<p class="cp-ow">'+esc("The background form isn’t linked yet, so their link only asks for photos. Add the form’s link in Manage document requirements.")+'</p>' : '')
       +'</div>';
   }
@@ -14519,17 +14535,44 @@ function apLinkSays(k){
   const photos=k.items.some(n=>!apIsBgForm(n));
   return k.form && photos ? "Fill out the background form, sign it and add your photos, all on your phone, here:" : k.form ? "Fill out the background form and sign it on your phone here:" : "Add your photos on your phone here:";
 }
-function apLink(a){
+/* (1.57) fresh: a new link even when theirs is still good, the old one turned off (its page says a newer one was sent). A link replaced
+   (fresh, or with under a day left) stays in lkOld, so what was sent through it still comes to them. APLK_SAVED: the last save online */
+let APLK_SAVED=null;
+function apLink(a, fresh){
   if(!LINKS_OK || !CLOUD || !CL.user || !CL.db || !a) return "";
   const k=apLinkAsk(a); if(!k.form && !k.items.some(n=>!apIsBgForm(n))) return "";   /* nothing the page could take: the form is sent by hand */
-  const now=Date.now(); let lk=a.lk && a.lk.t && +a.lk.exp>now+864e5 ? a.lk : null;
-  if(!lk){ lk={t:apToken(), exp:now+7*864e5}; a.lk=lk; touch(a); }
+  const now=Date.now(); let lk=!fresh && a.lk && a.lk.t && +a.lk.exp>now+864e5 ? a.lk : null, off="";
+  if(!lk){
+    if(a.lk && a.lk.t){ a.lkOld=[a.lk.t].concat(Array.isArray(a.lkOld) ? a.lkOld : []).filter((t, i, l)=>t && l.indexOf(t)===i).slice(0, 5); if(fresh) off=a.lk.t; }
+    lk={t:apToken(), exp:now+7*864e5}; a.lk=lk; touch(a);
+  }
   /* (1.55.1) the phone number the link goes to, so the form has it filled in (the owner: "the phone would be nice to be prefilled") */
   const ph=String(a.phone||"").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""), phone=ph.length===10 ? ph : "";
-  try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "links", lk.t), {uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", phone:phone, company:coName(), brand:ownAccount() ? "solidwave" : "", items:k.items, form:k.form, exp:lk.exp}); b.commit().catch(()=>{}); }catch(err){ return ""; }
+  try{ const b=FB.writeBatch(CL.db), brand=ownAccount() ? "solidwave" : "";
+    b.set(FB.doc(CL.db, "links", lk.t), {uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", phone:phone, company:coName(), brand:brand, items:k.items, form:k.form, exp:lk.exp});
+    if(off) b.set(FB.doc(CL.db, "links", off), {uid:CL.user.uid, gone:"new", exp:0, company:coName(), brand:brand});
+    APLK_SAVED=b.commit(); APLK_SAVED.catch(()=>{}); }catch(err){ return ""; }
   return apFormUrl()+"?t="+lk.t;
 }
 function apLinkOpen(a){ return !!(a && a.lk && a.lk.t && +a.lk.exp>Date.now()); }
+/* whose link it is: their link now, or one it replaced */
+function apByLink(t){ return S.applicants.find(p=>p.lk && p.lk.t===t) || S.applicants.find(p=>Array.isArray(p.lkOld) && p.lkOld.indexOf(t)>=0) || null; }
+/* links can be made here: signed in, online, the database set to keep them */
+function apLinksOn(){ return !!(LINKS_OK && CLOUD && CL.user && CL.db); }
+/* (1.57, the owner: "when texting the applicant the URL for the form, I need to be able to refresh the link in case something happens") New
+   link: a fresh 7 days, the old link turned off, and saved online before it says it's ready, so it works the moment they open it */
+async function apLinkNew(a, el){
+  if(!a || !apLinksOn()) return;
+  if(el){ el.disabled=true; el.textContent="Making a new link…"; }
+  const url=apLink(a, true);
+  if(!url){ toast("There’s nothing for their link to ask for: every document is in, or the list has only the form and it isn’t linked yet.", {long:true}); apDqRedraw(a); return; }
+  save(); render(); apDqRedraw(a);
+  let saved=false; try{ await Promise.race([APLK_SAVED, new Promise((ok, no)=>setTimeout(()=>no(new Error("slow")), 12000))]); saved=true; }catch(err){}
+  apDqRedraw(a);
+  const until=fmtDay(isoOf(new Date(+a.lk.exp)), {weekday:"short", month:"short", day:"numeric"}), ways=apWays(a);
+  toast(saved ? "New link ready for "+a.name+". It works until "+until+", and the old one is turned off. "+(ways.length ? (apDqCount(a).asked ? "Tap Send reminder to send it." : "Tap Request documents to send it.") : "Copy it from ⋯ to send it.")
+    : "The new link isn’t saved online yet: no signal. It saves by itself once you’re back online. Send it after that.", {long:true});
+}
 
 /* what they sent, picked up by whichever of the account's devices is open (the same names everywhere, so two at once make no copies) */
 const APIN=new Set(), APPEND=new Map(), AFORM=new Map();   /* (1.51.3) AFORM: typed answers waiting for the form's link */
@@ -14537,7 +14580,7 @@ function apIntakeSnap(snap){ snap.docChanges().forEach(ch=>{ if(ch.type!=="remov
 /* one waiting for its applicant (their record not here yet): tried again as the data comes in */
 function apIntakeRetry(){
   if(!CL.ready) return;
-  if(APPEND.size) [...APPEND.values()].forEach(ds=>{ if(S.applicants.some(p=>p.lk && p.lk.t===ds.id)){ APPEND.delete(ds.id); apIntakeTake(ds); } });
+  if(APPEND.size) [...APPEND.values()].forEach(ds=>{ if(apByLink(ds.id)){ APPEND.delete(ds.id); apIntakeTake(ds); } });
   if(AFORM.size && apDqCfg().form) [...AFORM.values()].forEach(ds=>{ AFORM.delete(ds.id); apIntakeTake(ds); });
 }
 function b64Bytes(s){ const b=atob(s), u=new Uint8Array(b.length); for(let i=0; i<b.length; i++) u[i]=b.charCodeAt(i); return u; }
@@ -14563,7 +14606,7 @@ async function apDqStore(a, k, bytes, o){
 }
 async function apIntakeTake(ds){
   const t=ds.id; if(APIN.has(t) || !CL.user) return;
-  const a=S.applicants.find(p=>p.lk && p.lk.t===t);
+  const a=apByLink(t);
   if(!a){ APPEND.set(t, ds); return; }
   APIN.add(t);
   const uid=CL.user.uid, x=ds.data()||{}, at=+x.at||Date.now(), c=apDqCfg(), L=apDqItems();
@@ -14593,8 +14636,12 @@ async function apIntakeTake(ds){
     { const ld=a.driverId ? byId("driver", a.driverId) : null; if(ld && (a.cdlExp || a.cdlCls || a.medExp)){ ld.cdl=ld.cdl||{}; if(a.cdlExp && !ld.cdl.exp) ld.cdl.exp=a.cdlExp; if(a.cdlCls && !ld.cdl.cls) ld.cdl.cls=a.cdlCls; if(a.medExp && !ld.cdl.med) ld.cdl.med=a.medExp; touch(ld); } }
     if(!a.city && !a.state && dt.city){ a.city=String(dt.city).trim(); a.state=String(dt.state||"").trim(); }
     const lid="l"+t; if(!a.log.some(l=>l.id===lid)) a.log.push({id:lid, t:at, type:"docs", text:"Sent online: "+[form ? "the background check form, filled in and signed" : "", photos ? plural(photos, "photo") : ""].filter(Boolean).join(", and ")});
-    delete a.lk; touch(a); save(); render(); apDqRedraw(a);
-    const b=FB.writeBatch(CL.db); ps.forEach(p=>b.delete(p.ref)); b.delete(FB.doc(CL.db, "users", uid, "intake", t)); b.delete(FB.doc(CL.db, "links", t)); await b.commit();
+    /* (1.57) the link it came through is used: their link now (a replaced one leaves theirs as it is), its page saying it was sent */
+    if(a.lk && a.lk.t===t) delete a.lk;
+    if(Array.isArray(a.lkOld)){ a.lkOld=a.lkOld.filter(x=>x!==t); if(!a.lkOld.length) delete a.lkOld; }
+    touch(a); save(); render(); apDqRedraw(a);
+    const b=FB.writeBatch(CL.db); ps.forEach(p=>b.delete(p.ref)); b.delete(FB.doc(CL.db, "users", uid, "intake", t));
+    b.set(FB.doc(CL.db, "links", t), {uid:uid, used:at, exp:0, company:coName(), brand:ownAccount() ? "solidwave" : ""}); await b.commit();
     toast(a.name+" sent their "+(form ? "background form"+(photos ? " and documents" : "") : "documents")+" online", {long:true});
   }catch(err){
     APIN.delete(t);
@@ -15041,6 +15088,7 @@ function apAct(a, el, ev){
     case "ap-bdel": apBulk("del"); break;
     case "ap-bdq": apBulk("dq"); break;
     case "ap-lkcopy": if(ap && apLinkOpen(ap)) copyText(apFormUrl()+"?t="+ap.lk.t, "link", el); break;
+    case "ap-lknew": if(ap && keepForm()) apLinkNew(ap, el); break;
     case "ap-dqtick": {
       if(!ap || !el.dataset.k || !keepForm()) break;
       const k=el.dataset.k, was=!!(apDq(ap)[k] && apDq(ap)[k].got), it=apDqItems().find(i=>i.k===k), before=snap();

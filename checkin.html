@@ -239,7 +239,10 @@ async function start(){
   if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
   try{
     const app=FB.initializeApp(FIREBASE_CONFIG, "checkin"); db=FB.initializeFirestore(app, {});
-    LK=await new Promise((ok, no)=>{ const un=FB.onSnapshot(FB.doc(db, "links", T), s=>{ un(); ok(s.exists() ? s.data() : null); }, no); });
+    /* (1.57) the server's answer, not what the phone has saved (nothing, the first time): a weak signal is said as that, not as a link
+       that isn't good anymore */
+    LK=await new Promise((ok, no)=>{ let un=null; const tm=setTimeout(()=>{ if(un) un(); no(new Error("slow")); }, 20000);
+      un=FB.onSnapshot(FB.doc(db, "links", T), {includeMetadataChanges:true}, s=>{ if(s.metadata && s.metadata.fromCache) return; clearTimeout(tm); if(un) un(); ok(s.exists() ? s.data() : null); }, e=>{ clearTimeout(tm); no(e); }); });
   }catch(e){ return stop("This page couldn’t open. Check your signal, then open the link again."); }
   if(!LK || LK.kind!=="ck") return stop("This link isn’t good anymore. Ask for a new one.");
   if(!(+LK.exp>Date.now())) return stop("This link has expired. Ask for a new one.");
