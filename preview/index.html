@@ -932,6 +932,11 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .dop-t span{font-size:15px;line-height:1.35;color:var(--text-dim)}
 .dop-t b{font:700 27px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
 .dop-t b.good{color:var(--green)} .dop-t b.bad{color:var(--danger)}
+.dop-t b.dim{color:var(--text-muted)}
+/* (1.63) Expenses opens the day's expenses */
+button.dop-t{width:100%;text-align:left;touch-action:manipulation}
+.dop-t span svg.i{width:15px;height:15px;margin-left:3px;vertical-align:-2px}
+@media (hover:hover){ button.dop-t:hover{background:var(--surface-3)} :root[data-theme="night"] button.dop-t:hover{background:var(--surface-2)} }
 .dop-s{margin-top:22px;padding-top:20px;border-top:1px solid var(--border)}
 .dop-sh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:14px}
 .dop-sh h3{margin:0;font:700 18px/1.35 var(--sans);color:var(--text)}
@@ -4003,6 +4008,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.63.0",
+    "date": "2026-12-08",
+    "notes": [
+      "Operations › Today shows the day's profit in place of the route contribution: Revenue, Expenses (tap it to see each one: driver pay, fuel, the trucks' insurance and rent for the day, the company's fee) and the profit, worked out the same way as Financials. It says Est. profit while part of it is still an estimate."
+    ]
+  },
   {
     "version": "1.62.0",
     "date": "2026-12-07",
@@ -16846,15 +16858,37 @@ document.addEventListener("keydown", ev=>{ const el=ev.target; if(ev.key!=="Esca
 /* a driver's day that's counted in stops: their store pays by the stop, or they do (the owner, 2026-12-02, of a screen that asked for routes
    at such a store: "if the store is stop based make sure the config when that store is selected changes to what makes sense") */
 function stopJob(x){ return x.f.stopRate>0 || driverStops(opsDriver(x)); }
-/* the day's four figures, from what's marked: each route completed counts one, out of at least one a driver; the costs
-   recorded are the drivers' pay and the fuel typed in */
+/* (1.63, the owner, 2026-12-08, of the day's figures: "Can u show me instead of route contribution how much profit we are making for the
+   day") a day's money the way Financials works it out (Overview › Today, the Week's profit): what its routes earned, and every cost of the
+   day: driver pay, fuel, the trucks' insurance and rent (a weekly amount counts a day's share), the companies' fees, other costs put in
+   for it, and what a company will take out until its statement (estimated). Today counts up to now: a driver not marked yet has earned
+   nothing, and their truck costs the same. One store picked: that store's. A day still to come has nothing to count yet (null) */
+function dopMoney(day, store){
+  if(!parseISO(day) || day>todayISO()) return null;
+  const fl=store ? {store:store} : {}, L=ledger(mondayOf(day)), T=tally(L, fl, day, day), E=weekEarned(L, T, fl, day, day), C=weekCosts(T, E.pks);
+  const rev=Math.round(E.rev), spent=C.reduce((n, p)=>n+p.v, 0), est=(C.find(p=>p.k==="estc")||{v:0}).v;
+  /* as the Week says it: a profit with something still estimated, still to be paid, or a day not over yet is an estimate */
+  return {rev:rev, spent:spent, prof:rev-spent, est:est, C:C, sure:est<1 && (T.unpaid||0)<1 && day!==todayISO()};
+}
+/* the day's four figures: each route completed counts one, out of at least one a driver; the revenue, the expenses (a tap shows them
+   all) and the profit, as dopMoney works them out */
 function dopTiles(rows){
-  const o=opsSum(rows), of=rows.filter(x=>x.st!=="off" && x.st!=="pre").reduce((n, x)=>n+Math.max(1, tripsOf(x.rd)), 0), cost=Math.round(o.pay+o.gas), left=Math.round(o.billed)-cost;
+  const o=opsSum(rows), of=rows.filter(x=>x.st!=="off" && x.st!=="pre").reduce((n, x)=>n+Math.max(1, tripsOf(x.rd)), 0), day=rows.length ? rows[0].iso : opsDay(), M=dopMoney(day, OU().store);
   const t=(lbl, val, cls)=>'<div class="dop-t"><span>'+lbl+'</span><b'+(cls ? ' class="'+cls+'"' : '')+'>'+val+'</b></div>';
   /* all of them by the stop: the stops lead, with the routes beside them */
   const live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), byS=live.length>0 && live.every(stopJob), n=byS ? live.reduce((a, x)=>a+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((b, v)=>b+(v||0), 0), 0) : 0;
-  return (byS ? t("Stops completed", n+'<small>'+o.routes+" of "+plural(of, "route")+'</small>', of && o.routes===of ? "good" : "") : t("Routes completed", o.routes+" / "+of, of && o.routes===of ? "good" : ""))+t("Revenue", usd(o.billed))
-    +t("Driver pay and fuel", usd(cost))+t("Route contribution", usd(left), left>0 ? "good" : left<0 ? "bad" : "");
+  return (byS ? t("Stops completed", n+'<small>'+o.routes+" of "+plural(of, "route")+'</small>', of && o.routes===of ? "good" : "") : t("Routes completed", o.routes+" / "+of, of && o.routes===of ? "good" : ""))
+    +t("Revenue", usd(M ? M.rev : o.billed))
+    +(M ? '<button type="button" class="dop-t dop-tb" data-act="dop-costs" data-v="'+day+'" title="See every expense"><span>Expenses'+ic("chevR")+'</span><b>'+usd(M.spent)+'</b></button>'
+      +t(M.sure ? "Profit" : "Est. profit", usd(M.prof), M.prof>0 ? "good" : M.prof<0 ? "bad" : "")
+      : t("Expenses", "–", "dim")+t("Profit", "–", "dim"));
+}
+/* (1.63) the day's expenses (a tap on Expenses): each to the dollar, the estimated part said so, then what's left of the revenue */
+function dopCostsDialog(day){
+  const st=OU().store, s=st ? storeById(st) : null, M=dopMoney(day, s ? st : ""); if(!M) return;
+  dialog({title:"Expenses, "+fmtDay(day, {weekday:"long", month:"long", day:"numeric"}), ok:"Close", noCancel:true, kind:"dop-costs",
+    body:(M.C.length ? '<ul class="wv-cl">'+M.C.map(p=>'<li'+(p.k==="estc" ? ' class="est"' : '')+'><span>'+esc(p.l)+'</span><b>'+usd(p.v)+'</b></li>').join("")+'<li class="tot"><span>Expenses</span><b>'+usd(M.spent)+'</b></li></ul>' : '<p>No expenses for this day.</p>')
+      +'<p class="fhelp">'+esc("Revenue "+usd(M.rev)+", less "+usd(M.spent)+" in expenses: "+usd(M.prof)+(s ? ", at "+(s.retailer || "Store")+" #"+s.num : "")+". A weekly rent or insurance counts a share each day.")+'</p>'});
 }
 /* what's still missing for the day, under the cards: fuel for a driver who ran, who missed and what that costs, who isn't marked */
 function dopFlags(rows, day){
@@ -24324,6 +24358,7 @@ function onAct(el, ev){
     case "nb-own-del": nbOwnDel(v); break;
     case "ops-gopay": opsShow("pay", v); break;
     case "wv-costs": wvCostsDialog(v); break;
+    case "dop-costs": if(parseISO(v)) dopCostsDialog(v); break;
     case "ops-fx": case "ops-fadd": { const p=String(v||"").split("|"); if(!parseISO(p[1])) break; const was=DOPFX.has(v); dopFxClose(v);
       if(a==="ops-fadd" || !was) DOPFX.add(v); else DOPFX.delete(v); fuelPatch(p[0], p[1]);
       if(a==="ops-fadd"){ const b=$('[data-dopu="'+v+'"] [data-ops-fuel]'); if(b) b.focus(); } else refocus('[data-act="ops-fx"][data-v="'+v+'"]'); break; }
