@@ -4006,6 +4006,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.61.1",
+    "date": "2026-12-07",
+    "notes": [
+      "{First Name} now always reads the person's own first name (from your contacts, drivers and applicants), never a company's: an address once used for a company's documents had made it read the company's name. A driver's or applicant's own email isn't kept, or filled in, as the company's documents address."
+    ]
+  },
+  {
     "version": "1.61.0",
     "date": "2026-12-07",
     "notes": [
@@ -4983,7 +4990,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.61.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.61.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -9913,18 +9920,21 @@ async function hireMail(d){
   for(const x of ds){ try{ const b=await docBlob(x); if(b) files.push({name:docFileName(x), mime:x.mime||b.type||"application/octet-stream", data:new Uint8Array(await b.arrayBuffer())}); }catch(err){ /* left off: it can be attached in the email */ } }
   if(!files.length){ toast("Couldn’t open their documents. Check the internet and try again.", {long:true}); return; }
   const subject="New driver: "+d.name+" · documents", body="Hello,\n\nAttached are "+d.name+"’s documents:\n"+ds.map(x=>"- "+x.name).join("\n")+"\n\nThank you,\n"+co;
+  /* (1.61.1) a driver's or applicant's own address is never kept, or filled in, as the company's: a test sent to one had made it the contractor's */
+  const own=a=>{ const k=String(a||"").trim().toLowerCase(); return !!k && S.drivers.concat(S.applicants).some(x=>String(x.email||"").trim().toLowerCase()===k); };
+  const coAddr=v=>mailAddrs(v).filter(a=>!own(a)).join(", ");
   const done=r=>{
     const x=byId("driver", d.id); if(!x) return;
-    if(r && P.name){ const pm=payerMake(P.name); pm.docsEmail=r.to; pm.docsCc=r.cc; touch(pm); }
+    if(r && P.name && coAddr(r.to)){ const pm=payerMake(P.name); pm.docsEmail=coAddr(r.to); pm.docsCc=coAddr(r.cc); touch(pm); }
     x.log=Array.isArray(x.log) ? x.log : []; x.log.push({id:uid("l"), t:Date.now(), type:"note", text:"Documents emailed to "+P.label+(r && r.to ? " ("+r.to+")" : "")}); touch(x);
     if(!(x.checks && x.checks.dl4)) toggleCheck("driver", x, "dl4", true); else { save(); render(); refreshSheet(); }
   };
   const moveOn={label:"Sent it? Move them on", fn:()=>done(null)};
-  mailOut({title:"Email "+shortName(d)+"’s documents to "+P.label, to:(P.py && P.py.docsEmail)||"", cc:(P.py && P.py.docsCc)||"", subject:subject, body:body, files:files, fromName:co, sent:r=>done(r),
+  mailOut({title:"Email "+shortName(d)+"’s documents to "+P.label, to:coAddr(P.py && P.py.docsEmail), cc:coAddr(P.py && P.py.docsCc), subject:subject, body:body, files:files, fromName:co, sent:r=>done(r),
     eml:async()=>{
       if(DESK && DESK.emailFile){
         toast("Opening a new email with their documents attached…", {long:true});
-        const r=await DESK.emailFile({files:files, to:(P.py && P.py.docsEmail)||"", subject:subject, body:body});
+        const r=await DESK.emailFile({files:files, to:coAddr(P.py && P.py.docsEmail), subject:subject, body:body});
         toast(r && r.ok ? "A new email with "+plural(files.length, "document")+" attached is opening in Outlook." : "Couldn’t attach them for you. Their folder is open, so drag them into the email.", {long:true, action:moveOn});
         return;
       }
@@ -18050,8 +18060,23 @@ function mailDialog(o){
 /* ---- (1.60, the owner: "to people ive sent this before, i want it to be a quick find again instead of typing over and over again. kind of
    how outlook works with their directory") the email window's To and Cc suggest as you type: your contacts (Drivers › Contacts, and the
    stores'), whoever you've emailed from here, your drivers and applicants. ↑ ↓ and Enter, or a tap, puts the address in ---- */
+/* (1.61.1, the owner: "Why did it say [the contractor] here when I was sending it to an email basemmkhan@gmail.com") a person's own name for an
+   address, from your contacts (the companies' and the stores'), drivers and applicants; never a company's. A company's address (where its
+   documents or toll reports went) is named for the company only when no person has it: a test sent to someone's own address had made it
+   the contractor's documents address, and their emails read its name */
+function mailPerson(email){
+  const k=String(email||"").trim().toLowerCase(); if(!k) return "";
+  const is=v=>String(v||"").trim().toLowerCase()===k, hit=[];
+  S.payers.forEach(p=>(Array.isArray(p.contacts) ? p.contacts : []).forEach(c=>{ if(is(c.email)) hit.push(c.name); }));
+  S.stores.forEach(s=>(Array.isArray(s.contacts) ? s.contacts : []).forEach(c=>{ if(is(c.email)) hit.push(c.name); }));
+  S.drivers.forEach(d=>{ if(is(d.email)) hit.push(d.name); });
+  S.applicants.forEach(a=>{ if(is(a.email)) hit.push(a.name); });
+  return String(hit.find(n=>String(n||"").trim()) || "").trim();
+}
+/* a company's name (a store's payer or a company kept here), not a person's */
+function mailIsCo(n){ const k=payerKey(n); return !!k && (S.payers.some(p=>payerKey(p.name)===k) || S.stores.some(s=>payerKey(s.payer)===k)); }
 function mailBook(){
-  const out=[], seen=new Set(), add=(email, name, what, g)=>{ const e=String(email||"").trim(), k=e.toLowerCase(); if(!MAIL_RE.test(e) || seen.has(k)) return; seen.add(k); out.push({e:e, n:String(name||"").trim(), w:what, g:g}); };
+  const out=[], seen=new Set(), add=(email, name, what, g)=>{ const e=String(email||"").trim(), k=e.toLowerCase(); if(!MAIL_RE.test(e) || seen.has(k)) return; seen.add(k); out.push({e:e, n:mailPerson(e) || String(name||"").trim(), w:what, g:g}); };
   S.payers.forEach(p=>(Array.isArray(p.contacts) ? p.contacts : []).forEach(c=>add(c.email, c.name, [p.name, c.role].filter(Boolean).join(" · "), "c")));
   S.stores.forEach(s=>(Array.isArray(s.contacts) ? s.contacts : []).forEach(c=>add(c.email, c.name, [storeName(s), c.role].filter(Boolean).join(" · "), "c")));
   const mb=setting("mailbook"), sent=mb && mb.sent && typeof mb.sent==="object" && !Array.isArray(mb.sent) ? mb.sent : {};
@@ -18061,10 +18086,10 @@ function mailBook(){
   S.applicants.forEach(a=>add(a.email, a.name, "Applicant", "p"));
   return out;
 }
-/* the addresses an email went to, kept (the newest 400) so they're found next time */
+/* the addresses an email went to, kept (the newest 400) so they're found next time, with the person's name (never a company's) */
 function mailSeen(list){
-  const x=settingOf("mailbook"), s=x.sent && typeof x.sent==="object" && !Array.isArray(x.sent) ? x.sent : {}, B=mailBook(), now=Date.now();
-  list.forEach(e=>{ const k=String(e||"").trim().toLowerCase(); if(!MAIL_RE.test(k)) return; const hit=B.find(b=>b.e.toLowerCase()===k); s[k]={t:now, n:(hit && hit.n) || (s[k] && s[k].n) || ""}; });
+  const x=settingOf("mailbook"), s=x.sent && typeof x.sent==="object" && !Array.isArray(x.sent) ? x.sent : {}, now=Date.now();
+  list.forEach(e=>{ const k=String(e||"").trim().toLowerCase(); if(!MAIL_RE.test(k)) return; const was=s[k] && s[k].n && !mailIsCo(s[k].n) ? s[k].n : ""; s[k]={t:now, n:mailPerson(k) || was}; });
   Object.keys(s).sort((a, b)=>(+s[b].t||0)-(+s[a].t||0)).slice(400).forEach(k=>{ delete s[k]; });
   x.sent=s; touch(x); save();
 }
@@ -18140,8 +18165,11 @@ function mailHTML(text){ return '<div style="font-family:Arial,Helvetica,sans-se
 /* {First Name}: the first name of who it goes to, from your contacts, drivers, applicants and those you've emailed */
 function mailFirst(email){
   const k=String(email||"").trim().toLowerCase(); if(!k) return "";
-  const hit=mailBook().find(b=>b.e.toLowerCase()===k), n=hit && hit.n ? hit.n.trim().split(/\s+/)[0] : "";
-  return n.replace(/[.,;:]+$/, "");
+  /* (1.61.1) a person's name only: theirs from your contacts, drivers and applicants, else the one kept when they were emailed (never a
+     company's, like the contractor's for an address its documents once went to) */
+  const mb=setting("mailbook"), sent=mb && mb.sent && typeof mb.sent==="object" && !Array.isArray(mb.sent) ? mb.sent[k] : null;
+  const full=mailPerson(k) || (sent && sent.n && !mailIsCo(sent.n) ? String(sent.n).trim() : "");
+  return (full.split(/\s+/)[0] || "").replace(/[.,;:]+$/, "");
 }
 const ML_FIRST=/\{\s*first\s*(?:name)?\s*\}/i;
 function mailFill(s, first){ return String(s||"").replace(/(^|[ \t]*)\{\s*first\s*(?:name)?\s*\}/gim, (m, pre)=>first ? pre+first : ""); }
