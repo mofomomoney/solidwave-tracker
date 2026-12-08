@@ -103,6 +103,33 @@ body.cf-on{overflow:hidden}
 @keyframes go-run{to{stroke-dashoffset:289.03}}
 @keyframes go-tick{0%{transform:scale(1.28);opacity:.35}100%{transform:scale(1);opacity:1}}
 @media (min-width:700px){ .hd{padding:34px 20px 40px} h1{font-size:30px} .logo{height:46px} .sheet{padding:10px 32px 28px;margin-top:-18px} }
+/* (1.68) the CDL's camera: the picture fills the screen, dark around a box the card's shape */
+.snap{position:fixed;inset:0;z-index:60;overflow:hidden;background:#000;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+.snap[hidden]{display:none}
+.snap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.snap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.snap-box{position:absolute;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,8,24,.62);pointer-events:none}
+.snap-box i{position:absolute;width:36px;height:36px;border:4px solid #fff;transition:border-color .15s}
+.snap-box i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0;border-top-left-radius:18px}
+.snap-box i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0;border-top-right-radius:18px}
+.snap-box i:nth-child(3){right:-4px;bottom:-4px;border-left:0;border-top:0;border-bottom-right-radius:18px}
+.snap-box i:nth-child(4){left:-4px;bottom:-4px;border-right:0;border-top:0;border-bottom-left-radius:18px}
+.snap-box.on i{border-color:#4ADE80}
+.snap-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 18px 0 10px}
+.snap-x{flex:0 0 auto;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:24px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+.snap-hd{padding-top:3px;min-width:0}
+.snap-hd h2{margin:0;font-size:20px;line-height:1.3;color:#fff}
+.snap-hd p{margin:3px 0 0;font-size:15px;line-height:1.4;color:#D7E0EC}
+.snap-say{position:absolute;left:16px;right:16px;margin:0;text-align:center;font:700 19px/1.35 var(--sans);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.snap-err{position:absolute;left:24px;right:24px;top:38%;margin:0;text-align:center;font-size:18px;line-height:1.5;color:#fff}
+.snap-bot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:calc(130px + env(safe-area-inset-bottom));padding:0 20px calc(16px + env(safe-area-inset-bottom))}
+.snap-now,.snap-file.big{min-height:54px;padding:0 30px;border:0;border-radius:27px;background:#fff;color:var(--text);font:700 17px var(--sans);text-decoration:none;cursor:pointer}
+.snap-file{min-height:48px;padding:0 12px;border:0;background:none;color:#fff;font:600 16px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.snap-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.snap-flash.go{animation:snap-flash .45s ease-out}
+@keyframes snap-flash{0%{opacity:.85}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){ .snap-flash.go{animation:none} }
+@media (max-height:500px){ .snap-hd p{display:none} .snap-bot{flex-direction:row;min-height:calc(66px + env(safe-area-inset-bottom))} }
 </style>
 </head>
 <body>
@@ -275,6 +302,324 @@ function cardCheck(kind, r, inp, id){
   });
   $("#cfAgain").addEventListener("click", ()=>{ shut(); if(cdl) CDLX={}; else MEDX={}; cardReset(id, inp, "Take the photo again."); inp.click(); });
 }
+/* (1.68) the CDL's photo, on a phone (the owner: "Auto-snap, like banking apps: it takes the photo by itself once the card is lined up,
+   and flattens a tilted shot. only build for CDL"). Add photo opens the camera with a box the card's shape on it. Once the card's four
+   edges are found in the box and it's held still, the sharpest of the next few frames is taken, and what's inside the card's edges is
+   straightened out to a flat card, always 1600 × 1009 (a card shot at a slant comes out square). Then it's read and checked as before.
+   Take the photo (after 5 seconds) takes it by hand; Use a photo you have opens the phone's own picker, as before. Computers, and phones
+   whose camera can't open (that's said), keep the picker. The camera's picture isn't kept or sent: only the photo taken, as a picked one was */
+const CARD_R=85.6/53.98, SNAP_W=1600, SNAP_H=Math.round(SNAP_W/CARD_R), SNAP_EDGE=5, SNAP_SHARP=10;
+const SNAP={open:false, pass:false, hist:[], cvs:[]};
+const snapFor=x=>cardKind(x.dataset.k)==="cdl";
+const snapCan=()=>!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext!==false && !!(window.__snapForce || (window.matchMedia && matchMedia("(pointer: coarse)").matches));
+function snapClick(ev, inp){
+  if(SNAP.pass){ SNAP.pass=false; return; }   /* Use a photo you have: the phone's own picker */
+  if(!snapCan()) return;
+  ev.preventDefault(); snapOpen(inp);
+}
+function snapUi(){
+  let el=$("#snap"); if(el) return el;
+  el=document.createElement("div"); el.className="snap"; el.id="snap"; el.hidden=true;
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "snapT");
+  el.innerHTML='<video id="snapV" playsinline muted autoplay></video><div class="snap-box" id="snapBox"><i></i><i></i><i></i><i></i></div><canvas id="snapQ" aria-hidden="true"></canvas>'
+    +'<div class="snap-top"><button type="button" class="snap-x" id="snapX" aria-label="Close the camera"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>'
+    +'<div class="snap-hd"><h2 id="snapT">Front of your CDL</h2><p>Lay it flat on something dark and fit it in the box. The photo takes itself.</p></div></div>'
+    +'<p class="snap-say" id="snapSay" role="status" aria-live="polite"></p><p class="snap-err" id="snapErr" role="alert" hidden></p>'
+    +'<div class="snap-bot"><button type="button" class="snap-now" id="snapNow" hidden>Take the photo</button><button type="button" class="snap-file" id="snapFile">Use a photo you have</button></div><div class="snap-flash" id="snapFlash"></div>';
+  document.body.appendChild(el);
+  const v=$("#snapV"); v.muted=true; v.playsInline=true;
+  $("#snapX").addEventListener("click", ()=>{ const i=SNAP.inp; snapClose(); if(i) i.focus(); });
+  $("#snapNow").addEventListener("click", snapHand);
+  $("#snapFile").addEventListener("click", ()=>{ const i=SNAP.inp; if(i){ SNAP.pass=true; i.click(); SNAP.pass=false; } snapClose(); });
+  el.addEventListener("keydown", ev=>{ if(ev.key==="Escape"){ ev.preventDefault(); $("#snapX").click(); } });
+  addEventListener("resize", ()=>{ if(SNAP.open) snapLay(); });
+  addEventListener("popstate", ()=>{ if(SNAP.open){ SNAP.pushed=false; const i=SNAP.inp; snapClose(false); if(i) i.focus(); } });   /* the phone's Back button closes the camera, not the form */
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden && SNAP.open && SNAP.live && !SNAP.taking) snapClose(); });
+  return el;
+}
+async function snapOpen(inp){
+  if(SNAP.open) return;
+  const el=snapUi(), my=SNAP.seq=(SNAP.seq||0)+1; Object.assign(SNAP, {open:true, taking:false, live:false, inp:inp, t0:performance.now(), hist:[], best:null, n:0, q:null, waitT:0});
+  if(SNAP.cvs.length!==2) SNAP.cvs=[document.createElement("canvas"), document.createElement("canvas")];
+  $("#snapT").textContent=+inp.dataset.i===1 ? "Back of your CDL" : "Front of your CDL";
+  $("#snapErr").hidden=true; $("#snapBox").hidden=false; $("#snapBox").classList.remove("on"); $("#snapNow").hidden=true; $("#snapFile").classList.remove("big");
+  el.hidden=false; document.body.classList.add("cf-on"); [".hd", ".main"].forEach(s=>{ const e=$(s); if(e) e.inert=true; });
+  try{ history.pushState({snap:1}, ""); SNAP.pushed=true; }catch(e){ SNAP.pushed=false; }
+  snapLay(); snapDraw(null); snapSay("Opening the camera…"); setTimeout(()=>{ if(SNAP.open) $("#snapX").focus(); }, 30);
+  let st;
+  try{ st=await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:"environment"}, width:{ideal:3840}, height:{ideal:2160}}}); }
+  catch(e){ if(SNAP.seq===my) snapFail(e); return; }
+  if(!SNAP.open || SNAP.seq!==my){ st.getTracks().forEach(t=>t.stop()); return; }   /* closed (or opened again) while the phone asked */
+  SNAP.stream=st;
+  const tr=st.getVideoTracks()[0];
+  if(tr){
+    tr.addEventListener("ended", ()=>{ if(SNAP.open && SNAP.stream===st) snapFail({name:"Ended"}); });
+    /* the camera keeps focusing by itself, where it can be asked to */
+    const cap=tr.getCapabilities ? tr.getCapabilities() : null;
+    if(cap && cap.focusMode && cap.focusMode.indexOf("continuous")>=0) tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(e=>console.warn("focus", e));
+  }
+  const v=$("#snapV"); v.srcObject=st;
+  v.play().catch(e=>console.warn("play", e));   /* no picture coming is said after 9 seconds */
+  SNAP.tm=setTimeout(snapTick, 100);
+}
+function snapTick(){
+  if(!SNAP.open || SNAP.taking) return;
+  const v=$("#snapV"), t=performance.now();
+  if(v.readyState>=2 && v.videoWidth>0){
+    if(!SNAP.live){ SNAP.live=true; SNAP.t0=t; snapSay("Fit your CDL in the box"); }
+    try{ snapStep(v, t); }catch(e){ console.error("snap", e); $("#snapNow").hidden=false; }
+    if(t-SNAP.t0>5000) $("#snapNow").hidden=false;
+  } else if(t-SNAP.t0>9000) return snapFail({name:"NoFrames"});
+  if(SNAP.open && !SNAP.taking) SNAP.tm=setTimeout(snapTick, 60);
+}
+/* the box: as wide as fits (84% of a phone held upright), between the words at the top and the buttons at the bottom */
+function snapLay(){
+  const el=$("#snap"), W=el.clientWidth, H=el.clientHeight, top=el.querySelector(".snap-top").offsetHeight, bot=el.querySelector(".snap-bot").offsetHeight, room=H-top-bot-64;
+  const w=Math.max(160, Math.min(W*0.84, 680, room*CARD_R)), h=w/CARD_R, x=(W-w)/2, y=top+Math.max(8, (room-h)/2);
+  SNAP.box={x:x, y:y, w:w, h:h};
+  const b=$("#snapBox"); b.style.left=x+"px"; b.style.top=y+"px"; b.style.width=w+"px"; b.style.height=h+"px";
+  $("#snapSay").style.top=(y+h+18)+"px";
+}
+function snapSay(s){ const e=$("#snapSay"); if(e && e.textContent!==s) e.textContent=s; }
+/* where the box is in the camera's picture (the picture fills the screen and is cut to fit it) */
+function snapGeo(v){
+  const el=$("#snap"), W=el.clientWidth, H=el.clientHeight, VW=v.videoWidth, VH=v.videoHeight, s=Math.max(W/VW, H/VH), ox=(W-VW*s)/2, oy=(H-VH*s)/2, B=SNAP.box;
+  return {x:(B.x-ox)/s, y:(B.y-oy)/s, w:B.w/s, h:B.h/s, s:s, ox:ox, oy:oy};
+}
+/* the card's outline as it's found, over the picture */
+function snapDraw(q, G){
+  const c=$("#snapQ"), el=$("#snap"); if(!c || !el) return;
+  const W=el.clientWidth, H=el.clientHeight, k=window.devicePixelRatio||1, cw=Math.round(W*k), ch=Math.round(H*k);
+  if(c.width!==cw || c.height!==ch){ c.width=cw; c.height=ch; }
+  const x=c.getContext("2d"); x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H);
+  if(!q || !G) return;
+  x.beginPath(); q.forEach((p, i)=>{ const X=p[0]*G.s+G.ox, Y=p[1]*G.s+G.oy; if(i) x.lineTo(X, Y); else x.moveTo(X, Y); }); x.closePath();
+  x.fillStyle="rgba(74,222,128,.14)"; x.fill(); x.lineWidth=3; x.lineJoin="round"; x.strokeStyle="#4ADE80"; x.stroke();
+}
+/* the card in a picture (the camera's frame, or any picture) whose box is G: a small copy of the box and around it (its brightness, and
+   how blue or orange it is: a navy stripe on a brown table hardly differs in brightness), the card's edges found there, answered in the
+   picture's own pixels */
+function snapLook(src, VW, VH, G){
+  const m=0.16*G.w, rx=Math.max(0, G.x-m), ry=Math.max(0, G.y-m), rw=Math.min(VW, G.x+G.w+m)-rx, rh=Math.min(VH, G.y+G.h+m)-ry;
+  if(rw<40 || rh<40) return null;
+  const k=Math.min(1, 512/rw), sw=Math.round(rw*k), sh=Math.round(rh*k), c=SNAP.small||(SNAP.small=document.createElement("canvas"));
+  if(c.width!==sw || c.height!==sh){ c.width=sw; c.height=sh; }
+  const x=c.getContext("2d", {willReadFrequently:true}); x.imageSmoothingQuality="high"; x.drawImage(src, rx, ry, rw, rh, 0, 0, sw, sh);
+  const d=x.getImageData(0, 0, sw, sh).data, n=sw*sh, L=new Float32Array(n), C=new Float32Array(n);
+  for(let i=0, j=0; i<n; i++, j+=4){ L[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2]; C[i]=0.5*(d[j+2]-d[j]); }
+  /* for the card's real shape: the camera's middle, and how far it sees (a phone's main camera: about 0.55–1 × the picture's long side) */
+  const f=snapFind(L, C, sw, sh, {x:(G.x-rx)*k, y:(G.y-ry)*k, w:G.w*k, h:G.h*k, pp:[(VW/2-rx)*k, (VH/2-ry)*k], f:0.75*Math.max(VW, VH)*k});
+  return f ? {q:f.q.map(p=>[p[0]/k+rx, p[1]/k+ry]), size:f.size, asp:f.asp, s:f.S} : null;
+}
+/* a slanted picture of a rectangle (corners q: top left, top right, bottom right, bottom left): the rectangle's own width over its height,
+   from where the camera's middle is (pp) and how far it sees (f), in the same pixels (Zhang & He's whiteboard method) */
+function snapAspect(q, pp, f){
+  const P=i=>[q[i][0]-pp[0], q[i][1]-pp[1], 1], m1=P(0), m2=P(1), m3=P(3), m4=P(2);
+  const cr=(a, b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], dt=(a, b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], c14=cr(m1, m4);
+  const k2=dt(c14, m3)/dt(cr(m2, m4), m3), k3=dt(c14, m2)/dt(cr(m3, m4), m2);
+  const n2=[k2*m2[0]-m1[0], k2*m2[1]-m1[1], k2-1], n3=[k3*m3[0]-m1[0], k3*m3[1]-m1[1], k3-1], f2=f*f;
+  return Math.sqrt(((n2[0]*n2[0]+n2[1]*n2[1])/f2+n2[2]*n2[2])/((n3[0]*n3[0]+n3[1]*n3[1])/f2+n3[2]*n3[2]));
+}
+/* the card's four edges near the box's, in the small picture's brightness L and blue-orange C (w × h). Each edge is a straight line close
+   to the box's edge and at most about 12° off it that's an edge along most of its length (a card's edge runs unbroken; print and patterns
+   don't, and an edge's light-to-dark side stays the same along it). Then, of the few best lines on each side, the four that make a card
+   (85.6 × 54 mm, seen at a slant) best, the outermost when two fit about as well: a stripe or the photo inside the card makes a line too.
+   Answers the corners (top left, top right, bottom right, bottom left), how wide the card is next to the box, its shape and its edges'
+   strength, or null */
+function snapFind(L, C, w, h, box){
+  const n=w*h, t=new Float32Array(n), b=new Float32Array(n), GX=[], GY=[];
+  for(const g of [L, C]){
+    for(let y=0; y<h; y++){ const r=y*w; for(let x=0; x<w; x++){ const a=x>1 ? x-2 : 0, c=x>0 ? x-1 : 0, d=x<w-1 ? x+1 : w-1, e=x<w-2 ? x+2 : w-1; t[r+x]=(g[r+a]+4*g[r+c]+6*g[r+x]+4*g[r+d]+g[r+e])*0.0625; } }
+    for(let y=0; y<h; y++){ const a=(y>1 ? y-2 : 0)*w, c=(y>0 ? y-1 : 0)*w, d=(y<h-1 ? y+1 : h-1)*w, e=(y<h-2 ? y+2 : h-1)*w, r=y*w; for(let x=0; x<w; x++) b[r+x]=(t[a+x]+4*t[c+x]+6*t[r+x]+4*t[d+x]+t[e+x])*0.0625; }
+    const gx=new Float32Array(n), gy=new Float32Array(n);
+    for(let y=1; y<h-1; y++) for(let x=1, i=y*w+1; x<w-1; x++, i++){
+      const p=b[i-w-1], q=b[i-w+1], r=b[i+w-1], s=b[i+w+1];
+      gx[i]=(q+2*b[i+1]+s-p-2*b[i-1]-r)*0.125; gy[i]=(r+2*b[i+w]+s-p-2*b[i-w]-q)*0.125;
+    }
+    GX.push(gx); GY.push(gy);
+  }
+  const X0=GX[0], Y0=GY[0], X1=GX[1], Y1=GY[1], xc=box.x+box.w/2, yc=box.y+box.h/2, M=40;
+  /* how much of an edge a line is along its middle: hz, one across (y = c + s·(x − xc)); else one up and down (x = c + s·(y − yc)) */
+  function score(hz, c, s, cap){
+    const CAP=cap||16, k=1/Math.sqrt(1+s*s), u0=hz ? box.x+box.w*0.28 : box.y+box.h*0.28, du=(hz ? box.w : box.h)*0.44/(M-1), m0=hz ? xc : yc;
+    let p0=0, n0=0, p1=0, n1=0;
+    for(let j=0; j<M; j++){
+      const u=u0+du*j, v=c+s*(u-m0), x=hz ? u : v, y=hz ? v : u;
+      if(x<1 || y<1 || x>=w-2 || y>=h-2) continue;
+      const x0=x|0, y0=y|0, fx=x-x0, fy=y-y0, i=y0*w+x0, w00=(1-fx)*(1-fy), w10=fx*(1-fy), w01=(1-fx)*fy, w11=fx*fy;
+      const ax=X0[i]*w00+X0[i+1]*w10+X0[i+w]*w01+X0[i+w+1]*w11, ay=Y0[i]*w00+Y0[i+1]*w10+Y0[i+w]*w01+Y0[i+w+1]*w11;
+      const bx=X1[i]*w00+X1[i+1]*w10+X1[i+w]*w01+X1[i+w+1]*w11, by=Y1[i]*w00+Y1[i+1]*w10+Y1[i+w]*w01+Y1[i+w+1]*w11;
+      const pa=(hz ? ay-s*ax : ax-s*ay)*k, pb=(hz ? by-s*bx : bx-s*by)*k;
+      if(pa>0) p0+=pa<CAP ? pa : CAP; else n0+=-pa<CAP ? -pa : CAP;
+      if(pb>0) p1+=pb<CAP ? pb : CAP; else n1+=-pb<CAP ? -pb : CAP;
+    }
+    return Math.max(p0, n0, p1, n1)/M;
+  }
+  /* each side: across or not, the box's edge, which way is in, the box's size that way, and how far out and in the card's edge can be */
+  const TU=SNAP.tune||{}, SIDES=[[1, box.y, 1, box.h, -0.2, 0.36], [1, box.y+box.h, -1, box.h, -0.2, 0.36], [0, box.x, 1, box.w, -0.15, 0.3], [0, box.x+box.w, -1, box.w, -0.15, 0.3]];
+  const ANG=[-10, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 10].map(a=>a*Math.PI/180);
+  const cands=SIDES.map(([hz, e, inw, sz, lo, hi])=>{
+    const all=[];
+    for(let o=lo*sz; o<=hi*sz; o+=1.5) for(const a of ANG) all.push({o:o, a:a, v:score(hz, e+inw*o, Math.tan(a))});
+    const vs=all.map(z=>z.v).sort((p, q)=>p-q), need=Math.max(TU.edge||SNAP_EDGE, vs[vs.length>>1]*2.2, vs[vs.length-1]*0.3), keep=[];
+    /* the strongest lines, and always the two outermost that are an edge at all: a card's own edge can be fainter than the print in it
+       (a dark stripe at its top on a dark table) */
+    const per=new Map(); for(const z of all){ const p=per.get(z.o); if(!p || z.v>p.v) per.set(z.o, z); }
+    const prof=[...per.values()].sort((p, q)=>p.o-q.o), floor=Math.max(TU.edge||SNAP_EDGE, vs[vs.length>>1]*2.2);
+    const peaks=prof.filter((z, i)=>z.v>=floor && (i===0 || z.v>=prof[i-1].v) && (i===prof.length-1 || z.v>=prof[i+1].v)), add=z=>{ if(!keep.some(k=>Math.abs(k.o-z.o)<6)) keep.push(z); };
+    peaks.slice().sort((p, q)=>q.v-p.v).filter(z=>z.v>=need).slice(0, 5).forEach(add);
+    peaks.slice(0, 2).forEach(add);
+    /* where each is exactly: the whole edge's steepness, not capped (a strong edge reaches the cap over a degree or two), finer and finer */
+    return keep.map(z=>{
+      let o0=z.o, a0=z.a, top=-1;
+      for(const [dO, dA, n] of [[0.375, 0.625, 4], [0.094, 0.156, 2]]){
+        let bo=o0, ba=a0;
+        for(let i=-n; i<=n; i++) for(let j=-n; j<=n; j++){ const o=o0+i*dO, a=a0+j*dA*Math.PI/180, v=score(hz, e+inw*o, Math.tan(a), 1e9); if(v>top){ top=v; bo=o; ba=a; } }
+        o0=bo; a0=ba;
+      }
+      return {c:e+inw*o0, s:Math.tan(a0), v:score(hz, e+inw*o0, Math.tan(a0))};
+    });
+  });
+  if(TU.dbg) TU.dbg.cands=cands.map(cs=>cs.map(z=>({c:+z.c.toFixed(1), s:+z.s.toFixed(3), v:+z.v.toFixed(2)})));
+  if(cands.some(c=>!c.length)) return null;
+  const meet=(H, V)=>{ const x=(V.c+V.s*(H.c-H.s*xc-yc))/(1-V.s*H.s); return [x, H.c+H.s*(x-xc)]; }, ok=[];
+  for(const T of cands[0]) for(const B of cands[1]) for(const Lf of cands[2]) for(const R of cands[3]){
+    const q=[meet(T, Lf), meet(T, R), meet(B, R), meet(B, Lf)], d=(i, j)=>Math.hypot(q[i][0]-q[j][0], q[i][1]-q[j][1]);
+    const wt=d(0, 1), wb=d(3, 2), hl=d(0, 3), hr=d(1, 2);
+    if(!(wt>0 && wb>0 && hl>0 && hr>0) || wt/wb<0.75 || wt/wb>1.33 || hl/hr<0.75 || hl/hr>1.33) continue;
+    const size=(wt+wb)/2/box.w, cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4, cy=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4;
+    if(size<0.5 || size>1.16 || Math.abs(cx-xc)>0.15*box.w || Math.abs(cy-yc)>0.15*box.h) continue;
+    let good=true;
+    for(let i=0; i<4 && good; i++){
+      const a=q[(i+3)%4], p=q[i], c=q[(i+1)%4], v1x=p[0]-a[0], v1y=p[1]-a[1], v2x=c[0]-p[0], v2y=c[1]-p[1];
+      if(v1x*v2y-v1y*v2x<=0 || Math.abs(v1x*v2x+v1y*v2y)/Math.hypot(v1x, v1y)/Math.hypot(v2x, v2y)>0.42 || p[0]<-2 || p[1]<-2 || p[0]>w+2 || p[1]>h+2) good=false;
+    }
+    if(!good) continue;
+    /* its real shape with the camera that makes it most like a card, of the cameras phones have (how far they see differs) */
+    let asp=0; for(const kf of [0.73, 0.87, 1, 1.15, 1.33]){ const a=snapAspect(q, box.pp, box.f*kf); if(!asp || Math.abs(a-CARD_R)<Math.abs(asp-CARD_R)) asp=a; }
+    if(!(asp>=(TU.lo||1.45) && asp<=(TU.hi||1.72))) continue;
+    const area=Math.abs((q[0][0]*q[1][1]-q[1][0]*q[0][1])+(q[1][0]*q[2][1]-q[2][0]*q[1][1])+(q[2][0]*q[3][1]-q[3][0]*q[2][1])+(q[3][0]*q[0][1]-q[0][0]*q[3][1]))/2;
+    const S=T.v+B.v+Lf.v+R.v; if(S<(TU.smin==null ? 40 : TU.smin)) continue;   /* four edges that are an edge, not just a crease */
+    ok.push({q:q, S:S, asp:asp, size:size, area:area});
+  }
+  if(TU.dbg) TU.dbg.ok=ok;
+  if(!ok.length) return null;
+  const top=Math.max(...ok.map(z=>z.area));
+  let best=null;
+  for(const z of ok){ z.sc=Math.pow(z.S, TU.sq||2)*Math.exp(-Math.pow((z.asp-CARD_R)/(TU.sig||0.15), 2))*Math.pow(z.area/top, TU.pow==null ? 0.5 : TU.pow); if(!best || z.sc>best.sc) best=z; }
+  return best;
+}
+/* each frame: the card found, then held still (its corners within 1.5% of the box's width over 4 frames), then the sharpest of the
+   next 3 frames (up to 2.5 seconds while it's blurry) */
+function snapStep(v, t){
+  const G=snapGeo(v), f=snapLook(v, v.videoWidth, v.videoHeight, G), q=f ? f.q : null, say=s=>{ if(t>SNAP.waitT) snapSay(s); };
+  SNAP.q=q; SNAP.qt=t; snapDraw(q, G); $("#snapBox").classList.toggle("on", !!q);
+  if(!q){ SNAP.hist.length=0; SNAP.best=null; SNAP.n=0; return say("Fit your CDL in the box"); }
+  const L=SNAP.hist; L.push({q:q, t:t}); if(L.length>4) L.shift();
+  const tol=0.015*G.w, steady=L.length===4 && t-L[0].t<1000 && L.every(z=>z.q.every((p, i)=>Math.hypot(p[0]-q[i][0], p[1]-q[i][1])<=tol));
+  if(!steady){ SNAP.best=null; SNAP.n=0; return say(f.size<0.6 ? "Move a little closer" : "Hold still…"); }
+  say("Hold still…");
+  if(!SNAP.n) SNAP.lockT=t;
+  const shot=snapGrab(v, q); SNAP.n++;
+  if(!SNAP.best || shot.sharp>SNAP.best.sharp) SNAP.best=shot;
+  if(SNAP.n<3) return;
+  if(SNAP.best.sharp<SNAP_SHARP && t-SNAP.lockT<2500) return say("Hold still so it can focus");
+  snapTake(SNAP.best, false);
+}
+/* this frame at full size, cut to the card (at most 2000 across: the photo is 1600 wide), and how sharp it is */
+function snapGrab(v, q){
+  const VW=v.videoWidth||v.width, VH=v.videoHeight||v.height, xs=q.map(p=>p[0]), ys=q.map(p=>p[1]);
+  const x0=Math.max(0, Math.floor(Math.min(...xs))-4), y0=Math.max(0, Math.floor(Math.min(...ys))-4), x1=Math.min(VW, Math.ceil(Math.max(...xs))+4), y1=Math.min(VH, Math.ceil(Math.max(...ys))+4);
+  const cw=Math.max(1, x1-x0), ch=Math.max(1, y1-y0), k=Math.min(1, 2000/Math.max(cw, ch)), c=SNAP.best && SNAP.best.c===SNAP.cvs[0] ? SNAP.cvs[1] : SNAP.cvs[0];
+  c.width=Math.max(1, Math.round(cw*k)); c.height=Math.max(1, Math.round(ch*k));
+  const x=c.getContext("2d", {willReadFrequently:true}); x.imageSmoothingQuality="high"; x.drawImage(v, x0, y0, cw, ch, 0, 0, c.width, c.height);
+  const qq=q.map(p=>[(p[0]-x0)*k, (p[1]-y0)*k]);
+  return {c:c, q:qq, sharp:snapSharp(c, qq)};
+}
+/* how sharp: the middle of the card made 480 across, and how steep its print's edges are next to how much its light and dark differ
+   (a blurry picture's edges are gentle; a camera's grain doesn't count, it's small next to the print's edges) */
+function snapSharp(c, q){
+  const xs=q.map(p=>p[0]), ys=q.map(p=>p[1]), x0=Math.min(...xs), y0=Math.min(...ys), w=Math.max(...xs)-x0, h=Math.max(...ys)-y0;
+  if(!(w>8 && h>8)) return 0;
+  const W=480, H=Math.max(8, Math.round(W*h/w)), m=SNAP.mid||(SNAP.mid=document.createElement("canvas"));
+  if(m.width!==W || m.height!==H){ m.width=W; m.height=H; }
+  const cx=m.getContext("2d", {willReadFrequently:true}); cx.imageSmoothingQuality="high"; cx.drawImage(c, x0+w*0.2, y0+h*0.2, w*0.6, h*0.6, 0, 0, W, H);
+  const d=cx.getImageData(0, 0, W, H).data, g=new Float32Array(W*H), hg=new Uint32Array(256), hi=new Uint32Array(256);
+  for(let i=0, j=0; i<g.length; i++, j+=4) g[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2];
+  let n=0;
+  for(let y=1; y<H-1; y++) for(let x=1, i=y*W+1; x<W-1; x++, i++){ const ax=g[i+1]-g[i-1], ay=g[i+W]-g[i-W]; hg[Math.min(255, Math.sqrt(ax*ax+ay*ay)*0.5|0)]++; hi[Math.min(255, g[i]|0)]++; n++; }
+  const at=(hh, p)=>{ let a=0; const t=n*p; for(let v=0; v<256; v++){ a+=hh[v]; if(a>=t) return v; } return 255; };
+  return 100*at(hg, 0.995)/Math.max(40, at(hi, 0.98)-at(hi, 0.02));
+}
+/* the four corners q of a picture straightened out to W × H: each pixel of the flat card is looked up where it is in the slanted one */
+function snapHomog(P, Q){
+  const A=[], B=[];
+  for(let i=0; i<4; i++){ const u=P[i][0], v=P[i][1], x=Q[i][0], y=Q[i][1]; A.push([u, v, 1, 0, 0, 0, -u*x, -v*x]); B.push(x); A.push([0, 0, 0, u, v, 1, -u*y, -v*y]); B.push(y); }
+  for(let c=0; c<8; c++){
+    let p=c; for(let r=c+1; r<8; r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r;
+    const ta=A[c]; A[c]=A[p]; A[p]=ta; const tb=B[c]; B[c]=B[p]; B[p]=tb;
+    for(let r=0; r<8; r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; if(!f) continue; for(let k=c; k<8; k++) A[r][k]-=f*A[c][k]; B[r]-=f*B[c]; }
+  }
+  return B.map((v, i)=>v/A[i][i]);
+}
+function snapWarp(src, q, W, H){
+  const sw=src.width, sh=src.height, S=src.getContext("2d", {willReadFrequently:true}).getImageData(0, 0, sw, sh).data, m=snapHomog([[0, 0], [W, 0], [W, H], [0, H]], q);
+  const out=document.createElement("canvas"); out.width=W; out.height=H;
+  const ox=out.getContext("2d"), od=ox.createImageData(W, H), D=od.data, mx=sw-1.001, my=sh-1.001;
+  for(let v=0, o=0; v<H; v++){
+    let X=m[0]*0.5+m[1]*(v+0.5)+m[2], Y=m[3]*0.5+m[4]*(v+0.5)+m[5], Z=m[6]*0.5+m[7]*(v+0.5)+1;
+    for(let u=0; u<W; u++, o+=4){
+      const z=1/Z; let x=X*z-0.5, y=Y*z-0.5; X+=m[0]; Y+=m[3]; Z+=m[6];
+      if(x<0) x=0; else if(x>mx) x=mx; if(y<0) y=0; else if(y>my) y=my;
+      const x0=x|0, y0=y|0, fx=x-x0, fy=y-y0, i=(y0*sw+x0)*4, j=i+sw*4, a=(1-fx)*(1-fy), b=fx*(1-fy), c=(1-fx)*fy, d=fx*fy;
+      D[o]=S[i]*a+S[i+4]*b+S[j]*c+S[j+4]*d; D[o+1]=S[i+1]*a+S[i+5]*b+S[j+1]*c+S[j+5]*d; D[o+2]=S[i+2]*a+S[i+6]*b+S[j+2]*c+S[j+6]*d; D[o+3]=255;
+    }
+  }
+  ox.putImageData(od, 0, 0); return {c:out, d:D};
+}
+/* glare: how much of the card (its middle 92%) is blown out white */
+function snapGlare(d){
+  let n=0, k=0;
+  for(let y=40; y<SNAP_H-40; y+=4) for(let x=64, i=(y*SNAP_W+x)*4; x<SNAP_W-64; x+=4, i+=16){ k++; if(d[i]>=250 && d[i+1]>=250 && d[i+2]>=250) n++; }
+  return k ? n/k : 0;
+}
+function snapTake(shot, hand){
+  const o=snapWarp(shot.c, shot.q, SNAP_W, SNAP_H);
+  if(!hand && snapGlare(o.d)>0.1){ SNAP.best=null; SNAP.n=0; SNAP.hist.length=0; SNAP.waitT=performance.now()+2000; snapSay("Too much glare. Tilt the card a little away from the light."); return; }
+  SNAP.taking=true; clearTimeout(SNAP.tm);
+  const fl=$("#snapFlash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
+  if(navigator.vibrate) navigator.vibrate(30);
+  snapSay("Got it");
+  const data=o.c.toDataURL("image/jpeg", 0.88), inp=SNAP.inp;
+  setTimeout(()=>{ snapClose(); photoSet(inp, data); inp.focus(); }, 320);
+}
+/* Take the photo, by hand: the card's edges if they were just found, else what's in the box */
+function snapHand(){
+  const v=$("#snapV"); if(!SNAP.open || SNAP.taking || !(v.videoWidth>0)) return;
+  const G=snapGeo(v), t=performance.now(), q=SNAP.q && t-SNAP.qt<500 ? SNAP.q : [[G.x, G.y], [G.x+G.w, G.y], [G.x+G.w, G.y+G.h], [G.x, G.y+G.h]];
+  snapTake(snapGrab(v, q), true);
+}
+function snapFail(e){
+  if(!SNAP.open) return;
+  clearTimeout(SNAP.tm); SNAP.live=false; if(SNAP.stream){ SNAP.stream.getTracks().forEach(t=>t.stop()); SNAP.stream=null; }
+  const n=e && e.name, m=$("#snapErr");
+  m.textContent=n==="NotAllowedError" || n==="SecurityError" ? "The camera is turned off for this page. Use a photo you have, or allow the camera for this website in your phone’s settings and try again."
+    : n==="NotReadableError" || n==="AbortError" ? "Another app is using the camera. Close it and try again, or use a photo you have."
+    : n==="NotFoundError" || n==="OverconstrainedError" ? "No camera was found. Use a photo you have."
+    : n==="Ended" || n==="NoFrames" ? "The camera stopped. Close this and try again, or use a photo you have."
+    : "The camera couldn’t open. Use a photo you have.";
+  m.hidden=false; $("#snapBox").hidden=true; $("#snapNow").hidden=true; $("#snapFile").classList.add("big"); snapSay(""); snapDraw(null);
+}
+function snapClose(back){
+  if(!SNAP.open) return;
+  SNAP.open=false; SNAP.taking=false; SNAP.live=false; clearTimeout(SNAP.tm);
+  if(SNAP.stream){ SNAP.stream.getTracks().forEach(t=>t.stop()); SNAP.stream=null; }
+  const v=$("#snapV"); v.pause(); v.srcObject=null;
+  SNAP.cvs.forEach(c=>{ c.width=0; c.height=0; }); SNAP.best=null; SNAP.hist=[];   /* the phone's memory back */
+  $("#snap").hidden=true; [".hd", ".main"].forEach(s=>{ const e=$(s); if(e) e.inert=false; });
+  const cf=$("#cf"); if(!cf || cf.hidden) document.body.classList.remove("cf-on");
+  if(SNAP.pushed){ SNAP.pushed=false; if(back!==false) history.back(); }
+}
 const SIG={w:0, h:0, s:[]}, PH={};   /* the signature's strokes; the photos picked, by document */
 function keyOf(n){ return String(n||"").trim().toLowerCase().replace(/\s+/g, " "); }
 function slug(s){ return keyOf(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "doc"; }
@@ -351,7 +696,7 @@ function show(){
   if(ph && lp.length===10) ph.value="("+lp.slice(0, 3)+") "+lp.slice(3, 6)+"-"+lp.slice(6);
   if(bg){ padStart(); $("#today").textContent="Signed today, "+new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); }
   $("#F").addEventListener("submit", ev=>{ ev.preventDefault(); send(); });
-  $$('input[type=file]').forEach(x=>x.addEventListener("change", ()=>pick(x))); cnt();
+  $$('input[type=file]').forEach(x=>{ x.addEventListener("change", ()=>pick(x)); if(snapFor(x)) x.addEventListener("click", ev=>snapClick(ev, x)); }); cnt();
   const ssn=$("#ssn"); if(ssn) ssn.addEventListener("input", ()=>{ const d=ssn.value.replace(/\D/g, "").slice(0, 9); ssn.value=d.length>5 ? d.slice(0, 3)+"-"+d.slice(3, 5)+"-"+d.slice(5) : d.length>3 ? d.slice(0, 3)+"-"+d.slice(3) : d; });
 }
 /* the signing box: each stroke of the finger (or mouse), kept as points in the box's own size */
@@ -375,17 +720,22 @@ function cnt(){ const n=$$('input[type=file]').length, k=$$('input[type=file]').
 /* a photo picked: made smaller (a long side of 1600) and kept here until it's sent */
 async function pick(inp){
   const f=inp.files && inp.files[0], id=inp.dataset.id; if(!f) return;
-  const s=$("#s-"+id), t=$("#t-"+id), b=$("#b-"+id);
+  const s=$("#s-"+id);
   s.textContent="Getting it ready…";
   try{
     const url=URL.createObjectURL(f), img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
     const k=Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-    const data=c.toDataURL("image/jpeg", 0.82); PH[id]={k:inp.dataset.k, i:+inp.dataset.i, name:inp.dataset.n, b64:data.split(",")[1]};
-    t.src=data; t.hidden=false; s.textContent="Photo added"; b.textContent="Change"; const li=inp.closest(".doc"); if(li) li.classList.remove("bad"); cnt();
-    if(cardKind(inp.dataset.k) && +inp.dataset.i===0) cardRead(inp, id);
+    photoSet(inp, c.toDataURL("image/jpeg", 0.82));
   }catch(e){ s.textContent="That picture couldn’t be read. Try another."; }
   inp.value="";
+}
+/* a photo in (picked, or taken by the CDL's camera): kept here until it's sent, shown in its row, and a card's front is read */
+function photoSet(inp, data){
+  const id=inp.dataset.id, s=$("#s-"+id), t=$("#t-"+id), b=$("#b-"+id);
+  PH[id]={k:inp.dataset.k, i:+inp.dataset.i, name:inp.dataset.n, b64:data.split(",")[1]};
+  t.src=data; t.hidden=false; s.textContent="Photo added"; b.textContent="Change"; const li=inp.closest(".doc"); if(li) li.classList.remove("bad"); cnt();
+  if(cardKind(inp.dataset.k) && +inp.dataset.i===0) cardRead(inp, id);
 }
 function bad(id, msg){ const f=$("#f-"+id), e=$("#e-"+id); if(f) f.classList.toggle("bad", !!msg); if(e){ e.textContent=msg||""; e.hidden=!msg; } return msg ? id : ""; }
 async function send(){
