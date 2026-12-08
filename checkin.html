@@ -13,8 +13,8 @@
 <!-- (1.53) a driver's morning check-in (the owner, 2026-12-06: "Every morning I request from the drivers their starting mileage and how many
      routes and stops total. They also ask me for diesel. They send me pictures of their hud with the mileage ... I want to text them a link
      where they can fill that out quickly during their shift. I want those images and numbers fed back into the app"), and their fuel
-     receipts ("They also send gas receipts after they've filled"). Each driver has their own link and keeps it; what they send goes
-     straight to the company's account in SolidWave Tracker. Nothing is kept on this page. -->
+     receipts ("They also send gas receipts after they've filled"). (1.66) Each driver gets a new link every day, for their own truck (they
+     don't pick one); what they send goes straight to the company's account in SolidWave Tracker. Nothing is kept on this page. -->
 <style>
 :root{--navy:#001334;--accent:#0069EC;--accent-strong:#0046C2;--accent-soft:#E3EEFF;--text:#0B1730;--dim:#25344F;--muted:#4F607A;--line:#C9D4E2;--soft:#DFE6EF;--bg:#F4F6F9;--danger:#B91C1C;--amber:#8A5A12;--amber-soft:#F8EEDB;--green:#1F6B43;--green-soft:#E2F1E8;
   --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -50,6 +50,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:none;box-sh
 .err{display:block;margin-top:6px;font-size:14.5px;font-weight:600;color:var(--danger)}
 .warn{display:block;margin-top:6px;font-size:14.5px;font-weight:600;color:var(--amber)}
 .bad input,.bad select,.bad textarea{border-color:var(--danger)}
+/* (1.66) a box filled in from the photo: greyed out until the photo is read (or can't be, twice) */
+input[type=text]:disabled{border-style:dashed;background:var(--bg);color:var(--muted);-webkit-text-fill-color:var(--muted);opacity:1;cursor:not-allowed}
+input[type=text]:disabled::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted);font-size:16px;font-weight:500;letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0 0 14px;padding:0}
 .chips legend{padding:0;margin:0 0 8px;font-size:14.5px;font-weight:600;color:var(--dim)}
 .chip{position:relative;display:inline-flex}
@@ -74,6 +77,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:none;box-sh
 .send{width:100%;min-height:56px;margin:18px 0 8px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:700 18px var(--sans);cursor:pointer}
 .send[disabled]{opacity:.6;cursor:default}
 .fine{margin:6px 0 0;font-size:13.5px;color:var(--muted);text-align:center}
+/* (1.67) a receipt starts from the check-in's truck; Different truck? asks */
+.tknown{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:16px;font-weight:600;color:var(--text)}
+.lnk{min-height:40px;padding:0;border:0;background:none;color:var(--accent-strong);font:600 15px var(--sans);text-decoration:underline;cursor:pointer}
 .box{margin:18px 0 0;padding:16px;border-radius:12px;background:#fff;font-size:16px}
 .box.no{border:1.5px solid var(--danger);background:#FBE8E8;color:var(--danger)}
 .box.was{margin:14px 0 0;border:1.5px solid var(--line);background:var(--bg);color:var(--dim);font-size:15px}
@@ -104,6 +110,8 @@ const P=new URLSearchParams(location.search), T=(P.get("t")||"").replace(/[^A-Za
 /* the link; the photo picked (base64); a mileage warning already shown; the morning check-in ("in") or a fuel receipt ("fuel"); a check-in
    sent on this visit */
 let LK=null, db=null, PHOTO=null, ASKED="", MODE="in", SENT=null;
+/* (1.67) a driver asked which truck: the photo of the truck number (base64), and a receipt for another truck than the check-in's */
+let TPHOTO=null, TDIFF=false;
 /* (1.56) Google reads a photo through the account's reader (Firebase, functions/index.js): only with this page's live link, and nothing is
    kept. It answers the photo's text, or nothing (no signal, a link that's done): then the boxes are typed as before */
 async function readPhoto(kind, b64){
@@ -206,35 +214,64 @@ const RD=(()=>{
     if(!exp || exp<=now){ const later=dates.map(z=>z.iso).filter(d=>d>now && d!==signed).sort().pop(); exp=later || ""; }
     return {exp:exp};
   }
-  return {odo:odo, rcpt:rcpt, cdl:cdl, med:med};
+  /* (1.67) a photo of a truck: one of the company's truck numbers when it shows (a whole word first, else inside the text), else the
+     biggest word shaped like a truck number (letters and digits with a digit in it; not the number after USDOT, MC, VIN or a phone) */
+  function unit(text, words, trucks){
+    const key=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const ws=(words && words.length ? words : String(text||"").split(/\s+/).map(x=>({t:x, h:0}))).map(w=>({k:key(w.t), h:+w.h||0})).filter(w=>w.k), all=key(text);
+    let best=null;
+    (trucks||[]).forEach(tr=>{ const u=key(tr.u); if(!u) return; const w=ws.find(x=>x.k===u), inside=u.length>=3 && all.indexOf(u)>=0; if(!w && !inside) return;
+      const s=(w ? 1e6+w.h*100 : 0)+u.length; if(!best || s>best.s) best={s:s, tr:tr}; });
+    if(best) return {id:best.tr.id, u:String(best.tr.u)};
+    const skip=new Set(); ws.forEach((w, i)=>{ if(/^(US)?DOT$|^MC$|^ICC$|^VIN$|^GVWR?$|^TEL$|^PH(ONE)?$|^CALL$/.test(w.k)){ skip.add(i+1); skip.add(i+2); } });
+    const cand=ws.filter((w, i)=>!skip.has(i) && /\d/.test(w.k) && w.k.length>=2 && w.k.length<=8).sort((a, b)=>(b.h-a.h) || (b.k.length-a.k.length));
+    return cand.length ? {num:cand[0].k} : null;
+  }
+  return {odo:odo, rcpt:rcpt, cdl:cdl, med:med, unit:unit};
 })();
 /* (1.56, the owner: "Especially with the driver check in to pull in the fuel receipt and the mileage") the mileage read from the dashboard
    photo (the number that fits the truck's last reading), the total and gallons from a receipt: put in the boxes when they're empty (or
    still what was read before), and the driver checks them before sending */
 let RSEQ=0, TRIES={};
+/* (1.66, the owner: "for the starting mileage and fuel free text entry have those dithered until they take the photo and it reads and if it
+   fails twice undither") the mileage, or the receipt's total and gallons, greyed out until the photo is read; then filled in from it, to
+   check. A photo that can't be read (or a reader that doesn't answer) is taken again; after the second, the boxes open to type in */
+function typeOpen(){ return (TRIES[MODE]||0)>=2; }
+function lockBoxes(on){
+  (MODE==="fuel" ? [["amt", "e.g. 142.37"], ["gal", "e.g. 38.2"]] : [["odo", "e.g. 128,450"]]).forEach(([id, eg])=>{ const x=$("#"+id); if(x){ x.disabled=!!on; x.placeholder=on ? (id==="odo" ? "Filled in from the photo" : "From the photo") : eg; } });
+  const h=$("#lockH"); if(h) h.hidden=!on;
+}
 async function fillFrom(mode, b64){
   const seq=++RSEQ, tx=$("#phTx"); if(tx) tx.textContent="Photo added · reading it…";
   const j=await readPhoto(mode==="fuel" ? "rcpt" : "odo", b64); if(seq!==RSEQ || MODE!==mode) return;
+  /* the page's demo has no reader: the boxes open once there's a photo */
+  if(DEMO && !j){ lockBoxes(false); if(tx) tx.textContent="Photo added"; return; }
   const said=[], put=(id, v, what)=>{ const x=$("#"+id); if(!x || v==null || v==="") return; if(x.value && x.dataset.read!==x.value) return; x.value=v; x.dataset.read=x.value; bad(id, ""); said.push(what); };
-  let none=false;
-  if(j && mode!=="fuel"){ const l=lastOf(), v=RD.odo(j.text, j.words, l ? +l[0] : 0); if(v){ put("odo", (+v).toLocaleString("en-US"), "the mileage"); ASKED=""; const w=$("#w-odo"); if(w) w.hidden=true; } else if(!RD.odo(j.text, j.words, 0)) none=true; }
-  if(j && mode==="fuel"){ const r=RD.rcpt(j.text); if(r.total==null) none=true; else { put("amt", r.total.toFixed(2), "the total"); if(r.gal!=null) put("gal", String(r.gal), "the gallons"); } }
-  /* (1.56, the owner: "on failure notify that the image cannot be read and the user needs to reupload the photo in question") a photo with
-     no miles (or no total) to read is taken off to take again; the second time it stays and they type the number */
-  if(none){
+  let read=false;
+  /* the miles that fit the truck's last reading (a clock, a trip meter or the range left aren't taken); a receipt's total */
+  if(j && mode!=="fuel"){ const l=lastOf(), v=RD.odo(j.text, j.words, l ? +l[0] : 0); if(v){ put("odo", (+v).toLocaleString("en-US"), "the mileage"); ASKED=""; const w=$("#w-odo"); if(w) w.hidden=true; read=true; } }
+  if(j && mode==="fuel"){ const r=RD.rcpt(j.text); if(r.total!=null){ put("amt", r.total.toFixed(2), "the total"); if(r.gal!=null) put("gal", String(r.gal), "the gallons"); read=true; } }
+  /* (1.56, the owner: "on failure notify that the image cannot be read and the user needs to reupload the photo in question") not read: the
+     photo is taken off to take again; the second time it stays and the boxes open to type in */
+  if(!read){
     const what=mode==="fuel" ? "the total" : "the miles";
     TRIES[mode]=(TRIES[mode]||0)+1;
     if(TRIES[mode]<2){ PHOTO=null; const t=$("#thumb"); if(t){ t.hidden=true; t.removeAttribute("src"); } $("#addTx").textContent="Take photo"; $("#f-photo").classList.add("bad");
-      if(tx) tx.textContent="This photo can’t be read. Take it again so "+what+(mode==="fuel" ? " is" : " are")+" clear and in focus."; return; }
+      if(tx) tx.textContent=j ? "This photo can’t be read. Take it again so "+what+(mode==="fuel" ? " is" : " are")+" clear and in focus." : "The photo couldn’t be read just now. Take it again."; return; }
+    lockBoxes(false);
     if(tx) tx.textContent="This photo still can’t be read. Type "+what+" and send it as it is."; return;
   }
+  lockBoxes(false);
   if(tx) tx.textContent=said.length ? "Photo added. "+said.join(" and ").replace(/^t/, "T")+(said.length>1 ? " are" : " is")+" filled in from it: check "+(said.length>1 ? "them" : "it")+" before you send." : "Photo added";
 }
 const pad2=n=>String(n).padStart(2, "0"), now=new Date(), DAY=now.getFullYear()+"-"+pad2(now.getMonth()+1)+"-"+pad2(now.getDate());
 const DAYSAID=now.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"});
 const miles=n=>Math.round(+n||0).toLocaleString("en-US"), money=n=>"$"+(+n||0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+/* (1.66) the greeting, for the time of day: on every screen (a fuel receipt after the thanks said "Thanks" still, an old link "Good morning") */
+function greet(name){ const hr=new Date().getHours(); return (hr<12 ? "Good morning" : hr<17 ? "Good afternoon" : "Hello")+(name ? ", "+name : ""); }
+$("#h1").textContent=greet("");
 function dayWords(iso){ const d=new Date(String(iso)+"T12:00:00"); return isNaN(d) ? "another day" : d.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"}); }
-function stop(msg){ $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
+function stop(msg){ $("#h1").textContent=greet(LK && LK.first); $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
 async function start(){
   if(DEMO){ LK={uid:"demo", kind:"ck", first:"Pat", company:"SolidWave Logistics", brand:"solidwave", trucks:[{id:"t1", u:"T-12"}, {id:"t2", u:"T-14"}], truck:"t1", last:{t1:[128238, "2026-12-05"]}, exp:Date.now()+864e5}; return show(); }
   if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
@@ -255,28 +292,44 @@ function field(id, label, html, req){ return '<label class="f" id="f-'+id+'"><sp
 function checkedIn(){ return SENT || (LK.seen && LK.seen.day===DAY ? LK.seen : null); }
 function show(){
   if(LK.brand==="solidwave") $("#logo").hidden=false; else $("#co").textContent=LK.company||"";
-  const hr=now.getHours();
-  $("#h1").textContent=(hr<12 ? "Good morning" : hr<17 ? "Good afternoon" : "Hello")+(LK.first ? ", "+LK.first : "");
   /* checked in already today: most likely a fuel receipt now */
   MODE=checkedIn() || P.get("fuel")==="1" ? "fuel" : "in";
   draw();
 }
-function truckBox(){ const trucks=Array.isArray(LK.trucks) ? LK.trucks : []; return trucks.length ? field("truck", MODE==="fuel" ? "Truck you filled up" : "Truck you’re driving today", '<select id="truck" aria-describedby="e-truck"><option value="">Pick your truck</option>'+trucks.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===LK.truck ? ' selected' : '')+'>'+esc(t.u)+'</option>').join("")+'</select>', true) : ""; }
-function photoBox(what, hint){ return '<div class="f" id="f-photo"><span class="lbl">'+esc(what)+' <b aria-hidden="true">*</b></span>'
-  +'<div class="shot"><img class="thumb" id="thumb" alt="" hidden><div><label class="add"><span id="addTx">Take photo</span><input type="file" accept="image/*" id="photo" aria-label="'+esc("Take a photo: "+what)+'" aria-describedby="e-photo"></label><small id="phTx">'+esc(hint)+'</small></div></div>'
-  +'<span class="err" id="e-photo" hidden></span></div>'; }
+/* (1.66, the owner: "Remove them selecting the truck") their own truck, from the app (the one on their route), named, not picked */
+function truckName(){ const k=truckId(), tr=(Array.isArray(LK && LK.trucks) ? LK.trucks : []).find(x=>x.id===k); return tr ? String(tr.u||"").trim() : ""; }
+function photoBox(what, hint, x){ x=x||""; return '<div class="f" id="f-'+x+'photo"><span class="lbl">'+esc(what)+' <b aria-hidden="true">*</b></span>'
+  +'<div class="shot"><img class="thumb" id="'+x+'thumb" alt="" hidden><div><label class="add"><span id="'+x+'addTx">Take photo</span><input type="file" accept="image/*" id="'+x+'photo" aria-label="'+esc("Take a photo: "+what)+'" aria-describedby="e-'+x+'photo"></label><small id="'+x+'phTx">'+esc(hint)+'</small></div></div>'
+  +'<span class="err" id="e-'+x+'photo" hidden></span></div>'; }
+/* (1.67, the owner: "i can ask the driver what truck they're in ... i need them to send me a picture of the truck number and that will add to
+   google vision") asked which truck: a photo of the truck number, then the number, greyed out until the photo is read (open to type after
+   two that can't be), saying whether it's one of the company's trucks */
+function askTruck(){ return !!(LK && LK.ask); }
+function truckBoxes(){
+  const lk=(TRIES.truck||0)<2;
+  return photoBox("Photo of the truck number", "The number on the truck, easy to read.", "t")
+    +field("tnum", "Truck number", '<input type="text" id="tnum" class="big" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="'+(lk ? "Filled in from the photo" : "e.g. 713342")+'" aria-describedby="e-tnum tnumH"'+(lk ? ' disabled' : '')+'>', true)
+    +'<span class="hint up" id="tnumH">'+esc(lk ? "Take the photo first: the number is read from it." : "")+'</span>';
+}
+/* a truck number as one of the company's trucks, or none */
+function fleetOf(v){ const k=String(v||"").toUpperCase().replace(/[^A-Z0-9]/g, ""); return k ? (Array.isArray(LK.trucks) ? LK.trucks : []).find(tr=>String(tr.u||"").toUpperCase().replace(/[^A-Z0-9]/g, "")===k) || null : null; }
+/* a truck as the app gets it: a truck's id, or "#NUMBER" for one that isn't on the company's list; in words */
+function truckWords(v){ v=String(v||""); if(v.charAt(0)==="#") return "Truck "+v.slice(1); const tr=(Array.isArray(LK.trucks) ? LK.trucks : []).find(x=>x.id===v); return tr ? String(tr.u||"").trim() : ""; }
+/* the truck of today's check-in (sent on this visit, or as the company has it) */
+function todayTruck(){ return SENT && SENT.tr ? SENT.tr : LK.seen && LK.seen.day===DAY && LK.seen.tr ? String(LK.seen.tr) : ""; }
 /* the page for what they're sending: the morning check-in or a fuel receipt */
 function draw(){
-  const co=LK.company||"the company", was=checkedIn(), m=$("#main");
+  const co=LK.company||"the company", was=checkedIn(), m=$("#main"), tn=truckName(), lk=!typeOpen();
+  $("#h1").textContent=greet(LK.first);
   $("#sub2").textContent=(MODE==="fuel" ? "Fuel receipt" : "Daily check-in")+" · "+DAYSAID;
   $("#hi").textContent=MODE==="fuel" ? "Send it right after you fill up. It goes straight to "+co+"." : "Takes a minute. It goes straight to "+co+".";
   const mb=(k, label)=>'<button type="button" class="mode" data-mode="'+k+'" aria-pressed="'+(MODE===k)+'">'+label+'</button>';
   let h='<div class="modes" role="group" aria-label="What are you sending?">'+mb("in", "Morning check-in")+mb("fuel", "Fuel receipt")+'</div>';
   if(MODE==="in"){
     h+=(was ? '<div class="box was">'+esc("You checked in today at "+new Date(+was.at).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"})+". Send it again only to fix something.")+'</div>' : '')+'<form id="F" novalidate>';
-    h+='<section><h2>Your truck</h2>'+truckBox()+photoBox("Photo of the dashboard with the mileage", "The miles should be easy to read.")
-      +field("odo", "Starting mileage", '<input type="text" id="odo" class="big" inputmode="numeric" autocomplete="off" placeholder="e.g. 128,450" aria-describedby="e-odo odoH">', true)
-      +'<span class="hint up" id="odoH"></span><span class="warn up" id="w-odo" role="alert" hidden></span></section>';
+    h+='<section><h2>'+esc(askTruck() ? "Your truck" : tn ? "Your truck: "+tn : "Your truck")+'</h2>'+(askTruck() ? truckBoxes() : '')+photoBox("Photo of the dashboard with the mileage", "The miles should be easy to read.")
+      +field("odo", "Starting mileage", '<input type="text" id="odo" class="big" inputmode="numeric" autocomplete="off" placeholder="'+(lk ? "Filled in from the photo" : "e.g. 128,450")+'" aria-describedby="e-odo lockH odoH"'+(lk ? ' disabled' : '')+'>', true)
+      +'<span class="hint up" id="lockH"'+(lk ? '' : ' hidden')+'>'+esc("Take the photo first: the miles are read from it.")+'</span><span class="hint up" id="odoH"></span><span class="warn up" id="w-odo" role="alert" hidden></span></section>';
     h+='<section><h2>Today’s work</h2>'
       +'<fieldset class="chips" id="f-trips"><legend>How many routes today?</legend>'+[1, 2, 3, 4].map(n=>'<label class="chip"><input type="radio" name="trips" value="'+n+'"'+(n===1 ? ' checked' : '')+'><span>'+n+'</span></label>').join("")+'</fieldset>'
       +'<div class="stops" id="stops"></div><p class="tot" id="tot" aria-live="polite"></p></section>';
@@ -288,17 +341,21 @@ function draw(){
       +(LK.day ? '' : '<p class="fine">Tip: add this page to your home screen to open it fast each morning.</p>')+'</form>';
   }else{
     /* (the owner: "They also send gas receipts after they've filled") */
-    h+='<form id="F" novalidate><section><h2>Your fuel receipt</h2>'+truckBox()+photoBox("Photo of the receipt", "The total and gallons should be easy to read.")
-      +'<div class="two">'+field("amt", "Total ($)", '<input type="text" id="amt" class="big" inputmode="decimal" autocomplete="off" placeholder="e.g. 142.37" aria-describedby="e-amt">', true)
-      +field("gal", "Gallons (optional)", '<input type="text" id="gal" class="big" inputmode="decimal" autocomplete="off" placeholder="e.g. 38.2" aria-describedby="e-gal">', false)+'</div>'
+    const kn=askTruck() && !TDIFF ? todayTruck() : "";
+    h+='<form id="F" novalidate><section><h2>'+esc("Your fuel receipt"+(!askTruck() && tn ? " · "+tn : ""))+'</h2>'
+      +(askTruck() ? (kn ? '<p class="tknown" id="tknown"><span>'+esc("Truck: "+truckWords(kn)+" (from your check-in)")+'</span><button type="button" class="lnk" id="tdiff">Different truck?</button></p>' : truckBoxes()) : '')
+      +photoBox("Photo of the receipt", "The total and gallons should be easy to read.")
+      +'<div class="two">'+field("amt", "Total ($)", '<input type="text" id="amt" class="big" inputmode="decimal" autocomplete="off" placeholder="'+(lk ? "From the photo" : "e.g. 142.37")+'" aria-describedby="e-amt lockH"'+(lk ? ' disabled' : '')+'>', true)
+      +field("gal", "Gallons (optional)", '<input type="text" id="gal" class="big" inputmode="decimal" autocomplete="off" placeholder="'+(lk ? "From the photo" : "e.g. 38.2")+'" aria-describedby="e-gal lockH"'+(lk ? ' disabled' : '')+'>', false)+'</div>'
+      +'<span class="hint up" id="lockH"'+(lk ? '' : ' hidden')+'>'+esc("Take the photo first: the total and gallons are read from it.")+'</span>'
       +field("note", "Anything else? (optional)", '<textarea id="note" maxlength="500" placeholder="e.g. Paid with my own card"></textarea>', false)+'</section>'
       +'<div class="err top-err" id="e-all" role="alert" hidden></div><button type="submit" class="send" id="send">Send receipt</button></form>';
   }
   m.classList.remove("fin"); m.style.minHeight=""; m.innerHTML=h;
-  $$(".mode").forEach(b=>b.addEventListener("click", ()=>{ if(MODE===b.dataset.mode) return; MODE=b.dataset.mode; PHOTO=null; ASKED=""; draw(); }));
+  $$(".mode").forEach(b=>b.addEventListener("click", ()=>{ if(MODE===b.dataset.mode) return; MODE=b.dataset.mode; PHOTO=null; TPHOTO=null; TDIFF=false; ASKED=""; draw(); }));
+  truckWire();
   $("#F").addEventListener("submit", ev=>{ ev.preventDefault(); MODE==="fuel" ? sendFuel() : send(); });
   $("#photo").addEventListener("change", ()=>pick($("#photo")));
-  const tk=$("#truck"); if(tk) tk.addEventListener("change", lastSay);
   if(MODE==="in"){
     $$('input[name="trips"]').forEach(x=>x.addEventListener("change", stopsDraw));
     $$('input[name="diesel"]').forEach(x=>x.addEventListener("change", ()=>{ const y=($('input[name="diesel"]:checked')||{}).value==="yes"; $("#amtW").hidden=!y; if(y) $("#amt").focus(); }));
@@ -307,27 +364,80 @@ function draw(){
   }
 }
 /* the truck's last reading we have, to check the number against */
-function truckId(){ const t=$("#truck"); return t ? t.value : ""; }
+function truckId(){
+  if(!(LK && askTruck())) return LK && LK.truck ? String(LK.truck) : "";
+  const x=$("#tnum"); if(!x){ const v=todayTruck(); return v && v.charAt(0)!=="#" ? v : ""; }
+  const m=fleetOf(x.value); return m ? m.id : "";
+}
+/* (1.67) the truck as sent: theirs; or, asked, one of the company's trucks, or "#NUMBER" for one that isn't */
+function truckVal(){
+  if(!askTruck()) return truckId();
+  const x=$("#tnum"); if(!x) return todayTruck();
+  const v=x.value.trim(), m=fleetOf(v); return m ? m.id : v ? "#"+v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20) : "";
+}
+function truckWire(){
+  const tp=$("#tphoto"); if(tp) tp.addEventListener("change", ()=>pickT(tp));
+  const tn=$("#tnum"); if(tn) tn.addEventListener("input", ()=>{ tn.value=tn.value.toUpperCase().slice(0, 20); tnumSay(); });
+  const df=$("#tdiff"); if(df) df.addEventListener("click", ()=>{ TDIFF=true; const k=$("#tknown"); if(k){ k.insertAdjacentHTML("afterend", truckBoxes()); k.remove(); truckWire(); const f=$("#tphoto"); if(f) f.focus(); } });
+}
+/* what the number is: one of the company's trucks, or not on their list (it's sent as it is) */
+function tnumSay(){
+  const x=$("#tnum"), h=$("#tnumH"); if(!x || !h) return; const v=x.value.trim(); bad("tnum", "");
+  if(!v) h.textContent=x.disabled ? "Take the photo first: the number is read from it." : "";
+  else { const m=fleetOf(v), co=LK.company||"the company"; h.textContent=m ? String(m.u)+" is one of "+co+"’s trucks." : "That number isn’t one "+co+" has on file. Check it: it’s sent as you see it."; }
+  lastSay();
+}
+function tnumOpen(v, read){ const x=$("#tnum"); if(!x) return; x.disabled=false; x.placeholder="e.g. 713342"; if(v!=null && (read || !x.value)) x.value=String(v).toUpperCase(); tnumSay(); }
+/* the photo of the truck number: smaller, then read; not read, it's taken again; the second time the number opens to type */
+let TSEQ=0;
+async function pickT(inp){
+  const f=inp.files && inp.files[0]; if(!f) return;
+  const tx=$("#tphTx"); if(tx) tx.textContent="Getting it ready…";
+  try{
+    const data=await shrink(f, 1024, 0.72, 400000);
+    TPHOTO=data.split(",")[1]; const th=$("#tthumb"); th.src=data; th.hidden=false; $("#taddTx").textContent="Retake";
+    $("#f-tphoto").classList.remove("bad"); $("#e-tphoto").hidden=true;
+    readTruck(TPHOTO);
+  }catch(e){ if(tx) tx.textContent="That picture couldn’t be read. Try again."; }
+  inp.value="";
+}
+async function readTruck(b64){
+  const seq=++TSEQ, tx=$("#tphTx"); if(tx) tx.textContent="Photo added · reading it…";
+  const j=await readPhoto("odo", b64); if(seq!==TSEQ || !$("#tnum")) return;
+  if(DEMO && !j){ tnumOpen(""); if(tx) tx.textContent="Photo added"; return; }
+  const r=j ? RD.unit(j.text, j.words, LK.trucks) : null;
+  if(r){ tnumOpen(r.u || r.num, true); if(tx) tx.textContent="Photo added. The truck number is filled in from it: check it."; return; }
+  TRIES.truck=(TRIES.truck||0)+1;
+  if(TRIES.truck<2){ TPHOTO=null; const th=$("#tthumb"); if(th){ th.hidden=true; th.removeAttribute("src"); } $("#taddTx").textContent="Take photo"; $("#f-tphoto").classList.add("bad");
+    if(tx) tx.textContent=j ? "This photo can’t be read. Take it again so the truck number is clear and in focus." : "The photo couldn’t be read just now. Take it again."; return; }
+  tnumOpen(""); if(tx) tx.textContent="This photo still can’t be read. Type the truck number and send it as it is.";
+}
 function lastOf(){ const l=LK.last && LK.last[truckId()]; return Array.isArray(l) && +l[0]>0 ? l : null; }
 function lastSay(){ const l=lastOf(), h=$("#odoH"); if(!h) return; h.textContent=l ? "Last reading we have for this truck: "+miles(l[0])+" ("+new Date(l[1]+"T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric"})+")" : ""; ASKED=""; }
 /* a box of stops for each route */
 function stopsDraw(){
   const n=+(($('input[name="trips"]:checked')||{}).value||1), box=$("#stops"), was=$$("#stops input").map(x=>x.value);
-  box.innerHTML=Array.from({length:n}, (z, i)=>field("s"+i, n>1 ? "Stops, route "+(i+1) : "Total stops", '<input type="text" id="s'+i+'" class="big" inputmode="numeric" autocomplete="off" placeholder="e.g. 70" aria-describedby="e-s'+i+'" value="'+esc(was[i]||"")+'">', true)).join("");
+  box.innerHTML=Array.from({length:n}, (z, i)=>field("s"+i, n>1 ? "Stops, route "+(i+1) : "Total stops", '<input type="text" id="s'+i+'" class="big" inputmode="numeric" autocomplete="off" placeholder="e.g. 6" aria-describedby="e-s'+i+'" value="'+esc(was[i]||"")+'">', true)).join("");
   $$("#stops input").forEach(x=>x.addEventListener("input", ()=>{ x.value=x.value.replace(/\D/g, "").slice(0, 4); totSay(); }));
   totSay();
 }
 function totSay(){ const xs=$$("#stops input"), t=xs.reduce((a, x)=>a+(+x.value||0), 0); $("#tot").textContent=xs.length>1 && t ? "Total: "+t+" stops" : ""; }
 /* the photo: made smaller so it goes quickly (a receipt a little less, so its small print stays readable); kept here until it's sent */
+async function shrink(f, side, q, max){
+  const url=URL.createObjectURL(f);
+  try{
+    const img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
+    let data="";
+    for(let k=0; k<5; k++){ const s=Math.min(1, side/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*s); c.height=Math.round(img.naturalHeight*s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); data=c.toDataURL("image/jpeg", q); if(data.length<max) break; side=Math.round(side*0.8); q=Math.max(0.5, q-0.08); }
+    return data;
+  }finally{ URL.revokeObjectURL(url); }
+}
 async function pick(inp){
   const f=inp.files && inp.files[0]; if(!f) return;
   $("#phTx").textContent="Getting it ready…";
   try{
-    const url=URL.createObjectURL(f), img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
-    let side=MODE==="fuel" ? 1800 : 1280, q=0.74, data="";
-    for(let k=0; k<5; k++){ const s=Math.min(1, side/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*s); c.height=Math.round(img.naturalHeight*s);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); data=c.toDataURL("image/jpeg", q); if(data.length<900000) break; side=Math.round(side*0.8); q=Math.max(0.5, q-0.08); }
-    URL.revokeObjectURL(url);
+    const data=await shrink(f, MODE==="fuel" ? 1800 : 1280, 0.74, 900000);
     PHOTO=data.split(",")[1]; const t=$("#thumb"); t.src=data; t.hidden=false; $("#addTx").textContent="Retake"; $("#phTx").textContent="Photo added";
     $("#f-photo").classList.remove("bad"); $("#e-photo").hidden=true;
     fillFrom(MODE, PHOTO);
@@ -338,14 +448,23 @@ function bad(id, msg){ const f=$("#f-"+id), e=$("#e-"+id); if(f) f.classList.tog
 function stopAt(firstBad){
   const first=firstBad.find(Boolean), all=$("#e-all"); if(!first){ all.hidden=true; return false; }
   all.textContent="Fill in what’s marked in red, then send."; all.hidden=false;
-  const el=first==="photo" ? $("#photo") : $("#"+first); if(el){ el.focus({preventScroll:true}); (el.closest(".f")||el).scrollIntoView({block:"center", behavior:"smooth"}); }
+  const el=$("#"+first); if(el){ el.focus({preventScroll:true}); (el.closest(".f")||el).scrollIntoView({block:"center", behavior:"smooth"}); }
   return true;
 }
-/* one write: users/<account>/checkins/<link>_<day>_<code> */
+/* one write: users/<account>/checkins/<link>_<day>_<code>; (1.67) the truck photo with it, users/<account>/cktrucks/<link>_<day>_<code>,
+   when they were asked which truck and the company's database takes truck photos (tp) */
 async function put(data){
   if(DEMO){ await new Promise(r=>setTimeout(r, 600)); return; }
-  const r=Array.from(crypto.getRandomValues(new Uint8Array(6)), b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");
-  const b=FB.writeBatch(db); b.set(FB.doc(db, "users", LK.uid, "checkins", T+"_"+DAY.replace(/-/g, "")+"_"+r), data); await b.commit();
+  const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)), b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join(""), id=T+"_"+DAY.replace(/-/g, "")+"_";
+  const b=FB.writeBatch(db);
+  if(askTruck() && LK.tp && TPHOTO && $("#tnum")) b.set(FB.doc(db, "users", LK.uid, "cktrucks", id+code()), {t:T, at:data.at, day:DAY, truck:data.truck, photo:TPHOTO});
+  b.set(FB.doc(db, "users", LK.uid, "checkins", id+code()), data); await b.commit();
+}
+/* (1.67) asked which truck: its photo and its number */
+function truckBad(list){
+  const x=$("#tnum"); if(!askTruck() || !x) return;
+  list.push(bad("tphoto", TPHOTO ? "" : "Take a photo of the truck number."),
+    bad("tnum", x.value.trim() ? "" : x.disabled ? "Take the photo first: the truck number is read from it." : "Type the truck number."));
 }
 function failed(e, again){
   const btn=$("#send"), all=$("#e-all"); btn.disabled=false; btn.textContent=again;
@@ -355,9 +474,9 @@ function failed(e, again){
 async function send(){
   const odo=+($("#odo").value.replace(/\D/g, "")||0), trips=+(($('input[name="trips"]:checked')||{}).value||1), dsl=($('input[name="diesel"]:checked')||{}).value==="yes";
   const sv=$$("#stops input").map(x=>x.value.trim()), amt=dsl ? +String($("#amt").value).replace(/[^0-9.]/g, "") : 0, firstBad=[];
-  firstBad.push($("#truck") ? bad("truck", truckId() ? "" : "Pick the truck you’re driving.") : "",
-    bad("photo", PHOTO ? "" : "Take a photo of the dashboard with the mileage."),
-    bad("odo", odo>0 ? "" : "Type the mileage from the dashboard."));
+  truckBad(firstBad);
+  firstBad.push(bad("photo", PHOTO ? "" : "Take a photo of the dashboard with the mileage."),
+    bad("odo", odo>0 ? "" : $("#odo").disabled ? "Take the photo first: the miles are read from it." : "Type the mileage from the dashboard."));
   sv.forEach((v, i)=>firstBad.push(bad("s"+i, /^\d+$/.test(v) ? "" : "How many stops?")));
   if(dsl) firstBad.push(bad("amt", amt>0 ? "" : "About how much diesel, in dollars?"));
   if(stopAt(firstBad)) return;
@@ -368,25 +487,25 @@ async function send(){
     w.hidden=false; $("#e-all").hidden=true; $("#odo").focus({preventScroll:true}); $("#odo").scrollIntoView({block:"center", behavior:"smooth"}); return;
   }
   const btn=$("#send"); btn.disabled=true; btn.textContent="Sending…";
-  const data={t:T, at:Date.now(), day:DAY, kind:"in", truck:truckId(), odo:odo, trips:trips, stops:sv.slice(0, trips).join(","), diesel:dsl, amt:dsl ? String(Math.round(amt*100)/100) : "", note:$("#note").value.trim().slice(0, 500), photo:PHOTO};
-  try{ await put(data); SENT={day:DAY, at:data.at}; done(data); }catch(e){ failed(e, "Send check-in"); }
+  const data={t:T, at:Date.now(), day:DAY, kind:"in", truck:truckVal(), odo:odo, trips:trips, stops:sv.slice(0, trips).join(","), diesel:dsl, amt:dsl ? String(Math.round(amt*100)/100) : "", note:$("#note").value.trim().slice(0, 500), photo:PHOTO};
+  try{ await put(data); SENT={day:DAY, at:data.at, tr:data.truck}; done(data); }catch(e){ failed(e, "Send check-in"); }
 }
 async function sendFuel(){
   const amt=+String($("#amt").value).replace(/[^0-9.]/g, ""), galRaw=String($("#gal").value).trim(), gal=+galRaw.replace(/[^0-9.]/g, ""), firstBad=[];
-  firstBad.push($("#truck") ? bad("truck", truckId() ? "" : "Pick the truck you filled up.") : "",
-    bad("photo", PHOTO ? "" : "Take a photo of the receipt."),
-    bad("amt", amt>0 ? "" : "Type the total from the receipt."),
+  truckBad(firstBad);
+  firstBad.push(bad("photo", PHOTO ? "" : "Take a photo of the receipt."),
+    bad("amt", amt>0 ? "" : $("#amt").disabled ? "Take the photo first: the total is read from it." : "Type the total from the receipt."),
     bad("gal", !galRaw || gal>0 ? "" : "Gallons is a number, or leave it empty."));
   if(stopAt(firstBad)) return;
   const btn=$("#send"); btn.disabled=true; btn.textContent="Sending…";
-  const data={t:T, at:Date.now(), day:DAY, kind:"fuel", truck:truckId(), amt:String(Math.round(amt*100)/100), gal:galRaw ? String(Math.round(gal*100)/100) : "", note:$("#note").value.trim().slice(0, 500), photo:PHOTO};
+  const data={t:T, at:Date.now(), day:DAY, kind:"fuel", truck:truckVal(), amt:String(Math.round(amt*100)/100), gal:galRaw ? String(Math.round(gal*100)/100) : "", note:$("#note").value.trim().slice(0, 500), photo:PHOTO};
   try{ await put(data); done(data); }catch(e){ failed(e, "Send receipt"); }
 }
 /* sent: what they sent; after a check-in, a receipt can follow; the same link works tomorrow */
 function done(x){
   $("#h1").textContent="Thanks"+(LK.first ? ", "+LK.first : "")+"!";
   $("#hi").textContent="";
-  const tk=(LK.trucks||[]).find(t=>t.id===x.truck), m=$("#main");
+  const tw=truckWords(x.truck), tk=tw ? {u:tw} : null, m=$("#main");
   let said;
   if(x.kind==="fuel") said='<p><b>Your receipt is in.</b></p><ul><li>'+esc((tk ? tk.u+": " : "")+money(x.amt)+(x.gal ? ", "+(+x.gal)+" gallons" : ""))+'</li></ul>';
   else { const sv=x.stops.split(",").map(v=>+v||0), tot=sv.reduce((a, b)=>a+b, 0);
