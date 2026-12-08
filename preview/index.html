@@ -3547,7 +3547,9 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
 .rx-who b{display:block;font:600 15px/1.25 var(--sans);color:#fff}
 .rx-who small{display:block;margin-top:3px;font-size:13px;line-height:1.3;color:var(--bo-hero-t)}
 .rx-cash .rx-add{min-height:34px;padding:0 13px 0 11px;border-radius:17px}
-.rx-cash .rx-kt,.rx-sheet .rx-kt{min-height:0;padding:0;gap:0;border:0;border-radius:0;background:none;color:inherit;text-align:left}
+.rx-cash .rx-kt,.rx-sheet .rx-kt,.rx-cash .rx-nx{min-height:0;padding:0;gap:0;border:0;border-radius:0;background:none;color:inherit;text-align:left}
+.rx-sheet .rx-row small .warn{font-style:normal;color:var(--amber)}
+.op-st .stc .nw{white-space:nowrap}
 .rx-go{flex:0 0 auto;width:15px;height:15px;opacity:.75}
 .rx-cash .rx-big{display:block;width:100%;margin-top:10px}
 .rx-cash .rx-big > span{display:inline-flex;align-items:center;gap:4px;font:500 14.5px/1.2 var(--sans);color:var(--bo-hero-t)}
@@ -4008,6 +4010,14 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.64.0",
+    "date": "2026-12-08",
+    "notes": [
+      "Operations › Settlements: the big number at the top is now the next net settlement. Once the statement is in, it's what the statement says will be deposited; before that, what should be deposited after the fee, escrow and what's taken out (estimated). Tap it to see it. Differences not paid back is now the first row under Exceptions.",
+      "Settlements › Statements: an amount in the Check column no longer breaks over two lines on a phone."
+    ]
+  },
   {
     "version": "1.63.0",
     "date": "2026-12-08",
@@ -19340,7 +19350,7 @@ function vOpsSettle(){
       ck.html+=rxRowNote(rcCheck(rcUnitOf(l[0])));
       return '<button type="button" class="r'+(A.length ? " sel" : "")+'" data-act="rx-open" data-v="'+esc(rcUnitKeyOf(l[0]))+'" aria-label="'+esc("Week ending "+fmtDay(end)+": open its check")+'"><span><b>'+esc(fmtDay(end, {month:"short", day:"numeric"}))+'</b></span>'
         +'<span class="dim">'+esc(l[0].paid ? fmtDay(l[0].paid) : "–")+'</span><span>'+esc(bt)+'</span><span class="c">'+money2(x.gross-x.tollOut)+'</span><span class="c dim">'+neg(x.fee)+'</span><span class="c dim">'+neg(x.escrow)+'</span>'
-        +'<span class="c dim">'+neg(x.other)+'</span><span class="c wk">'+money2(x.net)+'</span><span class="stc">'+ck.html+'</span></button>';
+        +'<span class="c dim">'+neg(x.other)+'</span><span class="c wk">'+money2(x.net)+'</span><span class="stc">'+stNoSplit(ck.html)+'</span></button>';
     }
     /* a week with no statement yet: still going, paid by hand, past its pay day, or what's coming */
     const due=w.it ? w.it.date : "", cur=w.mon===mondayOf(today), late=due && due<today, hand=w.it && w.it.paid>0;
@@ -19351,12 +19361,15 @@ function vOpsSettle(){
       : abt ? ["due", abt+" coming"+(due ? " "+longDay(due) : "")+", after the fee, escrow and what they take out"] : ["due", "No routes marked yet: mark the days in the Week tab"];
     return '<button type="button" class="r" data-act="'+(ex ? "rx-exp" : "st-type")+'" data-v="'+esc(ex ? pk+"|"+w.mon : w.mon)+'" aria-label="'+esc("Week ending "+fmtDay(end)+(ex ? ": what it should come to" : ": put in its statement"))+'"><span><b>'+esc(fmtDay(end, {month:"short", day:"numeric"}))+'</b></span>'
       +'<span class="dim">'+esc(due ? (late ? "Was due " : "Due ")+fmtDay(due) : "–")+'</span><span>'+esc(bt)+'</span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c">'+(hand ? money2(w.it.paid) : "")+'</span>'
-      +'<span class="stc"><span class="'+ck[0]+'">'+esc(ck[1])+'</span></span></button>';
+      +'<span class="stc"><span class="'+ck[0]+'">'+stNoSplit(esc(ck[1]))+'</span></span></button>';
   };
   h+='<div class="op-stw"><div class="mw-t op-st" role="table" aria-label="Statements"><div class="r h"><span>Week ending</span><span>Pay date (reported)</span><span>Routes you ran</span><span class="c">Gross</span><span class="c">Fee</span><span class="c">Escrow</span><span class="c">Taken out</span><span class="c">Net</span><span>Check</span></div>'
     +(W.length ? W.map(row).join("") : '<p class="op-none" style="padding:12px 16px">'+(W0.length ? "No weeks for what’s picked above." : "No weeks yet.")+'</p>')+'</div></div>';
   return h+'<p class="op-meta">Click a week to open its check, or to see what it should come to. Financials counts each statement: the gross as money in, the fee and what was taken out as money out, and escrow as held.'+(all.some(x=>stDays([x])) ? ' One that lists each store’s days can have all your stores or just one: each line goes to the store in that city, or the one you pick in its window.' : '')+'</p>';
 }
+/* (1.64, the owner, 2026-12-08: "Fix it", of the readability check's amount split over two lines in the Check column, its minus sign on
+   one line and its dollars on the next) an amount in a check's words stays on one line. Only the words between tags are touched */
+function stNoSplit(html){ return String(html).replace(/(^|>)([^<]+)/g, (m, a, t)=>a+t.replace(/[−+]?\$[\d,]+(?:\.\d\d)?/g, w=>'<span class="nw">'+w+'</span>')); }
 /* ---------- a statement taken back out (1.38.1, the owner, 2026-12-02: "Can I remove a settlement I've uploaded and it will remove what was added just in
    case they get corrected or I upload the wrong one?"): its numbers (both weeks of one that pays two), its PDF (to the Trash), the stores it added that
    nothing's on, the company when it came in with it and nothing else is theirs, and the days marked as not paid on it. What it took the place of comes
@@ -20495,6 +20508,21 @@ function rxAlertList(A, max){
     +(A.length>max ? '<p class="fo-x">And '+plural(A.length-max, "more thing")+'.</p>' : '');
 }
 
+/* (1.64) each settlement still to come in, by its pay day: a statement in hand whose deposit isn't seen yet (what it says it will deposit,
+   less what's been seen of it), and a week run with no statement yet (what the routes run and the company's rules say it should deposit,
+   after the fee, the trucks it takes out and escrow, as the Coming list and Financials' Next settlement work it out). Cents; a week held
+   by the company isn't here, and neither is one with nothing to work it out from */
+function rxOwedPays(pks){
+  const t0=todayISO(), out=[];
+  pks.forEach(pk=>paySchedule(pk).items.forEach(it=>{
+    if(it.kind!=="pay" || it.held || !parseISO(it.date)) return;
+    const seen=rcC(it.paid), o={pk:pk, mon:it.mon, date:it.date, seen:seen, open:addDays(it.mon, 5)>=t0};
+    if(it.st){ const v=rcC(it.stNet)-seen; if(v>=100) out.push(Object.assign(o, {v:v, st:it.st[0]})); return; }
+    const E=exSettle(pk, it.mon, []); if(E.none) return;
+    const v=E.net-seen; if(v>=100) out.push(Object.assign(o, {v:v}));
+  }));
+  return out.sort((a, b)=>a.date.localeCompare(b.date) || a.mon.localeCompare(b.mon));
+}
 /* ---------- the Overview ---------- */
 function vRxOver(bar){
   bar=bar||"";
@@ -20505,17 +20533,23 @@ function vRxOver(bar){
   /* (1.48, the owner's approved mockup of 2026-12-06) one summary and a short ledger instead of ten boxes; each figure is still a button
      that opens its statements or disputes */
   const kt=(k, cls, inner)=>'<button type="button" class="rx-kt '+cls+'" data-act="rx-kpi" data-v="'+k+'">'+inner+'</button>', val=(v, cls)=>'<b'+(cls ? ' class="'+cls+'"' : '')+'>'+esc(v)+'</b>';
-  let say=K.out>0 ? '<b class="bad">'+esc(rcM(K.out)+" short on statements, not paid back yet")+'</b> '+esc((K.nFound ? plural(K.nFound, "difference")+" not disputed yet" : "")+(K.nFound && K.nD ? ", and " : "")+(K.nD ? plural(K.nD, "dispute")+" open" : "")+".")
-    : '<b class="good">'+ic("checkCircle")+'Nothing found short and not paid back.</b>';
-  if(K.may>0) say+=' <span class="warn">'+esc(rcM(K.may)+" more may be: "+plural(K.nMay, "possible difference")+" to check.")+'</span>';
-  const fsub=(K.nFound+K.nD ? K.nFound+" found, "+K.nD+" disputed" : "None")+(K.wo>=100 ? " · "+rcM(K.wo)+" written off" : "");
-  const nx=pk!=="*" ? paySchedule(pk).items.find(it=>it.kind==="pay" && !it.st && !it.held && it.date>=todayISO()) : null, title=pk==="*" ? "Every company’s statements" : payerName(pk)+"’s statements";
-  const scope=plural(f.us.length, "statement")+(f.per ? ", "+lowFirst(f.per.length===7 ? rxMonth(f.per) : {"4w":"the last 4 weeks", "13w":"the last 13 weeks", year:"this year"}[f.per]) : "")+(nx ? " · next one "+fmtDay(nx.date, {weekday:"long", month:"short", day:"numeric"}) : "");
-  /* the navy band: whose statements and Add a statement, then what's found short and not paid back, large */
+  /* (1.64, the owner, 2026-12-08: "I don't care about differences being the top number. I want to know the net settlement that is upcoming")
+     the navy band leads with the next net settlement (rxOwedPays); what's found short and not paid back is the first of the Exceptions */
+  const fsub=(K.nFound+K.nD ? K.nFound+" found, "+K.nD+" disputed" : "None found")+(K.wo>=100 ? " · "+rcM(K.wo)+" written off" : ""), fmay=K.may>0 ? rcM(K.may)+" more may be: "+plural(K.nMay, "possible difference")+" to check" : "";
+  const t0=todayISO(), dl=d=>fmtDay(d, {weekday:"long", month:"short", day:"numeric"}), O=rxOwedPays(pk==="*" ? stPayers() : [pk]), up=O.find(o=>o.date>=t0), big=up || O[0] || null, lateN=O.filter(o=>o.date<t0 && o!==big);
+  const nx=pk!=="*" ? paySchedule(pk).items.find(it=>it.kind==="pay" && !it.st && !it.held && it.date>=t0) : null, title=pk==="*" ? "Every company’s statements" : payerName(pk)+"’s statements";
+  const scope=plural(f.us.length, "statement")+(f.per ? ", "+lowFirst(f.per.length===7 ? rxMonth(f.per) : {"4w":"the last 4 weeks", "13w":"the last 13 weeks", year:"this year"}[f.per]) : "")+(nx && !(big && big.date===nx.date) ? " · next statement "+dl(nx.date) : "");
+  /* the next net settlement: what its statement says it will deposit, or with no statement yet, what it should deposit after the fee,
+     escrow and what they take out (estimated); a tap opens it. One past its day is said as late; others late are said under it */
+  const bigIn='<span>Next net settlement'+(big ? go : "")+'</span>'+val(big ? rcM(big.v) : "$0.00", big && big.date<t0 ? "bad" : "")
+    +'<small>'+esc(!big ? "Nothing waiting to be paid" : [pk==="*" ? payerName(big.pk) : "", (big.date<t0 ? "Was due " : "")+dl(big.date), "week ending "+fmtDay(addDays(big.mon, 5), {month:"short", day:"numeric"}),
+      big.st ? "per statement"+(big.seen>=100 ? ", "+rcM(big.seen)+" of it seen" : "") : (big.open ? "so far, " : "")+"estimated after deductions"].filter(Boolean).join(" · "))+'</small>';
+  const late=lateN.reduce((n, o)=>n+o.v, 0);
+  /* the navy band: whose statements and Add a statement, then the next net settlement, large */
   let h='<div class="rx-w"><div class="rx-c1"><div class="rx-cash"><div class="rx-hl"><span class="rx-who"><b>'+esc(title)+'</b><small>'+esc(scope)+'</small></span>'
     +'<button type="button" class="btn primary rx-add" data-act="st-add">'+ic("upload")+'Add a statement</button></div>'
-    +kt("found", "rx-big", '<span>Differences not paid back'+go+'</span>'+val(rcM(K.out), K.out>0 ? "bad" : "")+(fsub!=="None" ? '<small>'+esc(fsub)+'</small>' : ''))
-    +'<p class="rx-say">'+say+'</p></div>';
+    +(big ? '<button type="button" class="rx-big rx-nx" '+(big.st ? 'data-act="rx-open" data-v="'+esc(rcUnitKeyOf(big.st))+'"' : 'data-act="rx-exp" data-v="'+esc(big.pk+"|"+big.mon)+'"')+'>'+bigIn+'</button>' : '<div class="rx-big rx-nx">'+bigIn+'</div>')
+    +(late>=100 ? '<p class="rx-say"><span class="warn">'+esc("Also late: "+rcM(late)+" for "+plural(lateN.length, "earlier week")+", not seen in the bank yet.")+'</span></p>' : '')+'</div>';
   /* the white sheet: the filters; expected and reported side by side (neither is money in the bank); what's left to settle; what can't
      be checked from the app yet; money back, small and apart */
   h+='<section class="fo rx-over rx-sheet" aria-labelledby="rxOT"><h2 id="rxOT" class="sr">'+esc(title)+'</h2>'+bar
@@ -20523,6 +20557,7 @@ function vRxOver(bar){
     +'<i class="rx-vr" aria-hidden="true"></i>'
     +kt("paid", "rx-pf", '<span>Reported for those routes'+go+'</span>'+val(rcM(K.act), cov!=null && cov<99.99 ? "warn" : "")+(cov!=null ? '<small>'+esc(cov+"% of it")+'</small>' : '')+'<i>On the statements</i>')+'</div>'
     +'<div class="rx-grp"><h3>Exceptions</h3>'
+    +kt("found", "rx-row rx-r2", '<span>Differences not paid back<small>'+esc(fsub)+(fmay ? ' · <em class="warn">'+esc(fmay)+'</em>' : '')+'</small></span>'+val(rcM(K.out), K.out>0 ? "bad" : "")+go)
     +kt("unpaid", "rx-row", '<span>Routes not paid yet<small>'+esc(K.unN ? plural(K.unN, "route")+" marked as not paid" : "None marked")+'</small></span>'+val(rcM(K.unA), K.unN ? "bad" : "")+go)
     +kt("disp", "rx-row", '<span>Open disputes<small>'+esc(K.nD ? rcM(K.dLeft)+" still owed"+(K.late ? ", "+K.late+" overdue" : "") : "None open")+'</small></span>'+val(String(K.nD), K.late ? "bad" : "")+go)
     +kt("wait", "rx-row", '<span>Corrections not paid yet<small>'+esc(K.nWait ? "Promised, or on statements not in the bank yet" : "None waiting")+'</small></span>'+val(rcM(K.wait))+go)+'</div>'
