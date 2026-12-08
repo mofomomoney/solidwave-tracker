@@ -231,6 +231,7 @@ async function fillFrom(mode, b64){
 const pad2=n=>String(n).padStart(2, "0"), now=new Date(), DAY=now.getFullYear()+"-"+pad2(now.getMonth()+1)+"-"+pad2(now.getDate());
 const DAYSAID=now.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"});
 const miles=n=>Math.round(+n||0).toLocaleString("en-US"), money=n=>"$"+(+n||0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+function dayWords(iso){ const d=new Date(String(iso)+"T12:00:00"); return isNaN(d) ? "another day" : d.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"}); }
 function stop(msg){ $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
 async function start(){
   if(DEMO){ LK={uid:"demo", kind:"ck", first:"Pat", company:"SolidWave Logistics", brand:"solidwave", trucks:[{id:"t1", u:"T-12"}, {id:"t2", u:"T-14"}], truck:"t1", last:{t1:[128238, "2026-12-05"]}, exp:Date.now()+864e5}; return show(); }
@@ -242,8 +243,10 @@ async function start(){
     LK=await new Promise((ok, no)=>{ let un=null; const tm=setTimeout(()=>{ if(un) un(); no(new Error("slow")); }, 20000);
       un=FB.onSnapshot(FB.doc(db, "links", T), {includeMetadataChanges:true}, s=>{ if(s.metadata && s.metadata.fromCache) return; clearTimeout(tm); if(un) un(); ok(s.exists() ? s.data() : null); }, e=>{ clearTimeout(tm); no(e); }); });
   }catch(e){ return stop("This page couldn’t open. Check your signal, then open the link again."); }
+  /* (1.66) a new link every day: one replaced by a newer one, or a day gone by, says so */
+  if(LK && LK.gone==="new") return stop("There’s a newer link for you. Open the newest text from "+(LK.company||"the company")+".");
   if(!LK || LK.kind!=="ck") return stop("This link isn’t good anymore. Ask for a new one.");
-  if(!(+LK.exp>Date.now())) return stop("This link has expired. Ask for a new one.");
+  if(!(+LK.exp>Date.now())) return stop(LK.day ? "This link was for "+dayWords(LK.day)+". Each day’s link works that day only. Ask "+(LK.company||"the company")+" for today’s link." : "This link has expired. Ask for a new one.");
   show();
 }
 function field(id, label, html, req){ return '<label class="f" id="f-'+id+'"><span>'+esc(label)+(req ? ' <b aria-hidden="true">*</b>' : '')+'</span>'+html+'<span class="err" id="e-'+id+'" hidden></span></label>'; }
@@ -280,7 +283,7 @@ function draw(){
       +'<div id="amtW" hidden>'+field("amt", "About how much? ($)", '<input type="text" id="amt" class="big" inputmode="decimal" autocomplete="off" placeholder="e.g. 150" aria-describedby="e-amt">', true)+'</div></section>';
     h+='<section>'+field("note", "Anything else? (optional)", '<textarea id="note" maxlength="500" placeholder="e.g. Check engine light came on"></textarea>', false)+'</section>';
     h+='<div class="err top-err" id="e-all" role="alert" hidden></div><button type="submit" class="send" id="send">Send check-in</button>'
-      +'<p class="fine">Tip: add this page to your home screen to open it fast each morning.</p></form>';
+      +(LK.day ? '' : '<p class="fine">Tip: add this page to your home screen to open it fast each morning.</p>')+'</form>';
   }else{
     /* (the owner: "They also send gas receipts after they've filled") */
     h+='<form id="F" novalidate><section><h2>Your fuel receipt</h2>'+truckBox()+photoBox("Photo of the receipt", "The total and gallons should be easy to read.")
@@ -344,7 +347,7 @@ async function put(data){
 }
 function failed(e, again){
   const btn=$("#send"), all=$("#e-all"); btn.disabled=false; btn.textContent=again;
-  all.textContent=/permission/i.test(String(e && (e.code || e.message))) ? "This link isn’t good anymore. Ask for a new one." : "It didn’t go through. Check your signal and tap Send again.";
+  all.textContent=/permission/i.test(String(e && (e.code || e.message))) ? (LK.day ? "This link has stopped working: each day’s link works that day only. Ask for a new one." : "This link isn’t good anymore. Ask for a new one.") : "It didn’t go through. Check your signal and tap Send again.";
   all.hidden=false;
 }
 async function send(){
@@ -388,7 +391,7 @@ function done(x){
     said='<p><b>You’re checked in for today.</b></p><ul><li>'+esc((tk ? tk.u+": " : "")+miles(x.odo)+" miles")+'</li><li>'+esc(x.trips+(x.trips>1 ? " routes" : " route")+", "+tot+(tot===1 ? " stop" : " stops"))+'</li>'
       +(x.diesel ? '<li>'+esc("Diesel: about $"+(+x.amt).toLocaleString("en-US")+" asked for")+'</li>' : '')+'</ul>'; }
   m.classList.add("fin");
-  m.innerHTML='<div class="fin-box" role="status">'+said+'<p class="again">Use this same link tomorrow morning.</p></div>'
+  m.innerHTML='<div class="fin-box" role="status">'+said+'<p class="again">'+(LK.day ? "Tomorrow you’ll get a new link." : "Use this same link tomorrow morning.")+'</p></div>'
     +'<button type="button" class="next" id="next">'+(x.kind==="fuel" ? "Send another receipt" : "Filled up? Send the fuel receipt")+'</button>';
   $("#next").addEventListener("click", ()=>{ MODE="fuel"; PHOTO=null; ASKED=""; draw(); window.scrollTo(0, 0); });
   fitDone(); window.scrollTo(0, 0);

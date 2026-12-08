@@ -3603,6 +3603,73 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
 @media (hover:hover){ .rx-cash .rx-kt:hover,.rx-sheet .rx-kt:hover{background:none} .rx-cash .rx-big:hover > span{color:#fff} .rx-sheet .rx-row:hover > span,.rx-sheet .rx-pf:hover > span,.rx-sheet .rx-rf:hover > span{color:var(--accent-strong)} }
 /* the top bar's own Add a statement steps aside while the band's shows */
 body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
+/* (1.66) a week's expected settlement, as the owner's picture: where it is, the title with Enter statement, the expected deposit in the navy
+   band with the gross, the deductions and the routes under it, Earnings and Deductions side by side (one under the other below 900 wide) */
+.xs{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1200px}
+.xs-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px;color:var(--text)}
+.xs-crumb .hlink{min-height:32px;font-size:15px}
+.xs-crumb > span[aria-hidden]{color:var(--text-muted)}
+.xs-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px;margin-top:-6px}
+.xs-head h2{margin:0;font:700 30px/1.2 var(--sans);letter-spacing:-.015em;color:var(--text)}
+.xs-head p{margin:5px 0 0;font-size:16px;color:var(--text-dim)}
+.xs-head .btn.primary{min-height:44px;padding:0 20px;font-size:16px}
+.xs-hero{padding:24px 24px 0;border-radius:18px;background:var(--bo-hero);color:#fff;text-align:center}
+.xs-hero > span{display:block;font:600 14px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bo-hero-t)}
+.xs-hero > b{display:block;margin-top:10px;font:700 56px/1.05 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.xs-when{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:14px 0 0;font-size:16px;color:#fff}
+.xs-d{display:inline-flex;align-items:center;gap:9px}
+.xs-d svg.i{width:20px;height:20px;color:var(--bo-hero-t)}
+.xs-sep{width:1px;height:22px;background:rgba(255,255,255,.3)}
+.xs-chip{display:inline-flex;align-items:center;padding:2px 11px;border:1px solid rgba(255,255,255,.45);border-radius:99px;background:rgba(255,255,255,.08);font:600 14px/1.5 var(--sans);color:#fff}
+.xs-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px;border-top:1px solid rgba(255,255,255,.2)}
+.xs-kpis > div{min-width:0;margin:14px 0 18px;padding:0 8px;border-left:1px solid rgba(255,255,255,.2)}
+.xs-kpis > div:first-child{border-left:0}
+.xs-kpis span{display:block;font:600 13px/1.25 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--bo-hero-t)}
+.xs-kpis b{display:block;margin-top:8px;font:700 30px/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff}
+.xs-kpis small{display:block;margin-top:3px;font-size:13px;color:var(--bo-hero-t)}
+.xs-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.xs-card{display:flex;flex-direction:column;min-width:0;padding:20px 24px 12px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.xs-fill{display:block;flex:1 0 14px;border-top:1px solid var(--border-soft)}
+.xs-card h3{margin:0 0 10px;font:700 22px/1.3 var(--sans);color:var(--text)}
+.xs-none p{margin:0;font-size:16px;line-height:1.5;color:var(--text)}
+.xs-r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px;min-height:52px;padding:9px 0;border-top:1px solid var(--border-soft)}
+.xs-r > span{min-width:0;font:500 16px/1.35 var(--sans);color:var(--text)}
+.xs-r > span small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--text-muted)}
+.xs-r > b{font:700 17px var(--sans);font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+.xs-est{display:inline-flex;align-items:center;margin-left:10px;padding:1px 9px;border:1px solid var(--border);border-radius:99px;background:var(--surface-2);font:600 13px/1.45 var(--sans);font-style:normal;color:var(--text-dim);vertical-align:1px;white-space:nowrap}
+.xs-r.tot{border-top:1px solid var(--border)}
+.xs-r.tot > span,.xs-r.tot > b{font-size:18px;font-weight:700}
+.xs-x{margin:6px 0 4px;font-size:14.5px;line-height:1.5;color:var(--text-dim)}
+.xs-foot{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:var(--text-dim)}
+.xs-foot .xs-est{flex:none;margin:1px 0 0}
+.xs-foot p{margin:0}
+.xs-how summary{display:inline-flex;align-items:center;gap:8px;min-height:40px;font:600 15px var(--sans);color:var(--accent-strong);cursor:pointer;list-style:none}
+.xs-how summary::-webkit-details-marker{display:none}
+.xs-how summary svg.i{width:16px;height:16px;transform:rotate(-90deg);transition:transform .15s}
+.xs-how[open] summary svg.i{transform:none}
+.xs-how ul{list-style:none;margin:4px 0 0;padding:0;border-top:1px solid var(--border-soft)}
+.xs-how li{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid var(--border-soft);font-size:14.5px;line-height:1.45}
+.xs-how li b{font-weight:600;color:var(--text)}
+.xs-how li span{color:var(--text-dim)}
+@media (hover:hover){ .xs-how summary:hover{text-decoration:underline} }
+@media (max-width:900px){ .xs-cols{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){
+  .xs{gap:14px}
+  .xs-head h2{font-size:25px}
+  .xs-head > div{flex:1 1 100%}
+  .xs-head .btn.primary{width:100%;justify-content:center}
+  .xs-hero{padding:18px 12px 0}
+  .xs-hero > b{font-size:44px}
+  .xs-when{font-size:15px}
+  .xs-kpis{margin-top:18px}
+  .xs-kpis > div{margin:12px 0 14px;padding:0 6px}
+  .xs-kpis span{font-size:12px;letter-spacing:0;text-transform:none}
+  .xs-kpis b{font-size:20px}
+  .xs-card{padding:16px 16px 8px}
+  .xs-card h3{font-size:20px}
+  .xs-r > span{font-size:15.5px}
+  .xs-r > b{font-size:16px}
+}
 @media (max-width:760px){
   body:has(.rx-seg) .ptabs.op-tabs{margin-bottom:0}
   .op .rx-seg{display:flex;flex-wrap:nowrap;align-self:auto;gap:2px;width:calc(100% + 20px);max-width:none;margin:0 -10px;padding:8px 12px 10px;border:0;border-radius:0;background:var(--frame);overflow-x:auto;scrollbar-width:none}
@@ -3840,6 +3907,21 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 .ck-lw{display:grid;gap:1px;min-width:0}
 .ck-lw b{font:600 15px var(--sans);color:var(--text)}
 .ck-lw small{font-size:13px;color:var(--text-muted)}
+/* (1.66) a driver's page: their daily check-in link, then their time and message, each with Use for every driver beside it */
+.ckl-st{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--text)}
+.ckl-st > svg.i{flex:none;width:18px;height:18px;margin-top:2px;color:var(--text-muted)}
+.ckl-st.ok > svg.i{color:var(--green)}
+.ckl-st b{font-weight:600}
+.ckl-acts{margin-top:10px}
+.ckl-set{display:grid;gap:6px;margin-top:18px}
+.ckl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
+.ckl-l{font:600 14px var(--sans);color:var(--text-dim)}
+.ckl-at{width:150px}
+.ckl-msg{min-height:104px;font:15px/1.5 var(--sans)}
+.ckl-help{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 16px}
+.ckl-help .fhelp{flex:1 1 280px;margin:0;line-height:1.5}
+.ckl-all{white-space:nowrap}
+.ckl-all[hidden]{display:none}
 .ck-ph{display:grid;place-items:center;min-height:200px;border-radius:10px;background:var(--surface-2);overflow:hidden}
 .ck-ph img{display:block;max-width:100%;max-height:62vh;object-fit:contain}
 .ck-wait{margin:0;color:var(--text-muted)}
@@ -4025,6 +4107,15 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.66.0",
+    "date": "2026-12-08",
+    "notes": [
+      "Each driver's page has their daily check-in link: a new link every day (it works until midnight), with their own message and the time to send it (Use for every driver gives everyone the same). At that time the bell reminds you whose link isn't sent yet. Text it from your phone, or copy it on the computer.",
+      "Settlements: a week whose statement isn't in yet has a new page: the expected deposit large with its day, the gross, the deductions and the routes under it, then earnings and deductions side by side. Estimates are marked Est.",
+      "Nothing fails quietly: when something doesn't work (saving online, a driver's or applicant's link, what they send, the photo reader, the update check), the app says so right away and keeps it in the bell, in red, until it works again. An email sent from your Gmail that comes back undelivered shows there too."
+    ]
+  },
   {
     "version": "1.65.2",
     "date": "2026-12-08",
@@ -5054,7 +5145,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.65.2", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.66.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -5967,7 +6058,12 @@ function migrate(d){
        and the stops on each, diesel; and each driver's own check-in link */
     d.checkins=d.checkins.filter(x=>x && typeof x==="object" && x.id && x.driverId && parseISO(x.day));
     d.checkins.forEach(x=>{ str(x, ["driverId","day","truckId","stops","amt","gal","note","file"]); x.kind=x.kind==="fuel" ? "fuel" : "in"; x.at=+x.at||0; x.odo=Math.max(0, Math.round(+x.odo||0)); x.trips=Math.max(1, Math.round(+x.trips||1)); x.diesel=!!x.diesel; x.parts=+x.parts||0; });
-    d.drivers.forEach(x=>{ if(x && x.ck!=null && (typeof x.ck!=="object" || typeof x.ck.t!=="string" || !x.ck.t)) delete x.ck; });
+    d.drivers.forEach(x=>{ if(x && x.ck!=null && (typeof x.ck!=="object" || typeof x.ck.t!=="string" || !x.ck.t)) delete x.ck;
+      /* (1.66) the day a link is for, the ones before it (what's sent through them still comes in), when it was sent; their own message and time */
+      if(x && x.ck){ if(x.ck.day!=null && !parseISO(x.ck.day)) delete x.ck.day; x.ck.old=Array.isArray(x.ck.old) ? x.ck.old.filter(t=>typeof t==="string" && t).slice(0, 14) : [];
+        if(x.ck.sent!=null && !(+x.ck.sent>0)) delete x.ck.sent; }
+      if(x && x.ckMsg!=null && (typeof x.ckMsg!=="string" || !x.ckMsg.trim())) delete x.ckMsg;
+      if(x && x.ckAt!=null && (typeof x.ckAt!=="string" || mins(x.ckAt)==null)) delete x.ckAt; });
     d.settlements.forEach(x=>{ if(x.esc!=null){ if(typeof x.esc!=="object" || Array.isArray(x.esc)) delete x.esc; else { const o={}; Object.keys(x.esc).forEach(k=>{ o[k]=cents(x.esc[k]); }); x.esc=o; } }
       /* (1.40) the escrow split's history, the times each line's amount was asked for, and each line's checks: verified (v), worked out
          from its total (s), from an earlier period (pp), and the changes to its amount (log) */
@@ -6441,12 +6537,12 @@ function startSync(user){
   CL.user=user; CL.ready=false; CL.error="";
   showGate("loading", navigator.onLine ? "" : "You’re offline. This computer needs the internet once to get your data.");
   const at=(...p)=>["users", user.uid, ...p];
-  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("records")), {includeMetadataChanges:true}, onRecords, cloudFail));
-  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("photos")), onPhotos, cloudFail));
-  CL.unsub.push(FB.onSnapshot(FB.doc(CL.db, ...at("meta", "app")), onMeta, cloudFail));
-  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("intake")), apIntakeSnap, ()=>{}));   /* (1.51) the online form */
+  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("records")), {includeMetadataChanges:true}, onRecords, cloudReadFail("in")));
+  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("photos")), onPhotos, cloudReadFail("in")));
+  CL.unsub.push(FB.onSnapshot(FB.doc(CL.db, ...at("meta", "app")), onMeta, cloudReadFail("in")));
+  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("intake")), apIntakeSnap, cloudReadFail("intake")));   /* (1.51) the online form */
   apLinksCheck();
-  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("checkins")), ckSnap, ()=>{}));   /* (1.53) the drivers' morning check-ins */
+  CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("checkins")), ckSnap, cloudReadFail("checkins")));   /* (1.53) the drivers' morning check-ins */
   ckRulesCheck();
 }
 /* signed out: drop this person's data from the screen (it stays in their account) */
@@ -6567,21 +6663,39 @@ function cloudFlush(){
     CL.writing++; cloudStatus();
     /* online for a while and still not in: say so once (it's kept here, and goes up when the app next opens if not before) */
     const slow=setTimeout(()=>{ if(navigator.onLine && !CL.slowSaid){ CL.slowSaid=true; toast("Saving online is taking a while. Your changes are kept on this "+(PHONE.matches ? "phone" : "computer")+" and go online the next time the app opens, if not before.", {long:true}); } }, 20000);
-    b.commit().then(()=>{ clearTimeout(slow); CL.writing--; cloudStatus(); outboxDone(part); }, err=>{ clearTimeout(slow); CL.writing--; cloudFail(err); });
+    b.commit().then(()=>{ clearTimeout(slow); CL.writing--; outboxDone(part); if(CL.error && !CL.writing){ CL.error=""; } oopsOk("sync"); cloudStatus(); },
+      err=>{ clearTimeout(slow); CL.writing--;
+        /* (1.66) not saved online: these go again with the next save, and in a minute on their own (they're kept on this device meanwhile) */
+        part.forEach(o=>{ if(o.k==="rec" || o.k==="rec-del") CL.shadow.set(o.id, "(not sent)"); else if(o.k==="photo" || o.k==="photo-del") CL.photoShadow.delete(o.id); else CL.metaShadow=null; });
+        clearTimeout(CL.again); CL.again=setTimeout(()=>{ if(CL.error) cloudFlush(); }, 60000);
+        cloudFail(err); });
   }
   backupSoon();
+}
+/* (1.66) a listener the online database stopped: before the data is in, the sign-in page says so (as before); after, the bell. Try again
+   starts keeping in sync over (what's here stays, what's online comes back) */
+function cloudReadFail(what){
+  return err=>{
+    if(!CL.ready && what==="in"){ cloudFail(err); return; }
+    const c=(err && err.code)||"", why=c==="permission-denied" ? " The online database turned the app away: check that the Firebase Rules are published." : "";
+    oops("sync-"+what, (what==="intake" ? "What applicants send through their online form can’t come in right now." : what==="checkins" ? "Drivers’ check-ins and fuel receipts can’t come in right now." : "Changes from your other phones and computers can’t come in right now.")+why, err,
+      ()=>{ const u=CL.user; if(!u) return; oopsOk("sync-*"); stopSync(); startSync(u); });
+  };
 }
 function cloudFail(err){
   const c=(err && err.code)||"";
   CL.error=c==="permission-denied"
     ? "The online database didn’t let this account in. In Firebase, check that the Rules step was published."
     : "Couldn’t reach your online data ("+(c || (err && err.message) || "unknown problem")+").";
-  if(!CL.ready) showGate("error"); else { toast(CL.error, {long:true}); cloudStatus(); }
+  if(!CL.ready) showGate("error");
+  else { oops("sync", "Your changes aren’t saved online. They’re kept on this "+(PHONE.matches ? "phone" : "computer")+" and go online as soon as it works. "+CL.error, err, ()=>{ CL.error=""; cloudFlush(); }); cloudStatus(); }
 }
 function cloudStatusText(){
   if(!CL.user) return "Not signed in.";
   if(!navigator.onLine) return "Offline. Your changes are kept on this computer and go online when you’re back.";
   if(CL.writing>0) return "Saving…";
+  /* (1.66) a save that didn't go through isn't "all saved" */
+  if(CL.error) return "Not saved online yet: "+CL.error+" Your changes are kept on this "+(PHONE.matches ? "phone" : "computer")+".";
   return "All changes are saved online.";
 }
 function cloudStatus(){ const el=$("#cloudStatus"); if(el) el.textContent=cloudStatusText(); }
@@ -9518,7 +9632,32 @@ function pkKey(ev, m){
    are in the page's header ---------- */
 function vOverview(t, e){
   /* (1.58, the owner: "We don't do tasks anymore") no Tasks part */
-  return '<div class="td">'+tdAttention(t, e)+tdSteps(t, e)+tdHireDocs(t, e)+tdLatest(t, e)+'</div>';
+  return '<div class="td">'+tdAttention(t, e)+tdSteps(t, e)+tdHireDocs(t, e)+tdCkLink(t, e)+tdLatest(t, e)+'</div>';
+}
+/* (1.66) a driver's daily check-in link: today's (sent or not, checked in), Text or Copy, New link; their own time and message, each beside
+   Use for every driver when someone's differs */
+function tdCkLink(t, e){
+  if(t!=="driver" || !CLOUD || isClosed(e) || !isHiredish(e)) return "";
+  const today=todayISO(), c=ckOf(e.id, today), sent=ckSentToday(e), mine=!!(e.ck && e.ck.day===today), phone=ckCanText(e), done=!!(sent || c);
+  const say=(cls, icon, html)=>'<p class="ckl-st'+cls+'">'+ic(icon)+'<span>'+html+'</span></p>';
+  const st=!CK_OK ? say("", "clock", esc("Check-in links aren’t on yet."))
+    : c ? say(" ok", "checkCircle", '<b>'+esc("Checked in today at "+ckTime(c.at))+'</b>'+esc(": "+fmtMiles(c.odo)+" miles, "+ckRS(c)))
+    : sent ? say(" ok", "check", esc((e.ck.how==="text" ? "Texted" : "Copied")+" today at "+ckTime(sent)+". Not checked in yet."))
+    : say("", "clock", esc(mine ? "A new link is ready. It isn’t sent yet." : "Today’s link isn’t sent yet."));
+  const send=(k, cls, icon, label, aria)=>'<button type="button" class="'+cls+'" data-act="ck-send" data-k="'+k+'" data-v="'+esc(e.id)+'"'+(aria ? ' aria-label="'+esc(aria)+'"' : '')+'>'+ic(icon)+esc(label)+'</button>';
+  const acts=!CK_OK ? '<div class="td-acts"><button type="button" class="hlink" data-act="ck-off">What it needs</button></div>'
+    : '<div class="td-acts ckl-acts">'+(phone ? send("text", "btn sm"+(done ? "" : " primary"), "chat", "Text today’s link")
+        : send("copy", "btn sm"+(done ? "" : " primary"), "copy", "Copy the message", "Copy the message with today’s link"))
+      +send("link", "hlink", "link", "Copy link", "Copy today’s link only")
+      +(mine ? '<button type="button" class="hlink" data-act="ck-new" data-v="'+esc(e.id)+'">'+ic("refresh")+'New link</button>' : '')+'</div>';
+  const every=k=>'<button type="button" class="hlink ckl-all" data-act="ck-all" data-k="'+k+'" data-v="'+esc(e.id)+'"'+(ckAllNeed(e, k) ? '' : ' hidden')+'>'+ic("copy")+'Use for every driver</button>';
+  return '<section class="td-sec td-ckl" aria-labelledby="tdCk">'+tdHead("Daily check-in link", "tdCk")+st+acts
+    +'<div class="ckl-set">'
+    +'<label class="ckl-l" for="cklAt">Send it at</label><div class="ckl-row"><input id="cklAt" type="time" class="inp ckl-at" data-ck-set="at" data-v="'+esc(e.id)+'" value="'+esc(ckAtOf(e))+'">'+every("at")+'</div>'
+    +'<label class="ckl-l" for="cklMsg">Message</label><textarea id="cklMsg" class="inp ckl-msg" rows="4" maxlength="600" data-ck-set="msg" data-v="'+esc(e.id)+'" aria-describedby="cklHelp">'+esc(ckMsgOf(e))+'</textarea>'
+    +'<div class="ckl-help"><p class="fhelp" id="cklHelp">'+esc("{First Name} turns into "+(nbFirst(e.name)==="them" ? "their first name" : nbFirst(e.name))+", {Date} into "+fmtDay(today, {weekday:"long", month:"short", day:"numeric"})
+      +", and {Link} into today’s link. Each day gets a new link that works until midnight. At the time above, the bell reminds you to send it.")+'</p>'+every("msg")+'</div>'
+    +'</div></section>';
 }
 /* a part's heading: its name, then a count or a link right after it, on a thin line */
 function tdHead(title, id, after){
@@ -10948,12 +11087,14 @@ function addressLookup(input, ctx){
         if(a && !seen.has(a.value)){ seen.add(a.value); items.push(a); }
         if(items.length===6) break;
       }
-      active=-1; draw();
+      active=-1; draw(); oopsOk("geo");
       status(items.length ? "" : "No matches yet. Keep typing, or type the address yourself.");
     }catch(err){
       if(err.name==="AbortError" || my!==ctl) return;
       items=[]; draw();
       status("Couldn’t reach the address lookup. You can still type the address yourself.");
+      /* (1.66) said under the box as you type; kept in the bell too */
+      oops("geo", "The address search didn’t answer, so no addresses were suggested. You can type them yourself.", err, null, {quiet:true});
     }
   }
 
@@ -15042,7 +15183,10 @@ function apLink(a, fresh){
   try{ const b=FB.writeBatch(CL.db), brand=ownAccount() ? "solidwave" : "";
     b.set(FB.doc(CL.db, "links", lk.t), {uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", phone:phone, company:coName(), brand:brand, items:k.items, form:k.form, exp:lk.exp});
     if(off) b.set(FB.doc(CL.db, "links", off), {uid:CL.user.uid, gone:"new", exp:0, company:coName(), brand:brand});
-    APLK_SAVED=b.commit(); APLK_SAVED.catch(()=>{}); }catch(err){ return ""; }
+    APLK_SAVED=b.commit();
+    /* (1.66) not saved online, the link won't open for them: said, and kept in the bell until it saves */
+    const aid=a.id; APLK_SAVED.then(()=>oopsOk("link|ap|"+aid), err=>{ const x=S.applicants.find(y=>y.id===aid); oops("link|ap|"+aid, (x ? x.name : "An applicant")+"’s form link didn’t save online, so it won’t open for them yet.", err, x ? ()=>apLink(x) : null); }); }
+  catch(err){ oops("link|ap|"+a.id, a.name+"’s form link couldn’t be made.", err); return ""; }
   return apFormUrl()+"?t="+lk.t;
 }
 function apLinkOpen(a){ return !!(a && a.lk && a.lk.t && +a.lk.exp>Date.now()); }
@@ -15136,11 +15280,13 @@ async function apIntakeTake(ds){
     if(Array.isArray(a.lkOld)){ a.lkOld=a.lkOld.filter(x=>x!==t); if(!a.lkOld.length) delete a.lkOld; }
     touch(a); save(); render(); apDqRedraw(a);
     const b=FB.writeBatch(CL.db); ps.forEach(p=>b.delete(p.ref)); b.delete(FB.doc(CL.db, "users", uid, "intake", t));
-    b.set(FB.doc(CL.db, "links", t), {uid:uid, used:at, exp:0, company:coName(), brand:ownAccount() ? "solidwave" : ""}); await b.commit();
+    b.set(FB.doc(CL.db, "links", t), {uid:uid, used:at, exp:0, company:coName(), brand:ownAccount() ? "solidwave" : ""}); await b.commit(); oopsOk("intake|"+t);
     toast(a.name+" sent their "+(form ? "background form"+(photos ? " and documents" : "") : "documents")+" online", {long:true});
   }catch(err){
     APIN.delete(t);
-    if(String(err && err.message)==="form") toast("What "+a.name+" sent is here, but the background form couldn’t be opened from its link. Check Change the list or message.", {long:true});
+    if(String(err && err.message)==="form") oops("intake|form|"+t, "What "+a.name+" sent is here, but the background form couldn’t be opened from its link. Check Change the list or message.", err);
+    /* (1.66) anything else: what they sent stays online and comes in once this works */
+    else oops("intake|"+t, "What "+a.name+" sent online couldn’t be put away. It’s kept online and comes in once this works.", err);
   }
 }
 /* ---------- (1.53) THE DRIVERS' MORNING CHECK-IN (the owner, 2026-12-06: "Every morning I request from the drivers their starting mileage
@@ -15179,24 +15325,79 @@ function ckStops(c){ return String(c.stops||"").split(",").map(s=>Math.max(0, Ma
 function ckRS(c){ const t=ckStops(c).reduce((a, b)=>a+b, 0); return plural(c.trips, "route")+(t ? ", "+plural(t, "stop") : ""); }
 /* the truck a driver drives: their route's, or their own */
 function ckTruckOf(d){ const r=routesOfDriver(d)[0], t=byId("truck", (r && r.truckId) || d.truckId); return t && !isClosed(t) ? t : null; }
-/* a driver's link: made once and kept (a year at a time, longer each time it's sent). The page reads from it who they are, the trucks,
-   their truck, each truck's last reading and their last check-in */
-function ckLink(d){
+/* ---------- (1.66) A NEW LINK EVERY DAY (the owner, 2026-12-08: "I need the driver links configurable on each drivers page. I'm setting it
+   up to when I can send it to them a new link every day via text at a certain time. For now I will manually send it like we do for the
+   background forms and stuff. I need that link to refresh every day. I want to be able to customize the message in it. And the time").
+   A driver's link is for one day: made when it's first sent or copied that day, it stops at midnight. The ones before it are kept (14), so
+   what was sent through one still comes in; the old kind, kept for good (1.53), stops when their first daily one is made. Each driver's
+   message and time start as everyone's (setting "cklink") and can be their own; Use for every driver makes one everyone's. At a driver's
+   time the bell says whose link isn't sent yet, for the drivers working that day ---------- */
+const CK_MSG_DEF="Good morning {First Name}, here's your check-in link for {Date}: {Link}\nSend your starting mileage, routes and stops, and fuel receipts through it. It works today only.";
+const CK_AT_DEF="06:00";
+function ckUsual(){ const x=setting("cklink")||{}; return {msg:String(x.msg||"").trim() ? String(x.msg) : CK_MSG_DEF, at:mins(x.at)!=null ? nbHHMM(x.at) : CK_AT_DEF}; }
+function ckMsgOf(d){ return d && String(d.ckMsg||"").trim() ? String(d.ckMsg) : ckUsual().msg; }
+function ckAtOf(d){ return d && mins(d.ckAt)!=null ? nbHHMM(d.ckAt) : ckUsual().at; }
+/* the message as they get it: their first name, the day and the link filled in (the link at the end when the message has no {Link}) */
+function ckMsgFill(d, link, day){
+  const first=String(d && d.name || "").trim().split(/\s+/)[0]||"", date=fmtDay(day||todayISO(), {weekday:"long", month:"short", day:"numeric"});
+  let m=String(ckMsgOf(d)).replace(/\r\n?/g, "\n").replace(/\{\s*first\s*name\s*\}/gi, first).replace(/\{\s*date\s*\}/gi, date);
+  m=/\{\s*link\s*\}/i.test(m) ? m.replace(/\{\s*link\s*\}/gi, link) : m.replace(/\s+$/, "")+"\n"+link;
+  /* no first name known: "Good morning , here's" reads "Good morning, here's" */
+  return m.replace(/[ \t]+([,.!?])/g, "$1").replace(/[ \t]{2,}/g, " ").trim();
+}
+/* is the company using check-in links (a link made, a check-in in, a message or time set)? Nothing about them is said before */
+function ckInUse(){ return S.checkins.length>0 || !!setting("cklink") || all("driver").some(e=>(e.ck && e.ck.t) || e.ckMsg || e.ckAt); }
+/* today's link, sent or copied: when (else 0) */
+function ckSentToday(d){ return d && d.ck && d.ck.day===todayISO() && +d.ck.sent>0 ? +d.ck.sent : 0; }
+/* a day's link stops at midnight after it */
+function ckExp(day){ const d=parseISO(day); if(!d) return Date.now()+400*864e5; d.setDate(d.getDate()+1); d.setHours(0, 0, 0, 0); return d.getTime(); }
+/* the driver a link is (or was) for */
+function ckDrvOf(t){ return t ? all("driver").find(e=>e.ck && (e.ck.t===t || (Array.isArray(e.ck.old) && e.ck.old.indexOf(t)>=0))) || null : null; }
+/* today's link, made when there's none for today yet (or a New link). The page reads from it who they are, the trucks, their truck, each
+   truck's last reading and their last check-in */
+function ckLink(d, fresh){
   if(!CK_OK || !CLOUD || !CL.user || !CL.db || !d) return "";
-  if(!d.ck || !d.ck.t){ d.ck={t:apToken(), at:Date.now()}; touch(d); save(); }
+  const today=todayISO(), was=d.ck && d.ck.t ? d.ck : null;
+  if(!was || was.day!==today || fresh){
+    const old=(was ? [was.t] : []).concat(was && Array.isArray(was.old) ? was.old : []), keep=old.slice(0, 14);
+    d.ck={t:apToken(), day:today, at:Date.now(), old:keep};
+    /* the one it replaces stops now when it was today's (a New link) or the old kind kept for good; yesterday's stopped at midnight. Ones
+       more than two weeks old are taken off the server */
+    if(was && (fresh || !was.day)) ckGone(was.t);
+    ckDrop(old.slice(14));
+    touch(d); save();
+  }
   ckPut(d);
   return ckUrl()+"?t="+d.ck.t;
 }
 function ckPut(d){
   if(!d || !d.ck || !d.ck.t || !CL.user || !CL.db) return;
+  /* a day gone by: its link has stopped, nothing to tell it */
+  if(d.ck.day && d.ck.day<todayISO()) return;
   const last={}, tk=ckTruckOf(d), me=S.checkins.filter(c=>c.kind!=="fuel" && c.driverId===d.id).sort((a, b)=>b.at-a.at)[0];
   S.checkins.forEach(c=>{ const l=last[c.truckId]; if(c.truckId && c.odo>0 && (!l || c.day>l[1] || (c.day===l[1] && c.odo>l[0]))) last[c.truckId]=[c.odo, c.day]; });
   try{ const b=FB.writeBatch(CL.db);
     b.set(FB.doc(CL.db, "links", d.ck.t), {uid:CL.user.uid, kind:"ck", drv:d.id, first:String(d.name||"").trim().split(/\s+/)[0]||"", company:coName(), brand:ownAccount() ? "solidwave" : "",
-      trucks:all("truck").filter(t=>!isClosed(t)).sort(SORT.truck).map(t=>({id:t.id, u:String(t.unit||"").trim()||"Truck"})), truck:tk ? tk.id : "", last:last, seen:me ? {day:me.day, at:me.at} : null, exp:Date.now()+400*864e5});
-    b.commit().catch(()=>{}); }catch(err){}
+      trucks:all("truck").filter(t=>!isClosed(t)).sort(SORT.truck).map(t=>({id:t.id, u:String(t.unit||"").trim()||"Truck"})), truck:tk ? tk.id : "", last:last, seen:me ? {day:me.day, at:me.at} : null,
+      day:d.ck.day||"", exp:d.ck.day ? ckExp(d.ck.day) : Date.now()+400*864e5});
+    /* (1.66) not saved online, the link won't open for them: said, and kept in the bell until it saves */
+    const did=d.id; b.commit().then(()=>oopsOk("link|ck|"+did), err=>{ const x=byId("driver", did); oops("link|ck|"+did, (x ? nbFirst(x.name)+"’s" : "A driver’s")+" check-in link didn’t save online, so it won’t open for them yet.", err, x ? ()=>ckPut(x) : null); }); }
+  catch(err){ oops("link|ck|"+d.id, nbFirst(d.name)+"’s check-in link couldn’t be made.", err); }
 }
-function ckText(d, link){ return "Hi "+(String(d.name||"").trim().split(/\s+/)[0]||"there")+", this is your daily check-in link. Each morning, open it to send your starting mileage with a photo of the dashboard, your routes and stops, and if you need diesel:\n"+link+"\nKeep this link. You can add it to your home screen."+(coName() ? "\n"+coName() : ""); }
+/* a link turned off: its page says a newer one was sent */
+function ckGone(t){
+  if(!t || !CL.user || !CL.db) return;
+  try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "links", t), {uid:CL.user.uid, kind:"ck", gone:"new", exp:0, company:coName(), brand:ownAccount() ? "solidwave" : ""});
+    b.commit().then(()=>oopsOk("link|ckoff|"+t), err=>oops("link|ckoff|"+t, "A check-in link that should have stopped still works: it couldn’t be turned off online.", err, ()=>ckGone(t))); }
+  catch(err){ oops("link|ckoff|"+t, "A check-in link that should have stopped still works: it couldn’t be turned off online.", err); }
+}
+function ckDrop(ts){
+  if(!ts.length || !CL.user || !CL.db) return;
+  /* (1.66) a clean-up: those links stopped long ago, so not clearing them changes nothing for you; still said (quietly, in the bell) */
+  try{ const b=FB.writeBatch(CL.db); ts.forEach(t=>b.delete(FB.doc(CL.db, "links", t))); b.commit().then(()=>oopsOk("link|ckdrop"), err=>oops("link|ckdrop", "Old check-in links couldn’t be cleared from the online database. They stopped working already: this only keeps it tidy.", err, ()=>ckDrop(ts), {quiet:true})); }catch(err){}
+}
+/* sent or copied: kept with today's link, so every phone and computer says it's sent */
+function ckSent(d, how){ if(!d || !d.ck || d.ck.day!==todayISO()) return; d.ck.sent=Date.now(); d.ck.how=how==="text" ? "text" : "copy"; touch(d); save(); }
 /* the photo, kept apart from documents (users/<uid>/ckfiles/<id>, in pieces) */
 function ckRef(...p){ return [CL.db, "users", CL.user.uid, "ckfiles"].concat(p); }
 async function ckFilePut(fid, bytes){
@@ -15214,14 +15415,24 @@ async function ckPhoto(c){
 }
 /* a check-in sent: kept with the driver (the same name on every device, so two at once make one), the photo put away, the server's copy
    taken off, the driver's link told their last check-in and the truck's reading. One that comes before the data (or before its driver) waits */
-const CKIN=new Set(), CKPEND=new Map();
+const CKIN=new Set(), CKPEND=new Map(), CKLOOK=new Set();
+/* (1.66) a link as the server has it, or null (the app's database parts have no one-time read of one document: a listener, ended at the first answer) */
+function ckLinkDoc(t){
+  return new Promise(ok=>{ let un=null, done=false; const end=v=>{ if(done) return; done=true; clearTimeout(tm); if(un) un(); ok(v); }, tm=setTimeout(()=>end(null), 15000);
+    try{ un=FB.onSnapshot(FB.doc(CL.db, "links", t), {includeMetadataChanges:true}, s=>{ if(s.metadata && s.metadata.fromCache) return; end(s.exists() ? s.data() : null); }, ()=>end(null)); if(done) un(); }catch(err){ end(null); } });
+}
 function ckSnap(snap){ snap.docChanges().forEach(ch=>{ if(ch.type!=="removed") ckTake(ch.doc); else CKPEND.delete(ch.doc.id); }); }
-function ckRetry(){ if(!CKPEND.size || !CL.ready) return; [...CKPEND.values()].forEach(ds=>{ const x=ds.data()||{}; if(all("driver").some(d=>d.ck && d.ck.t===x.t)){ CKPEND.delete(ds.id); ckTake(ds); } }); }
+function ckRetry(){ if(!CKPEND.size || !CL.ready) return; [...CKPEND.values()].forEach(ds=>{ const x=ds.data()||{}; if(ckDrvOf(x.t) || !CKLOOK.has(ds.id)){ CKPEND.delete(ds.id); ckTake(ds); } }); }
 async function ckTake(ds){
   const id=ds.id; if(CKIN.has(id) || !CL.user) return;
-  const x=ds.data()||{}, d=CL.ready ? all("driver").find(e=>e.ck && e.ck.t===x.t) : null;
-  if(!d){ CKPEND.set(id, ds); return; }
+  const x=ds.data()||{};
+  if(!CL.ready){ CKPEND.set(id, ds); return; }
   CKIN.add(id);
+  let d=ckDrvOf(x.t);
+  /* (1.66) a link this phone or computer doesn't know (made on another the same day, before the two caught up): the link says whose. Asked once */
+  if(!d && x.t && !CKLOOK.has(id)){ CKLOOK.add(id);
+    const l=await ckLinkDoc(String(x.t)); if(l && l.uid===CL.user.uid && l.kind==="ck") d=byId("driver", String(l.drv||"")); }
+  if(!d){ CKIN.delete(id); CKPEND.set(id, ds); return; }
   try{
     if(!ckById(id)){
       const bytes=x.photo ? b64Bytes(String(x.photo)) : null, fid="ck_"+id, parts=bytes ? await ckFilePut(fid, bytes) : 0;
@@ -15236,8 +15447,10 @@ async function ckTake(ds){
         : who+" checked in: "+fmtMiles(c.odo)+" miles, "+ckRS(c)+(c.diesel ? ", needs diesel"+(num(c.amt)>0 ? " (about "+fuelAmt(c.amt)+")" : "") : ""), {long:true});
     }
     const b=FB.writeBatch(CL.db); b.delete(FB.doc(CL.db, "users", CL.user.uid, "checkins", id)); await b.commit();
-    ckPut(d);
-  }catch(err){ CKIN.delete(id); }
+    oopsOk("ckin|"+id); ckPut(d);
+  }catch(err){ CKIN.delete(id);
+    /* (1.66) it stays online and comes in when this works */
+    oops("ckin|"+id, "A "+(x.kind==="fuel" ? "fuel receipt" : "check-in")+" from "+nbFirst(d.name)+" couldn’t be put away. It’s kept online and comes in once this works.", err, ()=>ckTake(ds)); }
 }
 /* the photo of the dashboard, in a window of its own */
 async function ckView(c){
@@ -15252,33 +15465,92 @@ async function ckView(c){
     const cap=$("#ckCap"); if(cap) cap.insertAdjacentHTML("beforeend", ' <a class="hlink" href="'+esc(url)+'" download="'+esc(safeFileName(who+" - "+what.toLowerCase()+" - "+c.day)+".jpg")+'">'+ic("download")+'Download</a>'); }
   catch(err){ const el=$("#ckPh"); if(el) el.innerHTML='<p class="ck-wait">'+esc(navigator.onLine ? "Couldn’t get the photo. Try again in a moment." : "The photo needs the internet.")+'</p>'; }
 }
-/* Text link (a phone, with their number) or Copy link */
+/* Text link (a phone, with their number) or Copy message: today's link, in their own message */
+function ckCanText(d){ return matchMedia("(max-width:760px)").matches && phoneDigits(d && d.phone).length===10; }
 function ckSendBtn(d, cls){
-  const text=matchMedia("(max-width:760px)").matches && phoneDigits(d.phone).length===10;
-  return '<button type="button" class="'+(cls||"btn sm")+'" data-act="ck-send" data-k="'+(text ? "text" : "copy")+'" data-v="'+d.id+'" aria-label="'+esc((text ? "Text " : "Copy ")+d.name+"’s check-in link")+'">'+ic(text ? "chat" : "copy")+(text ? "Text link" : "Copy link")+'</button>';
+  const text=ckCanText(d);
+  return '<button type="button" class="'+(cls||"btn sm")+'" data-act="ck-send" data-k="'+(text ? "text" : "copy")+'" data-v="'+d.id+'" aria-label="'+esc((text ? "Text " : "Copy the message with ")+d.name+"’s check-in link for today")+'">'+ic(text ? "chat" : "copy")+(text ? "Text link" : "Copy message")+'</button>';
 }
 /* not switched on yet: what it needs, once */
 function ckNotOn(){ dialog({title:"Check-in links aren’t on yet", kind:"ck-off", ok:"OK", noCancel:true, body:'<p>'+esc("They need one change to the app’s database settings, made once (like the one for the applicants’ online form). Once it’s made, the links work for every driver.")+'</p>'}); }
-/* every driver working the day, with their link and whether they've checked in */
+/* a driver's line in Check-in links: checked in, sent today, or not yet (with their time) */
+function ckLineSay(d, day){
+  const today=todayISO(), c=ckOf(d.id, day), n=ckFuels(d.id, day).length, s=day===today ? ckSentToday(d) : 0;
+  return (c ? "Checked in "+ckTime(c.at)+": "+fmtMiles(c.odo)+" miles, "+ckRS(c)
+    : s ? (d.ck.how==="text" ? "Texted " : "Copied ")+ckTime(s)+" · not checked in yet"
+    : day>=today ? "Not sent yet · their time is "+fmtTime(ckAtOf(d)) : "Didn’t check in")+(n ? " · "+plural(n, "fuel receipt") : "");
+}
+/* every driver working the day, whether they've been sent today's link and checked in; Text or Copy for each (today's only: a link works
+   on its own day). Today's go by each one's time */
 function ckLinksDialog(day){
   if(!CK_OK){ ckNotOn(); return; }
-  const ds=[...new Map(opsRows(day).filter(x=>x.st!=="off").map(opsDriver).filter(Boolean).map(d=>[d.id, d])).values()].sort(SORT.driver);
+  const now=day===todayISO(), ds=[...new Map(opsRows(day).filter(x=>x.st!=="off").map(opsDriver).filter(Boolean).map(d=>[d.id, d])).values()]
+    .sort((a, b)=>(now ? nbMin(ckAtOf(a))-nbMin(ckAtOf(b)) : 0) || SORT.driver(a, b));
   dialog({title:"Check-in links", kind:"ck-links", wide:true, ok:"Done", noCancel:true,
-    body:'<p class="ck-say">'+esc("Each driver has their own link and keeps it. Send it once (they can add it to their home screen), or again any morning. What they send shows on their card here.")+'</p>'
-      +(ds.length ? '<ul class="ck-ls">'+ds.map(d=>{ const c=ckOf(d.id, day); return '<li><span class="ck-lw"><b>'+esc(d.name)+'</b><small>'+esc((c ? "Checked in "+ckTime(c.at)+": "+fmtMiles(c.odo)+" miles, "+ckRS(c) : "Not checked in"+(day===todayISO() ? " yet" : ""))+(ckFuels(d.id, day).length ? " · "+plural(ckFuels(d.id, day).length, "fuel receipt") : ""))+'</small></span>'+ckSendBtn(d)+'</li>'; }).join("")+'</ul>'
+    body:'<p class="ck-say">'+esc(now ? "Each driver gets a new link every day, in their own message. It works today only, until midnight. What they send shows on their card here. Each one’s message and time are on their page."
+        : "Each driver’s link works on its own day only, so it’s sent that day. What they sent shows on their card here.")+'</p>'
+      +(ds.length ? '<ul class="ck-ls">'+ds.map(d=>'<li data-ck-d="'+esc(d.id)+'"><span class="ck-lw"><b>'+esc(d.name)+'</b><small>'+esc(ckLineSay(d, day))+'</small></span>'+(now ? ckSendBtn(d) : '')+'</li>').join("")+'</ul>'
         : '<p class="ck-say">'+esc("No drivers work this day.")+'</p>')});
+}
+/* the phone's Messages, the text written */
+function ckGo(u){ location.href=u; }
+/* today's link sent: texted (a phone), the message copied, or just the link copied; kept as sent */
+function ckSendNow(d, k, el){
+  if(!d) return;
+  if(!CK_OK){ ckNotOn(); return; }
+  const link=ckLink(d); if(!link){ toast("Check-in links need you signed in."); return; }
+  if(k==="text") ckGo("sms:+1"+phoneDigits(d.phone)+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?")+"body="+encodeURIComponent(ckMsgFill(d, link)));
+  else if(k==="link") copyText(link, "today’s link", el);
+  else copyText(ckMsgFill(d, link), "the message with today’s link", el);
+  ckSent(d, k);
+  const sm=document.querySelector('.ck-ls li[data-ck-d="'+CSS.escape(d.id)+'"] small'); if(sm) sm.textContent=ckLineSay(d, todayISO());
+  if(sheet.open && sheet.type==="driver" && sheet.id===d.id) refreshSheet();
+  nbRefresh();
+}
+/* is "Use for every driver" worth showing: another driver's (or everyone's) time or message isn't this one */
+function ckAllNeed(d, f){
+  const get=f==="at" ? ckAtOf : ckMsgOf, v=get(d), U=ckUsual();
+  return (f==="at" ? U.at : U.msg)!==v || all("driver").some(o=>o.id!==d.id && !isClosed(o) && get(o)!==v);
+}
+/* a driver's time or message changed: kept as theirs (the same as everyone's, or emptied, goes back to everyone's) */
+function ckSetChange(el){
+  const d=byId("driver", el.dataset.v), f=el.dataset.ckSet; if(!d || (f!=="at" && f!=="msg")) return;
+  const U=ckUsual(), was=f==="at" ? ckAtOf(d) : ckMsgOf(d);
+  if(f==="at"){ const v=mins(el.value)!=null ? nbHHMM(el.value) : ""; if(v && v!==U.at) d.ckAt=v; else delete d.ckAt; }
+  else { const v=String(el.value||"").replace(/\r\n?/g, "\n").trim().slice(0, 600); if(v && v!==U.msg.trim()) d.ckMsg=v; else delete d.ckMsg; }
+  const now=f==="at" ? ckAtOf(d) : ckMsgOf(d);
+  if(f==="at" && el.value!==now) el.value=now;
+  if(f==="msg" && !String(el.value||"").trim()) el.value=now;
+  const sec=el.closest(".td-ckl"); if(sec) $$('[data-act="ck-all"]', sec).forEach(b=>{ b.hidden=!ckAllNeed(d, b.dataset.k); });
+  if(now===was) return;
+  touch(d); save(); nbRefresh();
+  toast(f==="at" ? nbFirst(d.name)+"’s time is "+fmtTime(now) : nbFirst(d.name)+"’s message is saved");
 }
 function ckAct(a, el, ev){
   const v=el.dataset.v;
   switch(a){
     case "ck-links": ckLinksDialog(v || opsDay()); break;
     case "ck-photo": ckView(ckById(v)); break;
-    case "ck-send": {
+    case "ck-off": ckNotOn(); break;
+    case "ck-send": ckSendNow(byId("driver", v), el.dataset.k, el); break;
+    /* (1.66) a new link for today: the one sent earlier stops working (like an applicant's New link); a tap on the toast sends it */
+    case "ck-new": {
       const d=byId("driver", v); if(!d) break;
       if(!CK_OK){ ckNotOn(); break; }
-      const link=ckLink(d); if(!link){ toast("Check-in links need you signed in."); break; }
-      if(el.dataset.k==="text"){ location.href="sms:+1"+phoneDigits(d.phone)+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?")+"body="+encodeURIComponent(ckText(d, link)); }
-      else copyText(link, "link", el);
+      if(!ckLink(d, true)){ toast("Check-in links need you signed in."); break; }
+      if(sheet.open) refreshSheet();
+      nbRefresh();
+      const text=ckCanText(d);
+      toast("New link made for "+nbFirst(d.name)+". The one sent earlier today stops working.", {long:true, action:{label:text ? "Text it" : "Copy the message", fn:()=>ckSendNow(byId("driver", d.id), text ? "text" : "copy", null)}});
+      break; }
+    /* (1.66) this driver's time or message made everyone's: for every driver (each one's own goes) and for drivers added later */
+    case "ck-all": {
+      const d=byId("driver", v), f=el.dataset.k; if(!d || (f!=="at" && f!=="msg")) break;
+      const before=snap(), x=settingOf("cklink"), val=f==="at" ? ckAtOf(d) : ckMsgOf(d), key=f==="at" ? "ckAt" : "ckMsg";
+      x[f]=val; touch(x);
+      all("driver").forEach(o=>{ if(o[key]!=null){ delete o[key]; touch(o); } });
+      save(); nbRefresh(); refreshSheet();
+      toast(f==="at" ? "Every driver’s time is now "+fmtTime(val) : "Every driver gets this message now", {undo:()=>{ restore(before); nbRefresh(); }});
       break; }
     /* their routes and stops put on the day (the owner: "Show them, I confirm") */
     case "ck-use": {
@@ -17560,6 +17832,68 @@ function opsRemind(){
   }
 }
 
+/* ---------- (1.66) NOTHING FAILS QUIETLY (the owner, 2026-12-08: "if something fails no matter the failure inside of the app how are we
+   making sure it doesnt silently fail? any external API that is called we need to make sure there is some sort of notification"). Each
+   thing that goes wrong (saving online, the online database turning the app away, a link that didn't save, what drivers or applicants
+   send not coming in, the photo reader, an email that came back, the update check, the address search, or anything unexpected in the app
+   itself) is said in a message right away and stays in the bell, red, with what it said, until it works again or you dismiss it. The same
+   problem again counts up on its line instead of a new one, and says so again at most every few minutes. Kept on this phone or computer
+   for a week, so one that happened in the background is there when you look ---------- */
+const PROB_KEY="ptProblems";
+let PROBS=(()=>{ try{ const x=JSON.parse(localStorage.getItem(PROB_KEY)||"[]"); return Array.isArray(x) ? x.filter(p=>p && p.key && p.words && Date.now()-(+p.last||0)<7*864e5) : []; }catch(err){ return []; } })();
+const PROB_RETRY=new Map();
+function probSave(){ try{ localStorage.setItem(PROB_KEY, JSON.stringify(PROBS.slice(-60))); }catch(err){} }
+/* what the error itself said, short */
+function probWhy(err){
+  if(!err) return "";
+  const c=err.code!=null ? String(err.code) : "", m=String(typeof err==="string" ? err : err.message || err.error || "").replace(/\s+/g, " ").trim();
+  return [c, m && m!==c ? m : ""].filter(Boolean).join(": ").slice(0, 240);
+}
+/* something didn't work. key: the same problem again counts up on one line; words: what it means for you; err: what it said; retry: what
+   Try again does (this session); opts.quiet: the bell only (something you're not waiting on); opts.loud: said again even if just said */
+function oops(key, words, err, retry, opts){
+  opts=opts||{};
+  const now=Date.now(), why=probWhy(err);
+  let p=PROBS.find(x=>x.key===key);
+  if(p){ p.n=(p.n||1)+1; p.last=now; p.words=words; if(why) p.why=why; }
+  else { p={key:key, id:key+"|"+now.toString(36), words:words, why:why, first:now, last:now, n:1}; PROBS.push(p); }
+  if(retry) PROB_RETRY.set(key, retry);
+  const say=!opts.quiet && (opts.loud || !p.told || now-p.told>5*60e3);
+  if(say) p.told=now;
+  probSave();
+  if(say){
+    try{ toast(words, {long:true, action:retry ? {label:"Try again", fn:()=>probRetry(key)} : {label:"Details", fn:()=>nbOpen()}}); }catch(e){}
+    /* the app in the background: a Windows (or phone) notification too, when they're allowed */
+    if(document.hidden && window.Notification && Notification.permission==="granted"){ try{ const n=new Notification("Something didn’t work", {body:words, tag:"prob|"+key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); nbOpen(); }; }catch(e){} }
+  }
+  try{ console.warn("[didn’t work] "+key+": "+words+(why ? " ("+why+")" : "")); }catch(e){}
+  if(typeof NB!=="undefined" && NB) nbRefresh();
+  return p;
+}
+/* it worked this time: its line goes ("link|ck|*" clears every one that starts so) */
+function oopsOk(key){
+  const hit=p=>p.key===key || (key.slice(-1)==="*" && p.key.indexOf(key.slice(0, -1))===0);
+  if(!PROBS.some(hit)) return;
+  PROBS=PROBS.filter(p=>!hit(p)); [...PROB_RETRY.keys()].forEach(k=>{ if(k===key || (key.slice(-1)==="*" && k.indexOf(key.slice(0, -1))===0)) PROB_RETRY.delete(k); });
+  probSave(); if(typeof NB!=="undefined" && NB) nbRefresh();
+}
+function probRetry(key){
+  const fn=PROB_RETRY.get(key);
+  if(!fn){ toast("Do what you were doing again: it tries again then."); return; }
+  try{ const r=fn(); if(r && r.catch) r.catch(err=>oops(key, (PROBS.find(p=>p.key===key)||{}).words || "It didn’t work again.", err, fn)); }catch(err){ oops(key, (PROBS.find(p=>p.key===key)||{}).words || "It didn’t work again.", err, fn); }
+}
+function probOff(key){ PROBS=PROBS.filter(p=>p.key!==key); PROB_RETRY.delete(key); probSave(); nbRefresh(); }
+/* anything unexpected in the app itself (not the noise browsers make on their own) */
+const PROB_NOISE=/ResizeObserver loop|^Script error\.?$|play\(\) request|AbortError|aborted|NotAllowedError|share canceled|Load failed$/i;
+addEventListener("error", ev=>{
+  const m=String((ev && ev.message) || ""); if(!m || PROB_NOISE.test(m)) return;
+  oops("app|"+m.slice(0, 90), "Something in the app didn’t work. What it said is in the bell.", {message:m+(ev.filename ? " ("+String(ev.filename).split("/").pop().split("?")[0]+" line "+ev.lineno+")" : "")});
+});
+addEventListener("unhandledrejection", ev=>{
+  const r=ev && ev.reason, m=String((r && (r.message || r.code)) || r || ""); if(!m || PROB_NOISE.test(m) || (r && r.name && PROB_NOISE.test(r.name))) return;
+  oops("app|"+m.slice(0, 90), "Something in the app didn’t work. What it said is in the bell.", r);
+});
+
 /* ---------- (1.54) THE BELL (the owner, 2026-12-07: "at the top of the app, i need a notification bell. this needs to give me reminders
    and shit like for example a application successfully uploaded all their documents and submitted the form. reminder of sending invoices
    and toll statements. this needs to be highly configurable"; then, from the pictures: "Build it"). What it says is worked out from the
@@ -17568,10 +17902,10 @@ function opsRemind(){
    invoice's and toll report's day and time are still the 1.45.5 reminders' own, setting "remind"). It only knows while the app is open:
    a phone's alerts with the app closed would need a server (Firebase's pay-as-you-go plan), left for later ---------- */
 var NB={list:null, at:0, open:false, f:"", late:null, lateAt:0};
-const NB_DEF={app:{on:"1", pop:"1"}, apwait:{on:"1", pop:"", n:"2"}, ck:{on:"1", pop:"", at:"07:30"}, diesel:{on:"1", pop:"1"}, rcpt:{on:"", pop:""},
+const NB_DEF={fail:{on:"1", pop:""}, app:{on:"1", pop:"1"}, apwait:{on:"1", pop:"", n:"2"}, cklink:{on:"1", pop:"1"}, ck:{on:"1", pop:"", at:"07:30"}, diesel:{on:"1", pop:"1"}, rcpt:{on:"", pop:""},
   exp:{on:"1", pop:"", n:"30"}, inv:{pop:"1"}, toll:{pop:"1"}, pay:{on:"1", pop:"", n:"1", at:"09:00"}, late:{on:"1", pop:""}, unmk:{on:"1", pop:"1", when:"same", at:"19:00"},
   start:{on:"1", pop:"1", at:"08:00"}};
-const NB_GROUPS=[["", "All"], ["app", "Applicants"], ["drv", "Drivers"], ["money", "Money"], ["route", "Routes"], ["own", "Your reminders"]];
+const NB_GROUPS=[["", "All"], ["fail", "Problems"], ["app", "Applicants"], ["drv", "Drivers"], ["money", "Money"], ["route", "Routes"], ["own", "Your reminders"]];
 const NB_TIMES=(()=>{ const out=[]; for(let m=5*60; m<=22*60; m+=30) out.push(pad(Math.floor(m/60))+":"+pad(m%60)); return out; })();
 /* a time as minutes: "07:30", or a whole hour ("9", the reminders' old way) */
 function nbMin(s){ s=String(s==null ? "" : s).trim(); if(/^\d{1,2}$/.test(s)) return +s*60; const m=mins(s); return m==null ? 0 : m; }
@@ -17645,6 +17979,21 @@ function nbItems(){
       detail:"Asked "+fmtDay(isoOf(new Date(last)), {month:"short", day:"numeric"})+" · "+c.got+" of "+c.n+" received",
       acts:[{label:"Open "+nbFirst(a.name), attrs:'data-act="ap-open" data-v="'+esc(a.id)+'"', primary:1}]});
   });
+  /* (1.66) drivers: their time come and today's check-in link not sent (the drivers working today, not checked in): one line, made again
+     as each later time comes. One driver: Text them (Copy on a computer) right from it; more: the Check-in links list */
+  const clc=nbCfg("cklink");
+  if(clc.on==="1" && CK_OK && CLOUD && ckInUse()){
+    const ds=[...new Map(opsRows(today).filter(x=>x.st!=="off" && x.st!=="pre").map(opsDriver).filter(Boolean).map(d=>[d.id, d])).values()];
+    const due=ds.filter(d=>now>=nbAt(today, ckAtOf(d)) && !ckSentToday(d) && !ckOf(d.id, today)).sort((a, b)=>nbMin(ckAtOf(a))-nbMin(ckAtOf(b)) || SORT.driver(a, b));
+    if(due.length){
+      const lastAt=ckAtOf(due[due.length-1]), d1=due[0], text=ckCanText(d1);
+      add({id:"cklink|"+today+"|"+lastAt, k:"cklink", g:"drv", tone:"b", icon:"link", at:nbAt(today, lastAt), due:1,
+        title:due.length===1 ? "Send "+d1.name+" today’s check-in link" : "Send today’s check-in links to "+plural(due.length, "driver"),
+        detail:due.length===1 ? "Their time was "+fmtTime(ckAtOf(d1)) : "Not sent yet: "+niceList(due.slice(0, 3).map(d=>d.name).concat(due.length>3 ? [(due.length-3)+" more"] : [])),
+        acts:due.length===1 ? [{label:text ? "Text "+nbFirst(d1.name) : "Copy the message", attrs:'data-act="ck-send" data-k="'+(text ? "text" : "copy")+'" data-v="'+esc(d1.id)+'"', primary:1}, {label:"See everyone", attrs:'data-act="ck-links" data-v="'+today+'"'}]
+          : [{label:"Send them", attrs:'data-act="ck-links" data-v="'+today+'"', primary:1}]});
+    }
+  }
   /* drivers: the morning's check-ins, one line for everyone (once the company uses them) */
   const ckc=nbCfg("ck");
   if(ckc.on==="1" && (S.checkins.length || all("driver").some(e=>e.ck && e.ck.t)) && now>=nbAt(today, ckc.at)){
@@ -17735,6 +18084,10 @@ function nbItems(){
         detail:fmtDay(iso, {weekday:"short", month:"short", day:"numeric"})+" · "+opsNames(xs), acts:[{label:"Mark them", attrs:'data-act="ops-goday" data-v="'+iso+'"', primary:1}]});
     }
   }
+  /* (1.66) what didn't work, until it works again or you dismiss it: Try again when this session knows how */
+  PROBS.forEach(p=>add({id:"fail|"+p.id, k:"fail", g:"fail", tone:"r", icon:"alert", at:+p.last||now, title:p.words,
+    detail:[p.n>1 ? plural(p.n, "time")+", first "+nbWhen(p.first) : "", p.why || ""].filter(Boolean).join(" · ") || "Nothing more was said.",
+    acts:(PROB_RETRY.has(p.key) ? [{label:"Try again", attrs:'data-act="prob-retry" data-v="'+esc(p.key)+'"', primary:1}] : []).concat([{label:"Dismiss", attrs:'data-act="prob-off" data-v="'+esc(p.key)+'"', keep:1}])}));
   /* your own reminders */
   nbOwnList().forEach(r=>{
     if(!r || r.on!=="1" || !String(r.text||"").trim()) return;
@@ -17851,7 +18204,8 @@ function nbSetBody(){
         row("app", "An applicant sends their documents", "They filled in the online form; says when all of them are in", "Right away")
       + row("apwait", "An applicant hasn’t sent their documents", "A nudge to follow up", "After "+sel("apwait", "n", nOpts([1, 2, 3, 5, 7]), C("apwait").n, "Days after they were asked")+" days"))
     +grp("b", "driver", "Drivers",
-        row("ck", "Morning check-ins", "One line for everyone, not one per driver", "A summary at "+times("ck", C("ck").at, "The time of the summary"))
+        row("cklink", "Time to send check-in links", "For the drivers working that day whose link isn’t sent yet. Each driver’s time is on their page", "At each driver’s time")
+      + row("ck", "Morning check-ins", "One line for everyone, not one per driver", "A summary at "+times("ck", C("ck").at, "The time of the summary"))
       + row("diesel", "A driver asks for diesel", "From their morning check-in; clears once the fuel is on their day", "Right away")
       + row("rcpt", "A driver sends a fuel receipt", "", "Right away")
       + row("exp", "A CDL or medical card is running out", "", sel("exp", "n", nOpts([7, 14, 30, 60, 90]), C("exp").n, "Days before")+" days before")
@@ -18041,7 +18395,10 @@ function xlsxBlob(name, cells, merges, widths, tall){
    and press Send; it goes from your Gmail, with a copy in Gmail's Sent. Without Gmail connected they open a new email in the email
    program (Outlook), as before ---------- */
 let MAILG=null;   /* {user}: Gmail is connected on this computer */
-function mailLoad(){ if(!(DESK && DESK.gmail)) return; DESK.gmail.get().then(g=>{ MAILG=g && g.user ? {user:g.user} : null; if(S && VIEW==="settings") renderPage(); }).catch(()=>{}); }
+function mailLoad(){ if(!(DESK && DESK.gmail)) return; DESK.gmail.get().then(g=>{ MAILG=g && g.user ? {user:g.user} : null; oopsOk("gmail-load"); if(S && VIEW==="settings") renderPage();
+  /* (1.66) emails sent lately: did any come back? */
+  if(MAILG) setTimeout(mailBounceCheck, 20000); })
+  .catch(err=>oops("gmail-load", "Your Gmail settings couldn’t be opened on this computer, so emails go through your email program instead. Put Gmail in again in Settings › Email if it keeps happening.", err, ()=>mailLoad(), {quiet:true})); }
 const MAIL_RE=/^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]+$/;
 function mailAddrs(v){ return String(v||"").split(/[\s,;]+/).map(s=>s.replace(/^<|>$/g, "").trim()).filter(Boolean); }
 /* o: {title, to, cc, subject, body, files:[{name, mime, data}], fromName, sent({to, cc}), eml()}: eml is the way without Gmail */
@@ -18058,6 +18415,38 @@ function mailtoGo(url, opts){
   if(MAILG && DESK && DESK.gmail){ const m=mailtoParse(url); mailDialog(Object.assign({title:"Email", to:m.to, cc:m.cc, bcc:m.bcc, subject:m.subject, body:m.body, files:[]}, opts||{})); return; }
   const x=document.createElement("a"); x.href=url; x.click();
 }
+/* ---- (1.66) emails that came back. Gmail takes an email to an address that doesn't exist (the owner tried fake.text@gmail.com) and only
+   a moment later sends a "couldn't deliver" email back to your inbox, so a sent email isn't yet one that arrived. Each one sent from
+   here is kept on this computer for 3 days; a minute, 3, 8 and 20 minutes after it (and when the app opens) the app looks in your Gmail
+   inbox for those "couldn't deliver" emails only (main.js, the same app password, nothing marked as read), and one about an address you
+   sent to is said and kept in the bell ---- */
+const MAILOUT="ptMailOut";
+function mailOutRead(){ try{ const x=JSON.parse(localStorage.getItem(MAILOUT)||"[]"); return Array.isArray(x) ? x.filter(m=>m && Array.isArray(m.to) && Date.now()-(+m.at||0)<3*864e5) : []; }catch(err){ return []; } }
+function mailOutWrite(x){ try{ localStorage.setItem(MAILOUT, JSON.stringify(x.slice(-100))); }catch(err){} }
+function mailSentKeep(to, subject){
+  if(!(DESK && DESK.gmail && DESK.gmail.bounces)) return;
+  const now=Date.now(), xs=mailOutRead(); xs.push({id:now.toString(36)+Math.random().toString(36).slice(2, 5), to:[...new Set((to||[]).map(a=>String(a).trim().toLowerCase()).filter(Boolean))], subject:String(subject||"").slice(0, 140), at:now, bad:[]}); mailOutWrite(xs);
+  [60e3, 180e3, 480e3, 1200e3].forEach(ms=>setTimeout(mailBounceCheck, ms));
+}
+const MAILWHY={nouser:"the address doesn’t exist", full:"their inbox is full", blocked:"their email refused it", other:"it couldn’t be delivered"};
+let MAILCHK=null;
+function mailBounceCheck(){
+  if(!(DESK && DESK.gmail && DESK.gmail.bounces) || !MAILG) return Promise.resolve();
+  if(MAILCHK) return MAILCHK;
+  const xs=mailOutRead(); if(!xs.length) return Promise.resolve();
+  MAILCHK=Promise.resolve().then(()=>DESK.gmail.bounces(Math.min(...xs.map(m=>m.at))-60e3)).then(r=>{
+    if(!r || !r.ok){ oops("gmail-check", "Couldn’t check whether the emails you sent arrived (Gmail didn’t let the app look in your inbox).", {message:(r && r.error) || ""}, ()=>mailBounceCheck(), {quiet:true}); return; }
+    oopsOk("gmail-check");
+    const all=mailOutRead();
+    (r.list||[]).forEach(b=>{ const to=String(b.to||"").trim().toLowerCase(), m=all.filter(x=>x.to.indexOf(to)>=0 && +b.at>=x.at-120e3).sort((p, q)=>q.at-p.at)[0];
+      if(!m || (m.bad||[]).indexOf(to)>=0) return;
+      m.bad=(m.bad||[]).concat([to]);
+      oops("bounce|"+m.id+"|"+to, "Your email to "+to+" didn’t arrive: "+(MAILWHY[b.why] || MAILWHY.other)+".", {message:"“"+(m.subject || "No subject")+"”, sent "+fmtWhen(m.at)+(b.said ? ". Gmail said: "+b.said : "")}, null, {loud:true});
+    });
+    mailOutWrite(all);
+  }).catch(err=>oops("gmail-check", "Couldn’t check whether the emails you sent arrived.", err, ()=>mailBounceCheck(), {quiet:true})).finally(()=>{ MAILCHK=null; });
+  return MAILCHK;
+}
 /* a window that writes its own email (a dispute's, with To, Subject and the email in it): with Gmail connected its button sends it from
    there, then the window's own button runs (kept as asked, or as sent) */
 function mailOn(){ return !!(MAILG && DESK && DESK.gmail); }
@@ -18067,7 +18456,7 @@ async function mailSendHere(btn, f, m){
   if(!String(m.body||"").trim()){ if(err) err.textContent="The email is empty."; return; }
   const was=btn.innerHTML; btn.disabled=true; btn.textContent="Sending…"; if(err) err.textContent="";
   const r=await Promise.resolve().then(()=>DESK.gmail.send({to:to, cc:[], subject:String(m.subject||"").trim(), body:m.body, fromName:coName()||"", files:[]})).catch(e=>({ok:false, error:String((e && e.message) || e)}));
-  if(r && r.ok){ f.dataset.sent=to[0]; f.requestSubmit(); return; }
+  if(r && r.ok){ mailSentKeep(to, m.subject); f.dataset.sent=to[0]; f.requestSubmit(); return; }
   btn.disabled=false; btn.innerHTML=was; if(err) err.textContent=(r && r.error) || "Gmail didn’t send it. Try again.";
 }
 /* a plain email link anywhere (a contact's, a driver's): the Gmail window too, when Gmail is connected */
@@ -18138,8 +18527,8 @@ function mailDialog(o){
           if(r && r.ok){
             if(open && shut) shut();
             const more=all.length-1;
-            mailSeen(all);
-            toast("Sent to "+all[0]+(more>0 ? " and "+more+" more" : "")+", from your Gmail.", {long:true});
+            mailSeen(all); mailSentKeep(all, msg.subject);
+            toast("Sent to "+all[0]+(more>0 ? " and "+more+" more" : "")+", from your Gmail. If it comes back undelivered, the bell says so.", {long:true});
             if(o.sent) o.sent({to:to.join(", "), cc:cc.join(", ")});
             return;
           }
@@ -20786,26 +21175,36 @@ function esSplitDialog(sid){
 }
 
 /* ---------- what a week should come to (1.40): opened from a week with no statement yet, or from the Overview's "Coming" ---------- */
+/* ---------- (1.66) a week's expected settlement as the owner's picture (2026-12-08, "for now work on redesigning this"): where it is
+   (Statements / Week ending …), Expected settlement with Enter statement; the expected deposit large with its day and Estimated, the gross,
+   the deductions and the routes under it; Earnings and Deductions side by side (one under the other on a phone), each line's estimate
+   marked Est.; how each amount is worked out folded under them. Same numbers as before (exSettle), in the app's own colors ---------- */
+const XS_NAME={miles:"Mileage & fuel surcharge", tolls:"Toll reimbursement"};
 function vRxExpected(pk, mon){
   const name=payerName(pk), list=stmts(pk, mon), E=exSettle(pk, mon, list), today=todayISO(), cur=mon===mondayOf(today), U=list.length ? rcUnitOf(list[0]) : null;
   const pay=E.parts.filter(p=>p.side==="pay"), take=E.parts.filter(p=>p.side==="take");
-  let h='<button type="button" class="hlink rx-back" data-act="rx-back" data-v="list">'+ic("chevL")+'All statements</button>';
-  h+='<section class="fo rx-ex" aria-labelledby="rxXT"><div class="fo-h"><h2 id="rxXT">'+esc("What the week ending "+rcD(E.we)+" should come to")+'</h2><span class="fo-tag">'+esc(name)+'</span></div>';
-  const when=parseISO(E.date) ? (E.date<today ? ", due "+rcDay(E.date) : ", "+longDay(E.date)+" "+rcD(E.date)) : "";
-  const say=E.none ? "No routes are marked for that week, so there’s nothing to work out yet. Mark the days in Operations › Week."
-    : "About "+rcM(E.net)+" should be deposited"+when+", for "+plural(E.routes, "route")+" you ran"+(cur ? " so far this week" : "")+"."+(E.est ? " Amounts that say “about” are estimates from its earlier statements." : "");
-  h+='<p class="rx-sum">'+esc(say)+'</p><div class="rx-acts">'+(U ? '<button type="button" class="btn sm" data-act="rx-open" data-v="'+esc(U.key)+'">'+ic("checkCircle")+'Open its check</button>'
-    : '<button type="button" class="btn sm" data-act="rx-exput" data-v="'+esc(pk+"|"+mon)+'">'+ic("edit")+'Put in its statement</button>')+'</div>';
-  if(!E.none){
-    const row=p=>'<div class="ws-r"><span class="ws-n">'+esc(p.name)+'<small class="rx-s2">'+esc([p.how, EX_SRC[p.src] || EX_SRC.records].filter(Boolean).join(" · "))+'</small></span><span class="ws-a">'+esc((p.src==="history" ? "About " : "")+rcM(p.a))+'</span></div>';
-    const tot=(l, v)=>'<div class="ws-r rx-wt"><span class="ws-n">'+esc(l)+'</span><span class="ws-a">'+esc(rcM(v))+'</span></div>';
-    h+='<h3 class="rx-h3">Paid for</h3><div class="ws-list">'+pay.map(row).join("")+tot("Gross", E.gross)+'</div>';
-    h+='<h3 class="rx-h3">Taken out</h3>'+(take.length ? '<div class="ws-list">'+take.map(row).join("")+tot("Taken out in all", E.take)+'</div>' : '<p class="fo-x">Nothing in the app says what’s taken out: no contract rules, trucks in Fleet, or earlier statements.</p>');
-    h+='<div class="ws-list">'+tot("Should be deposited", E.net)+'</div>';
-    const miss=[!E.parts.some(p=>p.k==="fee") ? "the admin fee (no contract rule or earlier statement says what it is)" : "", !E.parts.some(p=>p.k==="miles") ? "the fuel surcharge (no contract rule with your miles, or earlier statement)" : "", !E.parts.some(p=>p.k==="escrow") ? "escrow (each truck’s escrow isn’t in the app, and no rule or recent statement says)" : ""].filter(Boolean);
-    if(miss.length) h+='<p class="fo-x">Not counted: '+esc(niceList(miss))+'.</p>';
-  }
-  h+='<p class="fo-x rx-sub">When its statement comes in, this is kept with it as it is then, and each difference is explained on its check. A rule changed later doesn’t change what it was checked against.</p>';
+  const act=U ? '<button type="button" class="btn primary" data-act="rx-open" data-v="'+esc(U.key)+'">Open its check</button>'
+    : '<button type="button" class="btn primary" data-act="rx-exput" data-v="'+esc(pk+"|"+mon)+'">Enter statement</button>';
+  let h='<section class="xs" aria-labelledby="rxXT"><nav class="xs-crumb" aria-label="Where you are"><button type="button" class="hlink" data-act="rx-back" data-v="list">Statements</button><span aria-hidden="true">/</span><span>'+esc("Week ending "+rcD(E.we))+'</span></nav>'
+    +'<div class="xs-head"><div><h2 id="rxXT">Expected settlement</h2><p>'+esc("Week ending "+rcDay(E.we)+" · "+name)+'</p></div>'+act+'</div>';
+  if(E.none) return h+'<div class="xs-card xs-none"><p>'+esc("No routes are marked for that week, so there’s nothing to work out yet. Mark the days in Operations › Week.")+'</p></div></section>';
+  const late=parseISO(E.date) && E.date<today, day=parseISO(E.date) ? fmtDay(E.date, {weekday:"long", month:"short", day:"numeric"}) : "";
+  h+='<div class="xs-hero"><span>Expected deposit</span><b>'+esc(rcM(E.net))+'</b>'
+    +'<p class="xs-when">'+(day ? '<span class="xs-d">'+ic("calendar")+esc((late ? "Was due " : "")+day)+'</span><span class="xs-sep" aria-hidden="true"></span>' : '')+'<span class="xs-chip">Estimated</span></p>'
+    +'<div class="xs-kpis"><div><span>Gross earnings</span><b>'+esc(rcM(E.gross))+'</b></div><div><span>Total deductions</span><b>'+esc(rcM(E.take))+'</b></div>'
+    +'<div><span>Routes completed</span><b>'+E.routes+'</b>'+(cur ? '<small>so far this week</small>' : '')+'</div></div></div>';
+  /* a line: its name (Est. when it's from earlier statements), what it rests on when that's short and plain, the amount */
+  const each=E.routes ? Math.round((pay.find(p=>p.k==="base")||{a:0}).a/E.routes) : 0;
+  const sub=p=>p.k==="base" ? (each && each*E.routes===(pay.find(q=>q.k==="base")||{}).a ? plural(E.routes, "route")+" × "+rcM(each) : plural(E.routes, "route")+" you ran")
+    : p.k==="tolls" ? "From your toll reports" : (p.src==="rule" || p.src==="draft") && p.how ? p.how : "";
+  const row=p=>{ const s=sub(p); return '<div class="xs-r"><span>'+esc(XS_NAME[p.k] || p.name)+(p.src==="history" ? '<em class="xs-est" title="Estimated from its earlier statements">Est.</em>' : '')+(s ? '<small>'+esc(s)+'</small>' : '')+'</span><b>'+esc(rcM(p.a))+'</b></div>'; };
+  /* the totals at the bottom of both boxes, on the same line side by side (the owner's picture) */
+  const tot=(l, v)=>'<i class="xs-fill" aria-hidden="true"></i><div class="xs-r tot"><span>'+esc(l)+'</span><b>'+esc(rcM(v))+'</b></div>';
+  h+='<div class="xs-cols"><div class="xs-card"><h3>Earnings</h3>'+pay.map(row).join("")+tot("Gross earnings", E.gross)+'</div>'
+    +'<div class="xs-card"><h3>Deductions</h3>'+(take.length ? take.map(row).join("") : '<p class="xs-x">'+esc("Nothing in the app says what’s taken out: no contract rules, trucks in Fleet, or earlier statements.")+'</p>')+tot("Total deductions", E.take)+'</div></div>';
+  const miss=[!E.parts.some(p=>p.k==="fee") ? "the admin fee (no contract rule or earlier statement says what it is)" : "", !E.parts.some(p=>p.k==="miles") ? "the fuel surcharge (no contract rule with your miles, or earlier statement)" : "", !E.parts.some(p=>p.k==="escrow") ? "escrow (each truck’s escrow isn’t in the app, and no rule or recent statement says)" : ""].filter(Boolean);
+  h+='<div class="xs-foot"><span class="xs-est">Estimated</span><p>'+esc((E.est ? "Estimates use prior statements. " : "")+"Once received, the actual statement is checked against this snapshot."+(miss.length ? " Not counted: "+niceList(miss)+"." : ""))+'</p></div>';
+  h+='<details class="xs-how"><summary>'+ic("chevD")+'How each amount is worked out</summary><ul>'+E.parts.map(p=>'<li><b>'+esc(XS_NAME[p.k] || p.name)+'</b><span>'+esc([p.how, EX_SRC[p.src] || EX_SRC.records].filter(Boolean).join(" · "))+'</span></li>').join("")+'</ul></details>';
   return h+'</section>';
 }
 
@@ -22532,7 +22931,7 @@ async function putFile(fileId, bytes, progress){
     if(i+DOC_BATCH>=n) b.set(FB.doc(...fileRef(fileId)), {parts:n, size:bytes.length, at:FB.serverTimestamp()});
     const sent=b.commit();
     /* offline, the pieces wait on this computer and go up once it's back online */
-    if(navigator.onLine) await sent; else sent.catch(()=>{});
+    if(navigator.onLine) await sent; else sent.catch(err=>oops("file|"+fileId, "A document added while offline didn’t go online. Add it again once the internet is back.", err));
     if(progress) progress(Math.min(n, i+DOC_BATCH)/n);
   }
   return n;
@@ -23138,13 +23537,18 @@ async function docReadB64(d){
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85).split(",")[1];
   }catch(err){ return ""; }finally{ URL.revokeObjectURL(url); }
 }
+/* (1.66) the reader not answering (no internet, the server, the sign-in) isn't the photo being unreadable: said as that, kept in the bell */
+let DOCREAD_DOWN=false;
 async function docReadCall(kind, b64, pdf){
+  DOCREAD_DOWN=false;
   if(!docReadOn() || !b64) return null;
+  const down=err=>{ DOCREAD_DOWN=true; oops("reader", !navigator.onLine ? "Reading a photo needs the internet." : err && err.code==="server 429" ? "The photo reader has read as many as it allows for now. Try again later." : "The photo reader didn’t answer, so nothing was read. Try again in a minute.", err); return null; };
   try{
     const tok=await CL.user.getIdToken(), ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 30000);
     const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/readPhoto", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+tok}, body:JSON.stringify(pdf ? {kind:kind, img:b64, pdf:true} : {kind:kind, img:b64}), signal:ctl.signal});
-    clearTimeout(tm); if(!r.ok) return null; const j=await r.json(); return j && j.ok ? j : null;
-  }catch(err){ return null; }
+    clearTimeout(tm); if(!r.ok){ let said=""; try{ said=(await r.text()).slice(0, 160); }catch(e){} return down({code:"server "+r.status, message:said}); }
+    const j=await r.json(); oopsOk("reader"); return j && j.ok ? j : null;
+  }catch(err){ return down(err && err.name==="AbortError" ? {code:"timeout", message:"No answer in 30 seconds"} : err); }
 }
 /* one document read: {found, said} (what it put on the page, in words; none when the dates there are as late), or null when it couldn't be read */
 async function docReadOne(d, as, who){
@@ -23174,7 +23578,7 @@ async function docReadThis(id, btn, as, who){
   const before=snap(), was=btn ? btn.innerHTML : ""; if(btn){ btn.disabled=true; btn.textContent="Reading…"; }
   const r=await docReadOne(d, kind, own);
   if(btn && document.contains(btn)){ btn.disabled=false; btn.innerHTML=was; }
-  if(!r){ toast(d.kind==="pdf" ? "Couldn’t read it. Check the internet, and that the PDF is under 4 MB." : "Couldn’t read it. Check the internet, and that it’s a clear photo of the card.", {long:true}); return; }
+  if(!r){ if(!DOCREAD_DOWN) toast(d.kind==="pdf" ? "Couldn’t read it. Check that the PDF is under 4 MB." : "Couldn’t read it. Check that it’s a clear photo of the card.", {long:true}); return; }
   if(!r.found){ toast("Nothing could be read from "+(d.kind==="pdf" ? "this PDF" : "this photo")+(as ? " as "+(kind==="cdl" ? "a CDL" : "a DOT medical card") : "")+".", {long:true}); return; }
   if(!r.said.length){ toast("Nothing new: "+shortName(r.who)+"’s page already has these.", {long:true}); return; }
   save(); render(); toast("From the "+(d.kind==="pdf" ? "PDF" : "photo")+": "+r.said.join(", ")+". On "+shortName(r.who)+"’s page.", {long:true, undo:()=>restore(before)});
@@ -24249,6 +24653,9 @@ function onAct(el, ev){
     case "nb-f": NB.f=NB.f===v ? "" : (v||""); nbDraw(); refocus('#nbPanel [data-act="nb-f"][data-v="'+(v||"")+'"]'); break;
     case "nb-read-all": nbMark((NB.list||[]).filter(o=>o.unread).map(o=>o.id), "read", Date.now()); nbRefresh(); break;
     case "nb-later": nbLater(v); break;
+    /* (1.66) a problem: tried again, or put away */
+    case "prob-retry": probRetry(v); break;
+    case "prob-off": probOff(v); break;
     case "nb-done": nbMark([v], "done", Date.now()); nbMark([v], "read", Date.now()); nbRefresh(); toast("Done", {undo:()=>{ const x=settingOf("nstate"); if(x.done) delete x.done[v]; touch(x); save(); nbRefresh(); }}); break;
     case "set-fold": setFold(el); break;
     case "mail-on": mailConnect(el); break;
@@ -24474,6 +24881,8 @@ document.addEventListener("change", ev=>{
   if(el.id==="photoInput" || el.id==="importInput" || el.id==="setCompany") return;
   if(el.dataset.nbSet!=null){ nbSetChange(el); return; }
   if(el.dataset.nbOwn!=null){ nbOwnChange(el); return; }
+  /* (1.66) a driver's check-in link: their time or message */
+  if(el.dataset.ckSet!=null){ ckSetChange(el); return; }
   if(el.id==="docInput"){ if(el.files && el.files.length) addDocsDialog(el.files, docPickFor); return; }
   /* Operations › Tolls: the truck a tag is on, from the week shown on */
   if(el.dataset.zptag!=null){ tollLinkPick(el.dataset.zptag, el.value, el.dataset.w); return; }
@@ -25161,6 +25570,9 @@ function updChanged(s){
   UPD=s||{state:"idle"};
   if(wasReady!==updReady()) renderRail();
   const el=$("#updStatus"); if(el) el.outerHTML=vUpdStatus();
+  /* (1.66) the check for a new version failing (while online) goes in the bell, quietly; a check that works clears it */
+  if(UPD.state==="error" && navigator.onLine) oops("update", "Couldn’t check for a new version of the app. It tries again on its own.", {message:UPD.message||""}, ()=>DESK.checkUpdates(), {quiet:true});
+  else if(UPD.state==="none" || UPD.state==="ready" || UPD.state==="downloading") oopsOk("update");
   offerUpdate();
 }
 
