@@ -1330,6 +1330,8 @@ button.zp-l{font:inherit;cursor:pointer}
 .rx-cl2 em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 .rx-back{align-self:flex-start;margin-bottom:-6px}
 .rx-acts{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* (1.65.2) a statement's own buttons on a phone: an even grid, two by two, each the same width */
+@media (max-width:760px){ .rx-au > .rx-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .rx-au > .rx-acts .btn{width:100%;min-width:0;min-height:40px;white-space:normal;line-height:1.2} }
 .rx-sel{min-height:34px}
 .rx-sel > b{font-size:14.5px}
 .fo-tb.rx-tb{margin-bottom:6px}
@@ -4021,6 +4023,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.65.2",
+    "date": "2026-12-08",
+    "notes": [
+      "Every statement's own page has Email (Settlements › Statements, tap a week), not just the ones with an alarm: a statement with nothing wrong opens a plain email about it to write in. Its buttons are an even grid on a phone."
+    ]
+  },
   {
     "version": "1.65.1",
     "date": "2026-12-08",
@@ -19673,11 +19682,14 @@ async function stmtEmail(id){
   if(C){ const its=list.some(x=>x.settled) ? [] : C.rows.filter(o=>o.st==="short").map(o=>o.name+refCodes(o)+", "+money2(-o.df)+" short. "+offWords(o, 14, "we")), xs=its.concat(ex.map(a=>a.mail)), nm="statement "+(st.no ? st.no+" " : "")+"for "+stFor(st);
     subject=capFirst(nm)+": "+(its.length && xs.length===its.length ? money2(C.short)+" short" : xs.length===1 ? ex[0].head : "a few questions");
     body="Hello,\n\nAbout your "+nm+", the week ending "+wk+":\n\n"+xs.map(x=>"- "+x).join("\n")+"\n\nCould you check "+(xs.length===1 ? "it" : "these")+" and let us know?\n\nThank you,\n"+co; }
+  /* (1.65.2) a statement with nothing found short or odd (emailed from its own page): a plain email about it, to write in, with nothing attached */
+  const clean=!n && !short && !ex.length && !(C && !list.some(x=>x.settled) && C.rows.some(o=>o.st==="short"));
+  if(clean){ subject="Statement "+(st.no ? st.no+" · " : "")+"week ending "+wk; body="Hello,\n\nAbout your statement "+(st.no ? st.no+" " : "")+"for the week ending "+wk+":\n\n\n\nThank you,\n"+co; }
   const to=(payerRec(name)||{}).email||"";
   /* (1.55) from your Gmail when it's connected: a window to check it, then Send (with the week's invoice when it goes with it) */
   if(MAILG && DESK && DESK.gmail){
     const files=[];
-    if(inv && !C && (short || !ex.length) && DESK.pdf){
+    if(inv && !C && !clean && (short || !ex.length) && DESK.pdf){
       const full=Object.assign({}, invoiceLines(pk, st.mon), inv, {title:String(s0.title || coName() || s0.company || "").toUpperCase(), lines:inv.lines, routes:inv.routes, total:inv.total});
       const pdf=await DESK.pdf(invoiceDoc(full));
       if(pdf && pdf.ok) files.push({name:invFileName(full)+".pdf", mime:"application/pdf", data:pdf.data instanceof Uint8Array ? pdf.data : new Uint8Array(pdf.data)});
@@ -19685,7 +19697,7 @@ async function stmtEmail(id){
     mailOut({title:"Email "+name+" about statement "+(st.no || stFor(st)), to:to, cc:(payerRec(name)||{}).emailCc || "", subject:subject, body:body, files:files, fromName:co});
     return;
   }
-  if(inv && !C && (short || !ex.length) && DESK && DESK.emailFile && DESK.pdf){
+  if(inv && !C && !clean && (short || !ex.length) && DESK && DESK.emailFile && DESK.pdf){
     const full=Object.assign({}, invoiceLines(pk, st.mon), inv, {title:String(s0.title || coName() || s0.company || "").toUpperCase(), lines:inv.lines, routes:inv.routes, total:inv.total});
     const pdf=await DESK.pdf(invoiceDoc(full));
     if(pdf && pdf.ok){
@@ -20687,7 +20699,10 @@ function vRxAudit(U){
   let h='<button type="button" class="hlink rx-back" data-act="rx-back" data-v="list">'+ic("chevL")+'All statements</button>';
   h+='<section class="fo rx-au" aria-labelledby="rxAT"><div class="fo-h"><h2 id="rxAT">'+esc(rcStTitle(U))+'</h2><span class="fo-tag">'+esc(U.name+(U.paid ? " · pay date "+rcDay(U.paid)+" (reported)" : "")+(R.settled ? " · settled" : ""))+'</span></div>';
   const acts='<div class="rx-acts"><button type="button" class="btn sm" data-act="st-open" data-v="'+esc(st.id)+'">'+ic("edit")+'Edit statement</button>'
-    +(R.nOwe || R.nMay || dps.length ? '<button type="button" class="btn sm" data-act="rx-mail" data-v="u|'+esc(U.key)+'">'+ic("mail")+'Email '+esc(U.name)+'</button>' : '')
+    /* (1.65.2, the owner: "Where on the phone can I go and email the statement directly from the statement itself. I can't find it if I don't
+       have the notification") every statement's page can email the company: about its differences (rx-mail), else about the statement */
+    +(R.nOwe || R.nMay || dps.length ? '<button type="button" class="btn sm" data-act="rx-mail" data-v="u|'+esc(U.key)+'">'+ic("mail")+'Email '+esc(U.name)+'</button>'
+      : '<button type="button" class="btn sm" data-act="st-email" data-v="'+esc(st.id)+'">'+ic("mail")+'Email '+esc(U.name)+'</button>')
     +'<button type="button" class="btn sm" data-act="rx-pack" data-v="u|'+esc(U.key)+'">'+ic("download")+'Export evidence</button>'
     +'<button type="button" class="btn sm" data-act="rx-snap" data-v="'+esc(U.key)+'">'+ic("lock")+'Save snapshot</button></div>';
   /* (1.41) its key figures first: base pay expected for the routes run and on the statement, what it deposits, and the deposit seen or not */
