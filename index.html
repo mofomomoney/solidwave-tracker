@@ -2635,6 +2635,14 @@ body:has(.selbar) .toast{bottom:84px}
 .mailw .ml-from{margin:0;color:var(--text-dim);font-size:14px;line-height:1.5} .mailw .ml-from b{color:var(--text);font-weight:600}
 .mailw textarea.inp{min-height:150px}
 .ml-files{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-soft)}
+/* (1.61) what {First Name} will read; the signature, white like the email it goes in */
+.ml-hint{margin:-6px 0 12px;font-size:13.5px}
+.ml-sigck,.sg-on{display:inline-flex;align-items:center;gap:8px;min-height:40px;font:600 14px var(--sans);color:var(--text);cursor:pointer}
+.ml-sig,.sg-prev{padding:4px 16px 14px;border:1px solid var(--border-soft);border-radius:10px;background:#FFFFFF;color:#111111;overflow:auto}
+.sg-h{margin:22px 0 4px;font:700 17px var(--sans);color:var(--text)}
+.sg-logo{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.sg-img{max-width:180px;height:auto;padding:4px;border:1px solid var(--border-soft);border-radius:8px;background:#FFFFFF}
+.sg-none{font-size:14px;color:var(--text-muted)}
 /* (1.60) To and Cc suggest as you type: a list under the box, grouped */
 .ml-sugw{position:relative}
 .ml-sug{position:absolute;left:0;right:0;top:100%;z-index:6;max-height:320px;overflow:auto;margin:4px 0 0;padding:6px;list-style:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 28px rgba(0,19,52,.18)}
@@ -3998,6 +4006,14 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.61.0",
+    "date": "2026-12-07",
+    "notes": [
+      "Email signature: Settings › Email › Signature, with your name, title and company, phone, website and a logo (the company's, or a picture you choose). It goes at the end of the emails you send from the app, the logo inside the email; untick Add my signature in an email to leave it off. Gmail's own signature isn't added to emails sent from the app.",
+      "{First Name} in an email's message or subject becomes the first name of who it goes to, from your contacts, drivers, applicants and the people you've emailed; when no name is known it's left out. The app's own emails start Hello {First Name},"
+    ]
+  },
+  {
     "version": "1.60.0",
     "date": "2026-12-07",
     "notes": [
@@ -4967,7 +4983,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.60.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.61.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -17960,6 +17976,8 @@ document.addEventListener("click", ev=>{
 }, true);
 function mailDialog(o){
   const files=(o.files||[]).slice(); let busy=false, open=true, shut=null;
+  /* (1.61) the app's own "Hello," greets them by name; the signature under the message, ticked to go with it */
+  const body0=String(o.body||"").replace(/^Hello,(\r?\n)/, "Hello {First Name},$1"), sig=sigCfg(), sigSrc=sigLogoSrc(sig), sigOn=sigHas(sig) || !!sigSrc;
   const list=()=>files.length ? files.map((f, i)=>'<li>'+ic("note")+'<span class="ml-fn">'+esc(f.name)+'</span><small>'+esc(fmtSize(f.data.byteLength))+'</small>'
     +'<button type="button" class="ml-x" data-ml-x="'+i+'" aria-label="'+esc("Take off "+f.name)+'" title="Take it off">'+ic("x")+'</button></li>').join("") : '<li class="ml-none">Nothing attached</li>';
   dialog({title:o.title || "Email", ok:"Send", cancel:"Cancel", kind:"mail-send", cls:"mailw", first:o.to ? "#ml_body" : "#ml_to",
@@ -17969,7 +17987,10 @@ function mailDialog(o){
       /* (1.55.4) several applicants in one email: each gets it without seeing the others' addresses */
       +(o.bcc ? mnFld("ml_bcc", "Bcc", '<input id="ml_bcc" name="bcc" class="inp" autocomplete="off" spellcheck="false" value="'+esc(mailAddrs(o.bcc).join(", "))+'">', "They each get it, without seeing each other’s address") : '')
       +mnFld("ml_sub", "Subject", '<input id="ml_sub" name="sub" class="inp" autocomplete="off" value="'+esc(o.subject||"")+'">')
-      +mnFld("ml_body", "Message", '<textarea id="ml_body" name="body" class="inp" rows="7">'+esc(o.body||"")+'</textarea>')
+      +mnFld("ml_body", "Message", '<textarea id="ml_body" name="body" class="inp" rows="7">'+esc(body0)+'</textarea>')
+      +'<p class="fhelp ml-hint" id="mlFirst" hidden></p>'
+      +(sigOn ? '<div class="fld ml-sigw"><label class="ml-sigck"><input type="checkbox" id="ml_sig"'+(sig.on ? ' checked' : '')+'><span>Add my signature</span></label><div class="ml-sig">'+sigHTML(sig, sigSrc)+'</div></div>'
+        : '<p class="fhelp ml-hint">No signature yet: add one in Settings › Email.</p>')
       +'<div class="fld"><span class="fl">Attached</span><ul class="ml-files" id="mlFiles">'+list()+'</ul>'
       +'<button type="button" class="btn sm ml-add" data-ml-add>'+ic("plus")+'Attach another file</button></div>',
     /* (1.55.4) o.back: the window it was opened from (an applicant's) comes back when it's sent or closed */
@@ -17980,6 +18001,11 @@ function mailDialog(o){
       f.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target.tagName==="INPUT") ev.preventDefault(); });
       /* (1.60) To and Cc suggest as you type */
       mailSuggest($("#ml_to", f)); mailSuggest($("#ml_cc", f)); mailSuggest($("#ml_bcc", f));
+      /* (1.61) what {First Name} will read, as the To and the message change */
+      const hint=()=>{ const h=$("#mlFirst", f), E=f.elements; if(!h) return; if(!ML_FIRST.test(E.sub.value+"\n"+E.body.value)){ h.hidden=true; return; }
+        const to1=mailAddrs(E.to.value)[0], n=mailFirst(to1); h.hidden=false;
+        h.textContent=!to1 ? "{First Name} fills in with the first name of who it goes to." : n ? "{First Name} will read “"+n+"”." : "No first name is known for "+to1+", so {First Name} is left out."; };
+      f.addEventListener("input", hint); hint();
       f.addEventListener("click", ev=>{
         const x=ev.target.closest("[data-ml-x]");
         if(x){ if(!busy){ files.splice(+x.dataset.mlX, 1); $("#mlFiles", f).innerHTML=list(); } return; }
@@ -17998,7 +18024,11 @@ function mailDialog(o){
       if(!E.sub.value.trim()){ E.sub.focus(); return "Put in a subject."; }
       busy=true; const go=f.querySelector('button[type="submit"]'), no=f.querySelector('[data-dlg="cancel"]');
       go.disabled=true; go.textContent="Sending…"; if(no) no.disabled=true; $("#dlgErr").textContent="";
-      Promise.resolve().then(()=>DESK.gmail.send({to:to, cc:cc, bcc:bcc, subject:E.sub.value.trim(), body:E.body.value, fromName:o.fromName || coName() || "", files:files}))
+      /* (1.61) {First Name} filled in; with the signature ticked, the message as HTML too, the signature and its logo after it */
+      const first=mailFirst(to[0]), text=mailFill(E.body.value, first), useSig=!!(f.querySelector("#ml_sig") && f.querySelector("#ml_sig").checked);
+      const msg={to:to, cc:cc, bcc:bcc, subject:mailFill(E.sub.value.trim(), first).trim() || E.sub.value.trim(), body:useSig ? text.replace(/\s+$/, "")+"\n\n-- \n"+sigText(sig) : text, fromName:o.fromName || coName() || "", files:files};
+      if(useSig){ msg.html=mailHTML(text.replace(/\s+$/, ""))+sigHTML(sig, sigSrc ? "cid:sig-logo@pt" : ""); msg.inline=sigInline(sig); }
+      Promise.resolve().then(()=>DESK.gmail.send(msg))
         .catch(err=>({ok:false, error:"Couldn’t send it ("+String((err && err.message) || err).slice(0, 120)+")."}))
         .then(r=>{
           if(r && r.ok){
@@ -18076,9 +18106,82 @@ function mailSuggest(inp){
   });
 }
 /* Settings › Email: connect your Gmail (its address and an app password), or say where emails go from */
+/* ---- (1.61, the owner, with a picture of their Gmail signature: "How do I add an email signature? Like this one") Gmail doesn't add its own
+   signature to emails sent through it from here, so the app has its own (setting "signature"): name, title and company, phone, website and
+   a logo, at the end of emails from your Gmail, the logo inside the email. And "Where it says Hello if I put {First Name} or whatever can it
+   use the first name attached to the email?": {First Name} becomes the first name of who it goes to (left out when none is known) ---- */
+function sigCfg(){
+  const x=setting("signature")||{};
+  return {on:x.on!=="0", name:String(x.name||""), title:String(x.title||""), phone:String(x.phone||""), site:String(x.site||""), logo:x.logo!=null ? String(x.logo) : (ownAccount() ? "brand" : "")};
+}
+function sigHas(s){ s=s||sigCfg(); return !!(s.name.trim() || s.title.trim() || s.phone.trim() || s.site.trim()); }
+function sigLogoSrc(s){ return s.logo==="brand" ? "brand/logo-light.png" : /^data:image\/(png|jpeg);base64,/.test(s.logo) ? s.logo : ""; }
+function sigSite(s){ const v=String(s.site||"").trim(); return {text:v.replace(/^https?:\/\//i, "").replace(/\/$/, ""), href:v ? (/^https?:\/\//i.test(v) ? v : "https://"+v) : ""}; }
+/* the signature as the email shows it: the name big and bold, the title, the phone and website as links, the logo under */
+function sigHTML(s, logo){
+  const tel=String(s.phone||"").replace(/[^\d+]/g, ""), w=sigSite(s), row=(html, st)=>'<tr><td style="'+st+'">'+html+'</td></tr>', lk='color:#1a0dab;text-decoration:underline';
+  return '<table cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;font-family:Arial,Helvetica,sans-serif;color:#111111;border-collapse:collapse">'
+    +(s.name.trim() ? row(esc(s.name.trim()), "font-size:18px;font-weight:bold;padding:0 0 2px") : '')
+    +(s.title.trim() ? row(esc(s.title.trim()), "font-size:14px;padding:0 0 2px") : '')
+    +(tel ? row('<a href="tel:'+esc(tel)+'" style="'+lk+'">'+esc(s.phone.trim())+'</a>', "font-size:14px;padding:0 0 2px") : '')
+    +(w.href ? row('<a href="'+esc(w.href)+'" style="'+lk+'">'+esc(w.text)+'</a>', "font-size:14px;padding:0 0 2px") : '')
+    +(logo ? row('<img src="'+esc(logo)+'" alt="'+esc(coName()||"Logo")+'" width="180" style="display:block;border:0;width:180px;height:auto">', "padding:12px 0 0") : '')
+    +'</table>';
+}
+function sigText(s){ return [s.name.trim(), s.title.trim(), s.phone.trim(), sigSite(s).text].filter(Boolean).join("\n"); }
+/* its logo, inside the email: the company's own (the desktop app reads it from its files), or the picture chosen */
+function sigInline(s){
+  if(s.logo==="brand") return [{cid:"sig-logo@pt", name:"logo.png", mime:"image/png", brand:"logo-light"}];
+  const m=/^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(s.logo); if(!m) return [];
+  return [{cid:"sig-logo@pt", name:m[1]==="image/png" ? "logo.png" : "logo.jpg", mime:m[1], data:b64Bytes(m[2])}];
+}
+/* the message as HTML: the words as typed, line by line */
+function mailHTML(text){ return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#111111">'+esc(String(text||"")).replace(/\r?\n/g, "<br>")+'</div>'; }
+/* {First Name}: the first name of who it goes to, from your contacts, drivers, applicants and those you've emailed */
+function mailFirst(email){
+  const k=String(email||"").trim().toLowerCase(); if(!k) return "";
+  const hit=mailBook().find(b=>b.e.toLowerCase()===k), n=hit && hit.n ? hit.n.trim().split(/\s+/)[0] : "";
+  return n.replace(/[.,;:]+$/, "");
+}
+const ML_FIRST=/\{\s*first\s*(?:name)?\s*\}/i;
+function mailFill(s, first){ return String(s||"").replace(/(^|[ \t]*)\{\s*first\s*(?:name)?\s*\}/gim, (m, pre)=>first ? pre+first : ""); }
+/* Settings › Email › Signature: its boxes keep as they're typed; the picture of it under them */
+function sigSetBody(){
+  const s=sigCfg(), src=sigLogoSrc(s), f=(k, label, ph, type)=>mnFld("sg_"+k, label, '<input id="sg_'+k+'" class="inp" data-sig="'+k+'" type="'+(type||"text")+'" value="'+esc(s[k])+'" placeholder="'+esc(ph)+'" autocomplete="off">');
+  return '<div class="sg" id="sgBox"><h3 class="sg-h">Signature</h3><p class="fhelp">At the end of the emails you send from the app, with your logo. Gmail’s own signature isn’t added to them.</p>'
+    +'<label class="sg-on"><input type="checkbox" data-sig="on"'+(s.on ? ' checked' : '')+'><span>Add it to every email</span></label>'
+    +'<div class="two">'+f("name", "Name", "e.g. Jordan Reyes")+f("title", "Title and company", "e.g. President | Your Company")+'</div>'
+    +'<div class="two">'+f("phone", "Phone", "e.g. (816)555-0100", "tel")+f("site", "Website", "e.g. yourcompany.com")+'</div>'
+    +'<div class="fld"><span class="fl">Logo</span><div class="sg-logo">'+(src ? '<img src="'+esc(src)+'" alt="Your logo" class="sg-img">' : '<span class="sg-none">No logo</span>')
+      +(ownAccount() && s.logo!=="brand" ? '<button type="button" class="btn sm" data-act="sig-brand">Use the company logo</button>' : '')
+      +'<button type="button" class="btn sm" data-act="sig-pick">'+ic("upload")+(src ? "Choose another picture" : "Choose a picture")+'</button>'
+      +(src ? '<button type="button" class="linkbtn" data-act="sig-off">Take the logo off</button>' : '')+'</div></div>'
+    +'<div class="fld"><span class="fl">How it looks</span><div class="sg-prev" id="sgPrev">'+(sigHas(s) || src ? sigHTML(s, src) : '<span class="sg-none">Fill in the boxes above to see it.</span>')+'</div></div></div>';
+}
+function sigKeep(k, v){ const x=settingOf("signature"), s=sigCfg(); if(x.logo==null) x.logo=s.logo; x[k]=v; touch(x); save(); const p=$("#sgPrev"); if(p){ const n=sigCfg(), src=sigLogoSrc(n); p.innerHTML=sigHas(n) || src ? sigHTML(n, src) : '<span class="sg-none">Fill in the boxes above to see it.</span>'; } }
+document.addEventListener("input", ev=>{ const el=ev.target; if(!el || !el.dataset || !el.dataset.sig || el.type==="checkbox") return; sigKeep(el.dataset.sig, el.value); });
+document.addEventListener("change", ev=>{ const el=ev.target; if(!el || !el.dataset || el.dataset.sig!=="on") return; sigKeep("on", el.checked ? "1" : "0"); });
+/* a picture for the logo, made small enough to keep (180 across in the email; kept at up to 360 for sharp screens) */
+function sigPick(){
+  const i=document.createElement("input"); i.type="file"; i.accept="image/png,image/jpeg";
+  i.onchange=async()=>{
+    const fl=i.files && i.files[0]; if(!fl) return;
+    const url=URL.createObjectURL(fl);
+    try{
+      const img=await new Promise((ok, no)=>{ const m=new Image(); m.onload=()=>ok(m); m.onerror=no; m.src=url; });
+      const k=Math.min(1, 360/img.naturalWidth), c=document.createElement("canvas"); c.width=Math.max(1, Math.round(img.naturalWidth*k)); c.height=Math.max(1, Math.round(img.naturalHeight*k));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      let d=c.toDataURL("image/png"); if(d.length>300000) d=c.toDataURL("image/jpeg", 0.88);
+      if(d.length>400000){ toast("That picture is too big for a signature. Choose a smaller one.", {long:true}); return; }
+      sigKeep("logo", d); renderPage(); toast("Logo added to your signature");
+    }catch(err){ toast("That file couldn’t be opened as a picture. Choose a PNG or JPG.", {long:true}); }
+    finally{ URL.revokeObjectURL(url); }
+  };
+  i.click();
+}
 function mailSetBody(){
   const what='<p>Invoices, toll reports, statements and documents go from your Gmail with their PDFs attached. Each one opens filled in for you to check and change; nothing goes until you press Send, and a copy is in Gmail’s Sent.</p>';
-  if(MAILG) return what+'<dl class="kv"><dt>Sending from</dt><dd>'+esc(MAILG.user)+'<button type="button" class="linkbtn" data-act="mail-off">Disconnect</button></dd></dl>';
+  if(MAILG) return what+'<dl class="kv"><dt>Sending from</dt><dd>'+esc(MAILG.user)+'<button type="button" class="linkbtn" data-act="mail-off">Disconnect</button></dd></dl>'+sigSetBody();
   return what
     +'<ol class="ml-steps"><li>In your Google account, turn on 2-Step Verification (Security, then 2-Step Verification).</li>'
     +'<li>Make an app password at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>. Name it “Tracker”, and Google shows 16 letters.</li>'
@@ -23949,6 +24052,10 @@ function onAct(el, ev){
     case "set-fold": setFold(el); break;
     case "mail-on": mailConnect(el); break;
     case "mail-off": mailOff(); break;
+    /* (1.61) the signature's logo: the company's own, a picture chosen, or none */
+    case "sig-brand": sigKeep("logo", "brand"); renderPage(); break;
+    case "sig-off": sigKeep("logo", ""); renderPage(); break;
+    case "sig-pick": sigPick(); break;
     case "nb-set": nbClose(); if(setFolded("setNt")){ delete S.ui.setFold.setNt; saveView(); } go("settings");
       setTimeout(()=>{ const b=$("#setNt_b"), tg=$('.set-tg[data-v="setNt"]'), s=$("#setNotify"); if(b) b.hidden=false; if(tg) tg.setAttribute("aria-expanded", "true"); if(s) s.scrollIntoView({block:"start"}); }, 60); break;
     case "nb-own-add": nbOwnAdd(); break;
