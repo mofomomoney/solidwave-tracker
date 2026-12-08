@@ -1190,6 +1190,17 @@ button.dop-t{width:100%;text-align:left;touch-action:manipulation}
 .op-warn{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--amber-soft);color:var(--text);font-size:14px;line-height:1.45}
 .op-warn svg.i{width:17px;height:17px;color:var(--amber);flex:0 0 auto;margin-top:1px}
 .dlg.opinv{width:min(880px,100%)}
+/* (1.65) its Save menu opens upward from the bottom of the window, lined up with the button */
+.dlg.opinv .inv-save .pm-menu{left:0;right:auto;top:auto;bottom:calc(100% + 4px)}
+/* (1.65, the owner, of its buttons on a phone: "How is that layout clean?") on a phone its buttons are an even grid: Save and Close side
+   by side, the same size, and Email it the whole width under them (an odd one out takes the whole row) */
+@media (max-width:760px){
+  .dlg.opinv .dlg-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .dlg.opinv .dlg-f .btn{width:100%;min-width:0;min-height:44px;margin:0;padding:0 10px;white-space:normal;line-height:1.2;text-align:center}
+  .dlg.opinv .dlg-f > .pm{display:flex;margin:0}
+  .dlg.opinv .dlg-f > :last-child:nth-child(odd){grid-column:1 / -1}
+  .dlg.opinv .inv-save .pm-i{min-height:44px}
+}
 #ivPaper{border-radius:8px;box-shadow:0 2px 12px rgba(10,20,40,.10)}
 /* Operations › Settlements: each company's statements next to what was billed (since 1.26) */
 .op-stw{overflow-x:auto;border-radius:var(--radius-lg)}
@@ -4010,6 +4021,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.65.0",
+    "date": "2026-12-08",
+    "notes": [
+      "On a phone, the invoice window has Email it too: it opens your share sheet (Mail or Gmail) with the invoice's PDF attached and the email already written, signature included. Once it's sent, the invoice is marked emailed on the Week. Save as PDF and Save as Excel are now one Save button with a menu, on the phone and the computer."
+    ]
+  },
   {
     "version": "1.64.0",
     "date": "2026-12-08",
@@ -9865,6 +9883,7 @@ function docLine(d, withOwner, o){
 /* ---------- a small menu under a ⋯ button (a document's Rename or tag, Delete). Arrow keys move, Escape
    closes it and goes back to its button, a click anywhere else closes it ---------- */
 let PMB=null;
+let INVSAVE=null;   /* (1.65) the open invoice window's save: its Save menu's choices run it */
 function pmItems(v){
   const p=String(v||"").split(":");
   /* (1.60) a person on Drivers › Contacts */
@@ -9897,6 +9916,8 @@ function pmItems(v){
       +(docReadOn() && docReadable(d) ? pmItem("doc-read-as", d.id+":cdl", "fileCheck", "Read as a CDL")+pmItem("doc-read-as", d.id+":med", "fileCheck", "Read as a DOT medical card") : "")
       +pmItem("doc-del", d.id, "trash", "Delete", true);
   }
+  /* (1.65) the invoice window's Save: as a PDF (made on a phone, by the computer app on a computer) or as an Excel file */
+  if(p[0]==="invsave") return pmItem("inv-save", p[1]==="pdf" ? "pdf" : "print", "download", "Save as PDF")+pmItem("inv-save", "xlsx", "download", "Save as Excel");
   if(p[0]==="folder"){
     const f=folderById(p[1]); if(!f) return "";
     return pmItem("folder-rename", f.id, "edit", "Rename")+pmItem("folder-move", f.id, "folder", "Move to…")+pmItem("folder-del", f.id, "trash", "Delete", true);
@@ -18518,16 +18539,20 @@ mailLoad();
 function invoiceDialog(pk, mon){
   const calc=invoiceLines(pk, mon);
   if(!calc.lines.length){ toast("Nothing to bill "+payerName(pk)+" for "+weekRange(mon)+" yet: mark the days done first.", {long:true}); return; }
-  const s=setting("invoice")||{}, py=payerRec(payerName(pk))||{}, had=invoiceRec(pk, mon), today=todayISO(), mail=!!(DESK && DESK.emailFile && DESK.pdf);
+  /* (1.65, the owner, 2026-12-08, of this window on a phone: "This needs the quick email functionality") a phone emails it too: its share
+     sheet (Mail, Gmail) with the PDF and the email's words (invoiceShare) */
+  const s=setting("invoice")||{}, py=payerRec(payerName(pk))||{}, had=invoiceRec(pk, mon), today=todayISO(), mail=!!(DESK && DESK.emailFile && DESK.pdf), share=!mail && pdfHere();
   const no=had ? had.no : String(Math.max(1, parseInt(s.next, 10) || 1));
   const read=f=>{ const E=f.elements; return Object.assign({}, calc, {payer:pk, name:payerName(pk), mon:mon, title:String(s.title || coName() || E.company.value.trim()).toUpperCase(),
     no:E.no.value.trim(), issued:parseISO(E.issued.value) ? E.issued.value : today, billTo:E.billTo.value.trim() || payerName(pk), company:E.company.value.trim(), mailTo:E.mailTo ? E.mailTo.value.trim() : ""}); };
   /* what it can't go without: its number, and a name for its heading */
   const lacks=(f, inv)=>{ const k=!inv.no ? ["no", "Put in the invoice number."] : !inv.title ? ["company", "Put in your company’s legal name: it’s the invoice’s heading."] : null; if(k) f.elements[k[0]].focus(); return k ? k[1] : ""; };
   const todo=calc.todo.length ? '<p class="op-warn">'+ic("alert")+esc(plural(calc.todo.length, "day")+" this week "+(calc.todo.length===1 ? "isn’t" : "aren’t")+" marked yet, so "+(calc.todo.length===1 ? "it’s" : "they’re")+" not on it: "
-    +calc.todo.slice(0, 4).map(t=>fmtDay(t.iso)+" "+(t.name ? shortName({name:t.name}) : "")).join(", ")+(calc.todo.length>4 ? " and more" : "")+".")+'</p>' : '';
-  dialog({title:payerName(pk)+"’s invoice · week of "+weekRange(mon), ok:mail ? "Email it to "+payerName(pk) : "Save as Excel", cancel:"Close", kind:"ops-invoice", cls:"opinv",
-    extra:mail ? '<button type="button" class="btn left" data-inv="xlsx">'+ic("download")+'Save as Excel</button><button type="button" class="btn" data-inv="pdf">'+ic("download")+'Save as PDF</button>'
+    +(calc.todo.slice(0, 4).map(t=>fmtDay(t.iso)+" "+(t.name ? shortName({name:t.name}) : "")).join(", ")+(calc.todo.length>4 ? " and more" : "")).replace(/\.+$/, "")+".")+'</p>' : '';
+  dialog({title:payerName(pk)+"’s invoice · week of "+weekRange(mon), ok:mail || share ? "Email it to "+payerName(pk) : "Save as Excel", cancel:"Close", kind:"ops-invoice", cls:"opinv",
+    /* (1.65, the owner: "The save as excel and save as pdf need to be wrapped under one button with a drop down") one Save, its menu
+       Save as PDF and Save as Excel (pmItems "invsave", INVSAVE) */
+    extra:mail || share ? '<span class="pm inv-save left"><button type="button" class="btn" data-act="pm" data-v="invsave:'+(mail ? "pdf" : "print")+'" aria-haspopup="menu" aria-expanded="false" aria-label="Save the invoice: as a PDF or as an Excel file">'+ic("download")+'Save'+ic("chevD")+'</button></span>'
       : '<button type="button" class="btn left" data-inv="print">'+ic("download")+(pdfHere() ? 'Save as PDF' : 'Print or save as PDF')+'</button>',
     body:todo+'<div class="two">'+mnFld("iv_no", "Invoice number", '<input id="iv_no" name="no" class="inp" autocomplete="off" value="'+esc(no)+'">')
       +mnFld("iv_day", "Issue date", '<input id="iv_day" name="issued" type="date" class="inp" value="'+esc(had && had.issued ? had.issued : today)+'">')+'</div>'
@@ -18538,15 +18563,14 @@ function invoiceDialog(pk, mon){
     init:(f, close)=>{
       const draw=()=>{ $("#ivPaper", f).innerHTML=invoiceHTML(read(f)); };
       ["no","issued","billTo","company"].forEach(k=>f.elements[k].addEventListener("input", draw)); draw();
-      $$("[data-inv]", f.closest(".dlg") || f).forEach(b=>b.addEventListener("click", ()=>{
-        const inv=read(f), no=lacks(f, inv); if(no){ $("#dlgErr").textContent=no; return; }
-        invoiceKeep(inv, false); close(); invoiceOut(b.dataset.inv, inv);
-      }));
+      const save=kind=>{ const inv=read(f), no=lacks(f, inv); if(no){ $("#dlgErr").textContent=no; return; } invoiceKeep(inv, false); close(); invoiceOut(kind, inv); };
+      INVSAVE=save;
+      $$("[data-inv]", f.closest(".dlg") || f).forEach(b=>b.addEventListener("click", ()=>save(b.dataset.inv)));
     },
     onOk:f=>{
       const inv=read(f), no=lacks(f, inv); if(no) return no;
       invoiceKeep(inv, false);
-      return ()=>invoiceOut(mail ? "email" : "xlsx", inv);
+      return ()=>invoiceOut(mail ? "email" : share ? "share" : "xlsx", inv);
     }});
 }
 /* an invoice made: kept (with its number, so the next one follows it), and what was typed for the next time */
@@ -18563,8 +18587,31 @@ function invoiceKeep(inv, sent){
   py.billTo=inv.billTo; if(inv.mailTo) py.email=inv.mailTo; touch(py);
   save(); renderPage(); renderTop();
 }
+/* an invoice's email, the same words on the computer (its Gmail window, or Outlook) and on a phone (the share sheet). Signed with the legal
+   name, else the company's name as it was typed (the invoice's heading is in capitals) */
+function invMailText(inv){
+  const co=inv.company || coName() || inv.title;
+  return {subject:"Invoice "+inv.no+" · "+co+" · week of "+invPeriodText(inv), body:"Hello,\n\nAttached is invoice "+inv.no+" for the week of "+invPeriodText(inv)+": "+plural(inv.routes, "route")+", "+money2(inv.total)+".\n\nThank you,\n"+co};
+}
+/* (1.65) on a phone: the invoice's PDF in the share sheet with its email's words (and the email signature when there is one), to send
+   from Mail or Gmail: a phone has no Gmail window, the app password stays on the computer. Shared, it's marked emailed (Undo takes it
+   back). With no share sheet: the PDF saved, and a new email with its words to attach it to */
+function invoiceShare(inv, name){
+  const bytes=pdfwPaper(invoiceHTML(inv), name); if(!bytes){ toast("Couldn’t make the PDF. Save it as Excel instead.", {long:true}); return; }
+  const T=invMailText(inv), sig=sigCfg(), body=T.body+(sig.on && sigHas(sig) ? "\n\n-- \n"+sigText(sig) : ""), blob=new Blob([bytes], {type:"application/pdf"}), file=new File([blob], name+".pdf", {type:"application/pdf"});
+  if(navigator.canShare && navigator.share && navigator.canShare({files:[file]})){
+    const send=()=>navigator.share({files:[file], title:T.subject, text:body}).then(()=>{ const before=snap(); invoiceKeep(inv, true); toast("Invoice "+inv.no+" marked emailed", {undo:()=>restore(before)}); }).catch(err=>{
+      if(err && err.name==="NotAllowedError") toast("Invoice "+inv.no+" is ready to email.", {long:true, action:{label:"Email it", fn:send}});
+      else if(err && err.name!=="AbortError") toast("Couldn’t open the share sheet. Email it from the computer app.", {long:true}); });
+    send(); return;
+  }
+  fileOut(blob, name+".pdf");
+  location.href="mailto:"+encodeURIComponent(inv.mailTo || (payerRec(inv.name)||{}).email || "")+"?subject="+encodeURIComponent(T.subject)+"&body="+encodeURIComponent(body);
+  toast("Saved “"+name+".pdf”: attach it to the new email.", {long:true});
+}
 async function invoiceOut(kind, inv){
   const name=invFileName(inv);
+  if(kind==="share"){ invoiceShare(inv, name); return; }
   if(kind==="print" && pdfHere()){ pdfShare(pdfwPaper(invoiceHTML(inv), name), name+".pdf"); return; }
   if(kind==="print"){
     const fr=document.createElement("iframe"); fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
@@ -18581,8 +18628,7 @@ async function invoiceOut(kind, inv){
   if(!pdf || !pdf.ok){ toast("Couldn’t make the PDF. Save it as Excel instead.", {long:true}); return; }
   const bytes=pdf.data instanceof Uint8Array ? pdf.data : new Uint8Array(pdf.data);
   if(kind==="pdf"){ const r=await DESK.saveFile(name+".pdf", bytes); if(r && r.ok) savedToast(r.path, name+".pdf"); return; }
-  const subject="Invoice "+inv.no+" · "+(inv.company || inv.title)+" · week of "+invPeriodText(inv);
-  const body="Hello,\n\nAttached is invoice "+inv.no+" for the week of "+invPeriodText(inv)+": "+plural(inv.routes, "route")+", "+money2(inv.total)+".\n\nThank you,\n"+(inv.company || inv.title);
+  const {subject, body}=invMailText(inv);
   /* (1.55) from your Gmail when it's connected: a window to check it, then Send; who it went to is kept for next time */
   mailOut({title:"Email invoice "+inv.no+" to "+inv.name, to:inv.mailTo, cc:(payerRec(inv.name)||{}).emailCc || "", subject:subject, body:body,
     files:[{name:name+".pdf", mime:"application/pdf", data:bytes}], fromName:inv.company || inv.title,
@@ -24494,6 +24540,7 @@ function onAct(el, ev){
     case "opt-set": if(e && el.dataset.k) optSet(el.dataset.k, v||""); break;
     case "flow-edit": flowDialog(v || t); break;
     case "pm": if(PMB===el) pmClose(true); else pmOpen(el); break;
+    case "inv-save": if(INVSAVE && dialog.active && dialog.active.kind==="ops-invoice") INVSAVE(v); break;
     case "lf-toggle": { LFON=!LFON; const b=$("#lFilters"); if(b) b.classList.toggle("lf-on", LFON); el.setAttribute("aria-expanded", String(LFON)); break; }
     /* (1.41) a phone's search: its icon opens the box and puts the keyboard in it; again closes it */
     case "q-open": { const top=$(".top"), on=!top.classList.contains("q-on"); top.classList.toggle("q-on", on); el.setAttribute("aria-expanded", String(on)); if(on) $("#q").focus(); else { $("#q").value=""; closeResults(); } break; }
