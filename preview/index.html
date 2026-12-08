@@ -4004,6 +4004,14 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.62.0",
+    "date": "2026-12-07",
+    "notes": [
+      "Read a CDL or DOT medical card from any document: a Read button on its line (a driver's Documents tab and the Documents page) when its name says CDL or medical card, and for any other photo or PDF, ⋯ › Read as a CDL or Read as a DOT medical card. A card that isn't on anyone's page asks whose it is first.",
+      "PDFs are read too (a DOT medical certificate is often one): their first three pages, up to about 4 MB."
+    ]
+  },
+  {
     "version": "1.61.1",
     "date": "2026-12-07",
     "notes": [
@@ -9825,6 +9833,8 @@ function docLine(d, withOwner, o){
     +(ow ? ' · <button type="button" class="dl-own" data-open="'+ow.key+'">'+ic(ow.type==="store" ? "store" : "driver")+esc(ownerName(ow))+'</button>' : '')
     +esc([""].concat(d.tags||[], [fmtSize(d.size), fmtWhen(d.created)]).filter((x, i)=>i===0 || x).join(" · "))+'</span></span>'
     +'<span class="dl-acts">'
+    /* (1.62) a CDL or DOT medical card: Read, right on its line */
+    +(docReadOn() && docReadKind(d) ? '<button type="button" class="btn sm ghost dl-read" data-act="doc-read" data-v="'+d.id+'" title="Read the card with Google: its dates, number and class" aria-label="'+esc("Read "+d.name)+'">'+ic("fileCheck")+'Read</button>' : '')
     +'<button type="button" class="btn sm icon ghost" data-act="doc-download" data-v="'+d.id+'" aria-label="Download '+name+'" title="Download">'+ic("download")+'</button>'
     +'<button type="button" class="btn sm icon ghost" data-act="doc-email" data-v="'+d.id+'" aria-label="Email '+name+'" title="Email">'+ic("mail")+'</button>'
     +'<span class="pm"><button type="button" class="btn sm icon ghost" data-act="pm" data-v="doc:'+d.id+'" aria-haspopup="menu" aria-expanded="false" aria-label="More for '+name+'" title="More">'+ic("dots")+'</button></span>'
@@ -9860,7 +9870,10 @@ function pmItems(v){
   }
   if(p[0]==="doc"){
     const d=docById(p[1]); if(!d) return "";
-    return pmItem("doc-edit", d.id, "edit", "Rename or tag")+pmItem("doc-move", d.id, "folder", "Move to…")+pmItem("doc-del", d.id, "trash", "Delete", true);
+    return pmItem("doc-edit", d.id, "edit", "Rename or tag")+pmItem("doc-move", d.id, "folder", "Move to…")
+      /* (1.62) read with Google as a CDL or a DOT medical card, whatever its name */
+      +(docReadOn() && docReadable(d) ? pmItem("doc-read-as", d.id+":cdl", "fileCheck", "Read as a CDL")+pmItem("doc-read-as", d.id+":med", "fileCheck", "Read as a DOT medical card") : "")
+      +pmItem("doc-del", d.id, "trash", "Delete", true);
   }
   if(p[0]==="folder"){
     const f=folderById(p[1]); if(!f) return "";
@@ -23169,12 +23182,16 @@ const RD=(()=>{
   }
   return {odo:odo, rcpt:rcpt, cdl:cdl, med:med};
 })();
-function docReadKind(d){ if(!d || d.kind!=="image") return ""; const n=String(d.apItem||d.name||""); return /medical/i.test(n) ? "med" : /\bcdl\b|driver.?s? licen[cs]e/i.test(n) ? "cdl" : ""; }
+/* (1.62, the owner: "I want to use google vision on documents anywhere any time specifically for CDL and DOT") photos and PDFs */
+function docReadable(d){ return !!d && (d.kind==="image" || d.kind==="pdf"); }
+function docReadKind(d){ if(!docReadable(d)) return ""; const n=String(d.apItem||d.name||""); return /medical/i.test(n) ? "med" : /\bcdl\b|driver.?s? licen[cs]e/i.test(n) ? "cdl" : ""; }
 function docReadOwner(d){ const drv=d && d.driverId ? byId("driver", d.driverId) : null; if(drv) return {type:"driver", e:drv}; const a=d && !d.driverId && d.apId ? apById(d.apId) : null; return a ? {type:"applicant", e:a} : null; }
 function docReadOn(){ return !!(CLOUD && CL.user && typeof FIREBASE_CONFIG!=="undefined" && FIREBASE_CONFIG.projectId); }
 /* the picture, at most 1,600 across, as the forms send theirs */
 async function docReadB64(d){
   const blob=await docBlob(d); if(!blob) return "";
+  /* (1.62) a PDF whole, up to about 4 MB */
+  if(d.kind==="pdf"){ if(blob.size>4400000) return ""; const u=new Uint8Array(await blob.arrayBuffer()); let s=""; for(let i=0; i<u.length; i+=0x8000) s+=String.fromCharCode.apply(null, u.subarray(i, i+0x8000)); return btoa(s); }
   const url=URL.createObjectURL(blob);
   try{
     const img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
@@ -23182,18 +23199,18 @@ async function docReadB64(d){
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85).split(",")[1];
   }catch(err){ return ""; }finally{ URL.revokeObjectURL(url); }
 }
-async function docReadCall(kind, b64){
+async function docReadCall(kind, b64, pdf){
   if(!docReadOn() || !b64) return null;
   try{
     const tok=await CL.user.getIdToken(), ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 30000);
-    const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/readPhoto", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+tok}, body:JSON.stringify({kind:kind, img:b64}), signal:ctl.signal});
+    const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/readPhoto", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+tok}, body:JSON.stringify(pdf ? {kind:kind, img:b64, pdf:true} : {kind:kind, img:b64}), signal:ctl.signal});
     clearTimeout(tm); if(!r.ok) return null; const j=await r.json(); return j && j.ok ? j : null;
   }catch(err){ return null; }
 }
 /* one document read: {found, said} (what it put on the page, in words; none when the dates there are as late), or null when it couldn't be read */
-async function docReadOne(d){
-  const kind=docReadKind(d), own=docReadOwner(d); if(!kind || !own) return null;
-  const j=await docReadCall(kind, await docReadB64(d)); if(!j) return null;
+async function docReadOne(d, as, who){
+  const kind=as || docReadKind(d), own=who || docReadOwner(d); if(!kind || !own || !docReadable(d)) return null;
+  const j=await docReadCall(kind, await docReadB64(d), d.kind==="pdf"); if(!j) return null;
   const said=[], later=(was, v)=>!!v && (!parseISO(was) || v>was), on=v=>fmtDay(v, {month:"short", day:"numeric", year:"numeric"}), e=own.e, drv=own.type==="driver";
   if(drv) e.cdl=e.cdl||{};
   let found=false;
@@ -23209,16 +23226,31 @@ async function docReadOne(d){
   if(said.length) touch(e);
   return {found:found, said:said, who:e};
 }
-async function docReadThis(id, btn){
+async function docReadThis(id, btn, as, who){
   const d=docById(id); if(!d) return;
   if(!docReadOn()){ toast("Reading needs the app signed in and online."); return; }
+  if(!docReadable(d)){ toast("Only photos and PDFs can be read.", {long:true}); return; }
+  const kind=as || docReadKind(d); if(!kind){ toast("Use ⋯ › Read as a CDL, or Read as a DOT medical card.", {long:true}); return; }
+  const own=who || docReadOwner(d); if(!own){ docReadWho(d, kind); return; }
   const before=snap(), was=btn ? btn.innerHTML : ""; if(btn){ btn.disabled=true; btn.textContent="Reading…"; }
-  const r=await docReadOne(d);
+  const r=await docReadOne(d, kind, own);
   if(btn && document.contains(btn)){ btn.disabled=false; btn.innerHTML=was; }
-  if(!r){ toast("Couldn’t read it. Check the internet, and that it’s a clear photo of the card.", {long:true}); return; }
-  if(!r.found){ toast("Nothing could be read from this photo.", {long:true}); return; }
+  if(!r){ toast(d.kind==="pdf" ? "Couldn’t read it. Check the internet, and that the PDF is under 4 MB." : "Couldn’t read it. Check the internet, and that it’s a clear photo of the card.", {long:true}); return; }
+  if(!r.found){ toast("Nothing could be read from "+(d.kind==="pdf" ? "this PDF" : "this photo")+(as ? " as "+(kind==="cdl" ? "a CDL" : "a DOT medical card") : "")+".", {long:true}); return; }
   if(!r.said.length){ toast("Nothing new: "+shortName(r.who)+"’s page already has these.", {long:true}); return; }
-  save(); render(); toast("From the photo: "+r.said.join(", ")+". On "+shortName(r.who)+"’s page.", {long:true, undo:()=>restore(before)});
+  save(); render(); toast("From the "+(d.kind==="pdf" ? "PDF" : "photo")+": "+r.said.join(", ")+". On "+shortName(r.who)+"’s page.", {long:true, undo:()=>restore(before)});
+}
+/* (1.62) a card on no one's page: whose it is, then it's read onto theirs (the document stays where it is) */
+function docReadWho(d, kind){
+  const byName=(a, b)=>natural(a.name||"", b.name||""), drv=S.drivers.filter(x=>!isClosed(x)).slice().sort(byName), aps=S.applicants.filter(apIsOpen).slice().sort(byName);
+  if(!drv.length && !aps.length){ toast("There’s no driver or applicant to put it on yet.", {long:true}); return; }
+  dialog({title:kind==="cdl" ? "Whose CDL is it?" : "Whose medical card is it?", ok:"Read it", kind:"doc-who",
+    body:'<p>“'+esc(d.name)+'” isn’t on anyone’s page. Pick whose it is, and what’s read goes on their page.</p>'
+      +mnFld("dw_who", "Whose", '<select id="dw_who" class="inp"><option value="">Pick</option>'
+        +(drv.length ? '<optgroup label="Drivers">'+drv.map(x=>'<option value="driver:'+x.id+'">'+esc(x.name||"Unnamed driver")+'</option>').join("")+'</optgroup>' : '')
+        +(aps.length ? '<optgroup label="Applicants">'+aps.map(x=>'<option value="applicant:'+x.id+'">'+esc(x.name||"Applicant")+'</option>').join("")+'</optgroup>' : '')+'</select>'),
+    onOk:f=>{ const v=f.querySelector("#dw_who").value, i=v.indexOf(":"), t=v.slice(0, i), e=t==="driver" ? byId("driver", v.slice(i+1)) : t==="applicant" ? apById(v.slice(i+1)) : null;
+      if(!e) return "Pick whose it is."; return ()=>docReadThis(d.id, null, kind, {type:t, e:e}); }});
 }
 /* the ticked drivers' or applicants' CDLs and medical cards, one after another */
 async function docReadMany(type, ids){
@@ -24091,6 +24123,7 @@ function onAct(el, ev){
     case "tags-manage": tagsDialog(); break;
     case "vw-close": closeViewer(); break;
     case "doc-read": docReadThis(v, el); break;
+    case "doc-read-as": { const q=String(v||"").split(":"); docReadThis(q[0], null, q[1]==="med" ? "med" : "cdl"); break; }
     case "bulk-read": docReadMany("driver", picked("driver").map(e=>e.id)); break;
     case "read-ap": docReadMany("applicant", apPicked().map(a=>a.id)); break;
     case "vw-retry": { const d=docById(VW.id); if(d){ VW.id=null; openViewer(d); } break; }
