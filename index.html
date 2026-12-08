@@ -4024,6 +4024,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.65.1",
+    "date": "2026-12-08",
+    "notes": [
+      "Emailing an invoice from a phone: the message is one short paragraph now, so it reads right in the Gmail app (it joins the lines of shared text into one). Your signature comes from the Gmail app's own signature setting."
+    ]
+  },
+  {
     "version": "1.65.0",
     "date": "2026-12-08",
     "notes": [
@@ -5038,7 +5045,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.65.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.65.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -18392,12 +18399,15 @@ function invMailText(inv){
   const co=inv.company || coName() || inv.title;
   return {subject:"Invoice "+inv.no+" · "+co+" · week of "+invPeriodText(inv), body:"Hello,\n\nAttached is invoice "+inv.no+" for the week of "+invPeriodText(inv)+": "+plural(inv.routes, "route")+", "+money2(inv.total)+".\n\nThank you,\n"+co};
 }
-/* (1.65) on a phone: the invoice's PDF in the share sheet with its email's words (and the email signature when there is one), to send
-   from Mail or Gmail: a phone has no Gmail window, the app password stays on the computer. Shared, it's marked emailed (Undo takes it
+/* (1.65) on a phone: the invoice's PDF in the share sheet with its email's words, to send from Mail or Gmail: a phone has no Gmail
+   window, the app password stays on the computer. Shared, it's marked emailed (Undo takes it
    back). With no share sheet: the PDF saved, and a new email with its words to attach it to */
 function invoiceShare(inv, name){
   const bytes=pdfwPaper(invoiceHTML(inv), name); if(!bytes){ toast("Couldn’t make the PDF. Save it as Excel instead.", {long:true}); return; }
-  const T=invMailText(inv), sig=sigCfg(), body=T.body+(sig.on && sigHas(sig) ? "\n\n-- \n"+sigText(sig) : ""), blob=new Blob([bytes], {type:"application/pdf"}), file=new File([blob], name+".pdf", {type:"application/pdf"});
+  /* (1.65.1, the owner, of the email the Gmail app made from it: "What's happening here") the Gmail app joins a shared message's lines into
+     one, and names the email after the PDF: the phone's words are one short paragraph that reads right joined, with no signature block
+     to run into it (a signature set in the Gmail app goes under it) */
+  const T=invMailText(inv), body="Hello, attached is invoice "+inv.no+" for the week of "+invPeriodText(inv)+": "+plural(inv.routes, "route")+", "+money2(inv.total)+". Thank you.", blob=new Blob([bytes], {type:"application/pdf"}), file=new File([blob], name+".pdf", {type:"application/pdf"});
   if(navigator.canShare && navigator.share && navigator.canShare({files:[file]})){
     const send=()=>navigator.share({files:[file], title:T.subject, text:body}).then(()=>{ const before=snap(); invoiceKeep(inv, true); toast("Invoice "+inv.no+" marked emailed", {undo:()=>restore(before)}); }).catch(err=>{
       if(err && err.name==="NotAllowedError") toast("Invoice "+inv.no+" is ready to email.", {long:true, action:{label:"Email it", fn:send}});
