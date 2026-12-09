@@ -2600,6 +2600,15 @@ button.td-t{min-height:26px}
 #gMatch.bad{color:var(--danger);font-weight:600}
 .gate-go{justify-content:center;height:40px}
 .gate-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* (1.69) the lock: above everything; what's behind it isn't shown at all */
+.lock-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);overflow:auto}
+.lock-screen[hidden]{display:none}
+body.locked > :not(#lock){visibility:hidden}
+.lock-card h1{display:flex;align-items:center;gap:8px}
+.lock-card h1 svg.i{width:22px;height:22px}
+.lock-pin{font-size:22px;letter-spacing:.35em;text-align:center}
+.sec-h{margin:18px 0 4px;font:700 16px/1.3 var(--sans);color:var(--text)}
+.set-b > .sec-h:first-child{margin-top:0}
 .gate-spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* address suggestions: a list that floats just under the Address box, over the rest of the form */
@@ -4115,12 +4124,25 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!-- the desktop app's sign-in and loading screen; covers the app until the data is in -->
 <div class="auth-screen" id="gate" hidden></div>
+<!-- (1.69) the lock: covers everything until the PIN (or Face ID) opens it -->
+<div class="lock-screen" id="lock" hidden></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 <input type="file" id="importInput" accept="application/json,.json" hidden>
 <input type="file" id="docInput" multiple hidden>
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.69.0",
+    "date": "2026-12-08",
+    "notes": [
+      "Passwords need 12 characters or more. Each computer and phone asks for your password once, and a shorter one is changed right after signing in. Settings › Security changes it any time.",
+      "A lock for each computer and phone: a PIN (and Face ID or a fingerprint on a phone), asked when the app opens, after it sits unused, and on a computer when Windows locks or it goes to sleep. Ten wrong PINs sign out. Turn it on in Settings › Security.",
+      "Papers kept after hiring: photos of Social Security cards are deleted 30 days after the person is hired or turned down, and signed background forms are kept unless you pick a time (Settings › Security). Each one deleted is noted on the person's page.",
+      "The daily backups on this computer are locked by Windows, so only your Windows account can open them, and the last 14 days are kept. Import backup opens them on the same computer.",
+      "The applicant form's practice copy works just like a real link, and the CDL camera takes the photo sooner once the card is held still."
+    ]
+  },
   {
     "version": "1.68.0",
     "date": "2026-12-08",
@@ -5348,6 +5370,20 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
       if (a && a.verified) { user.emailVerified = true; if (current && current.uid === a.uid) current.emailVerified = true; persist(); }
     },
     async signOut() { setUser(null); },
+    /* (1.69) the password checked once on each device, and changed in the app */
+    EmailAuthProvider: { credential: (email, password) => ({ email, password }) },
+    async reauthenticateWithCredential(user, cred) {
+      const a = accounts.get(cred && cred.email);
+      if (!a || !user || a.uid !== user.uid) throw { code: "auth/user-mismatch" };
+      if (!EASY && a.password !== cred.password) throw { code: "auth/invalid-credential" };
+      return { user };
+    },
+    async updatePassword(user, password) {
+      const a = [...accounts.values()].find(x => user && x.uid === user.uid);
+      if (!a) throw { code: "auth/user-not-found" };
+      if (String(password || "").length < 6) throw { code: "auth/weak-password" };
+      a.password = password; persist();
+    },
     initializeFirestore: () => ({}),
     persistentLocalCache: () => ({}), persistentSingleTabManager: () => ({}),
     collection: (db, ...segs) => ({ kind: "col", path: join(segs) }),
@@ -6555,15 +6591,16 @@ function cloudInit(){
     CL.error="The online part of the app didn’t start ("+((err && err.message)||err)+"). Close the app and open it again.";
     showGate("error"); return;
   }
-  gateWire();
+  gateWire(); lockWire();
   showGate("loading");
   FB.onAuthStateChanged(CL.auth, user=>{
     if(CL.user && (!user || user.uid!==CL.user.uid)) stopSync();
     /* a new account that hasn't clicked its email link yet waits on "Confirm your email" */
     if(user && !CL.user && mustConfirm(user)){ CL.pending=user; showGate("confirm"); checkConfirmed(false); return; }
     CL.pending=null; stopConfirmWatch();
-    if(user && !CL.user) startSync(user);
-    if(!user){ CL.mode="in"; showGate("signin"); }
+    /* (1.69) the password checked once on this device (or a stronger one chosen) before the data opens */
+    if(user && !CL.user){ if(pwNeeded(user)) pwGate(user, CL.pwWeak ? "strong" : "check"); else startSync(user); }
+    if(!user){ CL.pwTyped=false; CL.pwWeak=false; CL.pwUser=null; lockOpen(); CL.mode="in"; showGate("signin"); }
   });
   addEventListener("online", ()=>{ cloudStatus(); toast("Back online. Your changes are going up now."); });
   addEventListener("offline", ()=>{ cloudStatus(); toast("You’re offline. Keep working: changes are kept on this computer and go online when you’re back.", {long:true}); });
@@ -6587,7 +6624,7 @@ function showGate(kind, note){
   $("#gate").innerHTML=h;
   gateOn(true);
   if(kind==="confirm") startConfirmWatch(); else stopConfirmWatch();
-  if(kind==="signin") setTimeout(()=>{ const f=$("#gCompany") || $("#gEmail"); if(f) f.focus(); }, 30);
+  if(kind==="signin") setTimeout(()=>{ const f=$("#gCompany") || $("#gEmail"); if(f) f.focus(); if(CL.lockMsg){ gateMsg(CL.lockMsg); CL.lockMsg=""; } }, 30);
   if(kind==="confirm") setTimeout(()=>{ const b=$('#gate [data-gate="confirmed"]'); if(b) b.focus(); }, 30);
 }
 
@@ -6659,7 +6696,7 @@ function signInCard(){
     +'</div></form>';
 }
 function gateMsg(t, ok){ const m=$("#gMsg"); if(m){ m.textContent=t; m.classList.toggle("ok", !!ok); } }
-const MATCH_HELP="At least 6 characters, typed twice. Use the same email and password on your other computer.";
+const MATCH_HELP="At least 12 characters, typed twice. Use the same email and password on your other computer.";
 /* a password box with an eye button that shows or hides what's typed */
 function pwField(id, label, autocomplete, extra){
   return '<div class="fld"><label class="fl" for="'+id+'">'+label+'</label><div class="pw">'
@@ -6699,7 +6736,7 @@ function authWords(err){
   if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "That email and password don’t match. Check them, or choose Forgot password.";
   if(/invalid-email|missing-email/.test(c)) return "That doesn’t look like an email address.";
   if(/email-already-in-use/.test(c)) return "There’s already an account with that email. Choose “I already have an account” to sign in.";
-  if(/weak-password|missing-password/.test(c)) return "The password needs at least 6 characters.";
+  if(/weak-password|missing-password/.test(c)) return "The password needs at least 12 characters.";
   if(/network-request-failed/.test(c)) return "Can’t reach the internet. Check the connection and try again.";
   if(/too-many-requests/.test(c)) return "Too many tries. Wait a few minutes, then try again.";
   return "Couldn’t sign in ("+(c || "unknown problem")+"). Try again in a moment.";
@@ -6716,29 +6753,33 @@ function gateWire(){
   });
   g.addEventListener("submit", async ev=>{
     ev.preventDefault();
+    if(ev.target && ev.target.id==="pwForm"){ pwSubmit(); return; }   /* (1.69) the password checked once, or a stronger one */
     const em=$("#gEmail"), pw=$("#gPass"), go=$(".gate-go", g), isNew=CL.mode==="new";
     const email=em.value.trim(), pass=pw.value, co=$("#gCompany");
     if(isNew && co && !co.value.trim()){ gateMsg("Type your company’s name."); co.focus(); return; }
     if(!email){ gateMsg("Type your email."); em.focus(); return; }
     if(!pass){ gateMsg("Type your password."); pw.focus(); return; }
-    if(isNew && pass.length<6){ gateMsg("The password needs at least 6 characters."); pw.focus(); return; }
+    if(isNew && pass.length<PW_MIN){ gateMsg("The password needs at least "+PW_MIN+" characters."); pw.focus(); return; }
     const pw2=$("#gPass2");
     if(isNew && pw2 && !pw2.value){ gateMsg("Type the password again in the second line."); pw2.focus(); return; }
     /* a mismatch is said once, right under the second box */
     if(isNew && (!pw2 || pw2.value!==pass)){ showMatch(true); gateMsg(""); if(pw2) pw2.focus(); return; }
     go.disabled=true; go.textContent=isNew ? "Creating your account…" : "Signing in…"; gateMsg("");
+    /* (1.69) typed here: a password shorter than 12 is changed straight after signing in; a long one counts as checked on this device */
+    CL.pwTyped=true; CL.pwWeak=!isNew && pass.length<PW_MIN;
     try{
       if(isNew){
         /* a new account: the email with the confirm link goes out straight away */
         const cred=await FB.createUserWithEmailAndPassword(CL.auth, email, pass);
         if(cred && cred.user){
+          pwMark(cred.user.uid);
           if(co) try{ localStorage.setItem(newCoKey(cred.user.uid), co.value.trim()); }catch(err){}
           sendConfirm(cred.user, false);
         }
       }
-      else await FB.signInWithEmailAndPassword(CL.auth, email, pass);
+      else{ const cred=await FB.signInWithEmailAndPassword(CL.auth, email, pass); if(cred && cred.user && !CL.pwWeak) pwMark(cred.user.uid); }
       /* signed in: onAuthStateChanged in cloudInit takes it from here */
-    }catch(err){ go.disabled=false; go.textContent=isNew ? "Create my account" : "Sign in"; gateMsg(authWords(err)); }
+    }catch(err){ CL.pwTyped=false; CL.pwWeak=false; go.disabled=false; go.textContent=isNew ? "Create my account" : "Sign in"; gateMsg(authWords(err)); }
   });
   g.addEventListener("click", async ev=>{
     const b=ev.target.closest("[data-gate]"); if(!b) return;
@@ -6766,6 +6807,328 @@ function gateWire(){
     if(a==="signout"){ stopConfirmWatch(); FB.signOut(CL.auth); }
   });
 }
+
+/* ============================================================
+   SECURITY (1.69, the owner: "How do we secure this app? I want to harden it in every regard since there's sensitive information")
+   - passwords of 12 characters or more: new accounts; a shorter one is changed right after signing in with it; each computer and phone
+     asks for the password once (a session from before couldn't be checked); Settings › Security changes it any time
+   - the lock: a PIN for this device (and Face ID or a fingerprint on a phone), asked when the app opens, after it sits unused, and (on a
+     computer) when Windows locks or the computer sleeps. Ten wrong PINs sign out
+   - papers kept after hiring: Social Security card photos deleted some days after the person is hired or turned down (30 at first);
+     signed background forms kept unless the owner picks a time. Each one deleted is noted on the person's page
+   ============================================================ */
+const PW_MIN=12;
+function pwKey(uid){ return "ptPw:"+uid; }
+function pwChecked(uid){ try{ return localStorage.getItem(pwKey(uid))===String(PW_MIN); }catch(err){ return false; } }
+function pwMark(uid){ try{ localStorage.setItem(pwKey(uid), String(PW_MIN)); }catch(err){} }
+/* signed in: is the password still to be checked on this device (offline, it waits for the next time) */
+function pwNeeded(user){ return !!user && (CL.pwWeak || (!CL.pwTyped && !pwChecked(user.uid) && navigator.onLine)); }
+function pwGate(user, kind){
+  CL.pwUser=user; CL.pwKind=kind;
+  const strong=kind==="strong";
+  $("#gate").innerHTML='<form class="gate-card" id="pwForm" novalidate>'+gateLogo()
+    +'<h1>'+(strong ? "Choose a stronger password" : "Type your password once")+'</h1>'
+    +'<p class="gate-sub">'+(strong ? "Passwords need at least "+PW_MIN+" characters now, to keep your drivers’ and applicants’ details safe. Choose a new one, and use it on your other computers and phones too."
+        : "To keep your drivers’ and applicants’ details safe, the app checks your password once on each computer and phone.")+'</p>'
+    +'<label class="fld" for="gEmail"><span class="fl">Email</span><input id="gEmail" type="email" class="inp" value="'+esc(user.email||"")+'" readonly autocomplete="username"></label>'
+    +(strong ? pwField("gPass", "New password", "new-password", "")+pwField("gPass2", "Confirm new password", "new-password", ' aria-describedby="gMatch"')
+        +'<p class="fhelp" id="gMatch" aria-live="polite">'+esc(MATCH_HELP)+'</p>'
+      : pwField("gPass", "Password", "current-password", ""))
+    +'<p class="gate-msg" id="gMsg" role="alert"></p>'
+    +'<button type="submit" class="btn primary gate-go">'+(strong ? "Save my new password" : "Continue")+'</button>'
+    +'<div class="gate-links"><button type="button" class="linkbtn" data-gate="signout">Sign out</button>'
+    +(strong ? '' : '<button type="button" class="linkbtn" data-gate="reset">Forgot password?</button>')+'</div></form>';
+  gateOn(true);
+  setTimeout(()=>{ const f=$("#gPass"); if(f) f.focus(); }, 30);
+}
+async function pwSubmit(){
+  const user=CL.pwUser, strong=CL.pwKind==="strong", pw=$("#gPass"), go=$("#pwForm .gate-go"), pass=pw ? pw.value : "";
+  if(!user || !pw || !go) return;
+  if(!pass){ gateMsg(strong ? "Type a new password." : "Type your password."); pw.focus(); return; }
+  if(strong){
+    if(pass.length<PW_MIN){ gateMsg("The password needs at least "+PW_MIN+" characters."); pw.focus(); return; }
+    const pw2=$("#gPass2");
+    if(!pw2.value){ gateMsg("Type the new password again in the second line."); pw2.focus(); return; }
+    if(pw2.value!==pass){ showMatch(true); gateMsg(""); pw2.focus(); return; }
+  }
+  go.disabled=true; go.textContent=strong ? "Saving…" : "Checking…"; gateMsg("");
+  try{
+    if(strong){ await FB.updatePassword(user, pass); toast("Your new password is saved. Use it on your other computers and phones too.", {long:true}); }
+    else{
+      await FB.reauthenticateWithCredential(user, FB.EmailAuthProvider.credential(user.email, pass));
+      if(pass.length<PW_MIN){ CL.pwWeak=true; pwGate(user, "strong"); return; }
+    }
+    pwMark(user.uid); CL.pwWeak=false; CL.pwTyped=true; CL.pwUser=null;
+    startSync(user);
+  }catch(err){
+    go.disabled=false; go.textContent=strong ? "Save my new password" : "Continue";
+    const c=(err && err.code)||"";
+    gateMsg(/requires-recent-login/.test(c) ? "For safety, sign out and sign in again, then choose the new password." : authWords(err));
+  }
+}
+/* Settings › Security › Change your password */
+function pwChangeDialog(){
+  if(!CLOUD || !CL.user){ toast("Sign in first."); return; }
+  dialog({title:"Change your password", ok:"Change password",
+    body:pwField("pwOld", "Current password", "current-password", "")+pwField("pwNew", "New password", "new-password", "")+pwField("pwNew2", "New password again", "new-password", "")
+      +'<p class="fhelp">At least '+PW_MIN+' characters. Use the new one on your other computers and phones too.</p>',
+    init:f=>pwEyes(f),
+    onOk:f=>{
+      const o=$("#pwOld", f).value, n=$("#pwNew", f).value, n2=$("#pwNew2", f).value, btn=$('button[type="submit"]', f);
+      if(!o) return "Type your current password.";
+      if(n.length<PW_MIN) return "The new password needs at least "+PW_MIN+" characters.";
+      if(n!==n2) return "The two new passwords don’t match.";
+      if(n===o) return "Choose a password that’s different from the one you have.";
+      btn.disabled=true; btn.textContent="Changing…";
+      (async()=>{
+        try{
+          const u=CL.auth.currentUser||CL.user;
+          await FB.reauthenticateWithCredential(u, FB.EmailAuthProvider.credential(u.email, o));
+          await FB.updatePassword(u, n); pwMark(u.uid);
+          if(dialog.active) dialog.active.close();
+          toast("Your password is changed. Use the new one on your other computers and phones too.", {long:true});
+        }catch(err){
+          btn.disabled=false; btn.textContent="Change password";
+          const e=$("#dlgErr"), c=(err && err.code)||"";
+          if(e) e.textContent=/invalid-credential|wrong-password/.test(c) ? "That isn’t your current password." : authWords(err);
+        }
+      })();
+      return "";
+    }});
+}
+/* the eye button on a password box in a window (the sign-in screen has its own) */
+function pwEyes(root){
+  root.addEventListener("click", ev=>{
+    const b=ev.target.closest('[data-gate="eye"]'); if(!b) return;
+    const inp=document.getElementById(b.dataset.for); if(!inp) return;
+    const show=inp.type==="password", say=show ? "Hide password" : "Show password";
+    inp.type=show ? "text" : "password"; b.innerHTML=ic(show ? "eyeOff" : "eye");
+    b.setAttribute("aria-pressed", String(show)); b.setAttribute("aria-label", say); b.title=say; inp.focus();
+  });
+}
+
+/* ---------- the lock: per device, per account, in this device's own storage (never sent online): {s salt, h the PIN's hash (PBKDF2),
+   it, m minutes unused, pk a passkey (Face ID or a fingerprint, phones), f wrong tries, u wait until} ---------- */
+const LOCK={on:false, last:Date.now(), hidAt:0, inert:new Map()}, LOCK_MINS=[1, 5, 15, 30];
+const LOCKED_NOTE="Unlock the app to see it.";
+function lockDev(){ return DESK && !DESK.web ? "computer" : PHONE.matches ? "phone" : "device"; }
+function lockKey(){ return CL.user ? "ptLock:"+CL.user.uid : ""; }
+function lockCfg(){ try{ const k=lockKey(); return k ? JSON.parse(localStorage.getItem(k)||"null") : null; }catch(err){ return null; } }
+function lockSave(c){ const k=lockKey(); if(!k) return; try{ if(c) localStorage.setItem(k, JSON.stringify(c)); else localStorage.removeItem(k); }catch(err){} }
+function lockHas(){ const c=lockCfg(); return !!(c && c.h); }
+function lockActive(){ return !!(CLOUD && CL.user && CL.ready && !SANDBOX && lockHas()); }
+const u8b64=u=>btoa(String.fromCharCode.apply(null, Array.from(u))), b64u8=s=>Uint8Array.from(atob(String(s||"")), ch=>ch.charCodeAt(0));
+async function pinHash(pin, salt, it){
+  const key=await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveBits"]);
+  return u8b64(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2", salt:salt, iterations:it, hash:"SHA-256"}, key, 256)));
+}
+async function lockSetPin(pin){
+  const salt=crypto.getRandomValues(new Uint8Array(16)), it=210000, h=await pinHash(pin, salt, it), c=lockCfg()||{m:5};
+  Object.assign(c, {s:u8b64(salt), h:h, it:it, f:0, u:0}); if(!c.m) c.m=5; lockSave(c); LOCK.last=Date.now();
+}
+/* a PIN typed: true, false (wrong), "wait" (too many: 30 seconds after each five) or "out" (ten wrong: signed out) */
+async function lockTry(pin){
+  const c=lockCfg(); if(!c || !c.h) return true;
+  if((+c.u||0)>Date.now()) return "wait";
+  const h=await pinHash(pin, b64u8(c.s), +c.it||210000);
+  if(h===c.h){ c.f=0; c.u=0; lockSave(c); return true; }
+  c.f=(+c.f||0)+1;
+  if(c.f>=10) return "out";
+  if(c.f%5===0) c.u=Date.now()+30000;
+  lockSave(c); return false;
+}
+function lockNow(){
+  if(LOCK.on || !lockActive()) return;
+  LOCK.on=true; document.body.classList.add("locked");
+  [...document.body.children].forEach(el=>{ if(el.id==="lock") return; LOCK.inert.set(el, !!el.inert); el.inert=true; });
+  lockDraw();
+}
+function lockOpen(){
+  if(!LOCK.on) return;
+  LOCK.on=false; LOCK.last=Date.now(); document.body.classList.remove("locked");
+  LOCK.inert.forEach((v, el)=>{ el.inert=v; }); LOCK.inert.clear();
+  const l=$("#lock"); l.hidden=true; l.innerHTML="";
+}
+function lockBioOk(){ return location.protocol==="https:" && !!window.PublicKeyCredential && !!(navigator.credentials && navigator.credentials.create); }
+function lockDraw(msg){
+  const c=lockCfg()||{}, l=$("#lock"), wait=Math.max(0, Math.ceil(((+c.u||0)-Date.now())/1000));
+  l.innerHTML='<form class="gate-card lock-card" id="lockForm" novalidate>'+gateLogo()
+    +'<h1>'+ic("lock")+'Locked</h1>'
+    +'<p class="gate-sub">Type your PIN to open SolidWave Tracker.</p>'
+    +'<label class="fld" for="lockPin"><span class="fl">PIN</span><input id="lockPin" class="inp lock-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"'+(wait ? ' disabled' : '')+'></label>'
+    +'<p class="gate-msg" id="lockMsg" role="alert">'+esc(wait ? "Too many tries. Try again in "+plural(wait, "second")+"." : msg||"")+'</p>'
+    +'<button type="submit" class="btn primary gate-go"'+(wait ? ' disabled' : '')+'>Unlock</button>'
+    +(c.pk && lockBioOk() ? '<button type="button" class="btn gate-go" data-lock="bio">Use Face ID or fingerprint</button>' : '')
+    +'<div class="gate-links"><button type="button" class="linkbtn" data-lock="out">Forgot your PIN? Sign out</button></div></form>';
+  l.hidden=false;
+  if(wait){ clearTimeout(LOCK.tick); LOCK.tick=setTimeout(()=>{ if(LOCK.on) lockDraw(); }, 1000); }
+  setTimeout(()=>{ const p=$("#lockPin"); if(p && !p.disabled) p.focus(); }, 30);
+}
+async function lockSubmit(){
+  const p=$("#lockPin"), go=$("#lockForm .gate-go"); if(!p || p.disabled) return;
+  const pin=p.value.trim(); if(!pin){ $("#lockMsg").textContent="Type your PIN."; p.focus(); return; }
+  go.disabled=true;
+  let r=false; try{ r=await lockTry(pin); }catch(err){ r=false; }
+  if(r===true){ lockOpen(); return; }
+  if(r==="out"){ lockOut("Too many wrong PINs, so you were signed out. Sign in with your password, then set a new PIN in Settings › Security."); return; }
+  const c=lockCfg()||{}, left=5-((+c.f||0)%5);
+  lockDraw(r==="wait" ? "" : "That PIN isn’t right."+(left<5 && left>0 ? " "+plural(left, "more try", "more tries")+" before a short wait." : ""));
+}
+/* forgot the PIN (or ten wrong): signed out, the PIN gone from this device; signing in with the password opens the app, a new PIN is set
+   in Settings */
+function lockOut(why){
+  lockSave(null); lockOpen(); CL.lockMsg=why||""; flush(); FB.signOut(CL.auth);
+}
+async function lockBioSet(){
+  const c=lockCfg(); if(!c || !c.h) return false;
+  const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:"SolidWave Tracker", id:location.hostname},
+    user:{id:new TextEncoder().encode(CL.user.uid).slice(0, 64), name:CL.user.email||"SolidWave Tracker", displayName:CL.user.email||"SolidWave Tracker"},
+    pubKeyCredParams:[{type:"public-key", alg:-7}, {type:"public-key", alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:"platform", userVerification:"required", residentKey:"discouraged"}, timeout:60000, attestation:"none"}});
+  if(!cred) return false;
+  c.pk=u8b64(new Uint8Array(cred.rawId)); lockSave(c); return true;
+}
+async function lockBio(){
+  const c=lockCfg(); if(!c || !c.pk) return;
+  try{
+    const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rpId:location.hostname,
+      allowCredentials:[{type:"public-key", id:b64u8(c.pk)}], userVerification:"required", timeout:60000}});
+    if(r){ c.f=0; c.u=0; lockSave(c); lockOpen(); }
+  }catch(err){ const m=$("#lockMsg"); if(m) m.textContent="Face ID or fingerprint didn’t work. Type your PIN."; }
+}
+/* the app opened (the data in): locked straight away when there's a PIN; then after it sits unused, when the phone app comes back after
+   that long, and when Windows locks or the computer sleeps */
+function lockStart(){ LOCK.last=Date.now(); if(lockActive()) lockNow(); }
+function lockWire(){
+  const l=$("#lock");
+  l.addEventListener("submit", ev=>{ ev.preventDefault(); lockSubmit(); });
+  l.addEventListener("click", ev=>{
+    const b=ev.target.closest("[data-lock]"); if(!b) return;
+    if(b.dataset.lock==="bio") lockBio();
+    if(b.dataset.lock==="out") lockOut("");
+  });
+  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach(n=>document.addEventListener(n, ()=>{ if(!LOCK.on) LOCK.last=Date.now(); }, {passive:true, capture:true}));
+  document.addEventListener("visibilitychange", ()=>{
+    if(document.hidden){ LOCK.hidAt=Date.now(); return; }
+    const c=lockCfg();
+    if(LOCK.hidAt && c && c.h && Date.now()-LOCK.hidAt>=(+c.m||5)*60000) lockNow();
+    LOCK.hidAt=0;
+  });
+  setInterval(()=>{ const c=lockCfg(); if(!LOCK.on && c && c.h && Date.now()-LOCK.last>=(+c.m||5)*60000) lockNow(); }, 15000);
+  if(DESK && DESK.onLock) DESK.onLock(()=>lockNow());
+}
+function lockSetDialog(){
+  const had=lockHas(), dev=lockDev();
+  dialog({title:had ? "Change your PIN" : "Set a PIN", ok:"Save PIN",
+    body:'<p>4 to 8 numbers, for this '+dev+' only. You’ll type it when the app opens and after it sits unused.</p>'
+      +'<label class="fld" for="pinA"><span class="fl">PIN</span><input id="pinA" class="inp lock-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>'
+      +'<label class="fld" for="pinB"><span class="fl">PIN again</span><input id="pinB" class="inp lock-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>',
+    onOk:f=>{
+      const a=$("#pinA", f).value.trim(), b=$("#pinB", f).value.trim(), btn=$('button[type="submit"]', f);
+      if(!/^\d{4,8}$/.test(a)) return "A PIN is 4 to 8 numbers.";
+      if(a!==b) return "The two PINs don’t match.";
+      if(/^(\d)\1+$/.test(a) || "01234567890".indexOf(a)>=0 || "09876543210".indexOf(a)>=0) return "Pick a PIN that’s harder to guess than "+a+".";
+      btn.disabled=true;
+      lockSetPin(a).then(()=>{
+        if(dialog.active) dialog.active.close();
+        const c=lockCfg()||{};
+        toast(had ? "PIN changed." : "PIN saved. The app locks after "+plural(+c.m||5, "minute")+" unused, and asks for it when it opens.", {long:true});
+        if(VIEW==="settings") renderPage();
+      }, ()=>{ btn.disabled=false; const e=$("#dlgErr"); if(e) e.textContent="The PIN couldn’t be saved on this "+dev+"."; });
+      return "";
+    }});
+}
+
+/* ---------- papers kept after hiring: setting "privacy" {ssn days (30 at first; 0 keeps them), bg days (0: kept), since} ---------- */
+const PAPER_DAYS=[30, 90, 365, 0];
+function privacyCfg(){ const x=setting("privacy")||{}; return {ssn:x.ssn==null ? 30 : +x.ssn||0, bg:x.bg==null ? 0 : +x.bg||0, since:+x.since||0}; }
+function paperKind(d){ const n=String((d && d.apItem)||""); return /social|\bssn\b/i.test(n) ? "ssn" : (apIsBgForm(n) || n==="background") ? "bg" : ""; }
+/* who a paper belongs to, and since when they've been hired or turned down (null while they're still in the running). The days start
+   no earlier than when this began, so nothing kept before goes straight away */
+function paperFrom(d, since){
+  const a=apById(d.apId), key=docOwnerKey(d), dk=/^driver:/.test(key||"") ? key.slice(7) : "", drv=byId("driver", (a && a.driverId) || dk);
+  let rec=drv || a, done=false, at=0, why="";
+  if(drv){
+    if(isClosed(drv)){ done=true; at=+drv.closedAt||0; why=isLeft(drv) ? "left" : "no"; }
+    else if(isHiredish(drv)){ done=true; at=+drv.hiredAt||0; why="hired"; }
+  } else if(a && a.st==="no"){ done=true; why="no"; const l=(a.log||[]).filter(x=>x.type==="st" && /not hired/i.test(x.text||"")).pop(); at=l ? +l.t||0 : 0; }
+  if(!rec) return null;
+  if(!done){ if(rec.paperAt){ delete rec.paperAt; touch(rec); } return null; }
+  if(!at){ if(!rec.paperAt){ rec.paperAt=Date.now(); touch(rec); } at=+rec.paperAt; }
+  return {at:Math.max(at, since), why:why, rec:rec, a:a};
+}
+async function papersSweep(){
+  if(!CLOUD || !CL.ready || !CL.user || SANDBOX) return;
+  const P=privacyCfg();
+  if(!P.since){ const x=settingOf("privacy"); x.since=Date.now(); touch(x); save(); return; }
+  if(!P.ssn && !P.bg) return;
+  const now=Date.now(), gone=[];
+  S.docs.concat(S.trash).forEach(d=>{
+    const k=paperKind(d), days=k==="ssn" ? P.ssn : k==="bg" ? P.bg : 0; if(!days) return;
+    const w=paperFrom(d, P.since); if(w && now>=w.at+days*864e5) gone.push({d:d, k:k, days:days, w:w});
+  });
+  if(!gone.length){ save(); return; }
+  gone.forEach(({d, k, days, w})=>{
+    S.docs=S.docs.filter(x=>x!==d); S.trash=S.trash.filter(x=>x!==d); docCache.delete(d.file);
+    const what=k==="ssn" ? "Social Security card photo" : "signed background form", how=w.why==="hired" ? "hired" : w.why==="left" ? "they left" : "turned down";
+    const lid="lp"+d.id, log=w.rec.log=w.rec.log||[];
+    if(!log.some(l=>l.id===lid)) log.push({id:lid, t:now, type:"docs", text:"Deleted their "+what+" for privacy, "+plural(days, "day")+" after "+(how==="they left" ? how : "they were "+how)});
+    touch(w.rec);
+    if(w.a){ const q=apDq(w.a)[d.apItem]; if(q && q.doc===d.id){ q.doc=""; q.gone=now; touch(w.a); } }
+  });
+  save(); render();
+  for(const g of gone){
+    try{ await dropFile(g.d.file); oopsOk("paper|"+g.d.file); }
+    catch(err){ oops("paper|"+g.d.file, "A deleted paper’s file couldn’t be cleared online yet. It’s cleared the next time the app opens.", err, null, {quiet:true}); }
+  }
+}
+/* Settings › Security */
+function secSetBody(){
+  const c=lockCfg(), on=!!(c && c.h), m=(c && +c.m)||5, dev=lockDev(), P=privacyCfg();
+  const opt=(v, cur, words)=>'<option value="'+v+'"'+(v===cur ? ' selected' : '')+'>'+esc(words)+'</option>';
+  const days=cur=>PAPER_DAYS.map(v=>opt(v, cur, v ? "Delete "+(v===365 ? "a year" : plural(v, "day"))+" after they’re hired or turned down" : "Keep them")).join("");
+  return '<h3 class="sec-h">Lock this app</h3>'
+    +'<p>Ask for a PIN when the app opens and after it sits unused, so nobody can look in on an unlocked '+dev+'. The PIN is for this '+dev+' only.'
+    +(DESK && !DESK.web ? ' It also locks when Windows locks or the computer goes to sleep.' : '')+'</p>'
+    +(on ? '<label class="fld" for="lockMins"><span class="fl">Lock after it sits unused for</span><select id="lockMins" class="inp">'+LOCK_MINS.map(n=>opt(n, m, plural(n, "minute"))).join("")+'</select></label>'
+        +(lockBioOk() ? '<label class="ck-line" for="lockBio"><input type="checkbox" id="lockBio"'+(c.pk ? ' checked' : '')+'><span>Also unlock with Face ID or fingerprint</span></label>' : '')
+        +'<div class="row"><button type="button" class="btn" data-act="lock-now">'+ic("lock")+'Lock now</button><button type="button" class="btn" data-act="lock-set">Change PIN</button>'
+        +'<button type="button" class="btn" data-act="lock-off">Turn off the lock</button></div>'
+      : '<div class="row"><button type="button" class="btn primary" data-act="lock-set">'+ic("lock")+'Set a PIN</button></div>')
+    +'<h3 class="sec-h">Your password</h3>'
+    +'<p>At least '+PW_MIN+' characters. Change it here any time, then use the new one everywhere you sign in.</p>'
+    +'<div class="row"><button type="button" class="btn" data-act="pw-change">Change your password</button></div>'
+    +'<h3 class="sec-h">Papers kept after hiring</h3>'
+    +'<p>A photo of someone’s Social Security card is only needed for the background check, so it can go some time after they’re hired or turned down.</p>'
+    +'<label class="fld" for="secSsn"><span class="fl">Social Security card photos</span><select id="secSsn" class="inp">'+days(P.ssn)+'</select></label>'
+    +'<label class="fld" for="secBg"><span class="fl">Signed background forms</span><select id="secBg" class="inp">'+days(P.bg)+'</select></label>'
+    +'<p class="fhelp">Background forms show the Social Security number and birth date too, but they’re your proof the person agreed to the check, so they’re kept unless you pick a time. Deleted papers can’t come back. Each one is noted on the person’s page.</p>';
+}
+
+/* (1.69) when a driver was hired, or turned down or left, for "papers kept after hiring" */
+function stageStamp(t, e){
+  if(t!=="driver" || !e) return;
+  if(isClosed(e)){ if(!e.closedAt) e.closedAt=Date.now(); delete e.hiredAt; }
+  else{ delete e.closedAt; if(isHiredish(e)){ if(!e.hiredAt) e.hiredAt=Date.now(); } else delete e.hiredAt; }
+}
+document.addEventListener("change", ev=>{
+  const el=ev.target; if(!el || !el.id) return;
+  if(el.id==="lockMins"){ const c=lockCfg(); if(c){ c.m=+el.value||5; lockSave(c); LOCK.last=Date.now(); toast("The app locks after "+plural(c.m, "minute")+" unused."); } return; }
+  if(el.id==="lockBio"){
+    const c=lockCfg(); if(!c) return;
+    if(!el.checked){ delete c.pk; lockSave(c); toast("Face ID and fingerprint are off here. The PIN opens the app."); return; }
+    lockBioSet().then(ok=>{ if(ok) toast("Face ID or fingerprint can open the app now."); else el.checked=false; },
+      ()=>{ el.checked=false; toast("Face ID or fingerprint couldn’t be set up on this "+lockDev()+". The PIN still opens the app.", {long:true}); });
+    return;
+  }
+  if(el.id==="secSsn" || el.id==="secBg"){
+    const x=settingOf("privacy"), v=+el.value||0, ssn=el.id==="secSsn", when=v===365 ? "a year" : plural(v, "day");
+    if(!x.since) x.since=Date.now();
+    x[ssn ? "ssn" : "bg"]=v; touch(x); save();
+    toast((ssn ? "Social Security card photos" : "Signed background forms")+(v ? " are deleted "+when+" after the person is hired or turned down." : " are kept."), {long:true});
+  }
+});
+setInterval(()=>{ papersSweep(); }, 6*3600e3);
 
 /* ---------- keeping in sync ---------- */
 function startSync(user){
@@ -6807,7 +7170,7 @@ function onRecords(snap){
     CL.shadow.clear(); records().forEach(([id, j])=>CL.shadow.set(id, j));
     const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), stamped=stampRuns(), named=takeNewCompany(), hiring=hireFlow();
     CL.ready=true; gateOn(false);
-    render(); applyRemote(); cloudStatus(); backupNow();
+    render(); applyRemote(); cloudStatus(); backupNow(); lockStart(); setTimeout(papersSweep, 20000);
     if(unsent || filled || moved || stamped || named || hiring) save();
     purgeTrash();
     setTimeout(()=>sweepFiles(false), 30000);   /* files left behind by deleted documents */
@@ -7800,9 +8163,9 @@ function remindNow(t, iso){
   toast("Reminder: “"+t.title+"”, "+body, {action:{label:"Open", fn:()=>taskDialog(t, {day:iso})}});
   if(window.Notification && Notification.permission==="granted"){
     /* the phone app (an iPhone home-screen app most of all) shows it through its offline helper */
-    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification(t.title, {body:body, tag:t.id+"|"+iso})).catch(()=>{}); return; }
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification(LOCK.on ? "SolidWave Tracker" : t.title, {body:LOCK.on ? LOCKED_NOTE : body, tag:t.id+"|"+iso})).catch(()=>{}); return; }
     try{
-      const n=new Notification(t.title, {body:body, tag:t.id+"|"+iso});
+      const n=new Notification(LOCK.on ? "SolidWave Tracker" : t.title, {body:LOCK.on ? LOCKED_NOTE : body, tag:t.id+"|"+iso});
       n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); taskDialog(t, {day:iso}); };
     }catch(err){}
   }
@@ -8231,7 +8594,7 @@ function bulkStage(t, k, last, only){
   const before=snap();
   /* a driver or truck marked Not hired, Left or Returned comes off its routes, as it does one at a time; a driver keeps
      the days they drove there (keepDays) */
-  list.forEach(e=>{ e.stage=k; touch(e);
+  list.forEach(e=>{ e.stage=k; touch(e); stageStamp(t, e);
     if(t==="driver"){ if(left) e.left=left; else delete e.left; }
     /* (1.45) a truck returned keeps the weeks it was on its routes, and is on rent up to today */
     if(t==="truck"){ if(k==="closed") truckBack(e, todayISO()); else if(e.back) delete e.back; } });
@@ -8776,6 +9139,8 @@ function vSettings(){
     +panel("setCo","note","Your company",
       '<p>The heading on your invoices and toll reports, and the name at the end of the emails the app writes to the companies that pay you.</p>'
       +'<label class="fld" for="setCompany"><span class="fl">Company name</span><input id="setCompany" class="inp" maxlength="80" autocomplete="organization" spellcheck="false" value="'+esc(coName())+'" placeholder="Your company’s name"></label>')
+    /* (1.69) the lock, the password, and papers kept after hiring */
+    +(CLOUD ? panel("setSec","lock","Security", secSetBody()) : '')
     /* (1.55) emails from your Gmail, on a computer */
     +(DESK && DESK.gmail ? panel("setMail","mail","Email", mailSetBody()) : '')
     /* the owner's own stages and steps, for each kind (see flowDialog) */
@@ -8798,7 +9163,7 @@ function vSettings(){
       +'<dl class="kv"><dt>Signed in as</dt><dd>'+esc(CL.user ? CL.user.email||"" : "")
       +'<button type="button" class="linkbtn" data-act="sign-out">Sign out</button></dd><dt>In here</dt><dd>'+esc(counts)+'</dd>'
       +'<dt>Documents</dt><dd>'+esc(plural(S.docs.length,"document")+" · "+fmtSize(S.docs.reduce((n,d)=>n+(d.size||0), 0))+" of about 1 GB")+'</dd>'
-      +'<dt>Backups</dt><dd>A copy on this computer each day, for the last 30 days. Documents stay online.</dd></dl>'
+      +'<dt>Backups</dt><dd>'+(DESK.web ? "Made by the desktop app." : "A copy on this computer each day, for the last 14 days, locked so only this Windows account can open it. Documents stay online.")+'</dd></dl>'
       +'<div class="row"><button type="button" class="btn" data-act="open-backups">'+ic("folder")+'Open backups folder</button>'
       +'<button type="button" class="btn" data-act="export">'+ic("download")+'Export a copy</button>'
       +'<button type="button" class="btn" data-act="import">'+ic("upload")+'Import backup</button></div>')
@@ -10756,7 +11121,7 @@ function setStage(t, e, k, last){
   const left=t==="driver" && k==="closed" && parseISO(last) ? last : "";
   if(e.stage===k && (t!=="driver" || (isLeft(e) ? e.left : "")===left)) return;
   const before=snap(), from=stageOfE(t, e).name;
-  e.stage=k; touch(e);
+  e.stage=k; touch(e); stageStamp(t, e);
   if(t==="driver"){ if(left) e.left=left; else delete e.left; }
   let extra="";
   if(k==="closed" && t!=="route"){
@@ -15181,9 +15546,9 @@ function vApDocs(a){
   if(!out.length && got.length && apIsOpen(a)) s+='<p class="cp-ready">'+ic("checkCircle")+'<span>All in. Check each one, then Move to Lead.</span></p>';
   if(got.length) s+='<ul class="cp-got">'+got.map(i=>{ const x=q[i.k], d=apDqDoc(a, i.k), nm=apDocTitle(i.name);
     return '<li><button type="button" class="cp-ck" data-act="ap-dqtick" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc(nm+": received. Tap if it isn’t")+'"><span>'+ic("check")+'</span></button>'
-      +'<span class="cp-gx"><span>'+esc(nm)+'</span><small>'+esc("Received "+day(x.got)+(/\bcdl\b/i.test(i.name) && parseISO(a.cdlExp) ? " · Expires "+fmtDay(a.cdlExp, {month:"short", day:"numeric", year:"numeric"}) : /medical/i.test(i.name) && parseISO(a.medExp) ? " · Expires "+fmtDay(a.medExp, {month:"short", day:"numeric", year:"numeric"}) : ""))+'</small></span>'
+      +'<span class="cp-gx"><span>'+esc(nm)+'</span><small>'+esc("Received "+day(x.got)+(x.gone ? " · Deleted "+day(x.gone)+" for privacy" : "")+(/\bcdl\b/i.test(i.name) && parseISO(a.cdlExp) ? " · Expires "+fmtDay(a.cdlExp, {month:"short", day:"numeric", year:"numeric"}) : /medical/i.test(i.name) && parseISO(a.medExp) ? " · Expires "+fmtDay(a.medExp, {month:"short", day:"numeric", year:"numeric"}) : ""))+'</small></span>'
       +(d ? '<button type="button" class="cp-lk" data-act="ap-dqview" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("View "+nm)+'">View'+ic("chevR")+'</button>'
-        : '<button type="button" class="cp-lk" data-act="ap-dqadd" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Add the file for "+nm)+'">'+ic("upload")+'Add file</button>')+'</li>'; }).join("")+'</ul>';
+        : x.gone ? '' : '<button type="button" class="cp-lk" data-act="ap-dqadd" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Add the file for "+nm)+'">'+ic("upload")+'Add file</button>')+'</li>'; }).join("")+'</ul>';
   return s+'<button type="button" class="cp-lk cp-man" data-act="ap-dqset" data-v="'+a.id+'">Manage document requirements</button>';
 }
 function apDqRedraw(a){
@@ -18150,8 +18515,8 @@ function weekRemind(){
   if(Rs.length===1) toast(remWords(Rs[0])+".", {long:true, action:{label:Rs[0].k==="toll" ? "Make the toll report" : "Make the invoice", fn:()=>remOpen(Rs[0])}});
   else toast("Send the toll report and the invoice: "+Rs.map(R=>(R.k==="toll" ? "tolls" : "invoice")+" for the week of "+weekRange(R.mon)).join(", ")+".", {long:true, action:{label:"Open Operations", fn:()=>opsShow("today")}});
   if(window.Notification && Notification.permission==="granted") Rs.forEach(R=>{ const key="rem|"+R.k+"|"+R.mon, msg=remWords(R)+".";
-    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification("Reminder", {body:msg, tag:key})).catch(()=>{}); return; }
-    try{ const n=new Notification("Reminder", {body:msg, tag:key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); remOpen(R); }; }catch(err){} });
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification("Reminder", {body:LOCK.on ? LOCKED_NOTE : msg, tag:key})).catch(()=>{}); return; }
+    try{ const n=new Notification("Reminder", {body:LOCK.on ? LOCKED_NOTE : msg, tag:key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); remOpen(R); }; }catch(err){} });
 }
 /* Settings › Reminders: a tick, a day and a time for each */
 function remPanel(){
@@ -18181,8 +18546,8 @@ function opsRemind(){
   const msg=plural(todo.length, "driver isn’t", "drivers aren’t")+" marked for today: "+opsNames(todo);
   toast(msg, {long:true, action:{label:"Open Operations", fn:()=>opsShow("today", day)}});
   if(window.Notification && Notification.permission==="granted"){
-    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification("Operations", {body:msg, tag:key})).catch(()=>{}); return; }
-    try{ const n=new Notification("Operations", {body:msg, tag:key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); opsShow("today", day); }; }catch(err){}
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification("Operations", {body:LOCK.on ? LOCKED_NOTE : msg, tag:key})).catch(()=>{}); return; }
+    try{ const n=new Notification("Operations", {body:LOCK.on ? LOCKED_NOTE : msg, tag:key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); opsShow("today", day); }; }catch(err){}
   }
 }
 
@@ -18218,7 +18583,7 @@ function oops(key, words, err, retry, opts){
   if(say){
     try{ toast(words, {long:true, action:retry ? {label:"Try again", fn:()=>probRetry(key)} : {label:"Details", fn:()=>nbOpen()}}); }catch(e){}
     /* the app in the background: a Windows (or phone) notification too, when they're allowed */
-    if(document.hidden && window.Notification && Notification.permission==="granted"){ try{ const n=new Notification("Something didn’t work", {body:words, tag:"prob|"+key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); nbOpen(); }; }catch(e){} }
+    if(document.hidden && window.Notification && Notification.permission==="granted"){ try{ const n=new Notification("Something didn’t work", {body:LOCK.on ? LOCKED_NOTE : words, tag:"prob|"+key}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); nbOpen(); }; }catch(e){} }
   }
   try{ console.warn("[didn’t work] "+key+": "+words+(why ? " ("+why+")" : "")); }catch(e){}
   if(typeof NB!=="undefined" && NB) nbRefresh();
@@ -18524,8 +18889,8 @@ function nbCheck(){
   toast(fresh.length===1 ? fresh[0].title : fresh[0].title+" (and "+(fresh.length-1)+" more)", {long:true, action:{label:"Open", fn:()=>nbOpen()}});
   if(window.Notification && Notification.permission==="granted") fresh.slice(0, 3).forEach(o=>{
     const head=(NB_GROUPS.find(g=>g[0]===o.g)||["", "Reminder"])[1];
-    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification(head, {body:o.title, tag:o.id})).catch(()=>{}); return; }
-    try{ const n=new Notification(head, {body:o.title, tag:o.id}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); nbOpen(); }; }catch(err){}
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification(LOCK.on ? "SolidWave Tracker" : head, {body:LOCK.on ? LOCKED_NOTE : o.title, tag:o.id})).catch(()=>{}); return; }
+    try{ const n=new Notification(LOCK.on ? "SolidWave Tracker" : head, {body:LOCK.on ? LOCKED_NOTE : o.title, tag:o.id}); n.onclick=()=>{ if(DESK && DESK.focus) DESK.focus(); nbOpen(); }; }catch(err){}
   });
 }
 /* closed by a tap outside it, Escape, or a new page; kept under the bell when the window changes size */
@@ -24284,6 +24649,20 @@ function importBackup(file){
   const rd=new FileReader();
   rd.onload=()=>{
     let j=null; try{ j=JSON.parse(rd.result); }catch(err){ j=null; }
+    /* (1.69) the daily copies are locked by Windows: the desktop app opens one made on this computer and Windows account */
+    if(j && j.app==="project-tracker" && j.locked){
+      if(!DESK || !DESK.unlockBackup){ toast("This backup is locked. Import it in the desktop app on the computer that made it.", {long:true}); return; }
+      DESK.unlockBackup(rd.result).then(r=>{ if(!r || !r.ok){ toast((r && r.error) || "This backup couldn’t be opened.", {long:true}); return; } importText(r.text); },
+        err=>oops("import-locked", "This backup couldn’t be opened.", err));
+      return;
+    }
+    importText(rd.result);
+  };
+  rd.readAsText(file);
+}
+function importText(text){
+  {
+    let j=null; try{ j=JSON.parse(text); }catch(err){ j=null; }
     const data=j && j.app==="project-tracker" ? j.data : null;
     if(!data || !Array.isArray(data.routes)){ toast("That file isn’t a backup from this app."); return; }
     confirmBox("Replace everything?",
@@ -24296,8 +24675,7 @@ function importBackup(file){
         flush(); prunePhotos(); render();
         toast("Backup restored");
       }, true);
-  };
-  rd.readAsText(file);
+  }
 }
 function eraseAll(){
   if(offInTutorial()) return;
@@ -24991,6 +25369,10 @@ function onAct(el, ev){
     case "import": { const i=$("#importInput"); i.value=""; i.click(); break; }
     case "erase": confirmBox("Erase everything?", "This deletes every store, route, driver, truck, trailer, task, money entry, photo and document "+HERE+". It can’t be undone without a backup file, and documents can’t come back at all.", "Erase everything", eraseAll, true); break;
     case "open-backups": if(DESK) DESK.openBackups(); break;
+    case "lock-set": lockSetDialog(); break;
+    case "lock-now": lockNow(); break;
+    case "lock-off": confirmBox("Turn off the lock?", "Anyone who can use this "+lockDev()+" will be able to open the app without a PIN.", "Turn off", ()=>{ lockSave(null); renderPage(); toast("The lock is off on this "+lockDev()+"."); }); break;
+    case "pw-change": pwChangeDialog(); break;
     case "sign-out": if(CLOUD) confirmBox("Sign out?", "Your data stays in your account. Sign in again any time, on this computer or another.", "Sign out", ()=>{ flush(); FB.signOut(CL.auth); }); break;
     case "install-update": if(updReady()){ flush(); DESK.installUpdate(); } break;
     case "check-updates": if(DESK){ DESK.checkUpdates(); updChanged({state:"checking"}); } break;

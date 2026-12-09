@@ -130,6 +130,11 @@ body.cf-on{overflow:hidden}
 @keyframes snap-flash{0%{opacity:.85}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){ .snap-flash.go{animation:none} }
 @media (max-height:500px){ .snap-hd p{display:none} .snap-bot{flex-direction:row;min-height:calc(66px + env(safe-area-inset-bottom))} }
+/* (1.68.1) the practice copy's camera test numbers */
+.snap-test{margin:4px 0 14px;padding-top:12px;border-top:1px solid var(--soft)}
+.snap-test h3{margin:0 0 2px;font-size:17px}
+.snap-test pre{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--bg);color:var(--text);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.snap-test-ok{display:block;margin-top:6px;font-size:14px;color:var(--green)}
 </style>
 </head>
 <body>
@@ -144,16 +149,17 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyAvU18_iou84OFNlAnjkJRwn1Ni47uPJzM", authDom
   messagingSenderId:"949162479161", appId:"1:949162479161:web:5c0dac9c6285a7f0b207e8"};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
-const P=new URLSearchParams(location.search), T=(P.get("t")||"").replace(/[^A-Za-z0-9]/g, "").slice(0, 40), DEMO=!!window.__formDemo || P.get("demo")==="1";
+const P=new URLSearchParams(location.search), T=(P.get("t")||"").replace(/[^A-Za-z0-9]/g, "").slice(0, 40), DEMO=!!window.__formDemo || P.get("demo")==="1", SNAPTEST=DEMO && P.get("test")==="1";   /* (1.68.2) the camera's test numbers: only on ?demo=1&test=1, so the practice copy is just what applicants see */
 const STATES="AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
 let LK=null, db=null;
 /* (1.56) Google reads a photo through the account's reader (Firebase, functions/index.js): only with this page's live link, and nothing is
-   kept. It answers the photo's text, or nothing (no signal, a link that's done): then the boxes are typed as before */
+   kept. It answers the photo's text, or nothing (no signal, a link that's done): then the boxes are typed as before. (1.68.2, the owner: "I
+   need it to mimicking exactly what the applicant sees") the practice copy (?demo=1) is read too, on the company's own pages, a few a day */
 async function readPhoto(kind, b64){
-  if(DEMO || !T || !b64 || typeof FIREBASE_CONFIG==="undefined" || !FIREBASE_CONFIG.projectId) return null;
+  if((!DEMO && !T) || !b64 || typeof FIREBASE_CONFIG==="undefined" || !FIREBASE_CONFIG.projectId) return null;
   try{
     const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 20000);
-    const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/readPhoto", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({t:T, kind:kind, img:b64}), signal:ctl.signal});
+    const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/readPhoto", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(DEMO ? {demo:true, kind:kind, img:b64} : {t:T, kind:kind, img:b64}), signal:ctl.signal});
     clearTimeout(tm); if(!r.ok) return null; const j=await r.json(); return j && j.ok ? j : null;
   }catch(e){ return null; }
 }
@@ -332,7 +338,7 @@ function snapUi(){
   const v=$("#snapV"); v.muted=true; v.playsInline=true;
   $("#snapX").addEventListener("click", ()=>{ const i=SNAP.inp; snapClose(); if(i) i.focus(); });
   $("#snapNow").addEventListener("click", snapHand);
-  $("#snapFile").addEventListener("click", ()=>{ const i=SNAP.inp; if(i){ SNAP.pass=true; i.click(); SNAP.pass=false; } snapClose(); });
+  $("#snapFile").addEventListener("click", ()=>{ const i=SNAP.inp; SNAP.closeHow="file"; if(i){ SNAP.pass=true; i.click(); SNAP.pass=false; } snapClose(); });
   el.addEventListener("keydown", ev=>{ if(ev.key==="Escape"){ ev.preventDefault(); $("#snapX").click(); } });
   addEventListener("resize", ()=>{ if(SNAP.open) snapLay(); });
   addEventListener("popstate", ()=>{ if(SNAP.open){ SNAP.pushed=false; const i=SNAP.inp; snapClose(false); if(i) i.focus(); } });   /* the phone's Back button closes the camera, not the form */
@@ -341,7 +347,7 @@ function snapUi(){
 }
 async function snapOpen(inp){
   if(SNAP.open) return;
-  const el=snapUi(), my=SNAP.seq=(SNAP.seq||0)+1; Object.assign(SNAP, {open:true, taking:false, live:false, inp:inp, t0:performance.now(), hist:[], best:null, n:0, q:null, waitT:0});
+  const el=snapUi(), my=SNAP.seq=(SNAP.seq||0)+1; Object.assign(SNAP, {open:true, taking:false, live:false, inp:inp, t0:performance.now(), hist:[], best:null, n:0, q:null, waitT:0, took:false, lastF:null, closeHow:"", stillMs:0, lastT:0, stat:{frames:0, found:0, ms:0, max:0, pat:"", glare:0, moves:[]}});
   if(SNAP.cvs.length!==2) SNAP.cvs=[document.createElement("canvas"), document.createElement("canvas")];
   $("#snapT").textContent=+inp.dataset.i===1 ? "Back of your CDL" : "Front of your CDL";
   $("#snapErr").hidden=true; $("#snapBox").hidden=false; $("#snapBox").classList.remove("on"); $("#snapNow").hidden=true; $("#snapFile").classList.remove("big");
@@ -369,7 +375,9 @@ function snapTick(){
   const v=$("#snapV"), t=performance.now();
   if(v.readyState>=2 && v.videoWidth>0){
     if(!SNAP.live){ SNAP.live=true; SNAP.t0=t; snapSay("Fit your CDL in the box"); }
+    const a=performance.now();
     try{ snapStep(v, t); }catch(e){ console.error("snap", e); $("#snapNow").hidden=false; }
+    const S=SNAP.stat, ms=performance.now()-a; S.frames++; S.ms+=ms; if(ms>S.max) S.max=ms;   /* for the practice copy's test numbers */
     if(t-SNAP.t0>5000) $("#snapNow").hidden=false;
   } else if(t-SNAP.t0>9000) return snapFail({name:"NoFrames"});
   if(SNAP.open && !SNAP.taking) SNAP.tm=setTimeout(snapTick, 60);
@@ -511,21 +519,25 @@ function snapFind(L, C, w, h, box){
   for(const z of ok){ z.sc=Math.pow(z.S, TU.sq||2)*Math.exp(-Math.pow((z.asp-CARD_R)/(TU.sig||0.15), 2))*Math.pow(z.area/top, TU.pow==null ? 0.5 : TU.pow); if(!best || z.sc>best.sc) best=z; }
   return best;
 }
-/* each frame: the card found, then held still (its corners within 1.5% of the box's width over 4 frames), then the sharpest of the
-   next 3 frames (up to 2.5 seconds while it's blurry) */
+/* each frame: the card found, then held still (its corners within 2.5% of the box's width over 3 frames), then the sharper of 2 held-still
+   frames (waiting up to 2.5 seconds while they're blurry). (1.68.2, from the owner's iPhone: a hand held still still moves the card about
+   1–2% a frame, and the 1.5% over 4 frames kept it waiting for seconds.) A frame held still is kept while the card is still found */
 function snapStep(v, t){
   const G=snapGeo(v), f=snapLook(v, v.videoWidth, v.videoHeight, G), q=f ? f.q : null, say=s=>{ if(t>SNAP.waitT) snapSay(s); };
+  const mark=c=>{ const S=SNAP.stat; S.pat=(S.pat+c).slice(-120); if(c!==".") S.found++; };   /* each frame: . no card, o found and moving, # held still */
   SNAP.q=q; SNAP.qt=t; snapDraw(q, G); $("#snapBox").classList.toggle("on", !!q);
-  if(!q){ SNAP.hist.length=0; SNAP.best=null; SNAP.n=0; return say("Fit your CDL in the box"); }
-  const L=SNAP.hist; L.push({q:q, t:t}); if(L.length>4) L.shift();
-  const tol=0.015*G.w, steady=L.length===4 && t-L[0].t<1000 && L.every(z=>z.q.every((p, i)=>Math.hypot(p[0]-q[i][0], p[1]-q[i][1])<=tol));
-  if(!steady){ SNAP.best=null; SNAP.n=0; return say(f.size<0.6 ? "Move a little closer" : "Hold still…"); }
-  say("Hold still…");
-  if(!SNAP.n) SNAP.lockT=t;
+  const dt=Math.min(300, t-(SNAP.lastT||t)); SNAP.lastT=t;
+  if(!q){ mark("."); SNAP.hist.length=0; SNAP.best=null; SNAP.n=0; SNAP.stillMs=0; return say("Fit your CDL in the box"); }
+  SNAP.lastF=f;
+  const L=SNAP.hist; L.push({q:q, t:t}); if(L.length>3) L.shift();
+  if(L.length>1){ const pq=L[L.length-2].q, mv=Math.max(...q.map((p, i)=>Math.hypot(p[0]-pq[i][0], p[1]-pq[i][1])))/G.w*100, M=SNAP.stat.moves; M.push(mv); if(M.length>400) M.shift(); }
+  const tol=0.025*G.w, steady=L.length===3 && t-L[0].t<900 && L.every(z=>z.q.every((p, i)=>Math.hypot(p[0]-q[i][0], p[1]-q[i][1])<=tol));
+  if(!steady){ mark("o"); return say(f.size<0.6 ? "Move a little closer" : "Hold still…"); }
+  mark("#"); say("Hold still…"); SNAP.stillMs+=dt;   /* how long it has been held still, all told */
   const shot=snapGrab(v, q); SNAP.n++;
   if(!SNAP.best || shot.sharp>SNAP.best.sharp) SNAP.best=shot;
-  if(SNAP.n<3) return;
-  if(SNAP.best.sharp<SNAP_SHARP && t-SNAP.lockT<2500) return say("Hold still so it can focus");
+  if(SNAP.n<2) return;
+  if(SNAP.best.sharp<SNAP_SHARP && SNAP.stillMs<2500) return say("Hold still so it can focus");
   snapTake(SNAP.best, false);
 }
 /* this frame at full size, cut to the card (at most 2000 across: the photo is 1600 wide), and how sharp it is */
@@ -585,21 +597,22 @@ function snapGlare(d){
   for(let y=40; y<SNAP_H-40; y+=4) for(let x=64, i=(y*SNAP_W+x)*4; x<SNAP_W-64; x+=4, i+=16){ k++; if(d[i]>=250 && d[i+1]>=250 && d[i+2]>=250) n++; }
   return k ? n/k : 0;
 }
-function snapTake(shot, hand){
-  const o=snapWarp(shot.c, shot.q, SNAP_W, SNAP_H);
-  if(!hand && snapGlare(o.d)>0.1){ SNAP.best=null; SNAP.n=0; SNAP.hist.length=0; SNAP.waitT=performance.now()+2000; snapSay("Too much glare. Tilt the card a little away from the light."); return; }
-  SNAP.taking=true; clearTimeout(SNAP.tm);
+function snapTake(shot, hand, boxOnly){
+  const o=snapWarp(shot.c, shot.q, SNAP_W, SNAP_H), g=snapGlare(o.d);
+  if(!hand && g>0.1){ SNAP.stat.glare++; SNAP.best=null; SNAP.n=0; SNAP.hist.length=0; SNAP.waitT=performance.now()+2000; snapSay("Too much glare. Tilt the card a little away from the light."); return; }
+  SNAP.taking=true; SNAP.took=true; clearTimeout(SNAP.tm);
+  const note=SNAPTEST ? snapNote(hand ? (boxOnly ? "box" : "hand") : "auto", shot, g) : null;
   const fl=$("#snapFlash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
   if(navigator.vibrate) navigator.vibrate(30);
   snapSay("Got it");
   const data=o.c.toDataURL("image/jpeg", 0.88), inp=SNAP.inp;
-  setTimeout(()=>{ snapClose(); photoSet(inp, data); inp.focus(); }, 320);
+  setTimeout(()=>{ snapClose(); photoSet(inp, data); inp.focus(); if(note) snapTestAdd(note); }, 320);
 }
 /* Take the photo, by hand: the card's edges if they were just found, else what's in the box */
 function snapHand(){
   const v=$("#snapV"); if(!SNAP.open || SNAP.taking || !(v.videoWidth>0)) return;
-  const G=snapGeo(v), t=performance.now(), q=SNAP.q && t-SNAP.qt<500 ? SNAP.q : [[G.x, G.y], [G.x+G.w, G.y], [G.x+G.w, G.y+G.h], [G.x, G.y+G.h]];
-  snapTake(snapGrab(v, q), true);
+  const G=snapGeo(v), t=performance.now(), fresh=!!(SNAP.q && t-SNAP.qt<500), q=fresh ? SNAP.q : [[G.x, G.y], [G.x+G.w, G.y], [G.x+G.w, G.y+G.h], [G.x, G.y+G.h]];
+  snapTake(snapGrab(v, q), true, !fresh);
 }
 function snapFail(e){
   if(!SNAP.open) return;
@@ -614,6 +627,7 @@ function snapFail(e){
 }
 function snapClose(back){
   if(!SNAP.open) return;
+  if(SNAPTEST && SNAP.live && !SNAP.took) snapTestAdd(snapNote(SNAP.closeHow==="file" ? "file" : "closed", null, null));
   SNAP.open=false; SNAP.taking=false; SNAP.live=false; clearTimeout(SNAP.tm);
   if(SNAP.stream){ SNAP.stream.getTracks().forEach(t=>t.stop()); SNAP.stream=null; }
   const v=$("#snapV"); v.pause(); v.srcObject=null;
@@ -622,12 +636,53 @@ function snapClose(back){
   const cf=$("#cf"); if(!cf || cf.hidden) document.body.classList.remove("cf-on");
   if(SNAP.pushed){ SNAP.pushed=false; if(back!==false) history.back(); }
 }
+/* (1.68.1, the owner: "use that demo as a test where the data will be fed back to you so you can double check") on the practice copy
+   (?demo=1&test=1) only: after each try, what the camera did, in numbers, never a picture: how long it took, how often it found the card, its
+   size, edges, shape and sharpness, the glare, the phone's camera and how fast it ran. Copy the results puts them on the phone's clipboard */
+function snapNote(how, shot, glare){
+  const S=SNAP.stat, v=$("#snapV"), f=how==="auto" || how==="hand" ? SNAP.lastF : null;
+  const mv=S.moves.slice().sort((a, b)=>a-b), at=p=>mv.length ? mv[Math.min(mv.length-1, Math.floor(mv.length*p))] : null;
+  return {how:how, mvMid:at(0.5), mvHi:at(0.9), secs:SNAP.live ? (performance.now()-SNAP.t0)/1000 : 0, frames:S.frames, found:S.found, ms:S.frames ? Math.round(S.ms/S.frames) : 0, max:Math.round(S.max), pat:S.pat,
+    cam:(v.videoWidth||0)+"×"+(v.videoHeight||0), f:f ? {size:f.size, s:f.s, asp:f.asp} : null, sharp:shot ? shot.sharp : null, glare:glare, holds:S.glare,
+    held:how==="auto" ? SNAP.stillMs/1000 : null};
+}
+function snapTestAdd(z){
+  (SNAP.tests=SNAP.tests||[]).push(z);
+  let p=$("#snapTest");
+  if(!p){
+    const i=$("input[data-k=cdl]"), sec=i && i.closest("section"); if(!sec) return;
+    p=document.createElement("div"); p.className="snap-test"; p.id="snapTest";
+    p.innerHTML='<h3>Camera test results</h3><p class="note">Only on this practice copy: numbers, no picture.</p><pre id="snapTestT" tabindex="0"></pre>'
+      +'<button type="button" class="add" id="snapTestCopy">Copy the results</button><span class="snap-test-ok" id="snapTestOk" role="status"></span>';
+    sec.appendChild(p); $("#snapTestCopy").addEventListener("click", snapTestCopy);
+  }
+  $("#snapTestT").textContent=snapTestText();
+}
+function snapTestText(){
+  const n=(x, d)=>x==null ? "–" : (+x).toFixed(d), WHY={auto:"took itself", hand:"taken by hand (card found)", box:"taken by hand (no card found: what was in the box)", closed:"closed without a photo", file:"closed for Use a photo you have"};
+  const out=["CDL camera test, "+new Date().toLocaleString("en-US", {month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"}),
+    "Phone: "+navigator.userAgent.replace(/^Mozilla\/5\.0 /, ""), "Screen "+screen.width+"×"+screen.height+" at "+(window.devicePixelRatio||1)+"x, page "+innerWidth+"×"+innerHeight,
+    "Frames: . no card · o card found, moving · # held still"];
+  (SNAP.tests||[]).forEach((z, i)=>{
+    out.push("#"+(i+1)+" "+WHY[z.how]+" after "+n(z.secs, 1)+" s · camera "+z.cam+" · "+z.frames+" frames, card found in "+z.found+" · "+z.ms+" ms a frame (slowest "+z.max+")");
+    if(z.sharp!=null) out.push("   card "+(z.f ? n(z.f.size, 2)+" of the box · edges "+n(z.f.s, 0)+" of 64 · shape "+n(z.f.asp, 3)+" (a card is 1.586)" : "not found")
+      +" · sharpness "+n(z.sharp, 1)+" (needs "+SNAP_SHARP+") · glare "+n(z.glare*100, 1)+"% (stops at 10%) · glare holds "+z.holds+(z.held!=null ? " · held still "+n(z.held, 1)+" s" : ""));
+    if(z.mvMid!=null) out.push("   card moved between frames: usually "+n(z.mvMid, 1)+"%, up to "+n(z.mvHi, 1)+"% of the box (held still: within 2.5% over 3 frames)");
+    out.push("   frames: "+(z.pat||"–"));
+  });
+  return out.join("\n");
+}
+async function snapTestCopy(){
+  const ok=$("#snapTestOk"), txt=snapTestText();
+  try{ await navigator.clipboard.writeText(txt); ok.textContent="Copied. Paste it where you want to send it."; }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($("#snapTestT")); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); ok.textContent="Your phone didn’t let the page copy. The results are selected: tap Copy."; }
+}
 const SIG={w:0, h:0, s:[]}, PH={};   /* the signature's strokes; the photos picked, by document */
 function keyOf(n){ return String(n||"").trim().toLowerCase().replace(/\s+/g, " "); }
 function slug(s){ return keyOf(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "doc"; }
 function stop(msg){ $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
 async function start(){
-  if(DEMO){ LK={uid:"demo", first:"Pat", phone:"2015550190", company:"SolidWave Logistics", brand:"solidwave", form:"#", exp:Date.now()+864e5,
+  if(DEMO){ LK={uid:"demo", first:"Pat", phone:"2015550190", company:"SolidWave Logistics", brand:"solidwave", form:"https://solidwavelogistics.com/forms/background-check-authorization.pdf", exp:Date.now()+864e5,   /* as SolidWave's own links */
     items:["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"]}; return show(); }
   if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
   try{
