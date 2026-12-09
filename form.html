@@ -683,7 +683,7 @@ function slug(s){ return keyOf(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, 
 function stop(msg){ $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
 async function start(){
   if(DEMO){ LK={uid:"demo", first:"Pat", phone:"2015550190", company:"SolidWave Logistics", brand:"solidwave", form:"https://solidwavelogistics.com/forms/background-check-authorization.pdf", exp:Date.now()+864e5,   /* as SolidWave's own links */
-    items:["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"]}; return show(); }
+    items:["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", "Selfie against a plain, solid-colored background"]}; return show(); }
   if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
   try{
     const app=FB.initializeApp(FIREBASE_CONFIG, "form"); db=FB.initializeFirestore(app, {});

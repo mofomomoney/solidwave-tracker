@@ -4133,6 +4133,16 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.69.1",
+    "date": "2026-12-09",
+    "notes": [
+      "On a phone, right after the last update, \"Type your password once\" could say \"Couldn't sign in (unknown problem)\": the phone had kept an old part of the app. The phone app now always loads the parts of a new version together, and if a phone ever has an old part anyway, the app reloads itself once.",
+      "The text asking applicants for their documents is reworded: \"It was great speaking with you!\", the documents to have ready as a list (the selfie against a plain, solid-colored background), then their link to upload them and sign the background check authorization from their phone. A message you changed yourself stays as it is.",
+      "Recruitment has a No answer filter, next to Called: the applicants whose last call wasn't answered (or got a voicemail), the longest since the last try first.",
+      "A quick text when someone doesn't answer: pick No answer (or a voicemail) in the call's window, or tap the text button beside Call on their row, and it opens \"Hi (their name), this is (your first name) with (your company)... Are you still interested?\" ready to send. On a computer it's copied. You type your first name once; the words can be changed in Documents and messages."
+    ]
+  },
+  {
     "version": "1.69.0",
     "date": "2026-12-08",
     "notes": [
@@ -6599,7 +6609,7 @@ function cloudInit(){
     if(user && !CL.user && mustConfirm(user)){ CL.pending=user; showGate("confirm"); checkConfirmed(false); return; }
     CL.pending=null; stopConfirmWatch();
     /* (1.69) the password checked once on this device (or a stronger one chosen) before the data opens */
-    if(user && !CL.user){ if(pwNeeded(user)) pwGate(user, CL.pwWeak ? "strong" : "check"); else startSync(user); }
+    if(user && !CL.user){ const need=pwNeeded(user), ready=need ? pwReady() : true; if(ready===null) return; if(need && ready) pwGate(user, CL.pwWeak ? "strong" : "check"); else startSync(user); }
     if(!user){ CL.pwTyped=false; CL.pwWeak=false; CL.pwUser=null; lockOpen(); CL.mode="in"; showGate("signin"); }
   });
   addEventListener("online", ()=>{ cloudStatus(); toast("Back online. Your changes are going up now."); });
@@ -6739,7 +6749,8 @@ function authWords(err){
   if(/weak-password|missing-password/.test(c)) return "The password needs at least 12 characters.";
   if(/network-request-failed/.test(c)) return "Can’t reach the internet. Check the connection and try again.";
   if(/too-many-requests/.test(c)) return "Too many tries. Wait a few minutes, then try again.";
-  return "Couldn’t sign in ("+(c || "unknown problem")+"). Try again in a moment.";
+  if(!c) return "Something didn’t work on this device. Close the app, open it again and try once more.";
+  return "Couldn’t sign in ("+c+"). Try again in a moment.";
 }
 function gateWire(){
   const g=$("#gate");
@@ -6823,6 +6834,15 @@ function pwChecked(uid){ try{ return localStorage.getItem(pwKey(uid))===String(P
 function pwMark(uid){ try{ localStorage.setItem(pwKey(uid), String(PW_MIN)); }catch(err){} }
 /* signed in: is the password still to be checked on this device (offline, it waits for the next time) */
 function pwNeeded(user){ return !!user && (CL.pwWeak || (!CL.pwTyped && !pwChecked(user.uid) && navigator.onLine)); }
+/* (1.69.1) the page and its Firebase part from the same release: a phone that handed the new page its old kept Firebase part (the owner's,
+   right after 1.69.0: "Couldn't sign in (unknown problem)") reloads once for the new one; still old, the password is checked the next time
+   instead of failing */
+function pwTools(){ return !!(FB.reauthenticateWithCredential && FB.EmailAuthProvider && FB.updatePassword); }
+function pwReady(){
+  if(pwTools()) return true;
+  try{ if(!sessionStorage.getItem("ptFbReload")){ sessionStorage.setItem("ptFbReload", "1"); location.reload(); return null; } }catch(err){}
+  return false;
+}
 function pwGate(user, kind){
   CL.pwUser=user; CL.pwKind=kind;
   const strong=kind==="strong";
@@ -6844,6 +6864,7 @@ function pwGate(user, kind){
 async function pwSubmit(){
   const user=CL.pwUser, strong=CL.pwKind==="strong", pw=$("#gPass"), go=$("#pwForm .gate-go"), pass=pw ? pw.value : "";
   if(!user || !pw || !go) return;
+  { const ready=pwReady(); if(ready===null) return; if(!ready){ CL.pwUser=null; CL.pwWeak=false; startSync(user); return; } }
   if(!pass){ gateMsg(strong ? "Type a new password." : "Type your password."); pw.focus(); return; }
   if(strong){
     if(pass.length<PW_MIN){ gateMsg("The password needs at least "+PW_MIN+" characters."); pw.focus(); return; }
@@ -6869,6 +6890,7 @@ async function pwSubmit(){
 /* Settings › Security › Change your password */
 function pwChangeDialog(){
   if(!CLOUD || !CL.user){ toast("Sign in first."); return; }
+  if(!pwTools()){ toast("Close the app and open it again to finish its update, then change your password.", {long:true}); return; }
   dialog({title:"Change your password", ok:"Change password",
     body:pwField("pwOld", "Current password", "current-password", "")+pwField("pwNew", "New password", "new-password", "")+pwField("pwNew2", "New password again", "new-password", "")
       +'<p class="fhelp">At least '+PW_MIN+' characters. Use the new one on your other computers and phones too.</p>',
@@ -14897,8 +14919,11 @@ function apTop(){
    "This is terrible design"): its tabs and search; one short line with how many there are and one Sort and filter button; the filters
    on, each a tag that takes it off; a row an applicant with their answers, and a tick box on each to act on many at once. The order and
    the filters are picked in one sheet (when they applied, the interest mark, Indeed's requirements, each screener question) ---- */
-const AP_TABS=[["", "Open"], ["new", "Not called yet"], ["called", "Called"], ["back", "Call back"], ["no", "Not hired"], ["lead", "Moved to Lead"]];
-const AP_TONE={new:"slate", called:"purple", back:"amber", no:"muted", lead:"green"};
+/* (2026-12-09, the owner: "I need a called no answer filter") No answer: called, and the last call wasn't answered (no answer, or a voicemail
+   left), still open */
+const AP_TABS=[["", "Open"], ["new", "Not called yet"], ["called", "Called"], ["noans", "No answer"], ["back", "Call back"], ["no", "Not hired"], ["lead", "Moved to Lead"]];
+const AP_TONE={new:"slate", called:"purple", noans:"red", back:"amber", no:"muted", lead:"green"};
+function apNoAns(a){ const l=apLast(a); return !!l && (l.res==="noanswer" || l.res==="voicemail"); }
 const AP_INT={yes:"Interested", maybe:"Maybe", no:"Not interested"};
 let APMAX=200;   /* rows shown before "Show more" */
 let SELA=new Set(), APLAST="";   /* the ticked applicants; the last one ticked (shift ticks the ones between) */
@@ -14956,7 +14981,7 @@ function apPass(a){
   }
   return true;
 }
-function apHit(k, a){ return k==="" ? apIsOpen(a) : k==="new" ? apIsOpen(a) && !a.calls.length : k==="called" ? apIsOpen(a) && a.calls.length>0 : k==="back" ? apDue(a) : a.st===k; }
+function apHit(k, a){ return k==="" ? apIsOpen(a) : k==="new" ? apIsOpen(a) && !a.calls.length : k==="called" ? apIsOpen(a) && a.calls.length>0 : k==="noans" ? apIsOpen(a) && apNoAns(a) : k==="back" ? apDue(a) : a.st===k; }
 function apFind(a){ const s=storeById(a.storeId); return [a.name, a.phone, fmtPhone(a.phone), phoneDigits(a.phone), a.email, a.city, a.state, a.job, a.source, s && "#"+s.num, s && s.city].join(" "); }
 /* what gets past the search, the store picked and the filters (skip: leave the store out, to count each one's) */
 function apBase(skipStore){
@@ -14969,6 +14994,7 @@ function apCmp(k){
   if(k==="back") return (a, b)=>a.back.localeCompare(b.back) || nm(a, b);
   if(k==="new") return (a, b)=>apApplied(b).localeCompare(apApplied(a)) || nm(a, b);
   if(k==="called") return (a, b)=>last(b)-last(a) || nm(a, b);
+  if(k==="noans") return (a, b)=>last(a)-last(b) || nm(a, b);   /* to try again: the longest since the last try first */
   if(k==="no" || k==="lead") return (a, b)=>(b.updated||0)-(a.updated||0) || nm(a, b);
   const g=a=>apDue(a) ? 0 : a.calls.length ? 2 : 1;
   return (a, b)=>g(a)-g(b) || (g(a)===0 ? a.back.localeCompare(b.back) : g(a)===1 ? apApplied(b).localeCompare(apApplied(a)) : last(a)-last(b)) || nm(a, b);
@@ -14992,7 +15018,7 @@ function vApTabs(){
   const base=apBase(), k=APU().tab;
   return AP_TABS.map(([v, label])=>{
     const n=base.filter(a=>apHit(v, a)).length;
-    if(!n && v!==k && (v==="back" || v==="no" || v==="lead")) return "";
+    if(!n && v!==k && (v==="noans" || v==="back" || v==="no" || v==="lead")) return "";
     return '<button type="button" class="ltab'+(v ? ' tone-'+AP_TONE[v] : ' all')+'" data-act="ap-tab" data-v="'+v+'" aria-pressed="'+(k===v)+'">'+esc(label)+' <b>'+n+'</b><span class="sr"> '+(n===1 ? "applicant" : "applicants")+'</span></button>';
   }).join("");
 }
@@ -15061,7 +15087,7 @@ function vApRow(a, nums){
   const tags=nums.map(q=>{ const x=apAns(a, q.key), n=x ? apNum(x[1]) : null; return n==null ? "" : '<span class="ap-tag">'+esc(q.short+" "+n+(q.years ? (n===1 ? " yr" : " yrs") : ""))+'</span>'; }).join("")
     +(miss.length ? '<span class="ap-tag miss">'+esc("Misses: "+miss.join(", "))+'</span>' : '')
     +(dc.asked ? '<span class="ap-tag'+(dc.got>=dc.n ? ' in' : '')+'">'+esc(dc.got>=dc.n ? "Documents all in" : "Documents "+dc.got+" of "+dc.n)+'</span>' : '');
-  let calls=a.st==="lead" ? "Moved to Lead" : a.st==="no" ? "Not hired" : !a.calls.length ? "Not called yet" : apCalled(a)+" · "+(last.res ? AP_RES[last.res]+" " : "")+apWhen(last.t), cls="";
+  let calls=a.st==="lead" ? "Moved to Lead" : a.st==="no" ? "Not hired" : !a.calls.length ? "Not called yet" : apCalled(a)+" · "+(last.res ? AP_RES[last.res]+" " : "")+apWhen(last.t)+(last && +a.naText>last.t ? " · Texted "+apWhen(a.naText) : ""), cls="";
   /* (1.58, the owner: "highlight the whole block of the applicant in a nice light green letting us know to verify the documents ... then
      after verified we move them over to lead") every document in, still here: green, to check them, then Move to Lead */
   const ready=apIsOpen(a) && dc.n>0 && dc.got>=dc.n;
@@ -15075,7 +15101,8 @@ function vApRow(a, nums){
     +'<span class="ap-mt">'+(tags ? '<span class="ap-tags">'+tags+'</span>' : '')+'<span class="ap-md">'+esc(meta||"No details yet")+'</span></span>'
     +'<span class="ap-cl'+cls+'">'+esc(calls)+'</span></button>'
     +'<span class="ap-acts">'+(a.st==="lead" ? (d ? '<button type="button" class="btn sm" data-act="ap-driver" data-v="'+a.id+'">Open their page</button>' : '')
-      : tel ? '<a class="btn ap-call" href="tel:'+esc(tel)+'" data-act="ap-call" data-v="'+a.id+'" aria-label="'+esc("Call "+a.name)+'">'+ic("phone")+'<span>Call</span></a>' : '<span class="ap-noph">No phone</span>')
+      : tel ? (apIsOpen(a) && apNoAns(a) ? '<button type="button" class="btn ap-call phone-only" data-act="ap-natext" data-v="'+a.id+'" aria-label="'+esc("Text "+a.name+": still interested?")+'">'+ic("chat")+'<span>Text</span></button>' : '')
+        +'<a class="btn ap-call" href="tel:'+esc(tel)+'" data-act="ap-call" data-v="'+a.id+'" aria-label="'+esc("Call "+a.name)+'">'+ic("phone")+'<span>Call</span></a>' : '<span class="ap-noph">No phone</span>')
     +'</span></li>';
 }
 /* the bar for the ticked ones: what's done to all of them at once */
@@ -15368,15 +15395,23 @@ function apAsk(a, n, back, ivOpen){
     onClose:back ? ()=>setTimeout(()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); }, 0) : null,
     init:f=>{
       f.addEventListener("change", ev=>{
-        const t=ev.target; if(!t || t.name!=="res" || t.value!=="answered") return;
+        const t=ev.target; if(t && t.name==="res"){ const na=$(".ap-naq", f); if(na) na.hidden=!(t.value==="noanswer" || t.value==="voicemail"); }
+        if(!t || t.name!=="res" || t.value!=="answered") return;
         const m=f.querySelector('input[name="dqmail"]'); if(m && !m.dataset.touched) m.checked=true;
       });
+      /* (2026-12-09) the text after no answer: what it says follows the name as it's typed */
+      f.addEventListener("input", ev=>{ if(ev.target && ev.target.id==="ap_me"){ const p=$("#apNaSay", f); if(p) p.textContent=apNaText(a, ev.target.value); } });
       f.addEventListener("click", ev=>{
         const m=ev.target.closest('input[name="dqmail"]'); if(m) m.dataset.touched="1";
         /* (1.59, the owner: "from that same popup there should be a button where I can text them the form link and document request") */
         const sms=ev.target.closest("[data-dq-sms]"), cp=ev.target.closest("[data-dq-copy]"), said=$("#apDqSaid", f);
         if(sms){ apDqSend(a, "text"); if(said) said.textContent="Texted just now. Their link is in the message."; sms.lastChild.textContent="Text it again"; }
         if(cp){ const link=apLink(a), m2=apDqText(a, link); apDqMark(a, "text"); save(); copyText(m2.body, "message", cp); if(said) said.textContent="Copied: paste it in a text to them."; }
+        const nas=ev.target.closest("[data-na-sms]"), nac=ev.target.closest("[data-na-copy]");
+        if(nas || nac){
+          const me=$("#ap_me", f); if(me){ if(!me.value.trim()){ me.focus(); const p=$("#apNaSay", f); if(p) p.textContent="Type your first name first: it goes at the start of the text."; return; } apNaMe(me.value); }
+          if(apNaSend(a, nas ? "sms" : "copy", nac)){ const p=$("#apNaSay", f); if(p) p.textContent=nas ? "Texted just now. It’s in their history." : "Copied: paste it in a text to them."; if(nas) nas.lastChild.textContent="Text it again"; }
+        }
       });
       apIvWire(f, a);
     },
@@ -15386,6 +15421,11 @@ function apAsk(a, n, back, ivOpen){
       +apIvHTML(a, !!ivOpen)
       +'<fieldset class="ap-q"><legend>What next?</legend><div class="ap-chips">'+chip("next", "", "Keep in Recruitment", true)+chip("next", "lead", "Move to Lead", false)+chip("next", "no", "Not hired", false)+'</div>'
       +'<p class="fhelp">Move to Lead puts them on the Drivers list, with these calls and notes.</p></fieldset>'
+      +(apTel(a) ? '<fieldset class="ap-q ap-naq"'+(c.res==="noanswer" || c.res==="voicemail" ? '' : ' hidden')+'><legend>Text them: still interested?</legend>'
+        +(apNaCfg().me ? '' : '<label class="fld" for="ap_me"><span class="fl">Your first name, for the text</span><input id="ap_me" class="inp" autocomplete="given-name" maxlength="40"></label>')
+        +'<div class="ap-chips iv-sms"><button type="button" class="btn phone-only" data-na-sms>'+ic("chat")+'<span>Text them</span></button>'
+        +'<button type="button" class="btn wide-only" data-na-copy>'+ic("copy")+'Copy the text</button></div>'
+        +'<p class="fhelp ap-nasay" id="apNaSay">'+esc(apNaText(a))+'</p></fieldset>' : '')
       +(apDqState(a)!=="in" && (apTel(a) || a.email) ? '<fieldset class="ap-q ap-dqq"><legend>Form link and documents</legend><div class="ap-chips iv-sms">'
         +(apTel(a) ? '<button type="button" class="btn phone-only" data-dq-sms>'+ic("chat")+'<span>Text them the form link</span></button>'
           +'<button type="button" class="btn wide-only" data-dq-copy>'+ic("copy")+'Copy the message to text them</button>' : '')
@@ -15449,21 +15489,57 @@ function apSetSt(a, st){ a.st=st; if(st) a.back=""; a.log.push({id:uid("l"), t:D
    in a message that can be changed once for everyone; each applicant has the list, when each was asked for and came in, and its file
    (kept in Documents › Recruitment › their name, like every other document: online, only for the account's own logins). Moved to Lead,
    the files go to their driver page and the selfie becomes their photo ---------- */
-const AP_DQ_DEF=["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", "Selfie with a solid background"];   /* (1.52.1) the CDL's front only: "we don't need the back" */
-const AP_DQ_MSG="Hi {first},\n\nThanks for talking with me. To move forward, please send:\n{list}\n\nYou can reply with photos.\n\n{company}";
+/* (2026-12-09, the owner's wording for the request: "Selfie against a plain, solid-colored background") */
+const AP_SELFIE="Selfie against a plain, solid-colored background";
+const AP_DQ_DEF=["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", AP_SELFIE];   /* (1.52.1) the CDL's front only: "we don't need the back" */
+/* (2026-12-09, the owner: "Reword the text message that goes out asking the applicants for their documents") their words: the documents to
+   have ready as a list ({list}), then their own link with what it's for ({link}) */
+const AP_DQ_MSG="Hi {first},\n\nIt was great speaking with you! To move forward with the onboarding process, please have the following ready:\n\n{list}\n\n{link}\n\nPlease let us know if you have any questions. We look forward to having you on board!\n\n{company}";
 /* (1.51.2) the background check form among the documents: a "background check" or "background form", or an authorization; never the
    selfie "with a solid background" (the owner's text had the form's link after both). form.html picks it out the same way */
 function apIsBgForm(n){ return /background\s*(check|form)|authori[sz]/i.test(String(n||"")); }
+/* (2026-12-09, the owner: "if they don't answer I want to send a quick text like this") the text after a call that wasn't answered: their
+   first name, the sender's first name ({me}: typed once in the app, never kept in the code) and the company; changed in Documents and
+   messages */
+const AP_NA_MSG="Hi {first}, this is {me} with {company}. I received your application and tried reaching out regarding our CDL-A driver position. Are you still interested? If so, please let me know a good time to connect. Thank you!";
+function apNaCfg(){ const x=setting("recruit")||{}; return {msg:String(x.naMsg||"").trim() ? String(x.naMsg) : AP_NA_MSG, me:String(x.me||"").trim()}; }
+function apNaText(a, me){
+  const c=apNaCfg(), first=String((a && a.name)||"").trim().split(/\s+/)[0]||"there", name=String(me==null ? c.me : me).trim()||"(your first name)";
+  return c.msg.replace(/\{first\}/g, ()=>first).replace(/\{me\}/g, ()=>name).replace(/\{company\}/g, ()=>coName()||"us").trim();
+}
+function apNaMe(v){ const x=settingOf("recruit"), n=String(v||"").trim().slice(0, 40); if(n && n!==x.me){ x.me=n; touch(x); save(); } return n; }
+/* sent: on a phone the text opens ready to send; on a computer it's copied. In their history either way, and on their row */
+function apNaSend(a, how, btn){
+  if(!a) return false;
+  if(!apNaCfg().me){ apNaAskMe(a, how); return false; }
+  const body=apNaText(a), t=Date.now();
+  a.naText=t; a.log.push({id:uid("l"), t:t, type:"text", text:"Texted to ask if they’re still interested"}); touch(a); save();
+  if(how==="copy") copyText(body, "text", btn);
+  else location.href="sms:"+apTel(a)+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?")+"body="+encodeURIComponent(body);
+  setTimeout(()=>{ if(hiringOn()) apRedraw(); }, 60);
+  return true;
+}
+/* the sender's first name, asked once (from a row: in a window of its own) */
+function apNaAskMe(a, how){
+  dialog({title:"Your first name for the text", ok:how==="copy" ? "Copy the text" : "Text them",
+    body:'<p>It goes at the start: “this is <b>your name</b> with '+esc(coName()||"your company")+'.” You can change it later in Documents and messages.</p>'
+      +'<label class="fld" for="na_me"><span class="fl">Your first name</span><input id="na_me" class="inp" autocomplete="given-name" maxlength="40"></label>',
+    onOk:f=>{ const v=$("#na_me", f).value.trim(); if(!v){ $("#na_me", f).focus(); return "Type your first name."; } apNaMe(v); return ()=>apNaSend(a, how); }});
+}
 function apDqCfg(){
   /* (1.52.1) SolidWave's own list, if it was saved with "CDL, front and back", reads "CDL" ("we don't need the back") */
-  const x=setting("recruit")||{}, items=(Array.isArray(x.items) ? x.items : []).map(s=>String(s||"").trim()).filter(Boolean).map(s=>ownAccount() && /^CDL,\s*front and back$/i.test(s) ? "CDL" : s);
-  /* (1.51.1) SolidWave's own account has its form's link without pasting it (signed in; other accounts paste theirs) */
-  return {items:items.length ? items : AP_DQ_DEF, subject:String(x.subject||"").trim() || "Next step: your documents", msg:String(x.msg||"").trim() ? String(x.msg) : AP_DQ_MSG,
+  /* (2026-12-09) and its selfie in the owner's new words */
+  const x=setting("recruit")||{}, items=(Array.isArray(x.items) ? x.items : []).map(s=>String(s||"").trim()).filter(Boolean)
+    .map(s=>ownAccount() && /^CDL,\s*front and back$/i.test(s) ? "CDL" : ownAccount() && /^Selfie with a solid background$/i.test(s) ? AP_SELFIE : s);
+  /* (1.51.1) SolidWave's own account has its form's link without pasting it (signed in; other accounts paste theirs). (2026-12-09) Its
+     message is the owner's new wording, unless it's been changed in the app since (msgV 2); other accounts keep a message they changed */
+  return {items:items.length ? items : AP_DQ_DEF, subject:String(x.subject||"").trim() || "Next step: your documents",
+    msg:String(x.msg||"").trim() && (+x.msgV===2 || !ownAccount()) ? String(x.msg) : AP_DQ_MSG,
     form:String(x.form||"").trim() || (CL.user && ownAccount() ? "https://solidwavelogistics.com/forms/background-check-authorization.pdf" : "")};
 }
 function apDqItems(){ const seen=new Set(); return apDqCfg().items.map(n=>({k:apQKey(n), name:n})).filter(i=>!seen.has(i.k) && !!seen.add(i.k)); }
 /* (1.52.1) "CDL, front and back" is "CDL" now: what was asked for or kept under the old name counts as the new one, once the list has it */
-const AP_DQ_WAS={"cdl, front and back":"cdl"};
+const AP_DQ_WAS={"cdl, front and back":"cdl", "selfie with a solid background":"selfie against a plain, solid-colored background"};
 function apDq(a){
   if(!a.dq || typeof a.dq!=="object" || Array.isArray(a.dq)) a.dq={};
   const q=a.dq;
@@ -15477,13 +15553,18 @@ function apDqItemOf(L, k){ return L.find(i=>i.k===k) || L.find(i=>i.k===AP_DQ_WA
 function apDqCount(a){ const q=apDq(a), L=apDqItems(); return {got:L.filter(i=>q[i.k] && q[i.k].got).length, n:L.length, asked:L.some(i=>q[i.k] && (q[i.k].req || q[i.k].got))}; }
 function apDqState(a){ const c=apDqCount(a); return !c.asked ? "none" : c.got>=c.n ? "in" : "wait"; }
 function apDqDoc(a, k){ const x=apDq(a)[k]; return x && x.doc ? docById(x.doc) : null; }
-/* the message: their first name, the documents still to come (all of them the first time), the form (its link, or attached by hand), the company */
+/* the message: their first name, the documents still to come (all of them the first time) as a list, their own link and what it's for
+   (with no link: the form's link or "attached", and to reply with photos), the company. (2026-12-09) With their link, the background form
+   isn't in the list (the link's sentence says it's signed there) unless it's all that's left. A message changed before {link} came keeps the
+   link after the list, as it was */
 function apDqText(a, link){
   const c=apDqCfg(), q=a ? apDq(a) : {}, L=apDqItems(), miss=L.filter(i=>!(q[i.k] && q[i.k].got)), items=miss.length ? miss : L;
-  const list=items.map((i, n)=>(n+1)+". "+i.name+(apIsBgForm(i.name) && !link ? (c.form ? ". The form: "+c.form : " (the form is attached)") : "")).join("\n")
-    +(link ? "\n\n"+apLinkSays(apLinkAsk(a))+"\n"+link : "");
+  const shown=link && items.some(i=>!apIsBgForm(i.name)) ? items.filter(i=>!apIsBgForm(i.name)) : items;
+  const bullets=shown.map(i=>"• "+i.name+(apIsBgForm(i.name) && !link ? (c.form ? ". The form: "+c.form : " (the form is attached)") : "")).join("\n");
+  const says=link ? apLinkSays(apLinkAsk(a)) : "", hasLink=c.msg.indexOf("{link}")>=0;
+  const list=bullets+(!hasLink && link ? "\n\n"+says+"\n"+link : ""), linkPart=link ? says+"\n\n"+link : "You can reply to this message with a photo of each.";
   const first=a ? String(a.name||"").trim().split(/\s+/)[0] : "";
-  return {subject:c.subject, body:c.msg.replace(/\{first\}/g, first||"there").replace(/\{list\}/g, list).replace(/\{company\}/g, coName()).replace(/\n{3,}/g, "\n\n").trim()+"\n"};
+  return {subject:c.subject, body:c.msg.replace(/\{first\}/g, ()=>first||"there").replace(/\{list\}/g, ()=>list).replace(/\{link\}/g, ()=>linkPart).replace(/\{company\}/g, ()=>coName()).replace(/\n{3,}/g, "\n\n").trim()+"\n"};
 }
 /* asked: each one not in yet is marked asked today, it's in their history, and (with no call-back day set) they're to call back in 2 days */
 function apDqMark(a, how){
@@ -15610,20 +15691,27 @@ function apDqTrash(list){
 /* the list and the message, changed once for everyone */
 function apDqSettings(then){
   const c=apDqCfg();
-  dialog({title:"Documents you ask for", kind:"ap-dqset", wide:true, ok:"Save", onClose:then,
+  const na=apNaCfg();
+  dialog({title:"Documents and messages", kind:"ap-dqset", wide:true, ok:"Save", onClose:then,
     body:'<label class="fld" for="dq_items"><span class="fl">The documents, one a line</span><textarea id="dq_items" name="items" class="inp" rows="6">'+esc(c.items.join("\n"))+'</textarea></label>'
       +'<label class="fld" for="dq_form"><span class="fl">Link to the background check form</span><input id="dq_form" name="form" class="inp" type="url" autocomplete="off" value="'+esc(c.form)+'" aria-describedby="dq_form_h">'
       +'<span class="fhelp" id="dq_form_h">If the form is online, its link goes in the message. If not, the message says it’s attached, and you attach it in the email.</span></label>'
       +'<label class="fld" for="dq_sub"><span class="fl">Email subject</span><input id="dq_sub" name="subject" class="inp" autocomplete="off" value="'+esc(c.subject)+'"></label>'
       +'<label class="fld" for="dq_msg"><span class="fl">The message</span><textarea id="dq_msg" name="msg" class="inp" rows="9" aria-describedby="dq_msg_h">'+esc(c.msg)+'</textarea>'
-      +'<span class="fhelp" id="dq_msg_h">{first} becomes their first name, {list} the documents still to come, {company} your company’s name.</span></label>',
+      +'<span class="fhelp" id="dq_msg_h">{first} becomes their first name, {list} the documents still to come, {link} their own link and what it’s for, {company} your company’s name.</span></label>'
+      /* (2026-12-09) the text when they don't answer */
+      +'<label class="fld" for="dq_na"><span class="fl">The text when they don’t answer</span><textarea id="dq_na" name="na" class="inp" rows="4" aria-describedby="dq_na_h">'+esc(na.msg)+'</textarea>'
+      +'<span class="fhelp" id="dq_na_h">{first} becomes their first name, {me} your first name, {company} your company’s name.</span></label>'
+      +'<label class="fld" for="dq_me"><span class="fl">Your first name, for that text</span><input id="dq_me" name="me" class="inp" autocomplete="given-name" maxlength="40" value="'+esc(na.me)+'"></label>',
     onOk:f=>{
       const E=f.elements, items=E.items.value.split(/\n+/).map(s=>s.trim()).filter(Boolean), form=E.form.value.trim();
       if(!items.length){ E.items.focus(); return "Put at least one document in the list."; }
       if(form && !/^https?:\/\/\S+$/i.test(form)){ E.form.focus(); return "A link starts with https://. Check it, or leave it empty."; }
       if(E.msg.value.indexOf("{list}")<0){ E.msg.focus(); return "Keep {list} in the message: it’s where the documents go."; }
-      const x=settingOf("recruit"); x.items=items; x.form=form; x.subject=E.subject.value.trim(); x.msg=E.msg.value.trim()===AP_DQ_MSG ? "" : E.msg.value; touch(x); save(); render();
-      return ()=>toast("Saved: the documents and the message");
+      if(!E.na.value.trim()){ E.na.focus(); return "Write the text for when they don’t answer, or put back the one that was there."; }
+      const x=settingOf("recruit"); x.items=items; x.form=form; x.subject=E.subject.value.trim(); x.msg=E.msg.value.trim()===AP_DQ_MSG ? "" : E.msg.value; x.msgV=2;
+      x.naMsg=E.na.value.trim()===AP_NA_MSG ? "" : E.na.value.trim(); x.me=E.me.value.trim().slice(0, 40); touch(x); save(); render();
+      return ()=>toast("Saved: the documents and the messages");
     }});
 }
 
@@ -15778,7 +15866,10 @@ function apLinkAsk(a){
 }
 function apLinkSays(k){
   const photos=k.items.some(n=>!apIsBgForm(n));
-  return k.form && photos ? "Fill out the background form, sign it and add your photos, all on your phone, here:" : k.form ? "Fill out the background form and sign it on your phone here:" : "Add your photos on your phone here:";
+  /* (2026-12-09) in the owner's words, for what's still to come */
+  return k.form && photos ? "Using the link below, you can upload your documents, complete and sign your background check authorization, and submit everything directly from your phone."
+    : k.form ? "Using the link below, you can complete and sign your background check authorization and submit it directly from your phone."
+    : "Using the link below, you can upload your documents and submit them directly from your phone.";
 }
 /* (1.57) fresh: a new link even when theirs is still good, the old one turned off (its page says a newer one was sent). A link replaced
    (fresh, or with under a day left) stays in lkOld, so what was sent through it still comes to them. APLK_SAVED: the last save online */
@@ -16615,6 +16706,7 @@ function apAct(a, el, ev){
     case "ap-add": apAddDialog(); break;
     case "ap-open": apShow(v); break;
     case "ap-call": if(ev) ev.preventDefault(); apCall(v); break;
+    case "ap-natext": apNaSend(apById(v), "sms"); break;
     case "ap-text": if(ev) ev.preventDefault(); if(!keepForm()) break; apSms(v); if(inDlg()){ dialog.active.close(); render(); } break;
     case "ap-email": if(ev) ev.preventDefault(); if(!keepForm()) break; apEmail(v); if(ap) apDqRedraw(ap); break;
     case "ap-driver": { if(!ap) break; if(!keepForm()) break; if(dialog.active) dialog.active.close(); const d=byId("driver", ap.driverId); save(); render(); if(d) openSheet("driver", d.id); break; }
