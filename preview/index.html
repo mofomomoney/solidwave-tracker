@@ -4133,6 +4133,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.69.2",
+    "date": "2026-12-09",
+    "notes": [
+      "Recruitment has two more filters: Awaiting documents (asked for and not all in yet, the longest waiting first) and Documents received (every one in, ready to check and move to Lead)."
+    ]
+  },
+  {
     "version": "1.69.1",
     "date": "2026-12-09",
     "notes": [
@@ -14921,8 +14928,13 @@ function apTop(){
    the filters are picked in one sheet (when they applied, the interest mark, Indeed's requirements, each screener question) ---- */
 /* (2026-12-09, the owner: "I need a called no answer filter") No answer: called, and the last call wasn't answered (no answer, or a voicemail
    left), still open */
-const AP_TABS=[["", "Open"], ["new", "Not called yet"], ["called", "Called"], ["noans", "No answer"], ["back", "Call back"], ["no", "Not hired"], ["lead", "Moved to Lead"]];
-const AP_TONE={new:"slate", called:"purple", noans:"red", back:"amber", no:"muted", lead:"green"};
+/* (2026-12-09, the owner: "Need a Awaiting Documents filter and a documents received filter") still in Recruitment: documents asked for and
+   not all in yet; and every one in (the green rows, to check, then Move to Lead) */
+const AP_TABS=[["", "Open"], ["new", "Not called yet"], ["called", "Called"], ["noans", "No answer"], ["back", "Call back"], ["docs", "Awaiting documents"], ["docsin", "Documents received"], ["no", "Not hired"], ["lead", "Moved to Lead"]];
+const AP_TONE={new:"slate", called:"purple", noans:"red", back:"amber", docs:"blue", docsin:"green", no:"muted", lead:"green"};
+/* when they were last asked for documents, and when the last one came in */
+function apDqAsked(a){ const q=apDq(a); return Math.max(0, ...Object.keys(q).map(k=>+(q[k]||{}).req||0)); }
+function apDqLastIn(a){ const q=apDq(a); return Math.max(0, ...Object.keys(q).map(k=>+(q[k]||{}).got||0)); }
 function apNoAns(a){ const l=apLast(a); return !!l && (l.res==="noanswer" || l.res==="voicemail"); }
 const AP_INT={yes:"Interested", maybe:"Maybe", no:"Not interested"};
 let APMAX=200;   /* rows shown before "Show more" */
@@ -14981,7 +14993,7 @@ function apPass(a){
   }
   return true;
 }
-function apHit(k, a){ return k==="" ? apIsOpen(a) : k==="new" ? apIsOpen(a) && !a.calls.length : k==="called" ? apIsOpen(a) && a.calls.length>0 : k==="noans" ? apIsOpen(a) && apNoAns(a) : k==="back" ? apDue(a) : a.st===k; }
+function apHit(k, a){ return k==="" ? apIsOpen(a) : k==="new" ? apIsOpen(a) && !a.calls.length : k==="called" ? apIsOpen(a) && a.calls.length>0 : k==="noans" ? apIsOpen(a) && apNoAns(a) : k==="back" ? apDue(a) : k==="docs" ? apIsOpen(a) && apDqState(a)==="wait" : k==="docsin" ? apIsOpen(a) && apDqState(a)==="in" : a.st===k; }
 function apFind(a){ const s=storeById(a.storeId); return [a.name, a.phone, fmtPhone(a.phone), phoneDigits(a.phone), a.email, a.city, a.state, a.job, a.source, s && "#"+s.num, s && s.city].join(" "); }
 /* what gets past the search, the store picked and the filters (skip: leave the store out, to count each one's) */
 function apBase(skipStore){
@@ -14995,6 +15007,8 @@ function apCmp(k){
   if(k==="new") return (a, b)=>apApplied(b).localeCompare(apApplied(a)) || nm(a, b);
   if(k==="called") return (a, b)=>last(b)-last(a) || nm(a, b);
   if(k==="noans") return (a, b)=>last(a)-last(b) || nm(a, b);   /* to try again: the longest since the last try first */
+  if(k==="docs") return (a, b)=>apDqAsked(a)-apDqAsked(b) || nm(a, b);   /* the longest waiting first */
+  if(k==="docsin") return (a, b)=>apDqLastIn(a)-apDqLastIn(b) || nm(a, b);   /* waiting longest to be checked first */
   if(k==="no" || k==="lead") return (a, b)=>(b.updated||0)-(a.updated||0) || nm(a, b);
   const g=a=>apDue(a) ? 0 : a.calls.length ? 2 : 1;
   return (a, b)=>g(a)-g(b) || (g(a)===0 ? a.back.localeCompare(b.back) : g(a)===1 ? apApplied(b).localeCompare(apApplied(a)) : last(a)-last(b)) || nm(a, b);
@@ -15018,7 +15032,7 @@ function vApTabs(){
   const base=apBase(), k=APU().tab;
   return AP_TABS.map(([v, label])=>{
     const n=base.filter(a=>apHit(v, a)).length;
-    if(!n && v!==k && (v==="noans" || v==="back" || v==="no" || v==="lead")) return "";
+    if(!n && v!==k && (v==="noans" || v==="back" || v==="docs" || v==="docsin" || v==="no" || v==="lead")) return "";
     return '<button type="button" class="ltab'+(v ? ' tone-'+AP_TONE[v] : ' all')+'" data-act="ap-tab" data-v="'+v+'" aria-pressed="'+(k===v)+'">'+esc(label)+' <b>'+n+'</b><span class="sr"> '+(n===1 ? "applicant" : "applicants")+'</span></button>';
   }).join("");
 }
