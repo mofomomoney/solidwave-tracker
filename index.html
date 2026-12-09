@@ -3844,6 +3844,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 @media (hover:hover){ .iv-x:hover{background:var(--surface-2);color:var(--danger)} }
 .iv-yn{margin:6px 0 2px}
 .iv-n{width:100%;margin-top:8px}
+.iv-d{display:block;width:100%;max-width:260px;margin-top:8px}
 .iv-add{display:flex;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--border-soft)}
 .iv-add .inp{flex:1;min-width:0}
 .iv-add .btn{flex:0 0 auto}
@@ -4134,6 +4135,15 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.69.3",
+    "date": "2026-12-09",
+    "notes": [
+      "Recruitment's first filter is called All now (it was Open): everyone still in Recruitment, called or not, in who-to-call-first order.",
+      "The \"Saving online is taking a while\" note no longer pops up after you step away from the app, for example to make a call. Only time with the app open counts.",
+      "The interview asks \"Are you okay with the schedule Monday through Saturday?\" right after the 1099 question, then \"What’s the earliest date you can start?\" with a date to pick."
+    ]
+  },
   {
     "version": "1.69.2",
     "date": "2026-12-09",
@@ -5215,7 +5225,7 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.69.2", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.69.3", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -7050,6 +7060,18 @@ function applyRemote(){
   if(anyFlow && fixStages()) save();
   if(n){ render(); if(sheet.open){ if(byId(sheet.type, sheet.id)) refreshSheet(); else closeSheet(); } }
 }
+/* online for a while and still not in: say so once (it's kept here, and goes up when the app next opens if not before).
+   (2026-12-09, the owner's phone showed it during a call) only time with the app on screen counts: leaving it, to make a call say, stops the
+   clock (the phone pauses the app and its connection), and coming back or coming back online starts it over, since the connection takes a
+   moment to return. A save going through starts it over too. New saves don't, so a stuck connection is still noticed. */
+function slowWatch(again){
+  if(again || CL.writing<=0 || document.hidden){ clearTimeout(CL.slowT); CL.slowT=0; }
+  if(CL.slowT || CL.slowSaid || CL.writing<=0 || document.hidden) return;
+  CL.slowT=setTimeout(()=>{ CL.slowT=0;
+    if(CL.writing>0 && navigator.onLine && !document.hidden && !CL.slowSaid){ CL.slowSaid=true; toast("Saving online is taking a while. Your changes are kept on this "+(PHONE.matches ? "phone" : "computer")+" and go online the next time the app opens, if not before.", {long:true}); } }, 20000);
+}
+document.addEventListener("visibilitychange", ()=>slowWatch(true));
+addEventListener("online", ()=>slowWatch(true));
 /* send what changed here: each changed item, photo, or the company name */
 function cloudFlush(){
   saveView();
@@ -7074,11 +7096,9 @@ function cloudFlush(){
       else if(o.k==="photo-del") b.delete(at("photos", o.id));
       else b.set(at("meta", "app"), {company:o.company, at:FB.serverTimestamp()});
     });
-    CL.writing++; cloudStatus();
-    /* online for a while and still not in: say so once (it's kept here, and goes up when the app next opens if not before) */
-    const slow=setTimeout(()=>{ if(navigator.onLine && !CL.slowSaid){ CL.slowSaid=true; toast("Saving online is taking a while. Your changes are kept on this "+(PHONE.matches ? "phone" : "computer")+" and go online the next time the app opens, if not before.", {long:true}); } }, 20000);
-    b.commit().then(()=>{ clearTimeout(slow); CL.writing--; outboxDone(part); if(CL.error && !CL.writing){ CL.error=""; } oopsOk("sync"); cloudStatus(); },
-      err=>{ clearTimeout(slow); CL.writing--;
+    CL.writing++; cloudStatus(); slowWatch(false);
+    b.commit().then(()=>{ CL.writing--; slowWatch(true); outboxDone(part); if(CL.error && !CL.writing){ CL.error=""; } oopsOk("sync"); cloudStatus(); },
+      err=>{ CL.writing--; slowWatch(true);
         /* (1.66) not saved online: these go again with the next save, and in a minute on their own (they're kept on this device meanwhile) */
         part.forEach(o=>{ if(o.k==="rec" || o.k==="rec-del") CL.shadow.set(o.id, "(not sent)"); else if(o.k==="photo" || o.k==="photo-del") CL.photoShadow.delete(o.id); else CL.metaShadow=null; });
         clearTimeout(CL.again); CL.again=setTimeout(()=>{ if(CL.error) cloudFlush(); }, 60000);
@@ -14715,7 +14735,7 @@ function apTop(){
    left), still open */
 /* (2026-12-09, the owner: "Need a Awaiting Documents filter and a documents received filter") still in Recruitment: documents asked for and
    not all in yet; and every one in (the green rows, to check, then Move to Lead) */
-const AP_TABS=[["", "Open"], ["new", "Not called yet"], ["called", "Called"], ["noans", "No answer"], ["back", "Call back"], ["docs", "Awaiting documents"], ["docsin", "Documents received"], ["no", "Not hired"], ["lead", "Moved to Lead"]];
+const AP_TABS=[["", "All"], ["new", "Not called yet"], ["called", "Called"], ["noans", "No answer"], ["back", "Call back"], ["docs", "Awaiting documents"], ["docsin", "Documents received"], ["no", "Not hired"], ["lead", "Moved to Lead"]];
 const AP_TONE={new:"slate", called:"purple", noans:"red", back:"amber", docs:"blue", docsin:"green", no:"muted", lead:"green"};
 /* when they were last asked for documents, and when the last one came in */
 function apDqAsked(a){ const q=apDq(a); return Math.max(0, ...Object.keys(q).map(k=>+(q[k]||{}).req||0)); }
@@ -15133,20 +15153,33 @@ function apPending(){
    talk to them ... And I should be able to add more whenever. These questions need to be hidden behind a start interview button (blue white
    text style like we do)") the interview: the account's own questions (setting "interview"), else these. A yes-or-no question gets Yes and
    No and a box for details; the rest a box for their answer. Answers keep as they're given (on the applicant: iv.ans, by question) ---- */
+/* (2026-12-09, the owner: "After the 1099 question in the interview ask if they're okay with the schedule Monday through Saturday. Also add a
+   date select with the question stating the earliest they can start") q8 and q9; q9 is answered with a date ("date", the third item) */
 const AP_IV_DEF=[["q1", "Do you have a CDL A license?"], ["q2", "How long have you been driving commercial?"], ["q3", "Are you okay with a 1099?"],
+  ["q8", "Are you okay with the schedule Monday through Saturday?"], ["q9", "What’s the earliest date you can start?", "date"],
   ["q4", "Do you have a criminal background?"], ["q5", "How many years forklift certified? Moffett experience?"], ["q6", "Are you okay with delivering to New York?"],
   ["q7", "Is your medical DOT current?"]];
+/* SolidWave's delivering to New York and its Monday-to-Saturday schedule are its own; another company starts without them */
+const AP_IV_OWN=new Set(["q6", "q8"]);
+/* a list kept before q8 and q9 (no v): on SolidWave's they go in after the 1099 question until the list is next changed (taking one off then keeps it off) */
+const AP_IV_V=2;
+function apIvKind(id, k){ const d=AP_IV_DEF.find(x=>x[0]===id); return k==="date" || (!k && d && d[2]==="date") ? "date" : ""; }
 function apIvQs(){
   const x=setting("interview");
-  if(x && Array.isArray(x.qs)) return x.qs.filter(q=>q && q.id && String(q.q||"").trim()).map(q=>({id:String(q.id), q:String(q.q).trim()}));
-  /* SolidWave's delivering to New York is its own; another company starts without it */
-  return AP_IV_DEF.filter(d=>d[0]!=="q6" || ownAccount()).map(d=>({id:d[0], q:d[1]}));
+  if(x && Array.isArray(x.qs)){
+    const qs=x.qs.filter(q=>q && q.id && String(q.q||"").trim()).map(q=>({id:String(q.id), q:String(q.q).trim(), k:apIvKind(String(q.id), q.k)}));
+    if(+x.v>=AP_IV_V || !ownAccount()) return qs;
+    const add=AP_IV_DEF.filter(d=>(d[0]==="q8" || d[0]==="q9") && !qs.some(q=>q.id===d[0])).map(d=>({id:d[0], q:d[1], k:d[2]||""})), at=qs.findIndex(q=>q.id==="q3");
+    return at<0 ? qs.concat(add) : qs.slice(0, at+1).concat(add, qs.slice(at+1));
+  }
+  return AP_IV_DEF.filter(d=>!AP_IV_OWN.has(d[0]) || ownAccount()).map(d=>({id:d[0], q:d[1], k:d[2]||""}));
 }
-function apIvSetQs(list){ const x=settingOf("interview"); x.qs=list.map(q=>({id:q.id, q:q.q})); touch(x); }
+function apIvSetQs(list){ const x=settingOf("interview"); x.qs=list.map(q=>q.k ? {id:q.id, q:q.q, k:q.k} : {id:q.id, q:q.q}); x.v=AP_IV_V; touch(x); }
+function apIvISO(d){ return /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) ? String(d) : ""; }
 function apIvYN(q){ return /^(do|does|did|are|is|was|were|have|has|had|can|could|will|would|should)\b/i.test(String(q||"").trim()); }
 function apIv(a){ if(!a.iv || typeof a.iv!=="object" || Array.isArray(a.iv)) a.iv={}; if(!a.iv.ans || typeof a.iv.ans!=="object" || Array.isArray(a.iv.ans)) a.iv.ans={}; return a.iv; }
-function apIvHas(x){ return !!x && (x.v==="yes" || x.v==="no" || !!String(x.note||"").trim()); }
-function apIvSay(x){ return [x.v==="yes" ? "Yes" : x.v==="no" ? "No" : "", String(x.note||"").trim()].filter(Boolean).join(" · "); }
+function apIvHas(x){ return !!x && (x.v==="yes" || x.v==="no" || !!apIvISO(x.d) || !!String(x.note||"").trim()); }
+function apIvSay(x){ const d=apIvISO(x.d); return [x.v==="yes" ? "Yes" : x.v==="no" ? "No" : "", d ? fmtDay(d, {weekday:"short", month:"short", day:"numeric", year:"numeric"}) : "", String(x.note||"").trim()].filter(Boolean).join(" · "); }
 /* their answers, the questions asked now first, then any to a question taken off since */
 function apIvRows(a){
   const ans=(a.iv && a.iv.ans) || {}, qs=apIvQs(), ids=new Set(qs.map(q=>q.id));
@@ -15156,10 +15189,11 @@ function apIvCount(a){ const ans=(a.iv && a.iv.ans) || {}; return apIvQs().filte
 /* the interview in the call's window: behind Start interview, its questions, and + Add question */
 function apIvHTML(a, open){
   const qs=apIvQs(), ans=apIv(a).ans, n=apIvCount(a);
-  const row=q=>{ const x=ans[q.id]||{}, yn=apIvYN(q.q), nm="iv_"+q.id;
+  const row=q=>{ const x=ans[q.id]||{}, dt=q.k==="date", yn=!dt && apIvYN(q.q), nm="iv_"+q.id;
     return '<li class="iv-q"><div class="iv-h"><span class="iv-t" id="ivt_'+esc(q.id)+'">'+esc(q.q)+'</span><button type="button" class="iv-x" data-iv-del="'+esc(q.id)+'" aria-label="'+esc("Take the question off: "+q.q)+'" title="Take the question off">'+ic("x")+'</button></div>'
-      +(yn ? '<div class="ap-chips iv-yn" role="radiogroup" aria-labelledby="ivt_'+esc(q.id)+'">'+[["yes", "Yes"], ["no", "No"]].map(o=>'<label class="ap-chip"><input type="radio" name="'+nm+'" value="'+o[0]+'" data-iv-v="'+esc(q.id)+'"'+(x.v===o[0] ? ' checked' : '')+'><span>'+o[1]+'</span></label>').join("")+'</div>' : '')
-      +'<input class="inp iv-n" data-iv-n="'+esc(q.id)+'" value="'+esc(x.note||"")+'" placeholder="'+(yn ? "Details, if any" : "Their answer")+'" aria-label="'+esc((yn ? "Details: " : "Their answer: ")+q.q)+'" autocomplete="off"></li>'; };
+      +(dt ? '<input type="date" class="inp iv-d" data-iv-d="'+esc(q.id)+'" value="'+esc(apIvISO(x.d))+'" aria-labelledby="ivt_'+esc(q.id)+'"></li>' :
+      (yn ? '<div class="ap-chips iv-yn" role="radiogroup" aria-labelledby="ivt_'+esc(q.id)+'">'+[["yes", "Yes"], ["no", "No"]].map(o=>'<label class="ap-chip"><input type="radio" name="'+nm+'" value="'+o[0]+'" data-iv-v="'+esc(q.id)+'"'+(x.v===o[0] ? ' checked' : '')+'><span>'+o[1]+'</span></label>').join("")+'</div>' : '')
+      +'<input class="inp iv-n" data-iv-n="'+esc(q.id)+'" value="'+esc(x.note||"")+'" placeholder="'+(yn ? "Details, if any" : "Their answer")+'" aria-label="'+esc((yn ? "Details: " : "Their answer: ")+q.q)+'" autocomplete="off"></li>'); };
   return '<div class="iv" id="apIv">'
     +(open ? '' : '<button type="button" class="btn primary iv-go" data-iv-go>'+ic("chat")+esc(n ? "Continue the interview ("+n+" of "+qs.length+" answered)" : "Start interview")+'</button>')
     +'<div class="iv-b"'+(open ? '' : ' hidden')+'><h3 class="iv-hd">Interview</h3><ol class="iv-l">'+qs.map(row).join("")+'</ol>'
@@ -15170,7 +15204,7 @@ function apIvHTML(a, open){
 function apIvWire(f, a){
   const redraw=()=>{ const el=$("#apIv", f); if(el) el.outerHTML=apIvHTML(a, true); };
   const keep=(id, patch)=>{ const q=apIvQs().find(x=>x.id===id), iv=apIv(a), x=iv.ans[id]=Object.assign(iv.ans[id]||{}, patch, {q:q ? q.q : (iv.ans[id]||{}).q||"", t:Date.now()}); iv.at=Date.now(); touch(a); save(); return x; };
-  f.addEventListener("change", ev=>{ const t=ev.target; if(t && t.dataset && t.dataset.ivV) keep(t.dataset.ivV, {v:t.value}); });
+  f.addEventListener("change", ev=>{ const t=ev.target; if(t && t.dataset && t.dataset.ivV) keep(t.dataset.ivV, {v:t.value}); else if(t && t.dataset && t.dataset.ivD) keep(t.dataset.ivD, {d:apIvISO(t.value)}); });
   f.addEventListener("input", ev=>{ const t=ev.target; if(t && t.dataset && t.dataset.ivN) keep(t.dataset.ivN, {note:t.value}); });
   f.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target && ev.target.id==="apIvNew"){ ev.preventDefault(); const b=$("[data-iv-add]", f); if(b) b.click(); } });
   f.addEventListener("click", ev=>{
