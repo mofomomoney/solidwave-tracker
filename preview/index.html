@@ -2603,7 +2603,10 @@ button.td-t{min-height:26px}
 /* (1.69) the lock: above everything; what's behind it isn't shown at all */
 .lock-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);overflow:auto}
 .lock-screen[hidden]{display:none}
-body.locked > :not(#lock){visibility:hidden}
+/* (1.69.4) its own class: "locked" also stops the page scrolling under a store's window or a document's preview, and with this rule on
+   it those showed as a blank screen */
+body.pin-locked{overflow:hidden}
+body.pin-locked > :not(#lock){visibility:hidden}
 .lock-card h1{display:flex;align-items:center;gap:8px}
 .lock-card h1 svg.i{width:22px;height:22px}
 .lock-pin{font-size:22px;letter-spacing:.35em;text-align:center}
@@ -4133,6 +4136,14 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.69.4",
+    "date": "2026-12-09",
+    "notes": [
+      "Opening a document, like a signed background form, or a driver's, store's or truck's page showed a blank screen after the last update. They open again.",
+      "The documents text has a line under the link: \"If you can't tap the link, reply to this text and it will work.\" An iPhone won't let someone tap a link from a number they haven't saved until they reply. It's only in texts, not emails."
+    ]
+  },
   {
     "version": "1.69.3",
     "date": "2026-12-09",
@@ -6978,13 +6989,13 @@ async function lockTry(pin){
 }
 function lockNow(){
   if(LOCK.on || !lockActive()) return;
-  LOCK.on=true; document.body.classList.add("locked");
+  LOCK.on=true; document.body.classList.add("pin-locked");
   [...document.body.children].forEach(el=>{ if(el.id==="lock") return; LOCK.inert.set(el, !!el.inert); el.inert=true; });
   lockDraw();
 }
 function lockOpen(){
   if(!LOCK.on) return;
-  LOCK.on=false; LOCK.last=Date.now(); document.body.classList.remove("locked");
+  LOCK.on=false; LOCK.last=Date.now(); document.body.classList.remove("pin-locked");
   LOCK.inert.forEach((v, el)=>{ el.inert=v; }); LOCK.inert.clear();
   const l=$("#lock"); l.hidden=true; l.innerHTML="";
 }
@@ -15454,7 +15465,7 @@ function apAsk(a, n, back, ivOpen){
         /* (1.59, the owner: "from that same popup there should be a button where I can text them the form link and document request") */
         const sms=ev.target.closest("[data-dq-sms]"), cp=ev.target.closest("[data-dq-copy]"), said=$("#apDqSaid", f);
         if(sms){ apDqSend(a, "text"); if(said) said.textContent="Texted just now. Their link is in the message."; sms.lastChild.textContent="Text it again"; }
-        if(cp){ const link=apLink(a), m2=apDqText(a, link); apDqMark(a, "text"); save(); copyText(m2.body, "message", cp); if(said) said.textContent="Copied: paste it in a text to them."; }
+        if(cp){ const link=apLink(a), m2=apDqText(a, link, true); apDqMark(a, "text"); save(); copyText(m2.body, "message", cp); if(said) said.textContent="Copied: paste it in a text to them."; }
         const nas=ev.target.closest("[data-na-sms]"), nac=ev.target.closest("[data-na-copy]");
         if(nas || nac){
           const me=$("#ap_me", f); if(me){ if(!me.value.trim()){ me.focus(); const p=$("#apNaSay", f); if(p) p.textContent="Type your first name first: it goes at the start of the text."; return; } apNaMe(me.value); }
@@ -15605,12 +15616,16 @@ function apDqDoc(a, k){ const x=apDq(a)[k]; return x && x.doc ? docById(x.doc) :
    (with no link: the form's link or "attached", and to reply with photos), the company. (2026-12-09) With their link, the background form
    isn't in the list (the link's sentence says it's signed there) unless it's all that's left. A message changed before {link} came keeps the
    link after the list, as it was */
-function apDqText(a, link){
+/* (2026-12-09) an applicant couldn't tap the link: an iPhone turns links off in an iMessage from a number that isn't saved, until they reply
+   or save it (the owner sees a link either way). The owner said yes to this line under the link, in texts only (sms: a text, not the email) */
+const AP_TAP_NOTE="If you can't tap the link, reply to this text and it will work.";
+function apDqText(a, link, sms){
   const c=apDqCfg(), q=a ? apDq(a) : {}, L=apDqItems(), miss=L.filter(i=>!(q[i.k] && q[i.k].got)), items=miss.length ? miss : L;
   const shown=link && items.some(i=>!apIsBgForm(i.name)) ? items.filter(i=>!apIsBgForm(i.name)) : items;
   const bullets=shown.map(i=>"• "+i.name+(apIsBgForm(i.name) && !link ? (c.form ? ". The form: "+c.form : " (the form is attached)") : "")).join("\n");
   const says=link ? apLinkSays(apLinkAsk(a)) : "", hasLink=c.msg.indexOf("{link}")>=0;
-  const list=bullets+(!hasLink && link ? "\n\n"+says+"\n"+link : ""), linkPart=link ? says+"\n\n"+link : "You can reply to this message with a photo of each.";
+  const tap=link && sms ? "\n\n"+AP_TAP_NOTE : "";
+  const list=bullets+(!hasLink && link ? "\n\n"+says+"\n"+link+tap : ""), linkPart=link ? says+"\n\n"+link+tap : "You can reply to this message with a photo of each.";
   const first=a ? String(a.name||"").trim().split(/\s+/)[0] : "";
   return {subject:c.subject, body:c.msg.replace(/\{first\}/g, ()=>first||"there").replace(/\{list\}/g, ()=>list).replace(/\{link\}/g, ()=>linkPart).replace(/\{company\}/g, ()=>coName()).replace(/\n{3,}/g, "\n\n").trim()+"\n"};
 }
@@ -15624,7 +15639,7 @@ function apDqMark(a, how){
 function apDqSend(a, how){
   if(!a) return;
   if(apDqCount(a).got>=apDqCount(a).n){ toast("You have all of "+a.name+"’s documents already. Untick one to ask for it again.", {long:true}); return; }
-  const link=apLink(a), m=apDqText(a, link), tel=apTel(a);
+  const link=apLink(a), m=apDqText(a, link, how==="text"), tel=apTel(a);
   if(how==="text"){
     if(!tel){ toast("There’s no phone number for "+a.name+"."); return; }
     apDqMark(a, "text"); save();
