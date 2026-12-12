@@ -1202,17 +1202,102 @@ button.dop-t{width:100%;text-align:left;touch-action:manipulation}
   .dlg.opinv .inv-save .pm-i{min-height:44px}
 }
 #ivPaper{border-radius:8px;box-shadow:0 2px 12px rgba(10,20,40,.10)}
-/* Operations › Settlements: each company's statements next to what was billed (since 1.26) */
+/* a table that can be wider than the page scrolls on its own (Operations › Tolls' weeks) */
 .op-stw{overflow-x:auto;border-radius:var(--radius-lg)}
-.op-st{min-width:1060px}
-.op-st .r{grid-template-columns:104px 116px minmax(118px,1fr) 100px 88px 80px 98px 104px minmax(230px,1.7fr);gap:10px;min-height:56px}
-.op-st .r.h{min-height:38px}
-.op-st button.r{font:inherit;cursor:pointer}
-@media (hover:hover){ .op-st button.r:hover{background:var(--surface-2)} }
-.op-st .r .stc{font-size:14px;line-height:1.4;padding:6px 0;white-space:normal}
-.op-st .r .stc b{font-weight:700}
-.op-st .ok{color:var(--green)} .op-st .over{color:var(--amber)} .op-st .bad{color:var(--danger)} .op-st .due{color:var(--text-dim)}
-.op-st .r.sel{background:var(--danger-soft)}
+/* (2026-12-12, the owner's picture) Settlements: its title, the filters with Upload statement and Enter manually, three figures, a strip for
+   each week with alarms, and the weeks' table with each one's status */
+.sl-hd{display:flex;flex-direction:column;gap:4px}
+.sl-ttl{font:700 28px/1.15 var(--sans);color:var(--text)}
+.sl-sub{font-size:15px;color:var(--text-dim)}
+.mw-bar:has(.sl-acts){gap:12px}
+.mw-bar:has(.sl-acts) .lp-btn{min-height:40px;border-radius:9px}
+.mw-bar:has(.sl-acts) .lp-k::after{content:":"}
+.mw-bar .sl-acts{display:flex;gap:10px;margin-left:auto}
+.mw-bar .sl-acts .btn{min-height:42px;padding:0 18px;font-size:15px}
+.sl-ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sl-k{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i l" "i v" "i s";column-gap:18px;align-content:start;padding:18px 22px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.sl-ki{grid-area:i;align-self:start;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:var(--tone-soft);color:var(--tone)}
+.sl-ki svg.i{width:22px;height:22px}
+.sl-k h3{grid-area:l;font:700 17px/1.3 var(--sans);color:var(--text)}
+.sl-k b{grid-area:v;font:700 30px/1.25 var(--sans);color:var(--text);font-variant-numeric:tabular-nums}
+.sl-k small{grid-area:s;font-size:14.5px;line-height:1.4;color:var(--text-dim)}
+.sl-al{display:flex;align-items:center;gap:18px;padding:14px 16px 14px 18px;border:1px solid color-mix(in srgb,var(--danger) 55%,transparent);border-radius:12px;background:var(--danger-soft)}
+.sl-ai{align-self:stretch;display:grid;place-items:center;padding-right:18px;border-right:1px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--danger)}
+.sl-ai svg.i{width:30px;height:30px}
+.sl-am{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sl-ar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px}
+.sl-an{padding-right:18px;border-right:1px solid color-mix(in srgb,var(--danger) 35%,transparent);font:700 17px/1.35 var(--sans);color:var(--text)}
+.sl-aa{font:700 24px/1.2 var(--sans);color:var(--danger);font-variant-numeric:tabular-nums}
+.sl-ad{font-size:15px;color:var(--text-dim)}
+.sl-ab{flex:0 0 auto;display:flex;align-items:center;gap:10px}
+.sl-ab .btn{min-height:42px;padding:0 16px;font-size:15px;background:transparent}
+.sl-ab .btn.icon{width:42px;padding:0}
+.sl-h2{margin-top:4px;font:700 22px/1.3 var(--sans);color:var(--text)}
+.sl-tw{border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-x:auto}
+.sl-t{min-width:1100px}
+.sl-t .r{display:grid;grid-template-columns:104px 88px minmax(112px,1fr) minmax(96px,1fr) minmax(86px,.9fr) minmax(86px,.9fr) minmax(104px,1fr) minmax(124px,1.1fr) 150px 18px;
+  align-items:center;gap:12px;width:100%;min-height:48px;padding:0 18px 0 22px;border:0;border-bottom:1px solid var(--border-soft);background:none;font:inherit;font-size:15px;color:var(--text);text-align:left}
+.sl-t .r:last-child{border-bottom:0}
+.sl-t .r.h{min-height:44px;background:var(--header-bg);font-size:14px;font-weight:600;color:var(--text-dim)}
+.sl-t button.r{cursor:pointer}
+@media (hover:hover){ .sl-t button.r:hover{background:var(--surface-2)} .sl-t button.r.al:hover{background:color-mix(in srgb,var(--danger) 22%,var(--surface))} }
+.sl-t .r.al{background:var(--danger-soft)}
+.sl-t .c-meta,.sl-t .c-mon{display:contents}
+.sl-t .n{text-align:right;font-variant-numeric:tabular-nums}
+.sl-t .c-wk b,.sl-t .c-net b{font-weight:700}
+.sl-t .c-rt{white-space:nowrap}
+.sl-t .sl-pw{display:none}
+.sl-t .c-go{display:grid;place-items:center;color:var(--text-muted)}
+.sl-t .c-go svg.i{width:18px;height:18px}
+.sl-na{color:var(--text-muted)}
+.sl-b{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border:1px solid color-mix(in srgb,var(--tone) 50%,transparent);border-radius:7px;background:var(--tone-soft);color:var(--tone);font:600 13.5px var(--sans);white-space:nowrap}
+.sl-none{padding:14px 22px}
+.sl-leg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;font-size:14px;color:var(--text-dim)}
+.sl-leg i{display:inline-grid;place-items:center;min-width:34px;height:24px;margin-right:8px;border:1px solid var(--border);border-radius:6px;font-style:normal;font-weight:700;color:var(--text)}
+.sl-leg .op-drop{padding:0;border:0}
+@media (max-width:760px){
+  .sl-hd{display:none}
+  .mw-bar .sl-acts{order:-1;flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;margin-left:0}
+  .mw-bar .sl-acts .btn{min-height:44px;padding:0 10px}
+  .sl-ks{grid-template-columns:1fr;gap:10px}
+  .sl-k{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i l v" "i s s";column-gap:14px;align-items:center;padding:12px 14px}
+  .sl-ki{width:40px;height:40px}
+  .sl-ki svg.i{width:20px;height:20px}
+  .sl-k h3{font-size:16px}
+  .sl-k b{font-size:21px;text-align:right}
+  .sl-k small{font-size:13.5px}
+  .sl-al{flex-wrap:wrap;align-items:flex-start;gap:10px 12px;padding:14px}
+  .sl-ai{align-self:flex-start;padding:2px 0 0;border-right:0}
+  .sl-ai svg.i{width:24px;height:24px}
+  .sl-am{flex:1 1 0}
+  .sl-ar{gap:2px 12px}
+  .sl-an{flex:1 1 100%;padding-right:0;border-right:0;font-size:16px}
+  .sl-aa{font-size:20px}
+  .sl-ad{font-size:14px}
+  .sl-ab{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+  .sl-ab .btn{min-height:44px;padding:0 8px;white-space:normal;line-height:1.2}
+  .sl-ab .btn:not(.icon) svg.i{display:none}
+  .sl-ab .btn.icon{width:44px}
+  .sl-h2{font-size:19px}
+  .sl-tw{overflow:hidden}
+  .sl-t{min-width:0}
+  .sl-t .r.h{display:none}
+  .sl-t .r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"wk net" "meta st" "mon mon";gap:4px 12px;min-height:0;padding:12px 14px}
+  .sl-t .c-wk{grid-area:wk;font-size:16px}
+  .sl-t .c-net{grid-area:net;font-size:16px}
+  .sl-t .c-meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:0 6px;font-size:13.5px;color:var(--text-dim)}
+  .sl-t .c-pay::before{content:"Pay "}
+  .sl-t .c-rt::before{content:"·";margin-right:6px}
+  .sl-t .sl-pw{display:inline}
+  .sl-t .c-st{grid-area:st;justify-self:end}
+  .sl-t .c-mon{grid-area:mon;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--border-soft)}
+  .sl-t .c-mon > span{text-align:left;font-size:13px;line-height:1.3}
+  .sl-t .c-mon > span::before{display:block;font-size:12px;color:var(--text-muted)}
+  .sl-t .c-gr::before{content:"Gross"} .sl-t .c-fee::before{content:"Fee"} .sl-t .c-es::before{content:"Escrow"} .sl-t .c-dd::before{content:"Deductions"}
+  .sl-t .r.est .c-mon{display:none}
+  .sl-t .c-go{display:none}
+  .sl-leg{gap:6px 18px;font-size:13px}
+}
 /* Operations › Tolls: each tag's week day by day, a tag's tolls, every week (since 1.26) */
 .zp-gw{overflow-x:auto}
 .zp-g{display:grid;grid-template-columns:minmax(220px,1.3fr) repeat(6,minmax(84px,1fr)) 60px 112px;gap:10px;align-items:center;min-height:60px;min-width:980px;padding:6px 16px;border-top:1px solid var(--border-soft);font-size:15px;color:var(--text)}
@@ -1286,7 +1371,7 @@ button.zp-l{font:inherit;cursor:pointer}
 /* settlement checks, disputes and money back (1.39) */
 /* the Settlements tab's checks and disputes (since 1.39): statuses always have their icon and words, never color alone */
 .rx-seg{align-self:flex-start;max-width:100%}
-.rx-seg .seg-b{min-height:34px;padding:0 14px;font-size:14px}
+.rx-seg .seg-b{min-height:40px;padding:0 22px;font-size:15px}
 .rx-seg .tcnt{margin-left:4px}
 .rx-seg .seg-b[aria-pressed="true"] .tcnt{background:var(--surface);color:var(--accent-strong)}
 .rx-q{width:220px;height:34px}
@@ -3574,7 +3659,6 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
 .rx-cash .rx-add{min-height:34px;padding:0 13px 0 11px;border-radius:17px}
 .rx-cash .rx-kt,.rx-sheet .rx-kt,.rx-cash .rx-nx{min-height:0;padding:0;gap:0;border:0;border-radius:0;background:none;color:inherit;text-align:left}
 .rx-sheet .rx-row small .warn{font-style:normal;color:var(--amber)}
-.op-st .stc .nw{white-space:nowrap}
 .rx-go{flex:0 0 auto;width:15px;height:15px;opacity:.75}
 .rx-cash .rx-big{display:block;width:100%;margin-top:10px}
 .rx-cash .rx-big > span{display:inline-flex;align-items:center;gap:4px;font:500 14.5px/1.2 var(--sans);color:var(--bo-hero-t)}
@@ -3615,6 +3699,7 @@ body:has(.bo-cash) .top .acts [data-act="mn-in"],body:has(.bo-cash) .top .acts [
 @media (hover:hover){ .rx-cash .rx-kt:hover,.rx-sheet .rx-kt:hover{background:none} .rx-cash .rx-big:hover > span{color:#fff} .rx-sheet .rx-row:hover > span,.rx-sheet .rx-pf:hover > span,.rx-sheet .rx-rf:hover > span{color:var(--accent-strong)} }
 /* the top bar's own Add a statement steps aside while the band's shows */
 body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
+body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 /* (1.66) a week's expected settlement, as the owner's picture: where it is, the title with Enter statement, the expected deposit in the navy
    band with the gross, the deductions and the routes under it, Earnings and Deductions side by side (one under the other below 900 wide) */
 .xs{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1200px}
@@ -4136,6 +4221,13 @@ body:has(.rx-cash) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.70.0",
+    "date": "2026-12-12",
+    "notes": [
+      "Settlements › Statements has the new look from your picture: Net settlements, Escrow held and Deductions at the top, a red strip for a week with a problem (Review and Mark settled), and each week's status as a tag: In progress, Expected, to review or Reconciled. On a phone each week fits on the screen."
+    ]
+  },
   {
     "version": "1.69.4",
     "date": "2026-12-09",
@@ -10548,6 +10640,15 @@ function pmItems(v){
   if(p[0]==="folder"){
     const f=folderById(p[1]); if(!f) return "";
     return pmItem("folder-rename", f.id, "edit", "Rename")+pmItem("folder-move", f.id, "folder", "Move to…")+pmItem("folder-del", f.id, "trash", "Delete", true);
+  }
+  /* (2026-12-12) a week's alarm strip on Settlements › Statements: each alarm said to be fine, the days they didn't pay, an email */
+  if(p[0]==="stal"){
+    const st=S.settlements.find(x=>x.id===p.slice(1).join(":")); if(!st) return "";
+    const pk=payerKey(st.payer), A=stAlarms(pk, st.mon, stmts(pk, st.mon)), it=(act, attrs, icon, label)=>'<button type="button" role="menuitem" class="pm-i" data-act="'+act+'" '+attrs+' tabindex="-1">'+ic(icon)+esc(label)+'</button>';
+    const ok=A.filter(a=>a.k!=="short");
+    return ok.map(a=>it("st-ok", 'data-v="'+esc(st.id)+'" data-k="'+esc(a.k)+'"', "check", ok.length>1 ? "It’s fine: "+lowFirst(a.t || a.head) : "It’s fine")).join("")
+      +(A.some(a=>a.k==="short") ? it("st-unpaid", 'data-v="'+esc(st.mon)+'" data-p="'+esc(pk)+'"', "calendar", "Pick the days they didn’t pay") : "")
+      +it("st-email", 'data-v="'+esc(st.id)+'"', "mail", "Write "+payerName(pk)+" an email about "+(A.length>1 ? "them" : "it"));
   }
   return "";
 }
@@ -20321,37 +20422,38 @@ function stIssues(pk, mon, list, except){
   const out=[], s=stmtSum(list), others=stmts(pk).filter(x=>x.mon!==mon && x.id!==except), fuelOf=x=>/fuel\s*surcharge/i.test(x.detail||"");
   /* no fuel surcharge on it, from a company whose statements have paid one, when it lists what it paid */
   if(s.gross>0 && !list.some(fuelOf) && list.some(x=>String(x.detail||"").trim() || x.file) && others.some(fuelOf))
-    out.push({k:"fuel", head:"no fuel surcharge", text:"No fuel surcharge on it.", mail:"There’s no fuel surcharge on it."});
+    out.push({k:"fuel", head:"no fuel surcharge", text:"No fuel surcharge on it.", mail:"There’s no fuel surcharge on it.", t:"No fuel surcharge", amt:null, d:"Earlier statements had one"});
   /* a truck, trailer or Moffett taken out twice: on it twice, or a truck's week already taken out on another statement */
   const seen=new Map();
   stLines(list).forEach(l=>{ const o=stTakeKey(l); if(!o) return; const e=seen.get(o.k); if(e) e.n++; else seen.set(o.k, Object.assign(o, {n:1})); });
   seen.forEach(o=>{
-    if(o.n>1){ out.push({k:"twice:"+o.k, head:(o.truck ? "truck "+o.truck : "something")+" taken out twice", text:stTakeWords(o)+" is on it twice.", mail:stTakeWords(o)+" is on it twice."}); return; }
+    if(o.n>1){ out.push({k:"twice:"+o.k, head:(o.truck ? "truck "+o.truck : "something")+" taken out twice", text:stTakeWords(o)+" is on it twice.", mail:stTakeWords(o)+" is on it twice.", t:"Taken out twice", amt:null, d:stTakeWords(o)}); return; }
     if(!o.truck || !o.we) return;
     const prev=others.find(x=>stLines([x]).some(l=>{ const p=stTakeKey(l); return !!p && p.k===o.k; })); if(!prev) return;
     const pw=fmtDay(prev.weekEnd || addDays(prev.mon, 5), {month:"short", day:"numeric"}), where=prev.no ? "statement "+prev.no+" (week ending "+pw+")" : "the statement for the week ending "+pw;
-    out.push({k:"again:"+o.k, head:"truck "+o.truck+" taken out again", text:stTakeWords(o)+" was already taken out on "+where+".", mail:stTakeWords(o)+" was already taken out on "+where+"."});
+    out.push({k:"again:"+o.k, head:"truck "+o.truck+" taken out again", text:stTakeWords(o)+" was already taken out on "+where+".", mail:stTakeWords(o)+" was already taken out on "+where+".", t:"Taken out again", amt:null, d:stTakeWords(o)+", already on "+where});
   });
   /* more taken out than the trucks and trailers it takes out come to in a week */
   const items=stTakenItems(pk, mon), dl=stDays(list), wkN=dl ? Math.max(1, ...dl.map(x=>parseISO(x.from) && parseISO(x.to) ? Math.round((dayDiff(x.from, x.to)+1)/7) : 1)) : 1, forTr=dl ? zp2(dl.reduce((n, x)=>n+sumA((x.took||[]).filter(t=>tookKind(t.t)==="trucks")), 0)) : s.other;
   const agreed=Math.round(items.reduce((n, x)=>n+x.wk, 0)*100)/100, agreedAll=Math.round(agreed*wkN*100)/100, forWks=wkN>1 ? ", "+money2(agreedAll)+" for its "+wkN+" weeks" : "";
   if(items.length && forTr>agreedAll+1){ const d=forTr-agreedAll;
     out.push({k:"taken", head:money2(d)+" more for trucks", text:"It took out "+money2(forTr)+" for trucks and trailers. You agreed to "+money2(agreed)+" a week ("+items.map(x=>x.label+" "+money2(x.wk)).join(", ")+")"+forWks+": "+money2(d)+" more.",
-      mail:"It took out "+money2(forTr)+" for trucks and trailers. We agreed to "+money2(agreed)+" a week"+forWks+"."}); }
+      mail:"It took out "+money2(forTr)+" for trucks and trailers. We agreed to "+money2(agreed)+" a week"+forWks+".", t:"Equipment overcharge", amt:d, d:"Charged "+money2(forTr)+" · Agreed "+money2(agreedAll)}); }
   /* a charge listed with its numbers (an invoice, a claim, an authorization): on it twice, or already taken out on an earlier statement */
   list.forEach(x=>(Array.isArray(x.took) ? x.took : []).forEach((t, i)=>{ const k=tookKey(t); if(!k) return;
-    if(x.took.findIndex(z=>tookKey(z)===k)<i){ out.push({k:"twice:"+k, head:money2(t.a)+" taken out twice", text:"“"+t.t+"” ("+money2(t.a)+") is on it twice.", mail:"“"+t.t+"” ("+money2(t.a)+") is on it twice."}); return; }
+    if(x.took.findIndex(z=>tookKey(z)===k)<i){ out.push({k:"twice:"+k, head:money2(t.a)+" taken out twice", text:"“"+t.t+"” ("+money2(t.a)+") is on it twice.", mail:"“"+t.t+"” ("+money2(t.a)+") is on it twice.", t:"Taken out twice", amt:t.a, d:"“"+t.t+"”"}); return; }
     const prev=others.find(y=>!(x.grp && y.grp===x.grp) && (y.paid||y.mon)<(x.paid||x.mon) && (Array.isArray(y.took) ? y.took : []).some(z=>tookKey(z)===k)); if(!prev) return;
-    const was="“"+t.t+"” ("+money2(t.a)+") was already taken out on "+(prev.no ? "statement "+prev.no : "the statement for "+stFor(prev))+"."; out.push({k:"again:"+k, head:money2(t.a)+" taken out again", text:was, mail:was}); }));
+    const on=prev.no ? "statement "+prev.no : "the statement for "+stFor(prev), was="“"+t.t+"” ("+money2(t.a)+") was already taken out on "+on+".";
+    out.push({k:"again:"+k, head:money2(t.a)+" taken out again", text:was, mail:was, t:"Taken out again", amt:t.a, d:"“"+t.t+"”, already on "+on}); }));
   /* a fee or escrow over what the company's other statements took */
   const pc=v=>(Math.round(v*10000)/100)+"%", fr=stUsual(others.filter(x=>num(x.gross)>0 && num(x.fee)>0).map(x=>num(x.fee)/(num(x.gross)-num(x.tollOut))), 0.0001), pg=s.gross-s.tollOut;
   if(fr && pg>0 && s.fee>fr*pg+1){ const d=s.fee-fr*pg;
     out.push({k:"fee", head:"admin fee "+money2(d)+" more", text:"The admin fee is "+money2(s.fee)+", "+pc(s.fee/pg)+" of the gross. It’s usually "+pc(fr)+" ("+money2(fr*pg)+"): "+money2(d)+" more.",
-      mail:"The admin fee is "+money2(s.fee)+" ("+pc(s.fee/pg)+" of the gross). It’s usually "+pc(fr)+"."}); }
+      mail:"The admin fee is "+money2(s.fee)+" ("+pc(s.fee/pg)+" of the gross). It’s usually "+pc(fr)+".", t:"Admin fee higher than usual", amt:d, d:"Charged "+money2(s.fee)+" · Usual "+money2(fr*pg)}); }
   const nT=list.reduce((n, x)=>n+num(x.trucks), 0), er=stUsual(others.filter(x=>num(x.trucks)>0 && num(x.escrow)>0).map(x=>num(x.escrow)/num(x.trucks)), 0.01);
   if(er && nT>0 && s.escrow>er*nT+1){ const d=s.escrow-er*nT;
     out.push({k:"escrow", head:"escrow "+money2(d)+" more", text:"Escrow is "+money2(s.escrow)+" for "+plural(nT, "uncovered truck")+". It’s usually "+money2(er)+" a truck: "+money2(d)+" more.",
-      mail:"Escrow is "+money2(s.escrow)+" for "+plural(nT, "uncovered truck")+". It’s usually "+money2(er)+" a truck."}); }
+      mail:"Escrow is "+money2(s.escrow)+" for "+plural(nT, "uncovered truck")+". It’s usually "+money2(er)+" a truck.", t:"More escrow than usual", amt:d, d:"Held "+money2(s.escrow)+" · Usual "+money2(er*nT)}); }
   return out;
 }
 /* a week's alarms still open: short of the routes run first, then the rest less the ones said to be fine; none once
@@ -20359,7 +20461,9 @@ function stIssues(pk, mon, list, except){
 function stAlarms(pk, mon, list){
   if(!list || !list.length || list.some(x=>x.settled)) return [];
   const ok=new Set([].concat(...list.map(x=>Array.isArray(x.ok) ? x.ok : []))), out=[], ck=stCheck(pk, mon, list);
-  if(ck.short){ const r=byStop(pk) ? 0 : stRate(pk, addDays(mon, 5)), n=inRoutes(-ck.adj, r); out.push({k:"short", head:n ? plural(n, "route")+" not paid" : money2(-ck.adj)+" short", text:"", mail:""}); }
+  if(ck.short){ const r=byStop(pk) ? 0 : stRate(pk, addDays(mon, 5)), n=inRoutes(-ck.adj, r), b=billedOf(pk, mon, list), s=stmtSum(list);
+    out.push({k:"short", head:n ? plural(n, "route")+" not paid" : money2(-ck.adj)+" short", text:"", mail:"", t:n ? capFirst(plural(n, "route"))+" not paid" : "Base pay short", amt:-ck.adj,
+      d:"Ran "+(b.routes ? plural(b.routes, "route")+", " : "")+money2(b.amt)+" · Paid "+money2(s.gross-s.tolls)}); }
   return out.concat(stIssues(pk, mon, list, "").filter(a=>!ok.has(a.k)));
 }
 /* the alarms still open on the last two months' statements, every company: the Settlements tab's count */
@@ -20425,26 +20529,94 @@ function stLateDialog(key, pk){
       return ()=>toast(u.name+" "+fmtDay(iso, {month:"short", day:"numeric"})+": "+(v==="never" ? "they won’t pay it" : "paid on the week ending "+fmtDay(addDays(v, 5), {month:"short", day:"numeric"})), {undo:()=>restore(before)});
     }});
 }
-/* a week's alarms, in one red band: short of the routes run (with the days), then each of the rest with "It's fine" */
-function stBand(pk, w){
+/* ---------- (2026-12-12, the owner's picture: "CHANGE SETTLEMENTS SCREEN TO THIS") Settlements › Statements: the title, three figures, a strip
+   for each week with alarms, and the weeks in one table, each with its status in a word or two. The same numbers and buttons as before:
+   a week's own words (what its check says) are on its row when the pointer is on it, and on its check ---------- */
+function rxHead(pk){
+  const who=rxPk()==="*" ? "each company’s" : pk ? payerName(pk)+"’s" : "your";
+  return '<div class="sl-hd"><h2 class="sl-ttl">Settlements</h2><p class="sl-sub">'+esc("Track and reconcile "+who+" weekly statements")+'</p></div>';
+}
+function rxDropWords(pk){
+  return "Drop "+(pk && pk!=="*" ? payerName(pk)+"’s" : "a")+" statement PDF anywhere here"+(pk==="*" || /maersk/i.test(pk) || stmts(pk).some(x=>String(x.detail||"").trim() || stDays([x])) ? ", and it’s read for you" : ": the app reads the layouts it knows, and you type in the rest");
+}
+function slKpi(tone, icon, label, big, sub){
+  return '<div class="sl-k"><span class="sl-ki tone-'+tone+'" aria-hidden="true">'+ic(icon)+'</span><h3>'+esc(label)+'</h3><b>'+esc(big)+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</div>';
+}
+/* a week's alarms as one strip: what each is, its amount, and what was charged next to what was agreed; Review (its dispute when there's
+   one, else its check at the first alarm) and Mark settled (saying what it writes off); It's fine, the days they didn't pay and an email
+   are under ⋯ */
+const SL_ROWK={short:"base", taken:"ded", fee:"fee", escrow:"escrow", fuel:"miles"};
+function slRowKey(k){ return SL_ROWK[k] || (/^(twice|again):/.test(k) ? "dup:"+k : ""); }
+function slAlarm(pk, w){
   const A=stAlarms(pk, w.mon, w.list); if(!A.length) return "";
-  const name=payerName(pk), s0=stmtSum(w.list), s=Object.assign({}, s0, {gross:s0.gross-s0.tolls}), b=billedOf(pk, w.mon, w.list), r=byStop(pk) ? 0 : stRate(pk, addDays(w.mon, 5)), sh=A.some(a=>a.k==="short"), id=w.list[0].id, C=stCompare(pk, w.list);
-  const ck=sh ? stCheck(pk, w.mon, w.list) : {}, n=sh ? inRoutes(-(ck.adj||0), r) : 0, wkEnd=w.list[0].weekEnd || addDays(w.mon, 5), woNow=sh ? Math.max(0, zp2(stShy(pk, w.mon, w.list)-rcShort(pk, w.mon, 0, true))) : 0;
-  let li="";
-  if(sh && C) li+=C.rows.filter(o=>o.st==="short").map(o=>'<li class="x">'+ic("xCircle")+'<span><b>'+esc(o.name)+'</b>, '+money2(-o.df)+' short. '+esc(offWords(o))+'.</span></li>').join("");
-  else if(sh){
-    const inv=invoiceRec(pk, w.mon), lines=inv && inv.lines && inv.lines.length ? inv.lines : invoiceLines(pk, w.mon).lines;
-    /* later weeks paid over the routes run: maybe these, paid late */
-    const over=[...new Set(stmts(pk).filter(x=>x.mon>w.mon).map(x=>x.mon))].reduce((t, m)=>{ const l=stmts(pk, m), bb=billedOf(pk, m, l), ls=stmtSum(l), d=bb.amt ? ls.gross-ls.tolls-bb.amt : 0; return t+(d>0 ? d : 0); }, 0);
-    li+='<li class="x">'+ic("xCircle")+'<span>You ran '+(lines.length ? lines.map(l=>'<b>'+esc(fmtDay(l.date)+" "+l.driver)+'</b>'+(l.routes>1 ? " (2 routes)" : "")).join(", ")+': ' : '')+(b.routes ? plural(b.routes, "route")+', ' : '')+money2(b.amt)+'. '+esc(name)+' paid '+money2(s.gross)+(inRoutes(s.gross, r) ? ' ('+plural(inRoutes(s.gross, r), "route")+')' : '')+'.'+(b.amt && !n ? esc((x=>x ? " "+x+"." : "")(baseShort(w.list.map(y=>y.detail).join(" | "), s.gross, b.amt))) : '')+'</span></li>'
-      +(over>=1 ? '<li class="w">'+ic("alert")+'<span>Later statements came in '+money2(over)+' over the routes you ran, so they may have paid '+(n===1 ? "it" : "these")+' late. Their statements don’t list routes, so ask them to show which.</span></li>' : '');
-  }
-  li+=A.filter(a=>a.k!=="short").map(a=>'<li class="x">'+ic("alert")+'<span>'+esc(a.text)+' <button type="button" class="hlink" data-act="st-ok" data-v="'+esc(id)+'" data-k="'+esc(a.k)+'">It’s fine</button></span></li>').join("");
-  const head=A.length>1 ? plural(A.length, "alarm") : sh ? (n ? plural(n, "route")+" not on "+name+"’s statement" : money2(-(ck.adj||0))+" short") : capFirst(A[0].head);
-  return '<section class="ovb red mw-diff op-band"><div class="ovb-h"><span class="ovb-i" aria-hidden="true">'+ic("alert")+'</span><h3>'+esc("Week ending "+fmtDay(wkEnd, {month:"short", day:"numeric"})+": "+head)+'</h3></div><ul>'+li
-    +'</ul><div class="acts"><button type="button" class="btn sm" data-act="st-email" data-v="'+id+'">'+ic("mail")+'Write '+esc(name)+' an email about '+(A.length>1 ? "them" : "it")+'</button>'
-    +(sh ? '<button type="button" class="btn sm" data-act="st-unpaid" data-v="'+w.mon+'" data-p="'+esc(pk)+'">'+ic("check")+'Pick the days they didn’t pay</button>' : '')
-    +'<button type="button" class="btn sm" data-act="st-settled" data-v="'+id+'">'+ic("check")+(woNow>=1 ? 'Mark it settled: write off '+esc(money2(woNow)) : 'Mark it settled')+'</button></div></section>';
+  const x0=w.list[0], U=rcUnitOf(x0), end=fmtDay(x0.weekEnd || addDays(w.mon, 5), {month:"short", day:"numeric"});
+  const ds=S.disputes.filter(d=>d.unit===U.key && dpLive(d).open), wo=A.some(a=>a.k==="short") ? Math.max(0, zp2(stShy(pk, w.mon, w.list)-rcShort(pk, w.mon, 0, true))) : 0;
+  const lines=A.map(a=>'<p class="sl-ar"><b class="sl-an">'+esc((a.t || capFirst(a.head))+" · "+end)+'</b>'+(a.amt!=null && a.amt>=0.005 ? '<b class="sl-aa">'+esc(money2(a.amt))+'</b>' : '')
+    +(a.d ? '<span class="sl-ad">'+esc(a.d)+'</span>' : '')+'</p>').join("");
+  const rev=ds.length===1 ? '<button type="button" class="btn" data-act="rx-dp" data-v="'+esc(ds[0].id)+'">'+ic("external")+'Review dispute</button>'
+    : '<button type="button" class="btn" data-act="rx-open" data-v="'+esc(U.key)+'" data-k="'+esc(slRowKey(A[0].k))+'">'+ic("external")+(ds.length ? "Review disputes" : "Review")+'</button>';
+  return '<section class="sl-al" aria-label="'+esc("Week ending "+end+": "+(A.length>1 ? plural(A.length, "alarm") : (A[0].t || A[0].head)))+'">'
+    +'<span class="sl-ai" aria-hidden="true">'+ic("alert")+'</span><div class="sl-am">'+lines+'</div><div class="sl-ab">'+rev
+    +'<button type="button" class="btn" data-act="st-settled" data-v="'+esc(x0.id)+'">'+ic("check")+esc(wo>=1 ? "Mark settled: write off "+money2(wo) : "Mark settled")+'</button>'
+    +'<span class="pm"><button type="button" class="btn icon" data-act="pm" data-v="stal:'+esc(x0.id)+'" aria-haspopup="menu" aria-expanded="false" aria-label="'+esc("More for the week ending "+end)+'" title="More">'+ic("dots")+'</button></span></div></section>';
+}
+/* a week's status in a word or two: a statement's check (how many things on it are still to review, its deposit not seen in the bank
+   counted; settled; its deposit not due yet), or a week without a statement yet */
+function slBadge(tone, t){ return '<span class="sl-b tone-'+tone+'">'+esc(t)+'</span>'; }
+function slStatus(w, A, o){
+  if(w.list){ const R=rcCheck(rcUnitOf(w.list[0])); if(R.settled) return slBadge("slate", "Settled");
+    const bk=R.rows.find(r=>r.k==="bank"), n=Math.max(R.nOwe+R.nMay+R.nChk+(bk && (bk.st==="maybe" || bk.st==="check") ? 1 : 0), (A||[]).length);
+    return n ? slBadge("red", n+" to review") : bk && bk.st==="due" ? slBadge("blue", "Awaiting deposit") : slBadge("green", "Reconciled"); }
+  const t0=todayISO();
+  return o.hand ? slBadge("slate", "Paid by hand") : w.mon===mondayOf(t0) ? slBadge("blue", "In progress") : o.due && o.due<t0 ? slBadge("red", "Late") : o.ex ? slBadge("blue", "Expected") : slBadge("slate", "No routes marked");
+}
+/* what a row said before, in words: on its row when the pointer is on it */
+function slPlain(html){ const t=document.createElement("textarea"); t.innerHTML=String(html||"").replace(/<[^>]+>/g, ""); return t.value.replace(/\s+/g, " ").trim(); }
+function vRxList(pk, h){
+  const u0=OU(), today=todayISO(), name=payerName(pk), all=stmts(pk), s=stmtSum(all), W0=stWeeks(pk), F=rxFlt(), uk=new Set(F.us.map(U=>U.key));
+  /* the weeks picked above: a statement's when its check is, one with none yet when nothing but the time is picked */
+  const W=W0.filter(w=>w.list ? uk.has(rcUnitKeyOf(w.list[0])) && rxStIs(rcCheck(rcUnitOf(w.list[0])), u0.sst) : !F.tk && !F.dr && !u0.sst && rxInPeriod(addDays(w.mon, 5), F.per));
+  const billed=W0.filter(w=>w.list).reduce((n, w)=>n+billedOf(pk, w.mon, w.list).amt, 0), held=Math.max(0, esLedger(pk).held)/100;
+  const eq=!!stmtTaken(all) || S.trucks.some(t=>sameCo((t.cost||{}).takenBy, name) || sameCo(t.vendor, name)) || S.trailers.some(x=>sameCo(x.takenBy, name) || sameCo(x.vendor, name));
+  h+='<div class="sl-ks">'
+    +slKpi("green", "download", "Net settlements", usd(s.net), [plural(stPays(pk).length, "statement"), billed ? usd(billed)+" in routes" : ""].filter(Boolean).join(" · "))
+    +slKpi("amber", "lock", "Escrow held", usd(held), held>0 ? "Not counted as spent" : "None held")
+    +slKpi("red", "upload", "Deductions", usd(s.fee+s.other), [s.fee ? "Fees "+money2(s.fee) : "", s.other<0 ? "Added "+money2(-s.other) : s.other ? (eq ? "Equipment " : "Other ")+money2(s.other) : ""].filter(Boolean).join(" · "))+'</div>';
+  h+=stTermsHint(pk)+stUnpaidBand(pk);
+  W.forEach(w=>{ if(w.list) h+=slAlarm(pk, w); });
+  const dash='<span class="sl-na">—</span>', neg=n=>n>0 ? "−"+money2(n) : n<0 ? "+"+money2(-n) : "", sd=d=>fmtDay(d, {month:"short", day:"numeric"});
+  const cell=(cls, v)=>'<span class="'+cls+'">'+(v ? esc(v) : dash)+'</span>', go='<span class="c-go" aria-hidden="true">'+ic("chevR")+'</span>';
+  const meta=(pay, b)=>'<span class="c-meta">'+cell("c-pay", pay)+'<span class="c-rt">'+(b.amt ? (b.routes ? b.routes+'<span class="sl-pw"> '+(b.routes===1 ? "route" : "routes")+'</span> · ' : '')+esc(usd(b.amt)) : dash)+'</span></span>';
+  const row=w=>{
+    const l=w.list, b=billedOf(pk, w.mon, l||[]), end=l && l[0].weekEnd ? l[0].weekEnd : addDays(w.mon, 5);
+    if(l){
+      const x=stmtSum(l), A=stAlarms(pk, w.mon, l), ck=stCheck(pk, w.mon, l), ex=A.filter(a=>a.k!=="short");
+      let words=ck.html;
+      if(ex.length) words+=' · '+esc(ex.length===1 ? capFirst(ex[0].head) : plural(ex.length, "alarm"));
+      { const gb=givenBack(l); if(gb.unsaid) words+=' · '+esc(money2(gb.unsaid)+" added, not said what for"); }
+      if(l[0].grp){ const g=stGroup(l[0]), o=g.filter(y=>y.mon!==w.mon); if(o.length) words+=' · '+esc("one deposit of "+money2(stmtSum(g).net)+" with the week ending "+niceList(o.map(y=>fmtDay(y.weekEnd, {month:"short", day:"numeric"})))); }
+      words=slPlain(words+rxRowNote(rcCheck(rcUnitOf(l[0]))));
+      return '<button type="button" class="r'+(A.length ? " al" : "")+'" data-act="rx-open" data-v="'+esc(rcUnitKeyOf(l[0]))+'" title="'+esc(words)+'" aria-label="'+esc("Week ending "+fmtDay(end)+": "+words+". Open its check")+'">'
+        +'<span class="c-wk"><b>'+esc(sd(end))+'</b></span>'+meta(l[0].paid ? sd(l[0].paid) : "", b)
+        +'<span class="c-mon">'+cell("c-gr n", money2(x.gross-x.tollOut))+cell("c-fee n", neg(x.fee))+cell("c-es n", neg(x.escrow))+cell("c-dd n", neg(x.other))+'</span>'
+        +'<span class="c-net n"><b>'+esc(money2(x.net))+'</b></span><span class="c-st">'+slStatus(w, A)+'</span>'+go+'</button>';
+    }
+    /* a week with no statement yet: still going, paid by hand, past its pay day, or what's coming (what it should come to: the routes run,
+       the company's rules, your trucks and escrow, and its earlier statements for the rest) */
+    const due=w.it ? w.it.date : "", cur=w.mon===mondayOf(today), late=due && due<today, hand=w.it && w.it.paid>0;
+    const E=b.amt ? exSettle(pk, w.mon, []) : null, ex=E && !E.none, abt=ex ? (E.est ? "About " : "")+rcM(E.net) : "";
+    const words=cur ? "This week, still going"+(abt ? ": "+lowFirst(abt)+" so far" : "") : hand ? "Paid "+money2(w.it.paid)+", put in by hand: no statement yet"
+      : late ? "Not paid yet: it was due "+fmtDay(due)+(abt ? ", "+lowFirst(abt)+" expected" : "")+". Add its statement when it comes"
+      : abt ? abt+" coming"+(due ? " "+longDay(due) : "")+", after the fee, escrow and what they take out" : "No routes marked yet: mark the days in the Week tab";
+    return '<button type="button" class="r est" data-act="'+(ex ? "rx-exp" : "st-type")+'" data-v="'+esc(ex ? pk+"|"+w.mon : w.mon)+'" title="'+esc(words)+'" aria-label="'+esc("Week ending "+fmtDay(end)+": "+words+(ex ? ". See what it should come to" : ". Put in its statement"))+'">'
+      +'<span class="c-wk"><b>'+esc(sd(end))+'</b></span>'+meta(due ? sd(due) : "", b)
+      +'<span class="c-mon">'+cell("c-gr n", "")+cell("c-fee n", "")+cell("c-es n", "")+cell("c-dd n", "")+'</span>'
+      +'<span class="c-net n"><b>'+(hand ? esc(money2(w.it.paid)) : ex ? esc("~"+rcM(E.net)) : dash)+'</b></span><span class="c-st">'+slStatus(w, null, {due:due, hand:hand, ex:ex})+'</span>'+go+'</button>';
+  };
+  h+='<h2 class="sl-h2" id="slWT">Weekly statements</h2><div class="sl-tw"><div class="sl-t" role="table" aria-labelledby="slWT"><div class="r h"><span>Week ending</span><span>Pay date</span><span>Routes</span>'
+    +'<span class="n">Gross</span><span class="n">Fee</span><span class="n">Escrow</span><span class="n">Deductions</span><span class="n">Net settlement</span><span>Reconciliation</span><span></span></div>'
+    +(W.length ? W.map(row).join("") : '<p class="op-none sl-none">'+(W0.length ? "No weeks for what’s picked above." : "No weeks yet.")+'</p>')+'</div></div>';
+  return h+'<div class="sl-leg"><span><i>~</i>= Estimated (not yet reported)</span><span><i>—</i>= Not reported / not applicable</span><span class="op-drop">'+ic("upload")+esc(rxDropWords(pk))+'</span></div>';
 }
 /* the statements show when a company really pays: offered when its terms (Financials › Pay days) say otherwise */
 function stTermsHint(pk){
@@ -20455,57 +20627,19 @@ function stTermsHint(pk){
     +'<button type="button" class="hlink" data-act="st-terms" data-v="'+esc(pk)+'">Use what the statements show</button></p>';
 }
 function vOpsSettle(){
-  const pk=stPayer(), today=todayISO(), u0=OU();
+  const pk=stPayer(), u0=OU();
   if(u0.sid && !rcUnitByKey(u0.sid)) u0.sid=""; if(u0.did && !S.disputes.some(x=>x.id===u0.did)) u0.did="";
   if(u0.sid) return rxSeg()+vRxAudit(rcUnitByKey(u0.sid));
   if(u0.did) return rxSeg()+vRxDispute(S.disputes.find(x=>x.id===u0.did));
   if(u0.xw){ const p=u0.xw.split("|"); if(p.length===2 && parseISO(p[1]) && payerNames().some(x=>x[0]===p[0])) return rxSeg()+vRxExpected(p[0], p[1]); u0.xw=""; }
   let h=opsBar();
-  { const sv=pk || S.disputes.length || S.escrows.length ? rxView() : "list"; if(sv!=="list") return rxSeg()+(sv==="disp" ? h+vRxDisputes() : sv==="terms" ? h+vRxTerms() : sv==="esc" ? h+vRxEscrow() : vRxOver(h)); if(pk || S.disputes.length) h=rxSeg()+h; }
+  { const sv=pk || S.disputes.length || S.escrows.length ? rxView() : "list"; if(sv!=="list") return rxHead(pk)+rxSeg()+(sv==="disp" ? h+vRxDisputes() : sv==="terms" ? h+vRxTerms() : sv==="esc" ? h+vRxEscrow() : vRxOver(h)); if(pk || S.disputes.length) h=rxSeg()+h; }
+  /* (2026-12-12, the owner's picture) Settlements' title over each view */
+  h=rxHead(pk)+h;
   if(!pk) return h+'<div class="board-hint">'+ic("note")+'<span><b>No statements yet.</b> When a company pays you, add its statement here: drop its PDF on this page and it’s read for you. Each one is checked against the routes you ran, and Financials counts it.</span>'
     +'<button type="button" class="btn sm" data-act="st-add">'+ic("upload")+'Add a statement</button></div>';
-  const name=payerName(pk), all=stmts(pk), s=stmtSum(all), W0=stWeeks(pk), rate=feeRate(pk), F=rxFlt(), uk=new Set(F.us.map(U=>U.key));
-  /* the weeks picked above: a statement's when its check is, one with none yet when nothing but the time is picked */
-  const W=W0.filter(w=>w.list ? uk.has(rcUnitKeyOf(w.list[0])) && rxStIs(rcCheck(rcUnitOf(w.list[0])), u0.sst) : !F.tk && !F.dr && !u0.sst && rxInPeriod(addDays(w.mon, 5), F.per));
-  const billed=W0.filter(w=>w.list).reduce((n, w)=>n+billedOf(pk, w.mon, w.list).amt, 0);
-  const tr=all.filter(x=>num(x.trucks)>0 && num(x.escrow)>0).sort((a, b)=>b.mon.localeCompare(a.mon))[0], per=tr ? num(tr.escrow)/num(tr.trucks) : 0, tk=stmtTaken(all);
-  h+='<div class="mw-heads">'
-    +mnHead("green", "download", "Net settlements", usd(s.net), "from "+plural(stPays(pk).length, "statement"), billed ? usd(billed)+" for the routes you ran those weeks" : "", "")
-    +mnHead("amber", "lock", "Held by "+name, usd(Math.max(0, esLedger(pk).held)/100), "escrow"+(per ? ", "+usd(per)+" an uncovered truck a week" : ""), esLedger(pk).held>0 ? "Not counted as spent" : "", "")
-    +mnHead("red", "upload", "Taken out", usd(s.fee+s.other), s.fee ? (rate ? (Math.round(rate*10000)/100)+"% " : "")+"fee "+money2(s.fee) : "", s.other<0 ? "Added: "+money2(-s.other) : s.other ? esc(tk ? capFirst(tk) : "Trucks and trailers")+": "+money2(s.other) : "", "")
-    +'</div>';
-  h+=stTermsHint(pk)+stUnpaidBand(pk);
-  W.forEach(w=>{ if(w.list) h+=stBand(pk, w); });
-  const row=w=>{
-    const l=w.list, b=billedOf(pk, w.mon, l||[]), end=l && l[0].weekEnd ? l[0].weekEnd : addDays(w.mon, 5), bt=b.amt ? (b.routes ? plural(b.routes, "route")+" · " : "")+money2(b.amt) : "–";
-    if(l){
-      const x=stmtSum(l), ck=stCheck(pk, w.mon, l), neg=n=>n>0 ? "−"+money2(n) : n<0 ? "+"+money2(-n) : "–", A=stAlarms(pk, w.mon, l), ex=A.filter(a=>a.k!=="short");
-      if(ex.length) ck.html+=' · <b class="bad">'+esc(ex.length===1 ? capFirst(ex[0].head) : plural(ex.length, "alarm"))+'</b>';
-      { const gb=givenBack(l); if(gb.unsaid) ck.html+=' · <b class="due">'+esc(money2(gb.unsaid)+" added, not said what for")+'</b>'; }
-      if(l[0].grp){ const g=stGroup(l[0]), o=g.filter(y=>y.mon!==w.mon); if(o.length) ck.html+=' · '+esc("one deposit of "+money2(stmtSum(g).net)+" with the week ending "+niceList(o.map(y=>fmtDay(y.weekEnd, {month:"short", day:"numeric"})))); }
-      ck.html+=rxRowNote(rcCheck(rcUnitOf(l[0])));
-      return '<button type="button" class="r'+(A.length ? " sel" : "")+'" data-act="rx-open" data-v="'+esc(rcUnitKeyOf(l[0]))+'" aria-label="'+esc("Week ending "+fmtDay(end)+": open its check")+'"><span><b>'+esc(fmtDay(end, {month:"short", day:"numeric"}))+'</b></span>'
-        +'<span class="dim">'+esc(l[0].paid ? fmtDay(l[0].paid) : "–")+'</span><span>'+esc(bt)+'</span><span class="c">'+money2(x.gross-x.tollOut)+'</span><span class="c dim">'+neg(x.fee)+'</span><span class="c dim">'+neg(x.escrow)+'</span>'
-        +'<span class="c dim">'+neg(x.other)+'</span><span class="c wk">'+money2(x.net)+'</span><span class="stc">'+stNoSplit(ck.html)+'</span></button>';
-    }
-    /* a week with no statement yet: still going, paid by hand, past its pay day, or what's coming */
-    const due=w.it ? w.it.date : "", cur=w.mon===mondayOf(today), late=due && due<today, hand=w.it && w.it.paid>0;
-    /* (1.40) what it should come to: the routes run, the company's rules, your trucks and escrow, and its earlier statements for the rest */
-    const E=b.amt ? exSettle(pk, w.mon, []) : null, ex=E && !E.none, abt=ex ? (E.est ? "About " : "")+rcM(E.net) : "";
-    const ck=cur ? ["due", "This week, still going"+(abt ? ": "+lowFirst(abt)+" so far" : "")] : hand ? ["due", "Paid "+money2(w.it.paid)+", put in by hand: no statement yet"]
-      : late ? ["bad", "Not paid yet: it was due "+fmtDay(due)+(abt ? ", "+lowFirst(abt)+" expected" : "")+". Add its statement when it comes"]
-      : abt ? ["due", abt+" coming"+(due ? " "+longDay(due) : "")+", after the fee, escrow and what they take out"] : ["due", "No routes marked yet: mark the days in the Week tab"];
-    return '<button type="button" class="r" data-act="'+(ex ? "rx-exp" : "st-type")+'" data-v="'+esc(ex ? pk+"|"+w.mon : w.mon)+'" aria-label="'+esc("Week ending "+fmtDay(end)+(ex ? ": what it should come to" : ": put in its statement"))+'"><span><b>'+esc(fmtDay(end, {month:"short", day:"numeric"}))+'</b></span>'
-      +'<span class="dim">'+esc(due ? (late ? "Was due " : "Due ")+fmtDay(due) : "–")+'</span><span>'+esc(bt)+'</span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c">'+(hand ? money2(w.it.paid) : "")+'</span>'
-      +'<span class="stc"><span class="'+ck[0]+'">'+stNoSplit(esc(ck[1]))+'</span></span></button>';
-  };
-  h+='<div class="op-stw"><div class="mw-t op-st" role="table" aria-label="Statements"><div class="r h"><span>Week ending</span><span>Pay date (reported)</span><span>Routes you ran</span><span class="c">Gross</span><span class="c">Fee</span><span class="c">Escrow</span><span class="c">Taken out</span><span class="c">Net</span><span>Check</span></div>'
-    +(W.length ? W.map(row).join("") : '<p class="op-none" style="padding:12px 16px">'+(W0.length ? "No weeks for what’s picked above." : "No weeks yet.")+'</p>')+'</div></div>';
-  return h+'<p class="op-meta">Click a week to open its check, or to see what it should come to. Financials counts each statement: the gross as money in, the fee and what was taken out as money out, and escrow as held.'+(all.some(x=>stDays([x])) ? ' One that lists each store’s days can have all your stores or just one: each line goes to the store in that city, or the one you pick in its window.' : '')+'</p>';
+  return vRxList(pk, h);
 }
-/* (1.64, the owner, 2026-12-08: "Fix it", of the readability check's amount split over two lines in the Check column, its minus sign on
-   one line and its dollars on the next) an amount in a check's words stays on one line. Only the words between tags are touched */
-function stNoSplit(html){ return String(html).replace(/(^|>)([^<]+)/g, (m, a, t)=>a+t.replace(/[−+]?\$[\d,]+(?:\.\d\d)?/g, w=>'<span class="nw">'+w+'</span>')); }
 /* ---------- a statement taken back out (1.38.1, the owner, 2026-12-02: "Can I remove a settlement I've uploaded and it will remove what was added just in
    case they get corrected or I upload the wrong one?"): its numbers (both weeks of one that pays two), its PDF (to the Trash), the stores it added that
    nothing's on, the company when it came in with it and nothing else is theirs, and the days marked as not paid on it. What it took the place of comes
@@ -21574,13 +21708,16 @@ function rxBar(){
     if(f.all.length>1) h+=listPicker("operiod", "Period", [["","All time"],["4w","Last 4 weeks"],["13w","Last 13 weeks"],["year","This year"]].map(x=>({v:x[0], name:x[1], n:cnt(x[0])})).concat(ms.map(m=>({v:m, name:rxMonth(m), n:cnt(m)}))), f.per);
     const to=rxRelOpts(f.inP, "truck", "All trucks"), dr=rxRelOpts(f.inP, "driver", "All drivers");
     if(to.length>2) h+=listPicker("otruck", "Truck", to, f.tk); if(dr.length>2) h+=listPicker("odrv", "Driver", dr, f.dr);
-    if(v==="list") h+=listPicker("ostat", "Show", RX_SST.map(x=>({v:x[0], name:x[1], n:f.us.filter(U=>rxStIs(rcCheck(U), x[0])).length})), u.sst);
+    if(v==="list") h+=listPicker("ostat", "Status", RX_SST.map(x=>({v:x[0], name:x[1], n:f.us.filter(U=>rxStIs(rcCheck(U), x[0])).length})), u.sst);
   }
   if(v==="disp"){ const ds=S.disputes.filter(d=>pk==="*" || payerKey(d.payer)===pk);
     h+=listPicker("odst", "Show", RX_SF.map(x=>({v:x[0], name:x[1], n:ds.filter(d=>rxDpIs(d, x[0])).length})).concat(DP_ST.map(x=>({v:x[0], name:x[1], n:ds.filter(d=>rxDpIs(d, x[0])).length})).filter(o=>o.n)), u.sf)
       +'<input type="search" id="rxq" class="inp rx-q" placeholder="Search disputes" aria-label="Search disputes" value="'+esc(u.sq)+'">'; }
-  if(v==="over" || v==="list") h+='<span class="op-drop">'+ic("upload")+esc("Drop "+(pk && pk!=="*" ? payerName(pk)+"’s" : "a")+" statement PDF anywhere here"+(pk==="*" || /maersk/i.test(pk) || stmts(pk).some(x=>String(x.detail||"").trim() || stDays([x])) ? ", and it’s read for you" : ": the app reads the layouts it knows, and you type in the rest"))+'</span>'
-    +'<button type="button" class="hlink" data-act="st-type" data-v="">Or type one in</button>';
+  if(v==="over") h+='<span class="op-drop">'+ic("upload")+esc(rxDropWords(pk))+'</span><button type="button" class="hlink" data-act="st-type" data-v="">Or type one in</button>';
+  /* (2026-12-12, the owner's picture) the Statements list: Upload statement and Enter manually after the filters; dropping a PDF is said
+     under the table */
+  if(v==="list") h+='<span class="sl-acts"><button type="button" class="btn primary sl-up" data-act="st-add">'+ic("upload")+'Upload statement</button>'
+    +'<button type="button" class="btn" data-act="st-type" data-v="">'+ic("plus")+'Enter manually</button></span>';
   return h;
 }
 /* a statement's row in the list: what its check finds besides base pay short (which the row says already) */
