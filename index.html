@@ -473,50 +473,204 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
   .nb-mall{display:flex;justify-content:center;padding:6px 16px 10px} .nb-mall button{min-height:44px;border:0;background:none;color:var(--accent-strong);font:600 15px var(--sans)}
 }
 @media (min-width:761px){ .nb-mall{display:none} }
-/* (2026-12-14) Ops Assistant: its icon beside the bell, and its panel in the bell's list's look */
+/* (2026-12-14) Ops Assistant: its icon beside the bell, and its page (the conversations on the left; the conversation, its cards and its box) */
 .top .acts > .btn.icon.oa-btn.on{background:#fff;color:var(--frame)}
-.oa-panel{width:500px}
-.oa-panel .nb-head h2{display:flex;align-items:center;gap:8px}
-.oa-panel .nb-head h2 svg.i{width:21px;height:21px;color:var(--accent)}
-.oa-panel .nb-hb[disabled]{opacity:.45;cursor:default}
-.oa-body{flex:1 1 auto;min-height:0;overflow:auto;padding:2px 18px 16px}
-.oa-hi{font:700 18px/1.3 var(--sans);color:var(--text)}
-.oa-sub{margin-top:3px;font-size:14.5px;color:var(--text-dim)}
-.oa-list{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--border-soft)}
+#page.oa-pg{padding-bottom:0}
+.oa-tabs{margin-bottom:14px}
+.navbtn.nav-assistant span{text-align:center;line-height:1.15}
+#page.st-drop .oa-box{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.oa-off{padding:24px 0}
+.oa-off h2{font:700 18px var(--sans)}
+.oa-ws{display:grid;grid-template-columns:272px minmax(0,1fr);gap:30px;align-items:start}
+.oa-side{position:sticky;top:calc(var(--top-h, 64px) + 14px);max-height:calc(100vh - var(--top-h, 64px) - 28px);display:flex;flex-direction:column;min-height:0}
+.oa-newc{width:100%;justify-content:center;min-height:42px}
+.oa-sh{margin:22px 6px 6px;font:700 18px/1.2 var(--sans);color:var(--text)}
+.oa-convs{list-style:none;margin:0;padding:0 0 12px;overflow:auto;min-height:0;flex:1 1 auto}
+.oa-cg{padding:12px 10px 4px;font:600 13px var(--sans);color:var(--text-muted)}
+.oa-cl{position:relative}
+.oa-cv{display:flex;flex-direction:column;gap:2px;width:100%;padding:9px 40px 9px 10px;border:0;border-radius:10px;background:none;color:var(--text);text-align:left;cursor:pointer}
+.oa-cv[aria-current="true"]{background:var(--accent-soft)}
+.oa-cvt{overflow:hidden;font:500 14.5px/1.35 var(--sans);white-space:nowrap;text-overflow:ellipsis}
+.oa-cv[aria-current="true"] .oa-cvt{font-weight:600}
+.oa-cvd{font-size:12.5px;color:var(--text-muted)}
+.oa-cvd b{font-weight:600;color:var(--accent-strong)}
+.oa-cl > .pm{position:absolute;top:50%;right:4px;transform:translateY(-50%)}
+.oa-cm{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--text-muted);cursor:pointer;opacity:0}
+.oa-cm svg.i{width:17px;height:17px}
+.oa-cl:hover .oa-cm,.oa-cl:focus-within .oa-cm,.oa-cm[aria-expanded="true"],.oa-cv[aria-current="true"] + .pm .oa-cm{opacity:1}
+@media (hover:hover){ .oa-cv:hover{background:var(--surface-2)} .oa-cv[aria-current="true"]:hover{background:var(--accent-soft)} .oa-cm:hover{background:var(--surface-3);color:var(--text)} }
+.oa-none{margin:14px 6px;font-size:14px;color:var(--text-dim)}
+.oa-main{display:flex;flex-direction:column;min-width:0;min-height:calc(100vh - var(--top-h, 64px) - 84px)}
+.oa-thread{display:flex;flex:1 1 auto;flex-direction:column;gap:22px;width:100%;max-width:800px;margin:0 auto;padding:4px 0 26px}
+/* the owner's words on the right; its answers with its mark */
+.oa-u{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(620px, 86%)}
+.oa-q{padding:10px 15px;border-radius:18px 18px 6px 18px;background:var(--surface-2);color:var(--text);font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.oa-fls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.oa-fl{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13.5px;color:var(--text)}
+.oa-fl svg.i{flex:0 0 auto;width:16px;height:16px;color:var(--text-dim)}
+.oa-fln{max-width:240px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.oa-fl small{font-size:12.5px;color:var(--text-muted)}
+.oa-ans{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
+.oa-av{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong)}
+.oa-av svg.i{width:17px;height:17px}
+.oa-ab{display:flex;flex-direction:column;gap:14px;min-width:0;padding-top:4px}
+.oa-a{color:var(--text);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.oa-a p + p,.oa-a p + ul,.oa-a ul + p{margin-top:9px}
+.oa-a ul{margin:0;padding-left:20px;list-style:disc}
+.oa-a li + li{margin-top:3px}
+.oa-tw{overflow-x:auto;margin-top:8px}
+.oa-tb{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.oa-tb th,.oa-tb td{padding:6px 16px 6px 0;border-bottom:1px solid var(--border-soft);text-align:left;white-space:nowrap}
+.oa-tb th{font-weight:600;color:var(--text-dim)}
+.oa-a p + .oa-tw,.oa-tw + p{margin-top:8px}
+.oa-ln{display:inline;padding:0;border:0;background:none;color:var(--accent-strong);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.oa-pgs{display:flex;flex-wrap:wrap;gap:6px}
+.oa-pgs .btn{min-height:34px;font-size:13.5px}
+.oa-tn{align-self:center;font-size:13px;color:var(--text-muted)}
+.oa-wait,.oa-load{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--text-dim)}
+.oa-load{padding:14px 0}
+.oa-wait .gate-spin,.oa-load .gate-spin{flex:0 0 auto;width:20px;height:20px;border-width:2.5px}
+.oa-err{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:var(--danger-soft);color:var(--danger);font-size:14px}
+.oa-err svg.i{flex:0 0 auto;width:17px;height:17px;margin-top:1px}
+.oa-when{font-size:13px;color:var(--text-muted)}
+/* the first look: hello, today's briefing, a few things to ask */
+.oa-hello{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 0 4px;text-align:center}
+.oa-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--accent-soft);color:var(--accent-strong)}
+.oa-mark svg.i{width:26px;height:26px}
+.oa-hello h2{margin:6px 0 0;font:700 24px/1.25 var(--sans);color:var(--text)}
+.oa-hello p{max-width:540px;font-size:15px;line-height:1.5;color:var(--text-dim)}
+.oa-brief{padding-top:14px;border-top:1px solid var(--border-soft)}
+.oa-bh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.oa-bh h3{margin:0;font:700 18px/1.3 var(--sans);color:var(--text)}
+.oa-bnew{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:36px}
+.oa-bnew svg.i{width:15px;height:15px}
+.oa-bnew[disabled]{opacity:.45}
+.oa-list{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--border-soft)}
 .oa-it{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--border-soft)}
 .oa-it b{display:block;font:600 15px/1.35 var(--sans);color:var(--text)}
 .oa-it .btn{margin-top:9px;min-height:34px;font-size:13.5px}
-.oa-when{margin-top:8px;font-size:13px;color:var(--text-muted)}
-.oa-load,.oa-wait{display:flex;align-items:center;gap:10px;color:var(--text-dim);font-size:14.5px}
-.oa-load{padding:16px 0}
-.oa-load .gate-spin,.oa-wait .gate-spin{width:20px;height:20px;border-width:2.5px;flex:0 0 auto}
-.oa-err{display:flex;align-items:flex-start;gap:8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--danger-soft);color:var(--danger);font-size:14px}
-.oa-err svg.i{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
-.oa-chat{display:flex;flex-direction:column;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft)}
-.oa-q{align-self:flex-end;max-width:85%;padding:9px 13px;border-radius:14px 14px 4px 14px;background:var(--accent-soft);color:var(--text);font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.oa-a{align-self:stretch;color:var(--text);font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
-.oa-a p + p,.oa-a p + ul,.oa-a ul + p{margin-top:8px}
-.oa-a ul{margin:0;padding-left:20px;list-style:disc}
-.oa-tw{overflow-x:auto;margin-top:8px}
-.oa-tb{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.oa-tb th,.oa-tb td{padding:5px 14px 5px 0;border-bottom:1px solid var(--border-soft);text-align:left;white-space:nowrap}
-.oa-tb th{font-weight:600;color:var(--text-dim)}
-.oa-a p + .oa-tw,.oa-tw + p{margin-top:8px}
-.oa-pgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.oa-pgs .btn{min-height:34px;font-size:13.5px}
-.oa-new{align-self:center;min-height:36px;font-size:14px}
-.oa-ask{display:flex;align-items:flex-end;gap:8px;padding:12px 18px 6px;border-top:1px solid var(--border-soft)}
-.oa-ask .inp{flex:1 1 auto;height:auto;min-height:42px;max-height:140px;padding:10px 12px;resize:none;font:inherit;font-size:15px;line-height:1.4}
-.oa-ask .btn.icon{width:42px;min-height:42px;flex:0 0 auto;border-radius:12px}
-.oa-note{padding:0 18px 12px;font-size:12.5px;color:var(--text-muted)}
+.oa-sugs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.oa-sug{min-height:40px;padding:8px 15px;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);font:500 14px/1.35 var(--sans);text-align:left;cursor:pointer}
+@media (hover:hover){ .oa-sug:hover{border-color:var(--accent);color:var(--accent-strong)} }
+/* the box, always at the bottom: files on it, Attach files beside it, Send */
+.oa-comp{position:sticky;bottom:0;z-index:5;width:100%;max-width:800px;margin:0 auto;padding:10px 0 14px;background:linear-gradient(to top, var(--bg) 72%, rgba(244,246,249,0))}
+:root[data-theme="night"] .oa-comp{background:linear-gradient(to top, var(--bg) 72%, rgba(8,22,49,0))}
+.oa-box{display:flex;flex-direction:column;gap:6px;padding:10px 10px 8px 14px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:0 10px 28px -16px rgba(var(--shade),.4)}
+.oa-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),0 10px 28px -16px rgba(var(--shade),.4)}
+.oa-ta{width:100%;min-height:24px;max-height:220px;padding:6px 2px 2px;border:0;outline:0;resize:none;overflow-y:hidden;background:none;color:var(--text);font:15px/1.5 var(--sans)}
+.oa-ta[disabled]{opacity:.55}
+.oa-bar{display:flex;align-items:center;gap:8px}
+.oa-att{min-height:36px}
+.oa-hint{flex:1 1 auto;padding-right:6px;font-size:12.5px;color:var(--text-muted);text-align:right}
+.oa-send{flex:0 0 auto;width:40px;min-height:40px;margin-left:auto;border-radius:12px}
+.oa-chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
+.oa-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 4px 4px 10px;border-radius:10px;background:var(--surface-2);font-size:13.5px;color:var(--text)}
+.oa-chip svg.i{flex:0 0 auto;width:16px;height:16px;color:var(--text-dim)}
+.oa-chn{max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.oa-chip small{color:var(--text-muted)}
+.oa-chx{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:none;color:var(--text-dim);cursor:pointer}
+.oa-chx svg.i{width:15px;height:15px}
+.oa-fine{margin-top:7px;font-size:12.5px;color:var(--text-muted);text-align:center}
+/* a card: what it is and where it stands, its boxes, Approve and Cancel beside them; once decided, one line of what happened */
+.oa-card{overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.oa-card:not(.done){box-shadow:0 12px 30px -20px rgba(var(--shade),.45)}
+.oa-ch{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border-soft)}
+.oa-card.done .oa-ch{padding-bottom:4px;border-bottom:0}
+.oa-ci{display:grid;flex:0 0 auto;place-items:center;width:34px;height:34px;border-radius:10px}
+.oa-ci svg.i{width:18px;height:18px}
+.oa-cht{display:flex;flex:1 1 auto;flex-direction:column;gap:1px;min-width:0}
+.oa-cht b{font:700 16px/1.3 var(--sans);color:var(--text);overflow-wrap:anywhere}
+.oa-cht span{font-size:13.5px;color:var(--text-dim)}
+.oa-cs{display:inline-flex;flex:0 0 auto;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;font:600 12.5px/18px var(--sans)}
+.oa-cs .gate-spin{width:12px;height:12px;border-width:2px}
+.t-b{background:var(--accent-soft);color:var(--accent-strong)} .t-a{background:var(--amber-soft);color:var(--amber)} .t-g{background:var(--green-soft);color:var(--green)}
+.t-r{background:var(--danger-soft);color:var(--danger)} .t-n{background:var(--surface-2);color:var(--text-dim)}
+.oa-cb{padding:14px 16px 2px}
+.oa-cb > .fld,.oa-cb > .ck-line{margin:0 0 12px}
+.oa-grid{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:10px 14px;margin-bottom:10px}
+.oa-grid .fld{margin:0}
+.oa-fd.full{grid-column:1 / -1}
+.oa-fd.miss .inp,.oa-card [aria-invalid="true"]{border-color:var(--amber)}
+.oa-up{text-transform:uppercase}
+.oa-was{color:var(--text-muted)}
+.oa-msg{min-height:160px;font:inherit;line-height:1.5;resize:vertical}
+.oa-cnote{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-size:14px;color:var(--text)}
+.oa-cnote svg.i{flex:0 0 auto;width:16px;height:16px;margin-top:2px;color:var(--amber)}
+.oa-kv{list-style:none;margin:0 0 8px;padding:0}
+.oa-kv li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:15px}
+.oa-kv span{color:var(--text-dim)}
+.oa-kv b{font-weight:600;text-align:right}
+.oa-cerr{display:flex;align-items:flex-start;gap:8px;margin:4px 16px 0;padding:9px 12px;border-radius:10px;background:var(--danger-soft);font-size:14px;color:var(--danger)}
+.oa-cerr svg.i{flex:0 0 auto;width:16px;height:16px;margin-top:2px}
+.oa-cf{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px}
+.oa-cres{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:2px 16px 14px 62px;font-size:14.5px;color:var(--text)}
+.oa-cres p{margin:0}
+.oa-cres .oa-when{margin-left:6px}
+/* a chart or a breakdown of the app's numbers */
+.oa-bk{padding:14px 16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface)}
+.oa-bkh h3{margin:0;font:700 16px/1.3 var(--sans);color:var(--text)}
+.oa-bkh p{margin-top:2px;font-size:13.5px;color:var(--text-dim)}
+.oa-sum dl{margin:10px 0 0}
+.oa-sl{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:15px}
+.oa-sl dt{color:var(--text)}
+.oa-sl dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.oa-sl.in dt{padding-left:16px;color:var(--text-dim)}
+.oa-sl.b{font-weight:600}
+.oa-sl.t{margin-top:-1px;border-top:2px solid var(--text);border-bottom:0;font-size:16px;font-weight:700}
+.oa-hb ul{list-style:none;margin:10px 0 0;padding:0}
+.oa-hb li{display:grid;grid-template-columns:minmax(90px, 30%) minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0}
+.oa-hl{overflow:hidden;font-size:14px;white-space:nowrap;text-overflow:ellipsis}
+.oa-hbar{height:12px;overflow:hidden;border-radius:0 4px 4px 0;background:var(--surface-2)}
+.oa-hbar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--accent)}
+.oa-hv{font:600 14px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oa-rc{padding:12px 0 2px}
+.oa-rc .rc-plot{padding:0 4px}
+.oa-rc .rc-x{padding:8px 4px 0;font-size:13px}
+.oa-rc .rc-v{font-size:13px}
+.oa-bkf{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+/* Action history */
+.oa-hist{max-width:920px}
+.nb-seg.oa-hseg{padding:0 0 14px;border-bottom:0}
+.oa-hlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-soft)}
+.oa-hr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:14px 4px;border-bottom:1px solid var(--border-soft)}
+.oa-hln{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.oa-hln b{font:600 15.5px/1.35 var(--sans);color:var(--text);overflow-wrap:anywhere}
+.oa-hrt p{margin-top:3px;font-size:14px;color:var(--text-dim);overflow-wrap:anywhere}
+.oa-hacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.oa-hacts:empty{display:none}
 @media (max-width:760px){
-  .oa-panel{width:auto}
-  .oa-body{padding:2px 16px 16px}
-  .oa-ask{padding:10px 16px 6px}
-  .oa-ask .inp{font-size:16px}
-  .oa-ask .btn.icon{width:44px;min-height:44px}
-  .oa-note{padding:0 16px calc(10px + env(safe-area-inset-bottom))}
-  .oa-it .btn{min-height:42px}
+  .rail .navbtn.nav-assistant{display:none}
+  .oa-tabs{margin-bottom:10px}
+  .oa-ws{display:block}
+  .oa-side{display:none;position:static;max-height:none}
+  .oa-ws.list-on .oa-side{display:flex}
+  .oa-ws.list-on .oa-main{display:none}
+  .oa-mrow.phone-only{display:flex;gap:8px;margin-bottom:12px}
+  .oa-mrow .btn{min-height:42px}
+  .oa-mrow .btn:first-child{flex:1 1 auto;justify-content:flex-start;min-width:0;overflow:hidden;white-space:nowrap}
+  .oa-mrow .btn:first-child svg.i:last-child{margin-left:auto}
+  .oa-cv{padding:11px 48px 11px 10px}
+  .oa-cm{width:42px;height:42px;opacity:1}
+  .oa-main{min-height:calc(100dvh - var(--top-h, 64px) - 190px - env(safe-area-inset-bottom))}
+  .oa-thread{gap:18px;padding-bottom:16px}
+  .oa-u{max-width:92%}
+  .oa-ans{grid-template-columns:minmax(0,1fr)}
+  .oa-av{display:none}
+  .oa-hello{padding-top:10px}
+  .oa-hello h2{font-size:21px}
+  .oa-comp{bottom:calc(76px + env(safe-area-inset-bottom));margin:0 -12px;padding:8px 12px;background:var(--bg)}
+  .oa-ta{font-size:16px}
+  .oa-fine{display:none}
+  .oa-att{min-height:42px}
+  .oa-send{width:44px;min-height:44px}
+  .oa-chx{width:36px;height:36px}
+  .oa-grid{grid-template-columns:minmax(0,1fr)}
+  .oa-cf .btn{flex:1 1 0;min-height:44px}
+  .oa-cres{padding-left:16px}
+  .oa-it .btn,.oa-pgs .btn{min-height:42px}
+  .oa-sug{min-height:44px}
+  .oa-hb li{grid-template-columns:minmax(80px, 34%) minmax(0,1fr) auto}
+  .oa-hseg button{min-height:40px}
 }
 .settings > .nbs-p{column-span:all;margin-bottom:18px}
 .nbs-p .set-b > p:first-child{margin-top:0}
@@ -4272,6 +4426,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.73.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Ops Assistant has its own page: the sparkle at the top, or Ops Assistant on the side. Your conversations are kept on your phone and computer. Attach a statement, the bank's file, an E-ZPass PDF, a receipt or a CDL and it says where each one goes. Ask it to add or change a store, driver, truck, trailer or cost, or to write an email, and it shows a card for you to check and approve first: nothing changes until you do. It can show charts and breakdowns of your numbers, and Action history keeps every card."
+    ]
+  },
+  {
     "version": "1.72.0",
     "date": "2026-12-14",
     "notes": [
@@ -5391,7 +5552,7 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.72.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.73.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -5679,21 +5840,28 @@ function trailerDialog(x, pre){
       +fld("tl_notes", "Notes", '<textarea id="tl_notes" name="notes" class="inp" rows="2" placeholder="Its length, where it’s kept, anything to know">'+esc(d.notes)+'</textarea>'),
     init:(f, close)=>{ const b=$("[data-tl-del]", f.closest(".dlg") || f); if(b) b.addEventListener("click", ()=>{ close(); deleteTrailer(x); }); },
     onOk:f=>{
-      const E=f.elements, num=E.num.value.trim().toUpperCase();
-      if(!num){ E.num.focus(); return "Give it a trailer number or name."; }
-      if(S.trailers.some(o=>o!==x && String(o.num||"").trim().toUpperCase()===num)){ E.num.focus(); return "Trailer "+num+" is already here."; }
-      const took=E.taken.checked ? String(d.takenBy||"").trim() || truckCompany(byId("truck", E.truck.value)) : "";
-      if(E.taken.checked && !took){ E.taken.focus(); return "Put it on a truck whose driver works at a store first: the store says which company pays."; }
-      const before=snap(), tr=x || {id:uid("tl"), created:Date.now()}, tk=byId("truck", E.truck.value);
-      Object.assign(tr, {num:num, kind:E.kind.value, vin:E.vin.value.replace(/\s+/g, "").toUpperCase(), plate:E.plate.value.trim().toUpperCase(), plateState:E.plateState.value,
-        regExp:E.regExp.value, inspExp:E.inspExp.value, notes:E.notes.value.trim(), vendor:E.vendor.value.trim(), rent:E.rent.value.trim(), rentPer:E.rentPer.value, takenBy:took});
-      MNC=null;
-      if(tk){ const old=trailerOf(tk); if(old && old!==tr){ old.truckId=""; touch(old); } }
-      tr.truckId=tk ? tk.id : "";
-      if(!x) S.trailers.push(tr);
-      touch(tr); save(); render(); if(sheet.open) refreshSheet();
-      return ()=>toast(trailerTitle(tr)+(isNew ? " added" : " saved")+(tk ? ", on "+title("truck", tk) : ""), {undo:()=>restore(before)});
+      const E=f.elements, r=trailerSave(x, {num:E.num.value, kind:E.kind.value, vin:E.vin.value, plate:E.plate.value, plateState:E.plateState.value, regExp:E.regExp.value, inspExp:E.inspExp.value,
+        notes:E.notes.value, vendor:E.vendor.value, rent:E.rent.value, rentPer:E.rentPer.value, truckId:E.truck.value, taken:E.taken.checked});
+      if(r.err){ if(E[r.field]) E[r.field].focus(); return r.err; }
+      return ()=>toast(trailerTitle(r.trailer)+(isNew ? " added" : " saved")+(r.tk ? ", on "+title("truck", r.tk) : ""), {undo:()=>restore(r.before)});
     }});
+}
+/* a trailer's boxes checked and kept: from its form, or an Ops Assistant card (2026-12-14). {trailer, tk, before}, or {err, field} */
+function trailerSave(x, v){
+  const no=String(v.num||"").trim().toUpperCase();
+  if(!no) return {err:"Give it a trailer number or name.", field:"num"};
+  if(S.trailers.some(o=>o!==x && String(o.num||"").trim().toUpperCase()===no)) return {err:"Trailer "+no+" is already here.", field:"num"};
+  const took=v.taken ? String((x && x.takenBy)||"").trim() || truckCompany(byId("truck", v.truckId)) : "";
+  if(v.taken && !took) return {err:"Put it on a truck whose driver works at a store first: the store says which company pays.", field:"taken"};
+  const before=snap(), tr=x || {id:uid("tl"), created:Date.now()}, tk=byId("truck", v.truckId);
+  Object.assign(tr, {num:no, kind:String(v.kind||""), vin:String(v.vin||"").replace(/\s+/g, "").toUpperCase(), plate:String(v.plate||"").trim().toUpperCase(), plateState:String(v.plateState||""),
+    regExp:String(v.regExp||""), inspExp:String(v.inspExp||""), notes:String(v.notes||"").trim(), vendor:String(v.vendor||"").trim(), rent:String(v.rent||"").trim(), rentPer:String(v.rentPer||"month"), takenBy:took});
+  MNC=null;
+  if(tk){ const old=trailerOf(tk); if(old && old!==tr){ old.truckId=""; touch(old); } }
+  tr.truckId=tk ? tk.id : "";
+  if(!x) S.trailers.push(tr);
+  touch(tr); save(); render(); if(sheet.open) refreshSheet();
+  return {trailer:tr, tk:tk, before:before};
 }
 /* a truck's trailer in its header: opens the trailer's form */
 function trailerChip(x){
@@ -6065,7 +6233,7 @@ const SORT={
 };
 function blank(){
   return {v:1, company:"", stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], trash:[], folders:[], tasks:[], flows:[],
-          runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], contracts:[], audits:[], reviews:[], disputes:[], recoveries:[], proofs:[], escrows:[], applicants:[], checkins:[], lastBackup:null, ui:{showClosed:{}, secClosed:{}}};
+          runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], contracts:[], audits:[], reviews:[], disputes:[], recoveries:[], proofs:[], escrows:[], applicants:[], checkins:[], aichats:[], aiacts:[], lastBackup:null, ui:{showClosed:{}, secClosed:{}}};
 }
 /* a store isn't one of the three boards (no stages), but it opens in the same window */
 function all(t){ return t==="store" ? S.stores : S[LIST[t]]; }
@@ -6244,7 +6412,12 @@ function migrate(d){
   const b=blank();
   if(!d || typeof d!=="object") return b;
   for(const k in b) if(d[k]==null) d[k]=b[k];
-  ["stores","routes","drivers","trucks","trailers","money","weeks","payers","scenarios","docs","trash","folders","tasks","runs","settings","invoices","settlements","tolls","tollreps","bank","contracts","audits","reviews","disputes","recoveries","proofs","escrows","applicants","checkins"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+  ["stores","routes","drivers","trucks","trailers","money","weeks","payers","scenarios","docs","trash","folders","tasks","runs","settings","invoices","settlements","tolls","tollreps","bank","contracts","audits","reviews","disputes","recoveries","proofs","escrows","applicants","checkins","aichats","aiacts"].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+  /* (2026-12-14) Ops Assistant's conversations, and its cards (what was proposed, and what the owner decided) */
+  d.aichats=d.aichats.filter(x=>x && typeof x==="object" && x.id);
+  d.aichats.forEach(x=>{ x.turns=(Array.isArray(x.turns) ? x.turns : []).filter(y=>y && typeof y==="object" && ["user","assistant","note"].indexOf(y.role)>=0); x.title=String(x.title||"Conversation"); });
+  d.aiacts=d.aiacts.filter(x=>x && typeof x==="object" && x.id && ["rec","cost","email","file"].indexOf(x.kind)>=0);
+  d.aiacts.forEach(x=>{ if(!x.vals || typeof x.vals!=="object" || Array.isArray(x.vals)) x.vals={}; if(["wait","open","done","fail","cancel","undone"].indexOf(x.status)<0) x.status="wait"; x.title=String(x.title||"A card"); });
   /* the bank (since 1.31): a month of the bank's lines */
   d.bank=d.bank.filter(x=>x && x.id && /^\d{4}-\d{2}$/.test(String(x.id)));
   d.bank.forEach(x=>{
@@ -6534,13 +6707,15 @@ function records(){
   S.escrows.forEach(e=>out.push(["escrow_"+e.id, JSON.stringify(e)]));
   S.applicants.forEach(e=>out.push(["applicant_"+e.id, JSON.stringify(e)]));
   S.checkins.forEach(e=>out.push(["checkin_"+e.id, JSON.stringify(e)]));
+  S.aichats.forEach(e=>out.push(["aichat_"+e.id, JSON.stringify(e)]));
+  S.aiacts.forEach(e=>out.push(["aiact_"+e.id, JSON.stringify(e)]));
   return out;
 }
 /* where each kind of record lives in the data (stores, documents, tasks and the owner's stages sit
    beside the three boards). Versions before 1.10 don't know "flow" records, so they leave them be */
 function listKey(t){ return t==="store" ? "stores" : t==="doc" ? "docs" : t==="folder" ? "folders" : t==="task" ? "tasks" : t==="flow" ? "flows" : t==="trailer" ? "trailers" : t==="money" ? "money" : t==="week" ? "weeks" : t==="payer" ? "payers" : t==="scenario" ? "scenarios"
   : t==="run" ? "runs" : t==="setting" ? "settings" : t==="invoice" ? "invoices" : t==="settlement" ? "settlements" : t==="tollweek" ? "tolls" : t==="tollrep" ? "tollreps" : t==="bankmonth" ? "bank"
-  : t==="contract" ? "contracts" : t==="audit" ? "audits" : t==="review" ? "reviews" : t==="dispute" ? "disputes" : t==="recovery" ? "recoveries" : t==="proof" ? "proofs" : t==="escrow" ? "escrows" : t==="applicant" ? "applicants" : t==="checkin" ? "checkins" : LIST[t]; }
+  : t==="contract" ? "contracts" : t==="audit" ? "audits" : t==="review" ? "reviews" : t==="dispute" ? "disputes" : t==="recovery" ? "recoveries" : t==="proof" ? "proofs" : t==="escrow" ? "escrows" : t==="applicant" ? "applicants" : t==="checkin" ? "checkins" : t==="aichat" ? "aichats" : t==="aiact" ? "aiacts" : LIST[t]; }
 /* fill in anything a record from an older version of the app left out */
 function fixRecord(t, e){ const d={}, k=listKey(t); d[k]=[e]; migrate(d); return d[k][0]||null; }
 /* a document in the trash is a "doc" record too (trashed set: a computer on an older version keeps it, and its file,
@@ -7152,7 +7327,7 @@ function onRecords(snap){
     /* An empty copy on this computer proves nothing (it may never have synced), so then wait
        for the server's answer. Otherwise build the data from what arrived. */
     if(snap.empty && snap.metadata.fromCache) return;
-    const d={stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], folders:[], tasks:[], flows:[], runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], contracts:[], audits:[], reviews:[], disputes:[], recoveries:[], proofs:[], escrows:[], applicants:[], checkins:[]};
+    const d={stores:[], routes:[], drivers:[], trucks:[], trailers:[], money:[], weeks:[], payers:[], scenarios:[], docs:[], folders:[], tasks:[], flows:[], runs:[], settings:[], invoices:[], settlements:[], tolls:[], tollreps:[], bank:[], contracts:[], audits:[], reviews:[], disputes:[], recoveries:[], proofs:[], escrows:[], applicants:[], checkins:[], aichats:[], aiacts:[]};
     snap.forEach(x=>{ const r=x.data(), k=listKey(r.t); try{ if(k) d[k].push(JSON.parse(r.j)); }catch(err){} });
     const ui=S.ui, lb=S.lastBackup, co=S.company;
     useFlows(d.flows);
@@ -7464,7 +7639,7 @@ function restore(json){ const d=JSON.parse(json); useFlows(d.flows); S=migrate(d
    ============================================================ */
 /* Home is off the tabs (the owner, 2026-11-26: "Remove the home tab. I don't use it"): the app opens on Operations */
 let VIEW="ops";
-const VIEWS=["ops","routes","drivers","trucks","money","docs","settings"];
+const VIEWS=["ops","routes","drivers","trucks","money","docs","settings","assistant"];
 const TAB_TYPE={routes:"route", drivers:"driver", trucks:"truck"};
 
 function issuesOfType(t){ return all(t).filter(e=>!isClosed(e)).reduce((n,e)=>n+openIssues(e).length, 0); }
@@ -7478,7 +7653,7 @@ function render(){ MNC=null; renderRail(); renderTop(); renderPage(); noteTopHei
 function renderRail(){
   /* Operations first: the command center for the day (2026-11-26) */
   /* Stores where Routes was (1.28: the drivers are the routes); its page is still "routes" inside */
-  const nav=[["ops","Operations","pulse"],["routes","Stores","store"],["drivers","Drivers","driver"],["trucks","Fleet","truck"],["money","Financials","dollar"]];
+  const nav=[["ops","Operations","pulse"],["routes","Stores","store"],["drivers","Drivers","driver"],["trucks","Fleet","truck"],["money","Financials","dollar"]].concat(oaOn() ? [["assistant","Ops Assistant","sparkle"]] : []);
   let h='<div class="brand" aria-hidden="true"><img src="brand/logo-dark.png" alt=""></div>';
   nav.forEach(n=>{
     const c=n[0]==="routes" ? storeIssues() : TAB_TYPE[n[0]] ? issuesOfType(TAB_TYPE[n[0]]) : 0;
@@ -7529,6 +7704,10 @@ function renderTop(){
     h1="Financials"; sub=moneyTop();
     /* a forecast isn't real money: no Money in or Cost on its tab */
     acts=MU().tab==="forecast" ? "" : '<button type="button" class="btn" data-act="mn-in">'+ic("plus")+'Money in</button><button type="button" class="btn primary" data-act="mn-cost">'+ic("plus")+'Cost</button>';
+  }else if(VIEW==="assistant"){
+    /* (2026-12-14) the Ops Assistant page */
+    const w=S.aiacts.filter(a=>a.status==="wait" || a.status==="open").length;
+    h1="Ops Assistant"; sub=OA.tab==="history" ? plural(S.aiacts.length, "card")+(w ? " · "+w+" waiting for you" : "") : "Nothing changes until you approve it";
   }else if(VIEW==="docs"){
     h1="Documents";
     sub=plural(S.docs.length,"document")+(S.folders.length ? " · "+plural(S.folders.length, "folder") : "")+(S.docs.length ? " · "+fmtSize(S.docs.reduce((n,d)=>n+(d.size||0), 0)) : "");
@@ -7554,8 +7733,11 @@ function renderPage(){
   const p=$("#page");
   if(FP && p.contains(FP.sel)) fpClose(false);
   const t=TAB_TYPE[VIEW];
-  p.innerHTML = VIEW==="ops" ? vOps() : trailersOn() ? vTrucksTabs()+vTrailers() : hiringOn() ? vDriversTabs()+vRecruit() : contactsOn() ? vDriversTabs()+vContacts() : t ? (t==="truck" ? vTrucksTabs() : t==="driver" ? vDriversTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : setFoldWrap(vSettings());
+  p.classList.toggle("oa-pg", VIEW==="assistant");
+  p.innerHTML = VIEW==="ops" ? vOps() : VIEW==="assistant" ? vAssistant() : trailersOn() ? vTrucksTabs()+vTrailers() : hiringOn() ? vDriversTabs()+vRecruit() : contactsOn() ? vDriversTabs()+vContacts() : t ? (t==="truck" ? vTrucksTabs() : t==="driver" ? vDriversTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : setFoldWrap(vSettings());
   markMixed(p); fpEnhance(p);
+  /* (the Ops Assistant page) an email card's To and Cc suggest as you type */
+  if(VIEW==="assistant"){ p.querySelectorAll("[data-mail]").forEach(i=>mailSuggest(i)); const q=$("#oaQ"); if(q) oaGrow(q); }
   /* (1.48) Settlements' own views slide the same way on a phone */
   p.querySelectorAll(".ptabs.mn-tabs, .ptabs.op-tabs, .op .rx-seg").forEach(mt=>{ const on=mt.querySelector('[aria-pressed="true"]'), r=on ? on.getBoundingClientRect() : null, c=mt.getBoundingClientRect(); if(r && mt.scrollWidth>mt.clientWidth+1 && r.right>c.right-8) mt.scrollLeft+=r.left-c.left-18; mnTabsEnd(mt); });
 }
@@ -10465,7 +10647,8 @@ function pmItems(v){
     return pmItem("fc-rename", sc.id, "edit", "Rename")+pmItem("fc-copy", sc.id, "copy", "Make a copy")+pmItem("fc-del", sc.id, "trash", "Delete", true);
   }
   /* (1.41) Financials is on the phone's bottom bar now; Stores is here */
-  if(p[0]==="nav") return pmItem("nav-go", "routes", "store", "Stores")+pmItem("nav-go", "docs", "docs", "Documents")
+  if(p[0]==="oac") return oaChatById(p[1]) ? pmItem("oa-del", p[1], "trash", "Delete conversation", true) : "";
+  if(p[0]==="nav") return (oaOn() ? pmItem("nav-go", "assistant", "sparkle", "Ops Assistant") : "")+pmItem("nav-go", "routes", "store", "Stores")+pmItem("nav-go", "docs", "docs", "Documents")
     +pmItem("nav-go", "settings", "settings", "Settings")+pmItem("tutorial", "", "cap", TUT.on ? "Stop the tutorial" : "Tutorial");
   /* (1.52) an opened applicant's ⋯: what isn't on its band; and Send reminder's two ways (a phone with their number and email) */
   if(p[0]==="ap"){
@@ -11782,18 +11965,9 @@ function storeDialog(s, after){
       addressLookup($("#sd_addr", f), {city:$("#sd_city", f), state:$("#sd_state", f)});
     },
     onOk:f=>{
-      /* not called num: that would hide the function that reads the day rate (it did from 1.28.0 to 1.34.0, and adding or editing a store
-         did nothing) */
-      const E=f.elements, no=E.num.value.trim().replace(/^#/,""), city=E.city.value.trim(), state=E.state.value;
-      if(!no){ E.num.focus(); return "Store # is required."; }
-      if(!state){ E.state.focus(); return "Pick the state it’s in."; }
-      if(!city){ E.city.focus(); return "City is required."; }
-      if(S.stores.some(x=>x!==s && String(x.num).toLowerCase()===no.toLowerCase() && x.state===state)) return "Store #"+no+" in "+state+" is already here.";
-      let target=s;
-      const vals={num:no, city:city, state:state, retailer:E.retailer.value.trim(), address:E.address.value.trim(), payer:E.payer.value.trim(), rate:num(E.rate.value)>0 ? String(num(E.rate.value)) : "", stopRate:num(E.stopRate.value)>0 ? String(num(E.stopRate.value)) : ""};
-      /* a new one has its contacts and activity from the start: its page opens right away, ready for a contact */
-      if(isNew){ const t=Date.now(); target=Object.assign({id:uid("s"), contacts:[], log:[], created:t, updated:t}, vals); S.stores.push(target); } else{ Object.assign(s, vals); touch(s); }
-      save(); render(); if(sheet.open) refreshSheet();
+      const E=f.elements, r=storeSave(s, {num:E.num.value, city:E.city.value, state:E.state.value, retailer:E.retailer.value, address:E.address.value, payer:E.payer.value, rate:E.rate.value, stopRate:E.stopRate.value});
+      if(r.err){ if(r.focus && E[r.field]) E[r.field].focus(); return r.err; }
+      const target=r.store, no=target.num, state=target.state;
       return ()=>{
         if(after) after(target);
         else if(isNew){
@@ -11805,6 +11979,22 @@ function storeDialog(s, after){
       };
     }
   });
+}
+/* a store's boxes checked and kept: from its window, or an Ops Assistant card (2026-12-14). {store}, or {err, field} */
+function storeSave(s, v){
+  /* not called num: that would hide the function that reads the day rate (it did from 1.28.0 to 1.34.0, and adding or editing a store
+     did nothing) */
+  const no=String(v.num||"").trim().replace(/^#/,""), city=String(v.city||"").trim(), state=String(v.state||"");
+  if(!no) return {err:"Store # is required.", field:"num", focus:true};
+  if(!state) return {err:"Pick the state it’s in.", field:"state", focus:true};
+  if(!city) return {err:"City is required.", field:"city", focus:true};
+  if(S.stores.some(x=>x!==s && String(x.num).toLowerCase()===no.toLowerCase() && x.state===state)) return {err:"Store #"+no+" in "+state+" is already here.", field:"num"};
+  let target=s;
+  const vals={num:no, city:city, state:state, retailer:String(v.retailer||"").trim(), address:String(v.address||"").trim(), payer:String(v.payer||"").trim(), rate:num(v.rate)>0 ? String(num(v.rate)) : "", stopRate:num(v.stopRate)>0 ? String(num(v.stopRate)) : ""};
+  /* a new one has its contacts and activity from the start: its page opens right away, ready for a contact */
+  if(!s){ const t=Date.now(); target=Object.assign({id:uid("s"), contacts:[], log:[], created:t, updated:t}, vals); S.stores.push(target); } else{ Object.assign(s, vals); touch(s); }
+  save(); render(); if(sheet.open) refreshSheet();
+  return {store:target};
 }
 /* a deleted store takes its routes, contacts, activity and documents with it (the owner's call,
    2026-10-02). Drivers and trucks stay, just off those routes, and the drivers who went with it
@@ -18944,7 +19134,7 @@ function nbBadge(){
   b.setAttribute("aria-label", n ? "Notifications, "+n+" new" : "Notifications");
 }
 function nbRefresh(){ nbList(true); nbBadge(); if(NB.open) nbDraw(); }
-function nbOpen(){ if(OA.open) oaClose(); NB.open=true; nbList(true); nbBadge(); nbDraw(); const b=$("#nbBell"); if(b){ b.setAttribute("aria-expanded", "true"); b.classList.add("on"); } const f=$("#nbPanel .nb-hb"); if(f) f.focus({preventScroll:true}); }
+function nbOpen(){ NB.open=true; nbList(true); nbBadge(); nbDraw(); const b=$("#nbBell"); if(b){ b.setAttribute("aria-expanded", "true"); b.classList.add("on"); } const f=$("#nbPanel .nb-hb"); if(f) f.focus({preventScroll:true}); }
 function nbClose(){ NB.open=false; const p=$("#nbPanel"); if(p) p.remove(); const b=$("#nbBell"); if(b){ b.setAttribute("aria-expanded", "false"); b.classList.remove("on"); } }
 function nbDraw(){
   let p=$("#nbPanel");
@@ -19095,13 +19285,15 @@ function nbOwnDel(id){
    it anything. The app hands it a snapshot of what it knows: its own numbers and the bell's list, nothing private (no Social Security or
    license numbers, birth dates, phone numbers, emails or bank accounts). Claude answers through the account's own helper on Firebase
    (opsAssistant), which keeps the key. It reads and suggests; it can't change anything. Only the company's own account for now ---------- */
-const OA={open:false, brief:null, busyB:false, busyQ:false, err:"", chat:[], msgs:[], step:""};
+const OA={brief:null, busyB:false, busyQ:false, busyA:"", err:"", errB:"", chat:"", msgs:null, step:"", tab:"chat", list:false, files:[], hist:"all", cur:null, keep:new Map(), edits:{}, watch:{}, draft:"", scroll:false};
 const OA_PAGES={settlements:"Settlements", tolls:"Tolls", today:"Today", week:"Week", pay:"Driver pay", financials:"Financials", bank:"Bank", recruitment:"Recruitment", drivers:"Drivers", fleet:"Fleet", documents:"Documents",
   fin_week:"Financials’ Week", fin_costs:"Costs"};
 function oaOn(){ return !SANDBOX && !TUT.on && !!CLOUD && !!CL.user && ownAccount() && typeof FIREBASE_CONFIG!=="undefined" && !!FIREBASE_CONFIG.projectId; }
 function oaBtnHtml(){
   if(!oaOn()) return "";
-  return '<button type="button" class="btn icon ghost oa-btn'+(OA.open ? ' on' : '')+'" id="oaBtn" data-act="oa-toggle" aria-label="Ops Assistant" aria-haspopup="dialog" aria-expanded="'+OA.open+'" title="Ops Assistant">'+ic("sparkle")+'</button>';
+  /* (the Ops Assistant page) it opens the page */
+  const on=VIEW==="assistant";
+  return '<button type="button" class="btn icon ghost oa-btn'+(on ? ' on' : '')+'" id="oaBtn" data-nav="assistant" aria-label="Ops Assistant"'+(on ? ' aria-current="page"' : '')+' title="Ops Assistant">'+ic("sparkle")+'</button>';
 }
 function oaFirst(){ return String(apNaCfg().me || (CL.user && CL.user.displayName) || "").trim().split(/\s+/)[0] || ""; }
 /* what the app knows right now, in the words its pages use. A part that can't be worked out is named, not left out without a word */
@@ -19150,7 +19342,7 @@ function oaMoney(){
 /* ---------- (2026-12-14, the owner: "start step 2") its lookups: each one the app answers from its own numbers, as its pages show them.
    Nothing changes, and nothing private goes (no phone numbers, emails, Social Security or license numbers). Each says which page it's from ---------- */
 const OA_TOOL_PAGE={week_numbers:"fin_week", statements:"settlements", statement_check:"settlements", disputes:"settlements", trucks:"fleet", drivers:"drivers", driver_pay:"pay", cash:"financials", tolls:"tolls", applicants:"recruitment", costs:"fin_costs"};
-const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs"};
+const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", find_documents:"the documents"};
 const oaD=iso=>parseISO(iso) ? fmtDay(iso, {month:"short", day:"numeric", year:"numeric"}) : "", oaM=n=>money2(+n||0);
 function oaWeek(w){ const t=todayISO(), s=String(w||"").trim().toLowerCase(); if(!s || s==="this" || s==="this week") return mondayOf(t); if(s==="last" || s==="last week") return addDays(mondayOf(t), -7); return parseISO(s.slice(0, 10)) ? mondayOf(s.slice(0, 10)) : ""; }
 function oaPeriod(p){
@@ -19203,20 +19395,11 @@ const OA_TOOLS={
   },
   trucks(a){
     const P=oaPeriod(a.period); if(!P) return {error:"Pick a period."};
-    const tks=S.trucks.filter(t=>!isClosed(t)), by=new Map(tks.map(t=>[t.id, {rent:0, insurance:0, fuel:0, tolls:0, other:{}}])), inP=iso=>iso>=P.from && iso<=P.to;
-    for(let mon=mondayOf(P.from); mon<=P.to; mon=addDays(mon, 7)){
-      const L=ledger(mon), a0=mon>P.from ? mon : P.from, b0=addDays(mon, 6)<P.to ? addDays(mon, 6) : P.to, part=Math.max(0, Math.min(1, (dayDiff(a0, b0)+1)/7));
-      L.rows.forEach(r=>{ const g=by.get(r.f.truck); if(!g) return; Object.keys(r.days).forEach(iso=>{ if(!inP(iso)) return; const c=r.days[iso].act||{}; g.rent+=c.truckRent||0; g.insurance+=c.insurance||0; g.fuel+=c.fuel||0; }); });
-      (L.idle||[]).forEach(x=>{ const g=x.it && x.it.kind==="truck" ? by.get(x.it.id) : null; if(!g) return; g.rent+=(x.act.truckRent||0)*part; g.insurance+=(x.act.insurance||0)*part; });
-      (L.tolls||[]).forEach(x=>{ const g=x.tk ? by.get(x.tk.id) : null; if(!g || (x.t.day && !inP(x.t.day))) return; g.tolls+=+x.t.amt||0; });
-    }
-    S.money.forEach(e=>{ const g=e.kind==="cost" && e.truckId ? by.get(e.truckId) : null; if(!g || !parseISO(e.date) || !inP(e.date) || ["fuel","insurance","truckRent","trailerRent","driver","extra"].indexOf(e.type)>=0) return; const k=costLabel(e.type); g.other[k]=(g.other[k]||0)+num(e.amount); });
-    const list=tks.map(t=>{ const g=by.get(t.id), c=t.cost||{}, oth=Object.values(g.other).reduce((n, v)=>n+v, 0), total=g.rent+g.insurance+g.fuel+g.tolls+oth;
-      return {_t:total, truck:title("truck", t), configuration:configLabel(t), status:(FLOWS.truck.stages.find(s=>s.k===t.stage)||{}).name||"", drivers:driversOfTruck(t).map(d=>d.name),
+    const list=oaTruckCosts(P).map(g=>{ const t=g.t, c=t.cost||{};
+      return {truck:title("truck", t), configuration:configLabel(t), status:(FLOWS.truck.stages.find(s=>s.k===t.stage)||{}).name||"", drivers:driversOfTruck(t).map(x=>x.d.name),
         rented_from:String(t.vendor||"").trim(), taken_out_by:String(c.takenBy||"").trim(), rent_a_week:oaM(perWeek(c.monthly, c.per, 6)), insurance_a_week:oaM(perWeek(c.ins, c.insPer, 6)),
         registration_expires:oaD(t.regExp), inspection_due:oaD(t.inspExp),
-        cost_in_period:{total:oaM(total), rent:oaM(g.rent), insurance:oaM(g.insurance), fuel:oaM(g.fuel), tolls:oaM(g.tolls), other:Object.keys(g.other).map(k=>({what:k, amount:oaM(g.other[k])}))}}; })
-      .sort((x, y)=>y._t-x._t).map(x=>{ delete x._t; return x; });
+        cost_in_period:{total:oaM(g.total), rent:oaM(g.rent), insurance:oaM(g.insurance), fuel:oaM(g.fuel), tolls:oaM(g.tolls), other:Object.keys(g.other).map(k=>({what:k, amount:oaM(g.other[k])}))}}; });
     return {period:oaD(P.from)+" to "+oaD(P.to), counted:"what's recorded in the app: rent and insurance on its days, fuel on its days, its tolls, and other costs put in for it", trucks:list};
   },
   drivers(a){
@@ -19283,53 +19466,872 @@ function oaCached(){ try{ const x=JSON.parse(localStorage.getItem(oaKey())||"nul
 async function oaBrief(fresh){
   if(OA.busyB) return;
   if(!fresh){ const c=oaCached(); if(c){ OA.brief=c; oaDraw(); return; } }
-  OA.busyB=true; OA.err=""; oaDraw();
+  OA.busyB=true; OA.errB=""; oaDraw();
   try{
     const j=await oaCall({kind:"brief", facts:oaFacts()});
     OA.brief={day:todayISO(), at:Date.now(), items:(j.items||[]).map(o=>({title:String(o.title||""), detail:String(o.detail||""), tone:String(o.tone||"blue"), page:String(o.page||"none")}))};
     try{ localStorage.setItem(oaKey(), JSON.stringify(OA.brief)); }catch(err){}
     oopsOk("assistant");
-  }catch(err){ OA.err=oaWords(err); oops("assistant", OA.err, err, null, {quiet:OA.open}); }
+  }catch(err){ OA.errB=oaWords(err); oops("assistant", OA.errB, err, null, {quiet:VIEW==="assistant"}); }
   OA.busyB=false; oaDraw();
 }
-/* (step 2) a question: the conversation goes as it was, only added to (its first turn has the snapshot from when it began), and Claude asks
-   for lookups the app runs, up to 8 rounds. What it looked at gives Open buttons under the answer. If it can't be answered, what this question
-   added is taken back off the end and the question goes back in the box */
-async function oaAsk(text){
-  text=String(text||"").trim(); if(!text || OA.busyQ) return;
-  if(OA.msgs.length && JSON.stringify(OA.msgs).length>400000){ OA.msgs=[]; OA.chat.push({role:"note", text:"That conversation got long, so this one starts over with fresh numbers."}); }
-  const start=OA.msgs.length, startChat=OA.chat.length, pages=[];
-  OA.msgs.push(start ? {role:"user", content:[{type:"text", text:text}]} : {role:"user", content:[{type:"text", text:"The app’s snapshot of the business when this conversation began:\n"+JSON.stringify(oaFacts())}, {type:"text", text:text}]});
-  OA.chat.push({role:"user", text:text}); OA.busyQ=true; OA.err=""; OA.step=""; oaDraw("");
+/* ---------- (2026-12-14, the owner's brief: "Create a new primary navigation tab called Ops Assistant ... a modern conversational AI workspace
+   ... conversation history and a persistent message composer supporting file attachments"; answers from the app's numbers; files recognized
+   and sent where they go; stores, drivers, trucks and trailers added and changed "through natural conversation"; emails; "editable forms,
+   financial breakdowns, tables, charts, and links to existing records directly inside the conversation"; "Every proposed action that changes
+   data, imports documents, or sends communications must present a polished, editable confirmation card with clear approve and cancel
+   controls"; a record of every action; "Never invent missing information or perform unauthorized actions. Keep financial calculations
+   deterministic") the Ops Assistant page.
+   Its conversations (S.aichats) and the cards' actions (S.aiacts) are kept like any record, on every device. Claude only proposes: each card
+   is the owner's to check, change, and approve or cancel, and approving does it the app's own way (the same checks and steps as its windows,
+   and the app's own window where a statement, tolls or applicants are checked line by line). Charts and breakdowns are the app's own numbers,
+   never Claude's sums ---------- */
+/* a question: the conversation goes as it was, only added to (its first turn has the snapshot from when it began; a conversation opened on
+   another device starts again from its words); what the owner decided on its cards since is said first, then what the app read in any files
+   attached, then the question. Claude asks for lookups and tools the app runs, up to 10 rounds. If it can't be answered, what this question
+   added is taken back off, and the question and its files go back in the box */
+async function oaSend(text){
+  text=String(text||"").trim(); const files=OA.files.slice();
+  if((!text && !files.length) || OA.busyQ || !oaOn()) return;
+  let c=oaChatById(OA.chat), made=false;
+  if(!c){ const t=Date.now(); c={id:uid("ai"), title:oaTitleOf(text, files), created:t, updated:t, turns:[]}; S.aichats.push(c); OA.chat=c.id; OA.msgs=[]; made=true; }
+  if(!OA.msgs) OA.msgs=oaMsgsLoad(c.id) || oaRebuild(c);
+  const at0=c.turns.length;
+  if(OA.msgs.length && JSON.stringify(OA.msgs).length>400000){ OA.msgs=[]; c.turns.push({id:uid("t"), role:"note", text:"This conversation got long, so Ops Assistant starts again from here with fresh numbers.", at:Date.now()}); }
+  const turn={id:uid("t"), role:"user", text:text, at:Date.now(), files:files.map(f=>({k:f.k, name:f.name, size:f.size}))};
+  c.turns.push(turn); c.updated=Date.now(); touch(c);
+  OA.files=[]; OA.draft=""; OA.busyQ=true; OA.err=""; OA.step=files.length ? "Reading the files…" : ""; OA.cur={chat:c.id, blocks:[], acts:[], pages:[], files:files}; OA.scroll=true;
+  save(); oaDraw("");
+  const start=OA.msgs.length, acts0=new Set(S.aiacts.map(a=>a.id));
   try{
-    let done=false;
-    for(let round=0; round<8 && !done; round++){
-      const j=await oaCall({kind:"ask", msgs:OA.msgs});
+    const facts=[];
+    for(const f of files){
+      OA.step="Reading “"+f.name+"”…"; oaDraw();
+      f.read=await oaReadFile(f.file); OA.keep.set(f.k, f);
+      const tf=turn.files.find(x=>x.k===f.k); if(tf){ tf.what=f.read.what; tf.label=f.read.label; }
+      facts.push((facts.length+1)+". "+f.read.say);
+    }
+    turn.facts=facts.length ? "Files attached to this message, as the app read them with its own readers (the numbers are the app's):\n"+facts.join("\n") : "";
+    const N=oaNews(c), content=[];
+    if(!start) content.push({type:"text", text:"The app’s snapshot of the business when this conversation began:\n"+JSON.stringify(oaFacts())});
+    if(N.text) content.push({type:"text", text:N.text});
+    if(turn.facts) content.push({type:"text", text:turn.facts});
+    content.push({type:"text", text:text || "(No words: just the files.)"});
+    OA.msgs.push({role:"user", content:content});
+    OA.step=""; oaDraw();
+    let done=false, said="", cut=false;
+    for(let round=0; round<10 && !done; round++){
+      const j=await oaCall({kind:"ask", v:3, msgs:OA.msgs});
       OA.msgs.push({role:"assistant", content:Array.isArray(j.content) && j.content.length ? j.content : [{type:"text", text:String(j.text||"")}]});
       if(j.stop==="tool_use" && (j.calls||[]).length){
-        OA.step="Looking at "+niceList([...new Set(j.calls.map(c=>OA_TOOL_WORDS[c.name]||"the app"))])+"…"; oaDraw();
-        OA.msgs.push({role:"user", content:j.calls.map(c=>{
-          let out; try{ out=oaRunTool(c.name, c.input); }catch(err){ out={error:"Couldn’t look that up."}; oops("assistant-look", "Ops Assistant couldn’t look up "+(OA_TOOL_WORDS[c.name]||c.name)+".", err, null, {quiet:true}); }
-          const pg=OA_TOOL_PAGE[c.name]; if(pg && !(out && out.error) && pages.indexOf(pg)<0) pages.push(pg);
-          let s=JSON.stringify(out); if(s.length>24000) s=s.slice(0, 24000)+" …(cut short: ask about less at once)";
-          return Object.assign({type:"tool_result", tool_use_id:c.id, content:s}, out && out.error ? {is_error:true} : {}); })});
+        OA.step=oaStepWords(j.calls); oaDraw();
+        const res=[]; for(const call of j.calls) res.push(await oaToolResult(call));
+        OA.msgs.push({role:"user", content:res});
         continue;
       }
-      OA.chat.push({role:"assistant", text:String(j.text||"").trim()+(j.cut ? "\n\n(It stopped there. Ask it to go on.)" : ""), pages:pages}); done=true;
+      said=String(j.text||"").trim(); cut=!!j.cut; done=true;
     }
-    if(!done) OA.chat.push({role:"assistant", text:"I looked up a lot and didn’t finish. Ask again in smaller parts.", pages:pages});
-    oopsOk("assistant");
+    const cur=OA.cur, ans={id:uid("t"), role:"assistant", at:Date.now(), text:done ? said+(cut ? "\n\n(It stopped there. Ask it to go on.)" : "") : "I looked up a lot and didn’t finish. Ask again in smaller parts.", pages:cur.pages, blocks:cur.blocks, acts:cur.acts};
+    c.turns.push(ans);
+    cur.acts.forEach(id=>{ const a=oaActById(id); if(a) a.turn=ans.id; });
+    N.xs.forEach(a=>{ a.told=a.status; touch(a); });
+    c.updated=Date.now(); touch(c); save(); oaMsgsKeep(c.id, OA.msgs); oopsOk("assistant");
   }catch(err){
-    OA.msgs.splice(start); OA.chat.splice(startChat); OA.err=oaWords(err); oops("assistant", OA.err, err, null, {quiet:OA.open}); OA.busyQ=false; OA.step=""; oaDraw(text); return;
+    OA.msgs.splice(start); c.turns.splice(at0); S.aiacts=S.aiacts.filter(a=>acts0.has(a.id));
+    if(made && !c.turns.length){ S.aichats=S.aichats.filter(x=>x!==c); OA.chat=""; OA.msgs=null; } else touch(c);
+    OA.files=files; OA.err=oaWords(err); oops("assistant", OA.err, err, null, {quiet:VIEW==="assistant"});
+    OA.busyQ=false; OA.step=""; OA.cur=null; save(); oaDraw(text); return;
   }
-  OA.busyQ=false; OA.step=""; oaDraw();
+  OA.busyQ=false; OA.step=""; OA.cur=null; OA.scroll=true; oaDraw();
 }
-/* a new conversation: fresh numbers in its first turn */
-function oaNew(){ if(OA.busyQ) return; OA.msgs=[]; OA.chat=[]; OA.err=""; oaDraw(""); const q=$("#oaQ"); if(q) q.focus(); }
-/* its answer's words, safely: a line starting "- " or "1." is a list, **words** are bold, and lines of "| a | b |" are a small table (its
-   own sideways scroll, never the page's; a row of dashes under the first is left out) */
+function oaStepWords(calls){
+  const ns=calls.map(c=>c.name);
+  if(ns.some(n=>/^propose_/.test(n))) return "Making a card for you to check…";
+  if(ns.some(n=>/^show_/.test(n))) return "Drawing it from the app’s numbers…";
+  return "Looking at "+niceList([...new Set(ns.map(n=>OA_TOOL_WORDS[n]||"the app"))])+"…";
+}
+async function oaToolResult(c){
+  let out;
+  try{ const fn=OA_TOOLS[c.name] || OA_PAGE_TOOLS[c.name]; out=fn ? await fn(c.input && typeof c.input==="object" ? c.input : {}) : {error:"There’s no tool called "+c.name+"."}; }
+  catch(err){ out={error:"Couldn’t do that."}; oops("assistant-look", "Ops Assistant couldn’t use "+(OA_TOOL_WORDS[c.name]||c.name)+".", err, null, {quiet:true}); }
+  const pg=OA_TOOL_PAGE[c.name]; if(pg && !(out && out.error) && OA.cur && OA.cur.pages.indexOf(pg)<0) OA.cur.pages.push(pg);
+  let s=JSON.stringify(out); if(s.length>24000) s=s.slice(0, 24000)+" …(cut short: ask about less at once)";
+  return Object.assign({type:"tool_result", tool_use_id:c.id, content:s}, out && out.error ? {is_error:true} : {});
+}
+/* ---- conversations ---- */
+function oaChats(){ return S.aichats.slice().sort((a, b)=>(b.updated||0)-(a.updated||0)); }
+function oaChatById(id){ return id ? S.aichats.find(c=>c.id===id)||null : null; }
+function oaActById(id){ return id ? S.aiacts.find(a=>a.id===id)||null : null; }
+function oaTitleOf(text, files){ const t=String(text||"").replace(/\s+/g, " ").trim(); return t ? (t.length>64 ? t.slice(0, 60).replace(/\s+\S*$/, "")+"…" : t) : files.length ? "Files: "+files.map(f=>f.name).join(", ").slice(0, 60) : "Conversation"; }
+function oaWhen(ms){ if(!ms) return ""; const d=new Date(ms), iso=isoOf(d); return iso===todayISO() ? ckTime(ms) : iso===addDays(todayISO(), -1) ? "Yesterday" : fmtDay(iso, {month:"short", day:"numeric"}); }
+/* the open conversation's turns as Claude had them, kept on this device (thinking and lookups too) */
+function oaMsgsKey(){ return "ptOpsMsgs:"+((CL.user && CL.user.uid)||""); }
+function oaMsgsLoad(id){ try{ const x=JSON.parse(localStorage.getItem(oaMsgsKey())||"null"); return x && x.chat===id && Array.isArray(x.msgs) ? x.msgs : null; }catch(err){ return null; } }
+function oaMsgsKeep(id, msgs){ try{ localStorage.setItem(oaMsgsKey(), JSON.stringify({chat:id, msgs:msgs})); }catch(err){ try{ localStorage.removeItem(oaMsgsKey()); }catch(e){} } }
+/* a conversation this device doesn't have Claude's turns for: its words as they were (and what each file was read as), today's snapshot first */
+function oaRebuild(c){
+  const out=[];
+  (c.turns||[]).forEach(t=>{
+    if(t.role==="user"){ const tx=[t.facts||"", t.text || "(No words: just the files.)"].filter(Boolean).join("\n\n"), last=out[out.length-1];
+      if(last && last.role==="user") last.content.push({type:"text", text:tx}); else out.push({role:"user", content:[{type:"text", text:tx}]}); }
+    else if(t.role==="assistant" && out.length && out[out.length-1].role==="user"){
+      const cards=(t.acts||[]).map(oaActById).filter(Boolean).map(a=>"(A card: “"+a.title+"”.)");
+      out.push({role:"assistant", content:[{type:"text", text:[t.text||""].concat(cards).filter(Boolean).join("\n") || "(No words.)"}]}); }
+  });
+  if(out.length && out[out.length-1].role==="user") out.pop();
+  if(out.length) out[0].content.unshift({type:"text", text:"The app’s snapshot of the business now (this conversation began "+oaD(isoOf(new Date(c.created||Date.now())))+"; what was said before is as it was):\n"+JSON.stringify(oaFacts())});
+  return out;
+}
+/* what the owner decided on this conversation's cards since Claude last heard */
+function oaNews(c){
+  const xs=S.aiacts.filter(a=>a.chat===c.id && a.told!==a.status && a.status!=="wait");
+  return {xs:xs, text:xs.length ? "Since your last answer, on the cards:\n"+xs.map(a=>"- “"+a.title+"”: "+oaStSaid(a)).join("\n") : ""};
+}
+function oaStSaid(a){ return a.status==="done" ? "approved and done"+(a.res ? " ("+a.res+")" : "") : a.status==="cancel" ? "canceled by the owner"+(a.res ? " ("+a.res+")" : "") : a.status==="undone" ? "done, then undone by the owner"
+  : a.status==="fail" ? "approved, but it didn’t work: "+(a.err||"") : a.status==="open" ? "open in its own window, not finished yet" : "still waiting for the owner"; }
+const OA_ST={wait:["Waiting for you", "b"], open:["In its window", "a"], done:["Done", "g"], fail:["Didn’t work", "r"], cancel:["Canceled", "n"], undone:["Undone", "n"]};
+function oaNew(){ if(OA.busyQ) return; OA.chat=""; OA.msgs=null; OA.err=""; OA.files=[]; OA.tab="chat"; OA.list=false; OA.draft=""; if(VIEW!=="assistant") go("assistant"); else { renderPage(); window.scrollTo(0, 0); } setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches) q.focus(); }, 0); if(!OA.brief || OA.brief.day!==todayISO()) oaBrief(false); }
+function oaOpenChat(id, card){
+  if(OA.busyQ && id!==OA.chat){ toast("Ops Assistant is still answering. Open it when it’s done."); return; }
+  if(id!==OA.chat){ OA.chat=id; OA.msgs=null; OA.err=""; OA.files=[]; OA.draft=""; }
+  OA.tab="chat"; OA.list=false;
+  if(VIEW!=="assistant") go("assistant"); else renderPage();
+  setTimeout(()=>{ const el=card ? $("#oac_"+card) : null; if(el) el.scrollIntoView({block:"center"}); else window.scrollTo(0, document.documentElement.scrollHeight); }, 30);
+}
+function oaDelChat(id){
+  const c=oaChatById(id); if(!c) return;
+  const before=snap(); S.aichats=S.aichats.filter(x=>x!==c); if(OA.chat===id){ OA.chat=""; OA.msgs=null; }
+  save(); render(); toast("Conversation deleted. Its cards stay in Action history", {undo:()=>restore(before)});
+}
+
+/* ---- attached files: kept on this device for the conversation (each up to 20 MB, 10 at once) ---- */
+function oaAttach(list){
+  const fs=[...(list||[])];
+  fs.forEach(f=>{ if(!f || !f.size){ toast("“"+((f && f.name)||"That file")+"” is empty."); return; } if(f.size>DOC_MAX){ toast("“"+f.name+"” is over 20 MB, the most one file can be.", {long:true}); return; }
+    if(OA.files.length>=10){ toast("10 files at most with one message."); return; } OA.files.push({k:uid("f"), file:f, name:f.name||"file", size:f.size}); });
+  if(VIEW==="assistant") oaDraw();
+}
+function oaFileByName(n){
+  const k=String(n||"").trim().toLowerCase(), pool=[].concat(OA.cur ? OA.cur.files : [], [...OA.keep.values()].filter(f=>{ const c=oaChatById(OA.chat); return !!c && c.turns.some(t=>(t.files||[]).some(x=>x.k===f.k)); }));
+  return pool.find(f=>f.name.toLowerCase()===k) || pool.find(f=>baseName(f.name).toLowerCase()===k) || (/^\d+$/.test(k) && OA.cur ? OA.cur.files[+k-1] : null) || null;
+}
+/* ---- what an attached file is, read with the app's own readers: a statement's PDF, an E-ZPass PDF, the bank's CSV, Indeed's candidates file;
+   a photo or a scanned PDF through the account's photo reader (a CDL, a DOT medical card, a receipt). Claude is told what each one is in a
+   line; never a license number or a birth date ---- */
+async function oaReadFile(file){
+  const name=file.name||"file", ext=(name.match(/\.([a-z0-9]{1,6})$/i)||[0, ""])[1].toLowerCase(), r={what:"document", label:"", say:"", data:{}};
+  const pdf=ext==="pdf" || file.type==="application/pdf", csv=ext==="csv" || ext==="txt" || /csv|text\/plain/i.test(file.type||""), img=/^image\//.test(file.type||"") || /^(jpe?g|png|heic|heif|webp|gif)$/.test(ext);
+  const q="“"+name+"” ("+fmtSize(file.size||0)+")";
+  try{
+    if(csv){
+      const text=await file.text(), ap=indeedRows(text);
+      if(ap && ap.length){ r.what="applicants"; r.label="Indeed’s candidates"; r.data={n:ap.length}; r.say=q+": Indeed’s candidates file, "+plural(ap.length, "candidate")+"."; return r; }
+      const ls=bankRead(text);
+      if(ls.length){ const have=new Set(bankAllLines().map(l=>l.k)), ds=ls.map(l=>l.date).sort(), nw=ls.filter(l=>!have.has(l.k)).length;
+        r.what="bank"; r.label="Bank activity"; r.data={n:ls.length, fresh:nw, from:ds[0], to:ds[ds.length-1]};
+        r.say=q+": the bank’s activity file, "+plural(ls.length, "line")+" from "+oaD(ds[0])+" to "+oaD(ds[ds.length-1])+", "+nw+" of them not in the app yet."; return r; }
+      r.label="Text file"; r.say=q+": a file of text the app doesn’t read itself."; return r;
+    }
+    if(pdf){
+      const text=await pdfText(file), m=readRemit(text, name), st=readStatement(text, name);
+      if((m && m.ok) || (num(st.gross) && num(st.net))){
+        const R=m && m.ok ? {co:m.company, we:m.to, net:+m.net||0, no:m.no, paid:m.paid} : {co:st.company, we:st.weekEnd, net:num(st.net), no:st.no, paid:st.paid};
+        r.what="statement"; r.label="Settlement statement"; r.data={company:R.co||"", weekEnd:R.we||"", net:R.net, no:R.no||"", paid:R.paid||""};
+        r.say=q+": a settlement statement"+(R.co ? " from "+R.co : "")+(R.no ? ", #"+R.no : "")+(parseISO(R.we) ? ", week ending "+oaD(R.we) : "")+(R.net ? ", net settlement "+oaM(R.net) : "")+(parseISO(R.paid) ? ", pay date "+oaD(R.paid) : "")+"."; return r;
+      }
+      const T=tollRead(text);
+      if(T && T.tolls && T.tolls.length){ const amt=T.tolls.reduce((n, t)=>n+(+t.amt||0), 0), ds=T.tolls.map(t=>t.day).filter(d=>parseISO(d)).sort(), tags=[...new Set(T.tolls.map(t=>t.tag).filter(Boolean))];
+        r.what="tolls"; r.label="E-ZPass statement"; r.data={n:T.tolls.length, amt:amt, from:ds[0]||"", to:ds[ds.length-1]||"", tags:tags.length};
+        r.say=q+": an E-ZPass statement, "+plural(T.tolls.length, "toll")+", "+oaM(amt)+(tags.length ? " on "+plural(tags.length, "tag") : "")+(ds.length ? ", "+oaD(ds[0])+" to "+oaD(ds[ds.length-1]) : "")+"."; return r; }
+      if(String(text||"").replace(/\s+/g, "").length>40) return oaPlace(r, q, text, "PDF");
+      if(file.size<=4400000 && docReadOn()){ const j=await docReadCall("med", await blobB64(file, true), true); if(j && j.text) return oaPlace(r, q, j.text, "scanned PDF"); }
+      r.label="PDF"; r.say=q+": a PDF with no words the app could read."; return r;
+    }
+    if(img){
+      if(docReadOn()){ const b=await blobB64(file, false), j=b ? await docReadCall("rcpt", b, false) : null; if(j && j.text) return oaPlace(r, q, j.text, "photo"); }
+      r.label="Photo"; r.say=q+": a photo with no words the app could read."; return r;
+    }
+  }catch(err){ oops("assistant-file", "Ops Assistant couldn’t read “"+name+"”.", err, null, {quiet:true}); r.say=q+": a file the app couldn’t read."; return r; }
+  r.say=q+": "+(ext ? "a ."+ext+" file" : "a file")+" the app doesn’t read itself."; return r;
+}
+/* a photo's or a PDF's words: a DOT medical card, a CDL, a receipt, or a document; whose name is on it, from the drivers and applicants */
+function oaPlace(r, q, text, kind){
+  const U=String(text||"").toUpperCase(), who=oaWhoIn(text);
+  const whoSay=who ? " The name on it matches "+(who.type==="driver" ? "the driver "+who.name+" (id "+who.id+")" : "the applicant "+who.name)+"." : "";
+  if(/MEDICAL EXAMINER|EXAMINER'?S CERTIFICATE|MEDICAL CERTIFICATE|49\s*CFR\s*391|\bFMCSA\b/.test(U)){ const m=RD.med(text);
+    r.what="medical_card"; r.label="DOT medical card"; r.data={exp:m.exp||"", who:who};
+    r.say=q+": a DOT medical card ("+kind+")"+(m.exp ? ", expires "+oaD(m.exp) : "")+"."+(whoSay || " The app didn’t find whose name is on it."); return r; }
+  if(/COMMERCIAL DRIVER|\bCDL\b|DRIVER'?S?\s*LICEN[SC]E|\bCLASS\s*[ABC]\b/.test(U) && /\bEXP|\bDOB\b|\bBIRTH/.test(U)){ const c=RD.cdl(text);
+    r.what="cdl"; r.label="CDL"; r.data={cls:c.cls||"", st:c.st||"", exp:c.exp||"", who:who};
+    r.say=q+": a CDL ("+kind+")"+(c.cls ? ", class "+c.cls : "")+(c.st ? ", issued in "+c.st : "")+(c.exp ? ", expires "+oaD(c.exp) : "")+"."+(whoSay || " The app didn’t find whose name is on it."); return r; }
+  if(/GALLONS?|\bGAL\b|DIESEL|UNLEADED|\bFUEL\b|\bPUMP\b|\bTOTAL\b|RECEIPT|\bAUTH|\bVISA\b|MASTERCARD|\bDEBIT\b|\bSALE\b/.test(U)){ const x=RD.rcpt(text), day=oaDayIn(text), fuel=/GALLONS?|\bGAL\b|DIESEL|UNLEADED|\bFUEL\b|\bPUMP\b/.test(U);
+    r.what="receipt"; r.label=fuel ? "Fuel receipt" : "Receipt"; r.data={total:x.total, gal:x.gal, day:day, fuel:fuel};
+    r.say=q+": "+(fuel ? "a fuel receipt" : "a receipt")+" ("+kind+")"+(x.total!=null ? ", total "+oaM(x.total) : ", its total couldn’t be read")+(x.gal ? ", "+x.gal+" gallons" : "")+(day ? ", dated "+oaD(day) : "")+"."; return r; }
+  r.what="document"; r.label=kind==="photo" ? "Photo" : "PDF";
+  r.say=q+": a "+kind+" the app doesn’t place itself."+whoSay+" Its words begin: “"+oaRedact(String(text).replace(/\s+/g, " ").trim()).slice(0, 2500)+"”"; return r;
+}
+/* long numbers (a Social Security, account or license number) never go */
+function oaRedact(s){ return String(s||"").replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[number]").replace(/\b[A-Z]{0,2}\d{7,}\b/gi, "[number]"); }
+function oaWhoIn(text){
+  const U=" "+String(text||"").toUpperCase().replace(/[^A-Z]+/g, " ")+" ";
+  const fits=n=>{ const w=String(n||"").toUpperCase().replace(/[^A-Z ]+/g, " ").split(/\s+/).filter(x=>x.length>=2); return w.length>=2 && w.every(x=>U.indexOf(" "+x+" ")>=0); };
+  const ds=S.drivers.filter(d=>!isClosed(d) && fits(d.name)), as=S.applicants.filter(a=>apIsOpen(a) && fits(a.name));
+  if(ds.length===1) return {type:"driver", id:ds[0].id, name:ds[0].name};
+  if(!ds.length && as.length===1) return {type:"applicant", id:as[0].id, name:as[0].name};
+  return null;
+}
+/* a receipt's day: the latest date on it that's today or in the 4 months before */
+function oaDayIn(text){
+  const t=todayISO(), xs=[], s=String(text||"");
+  s.replace(/\b(0?[1-9]|1[0-2])[\/\-.](0?[1-9]|[12]\d|3[01])[\/\-.](\d{4}|\d{2})\b/g, (m, mo, d, y)=>{ const iso=(y.length===2 ? "20"+y : y)+"-"+String(mo).padStart(2, "0")+"-"+String(d).padStart(2, "0"); if(parseISO(iso)) xs.push(iso); return m; });
+  s.replace(/\b20\d{2}-\d{2}-\d{2}\b/g, m=>{ if(parseISO(m)) xs.push(m); return m; });
+  const ok=xs.filter(d=>d<=t && d>=addDays(t, -120)).sort(); return ok.length ? ok[ok.length-1] : "";
+}
+
+/* ---- the page's own tools: finding records and documents, a chart or a breakdown of the app's numbers, and the cards ---- */
+const OA_SHOWN="The owner sees it as a card to check, edit, and approve or cancel. Nothing has changed yet: don't say it's done.";
+const oaNorm=s=>String(s==null ? "" : s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function oaHit(q){ const w=oaNorm(q).split(" ").filter(Boolean); if(!w.length) return true; const s=" "+oaNorm([].slice.call(arguments, 1).join(" "))+" "; return w.every(x=>s.indexOf(x)>=0); }
+function oaDriverTruck(d){ const r=routesOfDriver(d)[0]; return byId("truck", (r && r.truckId) || d.truckId) || null; }
+function oaBlock(b){ if(OA.cur) OA.cur.blocks.push(Object.assign({id:uid("b"), at:Date.now()}, b)); }
+/* a week's money as Financials › Week counts it (the same as the week_numbers lookup) */
+function oaWeekNums(mon){
+  const t=todayISO(); if(!mon || mon>t) return null;
+  const sun=addDays(mon, 6), to=sun<t ? sun : t, L=ledger(mon), T=tally(L, {}, mon, to), E=weekEarned(L, T, {}, mon, to), C=weekCosts(T, E.pks), spent=C.reduce((n, p)=>n+p.v, 0), rev=Math.round(E.rev);
+  return {mon:mon, to:to, part:to<sun, earned:rev, spent:spent, profit:rev-spent, costs:C.filter(p=>Math.abs(p.v)>=0.005).map(p=>({l:p.l, v:p.v}))};
+}
+function oaCostsBy(P){ const by={}; S.money.forEach(e=>{ if(e.kind!=="cost" || !parseISO(e.date) || e.date<P.from || e.date>P.to) return; const k=costLabel(e.type); by[k]=(by[k]||0)+num(e.amount); }); return by; }
+/* what each truck cost over a stretch, as recorded in the app: rent and insurance on its days, fuel on its days, its tolls, other costs put in for it */
+function oaTruckCosts(P){
+  const tks=S.trucks.filter(t=>!isClosed(t)), by=new Map(tks.map(t=>[t.id, {t:t, rent:0, insurance:0, fuel:0, tolls:0, other:{}}])), inP=iso=>iso>=P.from && iso<=P.to;
+  for(let mon=mondayOf(P.from); mon<=P.to; mon=addDays(mon, 7)){
+    const L=ledger(mon), a0=mon>P.from ? mon : P.from, b0=addDays(mon, 6)<P.to ? addDays(mon, 6) : P.to, part=Math.max(0, Math.min(1, (dayDiff(a0, b0)+1)/7));
+    L.rows.forEach(r=>{ const g=by.get(r.f.truck); if(!g) return; Object.keys(r.days).forEach(iso=>{ if(!inP(iso)) return; const c=r.days[iso].act||{}; g.rent+=c.truckRent||0; g.insurance+=c.insurance||0; g.fuel+=c.fuel||0; }); });
+    (L.idle||[]).forEach(x=>{ const g=x.it && x.it.kind==="truck" ? by.get(x.it.id) : null; if(!g) return; g.rent+=(x.act.truckRent||0)*part; g.insurance+=(x.act.insurance||0)*part; });
+    (L.tolls||[]).forEach(x=>{ const g=x.tk ? by.get(x.tk.id) : null; if(!g || (x.t.day && !inP(x.t.day))) return; g.tolls+=+x.t.amt||0; });
+  }
+  S.money.forEach(e=>{ const g=e.kind==="cost" && e.truckId ? by.get(e.truckId) : null; if(!g || !parseISO(e.date) || !inP(e.date) || ["fuel","insurance","truckRent","trailerRent","driver","extra"].indexOf(e.type)>=0) return; const k=costLabel(e.type); g.other[k]=(g.other[k]||0)+num(e.amount); });
+  return [...by.values()].map(g=>Object.assign(g, {total:g.rent+g.insurance+g.fuel+g.tolls+Object.values(g.other).reduce((n, v)=>n+v, 0)})).sort((x, y)=>y.total-x.total);
+}
+const OA_PAGE_TOOLS={
+  find_records(a){
+    const t=a.type, q=a.name||"", rp=p=>((RENT_PER.find(o=>o[0]===(p||"month"))||[0, "a month"])[1]);
+    if(t==="store"){ const xs=S.stores.filter(s=>oaHit(q, "#"+s.num, s.num, s.city, s.state, s.retailer, s.payer, storeName(s))).sort(cmpStores);
+      return {count:xs.length, records:xs.slice(0, 80).map(s=>({id:s.id, store:storeName(s), number:s.num, city:s.city||"", state:s.state||"", retailer:s.retailer||"", paid_by:s.payer||"", day_rate:num(s.rate) ? oaM(s.rate) : "", per_stop:num(s.stopRate) ? oaM(s.stopRate) : "", drivers:storeWorkers(s).map(d=>d.name)}))}; }
+    if(t==="driver"){ const xs=all("driver").filter(d=>oaHit(q, d.name)).sort(SORT.driver);
+      return {count:xs.length, records:xs.slice(0, 120).map(d=>{ const s=driverStore(d), tk=oaDriverTruck(d), p=d.pay||{};
+        return {id:d.id, name:d.name, status:isLeft(d) ? "left" : stageOfE("driver", d).name, store:s ? storeLabel(s) : "", store_id:s ? s.id : "", truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : "",
+          pay:num(p.rate) ? usd(num(p.rate))+" a "+(p.basis||"day") : "", start:oaD(d.start), phone_on_file:!!d.phone, email_on_file:!!d.email}; })}; }
+    if(t==="truck"){ const xs=S.trucks.filter(k=>oaHit(q, k.unit, k.vendor, k.plate, k.ymm)).sort(SORT.truck);
+      return {count:xs.length, records:xs.slice(0, 120).map(k=>{ const c=k.cost||{}, tr=trailerOf(k);
+        return {id:k.id, unit:title("truck", k), configuration:configLabel(k), status:stageOfE("truck", k).name, vendor:k.vendor||"", rent:num(c.monthly) ? oaM(c.monthly)+" "+rp(c.per) : "",
+          drivers:driversOfTruck(k).map(x=>x.d.name), trailer:tr ? tr.num : "", plate:k.plate||"", registration_expires:oaD(k.regExp), inspection_due:oaD(k.inspExp)}; })}; }
+    if(t==="trailer"){ const xs=S.trailers.filter(x=>oaHit(q, x.num, x.vendor, x.plate)).sort((p, r)=>natural(p.num, r.num));
+      return {count:xs.length, records:xs.slice(0, 120).map(x=>{ const tk=trailerTruck(x);
+        return {id:x.id, number:x.num, configuration:(TRAILER_KIND.find(o=>o[0]===x.kind)||[0, ""])[1], vendor:x.vendor||"", rent:num(x.rent) ? oaM(x.rent)+" "+rp(x.rentPer) : "", truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : ""}; })}; }
+    return {error:"Say store, driver, truck or trailer."};
+  },
+  find_documents(a){
+    const who=d=>{ const o=ownerOf(docOwnerKey(d)); return o ? (o.type==="store" ? "store "+storeName(o.e) : ownerName(o)) : ""; };
+    const xs=S.docs.filter(d=>oaHit(a.name||"", d.name, d.ext, who(d), (d.tags||[]).join(" "))).sort((x, y)=>(y.created||0)-(x.created||0));
+    return {count:xs.length, documents:xs.slice(0, 40).map(d=>({id:d.id, name:docFileName(d), kind:docKind(d.kind)[1], whose:who(d), added:d.created ? oaD(isoOf(new Date(d.created))) : "", size:fmtSize(d.size||0)}))};
+  },
+  show_chart(a){
+    const w=a.what, pd=(p, def)=>oaPeriod(p||def);
+    if(w==="weekly_results"){
+      const n=Math.max(2, Math.min(26, Math.round(+a.weeks||8))), m0=mondayOf(todayISO()), rows=[];
+      for(let i=n-1; i>=0; i--){ const x=oaWeekNums(addDays(m0, -7*i)); if(x) rows.push(x); }
+      oaBlock({k:"bars", title:"Profit each week", sub:"What each week earned, less its costs, as Financials › Week counts them"+(rows.length && rows[rows.length-1].part ? ". This week so far" : ""), page:"fin_week",
+        rows:rows.map(x=>({l:fmtDay(x.mon, {month:"short", day:"numeric"}), v:x.profit, say:weekRange(x.mon)+": earned "+usd(x.earned)+", costs "+usd(x.spent)+", "+(x.profit<0 ? "lost "+usd(-x.profit) : "profit "+usd(x.profit))+(x.part ? " so far" : "")}))});
+      return {chart:"shown under your answer", weeks:rows.map(x=>Object.assign({week:weekRange(x.mon), earned:usd(x.earned), costs:usd(x.spent), profit:usd(x.profit)}, x.part ? {so_far:true} : {}))};
+    }
+    if(w==="costs_by_kind"){ const P=pd(a.period, "this_month"); if(!P) return {error:"Pick a period."};
+      const by=oaCostsBy(P), rows=Object.keys(by).map(k=>({l:k, v:by[k]})).filter(r=>r.v>=0.005).sort((x, y)=>y.v-x.v);
+      if(!rows.length) return {error:"No costs were put in from "+oaD(P.from)+" to "+oaD(P.to)+"."};
+      oaBlock({k:"hbars", title:"Costs by kind", sub:oaD(P.from)+" to "+oaD(P.to)+": the costs put in", page:"fin_costs", rows:rows.map(r=>({l:r.l, v:r.v, say:r.l+": "+usd(r.v)}))});
+      return {chart:"shown under your answer", period:oaD(P.from)+" to "+oaD(P.to), by_kind:rows.map(r=>({kind:r.l, amount:oaM(r.v)}))};
+    }
+    if(w==="truck_costs"){ const P=pd(a.period, "last_4_weeks"); if(!P) return {error:"Pick a period."};
+      const L=oaTruckCosts(P).filter(x=>x.total>=0.5);
+      if(!L.length) return {error:"No truck costs are recorded from "+oaD(P.from)+" to "+oaD(P.to)+"."};
+      oaBlock({k:"hbars", title:"What each truck cost", sub:oaD(P.from)+" to "+oaD(P.to)+": rent, insurance, fuel, tolls and other costs recorded for it", page:"fleet", rows:L.slice(0, 30).map(x=>({l:title("truck", x.t), v:x.total, ref:"truck:"+x.t.id, say:title("truck", x.t)+": "+usd(x.total)}))});
+      return {chart:"shown under your answer", period:oaD(P.from)+" to "+oaD(P.to), trucks:L.map(x=>({truck:title("truck", x.t), id:x.t.id, total:oaM(x.total)}))};
+    }
+    if(w==="routes_by_driver"){ const P=pd(a.period, "last_4_weeks"); if(!P) return {error:"Pick a period."};
+      const by=new Map();
+      for(let mon=mondayOf(P.from); mon<=P.to; mon=addDays(mon, 7)) opsWeekRows(mon).all.forEach(x=>{ if(x.iso<P.from || x.iso>P.to) return; const dv=opsDriver(x); if(!dv) return; const g=by.get(dv.id)||{d:dv, n:0, miss:0}; if(x.st==="done" || x.st==="two") g.n+=tripsOf(x.rd); else if(x.st==="miss") g.miss++; by.set(dv.id, g); });
+      const L=[...by.values()].sort((x, y)=>y.n-x.n);
+      if(!L.length) return {error:"No routes are marked from "+oaD(P.from)+" to "+oaD(P.to)+"."};
+      oaBlock({k:"hbars", count:true, title:"Routes each driver ran", sub:oaD(P.from)+" to "+oaD(P.to)+", as marked in Operations", page:"week", rows:L.slice(0, 40).map(x=>({l:x.d.name, v:x.n, ref:"driver:"+x.d.id, say:x.d.name+": "+plural(x.n, "route")+(x.miss ? ", "+plural(x.miss, "day")+" missed" : "")}))});
+      return {chart:"shown under your answer", period:oaD(P.from)+" to "+oaD(P.to), drivers:L.map(x=>({driver:x.d.name, routes:x.n, days_missed:x.miss}))};
+    }
+    return {error:"Say weekly_results, costs_by_kind, truck_costs or routes_by_driver."};
+  },
+  show_breakdown(a){
+    if(a.what==="week"){ const mon=oaWeek(a.week||"last"); if(!mon) return {error:"Say the week as this, last, or a date (YYYY-MM-DD)."}; const x=oaWeekNums(mon); if(!x) return {error:"That week hasn’t started yet."};
+      const lines=[{l:"Earned", v:x.earned, b:1}].concat(x.costs.map(p=>({l:p.l, v:p.v, in:1})), [{l:"Costs", v:x.spent, b:1}, {l:x.profit<0 ? "Lost" : "Profit", v:Math.abs(x.profit), t:1}]);
+      oaBlock({k:"sum", title:"The week of "+weekRange(mon), sub:x.part ? "So far, up to "+oaD(x.to) : "As Financials › Week counts it", lines:lines, page:"fin_week"});
+      return {breakdown:"shown under your answer", week:weekRange(mon), so_far:x.part, lines:lines.map(r=>({what:r.l, amount:oaM(r.v)}))};
+    }
+    if(a.what==="statement"){ const mon=oaWeek(a.week||"last"); if(!mon) return {error:"Say the week as this, last, or a date (YYYY-MM-DD)."};
+      const pk=oaCo(a.company).find(k=>stmts(k, mon).length); if(!pk) return {error:"No statement is in for the week of "+weekRange(mon)+(a.company ? " from "+a.company : "")+"."};
+      const l=stmts(pk, mon), s=stmtSum(l), nos=l.map(x=>x.no).filter(Boolean);
+      const lines=[{l:"Gross", v:s.gross-s.tollOut, b:1}, {l:"Fee", v:s.fee, in:1}, {l:"Escrow held", v:s.escrow, in:1}, {l:"Other taken out", v:s.other, in:1}].concat(s.tolls>=0.005 ? [{l:"Tolls paid back", v:s.tolls, in:1}] : [], [{l:"Net settlement", v:s.net, t:1}]);
+      oaBlock({k:"sum", title:payerName(pk)+"’s statement, week ending "+oaD(l[0].weekEnd || addDays(mon, 5)), sub:"As on Settlements › Statements"+(nos.length ? " · #"+nos.join(", #") : ""), lines:lines, page:"settlements"});
+      return {breakdown:"shown under your answer", company:payerName(pk), lines:lines.map(r=>({what:r.l, amount:oaM(r.v)}))};
+    }
+    if(a.what==="truck"){ const P=oaPeriod(a.period||"last_4_weeks"); if(!P) return {error:"Pick a period."};
+      const tk=byId("truck", a.truck) || S.trucks.find(k=>oaNorm(k.unit)===oaNorm(a.truck)); if(!tk) return {error:"No truck “"+(a.truck||"")+"”: find it with find_records."};
+      const g=oaTruckCosts(P).find(z=>z.t===tk); if(!g) return {error:title("truck", tk)+" isn’t in use."};
+      const lines=[{l:"Rent", v:g.rent, in:1}, {l:"Insurance", v:g.insurance, in:1}, {l:"Fuel", v:g.fuel, in:1}, {l:"Tolls", v:g.tolls, in:1}].concat(Object.keys(g.other).map(k=>({l:k, v:g.other[k], in:1}))).filter(r=>r.v>=0.005).concat([{l:"Total", v:g.total, t:1}]);
+      oaBlock({k:"sum", title:"What "+title("truck", tk)+" cost", sub:oaD(P.from)+" to "+oaD(P.to)+", as recorded in the app", lines:lines, page:"fleet", ref:"truck:"+tk.id});
+      return {breakdown:"shown under your answer", truck:title("truck", tk), period:oaD(P.from)+" to "+oaD(P.to), lines:lines.map(r=>({what:r.l, amount:oaM(r.v)}))};
+    }
+    return {error:"Say week, statement or truck."};
+  },
+  propose_change(a){
+    const t=String(a.type||""), op=a.action==="change" ? "change" : "add", F=OA_REC[t];
+    if(!F) return {error:"Say store, driver, truck, trailer or cost."};
+    if(t==="cost" && op==="change") return {error:"A cost that's in already is changed on Financials › Costs."};
+    let e=null; if(op==="change"){ e=oaRecOf(t, a.id); if(!e) return {error:"No "+t+" has the id “"+(a.id||"")+"”: find it with find_records first."}; }
+    const raw=a.fields && typeof a.fields==="object" ? a.fields : {}, vals={}, skip=[];
+    Object.keys(raw).forEach(k=>{ const fd=oaRecField(t, k); if(!fd){ skip.push(k); return; } const v=oaRecVal(t, fd, raw[k]); if(v==="" && String(raw[k]==null ? "" : raw[k]).trim()){ skip.push(k+" (the app has no “"+String(raw[k]).slice(0, 40)+"”)"); return; } vals[fd[0]]=v; });
+    if(t==="cost" && !vals.paidWith) vals.paidWith="Company card";
+    if(e){ Object.keys(vals).forEach(k=>{ if(String(oaRecGet(t, e, k))===String(vals[k])) delete vals[k]; }); if(!Object.keys(vals).length) return {error:"Those are what the app has already."}; }
+    const was={}; if(e) Object.keys(vals).forEach(k=>{ was[k]=oaRecShow(t, F.find(f=>f[0]===k), oaRecGet(t, e, k)); });
+    const miss=op==="add" ? F.filter(f=>(f[4]||{}).req && !vals[f[0]]).map(f=>f[2]) : [];
+    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? e.id : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was});
+    return Object.assign({shown:true, card:act.id, note:OA_SHOWN}, skip.length ? {not_used:skip} : {}, miss.length ? {still_needed:miss, about_that:"The card asks the owner for these: don't guess them."} : {});
+  },
+  propose_email(a){
+    const book=mailBook(), pick=xs=>{ const got=[], miss=[]; (Array.isArray(xs) ? xs : xs ? [xs] : []).forEach(s=>{ s=String(s||"").trim(); if(!s) return; const m=s.match(/<([^>]+)>/), ad=m ? m[1].trim() : s;
+      if(MAIL_RE.test(ad)){ got.push(ad); return; } const o=oaBookFind(book, s); if(o) got.push(o.e); else miss.push(s); }); return {got:[...new Set(got)], miss:miss}; };
+    const T=pick(a.to), C=pick(a.cc), att=[], natt=[];
+    (Array.isArray(a.attach) ? a.attach : []).forEach(x=>{ x=String(x||"").trim(); if(!x) return; const d=docById(x) || S.docs.find(y=>docFileName(y)===x || y.name===x); if(d){ att.push({doc:d.id, name:docFileName(d)}); return; }
+      const K=oaFileByName(x); if(K){ att.push({file:K.k, name:K.name}); return; } natt.push(x); });
+    const sg=sigCfg(), act=oaMakeAct("email", {title:"Email: "+(String(a.subject||"").trim().slice(0, 80) || "no subject"), vals:{to:T.got.join(", "), cc:C.got.join(", "), subject:String(a.subject||"").slice(0, 300), body:String(a.body||"").slice(0, 20000), att:att, sig:!!sg.on && (sigHas(sg) || !!sigLogoSrc(sg))}, miss:T.miss.concat(C.miss)});
+    return Object.assign({shown:true, card:act.id, note:OA_SHOWN, addresses_found:T.got.length+C.got.length}, T.miss.length || C.miss.length ? {no_address_for:T.miss.concat(C.miss), about_that:"The card asks the owner for these."} : {}, natt.length ? {not_attached:natt} : {});
+  },
+  propose_file(a){
+    const K=oaFileByName(a.file); if(!K) return {error:"No file called “"+(a.file||"")+"” is attached in this conversation on this device."};
+    const R=K.read||{what:"document", data:{}}, as=String(a.as||"");
+    if(!OA_AS[as]) return {error:"Say statement, tolls, bank, applicants, cdl, medical_card, receipt or document."};
+    if(["statement","tolls","bank","applicants"].indexOf(as)>=0 && R.what!==as) return {error:"The app didn’t read “"+K.name+"” as "+OA_AS[as]+": it read it as "+(OA_AS[R.what]||"a document")+"."};
+    if(S.aiacts.some(x=>x.kind==="file" && x.vals.file===K.k && (x.status==="wait" || x.status==="open"))) return {error:"There’s a card for “"+K.name+"” already."};
+    const rw=R.data && R.data.who, who=oaWhose(a.whose) || (rw && rw.type==="driver" ? "driver:"+rw.id : "");
+    const vals={file:K.k, fname:K.name, as:as, whose:who, name:String(a.name||"").trim().slice(0, 120) || (as==="cdl" ? "CDL" : as==="medical_card" ? "DOT medical card" : baseName(K.name)), read:(as==="cdl" || as==="medical_card") && who.indexOf("driver:")===0};
+    if(as==="receipt"){ const d=R.data||{}, c=a.cost && typeof a.cost==="object" ? a.cost : {};
+      ["type","goes","paidTo","paidWith","note"].forEach(k=>{ const fd=OA_REC.cost.find(f=>f[0]===k), src=fd[1].split(" ").map(x=>c[x]).find(x=>x!=null); vals[k]=src!=null ? oaRecVal("cost", fd, src) : ""; });
+      vals.amount=d.total!=null ? String(d.total) : ""; vals.date=d.day||""; if(!vals.type && d.fuel) vals.type="fuel"; if(!vals.paidWith) vals.paidWith="Company card";
+      if(!vals.goes && who) vals.goes=who; }
+    const act=oaMakeAct("file", {title:OA_AS_TITLE[as]+": "+K.name, vals:vals, read:R.data||{}});
+    return {shown:true, card:act.id, note:OA_SHOWN};
+  }
+};
+const OA_AS={statement:"a settlement statement", tolls:"an E-ZPass statement", bank:"the bank’s activity file", applicants:"Indeed’s candidates file", cdl:"a CDL", medical_card:"a DOT medical card", receipt:"a receipt", document:"a document"};
+const OA_AS_TITLE={statement:"Add the statement", tolls:"Add the tolls", bank:"Add the bank’s lines", applicants:"Add the applicants", cdl:"Keep the CDL", medical_card:"Keep the medical card", receipt:"Add the receipt as a cost", document:"Keep the document"};
+function oaWhose(v){ const s=String(v||"").trim(), id=s.replace(/^(driver|store):/, ""); if(!id) return ""; if(byId("driver", id)) return "driver:"+id; if(storeById(id)) return "store:"+id; return ""; }
+function oaBookFind(book, s){
+  const q=oaNorm(s); if(!q) return null;
+  const exact=book.filter(o=>oaNorm(o.n)===q); if(exact.length===1) return exact[0];
+  const part=book.filter(o=>oaHit(q, o.n, o.w)); return part.length===1 ? part[0] : null;
+}
+function oaMakeAct(kind, o){ const t=Date.now(), a=Object.assign({id:uid("aa"), chat:OA.cur ? OA.cur.chat : OA.chat, turn:"", kind:kind, status:"wait", told:"", created:t, updated:t, at:0}, o); S.aiacts.push(a); if(OA.cur) OA.cur.acts.push(a.id); return a; }
+
+/* ---- the records a card can add or change: [key, the names Claude may use, label, kind, {req, upper, opts, w}] ---- */
+const OA_PER=()=>RENT_PER.map(o=>[o[0], capFirst(o[1])]);
+const OA_REC={
+  store:[["num","number num store_number store","Store #","text",{req:1}], ["state","state","State","state",{req:1}], ["city","city","City","text",{req:1}], ["retailer","retailer","Retailer","text"],
+    ["address","address","Address","text",{w:1}], ["payer","paid_by payer company","Paid by","text"], ["rate","day_rate rate","Day rate","money"], ["stopRate","per_stop stop_rate","Per stop","money"]],
+  driver:[["name","name full_name","Full name","text",{req:1}], ["phone","phone","Phone","tel"], ["email","email","Email","email"], ["city","city lives_in","Lives in","text"], ["state","state","State","state"],
+    ["storeId","store store_id","Store","store"], ["stage","status stage","Stage","stage"], ["start","start start_date","Start date","date"], ["pay.basis","pay_basis","Paid","select",{opts:()=>DRIVER_PAY.map(o=>[o[0], capFirst(o[1])])}],
+    ["pay.rate","pay_rate pay rate","Pay","money"], ["truckId","truck truck_id","Truck","truck"], ["cdl.cls","cdl_class","CDL class","select",{opts:()=>CDL_CLASS}], ["cdl.num","cdl_number","CDL #","text",{upper:1}],
+    ["cdl.state","cdl_state","CDL state","state"], ["cdl.exp","cdl_expires","CDL expires","date"], ["cdl.med","medical_card_expires medical_expires","Medical card expires","date"]],
+  truck:[["unit","unit name number","Unit","text",{req:1, upper:1}], ["config","configuration config","Configuration","select",{opts:()=>TRUCK_CONFIG}], ["ymm","year_make_model","Year, make, model","text"], ["vendor","vendor","Vendor","text"],
+    ["state","state","State","state"], ["cost.monthly","rent","Rent","money"], ["cost.per","rent_per","Rent is","select",{opts:OA_PER}], ["cost.ins","insurance","Insurance","money"], ["cost.insPer","insurance_per","Insurance is","select",{opts:OA_PER}],
+    ["cost.mile","per_mile","Per mile","money"], ["plate","plate","Plate","text",{upper:1}], ["plateState","plate_state","Plate state","state"], ["vin","vin","VIN","text",{upper:1}], ["regExp","registration_expires","Registration expires","date"],
+    ["inspExp","inspection_expires inspection_due","Inspection expires","date"], ["ezpass","ezpass toll_tag","E-ZPass tag","text",{upper:1}], ["stage","status stage","Stage","stage"], ["driverId","driver driver_id","Driver","driver"]],
+  trailer:[["num","number num","Trailer #","text",{req:1, upper:1}], ["kind","configuration kind","Configuration","select",{opts:()=>TRAILER_KIND}], ["vendor","vendor","Vendor","text"], ["rent","rent","Rent","money"], ["rentPer","rent_per","Rent is","select",{opts:OA_PER}],
+    ["plate","plate","Plate","text",{upper:1}], ["plateState","plate_state","Plate state","state"], ["vin","vin","VIN","text",{upper:1}], ["regExp","registration_expires","Registration expires","date"], ["inspExp","inspection_expires","Inspection expires","date"],
+    ["truckId","truck truck_id","On truck","truck"], ["notes","notes note","Notes","text",{w:1}]],
+  cost:[["amount","amount","Amount","money",{req:1}], ["type","kind type","What for","costtype",{req:1}], ["date","date day","Day","date",{req:1}], ["goes","goes_with for","Goes with","goes"], ["paidTo","paid_to","Paid to","text"],
+    ["paidWith","paid_with","Paid with","select",{opts:()=>PAID_WITH.map(p=>[p, p])}], ["note","note","Note","text",{w:1}]]
+};
+/* the ones a new one's card shows even when not given */
+const OA_REC_SHOW={store:["num","state","city","retailer","payer","rate"], driver:["name","phone","storeId","stage","pay.basis","pay.rate"], truck:["unit","config","vendor","cost.monthly","cost.per"], trailer:["num","kind","vendor","rent","rentPer","truckId"], cost:["amount","type","date","goes","paidTo","paidWith","note"]};
+function oaRecField(t, k){ const n=oaNorm(k).replace(/ /g, "_"); return (OA_REC[t]||[]).find(f=>f[0]===k || f[1].split(" ").indexOf(n)>=0) || null; }
+function oaRecOf(t, id){ const x=String(id||"").replace(/^(store|driver|truck|trailer):/, ""); return !x ? null : t==="store" ? storeById(x) : t==="trailer" ? S.trailers.find(y=>y.id===x)||null : t==="driver" || t==="truck" ? byId(t, x) : null; }
+function oaRecGet(t, e, k){
+  if(t==="driver" && k==="truckId"){ const tk=oaDriverTruck(e); return tk ? tk.id : ""; }
+  if(t==="truck" && k==="driverId"){ const x=driversOfTruck(e)[0]; return x ? x.d.id : ""; }
+  if(t==="driver" && k==="storeId"){ const s=driverStore(e); return s ? s.id : ""; }
+  const v=t==="store" || t==="trailer" ? e[k] : getPath(e, k); return v==null ? "" : String(v);
+}
+function oaOpts(t, fd){
+  const k=fd[3], ex=fd[4]||{};
+  if(k==="select") return (ex.opts ? ex.opts() : []).map(o=>[o[0], o[1]]);
+  if(k==="state") return STATES.map(s=>[s[0], s[0]+" · "+s[1]]);
+  if(k==="stage") return FLOWS[t].stages.map(s=>[s.k, s.name]).concat(t==="driver" || t==="truck" ? [["closed", FLOWS[t].closed ? FLOWS[t].closed.name : "Closed"]] : []);
+  if(k==="store") return S.stores.slice().sort(cmpStores).map(s=>[s.id, storeName(s)]);
+  if(k==="truck") return S.trucks.filter(x=>!isClosed(x)).sort(SORT.truck).map(x=>[x.id, title("truck", x)+(configLabel(x) ? " · "+configLabel(x) : "")]);
+  if(k==="driver") return S.drivers.filter(x=>!isClosed(x)).sort(SORT.driver).map(x=>[x.id, x.name+" · "+stageOfE("driver", x).name]);
+  if(k==="costtype") return COST_TYPES.map(c=>[c[0], c[1]]);
+  return [];
+}
+/* a value Claude gave, as the card's box holds it: "" when it isn't one the app knows */
+function oaRecVal(t, fd, raw){
+  const s=String(raw==null ? "" : raw).trim(), k=fd[3], ex=fd[4]||{}; if(!s) return "";
+  if(k==="money"){ const n=num(s); return n>0 ? String(Math.round(n*100)/100) : ""; }
+  if(k==="date"){ const d=s.slice(0, 10); return parseISO(d) ? d : ""; }
+  if(k==="tel") return fmtPhone(s);
+  if(k==="text") return ex.upper ? s.toUpperCase() : s;
+  if(k==="email") return s;
+  if(k==="goes"){ const id=s.replace(/^(truck|driver|store|route|trailer):/, ""); return byId("truck", id) ? "truck:"+id : byId("driver", id) ? "driver:"+id : storeById(id) ? "store:"+id : S.trailers.some(x=>x.id===id) ? "trailer:"+id : byId("route", id) ? "route:"+id : ""; }
+  if(k==="store"){ const x=storeById(s) || S.stores.find(z=>("#"+z.num).toLowerCase()===s.toLowerCase() || String(z.num).toLowerCase()===s.replace(/^#/, "").toLowerCase()); return x ? x.id : ""; }
+  if(k==="truck"){ const x=byId("truck", s) || S.trucks.find(z=>oaNorm(z.unit)===oaNorm(s)); return x ? x.id : ""; }
+  if(k==="driver"){ const x=byId("driver", s) || (()=>{ const m=S.drivers.filter(z=>!isClosed(z) && oaNorm(z.name)===oaNorm(s)); return m.length===1 ? m[0] : null; })(); return x ? x.id : ""; }
+  const q=oaNorm(s), o=oaOpts(t, fd).find(p=>oaNorm(p[0])===q || oaNorm(p[1])===q || (k==="state" && oaNorm(p[1]).indexOf(q)>=0 && q.length>3) || (k==="stage" && q==="left" && p[0]==="closed"));
+  return o ? o[0] : "";
+}
+/* how a value reads ("Was: …") */
+function oaRecShow(t, fd, v){
+  if(v==null || v==="") return ""; const k=fd[3];
+  if(k==="money") return oaM(v); if(k==="date") return oaD(v);
+  if(k==="goes"){ const [g, id]=String(v).split(":"); const e=g==="store" ? storeById(id) : g==="trailer" ? S.trailers.find(x=>x.id===id) : byId(g, id); return e ? (g==="store" ? storeName(e) : g==="trailer" ? e.num : title(g, e)) : ""; }
+  const o=oaOpts(t, fd).find(p=>p[0]===v); return o ? o[1] : String(v);
+}
+function oaRecTitle(t, op, e, v){
+  const nm=t==="store" ? (v.num ? "store #"+v.num : e ? "store #"+e.num : "a store") : t==="driver" ? (v.name || (e && e.name) || "a driver") : t==="truck" ? (v.unit ? "truck "+v.unit : e ? title("truck", e) : "a truck") : t==="trailer" ? (v.num ? "trailer "+v.num : e ? trailerTitle(e) : "a trailer") : "";
+  if(t==="cost") return "Add a cost"+(v.type ? ": "+costLabel(v.type) : "")+(num(v.amount) ? " "+oaM(v.amount) : "");
+  return (op==="add" ? "Add " : "Change ")+nm;
+}
+function oaActIcon(a){ return a.kind==="email" ? "mail" : a.kind==="cost" ? "dollar" : a.kind==="file" ? ({statement:"dollar", tolls:"truck", bank:"dollar", applicants:"driver", receipt:"dollar"}[a.vals.as]||"docs") : a.op==="change" ? "edit" : ({store:"store", driver:"driver", truck:"truck", trailer:"trailer"}[a.type]||"plus"); }
+
+/* ---- approving a card: its boxes as they are now, checked and done the app's own way. A box that needs fixing keeps the card waiting with
+   the problem under it; what went wrong otherwise is "Didn't work", with Try again ---- */
+async function oaOk(id, f){
+  const a=oaActById(id); if(!a || (a.status!=="wait" && a.status!=="fail") || OA.busyA) return;
+  const v=Object.assign({}, a.vals, oaFormVals(f)), before=snap(), btn=f ? f.querySelector('button[type="submit"]') : null;
+  OA.busyA=id; if(btn){ btn.disabled=true; btn.textContent="Working…"; }
+  let r;
+  try{ r=await oaApply(a, v); }
+  catch(err){ r={err:"It stopped partway: "+String((err && err.message) || err).slice(0, 140)}; oops("assistant-act", "An Ops Assistant card didn’t finish: “"+a.title+"”.", err, null, {quiet:true}); }
+  OA.busyA="";
+  const x=oaActById(id) || a; x.vals=v; delete OA.edits[id];
+  if(r && r.wait){ x.status="open"; x.err=""; }
+  else if(r && r.err){ x.status=r.field ? "wait" : "fail"; x.err=r.err; x.field=r.field||""; }
+  else { x.status="done"; x.err=""; x.field=""; x.res=(r && r.text)||"Done"; x.ref=(r && r.ref)||""; x.page=(r && r.page)||""; }
+  if(x.status!=="wait") x.at=Date.now();
+  touch(x); save(); render();
+  if(x.status==="done" && r && r.undo!==false && !dialog.active) toast(x.res, {undo:()=>oaUndo(x.id, before)});
+  if(x.status==="wait" && x.field){ const el=$("#oa_"+x.id+"_"+x.field.replace(/\W/g, "_")); if(el) el.focus(); }
+}
+function oaNo(id){ const a=oaActById(id); if(!a || (a.status!=="wait" && a.status!=="fail")) return; a.status="cancel"; a.at=Date.now(); a.err=""; delete OA.edits[id]; touch(a); save(); render(); }
+/* Undo, right after: the app as it was, its conversations and cards as they are now (the card says Undone) */
+function oaUndo(id, before){
+  const keepC=S.aichats, keepA=S.aiacts; restore(before); S.aichats=keepC; S.aiacts=keepA;
+  const a=oaActById(id); if(a){ a.status="undone"; a.at=Date.now(); touch(a); }
+  save(); render();
+}
+function oaFormVals(f){
+  const v={}; if(!f) return v;
+  f.querySelectorAll("[data-k]").forEach(el=>{ v[el.dataset.k]=el.type==="checkbox" ? el.checked : el.value; });
+  return v;
+}
+async function oaApply(a, v){
+  if(a.kind==="rec") return oaApplyRec(a, v);
+  if(a.kind==="cost") return oaApplyCost(v, null);
+  if(a.kind==="email") return oaApplyEmail(a, v);
+  if(a.kind==="file") return oaApplyFile(a, v);
+  return {err:"The app doesn’t know this card."};
+}
+/* a commitField for a record that isn't open: its record page's own steps (a driver's pay kept for the days before, a truck's rent for the weeks
+   before, a toll tag's tolls, a store's name followed everywhere) */
+function oaFieldSet(t, e, k, v){
+  const fd=(OA_REC[t]||[]).find(f=>f[0]===k)||[], el={dataset:{f:k, upper:(fd[4]||{}).upper ? "1" : ""}, value:String(v==null ? "" : v), type:fd[3]==="tel" ? "tel" : fd[3]==="date" ? "date" : "text", focus(){}};
+  if(t==="store"){ commitStoreField(e, el, true); return; }
+  const keep={type:sheet.type, id:sheet.id}; sheet.type=t; sheet.id=e.id;
+  try{ commitField(el, true); } finally { sheet.type=keep.type; sheet.id=keep.id; }
+}
+function oaApplyRec(a, v){
+  const t=a.type, keys=Object.keys(a.vals).concat(OA_REC_SHOW[t]||[]).filter((k, i, xs)=>xs.indexOf(k)===i), val=k=>String(v[k]==null ? "" : v[k]).trim();
+  if(val("phone") && phoneProblem(val("phone"))) return {err:phoneProblem(val("phone"))+" Check it, or leave it empty.", field:"phone"};
+  if(val("email") && !MAIL_RE.test(val("email"))) return {err:"“"+val("email")+"” isn’t an email address.", field:"email"};
+  if(a.op==="add"){
+    if(t==="store"){ const r=storeSave(null, v); if(r.err) return r; return {text:"Store #"+r.store.num+" added under "+stateName(r.store.state), ref:"store:"+r.store.id}; }
+    if(t==="trailer"){ const r=trailerSave(null, Object.assign({}, v, {taken:false})); if(r.err) return r; return {text:trailerTitle(r.trailer)+" added"+(r.tk ? ", on "+title("truck", r.tk) : ""), ref:"trailer:"+r.trailer.id}; }
+    if(t==="driver"){
+      if(!val("name")) return {err:"A name is required.", field:"name"};
+      const pay={}, cdl={}; if(val("pay.basis")) pay.basis=val("pay.basis"); if(num(v["pay.rate"])>0) pay.rate=String(num(v["pay.rate"]));
+      ["cls","num","state","exp","med"].forEach(k=>{ if(val("cdl."+k)) cdl[k]=k==="num" ? val("cdl."+k).toUpperCase() : val("cdl."+k); });
+      const st=FLOWS.driver.stages.some(s=>s.k===val("stage")) ? val("stage") : FLOWS.driver.stages[0].k, s=storeById(val("storeId"));
+      const e=createEntity("driver", {name:val("name"), stage:st, phone:fmtPhone(val("phone")), email:val("email"), city:val("city"), state:val("state"), storeId:s ? s.id : "", start:parseISO(val("start")) ? val("start") : "", applied:isoOf(new Date()), pay:pay, cdl:cdl});
+      const tk=byId("truck", val("truckId")); if(tk) assignTruck(e, tk);
+      save(); render();
+      return {text:e.name+" added"+(s ? " to store #"+s.num : "")+(tk ? ", with "+title("truck", tk) : ""), ref:"driver:"+e.id};
+    }
+    if(t==="truck"){
+      const unit=val("unit").toUpperCase(); if(!unit) return {err:"Give it a unit name or number.", field:"unit"};
+      if(S.trucks.some(x=>String(x.unit||"").trim().toUpperCase()===unit)) return {err:"Truck "+unit+" is already here.", field:"unit"};
+      const cost={}; ["monthly","per","ins","insPer","mile"].forEach(k=>{ const x=val("cost."+k); if(x) cost[k]=x; }); if(cost.monthly && !cost.per) cost.per="month"; if(cost.ins && !cost.insPer) cost.insPer="month";
+      const st=FLOWS.truck.stages.some(s=>s.k===val("stage")) ? val("stage") : FLOWS.truck.stages[0].k;
+      const e=createEntity("truck", {unit:unit, stage:st, config:val("config"), ymm:val("ymm"), vendor:val("vendor"), state:val("state"), cost:cost, plate:val("plate").toUpperCase(), plateState:val("plateState"),
+        vin:val("vin").replace(/\s+/g, "").toUpperCase(), regExp:parseISO(val("regExp")) ? val("regExp") : "", inspExp:parseISO(val("inspExp")) ? val("inspExp") : ""});
+      if(val("ezpass")) tollTagSet(e, zpTag(val("ezpass")));
+      const d=byId("driver", val("driverId")); if(d) assignTruck(d, e);
+      MNC=null; save(); render();
+      return {text:"Truck "+unit+" added"+(d ? ", "+shortName(d)+"’s truck" : ""), ref:"truck:"+e.id};
+    }
+    return {err:"The app can’t add that."};
+  }
+  /* a change: each box the way its record page changes it */
+  const e=oaRecOf(t, a.rid); if(!e) return {err:"That "+t+" isn’t in the app anymore."};
+  const ch=keys.filter(k=>k in v && String(oaRecGet(t, e, k))!==val(k));
+  if(!ch.length) return {text:"Nothing to change: it says that already", ref:t+":"+e.id};
+  if(t==="trailer"){ const cur={num:e.num, kind:e.kind, vendor:e.vendor, rent:e.rent, rentPer:e.rentPer, plate:e.plate, plateState:e.plateState, vin:e.vin, regExp:e.regExp, inspExp:e.inspExp, notes:e.notes, truckId:e.truckId, taken:!!String(e.takenBy||"").trim()};
+    const r=trailerSave(e, Object.assign(cur, v)); if(r.err) return r; return {text:trailerTitle(e)+" changed", ref:"trailer:"+e.id}; }
+  if(t==="store"){ const m=Object.assign({num:e.num, city:e.city, state:e.state}, v), no=String(m.num||"").trim().replace(/^#/, "");
+    if(!no) return {err:"A store needs a number.", field:"num"}; if(!String(m.city||"").trim()) return {err:"A store needs a city.", field:"city"}; if(!m.state) return {err:"A store needs a state.", field:"state"};
+    if(S.stores.some(x=>x!==e && String(x.num).toLowerCase()===no.toLowerCase() && x.state===m.state)) return {err:"Store #"+no+" in "+m.state+" is already here.", field:"num"}; }
+  if(t==="truck" && ch.indexOf("unit")>=0){ const u=val("unit").toUpperCase(); if(!u) return {err:"Give it a unit name or number.", field:"unit"}; if(S.trucks.some(x=>x!==e && String(x.unit||"").trim().toUpperCase()===u)) return {err:"Truck "+u+" is already here.", field:"unit"}; }
+  if(t==="driver" && ch.indexOf("name")>=0 && !val("name")) return {err:"A name is required.", field:"name"};
+  ch.forEach(k=>{
+    if(t==="driver" && k==="truckId"){ assignTruck(e, byId("truck", val(k))); return; }
+    if(t==="truck" && k==="driverId"){ const d=byId("driver", val(k)); if(d) assignTruck(d, e); else driversOfTruck(e).forEach(x=>{ x.d.truckId=""; touch(x.d); }); return; }
+    oaFieldSet(t, e, k, v[k]);
+  });
+  save(); render();
+  /* its own note stays when the change asks something (the new pay for the days marked, every week's rent) */
+  const asks=ch.some(k=>/^pay\.|^cost\.|^rate$|^stopRate$|^stage$|^payer$/.test(k));
+  return {text:(t==="store" ? "Store #"+e.num : t==="driver" ? e.name : title(t, e))+": "+niceList(ch.map(k=>lowFirst((OA_REC[t].find(f=>f[0]===k)||[0, 0, k])[2])))+" changed", ref:t+":"+e.id, undo:!asks};
+}
+/* a cost, as Financials' Add a cost window adds it; a receipt kept with it */
+async function oaApplyCost(v, file){
+  if(!v.type) return {err:"Pick what it was for.", field:"type"};
+  const r=costSave(null, {amount:v.amount, type:v.type, date:v.date, week:parseISO(v.date) ? mondayOf(v.date) : "", span:"", goes:v.goes||"", paidTo:v.paidTo, paidWith:v.paidWith||"Company card", note:v.note});
+  if(r.err) return r;
+  if(file) await attachMnFile(r.cost.id, file, r.name, r.owner, "Receipt", true);
+  return {text:costLabel(r.cost.type)+" "+usd(num(r.cost.amount))+" added"+(file ? ", with the receipt" : ""), page:"fin_costs"};
+}
+/* an email: from Gmail when it's connected here; else the computer's email program, or a phone's email app (its share sheet, with files) */
+async function oaApplyEmail(a, v){
+  const to=mailAddrs(v.to), cc=mailAddrs(v.cc), all=to.concat(cc), wrong=all.find(x=>!MAIL_RE.test(x));
+  if(!to.length) return {err:"Put in who it goes to.", field:"to"};
+  if(wrong) return {err:"“"+wrong+"” isn’t an email address.", field:to.indexOf(wrong)>=0 ? "to" : "cc"};
+  if(!String(v.subject||"").trim()) return {err:"Put in a subject.", field:"subject"};
+  if(!String(v.body||"").trim()) return {err:"The email is empty.", field:"body"};
+  const files=[];
+  for(const x of (a.vals.att||[])){ const f=await oaAttFile(x); if(!f) return {err:"“"+x.name+"” isn’t on this device anymore: take it off, or attach it again."}; files.push(f); }
+  if(mailOn()){
+    const msg=mailCompose({to:to, cc:cc, subject:v.subject, body:v.body, files:files}, !!v.sig);
+    const r=await Promise.resolve().then(()=>DESK.gmail.send(msg)).catch(err=>({ok:false, error:"Couldn’t send it ("+String((err && err.message) || err).slice(0, 120)+")."}));
+    if(!r || !r.ok) return {err:(r && r.error) || "Gmail didn’t send it. Try again."};
+    mailSeen(all); mailSentKeep(all, msg.subject);
+    return {text:"Sent to "+all[0]+(all.length>1 ? " and "+(all.length-1)+" more" : "")+", from your Gmail", undo:false};
+  }
+  if(DESK && DESK.emailFile && !DESK.web){
+    const r=await Promise.resolve().then(()=>DESK.emailFile({files:files, to:to.join(", "), subject:v.subject, body:v.body})).catch(err=>({ok:false, error:String((err && err.message) || err)}));
+    if(!r || !r.ok) return {err:"Couldn’t open it in your email program"+(r && r.error ? " ("+String(r.error).slice(0, 100)+")" : "")+"."};
+    return {text:"Opened in your email program, ready to send", undo:false};
+  }
+  const tag=cc.length ? "&cc="+encodeURIComponent(cc.join(",")) : "", url="mailto:"+encodeURIComponent(to.join(","))+"?subject="+encodeURIComponent(v.subject)+tag+"&body="+encodeURIComponent(v.body);
+  if(files.length){
+    const fs=files.map(f=>new File([f.data], f.name, {type:f.mime||"application/octet-stream"}));
+    if(navigator.canShare && navigator.canShare({files:fs})){ try{ await navigator.share({files:fs, title:v.subject, text:v.body}); return {text:"Handed to your email app with "+plural(fs.length, "file")+": put in "+to.join(", ")+" there", undo:false}; }catch(err){ if(err && err.name==="AbortError") return {err:"Not sent: the share sheet was closed."}; } }
+    return {err:"This device can’t attach files to an email from here. Take the files off, or send it from the desktop app."};
+  }
+  const x=document.createElement("a"); x.href=url; x.click();
+  return {text:"Opened in your email app, ready to send", undo:false};
+}
+async function oaAttFile(x){
+  if(x.doc){ const d=docById(x.doc), b=d ? await docBlob(d) : null; return b ? {name:docFileName(d), mime:d.mime||b.type||"", data:new Uint8Array(await b.arrayBuffer())} : null; }
+  const K=OA.keep.get(x.file); return K ? {name:K.name, mime:K.file.type||"", data:new Uint8Array(await K.file.arrayBuffer())} : null;
+}
+/* a file: where it goes, the app's own way. A statement, tolls or Indeed's candidates open the app's window that checks them line by line */
+async function oaApplyFile(a, v){
+  const K=OA.keep.get(a.vals.file); if(!K) return {err:"“"+a.vals.fname+"” isn’t on this device anymore: attach it again."};
+  const f=K.file, as=a.vals.as;
+  if(as==="bank"){ const n0=bankAllLines().length; await bankFromFiles([f]); const n=bankAllLines().length-n0; return {text:n ? "Added "+plural(n, "line")+" from the bank" : "Nothing new: those lines were in already", page:"bank", undo:false}; }
+  if(as==="statement") return oaInWindow(a, "statement", ()=>stmtFromFiles([f]));
+  if(as==="tolls") return oaInWindow(a, "tolls", ()=>tollFromFiles([f]));
+  if(as==="applicants"){ const text=await f.text(); return oaInWindow(a, "applicants", ()=>indeedDialog(text)); }
+  if(as==="receipt") return oaApplyCost(v, f);
+  const who=String(v.whose||""), name=String(v.name||"").trim();
+  if(!name) return {err:"Give it a name.", field:"name"};
+  if(!CLOUD || !CL.user) return {err:"Documents are kept online, so they need you signed in."};
+  const ids=new Set(S.docs.map(d=>d.id));
+  await uploadDocs([{file:f, name:name}], who, [], who ? "__own" : "");
+  const d=S.docs.find(x=>!ids.has(x.id)); if(!d) return {err:"Couldn’t keep it. Try again."};
+  const o=ownerOf(who);
+  if((as==="cdl" || as==="medical_card") && v.read && o && o.type==="driver") await docReadThis(d.id, null, as==="cdl" ? "cdl" : "med", {type:"driver", e:o.e});
+  return {text:"“"+name+"” kept"+(o ? " with "+(o.type==="store" ? "store #"+o.e.num : ownerName(o)) : " in Documents")+(v.read && o && o.type==="driver" ? ", and read onto their page" : ""), ref:o ? o.key : "doc:"+d.id, undo:false};
+}
+/* the app's own window: the card waits for it, then says what it added (or that it was closed) */
+function oaInWindow(a, what, open){
+  const sig=()=>what==="statement" ? S.settlements.map(x=>x.id+":"+x.updated).join() : what==="tolls" ? JSON.stringify(S.tolls) : S.applicants.map(x=>x.id).join(), was=sig();
+  const count=()=>what==="statement" ? S.settlements.length : what==="applicants" ? S.applicants.length : 0, n0=count(), t0=Date.now();
+  OA.watch[a.id]=true; let seen=false;
+  Promise.resolve().then(open).catch(err=>oops("assistant-act", "The window for “"+a.title+"” didn’t open.", err, null, {quiet:true}));
+  const tm=setInterval(()=>{
+    const x=oaActById(a.id); if(!x || x.status!=="open"){ clearInterval(tm); delete OA.watch[a.id]; return; }
+    if(dialog.active){ seen=true; return; }
+    if(!seen && Date.now()-t0<30000) return;
+    clearInterval(tm); delete OA.watch[a.id];
+    const ch=sig()!==was, n=count()-n0;
+    x.status=ch ? "done" : "cancel"; x.at=Date.now(); x.page=what==="statement" ? "settlements" : what==="tolls" ? "tolls" : "recruitment";
+    x.res=!ch ? "Its window was closed without adding anything" : what==="statement" ? (n>0 ? plural(n, "statement")+" added" : "The statement was saved") : what==="tolls" ? "The tolls were added" : plural(Math.max(1, n), "applicant")+" added";
+    touch(x); save(); if(VIEW==="assistant") render();
+  }, 400);
+  return {wait:true};
+}
+
+/* ---- the page ---- */
+const OA_SUGS=["What needs my attention this week?", "How did last week go? Show me the breakdown.", "Chart our profit for the last 8 weeks", "Which truck cost the most this month?"];
+function vAssistant(){
+  if(!oaOn()) return '<div class="oa-off"><h2>Ops Assistant</h2><p>Ops Assistant isn’t on for this account.</p></div>';
+  /* a card whose window closed with the app (it was open when the app was): waiting again, with a word */
+  S.aiacts.forEach(a=>{ if(a.status==="open" && !OA.watch[a.id]){ a.status="wait"; a.err="Its window closed before it finished. Check that page before adding it again."; touch(a); } });
+  const n=S.aiacts.filter(a=>a.status==="wait" || a.status==="open").length;
+  const tab=(v, label, icon, extra)=>'<button type="button" class="ptab" data-act="oa-tab" data-v="'+v+'" aria-pressed="'+((OA.tab==="history")===(v==="history"))+'">'+ic(icon)+label+(extra || "")+'</button>';
+  if(OA.tab!=="history" && !oaChatById(OA.chat) && (!OA.brief || OA.brief.day!==todayISO()) && !OA.busyB && !OA.errB) setTimeout(()=>oaBrief(false), 0);
+  return '<div class="oa-page"><div class="ptabs oa-tabs" role="group" aria-label="Ops Assistant">'+tab("chat", "Conversation", "chat")+tab("history", "Action history", "clock", n ? ' <span class="tcnt">'+n+' waiting</span>' : '')+'</div>'
+    +(OA.tab==="history" ? oaHistHtml() : oaWsHtml())+'</div>';
+}
+function oaWsHtml(){
+  const c=oaChatById(OA.chat);
+  return '<div class="oa-ws'+(OA.list ? ' list-on' : '')+'"><aside class="oa-side" aria-label="Conversations">'+oaSideHtml()+'</aside>'
+    +'<section class="oa-main" aria-label="Conversation">'
+    +'<div class="oa-mrow phone-only"><button type="button" class="btn sm" data-act="oa-list" aria-expanded="'+OA.list+'">'+ic("chat")+(c ? esc(c.title.length>26 ? c.title.slice(0, 24)+"…" : c.title) : "Conversations")+ic("chevD")+'</button>'
+    +'<button type="button" class="btn sm" data-act="oa-new">'+ic("plus")+'New</button></div>'
+    +'<div class="oa-thread" id="oaThread" aria-live="polite">'+oaThreadHtml()+'</div>'+oaComposerHtml()+'</section></div>';
+}
+function oaSideHtml(){
+  const cs=oaChats(), t=todayISO(), grp=c=>{ const d=isoOf(new Date(c.updated||c.created)); return d===t ? "Today" : d===addDays(t, -1) ? "Yesterday" : d>=addDays(t, -7) ? "This week" : "Earlier"; };
+  let h='<button type="button" class="btn primary oa-newc" data-act="oa-new">'+ic("plus")+'New conversation</button>';
+  if(!cs.length) return h+'<p class="oa-none">Your conversations are kept here, on your phone and computer.</p>';
+  let g=""; h+='<h2 class="oa-sh">Conversations</h2><ul class="oa-convs">';
+  cs.forEach(c=>{ const k=grp(c), w=S.aiacts.filter(a=>a.chat===c.id && a.status==="wait").length;
+    if(k!==g){ g=k; h+='<li class="oa-cg">'+esc(k)+'</li>'; }
+    h+='<li class="oa-cl"><button type="button" class="oa-cv" data-act="oa-chat" data-v="'+c.id+'"'+(c.id===OA.chat ? ' aria-current="true"' : '')+'><span class="oa-cvt">'+esc(c.title||"Conversation")+'</span>'
+      +'<span class="oa-cvd">'+esc(oaWhen(c.updated||c.created))+(w ? ' · <b>'+plural(w, "card")+' waiting</b>' : '')+'</span></button>'
+      +'<span class="pm"><button type="button" class="oa-cm" data-act="pm" data-v="oac:'+c.id+'" aria-haspopup="menu" aria-expanded="false" aria-label="'+esc("More for “"+(c.title||"Conversation")+"”")+'">'+ic("dots")+'</button></span></li>'; });
+  return h+'</ul>';
+}
+function oaThreadHtml(){
+  const c=oaChatById(OA.chat), busy=OA.busyQ ? '<div class="oa-ans"><span class="oa-av" aria-hidden="true">'+ic("sparkle")+'</span><div class="oa-ab"><div class="oa-wait" role="status"><span class="gate-spin" aria-hidden="true"></span>'+esc(OA.step || "Thinking…")+'</div></div></div>' : '';
+  const err=OA.err ? '<p class="oa-err" role="alert">'+ic("alert")+'<span>'+esc(OA.err)+'</span></p>' : '';
+  if(!c || !c.turns.length) return oaEmptyHtml()+busy+err;
+  return c.turns.map(oaTurnHtml).join("")+busy+err;
+}
+function oaEmptyHtml(){
+  const B=OA.brief, hr=new Date().getHours(), first=oaFirst(), hi=(hr<12 ? "Good morning" : hr<17 ? "Good afternoon" : "Good evening")+(first ? ", "+first : "")+".";
+  const TONE={red:["r", "alert"], amber:["a", "clock"], blue:["b", "info"], green:["g", "checkCircle"]};
+  const items=B ? B.items.map(o=>{ const tn=TONE[o.tone]||TONE.blue;
+    return '<li class="oa-it"><span class="nb-ic '+tn[0]+'" aria-hidden="true">'+ic(tn[1])+'</span><div class="nb-t"><b>'+esc(o.title)+'</b>'+(o.detail ? '<p>'+esc(o.detail)+'</p>' : '')
+      +(OA_PAGES[o.page] ? '<button type="button" class="btn sm" data-act="oa-go" data-v="'+o.page+'">'+esc("Open "+OA_PAGES[o.page])+'</button>' : '')+'</div></li>'; }).join("") : "";
+  return '<div class="oa-hello"><span class="oa-mark" aria-hidden="true">'+ic("sparkle")+'</span><h2>'+esc(hi)+'</h2>'
+    +'<p>Ask about the business, attach a statement, a bank file or a receipt, or tell me what to add or change. Nothing changes or goes out until you approve it.</p></div>'
+    +'<section class="oa-brief" aria-label="Today’s briefing"><div class="oa-bh"><h3>Today’s briefing</h3>'+(B ? '<span class="oa-when">'+esc("Made at "+ckTime(B.at)+" from the app’s numbers")+'</span>' : '')
+    +'<button type="button" class="linkbtn oa-bnew" data-act="oa-refresh"'+(OA.busyB ? ' disabled' : '')+'>'+ic("refresh")+'Get a new one</button></div>'
+    +(OA.busyB ? '<div class="oa-load" role="status"><span class="gate-spin" aria-hidden="true"></span>Looking over the business…</div>' : B ? '<ul class="oa-list">'+items+'</ul>' : OA.errB ? '<p class="oa-err" role="alert">'+ic("alert")+'<span>'+esc(OA.errB)+'</span></p>' : '')+'</section>'
+    +'<div class="oa-sugs" role="group" aria-label="Try asking">'+OA_SUGS.map(s=>'<button type="button" class="oa-sug" data-act="oa-sug" data-v="'+esc(s)+'">'+esc(s)+'</button>').join("")+'</div>';
+}
+function oaTurnHtml(t){
+  if(t.role==="note") return '<p class="oa-tn">'+esc(t.text)+'</p>';
+  if(t.role==="user") return '<div class="oa-u">'+(t.text ? '<div class="oa-q">'+esc(t.text)+'</div>' : '')
+    +((t.files||[]).length ? '<div class="oa-fls">'+t.files.map(f=>'<span class="oa-fl">'+ic(oaFileIcon(f.name))+'<span class="oa-fln">'+esc(f.name)+'</span>'+(f.label ? '<small>'+esc(f.label)+'</small>' : '')+'</span>').join("")+'</div>' : '')+'</div>';
+  const acts=(t.acts||[]).map(oaActById).filter(Boolean), pgs=(t.pages||[]).filter(pg=>OA_PAGES[pg]);
+  return '<div class="oa-ans"><span class="oa-av" aria-hidden="true">'+ic("sparkle")+'</span><div class="oa-ab">'
+    +(t.text ? '<div class="oa-a">'+oaHtml(t.text)+'</div>' : '')+(t.blocks||[]).map(oaBlockHtml).join("")+acts.map(oaCardHtml).join("")
+    +(pgs.length ? '<div class="oa-pgs">'+pgs.map(pg=>'<button type="button" class="btn sm" data-act="oa-go" data-v="'+pg+'">'+esc("Open "+OA_PAGES[pg])+'</button>').join("")+'</div>' : '')+'</div></div>';
+}
+function oaFileIcon(n){ return /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(n||"") ? "image" : "note"; }
+function oaComposerHtml(){
+  const off=OA.busyQ;
+  return '<form class="oa-comp" data-oa="ask" autocomplete="off"><div class="oa-box">'
+    +(OA.files.length ? '<div class="oa-chips">'+OA.files.map(f=>'<span class="oa-chip">'+ic(oaFileIcon(f.name))+'<span class="oa-chn">'+esc(f.name)+'</span><small>'+esc(fmtSize(f.size))+'</small>'
+      +'<button type="button" class="oa-chx" data-act="oa-unfile" data-v="'+f.k+'" aria-label="'+esc("Take off "+f.name)+'"'+(off ? ' disabled' : '')+'>'+ic("x")+'</button></span>').join("")+'</div>' : '')
+    +'<label class="sr" for="oaQ">Ask Ops Assistant</label><textarea id="oaQ" class="oa-ta" rows="1" maxlength="4000" placeholder="'+(PHONE.matches ? "Ask, or tell it what to do…" : "Ask about the business, or tell it what to add or change…")+'"'+(off ? ' disabled' : '')+'>'+esc(OA.draft||"")+'</textarea>'
+    +'<div class="oa-bar"><button type="button" class="btn sm ghost oa-att" data-act="oa-attach"'+(off ? ' disabled' : '')+'>'+ic("upload")+'Attach files</button>'
+    +'<input type="file" id="oaFile" multiple hidden aria-label="Attach files">'
+    +'<span class="oa-hint wide-only">Enter sends · Shift+Enter for a new line</span>'
+    +'<button type="submit" class="btn primary icon oa-send" aria-label="Send"'+(off ? ' disabled' : '')+'>'+ic("arrowUp")+'</button></div></div>'
+    +'<p class="oa-fine">It reads the app’s numbers. Nothing changes or goes out until you approve its card.</p></form>';
+}
+/* a chart or a breakdown: the app's own numbers, drawn the way Financials draws them */
+function oaBlockHtml(b){
+  const head='<div class="oa-bkh"><h3>'+esc(b.title)+'</h3>'+(b.sub ? '<p>'+esc(b.sub)+'</p>' : '')+'</div>';
+  const foot=(b.ref ? oaRefBtn(b.ref, "Open "+oaRefName(b.ref)) : '')+(OA_PAGES[b.page] ? '<button type="button" class="linkbtn oa-bkgo" data-act="oa-go" data-v="'+b.page+'">'+esc("Open "+OA_PAGES[b.page])+'</button>' : '');
+  const fv=v=>b.count ? String(Math.round(v)) : usd(v);
+  if(b.k==="sum") return '<section class="oa-bk oa-sum">'+head+'<dl>'+(b.lines||[]).map(r=>'<div class="oa-sl'+(r.t ? ' t' : r.b ? ' b' : r.in ? ' in' : '')+'"><dt>'+esc(r.l)+'</dt><dd>'+esc(money2(r.v))+'</dd></div>').join("")+'</dl>'+(foot ? '<div class="oa-bkf">'+foot+'</div>' : '')+'</section>';
+  if(b.k==="hbars"){ const top=Math.max(1, ...(b.rows||[]).map(r=>Math.abs(r.v)));
+    return '<section class="oa-bk oa-hb">'+head+'<ul>'+(b.rows||[]).map(r=>'<li data-act="rc-say" data-v="'+esc(r.say||"")+'" title="'+esc(r.say||"")+'"><span class="oa-hl">'+(r.ref ? oaRefBtn(r.ref, r.l) : esc(r.l))+'</span>'
+      +'<span class="oa-hbar" aria-hidden="true"><i style="width:'+Math.max(1, Math.round(Math.abs(r.v)/top*100))+'%"></i></span><span class="oa-hv">'+esc(fv(r.v))+'</span></li>').join("")+'</ul>'+(foot ? '<div class="oa-bkf">'+foot+'</div>' : '')+'</section>'; }
+  const rows=b.rows||[], n=Math.max(1, rows.length), H=150, top=Math.max(1, ...rows.map(r=>Math.max(r.v, 0))), low=Math.max(0, ...rows.map(r=>Math.max(-r.v, 0))), sc=H/(top+low), padB=low>0 ? 24 : 0, base=padB+low*sc;
+  const lbls=rows.map(r=>fv(r.v)), phV=phoneLabels(n, lbls, [], true), phX=phoneLabels(n, rows.map(r=>r.l), [], true);
+  return '<section class="oa-bk oa-vb">'+head+'<div class="rc oa-rc"><div class="rc-plot" role="img" aria-label="'+esc(b.title+": "+rows.map(r=>r.say).join("; "))+'" style="grid-template-columns:repeat('+n+',minmax(0,1fr));height:'+(H+24+padB)+'px">'
+    +rows.map((r, i)=>{ const hg=Math.max(2, Math.abs(r.v)*sc), neg=r.v<0;
+      return '<div class="rc-col" data-act="rc-say" data-v="'+esc(r.say)+'" title="'+esc(r.say)+'"><i class="rc-bar'+(neg ? " neg" : "")+'" style="height:'+hg+'px;bottom:'+(neg ? base-hg : base)+'px"></i>'
+        +'<span class="rc-v'+rcHide(true, phV.has(i))+'" style="bottom:'+(neg ? Math.max(0, base-hg-22) : base+hg+4)+'px">'+esc(lbls[i])+'</span></div>'; }).join("")
+    +'<i class="rc-base" style="bottom:'+base+'px" aria-hidden="true"></i></div>'
+    +'<div class="rc-x" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+rows.map((r, i)=>'<span><span class="rc-d'+rcHide(true, phX.has(i))+'">'+esc(r.l)+'</span></span>').join("")+'</div>'+rcTip()+'</div>'
+    +(foot ? '<div class="oa-bkf">'+foot+'</div>' : '')+'</section>';
+}
+/* a link to a record (a store, driver, truck, trailer, document or cost): opens it, when it's still in the app */
+function oaRefRec(ref){ const s=String(ref||""), i=s.indexOf(":"), t=s.slice(0, i), id=s.slice(i+1);
+  return {t:t, e:t==="store" ? storeById(id) : t==="trailer" ? S.trailers.find(x=>x.id===id)||null : t==="driver" || t==="truck" ? byId(t, id) : t==="doc" ? docById(id) : null}; }
+function oaRefName(ref){ const r=oaRefRec(ref), e=r.e; return !e ? "" : r.t==="store" ? "store #"+e.num : r.t==="trailer" ? trailerTitle(e) : r.t==="doc" ? "the document" : r.t==="driver" ? shortName(e)+"’s page" : title(r.t, e); }
+function oaRefBtn(ref, label){ return oaRefRec(ref).e ? '<button type="button" class="oa-ln" data-act="oa-rec" data-v="'+esc(ref)+'">'+esc(label || oaRefName(ref))+'</button>' : esc(label||""); }
+function oaOpenRef(ref){
+  const r=oaRefRec(ref); if(!r.e){ toast("It isn’t in the app anymore."); return; }
+  if(r.t==="store" || r.t==="driver" || r.t==="truck") openSheet(r.t, r.e.id);
+  else if(r.t==="trailer") trailerDialog(r.e);
+  else if(r.t==="doc") openViewer(r.e);
+}
+/* ---- a card ---- */
+function oaCardHtml(a){
+  const st=OA_ST[a.status]||OA_ST.wait, live=a.status==="wait" || a.status==="fail";
+  const head='<div class="oa-ch"><span class="oa-ci t-'+st[1]+'" aria-hidden="true">'+ic(oaActIcon(a))+'</span><div class="oa-cht"><b>'+esc(a.title)+'</b>'+(a.why ? '<span>'+esc(a.why)+'</span>' : '')+'</div>'
+    +'<span class="oa-cs t-'+st[1]+'">'+(a.status==="open" ? '<span class="gate-spin" aria-hidden="true"></span>' : '')+esc(st[0])+'</span></div>';
+  if(!live){
+    const res=a.status==="open" ? "Finish it in the window that opened." : a.status==="done" ? a.res||"Done" : a.status==="undone" ? "Done, then undone." : (a.res||"Nothing was done.");
+    return '<div class="oa-card done st-'+a.status+'" id="oac_'+a.id+'">'+head+'<div class="oa-cres"><p>'+esc(res)+(a.at ? ' <span class="oa-when">'+esc(oaWhen(a.at))+'</span>' : '')+'</p>'
+      +(a.status==="done" && a.ref ? oaRefBtn(a.ref, "Open "+oaRefName(a.ref)) : '')+(a.status==="done" && OA_PAGES[a.page] ? '<button type="button" class="btn sm" data-act="oa-go" data-v="'+a.page+'">'+esc("Open "+OA_PAGES[a.page])+'</button>' : '')+'</div></div>';
+  }
+  return '<form class="oa-card st-'+a.status+'" id="oac_'+a.id+'" data-oac="'+a.id+'" novalidate aria-label="'+esc(a.title)+'">'+head+'<div class="oa-cb">'+oaCardBody(a)+'</div>'
+    +(a.err ? '<p class="oa-cerr" role="alert">'+ic("alert")+'<span>'+esc(a.err)+'</span></p>' : '')
+    +'<div class="oa-cf"><button type="submit" class="btn primary">'+esc(a.status==="fail" ? "Try again" : oaOkWord(a))+'</button><button type="button" class="btn" data-act="oa-no" data-v="'+a.id+'">Cancel</button></div></form>';
+}
+function oaOkWord(a){
+  if(a.kind==="email") return mailOn() ? "Send from Gmail" : DESK && DESK.emailFile && !DESK.web ? "Open in my email program" : "Open in my email app";
+  if(a.kind==="file") return {statement:"Check it and add it", tolls:"Check them and add them", bank:"Add the lines", applicants:"Check them and add them", receipt:"Add the cost", cdl:"Keep it", medical_card:"Keep it", document:"Keep it"}[a.vals.as] || "Approve";
+  if(a.kind==="cost") return "Add the cost";
+  return a.op==="change" ? "Save the change" : "Add "+({store:"the store", driver:"the driver", truck:"the truck", trailer:"the trailer"}[a.type]||"it");
+}
+/* a box: what's in it now (what the owner typed since, else the card's) */
+function oaCardVal(a, k){ const e=OA.edits[a.id]; return e && k in e ? e[k] : a.vals[k]; }
+function oaBox(a, t, fd, was){
+  const id="oa_"+a.id+"_"+fd[0].replace(/\W/g, "_"), k=fd[3], ex=fd[4]||{}, v=oaCardVal(a, fd[0]), sv=v==null ? "" : String(v), bad=a.field===fd[0];
+  const at=' id="'+id+'" data-k="'+esc(fd[0])+'"'+(bad ? ' aria-invalid="true"' : '');
+  let inp;
+  if(k==="money") inp='<span class="money"><input class="inp"'+at+' inputmode="decimal" autocomplete="off" value="'+esc(sv)+'" placeholder="0"></span>';
+  else if(k==="date") inp='<input class="inp" type="date"'+at+' value="'+esc(parseISO(sv) ? sv : "")+'">';
+  else if(k==="goes") inp='<select class="inp"'+at+'>'+goesOptions(sv, driversFirst(String(oaCardVal(a, "type")||"")))+'</select>';
+  else if(["select","state","stage","store","truck","driver","costtype"].indexOf(k)>=0){
+    const none=k==="store" ? "No store" : k==="truck" ? "No truck" : k==="driver" ? "No driver" : k==="costtype" ? "Pick" : "—", os=oaOpts(t, fd).filter(o=>o[0]!=="");
+    inp='<select class="inp"'+at+'><option value="">'+esc(none)+'</option>'+os.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===sv ? ' selected' : '')+'>'+esc(o[1])+'</option>').join("")+'</select>';
+  }
+  else inp='<input class="inp'+(ex.upper ? ' oa-up' : '')+'"'+at+(k==="tel" ? ' type="tel"' : k==="email" ? ' type="email" spellcheck="false"' : '')+' autocomplete="off" value="'+esc(sv)+'">';
+  return '<label class="fld oa-fd'+(ex.w ? ' full' : '')+(ex.req && !sv ? ' miss' : '')+'" for="'+id+'"><span class="fl">'+esc(fd[2])+(ex.req ? ' <span class="req" aria-hidden="true">*</span>' : '')+'</span>'+inp
+    +(was!=null ? '<span class="fhelp oa-was">'+esc("Was "+(was || "empty"))+'</span>' : '')+'</label>';
+}
+function oaCardBody(a){
+  if(a.kind==="rec" || a.kind==="cost"){
+    const t=a.kind==="cost" ? "cost" : a.type, F=OA_REC[t]||[], ks=a.op==="change" ? Object.keys(a.vals) : F.map(f=>f[0]).filter(k=>a.vals[k]!=="" && a.vals[k]!=null || (OA_REC_SHOW[t]||[]).indexOf(k)>=0);
+    return '<div class="oa-grid">'+ks.map(k=>{ const fd=F.find(f=>f[0]===k); return fd ? oaBox(a, t, fd, a.op==="change" ? (a.was||{})[k] : null) : ""; }).join("")+'</div>'
+      +(a.op==="add" && t!=="cost" ? '<p class="fhelp">Anything else goes on its page once it’s added.</p>' : '');
+  }
+  if(a.kind==="email"){
+    const v=k=>{ const x=oaCardVal(a, k); return x==null ? "" : String(x); }, id=k=>"oa_"+a.id+"_"+k, sg=sigCfg(), hasSig=sigHas(sg) || !!sigLogoSrc(sg);
+    return (a.miss && a.miss.length ? '<p class="oa-cnote">'+ic("info")+esc("No email address in the app for "+niceList(a.miss)+": type "+(a.miss.length===1 ? "it" : "them")+" in.")+'</p>' : '')
+      +'<label class="fld" for="'+id("to")+'"><span class="fl">To</span><input class="inp" id="'+id("to")+'" data-k="to" data-mail="1" autocomplete="off" spellcheck="false" value="'+esc(v("to"))+'" placeholder="Their email (more than one: commas between)"'+(a.field==="to" ? ' aria-invalid="true"' : '')+'></label>'
+      +'<label class="fld" for="'+id("cc")+'"><span class="fl">Cc</span><input class="inp" id="'+id("cc")+'" data-k="cc" data-mail="1" autocomplete="off" spellcheck="false" value="'+esc(v("cc"))+'" placeholder="Anyone to copy in"></label>'
+      +'<label class="fld" for="'+id("subject")+'"><span class="fl">Subject</span><input class="inp" id="'+id("subject")+'" data-k="subject" autocomplete="off" value="'+esc(v("subject"))+'"></label>'
+      +'<label class="fld" for="'+id("body")+'"><span class="fl">Message</span><textarea class="inp oa-msg" id="'+id("body")+'" data-k="body" rows="8">'+esc(v("body"))+'</textarea></label>'
+      +'<div class="fld"><span class="fl">Attached</span><ul class="ml-files">'+((a.vals.att||[]).length ? a.vals.att.map((x, i)=>'<li>'+ic("note")+'<span class="ml-fn">'+esc(x.name)+'</span><button type="button" class="ml-x" data-act="oa-unatt" data-v="'+a.id+':'+i+'" aria-label="'+esc("Take off "+x.name)+'">'+ic("x")+'</button></li>').join("") : '<li class="ml-none">Nothing attached</li>')+'</ul></div>'
+      +(mailOn() && hasSig ? '<label class="ck-line" for="'+id("sig")+'"><input type="checkbox" id="'+id("sig")+'" data-k="sig"'+(oaCardVal(a, "sig") ? ' checked' : '')+'><span>Add my signature</span></label>' : '')
+      +(!mailOn() ? '<p class="fhelp">'+esc(DESK && DESK.emailFile && !DESK.web ? "It opens in your email program, ready to send. Put Gmail in under Settings › Email to send from here." : "It opens in your email app, ready to send.")+'</p>' : '');
+  }
+  if(a.kind==="file"){
+    const R=a.read||{}, as=a.vals.as, li=xs=>'<ul class="oa-kv">'+xs.filter(x=>x[1]!=="" && x[1]!=null).map(x=>'<li><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></li>').join("")+'</ul>';
+    if(as==="statement") return li([["From", R.company], ["Statement", R.no ? "#"+R.no : ""], ["Week ending", oaD(R.weekEnd)], ["Net settlement", R.net ? oaM(R.net) : ""], ["Pay date", oaD(R.paid)]])+'<p class="fhelp">The app’s statement window opens with it filled in, to check every line before it’s added to Settlements.</p>';
+    if(as==="tolls") return li([["Tolls", R.n ? String(R.n) : ""], ["Amount", R.amt ? oaM(R.amt) : ""], ["From", oaD(R.from)], ["To", oaD(R.to)]])+'<p class="fhelp">The app’s toll window opens, to pick each tag’s truck before they’re added to Operations › Tolls.</p>';
+    if(as==="bank") return li([["Lines", R.n ? String(R.n) : ""], ["Not in the app yet", R.fresh!=null ? String(R.fresh) : ""], ["From", oaD(R.from)], ["To", oaD(R.to)]])+'<p class="fhelp">They go in Financials › Bank. Lines already in aren’t added twice.</p>';
+    if(as==="applicants") return li([["Candidates", R.n ? String(R.n) : ""]])+'<p class="fhelp">The app’s Indeed window opens, to pick their store before they’re added to Recruitment.</p>';
+    if(as==="receipt"){ const F=OA_REC.cost; return li([["Read from it", [R.total!=null ? oaM(R.total) : "", R.gal ? R.gal+" gallons" : "", R.day ? oaD(R.day) : ""].filter(Boolean).join(" · ")]])
+      +'<div class="oa-grid">'+F.map(fd=>oaBox(a, "cost", fd, null)).join("")+'</div><p class="fhelp">The receipt is kept with the cost, and in Documents.</p>'; }
+    const own=String(oaCardVal(a, "whose")||""), id=k=>"oa_"+a.id+"_"+k, nm=oaCardVal(a, "name");
+    return (as==="cdl" ? li([["Class", R.cls], ["Issued in", R.st], ["Expires", oaD(R.exp)]]) : as==="medical_card" ? li([["Expires", oaD(R.exp)]]) : "")
+      +'<div class="oa-grid"><label class="fld" for="'+id("name")+'"><span class="fl">Name <span class="req" aria-hidden="true">*</span></span><input class="inp" id="'+id("name")+'" data-k="name" autocomplete="off" value="'+esc(nm==null ? "" : nm)+'"></label>'
+      +'<label class="fld" for="'+id("whose")+'"><span class="fl">Goes with</span><select class="inp" id="'+id("whose")+'" data-k="whose"><option value="">No store or driver</option>'+ownerPicker(own)+'</select></label></div>'
+      +(as==="cdl" || as==="medical_card" ? '<label class="ck-line" for="'+id("read")+'"><input type="checkbox" id="'+id("read")+'" data-k="read"'+(oaCardVal(a, "read") ? ' checked' : '')+'><span>'+esc(as==="cdl" ? "Put its expiry, class, CDL # and state on the driver’s page" : "Put its expiry on the driver’s page")+'</span></label>' : '')
+      +'<p class="fhelp">It’s kept in Documents'+(own ? ", in their folder" : "")+'.</p>';
+  }
+  return "";
+}
+/* ---- Action history: every card, what was asked and what happened ---- */
+function oaHistHtml(){
+  const F=[["all","All"],["wait","Waiting for you"],["done","Done"],["fail","Didn’t work"],["cancel","Canceled"]], is=(a, k)=>k==="all" || a.status===k || (k==="wait" && a.status==="open") || (k==="cancel" && a.status==="undone");
+  const xs=S.aiacts.filter(a=>is(a, OA.hist)).sort((x, y)=>(y.at||y.created||0)-(x.at||x.created||0));
+  let h='<section class="oa-hist"><div class="nb-seg oa-hseg" role="group" aria-label="Show">'+F.map(f=>{ const n=S.aiacts.filter(a=>is(a, f[0])).length;
+    return '<button type="button" data-act="oa-hist" data-v="'+f[0]+'" aria-pressed="'+(OA.hist===f[0])+'">'+esc(f[1])+(n ? " · "+n : "")+'</button>'; }).join("")+'</div>';
+  if(!xs.length) return h+'<p class="oa-none">'+esc(S.aiacts.length ? "None here." : "Every card Ops Assistant makes, and what you decided, is kept here.")+'</p></section>';
+  return h+'<ul class="oa-hlist">'+xs.slice(0, 400).map(a=>{ const st=OA_ST[a.status]||OA_ST.wait, c=oaChatById(a.chat);
+    return '<li class="oa-hr"><span class="oa-ci t-'+st[1]+'" aria-hidden="true">'+ic(oaActIcon(a))+'</span><div class="oa-hrt"><div class="oa-hln"><b>'+esc(a.title)+'</b><span class="oa-cs t-'+st[1]+'">'+esc(st[0])+'</span></div>'
+      +'<p>'+esc(oaHistLine(a))+'</p><p class="oa-when">'+esc("Proposed "+oaWhen(a.created)+(a.at && a.status!=="wait" ? " · "+({open:"opened", done:"done", fail:"tried", cancel:"canceled", undone:"undone"}[a.status]||"")+" "+oaWhen(a.at) : ""))+'</p>'
+      +'<div class="oa-hacts">'+(a.status==="done" && a.ref ? oaRefBtn(a.ref, "Open "+oaRefName(a.ref)) : '')
+      +(c ? '<button type="button" class="btn sm" data-act="oa-chat" data-v="'+c.id+'" data-card="'+a.id+'">'+(a.status==="wait" || a.status==="fail" ? "Review it" : "Open the conversation")+'</button>' : '')+'</div></div></li>'; }).join("")+'</ul></section>';
+}
+function oaHistLine(a){
+  const v=a.vals||{};
+  if(a.kind==="email") return [v.to ? "To "+v.to : "No one to send it to yet", v.subject ? "“"+v.subject+"”" : ""].concat((v.att||[]).length ? [plural(v.att.length, "file")+" attached"] : []).filter(Boolean).join(" · ");
+  if(a.kind==="file") return v.fname+" · "+(OA_AS[v.as]||"a file")+(a.err ? " · "+a.err : a.res ? " · "+a.res : "");
+  const t=a.kind==="cost" ? "cost" : a.type, F=OA_REC[t]||[];
+  const bits=Object.keys(v).filter(k=>v[k]!=="" && v[k]!=null).slice(0, 6).map(k=>{ const fd=F.find(f=>f[0]===k); return fd ? fd[2]+": "+oaRecShow(t, fd, v[k]) : ""; }).filter(Boolean);
+  return bits.join(" · ")+(a.err ? " · "+a.err : a.res ? " · "+a.res : "");
+}
+/* the page drawn again as things come in; what's being typed stays, and the place it was looking at */
+function oaDraw(box){
+  if(VIEW!=="assistant") return;
+  if(box!=null) OA.draft=box; else { const q=$("#oaQ"); if(q) OA.draft=q.value; }
+  const a=document.activeElement, aid=a && a.id && $("#page").contains(a) ? a.id : "", sel=aid && typeof a.selectionStart==="number" && a.type!=="email" && a.type!=="number" ? [a.selectionStart, a.selectionEnd] : null;
+  const end=innerHeight+scrollY>=document.documentElement.scrollHeight-200;
+  renderPage();
+  const q=$("#oaQ"); if(q) oaGrow(q);
+  if(aid){ const x=document.getElementById(aid); if(x && !x.disabled){ x.focus({preventScroll:true}); if(sel) try{ x.setSelectionRange(sel[0], sel[1]); }catch(err){} } }
+  if(OA.scroll || end){ OA.scroll=false; window.scrollTo(0, document.documentElement.scrollHeight); }
+}
+function oaGrow(q){ const mx=PHONE.matches ? 150 : 220; q.style.height="auto"; q.style.height=Math.min(mx, Math.max(24, q.scrollHeight))+"px"; q.style.overflowY=q.scrollHeight>mx ? "auto" : "hidden"; }
+function oaEnter(){
+  if(!oaOn()) return;
+  if(OA.tab!=="history" && oaChatById(OA.chat)) window.scrollTo(0, document.documentElement.scrollHeight);
+  setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches && !q.disabled) q.focus({preventScroll:true}); }, 0);
+}
+/* a briefing's or an answer's Open: the page */
+function oaGo(pg){
+  const show=v=>{ save(); if(VIEW===v){ render(); window.scrollTo(0, 0); } else go(v); };
+  if(pg==="settlements"){ const u=OU(); u.sv="over"; u.sid=u.did=u.xw=""; opsShow("settle"); }
+  else if(pg==="tolls" || pg==="today" || pg==="week" || pg==="pay") opsShow(pg);
+  else if(pg==="financials" || pg==="bank" || pg==="fin_week" || pg==="fin_costs"){ const u=MU(); u.tab={bank:"bank", fin_week:"week", fin_costs:"costs"}[pg] || "over"; if(pg==="bank") u.bm=""; show("money"); }
+  else if(pg==="recruitment" || pg==="drivers"){ S.ui.driverTab=pg==="recruitment" ? "hiring" : ""; show("drivers"); }
+  else if(pg==="fleet") show("trucks");
+  else if(pg==="documents") show("docs");
+}
+/* its boxes: Enter sends (Shift+Enter, a new line); a card's boxes are kept as they're typed in; the file picker; dropped and pasted files */
+document.addEventListener("submit", ev=>{
+  const f=ev.target; if(!f || !f.dataset) return;
+  if(f.dataset.oa==="ask"){ ev.preventDefault(); const q=$("#oaQ"); oaSend(q ? q.value : ""); }
+  else if(f.dataset.oac){ ev.preventDefault(); oaOk(f.dataset.oac, f); }
+});
+document.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && !ev.shiftKey && !ev.isComposing && ev.target && ev.target.id==="oaQ" && !PHONE.matches){ ev.preventDefault(); oaSend(ev.target.value); } });
+document.addEventListener("input", ev=>{
+  const el=ev.target; if(!el) return;
+  if(el.id==="oaQ"){ OA.draft=el.value; oaGrow(el); return; }
+  const f=el.closest && el.closest("[data-oac]"); if(f && el.dataset.k){ (OA.edits[f.dataset.oac]=OA.edits[f.dataset.oac]||{})[el.dataset.k]=el.type==="checkbox" ? el.checked : el.value; }
+});
+document.addEventListener("change", ev=>{
+  const el=ev.target; if(!el) return;
+  if(el.id==="oaFile"){ oaAttach(el.files); el.value=""; return; }
+  const f=el.closest && el.closest("[data-oac]"); if(f && el.dataset.k){ (OA.edits[f.dataset.oac]=OA.edits[f.dataset.oac]||{})[el.dataset.k]=el.type==="checkbox" ? el.checked : el.value; }
+});
+document.addEventListener("paste", ev=>{ if(VIEW!=="assistant" || !ev.target || ev.target.id!=="oaQ" || !ev.clipboardData) return; const fs=[...ev.clipboardData.files]; if(fs.length){ ev.preventDefault(); oaAttach(fs); } });
+/* its answer's words, safely: a line starting "- " or "1." is a list, **words** are bold, [a name](app:driver/ID) is a link that opens that
+   record, and lines of "| a | b |" are a small table (its own sideways scroll, never the page's; a row of dashes under the first is left out) */
 function oaHtml(t){
-  const inl=s=>esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"), isRow=l=>/^\s*\|.*\|\s*$/.test(l), cells=l=>l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c=>c.trim());
+  const inl=s=>esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\(app:(store|driver|truck|trailer|doc)\/([A-Za-z0-9_-]+)\)/g, (m, lb, k, id)=>oaRefRec(k+":"+id).e ? '<button type="button" class="oa-ln" data-act="oa-rec" data-v="'+k+':'+id+'">'+lb+'</button>' : lb)
+    .replace(/\[([^\]]+)\]\([^)\s]*\)/g, "$1");
+  const isRow=l=>/^\s*\|.*\|\s*$/.test(l), cells=l=>l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c=>c.trim());
   const ls=String(t||"").split(/\r?\n/); let h="", list=false;
   for(let i=0; i<ls.length; i++){
     const l=ls[i];
@@ -19346,65 +20348,7 @@ function oaHtml(t){
   }
   return h+(list ? "</ul>" : "");
 }
-function oaMark(){ const b=$("#oaBtn"); if(b){ b.setAttribute("aria-expanded", String(OA.open)); b.classList.toggle("on", OA.open); } }
-function oaOpen(){
-  if(NB.open) nbClose();
-  OA.open=true; oaDraw(); oaMark();
-  if(!OA.brief || OA.brief.day!==todayISO()) oaBrief(false);
-  setTimeout(()=>{ const i=$("#oaQ"); if(i && !PHONE.matches) i.focus(); else { const x=$("#oaPanel .oa-x"); if(x) x.focus(); } }, 0);
-}
-function oaClose(){ OA.open=false; OA.err=""; const p=$("#oaPanel"); if(p) p.remove(); oaMark(); }
-/* the panel, drawn again as things come in; what's being typed stays (box: what to put in it instead) */
-function oaDraw(box){
-  if(!OA.open) return;
-  let p=$("#oaPanel");
-  if(!p){
-    p=document.createElement("div"); p.id="oaPanel"; p.className="nb-panel oa-panel"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Ops Assistant"); document.body.appendChild(p);
-    p.addEventListener("submit", ev=>{ ev.preventDefault(); const i=$("#oaQ"); if(i) oaAsk(i.value); });
-    p.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && !ev.shiftKey && ev.target && ev.target.id==="oaQ"){ ev.preventDefault(); oaAsk(ev.target.value); } });
-    p.addEventListener("input", ev=>{ if(ev.target && ev.target.id==="oaQ"){ ev.target.style.height="auto"; ev.target.style.height=Math.min(140, ev.target.scrollHeight)+"px"; } });
-  }
-  const was=$("#oaQ"), typed=box!=null ? box : was ? was.value : "", focused=!!was && document.activeElement===was;
-  const B=OA.brief, hr=new Date().getHours(), first=oaFirst(), hi=(hr<12 ? "Good morning" : hr<17 ? "Good afternoon" : "Good evening")+(first ? ", "+first : "")+".";
-  const TONE={red:["r", "alert"], amber:["a", "clock"], blue:["b", "info"], green:["g", "checkCircle"]};
-  const items=B ? B.items.map(o=>{ const tn=TONE[o.tone]||TONE.blue;
-    return '<li class="oa-it"><span class="nb-ic '+tn[0]+'" aria-hidden="true">'+ic(tn[1])+'</span><div class="nb-t"><b>'+esc(o.title)+'</b>'+(o.detail ? '<p>'+esc(o.detail)+'</p>' : '')
-      +(OA_PAGES[o.page] ? '<button type="button" class="btn sm" data-act="oa-go" data-v="'+o.page+'">'+esc("Open "+OA_PAGES[o.page])+'</button>' : '')+'</div></li>'; }).join("") : "";
-  const chat=OA.chat.map(m=>m.role==="user" ? '<div class="oa-q">'+esc(m.text)+'</div>' : m.role==="note" ? '<p class="oa-when">'+esc(m.text)+'</p>'
-      : '<div class="oa-a">'+oaHtml(m.text)+((m.pages||[]).filter(pg=>OA_PAGES[pg]).length ? '<div class="oa-pgs">'+m.pages.filter(pg=>OA_PAGES[pg]).map(pg=>'<button type="button" class="btn sm" data-act="oa-go" data-v="'+pg+'">'+esc("Open "+OA_PAGES[pg])+'</button>').join("")+'</div>' : '')+'</div>').join("")
-    +(OA.busyQ ? '<div class="oa-a oa-wait" role="status"><span class="gate-spin" aria-hidden="true"></span>'+esc(OA.step || "Thinking…")+'</div>'
-      : OA.chat.length ? '<button type="button" class="linkbtn oa-new" data-act="oa-new">Start a new conversation</button>' : '');
-  p.innerHTML='<div class="nb-head"><h2>'+ic("sparkle")+'Ops Assistant</h2><span style="margin-left:auto"></span>'
-    +'<button type="button" class="nb-hb" data-act="oa-refresh" aria-label="Get a new briefing" title="Get a new briefing"'+(OA.busyB ? ' disabled' : '')+'>'+ic("refresh")+'</button>'
-    +'<button type="button" class="nb-hb nb-x oa-x" data-act="oa-close" aria-label="Close Ops Assistant">'+ic("x")+'</button></div>'
-    +'<div class="oa-body" id="oaBody"><p class="oa-hi">'+esc(hi)+'</p>'
-    +(OA.busyB ? '<div class="oa-load" role="status"><span class="gate-spin" aria-hidden="true"></span>Looking over the business…</div>'
-      : B ? '<p class="oa-sub">Here’s what needs your attention today.</p><ul class="oa-list">'+items+'</ul><p class="oa-when">'+esc("Made at "+ckTime(B.at)+" from the app’s numbers")+'</p>' : '')
-    +(OA.err ? '<p class="oa-err" role="alert">'+ic("alert")+'<span>'+esc(OA.err)+'</span></p>' : '')
-    +(chat ? '<div class="oa-chat" aria-live="polite">'+chat+'</div>' : '')+'</div>'
-    +'<form class="oa-ask" autocomplete="off"><label class="sr" for="oaQ">Ask anything about your business</label>'
-    +'<textarea id="oaQ" class="inp" rows="1" maxlength="2000" placeholder="Ask anything about your business…"'+(OA.busyQ ? ' disabled' : '')+'></textarea>'
-    +'<button type="submit" class="btn primary icon" aria-label="Ask"'+(OA.busyQ ? ' disabled' : '')+'>'+ic("arrowUp")+'</button></form>'
-    +'<p class="oa-note">It reads the app’s numbers and can’t change anything.</p>';
-  const q=$("#oaQ"); if(q){ q.value=typed; if(typed){ q.style.height="auto"; q.style.height=Math.min(140, q.scrollHeight)+"px"; } if(focused && !q.disabled) q.focus(); }
-  const body=$("#oaBody"); if(body && OA.chat.length) body.scrollTop=body.scrollHeight;
-  /* under its icon on a computer (a phone's fills the screen) */
-  const b=$("#oaBtn"), r=b ? b.getBoundingClientRect() : null;
-  if(r && innerWidth>760){ p.style.top=Math.round(r.bottom+10)+"px"; p.style.right=Math.max(12, Math.round(innerWidth-r.right-6))+"px"; }
-}
-/* a briefing's Open: the page, with the panel closed */
-function oaGo(pg){
-  oaClose();
-  const show=v=>{ save(); if(VIEW===v){ render(); window.scrollTo(0, 0); } else go(v); };
-  if(pg==="settlements"){ const u=OU(); u.sv="over"; u.sid=u.did=u.xw=""; opsShow("settle"); }
-  else if(pg==="tolls" || pg==="today" || pg==="week" || pg==="pay") opsShow(pg);
-  else if(pg==="financials" || pg==="bank" || pg==="fin_week" || pg==="fin_costs"){ const u=MU(); u.tab={bank:"bank", fin_week:"week", fin_costs:"costs"}[pg] || "over"; if(pg==="bank") u.bm=""; show("money"); }
-  else if(pg==="recruitment" || pg==="drivers"){ S.ui.driverTab=pg==="recruitment" ? "hiring" : ""; show("drivers"); }
-  else if(pg==="fleet") show("trucks");
-  else if(pg==="documents") show("docs");
-}
-document.addEventListener("click", ev=>{ if(!OA.open) return; const t=ev.target; if(t.closest && (t.closest("#oaPanel") || t.closest("#oaBtn"))) return; oaClose(); });
-document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && OA.open){ oaClose(); const b=$("#oaBtn"); if(b) b.focus(); } });
+
 
 /* ---------- invoices (the owner's own sheet: one line per driver per day, the routes, the rate, the amount) ---------- */
 function invId(pk, mon){ return "i"+mon+"-"+(String(pk).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x"); }
@@ -19668,9 +20612,7 @@ function mailDialog(o){
       busy=true; const go=f.querySelector('button[type="submit"]'), no=f.querySelector('[data-dlg="cancel"]');
       go.disabled=true; go.textContent="Sending…"; if(no) no.disabled=true; $("#dlgErr").textContent="";
       /* (1.61) {First Name} filled in; with the signature ticked, the message as HTML too, the signature and its logo after it */
-      const first=mailFirst(to[0]), text=mailFill(E.body.value, first), useSig=!!(f.querySelector("#ml_sig") && f.querySelector("#ml_sig").checked);
-      const msg={to:to, cc:cc, bcc:bcc, subject:mailFill(E.sub.value.trim(), first).trim() || E.sub.value.trim(), body:useSig ? text.replace(/\s+$/, "")+"\n\n-- \n"+sigText(sig) : text, fromName:o.fromName || coName() || "", files:files};
-      if(useSig){ msg.html=mailHTML(text.replace(/\s+$/, ""))+sigHTML(sig, sigSrc ? "cid:sig-logo@pt" : ""); msg.inline=sigInline(sig); }
+      const useSig=!!(f.querySelector("#ml_sig") && f.querySelector("#ml_sig").checked), msg=mailCompose({to:to, cc:cc, bcc:bcc, subject:E.sub.value, body:E.body.value, fromName:o.fromName, files:files}, useSig);
       Promise.resolve().then(()=>DESK.gmail.send(msg))
         .catch(err=>({ok:false, error:"Couldn’t send it ("+String((err && err.message) || err).slice(0, 120)+")."}))
         .then(r=>{
@@ -19689,6 +20631,14 @@ function mailDialog(o){
         });
       return "";
     }});
+}
+/* an email as Gmail sends it: {First Name} filled in; with the signature ticked, the message as HTML too, the signature and its logo after it.
+   From the email window, and an Ops Assistant card (2026-12-14) */
+function mailCompose(m, useSig){
+  const sig=sigCfg(), sigSrc=sigLogoSrc(sig), first=mailFirst((m.to||[])[0]), text=mailFill(String(m.body||""), first), sub=String(m.subject||"").trim();
+  const msg={to:m.to||[], cc:m.cc||[], bcc:m.bcc||[], subject:mailFill(sub, first).trim() || sub, body:useSig ? text.replace(/\s+$/, "")+"\n\n-- \n"+sigText(sig) : text, fromName:m.fromName || coName() || "", files:m.files||[]};
+  if(useSig){ msg.html=mailHTML(text.replace(/\s+$/, ""))+sigHTML(sig, sigSrc ? "cid:sig-logo@pt" : ""); msg.inline=sigInline(sig); }
+  return msg;
 }
 /* ---- (1.60, the owner: "to people ive sent this before, i want it to be a quick find again instead of typing over and over again. kind of
    how outlook works with their directory") the email window's To and Cc suggest as you type: your contacts (Drivers › Contacts, and the
@@ -23710,26 +24660,34 @@ function costDialog(e, pre){
       if(del) del.addEventListener("click", ()=>{ close(); const before=snap(); S.money=S.money.filter(x=>x!==e); save(); render(); toast("Cost deleted", {undo:()=>restore(before)}); });
     },
     onOk:f=>{
-      const E=f.elements, amt=num(E.amount.value);
-      if(!(amt>0)){ E.amount.focus(); return "Put in how much it was."; }
-      if(!E.date.value){ E.date.focus(); return "Put in the day."; }
-      const before=snap(), x=e || {id:uid("m"), kind:"cost", created:Date.now()}, tp=E.type.value, g=E.goes.value.split(":"), was=e ? e.date : "", wasBill=!!e && e.paidWith==="Not paid yet";
-      Object.assign(x, {kind:"cost", type:tp, amount:String(amt), date:E.date.value, week:isPlanType(tp) ? E.week.value : "", span:isPlanType(tp) && E.span && E.span.value==="month" ? "month" : "", paidTo:E.paidTo.value.trim(), paidWith:E.paidWith.value, note:E.note.value.trim(),
-        routeId:g[0]==="route" ? g[1] : "", truckId:g[0]==="truck" ? g[1] : "", trailerId:g[0]==="trailer" ? g[1] : "", driverId:g[0]==="driver" ? g[1] : "", storeId:g[0]==="store" ? g[1] : ""});
-      /* extra pay given a new day here goes with the pay period that day is in */
-      if(tp==="extra" && x.period && x.date!==was && payPlan()){ x.period=payPeriodOf(x.date).from; x.moved=Date.now(); }
-      /* (1.45, the forensic audit: a bill marked paid weeks after its day came off no cash) a bill paid now: the money left today */
-      if(tp!=="extra"){ const own=["Not paid yet","With their pay","Taken out of pay"].indexOf(x.paidWith)<0, t=todayISO();
-        if(e && e.paidOn==null && own && wasBill && x.date<=t){ x.paidOn=t; x.paidAt=Date.now(); } else if(!own){ delete x.paidOn; delete x.paidAt; } }
-      if(f._unfile) x.docId="";
-      if(!e) S.money.push(x);
-      touch(x); save(); render();
-      const file=f._file, r=byId("route", x.routeId), owner=x.storeId ? "store:"+x.storeId : r && r.storeId ? "store:"+r.storeId : x.driverId ? "driver:"+x.driverId : "";
+      const E=f.elements, r=costSave(e, {amount:E.amount.value, type:E.type.value, date:E.date.value, week:E.week.value, span:E.span ? E.span.value : "", goes:E.goes.value, paidTo:E.paidTo.value, paidWith:E.paidWith.value, note:E.note.value, unfile:!!f._unfile});
+      if(r.err){ E[r.field].focus(); return r.err; }
+      const file=f._file, x=r.cost;
       return ()=>{
-        toast(costLabel(tp)+" "+usd(amt)+(isNew ? " added" : " saved"), {undo:()=>restore(before)});
-        if(file) attachMnFile(x.id, file, "Receipt · "+costLabel(tp)+(goesWithText(x) ? " · "+goesWithText(x) : "")+" · "+fmtDay(x.date, {month:"short", day:"numeric"}), owner, "Receipt");
+        toast(costLabel(x.type)+" "+usd(num(x.amount))+(isNew ? " added" : " saved"), {undo:()=>restore(r.before)});
+        if(file) attachMnFile(x.id, file, r.name, r.owner, "Receipt");
       };
     }});
+}
+/* a cost's boxes checked and kept: from Add a cost, or an Ops Assistant card (2026-12-14). {cost, before, owner, name} (where its receipt
+   goes, and what it's called), or {err, field} */
+function costSave(e, v){
+  const amt=num(v.amount);
+  if(!(amt>0)) return {err:"Put in how much it was.", field:"amount"};
+  if(!v.date) return {err:"Put in the day.", field:"date"};
+  const before=snap(), x=e || {id:uid("m"), kind:"cost", created:Date.now()}, tp=v.type, g=String(v.goes||"").split(":"), was=e ? e.date : "", wasBill=!!e && e.paidWith==="Not paid yet";
+  Object.assign(x, {kind:"cost", type:tp, amount:String(amt), date:v.date, week:isPlanType(tp) ? v.week : "", span:isPlanType(tp) && v.span==="month" ? "month" : "", paidTo:String(v.paidTo||"").trim(), paidWith:v.paidWith, note:String(v.note||"").trim(),
+    routeId:g[0]==="route" ? g[1] : "", truckId:g[0]==="truck" ? g[1] : "", trailerId:g[0]==="trailer" ? g[1] : "", driverId:g[0]==="driver" ? g[1] : "", storeId:g[0]==="store" ? g[1] : ""});
+  /* extra pay given a new day here goes with the pay period that day is in */
+  if(tp==="extra" && x.period && x.date!==was && payPlan()){ x.period=payPeriodOf(x.date).from; x.moved=Date.now(); }
+  /* (1.45, the forensic audit: a bill marked paid weeks after its day came off no cash) a bill paid now: the money left today */
+  if(tp!=="extra"){ const own=["Not paid yet","With their pay","Taken out of pay"].indexOf(x.paidWith)<0, t=todayISO();
+    if(e && e.paidOn==null && own && wasBill && x.date<=t){ x.paidOn=t; x.paidAt=Date.now(); } else if(!own){ delete x.paidOn; delete x.paidAt; } }
+  if(v.unfile) x.docId="";
+  if(!e) S.money.push(x);
+  touch(x); save(); render();
+  const r=byId("route", x.routeId), owner=x.storeId ? "store:"+x.storeId : r && r.storeId ? "store:"+r.storeId : x.driverId ? "driver:"+x.driverId : "";
+  return {cost:x, before:before, owner:owner, name:"Receipt · "+costLabel(tp)+(goesWithText(x) ? " · "+goesWithText(x) : "")+" · "+fmtDay(x.date, {month:"short", day:"numeric"})};
 }
 function moneyInDialog(e, pre){
   if(offInTutorial()) return;
@@ -24718,8 +25676,12 @@ function docReadOn(){ return !!(CLOUD && CL.user && typeof FIREBASE_CONFIG!=="un
 /* the picture, at most 1,600 across, as the forms send theirs */
 async function docReadB64(d){
   const blob=await docBlob(d); if(!blob) return "";
+  return blobB64(blob, d.kind==="pdf");
+}
+/* (2026-12-14) any picture or PDF the same way: a kept document's, or a file attached to Ops Assistant */
+async function blobB64(blob, pdf){
   /* (1.62) a PDF whole, up to about 4 MB */
-  if(d.kind==="pdf"){ if(blob.size>4400000) return ""; const u=new Uint8Array(await blob.arrayBuffer()); let s=""; for(let i=0; i<u.length; i+=0x8000) s+=String.fromCharCode.apply(null, u.subarray(i, i+0x8000)); return btoa(s); }
+  if(pdf){ if(blob.size>4400000) return ""; const u=new Uint8Array(await blob.arrayBuffer()); let s=""; for(let i=0; i<u.length; i+=0x8000) s+=String.fromCharCode.apply(null, u.subarray(i, i+0x8000)); return btoa(s); }
   const url=URL.createObjectURL(blob);
   try{
     const img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
@@ -25613,6 +26575,7 @@ addEventListener("hashchange", ()=>{
   Object.keys(NEED).forEach(k=>{ if(k!==TAB_TYPE[v]) NEED[k]=""; });
   VIEW=v; render(); window.scrollTo(0,0);
   const p=$("#page"); if(p) p.focus({preventScroll:true});
+  if(v==="assistant") oaEnter();
 });
 function refocus(sel){
   const el=$(sel); if(!el) return;
@@ -25858,8 +26821,17 @@ function onAct(el, ev){
     case "nb-toggle": if(NB.open) nbClose(); else nbOpen(); break;
     case "nb-close": nbClose(); { const b=$("#nbBell"); if(b) b.focus(); } break;
     /* (2026-12-14) Ops Assistant */
-    case "oa-toggle": if(OA.open) oaClose(); else oaOpen(); break;
-    case "oa-close": oaClose(); { const b=$("#oaBtn"); if(b) b.focus(); } break;
+    case "oa-tab": OA.tab=v==="history" ? "history" : "chat"; render(); break;
+    case "oa-chat": oaOpenChat(v, el.dataset.card||""); break;
+    case "oa-list": OA.list=!OA.list; renderPage(); break;
+    case "oa-attach": { const i=$("#oaFile"); if(i) i.click(); } break;
+    case "oa-unfile": OA.files=OA.files.filter(f=>f.k!==v); oaDraw(); break;
+    case "oa-unatt": { const [aid, i]=String(v).split(":"), a=oaActById(aid); if(a && Array.isArray(a.vals.att)){ a.vals.att.splice(+i, 1); touch(a); save(); oaDraw(); } } break;
+    case "oa-no": oaNo(v); break;
+    case "oa-rec": oaOpenRef(v); break;
+    case "oa-sug": oaSend(v); break;
+    case "oa-hist": OA.hist=v; renderPage(); break;
+    case "oa-del": pmClose(false); oaDelChat(v); break;
     case "oa-refresh": oaBrief(true); break;
     case "oa-go": oaGo(v); break;
     case "oa-new": oaNew(); break;
@@ -26583,7 +27555,7 @@ const hasFiles=ev=>!!ev.dataTransfer && [...ev.dataTransfer.types].indexOf("File
 const fileFolder=ev=>ev.target.closest && !dialog.active ? ev.target.closest("[data-fdrop]") : null;
 /* on Operations › Settlements, a statement's PDF dropped anywhere on the page is read; on Tolls, an E-ZPass PDF; on
    Financials › Bank, the bank's CSV */
-const stDrop=()=>!dialog.active && ((VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls" || (OU().tab==="today" && gsShown()))) || (VIEW==="money" && (MU().tab==="bank" || MU().tab==="over")));
+const stDrop=()=>!dialog.active && (VIEW==="assistant" || (VIEW==="ops" && (OU().tab==="settle" || OU().tab==="tolls" || (OU().tab==="today" && gsShown()))) || (VIEW==="money" && (MU().tab==="bank" || MU().tab==="over")));
 document.addEventListener("dragover", ev=>{
   if(!hasFiles(ev)) return;
   ev.preventDefault();
@@ -26605,7 +27577,7 @@ document.addEventListener("drop", ev=>{
   $$("[data-drop-docs].drop").forEach(x=>x.classList.remove("drop"));
   $$("[data-fdrop].fdrop-on").forEach(x=>x.classList.remove("fdrop-on"));
   $("#page").classList.remove("st-drop");
-  if(stDrop()){ if(ev.dataTransfer.files.length){ if(VIEW==="money") bankFromFiles(ev.dataTransfer.files); else if(OU().tab==="tolls") tollFromFiles(ev.dataTransfer.files); else stmtFromFiles(ev.dataTransfer.files); } return; }
+  if(stDrop()){ if(ev.dataTransfer.files.length){ if(VIEW==="assistant"){ OA.tab="chat"; oaAttach(ev.dataTransfer.files); } else if(VIEW==="money") bankFromFiles(ev.dataTransfer.files); else if(OU().tab==="tolls") tollFromFiles(ev.dataTransfer.files); else stmtFromFiles(ev.dataTransfer.files); } return; }
   const fz=fileFolder(ev), z=ev.target.closest && !dialog.active ? ev.target.closest("[data-drop-docs]") : null;
   if(!ev.dataTransfer.files.length) return;
   if(fz) addDocsDialog(ev.dataTransfer.files, "", fz.dataset.fdrop==="root" ? "" : fz.dataset.fdrop);
