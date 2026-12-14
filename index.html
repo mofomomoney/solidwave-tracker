@@ -640,6 +640,17 @@ body.oa-on{background:var(--surface)}
 .oa-up{text-transform:uppercase}
 .oa-unv{padding:0 2px;border-radius:3px;background:var(--amber-soft);text-decoration:underline dotted var(--amber);text-underline-offset:3px}
 .oa-unvn{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-size:14px;color:var(--text)}
+/* (Phase 3) a note it kept or forgot, under its answer; Settings › Ops Assistant's notes */
+.oa-mem{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--text-dim)}
+.oa-mem svg.i{flex:0 0 auto;width:15px;height:15px;color:var(--accent)}
+.oa-mem .linkbtn{font-size:13.5px}
+.oa-memg{font-size:12.5px;color:var(--text-muted)}
+.oa-msh{margin:22px 0 4px;font:700 16px/1.3 var(--sans);color:var(--text)}
+.oa-mems{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.oa-mems li{display:flex;align-items:center;gap:8px}
+.oa-mems .inp{flex:1 1 auto;min-width:0}
+.oa-memadd{display:flex;align-items:flex-end;gap:8px;margin-top:14px}
+.oa-memadd .fld{flex:1 1 auto;margin:0}
 .oa-unvn svg.i{flex:0 0 auto;width:16px;height:16px;margin-top:2px;color:var(--amber)}
 .oa-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .oa-row{padding:10px 12px;border:1px solid var(--border-soft);border-radius:10px}
@@ -4505,6 +4516,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.78.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Ops Assistant now reads your documents itself, like invoices, registrations, insurance papers and statements in any layout (it never sends ID cards), and remembers what you tell it from one conversation to the next. See and change what it remembers in Settings › Ops Assistant. It can also look back at earlier conversations, and attached files stay on your device until their card is done."
+    ]
+  },
+  {
     "version": "1.77.1",
     "date": "2026-12-14",
     "notes": [
@@ -5666,7 +5684,7 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.77.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.78.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -19477,7 +19495,7 @@ function oaMoney(){
    says which page it's from ---------- */
 const OA_TOOL_PAGE={week_numbers:"fin_week", statements:"settlements", statement_check:"settlements", disputes:"settlements", trucks:"fleet", drivers:"drivers", driver_pay:"pay", cash:"financials", tolls:"tolls", applicants:"recruitment", costs:"fin_costs",
   day_marks:"week", bank_lines:"bank", checkins:"today", company_terms:"settlements", toll_reports:"tolls", invoices:"week"};
-const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", propose_work:"the work", find_documents:"the documents",
+const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", propose_work:"the work", remember:"its notes", forget:"its notes", past_conversations:"earlier conversations", find_documents:"the documents",
   record_details:"the details", day_marks:"the marked days", bank_lines:"the bank", reminders:"the calendar", checkins:"the check-ins", company_terms:"the companies’ terms", toll_reports:"the toll reports", invoices:"the invoices", calculate:"the sums"};
 const oaD=iso=>parseISO(iso) ? fmtDay(iso, {month:"short", day:"numeric", year:"numeric"}) : "", oaM=n=>money2(+n||0);
 function oaWeek(w){ const t=todayISO(), s=String(w||"").trim().toLowerCase(); if(!s || s==="this" || s==="this week") return mondayOf(t); if(s==="last" || s==="last week") return addDays(mondayOf(t), -7); return parseISO(s.slice(0, 10)) ? mondayOf(s.slice(0, 10)) : ""; }
@@ -19654,13 +19672,13 @@ function oaRunTool(name, input){ const fn=OA_TOOLS[name]; return fn ? fn(input &
 /* the account's own helper on Firebase; the sign-in says who's asking */
 async function oaCall(body){
   if(!navigator.onLine) throw Object.assign(new Error("No internet"), {code:"offline"});
-  const tok=await CL.user.getIdToken(), ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 150000);
+  const tok=await CL.user.getIdToken(), ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 200000);
   try{
     const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/opsAssistant", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+tok}, body:JSON.stringify(body), signal:ctl.signal});
     let j=null; try{ j=await r.json(); }catch(e){ j=null; }
     if(!r.ok || !j || !j.ok) throw Object.assign(new Error("It answered "+r.status), {code:(j && j.error) || "server "+r.status});
     return j;
-  }catch(err){ if(err && err.name==="AbortError") throw Object.assign(new Error("No answer in 2½ minutes"), {code:"timeout"}); throw err; }
+  }catch(err){ if(err && err.name==="AbortError") throw Object.assign(new Error("No answer in over 3 minutes"), {code:"timeout"}); throw err; }
   finally{ clearTimeout(tm); }
 }
 function oaWords(err){
@@ -19729,7 +19747,7 @@ async function oaSend(text, opt){
   if(!c){ const t=Date.now(); c={id:uid("ai"), title:quote ? quote.title.slice(0, 80) : oaTitleOf(text, files), created:t, updated:t, turns:[]}; S.aichats.push(c); OA.chat=c.id; OA.msgs=[]; made=true; }
   if(!OA.msgs) OA.msgs=oaMsgsLoad(c.id) || oaRebuild(c);
   const at0=c.turns.length;
-  if(OA.msgs.length && JSON.stringify(OA.msgs).length>400000){ OA.msgs=[]; c.turns.push({id:uid("t"), role:"note", text:"This conversation got long, so Ops Assistant starts again from here with fresh numbers.", at:Date.now()}); }
+  if(OA.msgs.length && JSON.stringify(oaMsgsLite(OA.msgs)).length>400000){ OA.msgs=[]; c.turns.push({id:uid("t"), role:"note", text:"This conversation got long, so Ops Assistant starts again from here with fresh numbers.", at:Date.now()}); }
   const turn=Object.assign({id:uid("t"), role:"user", text:text, at:Date.now(), files:files.map(f=>({k:f.k, name:f.name, size:f.size}))}, cont ? {auto:cont.title} : {}, quote ? {quote:{title:quote.title, detail:quote.detail}} : {});
   c.turns.push(turn); c.updated=Date.now(); touch(c);
   if(!cont){ OA.files=[]; OA.draft=""; OA.quote=null; } OA.busyQ=true; OA.err=""; OA.step=files.length ? "Reading the files…" : ""; OA.cur={chat:c.id, blocks:[], acts:[], pages:[], files:files}; OA.scroll=true;
@@ -19739,13 +19757,13 @@ async function oaSend(text, opt){
     const facts=[];
     for(const f of files){
       OA.step="Reading “"+f.name+"”…"; oaDraw();
-      f.read=await oaReadFile(f.file); OA.keep.set(f.k, f);
+      f.read=await oaReadFile(f.file); OA.keep.set(f.k, f); oaFilePut(f.k, f.file);
       const tf=turn.files.find(x=>x.k===f.k); if(tf){ tf.what=f.read.what; tf.label=f.read.label; }
       facts.push((facts.length+1)+". "+f.read.say);
     }
     turn.facts=facts.length ? "Files attached to this message, as the app read them with its own readers (the numbers are the app's):\n"+facts.join("\n") : "";
     const N=oaNews(c), content=[], day=todayISO(), lastDay=c.factsDay || (start ? isoOf(new Date(c.created||Date.now())) : "");
-    if(!start) content.push({type:"text", text:"The app’s snapshot of the business when this conversation began:\n"+JSON.stringify(oaFacts())});
+    if(!start){ content.push({type:"text", text:"The app’s snapshot of the business when this conversation began:\n"+JSON.stringify(oaFacts())}); content.push({type:"text", text:oaMemSaid()}); c.memKey=oaMemKey(); }
     else{ content.push({type:"text", text:"Now: "+fmtDay(day, {weekday:"long", month:"long", day:"numeric", year:"numeric"})+", "+ckTime(Date.now())+"."});
       if(lastDay && lastDay!==day) content.push({type:"text", text:"A new day since this conversation's last snapshot. The app's snapshot of the business now:\n"+JSON.stringify(oaFacts())}); }
     c.factsDay=day;
@@ -19753,8 +19771,13 @@ async function oaSend(text, opt){
     const pa=c.turns.slice(0, -1).reverse().find(x=>x.role==="assistant"), tellU=pa && (pa.unv||[]).length && !pa.unvTold ? pa : null;
     if(tellU) content.push({type:"text", text:"In your last answer the app couldn’t find these amounts in its numbers or your calculations: "+tellU.unv.join(", ")+". Give amounts only from the app’s numbers, or work them out with calculate."});
     if(turn.facts) content.push({type:"text", text:turn.facts});
+    /* (Phase 3) the notes changed since this conversation last had them; each file's words and (a photo, a scanned PDF) the file itself */
+    if(start && c.memKey!==oaMemKey()){ content.push({type:"text", text:"Your notes have changed since. "+oaMemSaid()}); c.memKey=oaMemKey(); }
+    files.forEach(f=>{ const R=f.read||{}; if(R.text) content.push({type:"text", text:"The words of “"+f.name+"”, as the app read them (it hid private numbers):\n"+R.text}); if(R.raw) content.push({type:"text", text:"“"+f.name+"” itself, for you to read:"}, R.raw); });
     content.push({type:"text", text:cont ? "(The owner approved “"+cont.title+"”: "+(cont.res||"done")+". Go on with what you said comes next: "+cont.then+")" : (quote ? oaQuoteSaid(quote)+"\n\n" : "")+(text || "(No words: just the files.)")});
     OA.msgs.push({role:"user", content:content});
+    /* a conversation with many files: the earlier files themselves left out, so it stays under what one question may carry */
+    if(JSON.stringify(OA.msgs).length>15000000) OA.msgs=oaMsgsLite(OA.msgs.slice(0, start)).concat(OA.msgs.slice(start));
     OA.step=""; oaDraw();
     let done=false, said="", cut=false;
     for(let round=0; round<10 && !done; round++){
@@ -19776,7 +19799,7 @@ async function oaSend(text, opt){
     cur.acts.forEach(id=>{ const a=oaActById(id); if(a) a.turn=ans.id; });
     oaTrim(c);
     N.xs.forEach(a=>{ a.told=a.status; touch(a); });
-    c.updated=Date.now(); touch(c); save(); oaMsgsKeep(c.id, OA.msgs); oopsOk("assistant");
+    c.memKey=oaMemKey(); c.updated=Date.now(); touch(c); save(); oaMsgsKeep(c.id, OA.msgs); oopsOk("assistant");
   }catch(err){
     OA.msgs.splice(start); c.turns.splice(at0); S.aiacts=S.aiacts.filter(a=>acts0.has(a.id));
     if(made && !c.turns.length){ S.aichats=S.aichats.filter(x=>x!==c); OA.chat=""; OA.msgs=null; } else touch(c);
@@ -19808,7 +19831,7 @@ function oaWhen(ms){ if(!ms) return ""; const d=new Date(ms), iso=isoOf(d); retu
 /* the open conversation's turns as Claude had them, kept on this device (thinking and lookups too) */
 function oaMsgsKey(){ return "ptOpsMsgs:"+((CL.user && CL.user.uid)||""); }
 function oaMsgsLoad(id){ try{ const x=JSON.parse(localStorage.getItem(oaMsgsKey())||"null"); return x && x.chat===id && Array.isArray(x.msgs) ? x.msgs : null; }catch(err){ return null; } }
-function oaMsgsKeep(id, msgs){ try{ localStorage.setItem(oaMsgsKey(), JSON.stringify({chat:id, msgs:msgs})); }catch(err){ try{ localStorage.removeItem(oaMsgsKey()); }catch(e){} } }
+function oaMsgsKeep(id, msgs){ try{ localStorage.setItem(oaMsgsKey(), JSON.stringify({chat:id, msgs:oaMsgsLite(msgs)})); }catch(err){ try{ localStorage.removeItem(oaMsgsKey()); }catch(e){} } }
 /* a conversation this device doesn't have Claude's turns for: its words as they were (and what each file was read as), today's snapshot first */
 function oaRebuild(c){
   const out=[];
@@ -19820,7 +19843,7 @@ function oaRebuild(c){
       out.push({role:"assistant", content:[{type:"text", text:[t.text||""].concat(cards).filter(Boolean).join("\n") || "(No words.)"}]}); }
   });
   if(out.length && out[out.length-1].role==="user") out.pop();
-  if(out.length) out[0].content.unshift({type:"text", text:"The app’s snapshot of the business now (this conversation began "+oaD(isoOf(new Date(c.created||Date.now())))+"; what was said before is as it was):\n"+JSON.stringify(oaFacts())});
+  if(out.length){ out[0].content.unshift({type:"text", text:"The app’s snapshot of the business now (this conversation began "+oaD(isoOf(new Date(c.created||Date.now())))+"; what was said before is as it was):\n"+JSON.stringify(oaFacts())}, {type:"text", text:oaMemSaid()}); c.memKey=oaMemKey(); }
   return out;
 }
 /* (Phase 0) a conversation kept as one record stays well under what one record may hold: past 300 KB, its earliest turns' files' details
@@ -19883,6 +19906,7 @@ async function oaReadFile(file){
     }
     if(pdf){
       const text=await pdfText(file), m=readRemit(text, name), st=readStatement(text, name);
+      if(String(text||"").replace(/\s+/g, "").length>40) r.text=oaRedact(String(text).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim()).slice(0, 60000);
       if((m && m.ok) || (num(st.gross) && num(st.net))){
         const R=m && m.ok ? {co:m.company, we:m.to, net:+m.net||0, no:m.no, paid:m.paid} : {co:st.company, we:st.weekEnd, net:num(st.net), no:st.no, paid:st.paid};
         r.what="statement"; r.label="Settlement statement"; r.data={company:R.co||"", weekEnd:R.we||"", net:R.net, no:R.no||"", paid:R.paid||""};
@@ -19893,12 +19917,19 @@ async function oaReadFile(file){
         r.what="tolls"; r.label="E-ZPass statement"; r.data={n:T.tolls.length, amt:amt, from:ds[0]||"", to:ds[ds.length-1]||"", tags:tags.length};
         r.say=q+": an E-ZPass statement, "+plural(T.tolls.length, "toll")+", "+oaM(amt)+(tags.length ? " on "+plural(tags.length, "tag") : "")+(ds.length ? ", "+oaD(ds[0])+" to "+oaD(ds[ds.length-1]) : "")+"."; return r; }
       if(String(text||"").replace(/\s+/g, "").length>40) return oaPlace(r, q, text, "PDF");
-      if(file.size<=4400000 && docReadOn()){ const j=await docReadCall("med", await blobB64(file, true), true); if(j && j.text) return oaPlace(r, q, j.text, "scanned PDF"); }
+      /* (Phase 3) a scanned PDF: read by the app's photo reader, and (unless it's an ID) given to Claude itself */
+      if(file.size<=4400000 && docReadOn()){ const b64=await blobB64(file, true), j=b64 ? await docReadCall("med", b64, true) : null;
+        if(j && j.text){ const o=oaPlace(r, q, j.text, "scanned PDF"); if(!oaPrivDoc(o, j.text)){ o.raw={type:"document", source:{type:"base64", media_type:"application/pdf", data:b64}, title:name}; delete o.text; } return o; } }
       r.label="PDF"; r.say=q+": a PDF with no words the app could read."; return r;
     }
     if(img){
-      if(docReadOn()){ const b=await blobB64(file, false), j=b ? await docReadCall("rcpt", b, false) : null; if(j && j.text) return oaPlace(r, q, j.text, "photo"); }
-      r.label="Photo"; r.say=q+": a photo with no words the app could read."; return r;
+      /* (Phase 3) a photo: read by the app's photo reader, and (unless it's an ID) given to Claude itself, made smaller; one this device can't open says so */
+      const b=await blobB64(file, false);
+      if(!b){ r.label="Photo"; r.say=q+": "+(/heic|heif/i.test(ext+" "+(file.type||"")) ? "an iPhone photo (HEIC) this computer can’t open. It can be sent from the phone, or saved as a JPEG first." : "a photo this device couldn’t open."); return r; }
+      const j=docReadOn() ? await docReadCall("rcpt", b, false) : null;
+      if(j && j.text){ const o=oaPlace(r, q, j.text, "photo"); if(!oaPrivDoc(o, j.text)){ o.raw={type:"image", source:{type:"base64", media_type:"image/jpeg", data:b}}; delete o.text; } return o; }
+      if(!docReadOn()){ r.label="Photo"; r.say=q+": a photo the app couldn’t read here."; return r; }
+      r.label="Photo"; r.say=q+": a photo with no words the app could read."; r.raw={type:"image", source:{type:"base64", media_type:"image/jpeg", data:b}}; return r;
     }
   }catch(err){ oops("assistant-file", "Ops Assistant couldn’t read “"+name+"”.", err, null, {quiet:true}); r.say=q+": a file the app couldn’t read."; return r; }
   r.say=q+": "+(ext ? "a ."+ext+" file" : "a file")+" the app doesn’t read itself."; return r;
@@ -19906,19 +19937,60 @@ async function oaReadFile(file){
 /* a photo's or a PDF's words: a DOT medical card, a CDL, a receipt, or a document; whose name is on it, from the drivers and applicants */
 function oaPlace(r, q, text, kind){
   const U=String(text||"").toUpperCase(), who=oaWhoIn(text);
+  if(oaPrivDoc(r, text)) delete r.text;
   const whoSay=who ? " The name on it matches "+(who.type==="driver" ? "the driver "+who.name+" (id "+who.id+")" : "the applicant "+who.name)+"." : "";
   if(/MEDICAL EXAMINER|EXAMINER'?S CERTIFICATE|MEDICAL CERTIFICATE|49\s*CFR\s*391|\bFMCSA\b/.test(U)){ const m=RD.med(text);
-    r.what="medical_card"; r.label="DOT medical card"; r.data={exp:m.exp||"", who:who};
+    r.what="medical_card"; r.label="DOT medical card"; r.data={exp:m.exp||"", who:who}; delete r.text;
     r.say=q+": a DOT medical card ("+kind+")"+(m.exp ? ", expires "+oaD(m.exp) : "")+"."+(whoSay || " The app didn’t find whose name is on it."); return r; }
   if(/COMMERCIAL DRIVER|\bCDL\b|DRIVER'?S?\s*LICEN[SC]E|\bCLASS\s*[ABC]\b/.test(U) && /\bEXP|\bDOB\b|\bBIRTH/.test(U)){ const c=RD.cdl(text);
-    r.what="cdl"; r.label="CDL"; r.data={cls:c.cls||"", st:c.st||"", exp:c.exp||"", who:who};
+    r.what="cdl"; r.label="CDL"; r.data={cls:c.cls||"", st:c.st||"", exp:c.exp||"", who:who}; delete r.text;
     r.say=q+": a CDL ("+kind+")"+(c.cls ? ", class "+c.cls : "")+(c.st ? ", issued in "+c.st : "")+(c.exp ? ", expires "+oaD(c.exp) : "")+"."+(whoSay || " The app didn’t find whose name is on it."); return r; }
   if(/GALLONS?|\bGAL\b|DIESEL|UNLEADED|\bFUEL\b|\bPUMP\b|\bTOTAL\b|RECEIPT|\bAUTH|\bVISA\b|MASTERCARD|\bDEBIT\b|\bSALE\b/.test(U)){ const x=RD.rcpt(text), day=oaDayIn(text), fuel=/GALLONS?|\bGAL\b|DIESEL|UNLEADED|\bFUEL\b|\bPUMP\b/.test(U);
     r.what="receipt"; r.label=fuel ? "Fuel receipt" : "Receipt"; r.data={total:x.total, gal:x.gal, day:day, fuel:fuel};
     r.say=q+": "+(fuel ? "a fuel receipt" : "a receipt")+" ("+kind+")"+(x.total!=null ? ", total "+oaM(x.total) : ", its total couldn’t be read")+(x.gal ? ", "+x.gal+" gallons" : "")+(day ? ", dated "+oaD(day) : "")+"."; return r; }
   r.what="document"; r.label=kind==="photo" ? "Photo" : "PDF";
-  r.say=q+": a "+kind+" the app doesn’t place itself."+whoSay+" Its words begin: “"+oaRedact(String(text).replace(/\s+/g, " ").trim()).slice(0, 2500)+"”"; return r;
+  r.say=q+": a "+kind+" the app doesn’t place itself."+whoSay; if(!r.text) r.text=oaRedact(String(text).replace(/[ \t]+/g, " ").trim()).slice(0, 60000); return r;
 }
+/* ---------- (2026-12-14, the audit's Phase 3: "Memory you can see and edit") short notes Ops Assistant keeps between conversations, from what
+   the owner told it or corrected: on the account (one setting, so phone and computer share them), in Settings › Ops Assistant to change or
+   forget, and given to Claude with each conversation. Private numbers never go in (oaRedact) ---------- */
+function oaMems(){ const x=setting("oamem"); return x && Array.isArray(x.notes) ? x.notes.filter(m=>m && m.id && m.text) : []; }
+function oaMemPut(notes){ const x=settingOf("oamem"); x.notes=notes.slice(0, 100); touch(x); }
+function oaMemClean(s){ return oaRedact(String(s||"").replace(/\s+/g, " ").trim()).slice(0, 240); }
+function oaMemSaid(){ const ms=oaMems(); return ms.length ? "Your notes from earlier conversations (the owner sees them in Settings › Ops Assistant and can change them), each with its id:\n"+ms.map(m=>"- ["+m.id+"] "+m.text).join("\n") : "You have no notes from earlier conversations yet."; }
+function oaMemKey(){ return oaMems().map(m=>m.id+":"+(m.at||0)).join("|"); }
+function oaMemAdd(text, by){ const tx=oaMemClean(text); if(!tx) return null; const ms=oaMems().slice(), same=ms.find(m=>oaNorm(m.text)===oaNorm(tx)); if(same) return same; if(ms.length>=100) return null;
+  const m={id:uid("mn"), text:tx, at:Date.now(), by:by||"owner"}; ms.push(m); oaMemPut(ms); return m; }
+function oaMemForget(id){ const ms=oaMems(), m=ms.find(x=>x.id===id); if(!m) return; const before=snap(); oaMemPut(ms.filter(x=>x!==m)); save(); render();
+  toast("Ops Assistant forgot “"+m.text.slice(0, 60)+(m.text.length>60 ? "…" : "")+"”", {undo:()=>restore(before)}); }
+/* a note in an answer: what it kept, changed or forgot, with Forget while it's kept */
+function oaMemLine(b){ const live=b.op!=="forgot" && oaMems().some(m=>m.id===b.mid);
+  return '<p class="oa-mem">'+ic(b.op==="forgot" ? "x" : "note")+'<span>'+esc((b.op==="forgot" ? "Forgot: " : b.op==="changed" ? "Note changed: " : "Noted for next time: ")+"“"+b.text+"”")+'</span>'
+    +(live ? '<button type="button" class="linkbtn" data-act="oa-memx" data-v="'+esc(b.mid)+'">Forget</button>' : b.op!=="forgot" ? '<span class="oa-memg">Forgotten since</span>' : '')+'</p>'; }
+/* Settings › Ops Assistant: what it remembers, each note to change or forget, and one to add */
+function oaMemSetHtml(){
+  const ms=oaMems();
+  return '<h3 class="oa-msh">What it remembers</h3><p class="fhelp">Short notes Ops Assistant keeps between conversations, from what you told it or corrected. It reads them at the start of each conversation.</p>'
+    +(ms.length ? '<ul class="oa-mems">'+ms.map(m=>'<li><label class="sr" for="oamem_'+esc(m.id)+'">Note</label><input class="inp" id="oamem_'+esc(m.id)+'" data-oamem="'+esc(m.id)+'" maxlength="240" value="'+esc(m.text)+'">'
+      +'<button type="button" class="btn sm" data-act="oa-memx" data-v="'+esc(m.id)+'">Forget</button></li>').join("")+'</ul>' : '<p class="oa-none">Nothing yet.</p>')
+    +'<div class="oa-memadd"><label class="fld" for="oamemNew"><span class="fl">Something for it to remember</span><input class="inp" id="oamemNew" maxlength="240" placeholder="Like: statements come on Wednesdays"></label>'
+    +'<button type="button" class="btn sm" data-act="oa-memadd">Add</button></div>';
+}
+/* (Phase 3) a file Claude may see itself: never an ID (a CDL, a medical card, a Social Security card, a passport, a birth certificate) */
+function oaPrivDoc(r, text){ return ["cdl","medical_card"].indexOf(r.what)>=0 || /SOCIAL\s+SECURITY|\bPASSPORT\b|CERTIFICATE\s+OF\s+(LIVE\s+)?BIRTH|BIRTH\s+CERTIFICATE/i.test(String(text||"")); }
+/* the copy kept on the device leaves out a file itself and keeps a file's words short (the device holds a few MB); this session keeps them whole */
+function oaMsgsLite(msgs){ return (msgs||[]).map(m=>!Array.isArray(m.content) ? m : Object.assign({}, m, {content:m.content.map(x=>x && (x.type==="image" || x.type==="document") ? {type:"text", text:"(A file was attached here; you read it then.)"}
+  : x && x.type==="text" && x.text.length>8000 && /^The words of “/.test(x.text) ? {type:"text", text:x.text.slice(0, 8000)+"\n…(the rest isn’t kept on this device)"} : x)})); }
+/* (Phase 3; the audit: "Reload the app and a waiting file card can no longer be approved") a file attached to a message is kept on this device
+   until its card is done, a fortnight at most */
+function oaIdb(){ return oaIdb.p || (oaIdb.p=new Promise((ok, no)=>{ try{ const q=indexedDB.open("ptOpsFiles", 1); q.onupgradeneeded=()=>q.result.createObjectStore("f"); q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); }catch(err){ no(err); } })); }
+async function oaFilePut(k, f){ try{ const db=await oaIdb(); await new Promise((ok, no)=>{ const tx=db.transaction("f", "readwrite"); tx.objectStore("f").put({name:f.name||"file", type:f.type||"", blob:f, at:Date.now()}, k); tx.oncomplete=ok; tx.onerror=()=>no(tx.error); }); }
+  catch(err){ oops("assistant-keep", "A file couldn’t be kept on this device for its card.", err, null, {quiet:true}); } }
+async function oaFileGet(k){ try{ const db=await oaIdb(); return await new Promise((ok, no)=>{ const q=db.transaction("f").objectStore("f").get(k); q.onsuccess=()=>ok(q.result||null); q.onerror=()=>no(q.error); }); }
+  catch(err){ oops("assistant-keep", "A kept file couldn’t be read on this device.", err, null, {quiet:true}); return null; } }
+async function oaFilePrune(){ try{ const db=await oaIdb(), old=Date.now()-14*864e5, wait=new Set(S.aiacts.filter(a=>a.kind==="file" && a.vals && ["wait","fail","open"].indexOf(a.status)>=0).map(a=>a.vals.file));
+  await new Promise((ok, no)=>{ const tx=db.transaction("f", "readwrite"), q=tx.objectStore("f").openCursor(); q.onsuccess=()=>{ const c=q.result; if(!c) return; const v=c.value||{}; if(!OA.keep.has(c.key) && (!wait.has(c.key) || (v.at||0)<old)) c.delete(); c.continue(); }; tx.oncomplete=ok; tx.onerror=()=>no(tx.error); }); }
+  catch(err){ oops("assistant-keep", "Old kept files couldn’t be cleared on this device.", err, null, {quiet:true}); } }
 /* (2026-12-14, the audit's Phase 0) what goes to Claude from a document the app doesn't place: Social Security numbers, birth dates, card,
    account and license numbers (in one run or in groups), a license's labeled number and a street address never go */
 function oaRedact(s){
@@ -20172,6 +20244,28 @@ const OA_PAGE_TOOLS={
     if(OA.cur) (OA.cur.calcs=OA.cur.calcs||[]).push(v);
     return Object.assign({expression:String(a.expression||"").slice(0, 300), result:Math.round(v*1e6)/1e6}, /\$/.test(String(a.expression||"")) ? {as_money:money2(v)} : {}, a.what ? {what:String(a.what).slice(0, 120)} : {});
   },
+  /* (Phase 3) memory: a note kept for the next conversations (or one changed), and one forgotten */
+  remember(a){
+    const text=oaMemClean(a.note); if(!text) return {error:"Say what to remember, in a short line."};
+    const rid=String(a.replaces||""), ms=oaMems().slice(), i=rid ? ms.findIndex(m=>m.id===rid) : -1;
+    if(i<0 && ms.some(m=>oaNorm(m.text)===oaNorm(text))) return {saved:true, note:"That’s in your notes already."};
+    let m; if(i>=0){ m=Object.assign({}, ms[i], {text:text, at:Date.now()}); ms[i]=m; oaMemPut(ms); } else { m=oaMemAdd(text, "assistant"); if(!m) return {error:"100 notes at most: ask the owner which to forget."}; }
+    oaBlock({k:"mem", mid:m.id, text:text, op:i>=0 ? "changed" : "saved"}); save();
+    return {saved:true, id:m.id, said:"The owner sees “Noted for next time” under your answer, with Forget."};
+  },
+  forget(a){ const ms=oaMems(), m=ms.find(x=>x.id===String(a.id||"")); if(!m) return {error:"No note has that id."}; oaMemPut(ms.filter(x=>x!==m)); oaBlock({k:"mem", mid:m.id, text:m.text, op:"forgot"}); save(); return {forgot:true}; },
+  /* (Phase 3) what was said and done before: the owner's other conversations and the cards, by their words and dates (the last 90 days unless said) */
+  past_conversations(a){
+    const td=todayISO(), R=oaRange(a, "") || {from:addDays(td, -90), to:td}, words=oaNorm(a.query||"").split(" ").filter(w=>w.length>2), hit=s=>{ const n=" "+oaNorm(s)+" "; return words.every(w=>n.indexOf(" "+w)>=0); };
+    const cur=OA.cur ? OA.cur.chat : OA.chat, out=[];
+    S.aichats.filter(c=>c.id!==cur).forEach(c=>(c.turns||[]).forEach(tn=>{ const d=isoOf(new Date(tn.at||c.created||Date.now()));
+      if(d<R.from || d>R.to || (tn.role!=="user" && tn.role!=="assistant") || !tn.text || !hit(tn.text+" "+(tn.quote ? tn.quote.title : "")+" "+c.title)) return;
+      out.push({at:tn.at||0, when:oaD(d), conversation:c.title, who:tn.role==="user" ? "the owner" : "you", said:oaRedact(String(tn.text).replace(/\s+/g, " ")).slice(0, 500)}); }));
+    S.aiacts.forEach(x=>{ const d=isoOf(new Date(x.at||x.created||Date.now())); if(d<R.from || d>R.to || !hit((x.title||"")+" "+(x.res||"")+" "+(x.why||""))) return;
+      out.push({at:x.at||x.created||0, when:oaD(d), card:x.title, what_happened:oaStSaid(x)}); });
+    out.sort((p, q)=>q.at-p.at); const P=oaPage(out.map(o=>{ const r=Object.assign({}, o); delete r.at; return r; }), a, 40);
+    return Object.assign({from:oaD(R.from), to:oaD(R.to)}, P.meta, {found:P.items});
+  },
   /* (Phase 2) the app's daily work as a card, one row an item */
   propose_work(a){
     const W=OA_WORK[a.work]; if(!W) return {error:"Say which work: "+Object.keys(OA_WORK).join(", ")+"."};
@@ -20224,15 +20318,18 @@ const OA_PAGE_TOOLS={
     const K=oaFileByName(a.file); if(!K) return {error:"No file called “"+(a.file||"")+"” is attached in this conversation on this device."};
     const R=K.read||{what:"document", data:{}}, as=String(a.as||"");
     if(!OA_AS[as]) return {error:"Say statement, tolls, bank, applicants, cdl, medical_card, receipt or document."};
-    if(["statement","tolls","bank","applicants"].indexOf(as)>=0 && R.what!==as) return {error:"The app didn’t read “"+K.name+"” as "+OA_AS[as]+": it read it as "+(OA_AS[R.what]||"a document")+"."};
+    if(as==="statement" && R.what!=="statement" && !/\.pdf$/i.test(K.name) && !/pdf/i.test((K.file && K.file.type)||"")) return {error:"Only a PDF can be added as a statement."};
+    if(["tolls","bank","applicants"].indexOf(as)>=0 && R.what!==as) return {error:"The app didn’t read “"+K.name+"” as "+OA_AS[as]+": it read it as "+(OA_AS[R.what]||"a document")+"."};
     if(S.aiacts.some(x=>x.kind==="file" && x.vals.file===K.k && (x.status==="wait" || x.status==="open"))) return {error:"There’s a card for “"+K.name+"” already."};
     const rw=R.data && R.data.who, who=oaWhose(a.whose) || (rw && rw.type==="driver" ? "driver:"+rw.id : "");
     const vals={file:K.k, fname:K.name, as:as, whose:who, name:String(a.name||"").trim().slice(0, 120) || (as==="cdl" ? "CDL" : as==="medical_card" ? "DOT medical card" : baseName(K.name)), read:(as==="cdl" || as==="medical_card") && who.indexOf("driver:")===0};
     if(as==="receipt"){ const d=R.data||{}, c=a.cost && typeof a.cost==="object" ? a.cost : {};
       ["type","goes","paidTo","paidWith","note"].forEach(k=>{ const fd=OA_REC.cost.find(f=>f[0]===k), src=fd[1].split(" ").map(x=>c[x]).find(x=>x!=null); vals[k]=src!=null ? oaRecVal("cost", fd, src) : ""; });
-      vals.amount=d.total!=null ? String(d.total) : ""; vals.date=d.day||""; if(!vals.type && d.fuel) vals.type="fuel"; if(!vals.paidWith) vals.paidWith="Company card";
+      vals.amount=d.total!=null ? String(d.total) : c.amount!=null && num(c.amount)>0 ? String(num(c.amount)) : ""; vals.date=d.day || (parseISO(String(c.date||c.day||"").slice(0, 10)) ? String(c.date||c.day).slice(0, 10) : "");
+      if(!vals.type && d.fuel) vals.type="fuel"; if(!vals.paidWith) vals.paidWith="Company card";
       if(!vals.goes && who) vals.goes=who; }
     const W=oaOwnerWords(), guess=as==="receipt" ? ["type","paidTo","note"].filter(k=>{ const c=a.cost && typeof a.cost==="object" ? a.cost : {}, fd=OA_REC.cost.find(f=>f[0]===k); return fd[1].split(" ").some(x=>c[x]!=null) && vals[k] && !oaSaid(W, "cost", fd, vals[k]); }) : [];
+    if(as==="receipt"){ const d=R.data||{}; if(d.total==null && vals.amount) guess.push("amount"); if(!d.day && vals.date) guess.push("date"); }
     const act=oaMakeAct("file", {title:OA_AS_TITLE[as]+": "+K.name, vals:vals, read:R.data||{}, guess:guess, then:oaThen(a)});
     return {shown:true, card:act.id, note:OA_SHOWN};
   }
@@ -20528,7 +20625,9 @@ async function oaAttFile(x){
 }
 /* a file: where it goes, the app's own way. A statement, tolls or Indeed's candidates open the app's window that checks them line by line */
 async function oaApplyFile(a, v){
-  const K=OA.keep.get(a.vals.file); if(!K) return {err:"“"+a.vals.fname+"” isn’t on this device anymore: attach it again."};
+  let K=OA.keep.get(a.vals.file);
+  if(!K){ const st=await oaFileGet(a.vals.file); if(st && st.blob) K={file:new File([st.blob], st.name||a.vals.fname||"file", {type:st.type||st.blob.type||""})}; }
+  if(!K) return {err:"“"+a.vals.fname+"” isn’t on this device anymore: attach it again."};
   const f=K.file, as=a.vals.as;
   if(as==="bank"){ const n0=bankAllLines().length; await bankFromFiles([f]); const n=bankAllLines().length-n0; return {text:n ? "Added "+plural(n, "line")+" from the bank" : "Nothing new: those lines were in already", page:"bank", undo:false}; }
   if(as==="statement") return oaInWindow(a, "statement", ()=>stmtFromFiles([f]));
@@ -20881,6 +20980,7 @@ function oaComposerHtml(){
 }
 /* a chart or a breakdown: the app's own numbers, drawn the way Financials draws them */
 function oaBlockHtml(b){
+  if(b.k==="mem") return oaMemLine(b);
   const head='<div class="oa-bkh"><h3>'+esc(b.title)+'</h3>'+(b.sub ? '<p>'+esc(b.sub)+'</p>' : '')+'</div>';
   const foot=(b.ref ? oaRefBtn(b.ref, "Open "+oaRefName(b.ref)) : '')+(OA_PAGES[b.page] ? '<button type="button" class="linkbtn oa-bkgo" data-act="oa-go" data-v="'+b.page+'">'+esc("Open "+OA_PAGES[b.page])+'</button>' : '');
   const fv=v=>b.count ? String(Math.round(v)) : usd(v);
@@ -21035,6 +21135,7 @@ function oaDraw(box){
 function oaGrow(q){ const mx=PHONE.matches ? 150 : 220; q.style.height="auto"; q.style.height=Math.min(mx, Math.max(24, q.scrollHeight))+"px"; q.style.overflowY=q.scrollHeight>mx ? "auto" : "hidden"; }
 function oaEnter(){
   if(!oaOn()) return;
+  oaFilePrune();
   if(oaTabNow()==="chat" && oaChatById(OA.chat)) window.scrollTo(0, document.documentElement.scrollHeight);
   setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches && !q.disabled) q.focus({preventScroll:true}); }, 0);
 }
@@ -21049,11 +21150,11 @@ function oaSetBody(){
     +(U ? '<ul class="oa-kv oa-use"><li><span>Today</span><b>'+m(U.today.usd)+(U.today.q ? ' · '+plural(U.today.q, "question") : '')+'</b></li><li><span>The last 30 days</span><b>'+m(sum)+(q ? ' · '+plural(q, "question") : '')+'</b></li>'
       +'<li><span>A day on average, on days it was used</span><b>'+m(U.days.length ? sum/U.days.length : 0)+'</b></li></ul>' : '')
     +'<label class="fld" for="setOaCap"><span class="fl">The most it may cost in a day</span><span class="oa-capw"><span class="money"><input id="setOaCap" class="inp" inputmode="numeric" maxlength="2" value="'+esc(String(cap))+'" aria-describedby="setOaCapH"></span>'
-    +'<button type="button" class="btn sm" data-act="oa-cap">Save</button></span><span class="fhelp" id="setOaCapH">From $1 to $50. When a day reaches it, Ops Assistant stops until the next day. A question usually costs 5 to 20 cents.</span></label>';
+    +'<button type="button" class="btn sm" data-act="oa-cap">Save</button></span><span class="fhelp" id="setOaCapH">From $1 to $50. When a day reaches it, Ops Assistant stops until the next day. A question usually costs 5 to 20 cents.</span></label>'+oaMemSetHtml();
 }
 async function oaUsageGet(){
   if(OAU.busy || !oaOn()) return; OAU.busy=true; OAU.err="";
-  try{ OAU.got=await oaCall({kind:"usage"}); oopsOk("assistant-usage"); }
+  try{ const j=await oaCall({kind:"usage"}); if(!j || !j.today || !Array.isArray(j.days)) throw Object.assign(new Error("Its answer had no numbers"), {code:"bad"}); OAU.got=j; oopsOk("assistant-usage"); }
   catch(err){ OAU.err=String((err && err.code)||"")==="server 400" ? "Ops Assistant needs its update before it can say this." : oaWords(err); }
   OAU.busy=false; if(VIEW==="settings") renderPage();
 }
@@ -21090,6 +21191,9 @@ document.addEventListener("change", ev=>{
   const f=el.closest && el.closest("[data-oac]"); if(f && el.dataset.k){ (OA.edits[f.dataset.oac]=OA.edits[f.dataset.oac]||{})[el.dataset.k]=el.type==="checkbox" ? el.checked : el.value;
     const a=oaActById(f.dataset.oac); if(a && a.kind==="work") oaRedrawCard(a.id, el.id); }
 });
+/* (Phase 3) a note changed in Settings: kept as it's left (empty, it's forgotten) */
+document.addEventListener("change", ev=>{ const el=ev.target; if(!el || !el.dataset || !el.dataset.oamem) return; const id=el.dataset.oamem, tx=oaMemClean(el.value), ms=oaMems().slice(), i=ms.findIndex(m=>m.id===id); if(i<0) return;
+  if(!tx){ oaMemForget(id); return; } if(tx===ms[i].text) return; const before=snap(); ms[i]=Object.assign({}, ms[i], {text:tx, at:Date.now(), by:"owner"}); oaMemPut(ms); save(); if(el.value!==tx) el.value=tx; toast("Note changed", {undo:()=>restore(before)}); });
 document.addEventListener("paste", ev=>{ if(VIEW!=="assistant" || !ev.target || ev.target.id!=="oaQ" || !ev.clipboardData) return; const fs=[...ev.clipboardData.files]; if(fs.length){ ev.preventDefault(); oaAttach(fs); } });
 /* its answer's words, safely: a line starting "- " or "1." is a list, **words** are bold, [a name](app:driver/ID) is a link that opens that
    record, and lines of "| a | b |" are a small table (its own sideways scroll, never the page's; a row of dashes under the first is left out) */
@@ -27651,6 +27755,9 @@ function onAct(el, ev){
     case "oa-hist": OA.hist=v; renderPage(); break;
     case "oa-del": pmClose(false); oaDelChat(v); break;
     case "oa-cap": oaCapSave(); break;
+    case "oa-memx": oaMemForget(v); break;
+    case "oa-memadd": { const i=$("#oamemNew"), tx=i ? i.value : ""; if(!String(tx).trim()){ toast("Write the note first."); if(i) i.focus(); break; }
+      const before=snap(), m=oaMemAdd(tx, "owner"); if(!m){ toast("100 notes at most: forget one first."); break; } save(); render(); toast("Ops Assistant will remember it", {undo:()=>restore(before)}); } break;
     case "oa-dpsent": oaDpSent(v); break;
     case "oa-refresh": oaBrief(true); break;
     case "oa-go": oaGo(v); break;
