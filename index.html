@@ -527,6 +527,8 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .oa-pgs{display:flex;flex-wrap:wrap;gap:6px}
 .oa-pgs .btn{min-height:34px;font-size:13.5px}
 .oa-tn{align-self:center;font-size:13px;color:var(--text-muted)}
+.oa-auto{display:inline-flex;align-items:center;gap:6px}
+.oa-auto svg.i{width:14px;height:14px;color:var(--accent)}
 .oa-wait,.oa-load{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--text-dim)}
 .oa-load{padding:14px 0}
 .oa-wait .gate-spin,.oa-load .gate-spin{flex:0 0 auto;width:20px;height:20px;border-width:2.5px}
@@ -595,6 +597,23 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .oa-unv{padding:0 2px;border-radius:3px;background:var(--amber-soft);text-decoration:underline dotted var(--amber);text-underline-offset:3px}
 .oa-unvn{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-size:14px;color:var(--text)}
 .oa-unvn svg.i{flex:0 0 auto;width:16px;height:16px;margin-top:2px;color:var(--amber)}
+.oa-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.oa-row{padding:10px 12px;border:1px solid var(--border-soft);border-radius:10px}
+.oa-row.off{opacity:.55}
+.oa-row.bad{border-color:var(--danger)}
+.oa-rh{display:flex;align-items:center;gap:10px;font:600 14.5px/1.35 var(--sans);color:var(--text)}
+.oa-rck{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent)}
+.oa-rf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-top:8px}
+.oa-rf .oa-rfd{flex:1 1 120px;min-width:110px;margin:0}
+.oa-rf .oa-rfd.big{flex:1.5 1 150px;min-width:140px}
+.oa-rf .oa-rfd.dt{flex:1 1 150px;min-width:148px}
+.oa-rf .oa-rfd.nm{flex:0 1 100px;min-width:100px}
+.oa-rf .oa-rfd.wide{flex:2 1 120px}
+.oa-ro{display:block;padding:8px 0;font-size:14.5px;color:var(--text-dim)}
+.oa-rerr{display:flex;align-items:flex-start;gap:6px;margin-top:8px;font-size:13.5px;color:var(--danger)}
+.oa-rerr svg.i,.oa-rfail svg.i{flex:0 0 auto;width:15px;height:15px;margin-top:2px}
+.oa-rfail{list-style:none;margin:0 0 0 46px;padding:0 16px 10px;font-size:13.5px;color:var(--danger)}
+.oa-rfail li{display:flex;gap:6px;align-items:flex-start}
 .oa-chk{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:var(--amber-soft);color:var(--amber);font:600 12px/18px var(--sans);vertical-align:1px}
 .oa-use{margin-bottom:12px}
 .oa-capw{display:flex;align-items:center;gap:8px}
@@ -4433,6 +4452,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.76.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Ops Assistant can do the daily work for you now: marking routes and their fuel, paying drivers, money in, disputes, settling a week, applicants and their calls, reminders, notes, toll reports and invoices. It puts it on one card with a row for each item: check it, change or untick any row, and approve it all at once, with one Undo. After you approve, it goes on with the next step by itself."
+    ]
+  },
+  {
     "version": "1.75.0",
     "date": "2026-12-14",
     "notes": [
@@ -5573,7 +5599,7 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.75.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.76.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -6437,7 +6463,7 @@ function migrate(d){
   /* (2026-12-14) Ops Assistant's conversations, and its cards (what was proposed, and what the owner decided) */
   d.aichats=d.aichats.filter(x=>x && typeof x==="object" && x.id);
   d.aichats.forEach(x=>{ x.turns=(Array.isArray(x.turns) ? x.turns : []).filter(y=>y && typeof y==="object" && ["user","assistant","note"].indexOf(y.role)>=0); x.title=String(x.title||"Conversation"); });
-  d.aiacts=d.aiacts.filter(x=>x && typeof x==="object" && x.id && ["rec","cost","email","file"].indexOf(x.kind)>=0);
+  d.aiacts=d.aiacts.filter(x=>x && typeof x==="object" && x.id && ["rec","cost","email","file","work"].indexOf(x.kind)>=0);
   d.aiacts.forEach(x=>{ if(!x.vals || typeof x.vals!=="object" || Array.isArray(x.vals)) x.vals={}; if(["wait","open","done","fail","cancel","undone"].indexOf(x.status)<0) x.status="wait"; x.title=String(x.title||"A card"); });
   /* the bank (since 1.31): a month of the bank's lines */
   d.bank=d.bank.filter(x=>x && x.id && /^\d{4}-\d{2}$/.test(String(x.id)));
@@ -8223,6 +8249,18 @@ function remindOptions(timed, cur){
 }
 /* t: the task, or null for a new one. pre: what a new one starts with ({date, time, end, link, title, from}),
    and for either, day: which of a repeating task's days it was opened from */
+/* a reminder's checks: what it is, its day, an end after its start, "until" on or after the first day. The window's and a card's (2026-12-14) */
+function taskCheck(v){
+  if(!String(v.title||"").trim()) return {err:"Say what the task is.", field:"title"};
+  if(!parseISO(v.date)) return {err:"Pick the day it’s on.", field:"date"};
+  if(v.end && mins(v.end)<=mins(v.time)) return {err:"It has to end after it starts.", field:"end"};
+  if(v.repeat && v.until && v.until<v.date) return {err:"“Until” has to be on or after the first day.", field:"until"};
+  return null;
+}
+/* a new reminder from an Ops Assistant card, kept the way the window keeps a new one */
+function taskAdd(v){ const bad=taskCheck(v); if(bad) return bad;
+  const k=Object.assign({id:uid("k"), done:{}, created:Date.now(), from:""}, {title:String(v.title).trim(), details:String(v.details||"").trim(), date:v.date, time:v.time||"", end:v.time ? v.end||"" : "", link:v.link||"", repeat:v.repeat||"", until:v.repeat ? v.until||"" : "", remind:v.remind||""});
+  S.tasks.push(k); return {task:k}; }
 function taskDialog(t, pre){
   pre=pre||{};
   const isNew=!t, d=t || {title:pre.title||"", details:"", date:pre.date||todayISO(), time:pre.time||"", end:pre.time ? pre.end||"" : "", link:pre.link||"", repeat:"", until:"", remind:""};
@@ -8266,11 +8304,8 @@ function taskDialog(t, pre){
     },
     onOk:f=>{
       const E=f.elements, title=E.title.value.trim(), date=E.date.value, time=E.time.value, end=time ? E.end.value : "";
-      if(!title){ E.title.focus(); return "Say what the task is."; }
-      if(!parseISO(date)){ E.date.focus(); return "Pick the day it’s on."; }
-      if(end && mins(end)<=mins(time)){ E.end.focus(); return "It has to end after it starts."; }
-      const rep=step ? "" : E.repeat.value;
-      if(rep && E.until.value && E.until.value<date){ E.until.focus(); return "“Until” has to be on or after the first day."; }
+      const rep=step ? "" : E.repeat.value, bad=taskCheck({title:title, date:date, time:time, end:end, repeat:rep, until:E.until.value});
+      if(bad){ if(E[bad.field]) E[bad.field].focus(); return bad.err; }
       /* a step's task linked somewhere else is just a task from then on */
       const tied=!!step && E.link.value===step.t+":"+step.e.id;
       const vals={title:title, details:E.details.value.trim(), date:date, time:time, end:end, link:E.link.value,
@@ -11480,6 +11515,8 @@ function deleteEntity(t, e){
   render();
   toast("Deleted "+name, {undo:()=>restore(before)});
 }
+/* (2026-12-14) a note, call or issue on a store's, driver's or truck's activity, without its page open (an Ops Assistant card) */
+function logAdd(e, type, text){ e.log=Array.isArray(e.log) ? e.log : []; const l={id:uid("l"), t:Date.now(), type:LOG_TYPES.some(x=>x[0]===type) ? type : "note", text:String(text||"").trim()}; e.log.push(l); touch(e); return l; }
 function submitLog(){
   const e=byId(sheet.type, sheet.id), ta=$("#logText");
   if(!e || !ta) return;
@@ -17983,9 +18020,13 @@ function fuelList(rd){
 }
 /* the entries kept, the total with them, and a toast that takes it back. Only the card's fuel and the day's figures change where they are
    (the page isn't drawn again), so a tap on − or + right after typing still lands */
+/* (2026-12-14, Phase 2) a day's fuel entries kept with their total: the fuel box on Today and Ops Assistant's cards both save with it */
+function fuelSave(rid, day, xs){
+  const list=xs.filter(e=>String(e.a==null ? "" : e.a).trim()!=="" && num(e.a)>=0).map(e=>({a:String(Math.round(num(e.a)*100)/100), at:e.at||Date.now()})), tot=Math.round(list.reduce((n, e)=>n+num(e.a), 0)*100)/100;
+  setRunDay(rid, day, {gas:list.length ? String(tot) : "", fuel:list}); return {list:list, tot:tot};
+}
 function fuelSet(rid, day, xs, say, keep){
-  const before=snap(), list=xs.filter(e=>String(e.a==null ? "" : e.a).trim()!=="" && num(e.a)>=0).map(e=>({a:String(Math.round(num(e.a)*100)/100), at:e.at||Date.now()})), tot=Math.round(list.reduce((n, e)=>n+num(e.a), 0)*100)/100;
-  setRunDay(rid, day, {gas:list.length ? String(tot) : "", fuel:list}); save(); fuelPatch(rid, day); renderTop();
+  const before=snap(); fuelSave(rid, day, xs); save(); fuelPatch(rid, day); renderTop();
   if(keep) refocus(keep);
   toast(say, {undo:()=>restore(before)});
 }
@@ -18771,6 +18812,9 @@ function payPeriodsBack(keep){
   return out;
 }
 function extraDay(per){ const today=todayISO(); return per.to<today ? per.to : per.from>today ? per.from : today; }
+/* extra pay for a driver, with their pay for a period: from its window, or an Ops Assistant card (2026-12-14) */
+function extraAdd(d, amt, why, p){ const now=Date.now(), x={id:uid("m"), kind:"cost", type:"extra", amount:String(amt), date:extraDay(p), week:"", routeId:"", truckId:"", trailerId:"", driverId:d.id, storeId:"",
+  paidTo:d.name, paidWith:"With their pay", note:why, docId:"", period:p.from, paidOn:"", created:now, updated:now}; S.money.push(x); return x; }
 function opsExtraDialog(did, from, e){
   const d=byId("driver", did); if(!d || !payPlan()) return;
   const isNew=!e, cur=isNew ? payPeriodOf(parseISO(from) ? from : todayISO()) : payPeriodOf(e.period || e.date), pers=payPeriodsBack(cur.from);
@@ -18796,8 +18840,7 @@ function opsExtraDialog(did, from, e){
       const amt=num(f.elements.amount.value), why=f.elements.why.value.trim(), p=payPeriodOf(f.elements.per.value);
       if(!(amt>0)){ f.elements.amount.focus(); return "Put in how much extra."; }
       const before=snap(), now=Date.now(), x=isNew ? null : S.money.find(m=>m.id===e.id);
-      if(isNew) S.money.push({id:uid("m"), kind:"cost", type:"extra", amount:String(amt), date:extraDay(p), week:"", routeId:"", truckId:"", trailerId:"", driverId:did, storeId:"",
-        paidTo:d.name, paidWith:"With their pay", note:why, docId:"", period:p.from, paidOn:"", created:now, updated:now});
+      if(isNew) extraAdd(d, amt, why, p);
       else if(x){
         x.amount=String(amt); x.note=why;
         if(p.from!==cur.from){ x.period=p.from; x.date=extraDay(p); x.moved=now; } else if(!x.period) x.period=p.from;
@@ -19367,7 +19410,7 @@ function oaMoney(){
    says which page it's from ---------- */
 const OA_TOOL_PAGE={week_numbers:"fin_week", statements:"settlements", statement_check:"settlements", disputes:"settlements", trucks:"fleet", drivers:"drivers", driver_pay:"pay", cash:"financials", tolls:"tolls", applicants:"recruitment", costs:"fin_costs",
   day_marks:"week", bank_lines:"bank", checkins:"today", company_terms:"settlements", toll_reports:"tolls", invoices:"week"};
-const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", find_documents:"the documents",
+const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", propose_work:"the work", find_documents:"the documents",
   record_details:"the details", day_marks:"the marked days", bank_lines:"the bank", reminders:"the calendar", checkins:"the check-ins", company_terms:"the companies’ terms", toll_reports:"the toll reports", invoices:"the invoices", calculate:"the sums"};
 const oaD=iso=>parseISO(iso) ? fmtDay(iso, {month:"short", day:"numeric", year:"numeric"}) : "", oaM=n=>money2(+n||0);
 function oaWeek(w){ const t=todayISO(), s=String(w||"").trim().toLowerCase(); if(!s || s==="this" || s==="this week") return mondayOf(t); if(s==="last" || s==="last week") return addDays(mondayOf(t), -7); return parseISO(s.slice(0, 10)) ? mondayOf(s.slice(0, 10)) : ""; }
@@ -19590,17 +19633,17 @@ async function oaBrief(fresh){
    another device starts again from its words); what the owner decided on its cards since is said first, then what the app read in any files
    attached, then the question. Claude asks for lookups and tools the app runs, up to 10 rounds. If it can't be answered, what this question
    added is taken back off, and the question and its files go back in the box */
-async function oaSend(text){
-  text=String(text||"").trim(); const files=OA.files.slice();
-  if((!text && !files.length) || OA.busyQ || !oaOn()) return;
+async function oaSend(text, opt){
+  opt=opt||{}; text=String(text||"").trim(); const files=opt.cont ? [] : OA.files.slice(), cont=opt.cont||null;
+  if((!text && !files.length && !cont) || OA.busyQ || !oaOn()) return;
   let c=oaChatById(OA.chat), made=false;
   if(!c){ const t=Date.now(); c={id:uid("ai"), title:oaTitleOf(text, files), created:t, updated:t, turns:[]}; S.aichats.push(c); OA.chat=c.id; OA.msgs=[]; made=true; }
   if(!OA.msgs) OA.msgs=oaMsgsLoad(c.id) || oaRebuild(c);
   const at0=c.turns.length;
   if(OA.msgs.length && JSON.stringify(OA.msgs).length>400000){ OA.msgs=[]; c.turns.push({id:uid("t"), role:"note", text:"This conversation got long, so Ops Assistant starts again from here with fresh numbers.", at:Date.now()}); }
-  const turn={id:uid("t"), role:"user", text:text, at:Date.now(), files:files.map(f=>({k:f.k, name:f.name, size:f.size}))};
+  const turn=Object.assign({id:uid("t"), role:"user", text:text, at:Date.now(), files:files.map(f=>({k:f.k, name:f.name, size:f.size}))}, cont ? {auto:cont.title} : {});
   c.turns.push(turn); c.updated=Date.now(); touch(c);
-  OA.files=[]; OA.draft=""; OA.busyQ=true; OA.err=""; OA.step=files.length ? "Reading the files…" : ""; OA.cur={chat:c.id, blocks:[], acts:[], pages:[], files:files}; OA.scroll=true;
+  if(!cont){ OA.files=[]; OA.draft=""; } OA.busyQ=true; OA.err=""; OA.step=files.length ? "Reading the files…" : ""; OA.cur={chat:c.id, blocks:[], acts:[], pages:[], files:files}; OA.scroll=true;
   save(); oaDraw("");
   const start=OA.msgs.length, acts0=new Set(S.aiacts.map(a=>a.id));
   try{
@@ -19621,7 +19664,7 @@ async function oaSend(text){
     const pa=c.turns.slice(0, -1).reverse().find(x=>x.role==="assistant"), tellU=pa && (pa.unv||[]).length && !pa.unvTold ? pa : null;
     if(tellU) content.push({type:"text", text:"In your last answer the app couldn’t find these amounts in its numbers or your calculations: "+tellU.unv.join(", ")+". Give amounts only from the app’s numbers, or work them out with calculate."});
     if(turn.facts) content.push({type:"text", text:turn.facts});
-    content.push({type:"text", text:text || "(No words: just the files.)"});
+    content.push({type:"text", text:cont ? "(The owner approved “"+cont.title+"”: "+(cont.res||"done")+". Go on with what you said comes next: "+cont.then+")" : text || "(No words: just the files.)"});
     OA.msgs.push({role:"user", content:content});
     OA.step=""; oaDraw();
     let done=false, said="", cut=false;
@@ -19648,8 +19691,8 @@ async function oaSend(text){
   }catch(err){
     OA.msgs.splice(start); c.turns.splice(at0); S.aiacts=S.aiacts.filter(a=>acts0.has(a.id));
     if(made && !c.turns.length){ S.aichats=S.aichats.filter(x=>x!==c); OA.chat=""; OA.msgs=null; } else touch(c);
-    OA.files=files; OA.err=oaWords(err); oops("assistant", OA.err, err, null, {quiet:VIEW==="assistant"});
-    OA.busyQ=false; OA.step=""; OA.cur=null; save(); oaDraw(text); return;
+    if(!cont) OA.files=files; OA.err=oaWords(err); oops("assistant", OA.err, err, null, {quiet:VIEW==="assistant"});
+    OA.busyQ=false; OA.step=""; OA.cur=null; save(); oaDraw(cont ? OA.draft : text); return;
   }
   OA.busyQ=false; OA.step=""; OA.cur=null; OA.scroll=true; oaDraw();
 }
@@ -19681,7 +19724,7 @@ function oaMsgsKeep(id, msgs){ try{ localStorage.setItem(oaMsgsKey(), JSON.strin
 function oaRebuild(c){
   const out=[];
   (c.turns||[]).forEach(t=>{
-    if(t.role==="user"){ const tx=[t.facts||"", t.text || "(No words: just the files.)"].filter(Boolean).join("\n\n"), last=out[out.length-1];
+    if(t.role==="user"){ const tx=t.auto ? "(The owner approved “"+t.auto+"”. Go on with what comes next.)" : [t.facts||"", t.text || "(No words: just the files.)"].filter(Boolean).join("\n\n"), last=out[out.length-1];
       if(last && last.role==="user") last.content.push({type:"text", text:tx}); else out.push({role:"user", content:[{type:"text", text:tx}]}); }
     else if(t.role==="assistant" && out.length && out[out.length-1].role==="user"){
       const cards=(t.acts||[]).map(oaActById).filter(Boolean).map(a=>"(A card: “"+a.title+"”.)");
@@ -19704,7 +19747,7 @@ function oaNews(c){
   const xs=S.aiacts.filter(a=>a.chat===c.id && a.told!==a.status && a.status!=="wait");
   return {xs:xs, text:xs.length ? "Since your last answer, on the cards:\n"+xs.map(a=>"- “"+a.title+"”: "+oaStSaid(a)+((a.fixed||[]).length && a.status!=="cancel" ? ". The owner changed before approving: "+a.fixed.join("; ") : "")).join("\n") : ""};
 }
-function oaStSaid(a){ return a.status==="done" ? "approved and done"+(a.res ? " ("+a.res+")" : "") : a.status==="cancel" ? "canceled by the owner"+(a.res ? " ("+a.res+")" : "") : a.status==="undone" ? "done, then undone by the owner"
+function oaStSaid(a){ const rf=(a.rres||[]).filter(x=>!x.ok); return a.status==="done" ? "approved and done"+(a.res ? " ("+a.res+")" : "")+(rf.length ? "; these rows didn’t go through: "+rf.slice(0, 10).map(x=>"row "+(x.i+1)+": "+x.text).join("; ") : "") : a.status==="cancel" ? "canceled by the owner"+(a.res ? " ("+a.res+")" : "") : a.status==="undone" ? "done, then undone by the owner"
   : a.status==="fail" ? "approved, but it didn’t work: "+(a.err||"") : a.status==="open" ? "open in its own window, not finished yet" : "still waiting for the owner"; }
 const OA_ST={wait:["Waiting for you", "b"], open:["In its window", "a"], done:["Done", "g"], fail:["Didn’t work", "r"], cancel:["Canceled", "n"], undone:["Undone", "n"]};
 function oaNew(){ if(OA.busyQ) return; OA.chat=""; OA.msgs=null; OA.err=""; OA.files=[]; OA.tab="chat"; OA.list=false; OA.draft=""; if(VIEW!=="assistant") go("assistant"); else { renderPage(); window.scrollTo(0, 0); } setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches) q.focus(); }, 0); if(!OA.brief || OA.brief.day!==todayISO()) oaBrief(false); }
@@ -19990,7 +20033,7 @@ const OA_PAGE_TOOLS={
     const forOf=key=>{ const o=String(key||""), i=o.indexOf(":"), k=o.slice(0, i), id=o.slice(i+1), e=k==="store" ? storeById(id) : k==="trailer" ? S.trailers.find(x=>x.id===id) : k==="driver" || k==="truck" || k==="route" ? byId(k, id) : null;
       return !e ? {} : Object.assign({for:k==="store" ? storeName(e) : k==="trailer" ? trailerTitle(e) : title(k, e)}, k!=="route" ? {link:k+"/"+id} : {}); };
     Object.keys(map).sort().forEach(iso=>map[iso].forEach(x=>{
-      if(x.task){ if(x.done && !a.include_done) return; out.push(Object.assign({date:oaD(iso), what:x.label, kind:"reminder", done:!!x.done}, x.time ? {time:x.time} : {}, forOf(x.task.link))); }
+      if(x.task){ if(x.done && !a.include_done) return; out.push(Object.assign({date:oaD(iso), what:x.label, kind:"reminder", id:x.task.id, day:iso, done:!!x.done}, x.time ? {time:x.time} : {}, forOf(x.task.link))); }
       else out.push(Object.assign({date:oaD(iso), what:x.label, kind:x.kind==="due" ? "runs out or due" : x.sub==="pickup" ? "pickup" : "starts"}, forOf(x.open)));
     }));
     return {from:oaD(R.from), to:oaD(R.to), count:out.length, items:out.slice(0, 400)};
@@ -20040,6 +20083,23 @@ const OA_PAGE_TOOLS={
     if(OA.cur) (OA.cur.calcs=OA.cur.calcs||[]).push(v);
     return Object.assign({expression:String(a.expression||"").slice(0, 300), result:Math.round(v*1e6)/1e6}, /\$/.test(String(a.expression||"")) ? {as_money:money2(v)} : {}, a.what ? {what:String(a.what).slice(0, 120)} : {});
   },
+  /* (Phase 2) the app's daily work as a card, one row an item */
+  propose_work(a){
+    const W=OA_WORK[a.work]; if(!W) return {error:"Say which work: "+Object.keys(OA_WORK).join(", ")+"."};
+    let raw=(Array.isArray(a.rows) ? a.rows : []).filter(r=>r && typeof r==="object"); if(!raw.length) return {error:"Give at least one row."};
+    if(W.expand) raw=W.expand(raw);
+    if(!raw.length) return {error:a.work==="pay_driver" && !payPlan() ? "No payday is set yet (Operations › Driver pay), so the app can’t tell who’s owed. Ask the owner to set it there." : "Nothing to do: no one has pay still to give for that payday."};
+    if(W.one && raw.length>1) return {error:"One at a time for this: a card for each."};
+    if(raw.length>100) return {error:"100 rows at most on one card: split it."};
+    const rows=raw.map(r=>W.norm(r)), Wd=oaOwnerWords(), guess=[];
+    rows.forEach((v, i)=>W.f.forEach(fd=>{ const k=fd[0], src=raw[i][k]; if(["money","date","text","time","num","tel"].indexOf(fd[2])<0 || src==null || String(src).trim()==="" || v[k]==="" || v[k]==null) return;
+      if(fd[2]==="date" && oaDaySaid(Wd, v[k])) return; if(fd[2]==="num" && String(v[k])==="1") return; if(!oaSaid(Wd, "work", [k, "", fd[1], fd[2]==="money" || fd[2]==="date" || fd[2]==="tel" ? fd[2] : "text"], v[k])) guess.push("r"+i+"."+k); }));
+    if(W.guess) rows.forEach((v, i)=>W.guess(raw[i], v).forEach(k=>{ if(guess.indexOf("r"+i+"."+k)<0) guess.push("r"+i+"."+k); }));
+    const errs=rows.map((v, i)=>{ const e=W.check(v); return e ? (i+1)+". "+W.who(v)+": "+e : ""; }).filter(Boolean);
+    const act=oaMakeAct("work", {title:rows.length===1 ? W.t+": "+W.who(rows[0]) : W.t+" · "+plural(rows.length, "row"), why:String(a.why||"").slice(0, 140), vals:{work:a.work, rows:rows}, guess:guess, then:oaThen(a)});
+    return Object.assign({shown:true, card:act.id, rows:rows.length, note:OA_SHOWN}, errs.length ? {rows_with_problems:errs.slice(0, 20), about_that:"The card shows these for the owner to fix or leave out."} : {},
+      guess.length ? {marked_to_check:guess.length+" boxes you filled in that aren't in the owner's words"} : {});
+  },
   propose_change(a){
     const t=String(a.type||""), op=a.action==="change" ? "change" : "add", F=OA_REC[t];
     if(!F) return {error:"Say store, driver, truck, trailer or cost."};
@@ -20052,7 +20112,7 @@ const OA_PAGE_TOOLS={
     const was={}; if(e) Object.keys(vals).forEach(k=>{ was[k]=oaRecShow(t, F.find(f=>f[0]===k), oaRecGet(t, e, k)); });
     const miss=op==="add" ? F.filter(f=>(f[4]||{}).req && !vals[f[0]]).map(f=>f[2]) : [];
     const W=oaOwnerWords(), guess=Object.keys(raw).map(k=>oaRecField(t, k)).filter(fd=>fd && vals[fd[0]]!=null && !oaSaid(W, t, fd, vals[fd[0]])).map(fd=>fd[0]);
-    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? e.id : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was, guess:guess});
+    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? e.id : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was, guess:guess, then:oaThen(a)});
     return Object.assign({shown:true, card:act.id, note:OA_SHOWN}, skip.length ? {not_used:skip} : {}, miss.length ? {still_needed:miss, about_that:"The card asks the owner for these: don't guess them."} : {},
       guess.length ? {marked_to_check:guess.map(k=>(F.find(f=>f[0]===k)||[0, 0, k])[2]), why_marked:"they aren't in what the owner wrote in this conversation"} : {});
   },
@@ -20067,7 +20127,7 @@ const OA_PAGE_TOOLS={
     (Array.isArray(a.attach) ? a.attach : []).forEach(x=>{ x=String(x||"").trim(); if(!x) return; const d=docById(x) || S.docs.find(y=>docFileName(y)===x || y.name===x); if(d){ att.push({doc:d.id, name:docFileName(d)}); return; }
       const K=oaFileByName(x); if(K){ att.push({file:K.k, name:K.name}); return; } natt.push(x); });
     const sg=sigCfg(), act=oaMakeAct("email", {title:"Email: "+(String(a.subject||"").trim().slice(0, 80) || "no subject"), vals:{to:T.got.join(", "), cc:C.got.join(", "), subject:String(a.subject||"").slice(0, 300), body:String(a.body||"").slice(0, 20000), att:att, sig:!!sg.on && (sigHas(sg) || !!sigLogoSrc(sg)), dps:dps.map(d=>d.id)},
-      miss:T.miss.concat(C.miss), guess:typed.length ? ["to"] : []});
+      miss:T.miss.concat(C.miss), guess:typed.length ? ["to"] : [], then:oaThen(a)});
     return Object.assign({shown:true, card:act.id, note:OA_SHOWN, addresses_found:T.got.length+C.got.length}, T.miss.length || C.miss.length ? {no_address_for:T.miss.concat(C.miss), about_that:"The card asks the owner for these."} : {},
       natt.length ? {not_attached:natt} : {}, dps.length ? {about_disputes:dps.map(d=>d.ref), when_sent:"they're marked as sent, follow-up a week out"} : {}, nodp.length ? {no_dispute_called:nodp} : {}, typed.length ? {marked_to_check:"the addresses you typed that aren't in the app or the owner's words"} : {});
   },
@@ -20084,7 +20144,7 @@ const OA_PAGE_TOOLS={
       vals.amount=d.total!=null ? String(d.total) : ""; vals.date=d.day||""; if(!vals.type && d.fuel) vals.type="fuel"; if(!vals.paidWith) vals.paidWith="Company card";
       if(!vals.goes && who) vals.goes=who; }
     const W=oaOwnerWords(), guess=as==="receipt" ? ["type","paidTo","note"].filter(k=>{ const c=a.cost && typeof a.cost==="object" ? a.cost : {}, fd=OA_REC.cost.find(f=>f[0]===k); return fd[1].split(" ").some(x=>c[x]!=null) && vals[k] && !oaSaid(W, "cost", fd, vals[k]); }) : [];
-    const act=oaMakeAct("file", {title:OA_AS_TITLE[as]+": "+K.name, vals:vals, read:R.data||{}, guess:guess});
+    const act=oaMakeAct("file", {title:OA_AS_TITLE[as]+": "+K.name, vals:vals, read:R.data||{}, guess:guess, then:oaThen(a)});
     return {shown:true, card:act.id, note:OA_SHOWN};
   }
 };
@@ -20110,6 +20170,8 @@ function oaSaid(W, t, fd, v){
   return has(s);
 }
 function oaChkTag(a, k){ return (a.guess||[]).indexOf(k)>=0 && !(OA.edits[a.id] && k in OA.edits[a.id]) ? ' <span class="oa-chk" title="Ops Assistant filled this in: it isn’t in what you wrote">Check</span>' : ''; }
+/* what Claude said comes next once a card is approved (it goes on by itself then) */
+function oaThen(a){ return String((a && a.then)||"").replace(/\s+/g, " ").trim().slice(0, 300); }
 function oaMakeAct(kind, o){ const t=Date.now(), a=Object.assign({id:uid("aa"), chat:OA.cur ? OA.cur.chat : OA.chat, turn:"", kind:kind, status:"wait", told:"", created:t, updated:t, at:0}, o); S.aiacts.push(a); if(OA.cur) OA.cur.acts.push(a.id); return a; }
 
 /* ---- the records a card can add or change: [key, the names Claude may use, label, kind, {req, upper, opts, w}] ---- */
@@ -20179,7 +20241,7 @@ function oaRecTitle(t, op, e, v){
   if(t==="cost") return "Add a cost"+(v.type ? ": "+costLabel(v.type) : "")+(num(v.amount) ? " "+oaM(v.amount) : "");
   return (op==="add" ? "Add " : "Change ")+nm;
 }
-function oaActIcon(a){ return a.kind==="email" ? "mail" : a.kind==="cost" ? "dollar" : a.kind==="file" ? ({statement:"dollar", tolls:"truck", bank:"dollar", applicants:"driver", receipt:"dollar"}[a.vals.as]||"docs") : a.op==="change" ? "edit" : ({store:"store", driver:"driver", truck:"truck", trailer:"trailer"}[a.type]||"plus"); }
+function oaActIcon(a){ return a.kind==="work" ? ((OA_WORK[a.vals.work]||{}).icon||"check") : a.kind==="email" ? "mail" : a.kind==="cost" ? "dollar" : a.kind==="file" ? ({statement:"dollar", tolls:"truck", bank:"dollar", applicants:"driver", receipt:"dollar"}[a.vals.as]||"docs") : a.op==="change" ? "edit" : ({store:"store", driver:"driver", truck:"truck", trailer:"trailer"}[a.type]||"plus"); }
 
 /* ---- approving a card: its boxes as they are now, checked and done the app's own way. A box that needs fixing keeps the card waiting with
    the problem under it; what went wrong otherwise is "Didn't work", with Try again ---- */
@@ -20202,6 +20264,8 @@ async function oaOk(id, f){
   if(x.status!=="wait") x.at=Date.now();
   touch(x); save(); render();
   if(x.status==="done" && r && r.undo!==false && !dialog.active) toast(x.res, {undo:()=>oaUndo(x.id, before)});
+  /* (Phase 2) the card said what comes next: it goes on by itself, in the open conversation */
+  if(x.status==="done" && x.then) oaContinue(x);
   if(x.status==="wait" && x.field){ const el=$("#oa_"+x.id+"_"+x.field.replace(/\W/g, "_")); if(el) el.focus(); }
 }
 /* this device's own name for the cards it approves */
@@ -20220,6 +20284,10 @@ async function oaClaim(a, how){
 }
 /* the boxes the owner changed on a card before approving it: told to Claude with what was decided, so it uses them from then on */
 function oaFixed(a, v){
+  if(a.kind==="work"){ const W=OA_WORK[a.vals.work], out=[]; if(!W) return out;
+    (a.vals.rows||[]).forEach((r0, i)=>{ if(("on"+i) in v && !v["on"+i]) out.push("left out row "+(i+1)+" ("+W.who(r0)+")");
+      W.f.forEach(fd=>{ const k="r"+i+"."+fd[0]; if(!(k in v)) return; const was=r0[fd[0]], now=v[k]; if(String(was==null ? "" : was).trim()!==String(now==null ? "" : now).trim()) out.push("row "+(i+1)+" "+lowFirst(fd[1])+": “"+String(was==null ? "" : was).slice(0, 60)+"” → “"+String(now==null ? "" : now).slice(0, 60)+"”"); }); });
+    return out.slice(0, 12); }
   const out=[], t=a.kind==="cost" ? "cost" : a.type, F=OA_REC[t]||[], skip={file:1, fname:1, as:1, att:1, read:1};
   Object.keys(v).forEach(k=>{ if(skip[k] || typeof v[k]==="object") return; const was=a.vals[k], now=v[k]; if(String(was==null ? "" : was).trim()===String(now==null ? "" : now).trim()) return;
     const fd=F.find(x=>x[0]===k), label=fd ? fd[2] : ({to:"To", cc:"Cc", subject:"Subject", body:"Message", name:"Name", whose:"Goes with", sig:"Signature"}[k] || k);
@@ -20233,6 +20301,14 @@ function oaUndo(id, before){
   const a=oaActById(id); if(a){ a.status="undone"; a.at=Date.now(); touch(a); }
   save(); render();
 }
+/* (2026-12-14, the audit's Phase 2) a card approved that said what comes next: Ops Assistant goes on by itself (what's next, and that it was
+   approved, go to Claude), once, in its own conversation when it's the one open and nothing else is being asked */
+function oaContinue(a){
+  if(a.went) return; a.went=true; touch(a);
+  if(VIEW!=="assistant" || OA.chat!==a.chat || OA.busyQ){ a.wentLater=true; touch(a); save(); return; }
+  a.told=a.status; save();
+  setTimeout(()=>oaSend("", {cont:{title:a.title, res:a.res, then:a.then}}), 250);
+}
 function oaFormVals(f){
   const v={}; if(!f) return v;
   f.querySelectorAll("[data-k]").forEach(el=>{ v[el.dataset.k]=el.type==="checkbox" ? el.checked : el.value; });
@@ -20243,6 +20319,7 @@ async function oaApply(a, v){
   if(a.kind==="cost") return oaApplyCost(v, null);
   if(a.kind==="email") return oaApplyEmail(a, v);
   if(a.kind==="file") return oaApplyFile(a, v);
+  if(a.kind==="work") return oaApplyWork(a, v);
   return {err:"The app doesn’t know this card."};
 }
 /* a commitField for a record that isn't open: its record page's own steps (a driver's pay kept for the days before, a truck's rent for the weeks
@@ -20381,7 +20458,7 @@ async function oaApplyFile(a, v){
 }
 /* the app's own window: the card waits for it, then says what it added (or that it was closed) */
 function oaInWindow(a, what, open){
-  const sig=()=>what==="statement" ? S.settlements.map(x=>x.id+":"+x.updated).join() : what==="tolls" ? JSON.stringify(S.tolls) : S.applicants.map(x=>x.id).join(), was=sig();
+  const sig=()=>what==="statement" ? S.settlements.map(x=>x.id+":"+x.updated).join() : what==="tolls" ? JSON.stringify(S.tolls) : what==="tollrep" ? S.tollreps.map(x=>x.id+":"+(x.made||0)+":"+(x.sent||0)).join() : what==="invoice" ? S.invoices.map(x=>x.id+":"+(x.made||0)+":"+(x.sent||0)).join() : S.applicants.map(x=>x.id).join(), was=sig();
   const count=()=>what==="statement" ? S.settlements.length : what==="applicants" ? S.applicants.length : 0, n0=count(), t0=Date.now();
   OA.watch[a.id]=true; let seen=false;
   Promise.resolve().then(open).catch(err=>oops("assistant-act", "The window for “"+a.title+"” didn’t open.", err, null, {quiet:true}));
@@ -20391,13 +20468,240 @@ function oaInWindow(a, what, open){
     if(!seen && Date.now()-t0<30000) return;
     clearInterval(tm); delete OA.watch[a.id];
     const ch=sig()!==was, n=count()-n0;
-    x.status=ch ? "done" : "cancel"; x.at=Date.now(); x.page=what==="statement" ? "settlements" : what==="tolls" ? "tolls" : "recruitment";
-    x.res=!ch ? "Its window was closed without adding anything" : what==="statement" ? (n>0 ? plural(n, "statement")+" added" : "The statement was saved") : what==="tolls" ? "The tolls were added" : plural(Math.max(1, n), "applicant")+" added";
+    x.status=ch ? "done" : "cancel"; x.at=Date.now(); x.page=what==="statement" ? "settlements" : what==="tolls" || what==="tollrep" ? "tolls" : what==="invoice" ? "week" : "recruitment";
+    x.res=!ch ? "Its window was closed without "+(what==="tollrep" || what==="invoice" ? "making it" : "adding anything") : what==="statement" ? (n>0 ? plural(n, "statement")+" added" : "The statement was saved") : what==="tolls" ? "The tolls were added"
+      : what==="tollrep" ? "The toll report was made" : what==="invoice" ? "The invoice was made" : plural(Math.max(1, n), "applicant")+" added";
     touch(x); save(); if(VIEW==="assistant") render();
   }, 400);
   return {wait:true};
 }
 
+/* ---------- (2026-12-14, the audit's Phase 2: "Do the daily work") the app's daily work as cards. Each kind of work: its rows' boxes, how
+   Claude's words become them, what each row says it is, its checks, and the app's own step for it (the same one its buttons and windows use).
+   A card holds many rows, each ticked to go: all are checked first, then done together, with one Undo. A statement, tolls or an invoice opens
+   the app's own window instead ---------- */
+const OA_MARK=[["ran","Ran"],["missed","Missed"],["clear","Not marked"]], OA_HOW=["Bank transfer","Check","Cash","Company card"].map(x=>[x, x]);
+const OA_YN=[["yes","Yes"],["no","No"]];
+function oaISO(s){ const d=String(s||"").trim().slice(0, 10); return parseISO(d) ? d : ""; }
+function oaDayRow(driverId, iso){ if(!driverId || !parseISO(iso)) return null; return opsWeekRows(mondayOf(iso)).all.find(x=>x.iso===iso && (opsDriver(x)||{}).id===driverId) || null; }
+function oaPayday(s){ const P=payPlan(); if(!P) return ""; const nx=nextPayday(todayISO()), q=String(s||"next").trim().toLowerCase(); return q==="next" ? nx : q==="last" ? addDays(nx, -7*P.every) : oaISO(q); }
+function oaPayRow(did, pay){ if(!payPlan() || !parseISO(pay)) return null; const per=periodOfPay(pay); return {per:per, x:oaPayRowsOf(per).find(y=>y.d.id===did)||null}; }
+/* a period's pay rows, worked out once until the data changes (a card of many drivers asks for them row by row) */
+function oaPayRowsOf(per){ if(!MNC) MNC=new Map(); const k="oapr|"+per.from+"|"+per.to; if(!MNC.has(k)) MNC.set(k, payRows(per.from, per.to)); return MNC.get(k); }
+function oaDispute(s){ const q=String(s||"").trim(); return S.disputes.find(d=>d.id===q) || S.disputes.find(d=>String(d.ref||"").toLowerCase()===q.toLowerCase()) || null; }
+function oaApOf(s){ const q=String(s||"").trim(); if(!q) return null; const a=apById(q); if(a) return a; const m=S.applicants.filter(x=>oaNorm(x.name)===oaNorm(q)); return m.length===1 ? m[0] : null; }
+function oaStRow(st, line){ if(!st) return null; const U=rcUnitOf(st), R=rcCheck(U), q=oaNorm(line); return {U:U, r:R.rows.find(r=>r.k===line) || R.rows.find(r=>oaNorm(r.name)===q) || R.rows.find(r=>q && oaNorm(r.name).indexOf(q)>=0) || null}; }
+/* a line of a statement's check the app offers to dispute, or to say is right or a real difference (as its own buttons do) */
+function oaLineDp(r){ return !!r && r.v>1 && ["diff","maybe"].indexOf(r.st)>=0 && r.side!=="bank"; }
+function oaLineSay(r, say){ if(!r || r.side==="bank" || r.st==="none" || r.st==="rec") return false; const rv=r.rv;
+  return say==="real" ? (r.st==="maybe" || r.st==="check") && r.v>1 && !(rv && rv.say==="real") : say==="fine" ? ["diff","maybe","check","over"].indexOf(r.st)>=0 && !(rv && rv.say==="fine") : ["diff","maybe","check","over"].indexOf(r.st)>=0; }
+/* a day the owner said as "today", "yesterday" or a weekday this week */
+function oaDaySaid(W, iso){ const t=todayISO(); if(iso===t && / today /.test(W)) return true; if(iso===addDays(t, -1) && / yesterday /.test(W)) return true;
+  const d=parseISO(iso); if(!d || iso>t || dayDiff(iso, t)>6) return false; return W.indexOf(" "+d.toLocaleString("en-US", {weekday:"long"}).toLowerCase()+" ")>=0; }
+function oaRecRef(s){ const m=/^(store|driver|truck)[:/](.+)$/.exec(String(s||"").trim()); if(!m) return null; const e=m[1]==="store" ? storeById(m[2]) : byId(m[1], m[2]); return e ? {t:m[1], e:e, key:m[1]+":"+e.id} : null; }
+function oaRefLabel(r){ return !r ? "" : r.t==="store" ? storeName(r.e) : title(r.t, r.e); }
+function oaCoName(s){ const ks=oaCo(s); return s && ks.length===1 ? payerName(ks[0]) : String(s||"").trim(); }
+function oaForItems(company){ const pk=payerKey(company), P=pk ? paySchedule(pk) : null, today=todayISO(), lo=addDays(today, -91), hi=addDays(today, 21);
+  return P ? P.items.filter(it=>(!it.date || (it.date>=lo && it.date<=hi)) && it.paid<it.expected-0.5 && !(it.kind==="pay" && it.held)) : []; }
+function oaForOpts(company){ const items=oaForItems(company);
+  return items.map(it=>[it.key, payItemFor(it)+(it.date ? " · due "+fmtDay(it.date, {month:"short", day:"numeric"}) : "")+" · "+usd(Math.max(0, it.expected-it.paid))]).concat([["other", "Something else"]]); }
+const OA_WORK={
+  mark_days:{t:"Mark the days", ok:n=>"Mark "+plural(n, "day"), icon:"pulse", page:"week",
+    f:[["driver","Driver","driver"],["date","Day","date"],["mark","Mark","select",()=>OA_MARK],["trips","Trips","num",null,v=>v.mark==="ran"],["fuel","Fuel","money"],["note","Note","text",null,v=>String(v.note||"").trim()!==""]],
+    norm:r=>{ const d=oaOneOf("driver", r.driver), m=String(r.mark||"").toLowerCase(); return {driver:d ? d.id : "", date:oaISO(r.date), mark:/miss/.test(m) ? "missed" : /clear|unmark|not/.test(m) ? "clear" : m ? "ran" : "", trips:String(Math.max(1, Math.min(5, Math.round(+r.trips||1)))), fuel:(f=>f==="" ? "" : /\d/.test(f) ? String(Math.round(num(f)*100)/100) : f)(String(r.fuel==null ? "" : r.fuel).trim()), note:String(r.note||"").slice(0, 200)}; },
+    who:v=>{ const d=byId("driver", v.driver), x=d && parseISO(v.date) ? oaDayRow(d.id, v.date) : null, g=x && x.rd && String(x.rd.gas==null ? "" : x.rd.gas).trim()!=="" ? num(x.rd.gas) : null;
+      return (d ? d.name : "No driver picked")+" · "+(parseISO(v.date) ? fmtDay(v.date, {weekday:"short", month:"short", day:"numeric"}) : "no day")+(g!=null ? " · "+money2(g)+" fuel in already" : ""); },
+    check:v=>{ const d=byId("driver", v.driver); if(!d) return "Pick the driver."; if(!parseISO(v.date)) return "Pick the day."; if(v.date>todayISO()) return "That day hasn’t come yet.";
+      const w=weekRec(mondayOf(v.date)); if(w && w.locked) return "The week of "+weekRange(mondayOf(v.date))+" is locked in Financials.";
+      if(OA_MARK.every(o=>o[0]!==v.mark)) return "Say ran, missed or not marked."; const x=oaDayRow(d.id, v.date); if(!x) return shortName(d)+" has no route that day.";
+      if(x.st==="off" || x.st==="pre") return "That day is off for "+shortName(d)+".";
+      const f=String(v.fuel==null ? "" : v.fuel).trim(); if(f!=="" && (!/\d/.test(f) || !(num(f)>=0))) return "Put in the fuel as an amount, like 150."; return ""; },
+    run:v=>{ const x=oaDayRow(v.driver, v.date), n=Math.max(1, Math.min(5, Math.round(+v.trips||1))), to=v.mark==="ran" ? (n>1 ? "two" : "done") : v.mark==="missed" ? "miss" : "";
+      setRunDay(x.f.route, v.date, {st:to, trips:to==="two" && n>2 ? String(n) : ""}); if(String(v.note||"").trim()) setRunDay(x.f.route, v.date, {note:String(v.note).trim()});
+      const f=String(v.fuel==null ? "" : v.fuel).trim(), fa=f!=="" ? Math.round(num(f)*100)/100 : null; if(fa!=null) fuelSave(x.f.route, v.date, fuelList(runDay(x.f.route, v.date)||{}).concat([{a:String(fa), at:Date.now()}]));
+      const d=byId("driver", v.driver); return shortName(d)+", "+fmtDay(v.date, {weekday:"short", month:"short", day:"numeric"})+": "+(to ? (to==="miss" ? "missed" : plural(n, "route")) : "not marked")+(fa!=null ? ", "+money2(fa)+" fuel" : ""); } },
+  pay_driver:{t:"Driver pay", ok:n=>"Mark "+plural(n, "driver")+" paid", icon:"dollar", page:"pay",
+    f:[["driver","Driver","driver"],["payday","Payday","date"],["amount","Paid","money"],["paid_on","Paid on","date"],["how","Paid with","select",()=>OA_HOW]],
+    expand:rows=>((seen)=>[].concat(...rows.map(r=>{ if(String(r.driver||"").toLowerCase()!=="all") return [r]; const pay=oaPayday(r.payday), P=oaPayRow("", pay); if(!P) return [];
+      return oaPayRowsOf(P.per).filter(x=>(x.paidN ? payDue(x) : payOwed(x))>0.005).map(x=>Object.assign({}, r, {driver:x.d.id})); })).filter(r=>{ const d=oaOneOf("driver", r.driver), k=(d ? d.id : String(r.driver||""))+"|"+oaPayday(r.payday); if(seen.has(k)) return false; seen.add(k); return true; }))(new Set()),
+    norm:r=>{ const d=oaOneOf("driver", r.driver), pay=oaPayday(r.payday), P=d ? oaPayRow(d.id, pay) : null, x=P && P.x, owe=x ? (x.paidN ? payDue(x) : payOwed(x)) : 0;
+      return {driver:d ? d.id : "", payday:pay, amount:r.amount!=null && num(r.amount)>0 ? String(num(r.amount)) : owe>0 ? String(Math.round(owe*100)/100) : "", paid_on:oaISO(r.paid_on) || todayISO(), how:OA_HOW.some(o=>o[0]===r.how) ? r.how : "Bank transfer"}; },
+    who:v=>{ const d=byId("driver", v.driver), P=d ? oaPayRow(d.id, v.payday) : null, x=P && P.x; return (d ? d.name : "No driver picked")+(P ? " · "+periodLabel(P.per) : "")+(x ? " · owed "+usd(x.paidN ? payDue(x) : payOwed(x))+(x.todo ? ", "+plural(x.todo, "day")+" not marked yet" : "") : ""); },
+    check:v=>{ if(!payPlan()) return "No payday is set (Operations › Driver pay)."; const d=byId("driver", v.driver); if(!d) return "Pick the driver."; const P=oaPayRow(d.id, v.payday); if(!P) return "Pick the payday.";
+      const x=P.x; if(!x) return shortName(d)+" has no days to pay then."; if(x.paidN && !(x.rest>0.005) && !((x.unc||0)>0.005) && !x.due.length) return shortName(d)+" is paid for "+periodLabel(P.per)+" already.";
+      if(!(num(v.amount)>0)) return "Put in how much you paid."; if(!parseISO(v.paid_on)) return "Put in the day you paid."; return ""; },
+    run:v=>{ const d=byId("driver", v.driver), P=oaPayRow(d.id, v.payday), x=P.x;
+      if(x.paidN && !(x.rest>0.005) && !((x.unc||0)>0.005)){ const ids=x.due.map(e=>e.id); S.money.forEach(e=>{ if(ids.indexOf(e.id)>=0){ e.paidOn=v.paid_on; touch(e); } }); return d.name+": extra pay marked paid"; }
+      payMark(d, P.per, x, num(v.amount), v.paid_on, v.how); return d.name+" paid "+usd(num(v.amount)); } },
+  extra_pay:{t:"Extra pay", ok:n=>"Add "+plural(n, "extra pay", "extra pays"), icon:"plus", page:"pay",
+    f:[["driver","Driver","driver"],["amount","Amount","money"],["why","What it’s for","text"],["payday","With their pay on","date"]],
+    norm:r=>{ const d=oaOneOf("driver", r.driver); return {driver:d ? d.id : "", amount:num(r.amount)>0 ? String(num(r.amount)) : "", why:String(r.why||"").slice(0, 120), payday:oaPayday(r.payday)}; },
+    who:v=>{ const d=byId("driver", v.driver); return (d ? d.name : "No driver picked")+(num(v.amount) ? " · "+usd(num(v.amount)) : ""); },
+    check:v=>!payPlan() ? "No payday is set (Operations › Driver pay)." : !byId("driver", v.driver) ? "Pick the driver." : !(num(v.amount)>0) ? "Put in how much extra." : !parseISO(v.payday) ? "Pick the payday it goes with." : "",
+    run:v=>{ const d=byId("driver", v.driver), p=periodOfPay(v.payday); extraAdd(d, num(v.amount), String(v.why||"").trim(), p); return usd(num(v.amount))+" extra for "+d.name; } },
+  money_in:{t:"Money in", ok:n=>"Add "+plural(n, "payment"), icon:"download", page:"financials", guess:(r, v)=>!r.for_week && !r.for && v.for!=="other" ? ["for"] : [],
+    f:[["company","From","company"],["amount","Amount","money"],["date","Day it came in","date"],["for","For","for"],["note","Note","text"],["inb","In the bank balance you typed?","yesno",null,v=>{ const b=bankBal(); return !!(b && b.typed && parseISO(v.date) && v.date>=b.on); }]],
+    norm:r=>{ const co=oaCoName(r.company), pk=payerKey(co), wk=oaISO(r.for_week), key=wk && pk ? "pay:"+pk+":"+mondayOf(wk) : String(r.for||"").toLowerCase()==="held" && pk ? "held:"+pk : "";
+      const os=oaForOpts(co), said=key && os.some(o=>o[0]===key), d0=oaISO(r.date)||todayISO(), first=!key && String(r.for||"").toLowerCase()!=="other" ? (oaForItems(co).find(it=>it.date && it.date<=d0) || oaForItems(co)[0]) : null;
+      return {company:co, amount:num(r.amount)>0 ? String(num(r.amount)) : "", date:oaISO(r.date), for:said ? key : first ? first.key : "other", note:String(r.note||"").slice(0, 200), inb:r.in_bank_balance===true ? "yes" : r.in_bank_balance===false ? "no" : ""}; },
+    who:v=>(v.company || "No company")+(num(v.amount) ? " · "+usd(num(v.amount)) : "")+(parseISO(v.date) ? " · "+fmtDay(v.date, {month:"short", day:"numeric"}) : ""),
+    check:v=>{ const b=bankBal(); return !String(v.company||"").trim() ? "Put in who paid you." : !(num(v.amount)>0) ? "Put in how much came in." : !parseISO(v.date) ? "Put in the day it came in."
+      : b && b.typed && v.date>=b.on && v.inb!=="yes" && v.inb!=="no" ? "Say whether it’s in the bank balance you typed for "+fmtDay(b.on, {month:"short", day:"numeric"})+"." : ""; },
+    run:v=>{ const r=moneyInSave(null, {payer:v.company, amount:v.amount, date:v.date, forKey:v.for, note:v.note, inb:v.inb}); if(r.err) throw new Error(r.err); return usd(num(v.amount))+" from "+v.company; } },
+  open_dispute:{t:"Open a dispute", ok:n=>"Open "+plural(n, "dispute"), icon:"alert", page:"settlements",
+    f:[["statement","Statement","statement"],["line","The line","rcline"],["why","Why","text"]],
+    norm:r=>{ const st=S.settlements.find(x=>x.id===String(r.statement_id||r.statement||"")), o=oaStRow(st, r.line); return {statement:st ? st.id : "", line:o && o.r ? o.r.k : "", why:String(r.why||"").slice(0, 300)}; },
+    who:v=>{ const st=S.settlements.find(x=>x.id===v.statement), o=oaStRow(st, v.line); return st ? payerName(payerKey(st.payer))+" · week ending "+fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"short", day:"numeric"})+(o && o.r ? " · "+o.r.name+" · "+rxDiffWords(o.r) : "") : "No statement picked"; },
+    check:v=>{ const st=S.settlements.find(x=>x.id===v.statement); if(!st) return "Pick the statement."; const o=oaStRow(st, v.line); if(!o || !o.r) return "Pick the line.";
+      const ex=o.r.dp || S.disputes.find(d=>d.id===dpIdOf(o.U.key, o.r.k)); if(ex) return "There’s a dispute for it already: "+ex.ref+"."; if(!oaLineDp(o.r)) return "That line has no difference to dispute."; return ""; },
+    run:v=>{ const st=S.settlements.find(x=>x.id===v.statement), o=oaStRow(st, v.line), d=dpMake(o.U, o.r, String(v.why||"").trim()); MNC=null; rcSnap(rcUnitByKey(o.U.key), "dispute"); return "Dispute "+d.ref+" opened"; } },
+  dispute_status:{t:"A dispute’s status", ok:n=>n>1 ? "Save "+n+" statuses" : "Save the status", icon:"edit", page:"settlements",
+    f:[["dispute","Dispute","dispute"],["status","Status","select",()=>DP_ST.filter(s=>["part","full","resolved"].indexOf(s[0])<0).map(s=>[s[0], s[1]])],["promised","Promised","money",null,v=>v.status==="promised"],["promised_by","By when","date",null,v=>v.status==="promised"],["note","Note","text"]],
+    norm:r=>{ const d=oaDispute(r.dispute), s=String(r.status||"").toLowerCase(); return {dispute:d ? d.id : "", status:DP_ST.some(x=>x[0]===s) ? s : (DP_ST.find(x=>oaNorm(x[1])===oaNorm(s))||[""])[0], promised:num(r.promised)>0 ? String(num(r.promised)) : "", promised_by:oaISO(r.promised_by), note:String(r.note||"").slice(0, 300)}; },
+    who:v=>{ const d=oaDispute(v.dispute); return d ? d.ref+" · "+d.what+" · now "+dpName(dpLive(d).st) : "No dispute picked"; },
+    check:v=>{ const d=oaDispute(v.dispute); if(!d) return "Pick the dispute."; if(!v.status || ["part","full","resolved"].indexOf(v.status)>=0) return "Pick a status."; if(v.status==="promised" && !(num(v.promised)>0)) return "Say how much they promised."; return ""; },
+    run:v=>{ const d=oaDispute(v.dispute), r=dpStatusSave(d, v.status, String(v.note||"").trim(), v.status==="promised" ? String(v.promised) : "", v.promised_by||""); if(r.err) throw new Error(r.err); return d.ref+": "+dpName(d.status); } },
+  money_back:{t:"Money back on a dispute", ok:n=>"Save "+plural(n, "payment"), icon:"download", page:"settlements",
+    f:[["dispute","Dispute","dispute"],["kind","How it came back","select",()=>[["cash","Paid apart from a statement"],["noncash","Settled another way, no money"]]],["amount","How much","money"],["date","The day","date"],["seen","Seen in the bank","yesno"],["why","What happened","text"]],
+    norm:r=>{ const d=oaDispute(r.dispute); return {dispute:d ? d.id : "", kind:String(r.kind||"")==="noncash" ? "noncash" : "cash", amount:num(r.amount)>0 ? String(num(r.amount)) : "", date:oaISO(r.date) || todayISO(), seen:r.seen_in_bank===true ? "yes" : "no", why:String(r.why||"").slice(0, 300)}; },
+    who:v=>{ const d=oaDispute(v.dispute); return d ? d.ref+" · "+rcM(dpNeed(d))+" still to be put right" : "No dispute picked"; },
+    check:v=>{ const d=oaDispute(v.dispute); if(!d) return "Pick the dispute."; if(!(num(v.amount)>0)) return "Put in how much."; if(Math.round(num(v.amount)*100)>dpNeed(d)) return "That’s more than the "+rcM(dpNeed(d))+" still to be put right.";
+      if(!parseISO(v.date)) return "Pick the day."; if(v.kind==="noncash" && !String(v.why||"").trim()) return "Say how it was settled."; return ""; },
+    run:v=>{ const d=oaDispute(v.dispute), r=dpRecSave(d, v.kind, String(v.amount), v.date, String(v.why||"").trim(), v.seen==="yes", null); if(r.err) throw new Error(r.err); return d.ref+": "+usd(num(v.amount))+" back, "+rcM(dpLive(d).left)+" still owed"; } },
+  close_dispute:{t:"Close a dispute", ok:n=>"Close "+plural(n, "dispute"), icon:"check", page:"settlements",
+    f:[["dispute","Dispute","dispute"],["outcome","Why","select",()=>[["rejected","They won’t pay it"],["resolved","Settled, or right after all"]]],["what_happened","What happened","text"]],
+    norm:r=>{ const d=oaDispute(r.dispute); return {dispute:d ? d.id : "", outcome:r.outcome==="rejected" ? "rejected" : r.outcome==="resolved" ? "resolved" : "", what_happened:String(r.what_happened||"").slice(0, 300)}; },
+    who:v=>{ const d=oaDispute(v.dispute); return d ? d.ref+" · "+rcM(dpLive(d).left)+" still owed" : "No dispute picked"; },
+    check:v=>!oaDispute(v.dispute) ? "Pick the dispute." : !v.outcome ? "Say why it’s closed." : !String(v.what_happened||"").trim() ? "Say what happened." : !dpLive(oaDispute(v.dispute)).open ? "It’s closed already." : "",
+    run:v=>{ const d=oaDispute(v.dispute), r=dpCloseSave(d, v.outcome, String(v.what_happened).trim()); if(r.err) throw new Error(r.err); return d.ref+" closed"; } },
+  settle_week:{t:"Mark a week settled", ok:n=>"Mark "+plural(n, "week")+" settled", icon:"check", page:"settlements",
+    f:[["statement","Statement","statement"]],
+    norm:r=>{ const st=S.settlements.find(x=>x.id===String(r.statement_id||r.statement||"")); return {statement:st ? st.id : ""}; },
+    who:v=>{ const st=S.settlements.find(x=>x.id===v.statement); if(!st) return "No statement picked"; const pk=payerKey(st.payer), wo=stWriteOffIf(pk, st.mon, stmts(pk, st.mon));
+      return payerName(pk)+" · week ending "+fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"short", day:"numeric"})+(wo>=1 ? " · writes off "+money2(wo)+" short" : ""); },
+    check:v=>{ const st=S.settlements.find(x=>x.id===v.statement); return !st ? "Pick the statement." : stmts(payerKey(st.payer), st.mon).every(x=>x.settled) ? "That week is settled already." : ""; },
+    run:v=>{ const st=S.settlements.find(x=>x.id===v.statement), pk=stSettle(st); MNC=null; const wo=stWrittenOff(pk, st.mon, stmts(pk, st.mon));
+      return "Week ending "+fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"short", day:"numeric"})+" settled"+(wo>=1 ? ": "+money2(wo)+" short written off" : ""); } },
+  check_line:{t:"A statement’s check", ok:n=>"Save "+plural(n, "decision"), icon:"check", page:"settlements",
+    f:[["statement","Statement","statement"],["line","The line","rcline"],["decision","It is","select",()=>[["fine","Right (fine as it is)"],["real","A real difference"]]],["why","Why","text"]],
+    norm:r=>{ const st=S.settlements.find(x=>x.id===String(r.statement_id||r.statement||"")), o=oaStRow(st, r.line); return {statement:st ? st.id : "", line:o && o.r ? o.r.k : "", decision:r.decision==="real" ? "real" : r.decision==="fine" ? "fine" : "", why:String(r.why||"").slice(0, 300)}; },
+    who:v=>OA_WORK.open_dispute.who(v),
+    check:v=>{ const st=S.settlements.find(x=>x.id===v.statement); if(!st) return "Pick the statement."; const o=oaStRow(st, v.line); if(!o || !o.r) return "Pick the line."; if(!v.decision) return "Say whether it’s right."; if(!oaLineSay(o.r, v.decision)) return v.decision==="real" ? "The app doesn’t ask about that line being a real difference." : "That line has nothing to say is right.";
+      if(!String(v.why||"").trim()) return "Say why: it’s kept with the check."; return ""; },
+    run:v=>{ const st=S.settlements.find(x=>x.id===v.statement), o=oaStRow(st, v.line); rcSay(o.U, o.r.k, v.decision, String(v.why).trim(), null); return o.r.name+": "+(v.decision==="fine" ? "right" : "a real difference"); } },
+  add_applicants:{t:"Add applicants", ok:n=>"Add "+plural(n, "applicant"), icon:"driver", page:"recruitment",
+    f:[["name","Name","text"],["phone","Phone","tel"],["email","Email","text"],["store","Store","store"],["source","Source","text"]],
+    norm:r=>{ const s=r.store ? oaOneOf("store", r.store) : null; return {name:String(r.name||"").trim(), phone:r.phone ? fmtPhone(r.phone) : "", email:String(r.email||"").trim(), store:s ? s.id : "", source:String(r.source||"").trim()}; },
+    who:v=>v.name || "No name",
+    check:v=>!String(v.name||"").trim() ? "A name is required." : v.phone && phoneProblem(v.phone) ? phoneProblem(v.phone) : v.email && !MAIL_RE.test(String(v.email).trim()) ? "That email doesn’t look right." : "",
+    run:v=>{ const a=newApplicant({name:String(v.name).trim(), phone:v.phone ? fmtPhone(v.phone) : "", email:String(v.email||"").trim(), storeId:storeById(v.store) ? v.store : "", source:String(v.source||"").trim(), applied:todayISO()}); return a.name+" added"; } },
+  log_call:{t:"Log a call", ok:n=>"Save "+plural(n, "call"), icon:"chat", page:"recruitment",
+    f:[["applicant","Applicant","applicant"],["result","How it went","select",()=>Object.keys(AP_RES).map(k=>[k, AP_RES[k]])],["note","Note","text"],["next","Then","select",()=>[["","Keep in Recruitment"],["lead","Move to Lead"],["no","Not hired"]]],
+      ["back","Call back","select",()=>[["","No call back"],["0","Later today"],["1","Tomorrow"],["2","In 2 days"],["7","In a week"]]]],
+    norm:r=>{ const a=oaApOf(r.applicant), res=String(r.result||"").toLowerCase().replace(/[^a-z]/g, ""), b=String(r.call_back_in_days==null ? "" : r.call_back_in_days);
+      return {applicant:a ? a.id : "", result:AP_RES[res] ? res : "", note:String(r.note||"").slice(0, 300), next:r.next==="lead" || r.next==="no" ? r.next : "", back:["0","1","2","7"].indexOf(b)>=0 ? b : ""}; },
+    who:v=>{ const a=apById(v.applicant); return a ? a.name+" · "+oaApWhere(a) : "No applicant picked"; },
+    check:v=>!apById(v.applicant) ? "Pick the applicant." : !v.result ? "Say how the call went." : "",
+    run:v=>{ const a=apById(v.applicant); a.calls.push({t:Date.now(), res:v.result, note:String(v.note||"").trim()}); a.back=v.next || v.back==="" ? "" : addDays(todayISO(), +v.back);
+      let d=null; if(v.next==="lead") d=apToLead(a); else if(v.next==="no") apSetSt(a, "no"); touch(a);
+      return d ? a.name+" moved to Lead" : v.next==="no" ? a.name+" marked Not hired" : "Call with "+a.name+" saved"+(a.back ? ", call back "+fmtDay(a.back, {month:"short", day:"numeric"}) : ""); } },
+  applicant_status:{t:"Where an applicant is", ok:n=>"Save "+plural(n, "applicant"), icon:"driver", page:"recruitment",
+    f:[["applicant","Applicant","applicant"],["to","Move to","select",()=>[["lead","Lead (a driver)"],["no","Not hired"],["recruitment","Back to Recruitment"]]]],
+    norm:r=>{ const a=oaApOf(r.applicant), to=String(r.to||"").toLowerCase(); return {applicant:a ? a.id : "", to:to==="lead" || to==="no" || to==="recruitment" ? to : ""}; },
+    who:v=>OA_WORK.log_call.who(v),
+    check:v=>{ const a=apById(v.applicant); if(!a) return "Pick the applicant."; if(!v.to) return "Say where they go."; if(a.st==="lead") return a.name+" is a driver already."; if((v.to==="no" && a.st==="no") || (v.to==="recruitment" && !a.st)) return "They’re there already."; return ""; },
+    run:v=>{ const a=apById(v.applicant); if(v.to==="lead"){ apToLead(a); return a.name+" moved to Lead"; } apSetSt(a, v.to==="no" ? "no" : ""); return a.name+(v.to==="no" ? " marked Not hired" : " back in Recruitment"); } },
+  add_reminder:{t:"Add a reminder", ok:n=>"Add "+plural(n, "reminder"), icon:"calendar", page:"",
+    f:[["title","What","text"],["date","Day","date"],["time","Time","time"],["repeat","Repeats","select",()=>[["","Once"],["day","Every day"],["weekday","Every weekday"],["week","Every week"],["2weeks","Every two weeks"],["month","Every month"]]],["until","Until","date"],["details","Details","text"],["for","For","record"]],
+    norm:r=>{ const rf=oaRecRef(r.for), tm=/^\d{1,2}:\d{2}$/.test(String(r.time||"")) ? String(r.time).padStart(5, "0") : ""; return {title:String(r.title||"").slice(0, 120), date:oaISO(r.date), time:tm, repeat:["day","weekday","week","2weeks","month"].indexOf(r.repeat)>=0 ? r.repeat : "", until:oaISO(r.until), details:String(r.details||"").slice(0, 300), for:rf ? rf.key : ""}; },
+    who:v=>(v.title || "No title")+(parseISO(v.date) ? " · "+fmtDay(v.date, {weekday:"short", month:"short", day:"numeric"}) : ""),
+    check:v=>{ const b=taskCheck({title:v.title, date:v.date, time:v.time, end:"", repeat:v.repeat, until:v.until}); return b ? b.err : ""; },
+    run:v=>{ const r=taskAdd({title:v.title, date:v.date, time:v.time, repeat:v.repeat, until:v.until, details:v.details, link:v.for}); if(r.err) throw new Error(r.err); return "Reminder “"+r.task.title+"” added for "+fmtDay(v.date, {month:"short", day:"numeric"}); } },
+  reminder_done:{t:"Reminders done", ok:n=>"Mark "+plural(n, "reminder")+" done", icon:"check", page:"",
+    f:[["reminder","Reminder","reminder"],["date","Day","date"]],
+    norm:r=>{ const k=S.tasks.find(x=>x.id===String(r.reminder||"")); return {reminder:k ? k.id : "", date:oaISO(r.date) || (k ? k.date : "")}; },
+    who:v=>{ const k=S.tasks.find(x=>x.id===v.reminder); return k ? k.title+(parseISO(v.date) ? " · "+fmtDay(v.date, {month:"short", day:"numeric"}) : "") : "No reminder picked"; },
+    check:v=>{ const k=S.tasks.find(x=>x.id===v.reminder); return !k ? "Pick the reminder." : !parseISO(v.date) ? "Pick the day." : taskDays(k, v.date, v.date).length ? (doneOn(k, v.date) ? "It’s done for that day already." : "") : "It isn’t on that day."; },
+    run:v=>{ const k=S.tasks.find(x=>x.id===v.reminder); setDone(k, v.date, true); const s=stepOf(k); if(s) tickStep(s, true); return "Done: "+k.title; } },
+  add_note:{t:"Add a note", ok:n=>"Add "+plural(n, "note"), icon:"note", page:"",
+    f:[["record","On","record"],["kind","Kind","select",()=>LOG_TYPES.map(x=>[x[0], x[1]])],["text","Note","text"]],
+    norm:r=>{ const rf=oaRecRef(r.record); return {record:rf ? rf.key : "", kind:LOG_TYPES.some(x=>x[0]===r.kind) ? r.kind : "note", text:String(r.text||"").slice(0, 1000)}; },
+    who:v=>{ const rf=oaRecRef(v.record); return rf ? oaRefLabel(rf) : "Nothing picked"; },
+    check:v=>!oaRecRef(v.record) ? "Pick what it’s on." : !String(v.text||"").trim() ? "Write the note." : "",
+    run:v=>{ const rf=oaRecRef(v.record); logAdd(rf.e, v.kind, v.text); if(sheet.open) refreshSheet(); return (v.kind==="issue" ? "Issue" : v.kind==="call" ? "Call" : "Note")+" added on "+oaRefLabel(rf); } },
+  toll_report:{t:"Make a toll report", ok:()=>"Open the toll report", icon:"truck", page:"tolls", one:true,
+    f:[["company","For","company"],["week","Week of","date"]],
+    norm:r=>({company:oaCoName(r.company), week:oaISO(r.week) ? mondayOf(oaISO(r.week)) : ""}),
+    who:v=>(v.company || "No company")+(parseISO(v.week) ? " · "+weekRange(v.week) : ""),
+    check:v=>{ const pk=payerKey(v.company); if(!pk || !payerNames().some(x=>x[0]===pk)) return "Pick the company."; if(!parseISO(v.week)) return "Pick the week."; return tollItems(pk, v.week).n ? "" : "No tolls for that week."; },
+    window:(a, v)=>oaInWindow(a, "tollrep", ()=>tollReportDialog(payerKey(v.company), v.week)) },
+  invoice:{t:"Make an invoice", ok:()=>"Open the invoice", icon:"dollar", page:"week", one:true,
+    f:[["company","For","company"],["week","Week of","date"]],
+    norm:r=>({company:oaCoName(r.company), week:oaISO(r.week) ? mondayOf(oaISO(r.week)) : ""}),
+    who:v=>OA_WORK.toll_report.who(v),
+    check:v=>{ const pk=payerKey(v.company); if(!pk || !payerNames().some(x=>x[0]===pk)) return "Pick the company."; if(!parseISO(v.week)) return "Pick the week."; return invoiceLines(pk, v.week).lines.length ? "" : "Nothing to bill that week."; },
+    window:(a, v)=>oaInWindow(a, "invoice", ()=>invoiceDialog(payerKey(v.company), v.week)) }
+};
+/* a work card's row, as it is now: what the owner typed since, what was approved before, else what Claude gave */
+function oaRowVal(a, i, k){ const e=OA.edits[a.id], fk="r"+i+"."+k; return e && fk in e ? e[fk] : fk in (a.vals||{}) ? a.vals[fk] : ((a.vals.rows||[])[i]||{})[k]; }
+function oaRowOn(a, i){ const e=OA.edits[a.id], fk="on"+i; return e && fk in e ? !!e[fk] : fk in (a.vals||{}) ? !!a.vals[fk] : true; }
+function oaRowNow(a, i){ const W=OA_WORK[a.vals.work], v={}; W.f.forEach(fd=>{ v[fd[0]]=oaRowVal(a, i, fd[0]); }); return v; }
+/* its boxes, in the card */
+function oaRowBox(a, i, fd, v){
+  const id="oa_"+a.id+"_r"+i+"_"+fd[0], k=fd[2], sv=v==null ? "" : String(v), at=' id="'+id+'" data-k="r'+i+'.'+fd[0]+'"', chk=oaChkTag(a, "r"+i+"."+fd[0]);
+  const wc=k==="date" || k==="time" ? " dt" : k==="num" ? " nm" : k==="text" ? " wide" : ["driver","applicant","dispute","statement","company","record","reminder","rcline","for","store"].indexOf(k)>=0 ? " big" : "";
+  const sel=(os, none)=>'<select class="inp"'+at+'>'+(none!=null ? '<option value="">'+esc(none)+'</option>' : '')+os.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===sv ? ' selected' : '')+'>'+esc(o[1])+'</option>').join("")+'</select>';
+  let inp;
+  if(k==="select") inp=sel(fd[3](), sv && !fd[3]().some(o=>o[0]===sv) ? "—" : null);
+  else if(k==="yesno") inp=sel(OA_YN, "—");
+  else if(k==="driver") inp=sel(S.drivers.filter(d=>!isClosed(d) || d.id===sv).sort(SORT.driver).map(d=>[d.id, d.name]), "Pick");
+  else if(k==="applicant") inp=sel(S.applicants.filter(x=>apIsOpen(x) || x.id===sv).sort((p, q)=>natural(p.name, q.name)).map(x=>[x.id, x.name]), "Pick");
+  else if(k==="dispute") inp=sel(S.disputes.filter(d=>dpLive(d).open || d.id===sv).map(d=>[d.id, d.ref+" · "+d.what]), "Pick");
+  else if(k==="store") inp=sel(S.stores.slice().sort(cmpStores).map(s=>[s.id, storeName(s)]), "No store");
+  else if(k==="company") inp=sel(payerNames().map(x=>[x[1], x[1]]).concat(sv && !payerNames().some(x=>x[1]===sv) ? [[sv, sv]] : []), "Pick");
+  else if(k==="for") inp=sel(oaForOpts(oaRowVal(a, i, "company")));
+  else if(k==="rcline"){ const st=S.settlements.find(x=>x.id===oaRowVal(a, i, "statement")), R=st ? rcCheck(rcUnitOf(st)) : null; inp=sel(R ? R.rows.filter(r=>r.k===sv || (a.vals.work==="check_line" ? oaLineSay(r) : oaLineDp(r))).map(r=>[r.k, r.name+" · "+rxDiffWords(r)]) : [], "Pick"); }
+  else if(k==="statement" || k==="record" || k==="reminder"){ const lbl=k==="statement" ? (st=>st ? payerName(payerKey(st.payer))+(st.no ? " #"+st.no : "")+" · week ending "+fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"short", day:"numeric"}) : "None")(S.settlements.find(x=>x.id===sv))
+      : k==="record" ? oaRefLabel(oaRecRef(sv)) || "Nothing" : ((S.tasks.find(x=>x.id===sv)||{}).title || "None");
+    return '<div class="fld oa-rfd'+wc+'"><span class="fl">'+esc(fd[1])+'</span><span class="oa-ro">'+esc(lbl)+'</span><input type="hidden"'+at+' value="'+esc(sv)+'"></div>'; }
+  else if(k==="money") inp='<span class="money"><input class="inp"'+at+' inputmode="decimal" autocomplete="off" value="'+esc(sv)+'"></span>';
+  else if(k==="date") inp='<input class="inp" type="date"'+at+' value="'+esc(parseISO(sv) ? sv : "")+'">';
+  else if(k==="time") inp='<input class="inp" type="time"'+at+' value="'+esc(sv)+'">';
+  else if(k==="num") inp='<input class="inp" type="number" min="1" max="5" step="1"'+at+' value="'+esc(sv)+'">';
+  else inp='<input class="inp"'+at+(k==="tel" ? ' type="tel"' : '')+' autocomplete="off" value="'+esc(sv)+'">';
+  return '<label class="fld oa-rfd'+wc+'" for="'+id+'"><span class="fl">'+esc(fd[1])+chk+'</span>'+inp+'</label>';
+}
+function oaRedrawCard(id, fid){
+  const a=oaActById(id), el=document.getElementById("oac_"+id); if(!a || !el || (a.status!=="wait" && a.status!=="fail")) return;
+  const box=document.createElement("div"); box.innerHTML=oaCardHtml(a); const n=box.firstElementChild; if(!n) return; el.replaceWith(n);
+  const g=fid && document.getElementById(fid); if(g && g.focus) g.focus({preventScroll:true});
+}
+function oaWorkBody(a){
+  const W=OA_WORK[a.vals.work]; if(!W) return "";
+  const rows=a.vals.rows||[], many=rows.length>1, errs={};
+  return '<div class="oa-rows">'+rows.map((r0, i)=>{ const v=oaRowNow(a, i), on=oaRowOn(a, i), id="oa_"+a.id+"_on"+i; if(on) errs[i]=W.check(v);
+    return '<div class="oa-row'+(on ? '' : ' off')+(errs[i] ? ' bad' : '')+'">'
+      +'<div class="oa-rh">'+(many ? '<input type="checkbox" class="oa-rck" id="'+id+'" data-k="on'+i+'"'+(on ? ' checked' : '')+' aria-label="'+esc("Include "+W.who(v))+'">' : '')+'<label for="'+id+'">'+esc(W.who(v))+'</label></div>'
+      +'<div class="oa-rf">'+W.f.filter(fd=>!fd[4] || fd[4](v)).map(fd=>oaRowBox(a, i, fd, v[fd[0]])).join("")+'</div>'
+      +(errs[i] ? '<p class="oa-rerr" role="alert">'+ic("alert")+'<span>'+esc(errs[i])+'</span></p>' : '')+'</div>'; }).join("")+'</div>';
+}
+/* approving it: every ticked row checked first (none done if one needs fixing), then each done the app's way, all under one Undo */
+async function oaApplyWork(a, v){
+  const W=OA_WORK[a.vals.work]; if(!W) return {err:"The app doesn’t know this work."};
+  const rows=(a.vals.rows||[]).map((r0, i)=>{ const r=Object.assign({}, r0); W.f.forEach(fd=>{ const k="r"+i+"."+fd[0]; if(k in v) r[fd[0]]=v[k]; }); return {i:i, on:("on"+i in v) ? !!v["on"+i] : true, v:r}; });
+  rows.forEach(r=>W.f.forEach(fd=>{ if(fd[4] && !fd[4](r.v) && fd[2]!=="num") r.v[fd[0]]=""; }));
+  const go=rows.filter(r=>r.on); if(!go.length) return {err:"Tick at least one row.", field:"rows"};
+  const bad=go.map(r=>({i:r.i, e:W.check(r.v)})).filter(x=>x.e); a.rowErr={}; bad.forEach(x=>{ a.rowErr[x.i]=x.e; });
+  if(bad.length) return {err:bad.length===1 && rows.length===1 ? bad[0].e : (bad.length===1 ? "Row "+(bad[0].i+1)+" needs fixing" : plural(bad.length, "row")+" need fixing")+", or untick "+(bad.length===1 ? "it" : "them")+".", field:"rows"};
+  if(W.window) return W.window(a, go[0].v);
+  /* each row checked again just before it's done, after the rows before it (the same driver twice is paid once) */
+  const res=[]; for(const r of go){ MNC=null; const e=W.check(r.v); if(e){ res.push({i:r.i, ok:false, text:e}); continue; }
+    try{ res.push({i:r.i, ok:true, text:String(await W.run(r.v)||"")}); }catch(err){ res.push({i:r.i, ok:false, text:String((err && err.message) || err)}); } }
+  a.rres=res; MNC=null; save(); render(); if(sheet.open) refreshSheet();
+  const okN=res.filter(x=>x.ok).length, fail=res.filter(x=>!x.ok);
+  if(!okN) return {err:"None of it went through: "+fail[0].text};
+  return {text:res.length===1 ? res[0].text : plural(okN, "row")+" done"+(fail.length ? ", "+fail.length+" didn’t go through" : ""), page:W.page||""};
+}
 /* ---- the page ---- */
 const OA_SUGS=["What needs my attention this week?", "How did last week go? Show me the breakdown.", "Chart our profit for the last 8 weeks", "Which truck cost the most this month?"];
 function vAssistant(){
@@ -20451,6 +20755,7 @@ function oaEmptyHtml(){
 }
 function oaTurnHtml(t){
   if(t.role==="note") return '<p class="oa-tn">'+esc(t.text)+'</p>';
+  if(t.role==="user" && t.auto) return '<p class="oa-tn oa-auto">'+ic("sparkle")+esc("Going on after you approved “"+t.auto+"”")+'</p>';
   if(t.role==="user") return '<div class="oa-u">'+(t.text ? '<div class="oa-q">'+esc(t.text)+'</div>' : '')
     +((t.files||[]).length ? '<div class="oa-fls">'+t.files.map(f=>'<span class="oa-fl">'+ic(oaFileIcon(f.name))+'<span class="oa-fln">'+esc(f.name)+'</span>'+(f.label ? '<small>'+esc(f.label)+'</small>' : '')+'</span>').join("")+'</div>' : '')+'</div>';
   const acts=(t.acts||[]).map(oaActById).filter(Boolean), pgs=(t.pages||[]).filter(pg=>OA_PAGES[pg]);
@@ -20521,6 +20826,7 @@ function oaCardHtml(a){
   if(!live){
     const res=a.status==="open" ? "Finish it in the window that opened." : a.status==="done" ? a.res||"Done" : a.status==="undone" ? "Done, then undone." : (a.res||"Nothing was done.");
     return '<div class="oa-card done st-'+a.status+'" id="oac_'+a.id+'">'+head+'<div class="oa-cres"><p>'+esc(res)+(a.at ? ' <span class="oa-when">'+esc(oaWhen(a.at))+'</span>' : '')+'</p>'
+      +(a.status==="done" && (a.rres||[]).some(x=>!x.ok) ? '<ul class="oa-rfail">'+a.rres.filter(x=>!x.ok).map(x=>'<li>'+ic("alert")+esc("Row "+(x.i+1)+": "+x.text)+'</li>').join("")+'</ul>' : '')
       +(a.status==="done" && a.dpWait ? '<button type="button" class="btn sm primary" data-act="oa-dpsent" data-v="'+a.id+'">'+esc("I sent it: mark "+niceList((a.vals.dps||[]).map(id=>(S.disputes.find(d=>d.id===id)||{}).ref).filter(Boolean))+" as sent")+'</button>' : '')
       +(a.status==="done" && a.ref ? oaRefBtn(a.ref, "Open "+oaRefName(a.ref)) : '')+(a.status==="done" && OA_PAGES[a.page] ? '<button type="button" class="btn sm" data-act="oa-go" data-v="'+a.page+'">'+esc("Open "+OA_PAGES[a.page])+'</button>' : '')+'</div></div>';
   }
@@ -20531,6 +20837,7 @@ function oaCardHtml(a){
     +'<div class="oa-cf"><button type="submit" class="btn primary">'+esc(a.status==="fail" ? "Try again" : oaOkWord(a))+'</button><button type="button" class="btn" data-act="oa-no" data-v="'+a.id+'">Cancel</button></div></form>';
 }
 function oaOkWord(a){
+  if(a.kind==="work"){ const W=OA_WORK[a.vals.work]; return W ? W.ok((a.vals.rows||[]).filter((r, i)=>oaRowOn(a, i)).length || 1) : "Approve"; }
   if(a.kind==="email") return mailOn() ? "Send from Gmail" : DESK && DESK.emailFile && !DESK.web ? "Open in my email program" : "Open in my email app";
   if(a.kind==="file") return {statement:"Check it and add it", tolls:"Check them and add them", bank:"Add the lines", applicants:"Check them and add them", receipt:"Add the cost", cdl:"Keep it", medical_card:"Keep it", document:"Keep it"}[a.vals.as] || "Approve";
   if(a.kind==="cost") return "Add the cost";
@@ -20554,6 +20861,7 @@ function oaBox(a, t, fd, was){
     +(was!=null ? '<span class="fhelp oa-was">'+esc("Was "+(was || "empty"))+'</span>' : '')+'</label>';
 }
 function oaCardBody(a){
+  if(a.kind==="work") return oaWorkBody(a);
   if(a.kind==="rec" || a.kind==="cost"){
     const t=a.kind==="cost" ? "cost" : a.type, F=OA_REC[t]||[], ks=a.op==="change" ? Object.keys(a.vals) : F.map(f=>f[0]).filter(k=>a.vals[k]!=="" && a.vals[k]!=null || (OA_REC_SHOW[t]||[]).indexOf(k)>=0);
     return '<div class="oa-grid">'+ks.map(k=>{ const fd=F.find(f=>f[0]===k); return fd ? oaBox(a, t, fd, a.op==="change" ? (a.was||{})[k] : null) : ""; }).join("")+'</div>'
@@ -20604,6 +20912,7 @@ function oaHistHtml(){
 }
 function oaHistLine(a){
   const v=a.vals||{};
+  if(a.kind==="work"){ const W=OA_WORK[v.work], rs=v.rows||[]; return W ? [plural(rs.length, "row")].concat(rs.slice(0, 3).map((r, i)=>W.who(oaRowNow(a, i)))).join(" · ")+(rs.length>3 ? " …" : "")+(a.err ? " · "+a.err : a.res ? " · "+a.res : "") : ""; }
   if(a.kind==="email") return [v.to ? "To "+v.to : "No one to send it to yet", v.subject ? "“"+v.subject+"”" : ""].concat((v.att||[]).length ? [plural(v.att.length, "file")+" attached"] : []).filter(Boolean).join(" · ");
   if(a.kind==="file") return v.fname+" · "+(OA_AS[v.as]||"a file")+(a.err ? " · "+a.err : a.res ? " · "+a.res : "");
   const t=a.kind==="cost" ? "cost" : a.type, F=OA_REC[t]||[];
@@ -20676,7 +20985,8 @@ document.addEventListener("input", ev=>{
 document.addEventListener("change", ev=>{
   const el=ev.target; if(!el) return;
   if(el.id==="oaFile"){ oaAttach(el.files); el.value=""; return; }
-  const f=el.closest && el.closest("[data-oac]"); if(f && el.dataset.k){ (OA.edits[f.dataset.oac]=OA.edits[f.dataset.oac]||{})[el.dataset.k]=el.type==="checkbox" ? el.checked : el.value; }
+  const f=el.closest && el.closest("[data-oac]"); if(f && el.dataset.k){ (OA.edits[f.dataset.oac]=OA.edits[f.dataset.oac]||{})[el.dataset.k]=el.type==="checkbox" ? el.checked : el.value;
+    const a=oaActById(f.dataset.oac); if(a && a.kind==="work") oaRedrawCard(a.id, el.id); }
 });
 document.addEventListener("paste", ev=>{ if(VIEW!=="assistant" || !ev.target || ev.target.id!=="oaQ" || !ev.clipboardData) return; const fs=[...ev.clipboardData.files]; if(fs.length){ ev.preventDefault(); oaAttach(fs); } });
 /* its answer's words, safely: a line starting "- " or "1." is a list, **words** are bold, [a name](app:driver/ID) is a link that opens that
@@ -22019,10 +22329,14 @@ function slKpi(tone, icon, label, big, sub){
    are under ⋯ */
 const SL_ROWK={short:"base", taken:"ded", fee:"fee", escrow:"escrow", fuel:"miles"};
 function slRowKey(k){ return SL_ROWK[k] || (/^(twice|again):/.test(k) ? "dup:"+k : ""); }
+/* (2026-12-14) a company's week marked settled: each of its statements for that week. The button's and an Ops Assistant card's */
+function stSettle(st){ const pk=payerKey(st.payer); stmts(pk, st.mon).forEach(x=>{ x.settled=todayISO(); touch(x); }); return pk; }
+/* what marking a week settled would write off as short (before it's marked) */
+function stWriteOffIf(pk, mon, list, A){ A=A||stAlarms(pk, mon, list); return A.some(a=>a.k==="short") ? Math.max(0, zp2(stShy(pk, mon, list)-rcShort(pk, mon, 0, true))) : 0; }
 function slAlarm(pk, w){
   const A=stAlarms(pk, w.mon, w.list); if(!A.length) return "";
   const x0=w.list[0], U=rcUnitOf(x0), end=fmtDay(x0.weekEnd || addDays(w.mon, 5), {month:"short", day:"numeric"});
-  const ds=S.disputes.filter(d=>d.unit===U.key && dpLive(d).open), wo=A.some(a=>a.k==="short") ? Math.max(0, zp2(stShy(pk, w.mon, w.list)-rcShort(pk, w.mon, 0, true))) : 0;
+  const ds=S.disputes.filter(d=>d.unit===U.key && dpLive(d).open), wo=stWriteOffIf(pk, w.mon, w.list, A);
   const lines=A.map(a=>'<p class="sl-ar"><b class="sl-an">'+esc((a.t || capFirst(a.head))+" · "+end)+'</b>'+(a.amt!=null && a.amt>=0.005 ? '<b class="sl-aa">'+esc(money2(a.amt))+'</b>' : '')
     +(a.d ? '<span class="sl-ad">'+esc(a.d)+'</span>' : '')+'</p>').join("");
   const rev=ds.length===1 ? '<button type="button" class="btn" data-act="rx-dp" data-v="'+esc(ds[0].id)+'">'+ic("external")+'Review dispute</button>'
@@ -24012,16 +24326,24 @@ function rxRecDialog(d){
     init:f=>{ const k=f.elements.k, sync=()=>{ const w=$("#rxRcW"); if(w) w.hidden=k.value!=="credit"; $("#rxRvW").hidden=k.value!=="cash"; if(k.value==="credit" && f.elements.l) f.elements.a.value=(Math.min(rcLeft(order[+f.elements.l.value]), need)/100).toFixed(2); };
       k.addEventListener("change", sync); if(f.elements.l) f.elements.l.addEventListener("change", sync); sync(); },
     onOk:f=>{
-      const kind=f.elements.k.value, s=f.elements.a.value.trim(), day=f.elements.d.value, why=f.elements.w.value.trim();
-      if(!/^\$?\s*\d[\d,]*(\.\d{0,2})?$/.test(s) || !(rcC(s)>0)) return "Type how much, like 300.00."; if(!parseISO(day)) return "Pick the day.";
-      let a=rcC(s); if(a>need) return "That’s more than the "+rcM(need)+" still to be put right."; if(kind==="noncash" && !why) return "Say how it was settled: it’s kept with the dispute.";
-      const before=snap(), now=Date.now(), who=rcWho(); let r;
-      if(kind==="credit"){ const l=order[+f.elements.l.value]; if(!l) return "Pick the correction."; if(a>rcLeft(l)) return rcLeft(l)<l.a ? "Only "+rcM(rcLeft(l))+" of the correction isn’t tied to a dispute yet." : "The correction is only "+rcM(l.a)+".";
-        r={id:"rv-"+rcHash(d.id+"|"+l.x.id+"|"+l.key), dispute:d.id, st:l.x.id, line:l.key, text:l.text, amt:a, kind:"credit", how:"hand", why:why, at:parseISO(l.x.paid) ? l.x.paid : day, by:who, verified:"", created:now, updated:now}; }
-      else r={id:uid("rv-"), dispute:d.id, st:"", line:"", text:"", amt:a, kind:kind, how:"hand", why:why, at:day, by:who, verified:kind==="cash" && f.elements.v.checked ? day : "", created:now, updated:now};
-      S.recoveries.push(r); dpLog(d, "recovery", (kind==="credit" ? "A correction of "+rcM(a)+" tied to it: “"+r.text+"”" : kind==="cash" ? rcM(a)+" paid apart"+(r.verified ? ", seen in the bank" : ", not seen in the bank yet") : rcM(a)+" settled another way")+(why ? ". "+why : "")+".");
-      MNC=null; save(); render(); return ()=>toast("Saved. "+rcM(dpLive(d).left)+" still owed.", {undo:()=>restore(before)});
+      const kind=f.elements.k.value, r=dpRecSave(d, kind, f.elements.a.value.trim(), f.elements.d.value, f.elements.w.value.trim(), kind==="cash" && f.elements.v.checked, kind==="credit" ? order[+f.elements.l.value] || null : null);
+      if(r.err) return r.err;
+      return ()=>toast("Saved. "+rcM(dpLive(d).left)+" still owed.", {undo:()=>restore(r.before)});
     }});
+}
+/* money back on a dispute: a correction on a later statement (l), money paid apart (seen in the bank or not), or settled another way. From its
+   window, or an Ops Assistant card (2026-12-14). {before}, or {err} */
+function dpRecSave(d, kind, s, day, why, seen, l){
+  const need=dpNeed(d);
+  if(!/^\$?\s*\d[\d,]*(\.\d{0,2})?$/.test(String(s||"")) || !(rcC(s)>0)) return {err:"Type how much, like 300.00."}; if(!parseISO(day)) return {err:"Pick the day."};
+  const a=rcC(s); if(a>need) return {err:"That’s more than the "+rcM(need)+" still to be put right."}; if(kind==="noncash" && !why) return {err:"Say how it was settled: it’s kept with the dispute."};
+  if(["credit","cash","noncash"].indexOf(kind)<0) return {err:"Say how it came back."};
+  const before=snap(), now=Date.now(), who=rcWho(); let r;
+  if(kind==="credit"){ if(!l) return {err:"Pick the correction."}; if(a>rcLeft(l)) return {err:rcLeft(l)<l.a ? "Only "+rcM(rcLeft(l))+" of the correction isn’t tied to a dispute yet." : "The correction is only "+rcM(l.a)+"."};
+    r={id:"rv-"+rcHash(d.id+"|"+l.x.id+"|"+l.key), dispute:d.id, st:l.x.id, line:l.key, text:l.text, amt:a, kind:"credit", how:"hand", why:why, at:parseISO(l.x.paid) ? l.x.paid : day, by:who, verified:"", created:now, updated:now}; }
+  else r={id:uid("rv-"), dispute:d.id, st:"", line:"", text:"", amt:a, kind:kind, how:"hand", why:why, at:day, by:who, verified:kind==="cash" && seen ? day : "", created:now, updated:now};
+  S.recoveries.push(r); dpLog(d, "recovery", (kind==="credit" ? "A correction of "+rcM(a)+" tied to it: “"+r.text+"”" : kind==="cash" ? rcM(a)+" paid apart"+(r.verified ? ", seen in the bank" : ", not seen in the bank yet") : rcM(a)+" settled another way")+(why ? ". "+why : "")+".");
+  MNC=null; save(); render(); return {before:before};
 }
 function rxTie(id, sid, key){
   const d=S.disputes.find(x=>x.id===id), x=S.settlements.find(y=>y.id===sid); if(!d || !x) return; const l=rcLinesOf(x).find(y=>y.key===key); if(!l || !(l.a>0)) return;
@@ -24087,14 +24409,20 @@ function rxStatusDialog(d){
     +mnFld("rxPo", "By when (if they said)", '<input id="rxPo" name="po" type="date" class="inp" value="'+esc(d.promOn||"")+'">')+'</div>'
     +mnFld("rxSn", "A note (if you like)", '<textarea id="rxSn" name="n" class="inp" rows="2"></textarea>'),
     init:f=>{ const sync=()=>{ $("#rxPrW").hidden=f.elements.s.value!=="promised"; }; f.elements.s.addEventListener("change", sync); sync(); },
-    onOk:f=>{ const s=f.elements.s.value, n=f.elements.n.value.trim(), ps=f.elements.p.value.trim(), po=f.elements.po.value;
-      let pc=null; if(s==="promised"){ if(!/^\$?\s*\d[\d,]*(\.\d{0,2})?$/.test(ps)) return "Type how much they promised, like 535.00."; pc=rcC(ps); if(pc>Math.max(0, d.amt||0)) return "That’s more than the "+rcM(d.amt)+" disputed."; if(po && !parseISO(po)) return "Pick the day, or leave it empty."; }
-      const promCh=s==="promised" && (pc!==d.prom || (po||"")!==(d.promOn||""));
-      if(s===d.status && !n && !promCh) return ()=>{};
-      const before=snap(), today=todayISO(); if(s!==d.status){ dpLog(d, "status", dpName(d.status)+" → "+dpName(s)+(n ? ". "+n : "")); d.status=s; } else if(n) dpLog(d, "note", n);
-      if(promCh){ d.prom=pc; d.promOn=po||""; dpLog(d, "promised", "Promised: "+rcM(pc)+(po ? " by "+rcDay(po) : "")+"."); }
-      if(s==="sent" && !parseISO(d.sub)) d.sub=today; if(["ack","promised","rejected"].indexOf(s)>=0) d.last=today; touch(d); MNC=null; save(); render();
-      return ()=>toast(d.ref+": "+dpName(s)+".", {undo:()=>restore(before)}); }});
+    onOk:f=>{ const r=dpStatusSave(d, f.elements.s.value, f.elements.n.value.trim(), f.elements.p.value.trim(), f.elements.po.value);
+      if(r.err) return r.err; if(r.same) return ()=>{};
+      return ()=>toast(d.ref+": "+dpName(d.status)+".", {undo:()=>restore(r.before)}); }});
+}
+/* a dispute's status (and what they promised), a note with it: from its window, or an Ops Assistant card (2026-12-14). {before}, {same}, or {err} */
+function dpStatusSave(d, s, n, ps, po){
+  if(!DP_ST.some(x=>x[0]===s) || ["part","full","resolved"].indexOf(s)>=0) return {err:"Pick a status."};
+  let pc=null; if(s==="promised"){ if(!/^\$?\s*\d[\d,]*(\.\d{0,2})?$/.test(ps)) return {err:"Type how much they promised, like 535.00."}; pc=rcC(ps); if(pc>Math.max(0, d.amt||0)) return {err:"That’s more than the "+rcM(d.amt)+" disputed."}; if(po && !parseISO(po)) return {err:"Pick the day, or leave it empty."}; }
+  const promCh=s==="promised" && (pc!==d.prom || (po||"")!==(d.promOn||""));
+  if(s===d.status && !n && !promCh) return {same:true};
+  const before=snap(), today=todayISO(); if(s!==d.status){ dpLog(d, "status", dpName(d.status)+" → "+dpName(s)+(n ? ". "+n : "")); d.status=s; } else if(n) dpLog(d, "note", n);
+  if(promCh){ d.prom=pc; d.promOn=po||""; dpLog(d, "promised", "Promised: "+rcM(pc)+(po ? " by "+rcDay(po) : "")+"."); }
+  if(s==="sent" && !parseISO(d.sub)) d.sub=today; if(["ack","promised","rejected"].indexOf(s)>=0) d.last=today; touch(d); MNC=null; save(); render();
+  return {before:before};
 }
 function rxNoteDialog(d){
   dialog({title:"A note on "+d.ref, ok:"Save", body:mnFld("rxNn", "Note", '<textarea id="rxNn" name="n" class="inp" rows="4"></textarea>')
@@ -24114,9 +24442,15 @@ function rxCloseDialog(d){
   dialog({title:"Close "+d.ref, ok:"Close it", body:'<p>'+esc(rcM(dpLive(d).left)+" is still owed on it. Closed, it stops counting as owed to you.")+'</p>'
     +mnFld("rxCs", "Why", '<select id="rxCs" name="s" class="inp"><option value="rejected">They won’t pay it</option><option value="resolved">It was settled, or it’s right after all</option></select>')
     +mnFld("rxCw", "What happened", '<textarea id="rxCw" name="w" class="inp" rows="3"></textarea>', "Kept with the dispute."),
-    onOk:f=>{ const s=f.elements.s.value, w=f.elements.w.value.trim(); if(!w) return "Say what happened: it’s kept with the dispute."; const before=snap(), today=todayISO();
-      d.closed={on:today, at:Date.now(), by:rcWho(), why:w, st:s}; d.status=s; dpLog(d, "closed", "Closed: "+dpName(s)+". "+w); MNC=null; save(); render();
-      return ()=>toast(d.ref+" closed.", {undo:()=>restore(before)}); }});
+    onOk:f=>{ const r=dpCloseSave(d, f.elements.s.value, f.elements.w.value.trim()); if(r.err) return r.err;
+      return ()=>toast(d.ref+" closed.", {undo:()=>restore(r.before)}); }});
+}
+/* a dispute closed: they won't pay it, or it was settled or right after all, and what happened. From its window, or an Ops Assistant card */
+function dpCloseSave(d, s, w){
+  if(s!=="rejected" && s!=="resolved") return {err:"Say why it’s closed."}; if(!w) return {err:"Say what happened: it’s kept with the dispute."};
+  const before=snap(), today=todayISO();
+  d.closed={on:today, at:Date.now(), by:rcWho(), why:w, st:s}; d.status=s; dpLog(d, "closed", "Closed: "+dpName(s)+". "+w); MNC=null; save(); render();
+  return {before:before};
 }
 function rxReopenDialog(d){
   dialog({title:"Reopen "+d.ref, ok:"Reopen it", body:mnFld("rxOw", "Why", '<textarea id="rxOw" name="w" class="inp" rows="3"></textarea>', "Kept with the dispute."),
@@ -25052,6 +25386,23 @@ function costSave(e, v){
   const r=byId("route", x.routeId), owner=x.storeId ? "store:"+x.storeId : r && r.storeId ? "store:"+r.storeId : x.driverId ? "driver:"+x.driverId : "";
   return {cost:x, before:before, owner:owner, name:"Receipt · "+costLabel(tp)+(goesWithText(x) ? " · "+goesWithText(x) : "")+" · "+fmtDay(x.date, {month:"short", day:"numeric"})};
 }
+/* money in, checked and kept: from its window, or an Ops Assistant card (2026-12-14). Asked whether it's in the bank balance typed when it
+   came in on or after that day. {entry, before}, or {err, field} */
+function moneyInSave(e, v){
+  const amt=num(v.amount), who=String(v.payer||"").trim(), day=String(v.date||"");
+  if(!who) return {err:"Put in who paid you.", field:"payer"};
+  if(!(amt>0)) return {err:"Put in how much came in.", field:"amount"};
+  if(!day) return {err:"Put in the day it came in.", field:"date"};
+  const b=bankBal(), asked=!!(b && b.typed && day>=b.on);
+  if(asked && v.inb!=="yes" && v.inb!=="no") return {err:"Say whether this money is in the bank balance you typed.", field:"inb"};
+  const before=snap(), x=e || {id:uid("m"), kind:"in", created:Date.now()};
+  Object.assign(x, {kind:"in", payer:who, forKey:v.forKey||"other", amount:String(amt), date:day, note:String(v.note||"").trim()});
+  if(asked && v.inb==="yes") x.inb=b.on; else delete x.inb;
+  if(v.unfile) x.docId="";
+  if(!e) S.money.push(x);
+  touch(x); save(); render();
+  return {entry:x, before:before};
+}
 function moneyInDialog(e, pre){
   if(offInTutorial()) return;
   pre=pre||{};
@@ -25096,17 +25447,9 @@ function moneyInDialog(e, pre){
       if(del) del.addEventListener("click", ()=>{ close(); const before=snap(); S.money=S.money.filter(x=>x!==e); save(); render(); toast("Money in deleted", {undo:()=>restore(before)}); });
     },
     onOk:f=>{
-      const E=f.elements, amt=num(E.amount.value), who=E.payer.value.trim();
-      if(!who){ E.payer.focus(); return "Put in who paid you."; }
-      if(!(amt>0)){ E.amount.focus(); return "Put in how much came in."; }
-      if(!E.date.value){ E.date.focus(); return "Put in the day it came in."; }
-      const q=$("#miQ", f), ans=q && E.date.value>=q.dataset.on ? (f.querySelector('input[name="inb"]:checked')||{}).value||"" : "-"; if(!ans) return "Say whether this money is in the bank balance you typed.";
-      const before=snap(), x=e || {id:uid("m"), kind:"in", created:Date.now()};
-      Object.assign(x, {kind:"in", payer:who, forKey:E.for.value||"other", amount:String(amt), date:E.date.value, note:E.note.value.trim()});
-      if(ans==="yes") x.inb=q.dataset.on; else delete x.inb;
-      if(f._unfile) x.docId="";
-      if(!e) S.money.push(x);
-      touch(x); save(); render();
+      const E=f.elements, q=$("#miQ", f), r=moneyInSave(e, {payer:E.payer.value, amount:E.amount.value, date:E.date.value, forKey:E.for.value, note:E.note.value, inb:q ? (f.querySelector('input[name="inb"]:checked')||{}).value||"" : "", unfile:!!f._unfile});
+      if(r.err){ if(E[r.field] && E[r.field].focus) E[r.field].focus(); return r.err; }
+      const x=r.entry, amt=num(x.amount), who=x.payer, before=r.before;
       const file=f._file;
       return ()=>{
         toast(usd(amt)+" from "+who+(isNew ? " added" : " saved"), {undo:()=>restore(before)});
@@ -27280,7 +27623,7 @@ function onAct(el, ev){
       const before=snap(); st.ok=(Array.isArray(st.ok) ? st.ok : []).filter(x=>x!==k).concat([k]); touch(st); save(); render();
       toast("Alarm cleared", {undo:()=>restore(before)}); break; }
     case "st-settled": { const st=S.settlements.find(x=>x.id===v); if(!st) break;
-      const before=snap(), pk0=payerKey(st.payer); stmts(pk0, st.mon).forEach(x=>{ x.settled=todayISO(); touch(x); }); save(); render(); MNC=null;
+      const before=snap(), pk0=stSettle(st); save(); render(); MNC=null;
       const wo=stWrittenOff(pk0, st.mon, stmts(pk0, st.mon));
       toast("Week ending "+fmtDay(st.weekEnd || addDays(st.mon, 5), {month:"short", day:"numeric"})+" marked settled"+(wo>=1 ? ": "+money2(wo)+" short written off" : ""), {undo:()=>restore(before), long:wo>=1}); break; }
     case "st-terms": {
