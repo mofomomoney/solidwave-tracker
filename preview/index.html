@@ -592,6 +592,10 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .oa-fd.full{grid-column:1 / -1}
 .oa-fd.miss .inp,.oa-card [aria-invalid="true"]{border-color:var(--amber)}
 .oa-up{text-transform:uppercase}
+.oa-chk{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:var(--amber-soft);color:var(--amber);font:600 12px/18px var(--sans);vertical-align:1px}
+.oa-use{margin-bottom:12px}
+.oa-capw{display:flex;align-items:center;gap:8px}
+.oa-capw .money{max-width:110px}
 .oa-was{color:var(--text-muted)}
 .oa-msg{min-height:160px;font:inherit;line-height:1.5;resize:vertical}
 .oa-cnote{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-size:14px;color:var(--text)}
@@ -4423,6 +4427,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.74.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Ops Assistant is safer and clearer. Anything it filled in that you didn't say is marked Check on its card, and when you change a box before approving, it uses your value from then on. An email about a dispute marks the dispute as sent, with its follow-up. A card can't be approved twice from two devices. Settings › Ops Assistant shows what it costs, with a daily limit ($10 to start). It can now see the phone numbers and emails of your drivers, applicants and contacts."
+    ]
+  },
   {
     "version": "1.73.0",
     "date": "2026-12-14",
@@ -9538,6 +9549,8 @@ function vSettings(){
     +panel("setCo","note","Your company",
       '<p>The heading on your invoices and toll reports, and the name at the end of the emails the app writes to the companies that pay you.</p>'
       +'<label class="fld" for="setCompany"><span class="fl">Company name</span><input id="setCompany" class="inp" maxlength="80" autocomplete="organization" spellcheck="false" value="'+esc(coName())+'" placeholder="Your company’s name"></label>')
+    /* (2026-12-15, the audit's Phase 0) Ops Assistant: what it costs, and the most a day may come to */
+    +(oaOn() ? panel("setOa", "sparkle", "Ops Assistant", oaSetBody()) : '')
     /* (1.69) the lock, the password, and papers kept after hiring */
     +(CLOUD ? panel("setSec","lock","Security", secSetBody()) : '')
     /* (1.55) emails from your Gmail, on a computer */
@@ -19555,7 +19568,8 @@ function oaMoney(){
     financials_says_to_fix:(D.rows||[]).slice(0, 12).map(r=>({what:r.t, more:r.s}))};
 }
 /* ---------- (2026-12-14, the owner: "start step 2") its lookups: each one the app answers from its own numbers, as its pages show them.
-   Nothing changes, and nothing private goes (no phone numbers, emails, Social Security or license numbers). Each says which page it's from ---------- */
+   Nothing changes. (2026-12-15, the owner: yes) a person's phone and email may go; never Social Security, license or bank numbers, or birth dates. Each
+   says which page it's from ---------- */
 const OA_TOOL_PAGE={week_numbers:"fin_week", statements:"settlements", statement_check:"settlements", disputes:"settlements", trucks:"fleet", drivers:"drivers", driver_pay:"pay", cash:"financials", tolls:"tolls", applicants:"recruitment", costs:"fin_costs"};
 const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", find_documents:"the documents"};
 const oaD=iso=>parseISO(iso) ? fmtDay(iso, {month:"short", day:"numeric", year:"numeric"}) : "", oaM=n=>money2(+n||0);
@@ -19643,7 +19657,7 @@ const OA_TOOLS={
     const K={open:"", not_called:"new", no_answer:"noans", call_back:"back", awaiting_documents:"docs", documents_received:"docsin"}, s=a.status||"open";
     const xs=s==="all" ? S.applicants.slice() : S.applicants.filter(x=>apHit(K[s]!=null ? K[s] : "", x));
     return {count:xs.length, applicants:xs.slice(0, 80).map(x=>{ const c=apDqCount(x), lc=apLast(x);
-      return {name:x.name, where:oaApWhere(x), calls:(x.calls||[]).length, last_call:lc && lc.t ? oaD(isoOf(new Date(lc.t))) : "", documents:c.n ? c.got+" of "+c.n+" received" : "none asked for", added:x.created ? oaD(isoOf(new Date(x.created))) : ""}; })};
+      return {name:x.name, where:oaApWhere(x), calls:(x.calls||[]).length, last_call:lc && lc.t ? oaD(isoOf(new Date(lc.t))) : "", documents:c.n ? c.got+" of "+c.n+" received" : "none asked for", added:x.created ? oaD(isoOf(new Date(x.created))) : "", phone:x.phone ? fmtPhone(x.phone) : "", email:String(x.email||"").trim()}; })};
   },
   costs(a){
     const P=oaPeriod(a.period); if(!P) return {error:"Pick a period."};
@@ -19671,7 +19685,7 @@ async function oaCall(body){
 function oaWords(err){
   const c=String((err && err.code)||"");
   return c==="offline" ? "Ops Assistant needs the internet." : c==="off" ? "Ops Assistant isn’t on for this account." : c==="server 404" ? "Ops Assistant isn’t set up yet."
-    : c==="limit" ? "Ops Assistant has done all it can today (60). It starts again tomorrow." : c==="busy" ? "Ops Assistant is busy. Try again in a minute."
+    : c==="limit" ? "Ops Assistant has done all it can today (60). It starts again tomorrow." : c==="cap" ? "Ops Assistant reached today’s spending limit. It starts again tomorrow, or raise the limit in Settings › Ops Assistant." : c==="busy" ? "Ops Assistant is busy. Try again in a minute."
     : c==="key" ? "Ops Assistant’s key isn’t working. Check it in the Claude Console." : c==="refused" ? "Ops Assistant couldn’t answer that. Try asking another way."
     : c==="timeout" ? "Ops Assistant didn’t answer in time. Try again." : c==="sign-in" ? "Sign in again to use Ops Assistant." : "Ops Assistant didn’t answer. Try again in a minute.";
 }
@@ -19727,8 +19741,11 @@ async function oaSend(text){
       facts.push((facts.length+1)+". "+f.read.say);
     }
     turn.facts=facts.length ? "Files attached to this message, as the app read them with its own readers (the numbers are the app's):\n"+facts.join("\n") : "";
-    const N=oaNews(c), content=[];
+    const N=oaNews(c), content=[], day=todayISO(), lastDay=c.factsDay || (start ? isoOf(new Date(c.created||Date.now())) : "");
     if(!start) content.push({type:"text", text:"The app’s snapshot of the business when this conversation began:\n"+JSON.stringify(oaFacts())});
+    else{ content.push({type:"text", text:"Now: "+fmtDay(day, {weekday:"long", month:"long", day:"numeric", year:"numeric"})+", "+ckTime(Date.now())+"."});
+      if(lastDay && lastDay!==day) content.push({type:"text", text:"A new day since this conversation's last snapshot. The app's snapshot of the business now:\n"+JSON.stringify(oaFacts())}); }
+    c.factsDay=day;
     if(N.text) content.push({type:"text", text:N.text});
     if(turn.facts) content.push({type:"text", text:turn.facts});
     content.push({type:"text", text:text || "(No words: just the files.)"});
@@ -19749,6 +19766,7 @@ async function oaSend(text){
     const cur=OA.cur, ans={id:uid("t"), role:"assistant", at:Date.now(), text:done ? said+(cut ? "\n\n(It stopped there. Ask it to go on.)" : "") : "I looked up a lot and didn’t finish. Ask again in smaller parts.", pages:cur.pages, blocks:cur.blocks, acts:cur.acts};
     c.turns.push(ans);
     cur.acts.forEach(id=>{ const a=oaActById(id); if(a) a.turn=ans.id; });
+    oaTrim(c);
     N.xs.forEach(a=>{ a.told=a.status; touch(a); });
     c.updated=Date.now(); touch(c); save(); oaMsgsKeep(c.id, OA.msgs); oopsOk("assistant");
   }catch(err){
@@ -19797,10 +19815,18 @@ function oaRebuild(c){
   if(out.length) out[0].content.unshift({type:"text", text:"The app’s snapshot of the business now (this conversation began "+oaD(isoOf(new Date(c.created||Date.now())))+"; what was said before is as it was):\n"+JSON.stringify(oaFacts())});
   return out;
 }
+/* (Phase 0) a conversation kept as one record stays well under what one record may hold: past 300 KB, its earliest turns' files' details
+   and then their words are kept shorter (the newest 20 turns are kept whole) */
+function oaTrim(c){
+  const size=()=>JSON.stringify(c).length; if(size()<300000) return;
+  const old=c.turns.slice(0, Math.max(0, c.turns.length-20));
+  old.forEach(t=>{ if(t.facts && t.facts.length>600) t.facts=t.facts.slice(0, 600)+"…"; });
+  for(const t of old){ if(size()<300000) break; if(t.text && t.text.length>800){ t.text=t.text.slice(0, 800)+"… (shortened to keep the conversation small)"; } if(t.blocks && t.blocks.length) t.blocks=[]; }
+}
 /* what the owner decided on this conversation's cards since Claude last heard */
 function oaNews(c){
   const xs=S.aiacts.filter(a=>a.chat===c.id && a.told!==a.status && a.status!=="wait");
-  return {xs:xs, text:xs.length ? "Since your last answer, on the cards:\n"+xs.map(a=>"- “"+a.title+"”: "+oaStSaid(a)).join("\n") : ""};
+  return {xs:xs, text:xs.length ? "Since your last answer, on the cards:\n"+xs.map(a=>"- “"+a.title+"”: "+oaStSaid(a)+((a.fixed||[]).length && a.status!=="cancel" ? ". The owner changed before approving: "+a.fixed.join("; ") : "")).join("\n") : ""};
 }
 function oaStSaid(a){ return a.status==="done" ? "approved and done"+(a.res ? " ("+a.res+")" : "") : a.status==="cancel" ? "canceled by the owner"+(a.res ? " ("+a.res+")" : "") : a.status==="undone" ? "done, then undone by the owner"
   : a.status==="fail" ? "approved, but it didn’t work: "+(a.err||"") : a.status==="open" ? "open in its own window, not finished yet" : "still waiting for the owner"; }
@@ -19885,8 +19911,19 @@ function oaPlace(r, q, text, kind){
   r.what="document"; r.label=kind==="photo" ? "Photo" : "PDF";
   r.say=q+": a "+kind+" the app doesn’t place itself."+whoSay+" Its words begin: “"+oaRedact(String(text).replace(/\s+/g, " ").trim()).slice(0, 2500)+"”"; return r;
 }
-/* long numbers (a Social Security, account or license number) never go */
-function oaRedact(s){ return String(s||"").replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[number]").replace(/\b[A-Z]{0,2}\d{7,}\b/gi, "[number]"); }
+/* (2026-12-15, the audit's Phase 0) what goes to Claude from a document the app doesn't place: Social Security numbers, birth dates, card,
+   account and license numbers (in one run or in groups), a license's labeled number and a street address never go */
+function oaRedact(s){
+  const keep=[], put=m=>{ keep.push(m); return "\u0000"+(keep.length-1)+"\u0000"; };
+  return String(s||"").replace(/\(\d{3}\)\s?\d{3}-\d{4}\b|\b\d{3}[.-]\d{3}[.-]\d{4}\b/g, put)
+    .replace(/\b\d{3}[-\s]?\d{2}[-\s]?\d{4}\b/g, "[number]")
+    .replace(/\b(?:DOB|D\.O\.B\.?|DATE OF BIRTH|BIRTH\s*DATE|BORN)\b[^\n]{0,30}/gi, "[birth date]")
+    .replace(/\b(?:4D|DLN|DL|LIC(?:ENSE)?|ID|CDL)\s*(?:NO\.?|NUM(?:BER)?|#)?\s*[:#.]?\s*[A-Z0-9][A-Z0-9 -]{4,24}/gi, "[license number]")
+    .replace(/\b(?:\d[ -]?){12,19}\b/g, "[number]")
+    .replace(/\b[A-Z]{0,3}\d[\d -]{5,}\d\b/gi, "[number]")
+    .replace(/\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][A-Za-z.'-]*\s+){1,4}(?:ST|STREET|AVE|AVENUE|RD|ROAD|DR|DRIVE|LN|LANE|BLVD|CT|COURT|WAY|PL|PLACE|HWY|PKWY|CIR|TER|TRL)\b\.?/gi, "[address]")
+    .replace(/\u0000(\d+)\u0000/g, (m, i)=>keep[+i]);
+}
 function oaWhoIn(text){
   const U=" "+String(text||"").toUpperCase().replace(/[^A-Z]+/g, " ")+" ";
   const fits=n=>{ const w=String(n||"").toUpperCase().replace(/[^A-Z ]+/g, " ").split(/\s+/).filter(x=>x.length>=2); return w.length>=2 && w.every(x=>U.indexOf(" "+x+" ")>=0); };
@@ -19932,11 +19969,15 @@ const OA_PAGE_TOOLS={
   find_records(a){
     const t=a.type, q=a.name||"", rp=p=>((RENT_PER.find(o=>o[0]===(p||"month"))||[0, "a month"])[1]);
     if(t==="store"){ const xs=S.stores.filter(s=>oaHit(q, "#"+s.num, s.num, s.city, s.state, s.retailer, s.payer, storeName(s))).sort(cmpStores);
-      return {count:xs.length, records:xs.slice(0, 80).map(s=>({id:s.id, store:storeName(s), number:s.num, city:s.city||"", state:s.state||"", retailer:s.retailer||"", paid_by:s.payer||"", day_rate:num(s.rate) ? oaM(s.rate) : "", per_stop:num(s.stopRate) ? oaM(s.stopRate) : "", drivers:storeWorkers(s).map(d=>d.name)}))}; }
+      return {count:xs.length, records:xs.slice(0, 80).map(s=>({id:s.id, store:storeName(s), number:s.num, city:s.city||"", state:s.state||"", retailer:s.retailer||"", paid_by:s.payer||"", day_rate:num(s.rate) ? oaM(s.rate) : "", per_stop:num(s.stopRate) ? oaM(s.stopRate) : "", drivers:storeWorkers(s).map(d=>d.name),
+        contacts:(Array.isArray(s.contacts) ? s.contacts : []).map(c=>({name:c.name||"", role:c.role||"", phone:c.phone ? fmtPhone(c.phone) : "", email:String(c.email||"").trim()}))}))}; }
     if(t==="driver"){ const xs=all("driver").filter(d=>oaHit(q, d.name)).sort(SORT.driver);
       return {count:xs.length, records:xs.slice(0, 120).map(d=>{ const s=driverStore(d), tk=oaDriverTruck(d), p=d.pay||{};
         return {id:d.id, name:d.name, status:isLeft(d) ? "left" : stageOfE("driver", d).name, store:s ? storeLabel(s) : "", store_id:s ? s.id : "", truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : "",
-          pay:num(p.rate) ? usd(num(p.rate))+" a "+(p.basis||"day") : "", start:oaD(d.start), phone_on_file:!!d.phone, email_on_file:!!d.email}; })}; }
+          pay:num(p.rate) ? usd(num(p.rate))+" a "+(p.basis||"day") : "", start:oaD(d.start), phone:d.phone ? fmtPhone(d.phone) : "", email:String(d.email||"").trim()}; })}; }
+    if(t==="contact"){ const xs=[]; S.payers.forEach(p=>(Array.isArray(p.contacts) ? p.contacts : []).forEach(c=>xs.push({name:c.name||"", role:c.role||"", company:p.name||"", phone:c.phone ? fmtPhone(c.phone) : "", email:String(c.email||"").trim()})));
+      S.stores.forEach(s=>(Array.isArray(s.contacts) ? s.contacts : []).forEach(c=>xs.push({name:c.name||"", role:c.role||"", store:storeName(s), store_id:s.id, phone:c.phone ? fmtPhone(c.phone) : "", email:String(c.email||"").trim()})));
+      const hit=xs.filter(c=>oaHit(q, c.name, c.role, c.company, c.store, c.email)); return {count:hit.length, contacts:hit.slice(0, 120)}; }
     if(t==="truck"){ const xs=S.trucks.filter(k=>oaHit(q, k.unit, k.vendor, k.plate, k.ymm)).sort(SORT.truck);
       return {count:xs.length, records:xs.slice(0, 120).map(k=>{ const c=k.cost||{}, tr=trailerOf(k);
         return {id:k.id, unit:title("truck", k), configuration:configLabel(k), status:stageOfE("truck", k).name, vendor:k.vendor||"", rent:num(c.monthly) ? oaM(c.monthly)+" "+rp(c.per) : "",
@@ -19944,7 +19985,7 @@ const OA_PAGE_TOOLS={
     if(t==="trailer"){ const xs=S.trailers.filter(x=>oaHit(q, x.num, x.vendor, x.plate)).sort((p, r)=>natural(p.num, r.num));
       return {count:xs.length, records:xs.slice(0, 120).map(x=>{ const tk=trailerTruck(x);
         return {id:x.id, number:x.num, configuration:(TRAILER_KIND.find(o=>o[0]===x.kind)||[0, ""])[1], vendor:x.vendor||"", rent:num(x.rent) ? oaM(x.rent)+" "+rp(x.rentPer) : "", truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : ""}; })}; }
-    return {error:"Say store, driver, truck or trailer."};
+    return {error:"Say store, driver, truck, trailer or contact."};
   },
   find_documents(a){
     const who=d=>{ const o=ownerOf(docOwnerKey(d)); return o ? (o.type==="store" ? "store "+storeName(o.e) : ownerName(o)) : ""; };
@@ -20015,17 +20056,25 @@ const OA_PAGE_TOOLS={
     if(e){ Object.keys(vals).forEach(k=>{ if(String(oaRecGet(t, e, k))===String(vals[k])) delete vals[k]; }); if(!Object.keys(vals).length) return {error:"Those are what the app has already."}; }
     const was={}; if(e) Object.keys(vals).forEach(k=>{ was[k]=oaRecShow(t, F.find(f=>f[0]===k), oaRecGet(t, e, k)); });
     const miss=op==="add" ? F.filter(f=>(f[4]||{}).req && !vals[f[0]]).map(f=>f[2]) : [];
-    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? e.id : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was});
-    return Object.assign({shown:true, card:act.id, note:OA_SHOWN}, skip.length ? {not_used:skip} : {}, miss.length ? {still_needed:miss, about_that:"The card asks the owner for these: don't guess them."} : {});
+    const W=oaOwnerWords(), guess=Object.keys(raw).map(k=>oaRecField(t, k)).filter(fd=>fd && vals[fd[0]]!=null && !oaSaid(W, t, fd, vals[fd[0]])).map(fd=>fd[0]);
+    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? e.id : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was, guess:guess});
+    return Object.assign({shown:true, card:act.id, note:OA_SHOWN}, skip.length ? {not_used:skip} : {}, miss.length ? {still_needed:miss, about_that:"The card asks the owner for these: don't guess them."} : {},
+      guess.length ? {marked_to_check:guess.map(k=>(F.find(f=>f[0]===k)||[0, 0, k])[2]), why_marked:"they aren't in what the owner wrote in this conversation"} : {});
   },
   propose_email(a){
     const book=mailBook(), pick=xs=>{ const got=[], miss=[]; (Array.isArray(xs) ? xs : xs ? [xs] : []).forEach(s=>{ s=String(s||"").trim(); if(!s) return; const m=s.match(/<([^>]+)>/), ad=m ? m[1].trim() : s;
       if(MAIL_RE.test(ad)){ got.push(ad); return; } const o=oaBookFind(book, s); if(o) got.push(o.e); else miss.push(s); }); return {got:[...new Set(got)], miss:miss}; };
-    const T=pick(a.to), C=pick(a.cc), att=[], natt=[];
+    const T=pick(a.to), C=pick(a.cc), att=[], natt=[], refs=(Array.isArray(a.about_disputes) ? a.about_disputes : []).map(r=>String(r||"").trim()).filter(Boolean);
+    const dps=refs.map(r=>S.disputes.find(d=>String(d.ref||"").toLowerCase()===r.toLowerCase())).filter(Boolean), nodp=refs.filter(r=>!S.disputes.some(d=>String(d.ref||"").toLowerCase()===r.toLowerCase()));
+    const app=new Set(book.map(o=>o.e.toLowerCase()));
+    if(!T.got.length && dps.length){ const em=String((payerRec(payerName(payerKey(dps[0].payer)))||{}).email||"").trim(); if(MAIL_RE.test(em)){ T.got.push(em); app.add(em.toLowerCase()); } }
+    const W=oaOwnerWords(), book2=app, typed=T.got.concat(C.got).filter(e=>!book2.has(e.toLowerCase()) && W.indexOf(" "+oaNorm(e)+" ")<0);
     (Array.isArray(a.attach) ? a.attach : []).forEach(x=>{ x=String(x||"").trim(); if(!x) return; const d=docById(x) || S.docs.find(y=>docFileName(y)===x || y.name===x); if(d){ att.push({doc:d.id, name:docFileName(d)}); return; }
       const K=oaFileByName(x); if(K){ att.push({file:K.k, name:K.name}); return; } natt.push(x); });
-    const sg=sigCfg(), act=oaMakeAct("email", {title:"Email: "+(String(a.subject||"").trim().slice(0, 80) || "no subject"), vals:{to:T.got.join(", "), cc:C.got.join(", "), subject:String(a.subject||"").slice(0, 300), body:String(a.body||"").slice(0, 20000), att:att, sig:!!sg.on && (sigHas(sg) || !!sigLogoSrc(sg))}, miss:T.miss.concat(C.miss)});
-    return Object.assign({shown:true, card:act.id, note:OA_SHOWN, addresses_found:T.got.length+C.got.length}, T.miss.length || C.miss.length ? {no_address_for:T.miss.concat(C.miss), about_that:"The card asks the owner for these."} : {}, natt.length ? {not_attached:natt} : {});
+    const sg=sigCfg(), act=oaMakeAct("email", {title:"Email: "+(String(a.subject||"").trim().slice(0, 80) || "no subject"), vals:{to:T.got.join(", "), cc:C.got.join(", "), subject:String(a.subject||"").slice(0, 300), body:String(a.body||"").slice(0, 20000), att:att, sig:!!sg.on && (sigHas(sg) || !!sigLogoSrc(sg)), dps:dps.map(d=>d.id)},
+      miss:T.miss.concat(C.miss), guess:typed.length ? ["to"] : []});
+    return Object.assign({shown:true, card:act.id, note:OA_SHOWN, addresses_found:T.got.length+C.got.length}, T.miss.length || C.miss.length ? {no_address_for:T.miss.concat(C.miss), about_that:"The card asks the owner for these."} : {},
+      natt.length ? {not_attached:natt} : {}, dps.length ? {about_disputes:dps.map(d=>d.ref), when_sent:"they're marked as sent, follow-up a week out"} : {}, nodp.length ? {no_dispute_called:nodp} : {}, typed.length ? {marked_to_check:"the addresses you typed that aren't in the app or the owner's words"} : {});
   },
   propose_file(a){
     const K=oaFileByName(a.file); if(!K) return {error:"No file called “"+(a.file||"")+"” is attached in this conversation on this device."};
@@ -20039,7 +20088,8 @@ const OA_PAGE_TOOLS={
       ["type","goes","paidTo","paidWith","note"].forEach(k=>{ const fd=OA_REC.cost.find(f=>f[0]===k), src=fd[1].split(" ").map(x=>c[x]).find(x=>x!=null); vals[k]=src!=null ? oaRecVal("cost", fd, src) : ""; });
       vals.amount=d.total!=null ? String(d.total) : ""; vals.date=d.day||""; if(!vals.type && d.fuel) vals.type="fuel"; if(!vals.paidWith) vals.paidWith="Company card";
       if(!vals.goes && who) vals.goes=who; }
-    const act=oaMakeAct("file", {title:OA_AS_TITLE[as]+": "+K.name, vals:vals, read:R.data||{}});
+    const W=oaOwnerWords(), guess=as==="receipt" ? ["type","paidTo","note"].filter(k=>{ const c=a.cost && typeof a.cost==="object" ? a.cost : {}, fd=OA_REC.cost.find(f=>f[0]===k); return fd[1].split(" ").some(x=>c[x]!=null) && vals[k] && !oaSaid(W, "cost", fd, vals[k]); }) : [];
+    const act=oaMakeAct("file", {title:OA_AS_TITLE[as]+": "+K.name, vals:vals, read:R.data||{}, guess:guess});
     return {shown:true, card:act.id, note:OA_SHOWN};
   }
 };
@@ -20051,6 +20101,20 @@ function oaBookFind(book, s){
   const exact=book.filter(o=>oaNorm(o.n)===q); if(exact.length===1) return exact[0];
   const part=book.filter(o=>oaHit(q, o.n, o.w)); return part.length===1 ? part[0] : null;
 }
+/* (2026-12-15, the audit's Phase 0) the owner's own words in this conversation, to tell what Claude filled in on a card from what they said */
+function oaOwnerWords(){ const c=oaChatById(OA.cur ? OA.cur.chat : OA.chat); return " "+(c ? oaNorm(c.turns.filter(x=>x.role==="user").map(x=>x.text||"").join(" ")) : "")+" "; }
+/* a card's value: is it in what the owner wrote (or the app's own: a record, a stage or a store's company picked from the app)? */
+function oaSaid(W, t, fd, v){
+  const s=String(v==null ? "" : v).trim(), k=fd[3]; if(!s || ["store","truck","driver","goes","stage"].indexOf(k)>=0) return true;
+  const has=x=>{ const n=oaNorm(x); return !!n && (W.indexOf(" "+n+" ")>=0 || (n.length>3 && W.indexOf(n)>=0)); };
+  if(k==="money"){ const n=num(s); return [String(n), n.toFixed(2), String(Math.round(n)), n.toLocaleString("en-US")].some(has); }
+  if(k==="date"){ const d=parseISO(s); if(!d) return false; const mon=d.toLocaleString("en-US", {month:"long"}).toLowerCase(), m=d.getMonth()+1, dd=d.getDate(); return has(s) || has(m+" "+dd) || has(mon+" "+dd) || has(mon.slice(0, 3)+" "+dd); }
+  if(k==="tel") return W.replace(/ /g, "").indexOf(phoneDigits(s))>=0;
+  if(k==="text" && t==="store" && fd[0]==="payer" && payerRec(s)) return true;
+  if(k==="select" || k==="state" || k==="costtype"){ const o=oaOpts(t, fd).find(p=>p[0]===s); return has(s) || (!!o && (has(o[1]) || has(String(o[1]).split(" · ").pop()))); }
+  return has(s);
+}
+function oaChkTag(a, k){ return (a.guess||[]).indexOf(k)>=0 && !(OA.edits[a.id] && k in OA.edits[a.id]) ? ' <span class="oa-chk" title="Ops Assistant filled this in: it isn’t in what you wrote">Check</span>' : ''; }
 function oaMakeAct(kind, o){ const t=Date.now(), a=Object.assign({id:uid("aa"), chat:OA.cur ? OA.cur.chat : OA.chat, turn:"", kind:kind, status:"wait", told:"", created:t, updated:t, at:0}, o); S.aiacts.push(a); if(OA.cur) OA.cur.acts.push(a.id); return a; }
 
 /* ---- the records a card can add or change: [key, the names Claude may use, label, kind, {req, upper, opts, w}] ---- */
@@ -20128,11 +20192,15 @@ async function oaOk(id, f){
   const a=oaActById(id); if(!a || (a.status!=="wait" && a.status!=="fail") || OA.busyA) return;
   const v=Object.assign({}, a.vals, oaFormVals(f)), before=snap(), btn=f ? f.querySelector('button[type="submit"]') : null;
   OA.busyA=id; if(btn){ btn.disabled=true; btn.textContent="Working…"; }
+  /* (Phase 0) this device takes the card first: another device that has it already, or has it done, says so */
+  const cl=await oaClaim(a, "take");
+  if(cl){ OA.busyA=""; if(cl==="claimed"){ a.status="done"; a.res=a.res||"Done on another device"; a.at=a.at||Date.now(); touch(a); save(); render(); return; } a.err=cl; touch(a); save(); render(); return; }
   let r;
   try{ r=await oaApply(a, v); }
   catch(err){ r={err:"It stopped partway: "+String((err && err.message) || err).slice(0, 140)}; oops("assistant-act", "An Ops Assistant card didn’t finish: “"+a.title+"”.", err, null, {quiet:true}); }
   OA.busyA="";
-  const x=oaActById(id) || a; x.vals=v; delete OA.edits[id];
+  const x=oaActById(id) || a; x.fixed=oaFixed(x, v); x.vals=v; delete OA.edits[id];
+  oaClaim(x, r && !r.err && !r.wait ? "done" : r && r.wait ? "keep" : "release");
   if(r && r.wait){ x.status="open"; x.err=""; }
   else if(r && r.err){ x.status=r.field ? "wait" : "fail"; x.err=r.err; x.field=r.field||""; }
   else { x.status="done"; x.err=""; x.field=""; x.res=(r && r.text)||"Done"; x.ref=(r && r.ref)||""; x.page=(r && r.page)||""; }
@@ -20140,6 +20208,28 @@ async function oaOk(id, f){
   touch(x); save(); render();
   if(x.status==="done" && r && r.undo!==false && !dialog.active) toast(x.res, {undo:()=>oaUndo(x.id, before)});
   if(x.status==="wait" && x.field){ const el=$("#oa_"+x.id+"_"+x.field.replace(/\W/g, "_")); if(el) el.focus(); }
+}
+/* this device's own name for the cards it approves */
+function oaDev(){ try{ let d=localStorage.getItem("ptOpsDev"); if(!d){ d=uid("dv"); localStorage.setItem("ptOpsDev", d); } return d; }catch(err){ return "dv-here"; } }
+/* the card's one-device hold on Firebase: "" when this device may go on (or the hold couldn't be checked, which is said), else why not */
+async function oaClaim(a, how){
+  if(how==="keep") return "";
+  try{ await oaCall({kind:"claim", id:a.id, dev:oaDev(), how:how==="take" ? "" : how}); oopsOk("assistant-claim"); return ""; }
+  catch(err){
+    const c=String((err && err.code)||"");
+    if(c==="claimed") return "claimed";
+    if(c==="busy-card") return "Another device is approving this card right now. Try again in a few minutes if it doesn’t finish there.";
+    if(how==="take") oops("assistant-claim", "Ops Assistant couldn’t check that no other device is approving the card, so it went ahead here.", err, null, {quiet:true});
+    return "";
+  }
+}
+/* the boxes the owner changed on a card before approving it: told to Claude with what was decided, so it uses them from then on */
+function oaFixed(a, v){
+  const out=[], t=a.kind==="cost" ? "cost" : a.type, F=OA_REC[t]||[], skip={file:1, fname:1, as:1, att:1, read:1};
+  Object.keys(v).forEach(k=>{ if(skip[k] || typeof v[k]==="object") return; const was=a.vals[k], now=v[k]; if(String(was==null ? "" : was).trim()===String(now==null ? "" : now).trim()) return;
+    const fd=F.find(x=>x[0]===k), label=fd ? fd[2] : ({to:"To", cc:"Cc", subject:"Subject", body:"Message", name:"Name", whose:"Goes with", sig:"Signature"}[k] || k);
+    out.push(k==="body" ? label+" was rewritten" : label+": “"+String(was==null ? "" : was).slice(0, 80)+"” → “"+String(now==null ? "" : now).slice(0, 80)+"”"); });
+  return out.slice(0, 12);
 }
 function oaNo(id){ const a=oaActById(id); if(!a || (a.status!=="wait" && a.status!=="fail")) return; a.status="cancel"; a.at=Date.now(); a.err=""; delete OA.edits[id]; touch(a); save(); render(); }
 /* Undo, right after: the app as it was, its conversations and cards as they are now (the card says Undone) */
@@ -20239,25 +20329,38 @@ async function oaApplyEmail(a, v){
   for(const x of (a.vals.att||[])){ const f=await oaAttFile(x); if(!f) return {err:"“"+x.name+"” isn’t on this device anymore: take it off, or attach it again."}; files.push(f); }
   if(mailOn()){
     const msg=mailCompose({to:to, cc:cc, subject:v.subject, body:v.body, files:files}, !!v.sig);
-    const r=await Promise.resolve().then(()=>DESK.gmail.send(msg)).catch(err=>({ok:false, error:"Couldn’t send it ("+String((err && err.message) || err).slice(0, 120)+")."}));
+    const r=await Promise.resolve().then(()=>oaGmail(msg)).catch(err=>({ok:false, error:"Couldn’t send it ("+String((err && err.message) || err).slice(0, 120)+")."}));
     if(!r || !r.ok) return {err:(r && r.error) || "Gmail didn’t send it. Try again."};
     mailSeen(all); mailSentKeep(all, msg.subject);
-    return {text:"Sent to "+all[0]+(all.length>1 ? " and "+(all.length-1)+" more" : "")+", from your Gmail", undo:false};
+    const dm=oaDpMark(a, v);
+    return {text:"Sent to "+all[0]+(all.length>1 ? " and "+(all.length-1)+" more" : "")+", from your Gmail"+(dm ? ". "+dm : ""), undo:false};
   }
   if(DESK && DESK.emailFile && !DESK.web){
     const r=await Promise.resolve().then(()=>DESK.emailFile({files:files, to:to.join(", "), subject:v.subject, body:v.body})).catch(err=>({ok:false, error:String((err && err.message) || err)}));
     if(!r || !r.ok) return {err:"Couldn’t open it in your email program"+(r && r.error ? " ("+String(r.error).slice(0, 100)+")" : "")+"."};
+    if((a.vals.dps||[]).length) a.dpWait=true;
     return {text:"Opened in your email program, ready to send", undo:false};
   }
   const tag=cc.length ? "&cc="+encodeURIComponent(cc.join(",")) : "", url="mailto:"+encodeURIComponent(to.join(","))+"?subject="+encodeURIComponent(v.subject)+tag+"&body="+encodeURIComponent(v.body);
   if(files.length){
     const fs=files.map(f=>new File([f.data], f.name, {type:f.mime||"application/octet-stream"}));
-    if(navigator.canShare && navigator.canShare({files:fs})){ try{ await navigator.share({files:fs, title:v.subject, text:v.body}); return {text:"Handed to your email app with "+plural(fs.length, "file")+": put in "+to.join(", ")+" there", undo:false}; }catch(err){ if(err && err.name==="AbortError") return {err:"Not sent: the share sheet was closed."}; } }
+    if(navigator.canShare && navigator.canShare({files:fs})){ try{ await navigator.share({files:fs, title:v.subject, text:v.body}); if((a.vals.dps||[]).length) a.dpWait=true; return {text:"Handed to your email app with "+plural(fs.length, "file")+": put in "+to.join(", ")+" there", undo:false}; }catch(err){ if(err && err.name==="AbortError") return {err:"Not sent: the share sheet was closed."}; } }
     return {err:"This device can’t attach files to an email from here. Take the files off, or send it from the desktop app."};
   }
   const x=document.createElement("a"); x.href=url; x.click();
+  if((a.vals.dps||[]).length) a.dpWait=true;
   return {text:"Opened in your email app, ready to send", undo:false};
 }
+/* an email card's email, from the Gmail connected on this computer (its own step, so the self-test can stand in for it: nothing goes out) */
+function oaGmail(msg){ return DESK.gmail.send(msg); }
+/* the disputes an email card is about, marked as sent (the dispute window's way): what's said on the card */
+function oaDpMark(a, v){
+  const ds=(a.vals.dps||[]).map(id=>S.disputes.find(d=>d.id===id)).filter(Boolean); if(!ds.length) return "";
+  dpMarkSent(ds, String(v.to||"").trim(), String(v.subject||"").trim(), String(v.body||"")); a.dpWait=false; MNC=null; save();
+  return niceList(ds.map(d=>d.ref))+" marked as sent, follow up "+fmtDay(ds[0].next, {month:"short", day:"numeric"});
+}
+/* sent from the email app: the card's own button marks them */
+function oaDpSent(id){ const a=oaActById(id); if(!a || !a.dpWait) return; const s=oaDpMark(a, a.vals); if(!s) return; a.res=(a.res||"")+". "+s; touch(a); save(); render(); toast(s); }
 async function oaAttFile(x){
   if(x.doc){ const d=docById(x.doc), b=d ? await docBlob(d) : null; return b ? {name:docFileName(d), mime:d.mime||b.type||"", data:new Uint8Array(await b.arrayBuffer())} : null; }
   const K=OA.keep.get(x.file); return K ? {name:K.name, mime:K.file.type||"", data:new Uint8Array(await K.file.arrayBuffer())} : null;
@@ -20411,9 +20514,12 @@ function oaCardHtml(a){
   if(!live){
     const res=a.status==="open" ? "Finish it in the window that opened." : a.status==="done" ? a.res||"Done" : a.status==="undone" ? "Done, then undone." : (a.res||"Nothing was done.");
     return '<div class="oa-card done st-'+a.status+'" id="oac_'+a.id+'">'+head+'<div class="oa-cres"><p>'+esc(res)+(a.at ? ' <span class="oa-when">'+esc(oaWhen(a.at))+'</span>' : '')+'</p>'
+      +(a.status==="done" && a.dpWait ? '<button type="button" class="btn sm primary" data-act="oa-dpsent" data-v="'+a.id+'">'+esc("I sent it: mark "+niceList((a.vals.dps||[]).map(id=>(S.disputes.find(d=>d.id===id)||{}).ref).filter(Boolean))+" as sent")+'</button>' : '')
       +(a.status==="done" && a.ref ? oaRefBtn(a.ref, "Open "+oaRefName(a.ref)) : '')+(a.status==="done" && OA_PAGES[a.page] ? '<button type="button" class="btn sm" data-act="oa-go" data-v="'+a.page+'">'+esc("Open "+OA_PAGES[a.page])+'</button>' : '')+'</div></div>';
   }
-  return '<form class="oa-card st-'+a.status+'" id="oac_'+a.id+'" data-oac="'+a.id+'" novalidate aria-label="'+esc(a.title)+'">'+head+'<div class="oa-cb">'+oaCardBody(a)+'</div>'
+  const gn=(a.guess||[]).filter(k=>!(OA.edits[a.id] && k in OA.edits[a.id])).length;
+  return '<form class="oa-card st-'+a.status+'" id="oac_'+a.id+'" data-oac="'+a.id+'" novalidate aria-label="'+esc(a.title)+'">'+head+'<div class="oa-cb">'
+    +(gn ? '<p class="oa-cnote oa-gnote">'+ic("info")+esc(gn===1 ? "The box marked Check was filled in by Ops Assistant, not from what you wrote. Make sure it’s right." : "The boxes marked Check were filled in by Ops Assistant, not from what you wrote. Make sure they’re right.")+'</p>' : '')+oaCardBody(a)+'</div>'
     +(a.err ? '<p class="oa-cerr" role="alert">'+ic("alert")+'<span>'+esc(a.err)+'</span></p>' : '')
     +'<div class="oa-cf"><button type="submit" class="btn primary">'+esc(a.status==="fail" ? "Try again" : oaOkWord(a))+'</button><button type="button" class="btn" data-act="oa-no" data-v="'+a.id+'">Cancel</button></div></form>';
 }
@@ -20437,7 +20543,7 @@ function oaBox(a, t, fd, was){
     inp='<select class="inp"'+at+'><option value="">'+esc(none)+'</option>'+os.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===sv ? ' selected' : '')+'>'+esc(o[1])+'</option>').join("")+'</select>';
   }
   else inp='<input class="inp'+(ex.upper ? ' oa-up' : '')+'"'+at+(k==="tel" ? ' type="tel"' : k==="email" ? ' type="email" spellcheck="false"' : '')+' autocomplete="off" value="'+esc(sv)+'">';
-  return '<label class="fld oa-fd'+(ex.w ? ' full' : '')+(ex.req && !sv ? ' miss' : '')+'" for="'+id+'"><span class="fl">'+esc(fd[2])+(ex.req ? ' <span class="req" aria-hidden="true">*</span>' : '')+'</span>'+inp
+  return '<label class="fld oa-fd'+(ex.w ? ' full' : '')+(ex.req && !sv ? ' miss' : '')+'" for="'+id+'"><span class="fl">'+esc(fd[2])+(ex.req ? ' <span class="req" aria-hidden="true">*</span>' : '')+oaChkTag(a, fd[0])+'</span>'+inp
     +(was!=null ? '<span class="fhelp oa-was">'+esc("Was "+(was || "empty"))+'</span>' : '')+'</label>';
 }
 function oaCardBody(a){
@@ -20448,8 +20554,10 @@ function oaCardBody(a){
   }
   if(a.kind==="email"){
     const v=k=>{ const x=oaCardVal(a, k); return x==null ? "" : String(x); }, id=k=>"oa_"+a.id+"_"+k, sg=sigCfg(), hasSig=sigHas(sg) || !!sigLogoSrc(sg);
-    return (a.miss && a.miss.length ? '<p class="oa-cnote">'+ic("info")+esc("No email address in the app for "+niceList(a.miss)+": type "+(a.miss.length===1 ? "it" : "them")+" in.")+'</p>' : '')
-      +'<label class="fld" for="'+id("to")+'"><span class="fl">To</span><input class="inp" id="'+id("to")+'" data-k="to" data-mail="1" autocomplete="off" spellcheck="false" value="'+esc(v("to"))+'" placeholder="Their email (more than one: commas between)"'+(a.field==="to" ? ' aria-invalid="true"' : '')+'></label>'
+    const dl=(a.vals.dps||[]).map(id=>S.disputes.find(d=>d.id===id)).filter(Boolean);
+    return (dl.length ? '<p class="oa-cnote oa-dpn">'+ic("info")+esc("About "+niceList(dl.map(d=>d.ref))+": once it’s sent, "+(dl.length>1 ? "they’re" : "it’s")+" marked as sent and the follow-up is set a week out.")+'</p>' : '')
+      +(a.miss && a.miss.length ? '<p class="oa-cnote">'+ic("info")+esc("No email address in the app for "+niceList(a.miss)+": type "+(a.miss.length===1 ? "it" : "them")+" in.")+'</p>' : '')
+      +'<label class="fld" for="'+id("to")+'"><span class="fl">To'+oaChkTag(a, "to")+'</span><input class="inp" id="'+id("to")+'" data-k="to" data-mail="1" autocomplete="off" spellcheck="false" value="'+esc(v("to"))+'" placeholder="Their email (more than one: commas between)"'+(a.field==="to" ? ' aria-invalid="true"' : '')+'></label>'
       +'<label class="fld" for="'+id("cc")+'"><span class="fl">Cc</span><input class="inp" id="'+id("cc")+'" data-k="cc" data-mail="1" autocomplete="off" spellcheck="false" value="'+esc(v("cc"))+'" placeholder="Anyone to copy in"></label>'
       +'<label class="fld" for="'+id("subject")+'"><span class="fl">Subject</span><input class="inp" id="'+id("subject")+'" data-k="subject" autocomplete="off" value="'+esc(v("subject"))+'"></label>'
       +'<label class="fld" for="'+id("body")+'"><span class="fl">Message</span><textarea class="inp oa-msg" id="'+id("body")+'" data-k="body" rows="8">'+esc(v("body"))+'</textarea></label>'
@@ -20511,6 +20619,30 @@ function oaEnter(){
   if(!oaOn()) return;
   if(OA.tab!=="history" && oaChatById(OA.chat)) window.scrollTo(0, document.documentElement.scrollHeight);
   setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches && !q.disabled) q.focus({preventScroll:true}); }, 0);
+}
+/* (2026-12-15, the audit's Phase 0; the owner: "What do you think is the estimate use") Settings › Ops Assistant: today's cost, the last 30
+   days' and the most a day may come to (what Anthropic charges for each answer, kept by the helper on Firebase; nothing said is kept) */
+const OAU={got:null, busy:false, err:""};
+function oaSetBody(){
+  const U=OAU.got, cap=U ? U.cap : 10, m=n=>"$"+(+n||0).toFixed(2), sum=U ? U.days.reduce((n, d)=>n+d.usd, 0) : 0, q=U ? U.days.reduce((n, d)=>n+d.q, 0) : 0;
+  if(!U && !OAU.busy && !OAU.err) setTimeout(oaUsageGet, 0);
+  return '<p>What Ops Assistant costs at Anthropic’s prices, from each answer it gives. Nothing you ask or it says is kept for this.</p>'
+    +(OAU.busy && !U ? '<p class="fhelp">Getting what it’s used…</p>' : OAU.err ? '<p class="fwarn">'+ic("alert")+esc(OAU.err)+'</p>' : '')
+    +(U ? '<ul class="oa-kv oa-use"><li><span>Today</span><b>'+m(U.today.usd)+(U.today.q ? ' · '+plural(U.today.q, "question") : '')+'</b></li><li><span>The last 30 days</span><b>'+m(sum)+(q ? ' · '+plural(q, "question") : '')+'</b></li>'
+      +'<li><span>A day on average, on days it was used</span><b>'+m(U.days.length ? sum/U.days.length : 0)+'</b></li></ul>' : '')
+    +'<label class="fld" for="setOaCap"><span class="fl">The most it may cost in a day</span><span class="oa-capw"><span class="money"><input id="setOaCap" class="inp" inputmode="numeric" maxlength="2" value="'+esc(String(cap))+'" aria-describedby="setOaCapH"></span>'
+    +'<button type="button" class="btn sm" data-act="oa-cap">Save</button></span><span class="fhelp" id="setOaCapH">From $1 to $50. When a day reaches it, Ops Assistant stops until the next day. A question usually costs 5 to 20 cents.</span></label>';
+}
+async function oaUsageGet(){
+  if(OAU.busy || !oaOn()) return; OAU.busy=true; OAU.err="";
+  try{ OAU.got=await oaCall({kind:"usage"}); oopsOk("assistant-usage"); }
+  catch(err){ OAU.err=String((err && err.code)||"")==="server 400" ? "Ops Assistant needs its update before it can say this." : oaWords(err); }
+  OAU.busy=false; if(VIEW==="settings") renderPage();
+}
+async function oaCapSave(){
+  const i=$("#setOaCap"), v=Math.round(num(i ? i.value : "")); if(!(v>=1 && v<=50)){ toast("Put in a whole dollar amount from 1 to 50."); if(i) i.focus(); return; }
+  try{ const j=await oaCall({kind:"cap", usd:v}); if(OAU.got) OAU.got.cap=j.cap; toast("Ops Assistant stops at $"+j.cap+" a day"); oopsOk("assistant-usage"); if(VIEW==="settings") renderPage(); }
+  catch(err){ oops("assistant-usage", "The daily limit couldn’t be saved: "+oaWords(err), err, null, {loud:true}); }
 }
 /* a briefing's or an answer's Open: the page */
 function oaGo(pg){
@@ -23809,6 +23941,15 @@ function rxMailText(items, follow){
   return {subject:subject, body:body};
 }
 /* o: {U} a statement's differences and disputes, {ds} disputes picked, {d} one dispute (a follow-up once it's sent) */
+/* disputes an email went out about: sent (from detected, review or ready), the day it first went, a follow-up a week out (a later one
+   stays), grouped when it's about more than one, and the email kept on each. The dispute email window's, and an Ops Assistant email card's
+   (2026-12-15) */
+function dpMarkSent(ds, to, sub, body){
+  const today=todayISO(), now=Date.now(), who=rcWho();
+  const grp=ds.length>1 ? (ds.find(d=>d.group) || {}).group || "g-"+rcHash(ds.map(d=>d.id).sort().join("|")) : "";
+  ds.forEach(d=>{ if(["detected","review","ready"].indexOf(d.status)>=0) d.status="sent"; if(!parseISO(d.sub)) d.sub=today; d.last=today; if(!parseISO(d.next) || d.next<=today) d.next=addDays(today, 7); if(grp && !d.group) d.group=grp;
+    d.log=(d.log||[]).concat([{at:now, by:who, t:"mail", sub:sub, to:to, text:"Subject: "+sub+"\n\n"+body}]); touch(d); });
+}
 function rxMailDialog(o){
   let items=[];
   if(o.U){ const R=rcCheck(o.U); R.rows.forEach(r=>{ if(r.side==="bank") return; if(r.dp){ if(dpLive(r.dp).open) items.push({d:r.dp, U:o.U, on:true}); } else if(r.v>1 && (r.st==="diff" || r.st==="maybe")) items.push({row:r, U:o.U, on:r.st==="diff"}); }); }
@@ -23839,11 +23980,9 @@ function rxMailDialog(o){
     onOk:f=>{
       const ck=[...f.querySelectorAll('input[name="it"]')], xs=ck.length ? ck.filter(c=>c.checked).map(c=>items[+c.value]) : items; if(!xs.length) return "Tick what it’s about.";
       const sub=f.elements.sub.value.trim(), body=f.elements.body.value, to=f.elements.to.value.trim(); if(!body.trim()) return "The email is empty.";
-      const before=snap(), today=todayISO(), now=Date.now(), who=rcWho(), ds=[], made=[];
+      const before=snap(), ds=[], made=[];
       xs.forEach(x=>{ let d=x.d; if(!d){ d=dpMake(x.U, x.row, "Opened when the email about it was written."); made.push(x.U); } ds.push(d); });
-      const grp=ds.length>1 ? (ds.find(d=>d.group) || {}).group || "g-"+rcHash(ds.map(d=>d.id).sort().join("|")) : "";
-      ds.forEach(d=>{ if(["detected","review","ready"].indexOf(d.status)>=0) d.status="sent"; if(!parseISO(d.sub)) d.sub=today; d.last=today; if(!parseISO(d.next) || d.next<=today) d.next=addDays(today, 7); if(grp && !d.group) d.group=grp;
-        d.log=(d.log||[]).concat([{at:now, by:who, t:"mail", sub:sub, to:to, text:"Subject: "+sub+"\n\n"+body}]); touch(d); });
+      dpMarkSent(ds, to, sub, body);
       MNC=null; made.forEach(U=>{ const U2=rcUnitByKey(U.key); if(U2) rcSnap(U2, "dispute"); }); save(); render();
       const sent=f.dataset.sent;
       return ()=>toast((sent ? "Sent to "+sent+" from your Gmail. " : "")+"Marked as sent: "+niceList(ds.map(d=>d.ref))+". Follow up "+rcD(ds[0].next)+".", {long:!!sent, undo:()=>restore(before)});
@@ -27047,6 +27186,8 @@ function onAct(el, ev){
     case "oa-sug": oaSend(v); break;
     case "oa-hist": OA.hist=v; renderPage(); break;
     case "oa-del": pmClose(false); oaDelChat(v); break;
+    case "oa-cap": oaCapSave(); break;
+    case "oa-dpsent": oaDpSent(v); break;
     case "oa-refresh": oaBrief(true); break;
     case "oa-go": oaGo(v); break;
     case "oa-new": oaNew(); break;
