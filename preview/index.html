@@ -478,18 +478,22 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 #page.oa-pg{padding-bottom:0}
 .oa-tabs{margin-bottom:14px}
 .navbtn.nav-assistant span{text-align:center;line-height:1.15}
-#page.st-drop .oa-box{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#page.st-drop .oa-pill{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .oa-off{padding:24px 0}
 .oa-off h2{font:700 18px var(--sans)}
-.oa-ws{display:grid;grid-template-columns:272px minmax(0,1fr);gap:30px;align-items:start}
-.oa-side{position:sticky;top:calc(var(--top-h, 64px) + 14px);max-height:calc(100vh - var(--top-h, 64px) - 28px);display:flex;flex-direction:column;min-height:0}
+.oa-ws{display:grid;grid-template-columns:280px minmax(0,1fr);gap:32px;align-items:start}
+.oa-right{min-width:0}
+/* the conversations: a column of their own color from under the top bar to the bottom, against the app's left bar */
+.oa-side{position:sticky;top:var(--top-h, 64px);height:calc(100vh - var(--top-h, 64px));margin:-20px 0 -48px calc(-1 * var(--gutter));padding:20px 14px 16px var(--gutter);display:flex;flex-direction:column;min-height:0;background:var(--oa-side);border-right:1px solid var(--border)}
 .oa-newc{width:100%;justify-content:center;min-height:42px}
 .oa-sh{margin:22px 6px 6px;font:700 18px/1.2 var(--sans);color:var(--text)}
 .oa-convs{list-style:none;margin:0;padding:0 0 12px;overflow:auto;min-height:0;flex:1 1 auto}
 .oa-cg{padding:12px 10px 4px;font:600 13px var(--sans);color:var(--text-muted)}
 .oa-cl{position:relative}
 .oa-cv{display:flex;flex-direction:column;gap:2px;width:100%;padding:9px 40px 9px 10px;border:0;border-radius:10px;background:none;color:var(--text);text-align:left;cursor:pointer}
-.oa-cv[aria-current="true"]{background:var(--accent-soft)}
+.oa-cv[aria-current="true"]{background:var(--accent);color:var(--on-accent)}
+.oa-cv[aria-current="true"] .oa-cvd,.oa-cv[aria-current="true"] .oa-cvd b{color:rgba(255,255,255,.86)}
+.oa-cv[aria-current="true"] + .pm .oa-cm{color:var(--on-accent)}
 .oa-cvt{overflow:hidden;font:500 14.5px/1.35 var(--sans);white-space:nowrap;text-overflow:ellipsis}
 .oa-cv[aria-current="true"] .oa-cvt{font-weight:600}
 .oa-cvd{font-size:12.5px;color:var(--text-muted)}
@@ -498,23 +502,48 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .oa-cm{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--text-muted);cursor:pointer;opacity:0}
 .oa-cm svg.i{width:17px;height:17px}
 .oa-cl:hover .oa-cm,.oa-cl:focus-within .oa-cm,.oa-cm[aria-expanded="true"],.oa-cv[aria-current="true"] + .pm .oa-cm{opacity:1}
-@media (hover:hover){ .oa-cv:hover{background:var(--surface-2)} .oa-cv[aria-current="true"]:hover{background:var(--accent-soft)} .oa-cm:hover{background:var(--surface-3);color:var(--text)} }
+@media (hover:hover){ .oa-cv:hover{background:var(--surface-3)} .oa-cv[aria-current="true"]:hover{background:var(--accent-strong)} .oa-cm:hover{background:var(--surface-3);color:var(--text)} }
 .oa-none{margin:14px 6px;font-size:14px;color:var(--text-dim)}
 .oa-main{display:flex;flex-direction:column;min-width:0;min-height:calc(100vh - var(--top-h, 64px) - 84px)}
-.oa-thread{display:flex;flex:1 1 auto;flex-direction:column;gap:22px;width:100%;max-width:800px;margin:0 auto;padding:4px 0 26px}
+/* (2026-12-14, the owner: "I need the conversation to look like iMessage. Bubbles for like texting. Use brand colors") the owner's words in
+   the brand's blue on the right, Ops Assistant's in a light bubble on the left, each with its tail; the time over each part of a conversation */
+/* (2026-12-14, the owner: "Also need a white background for the conversation") white while Ops Assistant is open; night keeps its dark */
+body.oa-on{background:var(--surface)}
+:root[data-theme="night"] body.oa-on{background:var(--bg)}
+.oa-ws{--oa-in:#E2E9F2;--oa-bg:var(--surface);--oa-side:var(--surface-2)}
+:root[data-theme="night"] .oa-ws{--oa-in:var(--surface-2);--oa-bg:var(--bg);--oa-side:var(--surface)}
+.oa-thread{display:flex;flex:1 1 auto;flex-direction:column;gap:14px;width:100%;max-width:800px;margin:0 auto;padding:4px 0 26px}
+.oa-ts{align-self:center;margin:8px 0 -4px;font-size:12.5px;color:var(--text-muted)}
+.oa-ts b{font-weight:600;color:var(--text-dim)}
 /* the owner's words on the right; its answers with its mark */
-.oa-u{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(620px, 86%)}
-.oa-q{padding:10px 15px;border-radius:18px 18px 6px 18px;background:var(--surface-2);color:var(--text);font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.oa-u{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:min(560px, 80%);margin-right:10px}
+.oa-q{position:relative;padding:8px 14px;border-radius:20px;background:var(--accent);color:var(--on-accent);font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.oa-q::before,.oa-q::after,.oa-a::before,.oa-a::after,.oa-typing::before,.oa-typing::after{content:"";position:absolute;bottom:0;height:20px}
+.oa-q::before{right:-8px;width:20px;background:var(--accent);border-bottom-left-radius:16px 14px}
+.oa-q::after{right:-10px;width:10px;background:var(--oa-bg);border-bottom-left-radius:10px}
+.oa-a::before,.oa-typing::before{left:-8px;width:20px;background:var(--oa-in);border-bottom-right-radius:16px 14px}
+.oa-a::after,.oa-typing::after{left:-10px;width:10px;background:var(--oa-bg);border-bottom-right-radius:10px}
+/* a briefing item it was asked about, over the owner's words */
+.oa-rq{display:flex;align-items:center;gap:6px;max-width:100%;padding:5px 12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);font-size:13.5px;line-height:1.35;color:var(--text-dim)}
+.oa-rq span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.oa-rq svg.i{flex:0 0 auto;width:15px;height:15px;color:var(--accent)}
 .oa-fls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .oa-fl{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13.5px;color:var(--text)}
 .oa-fl svg.i{flex:0 0 auto;width:16px;height:16px;color:var(--text-dim)}
 .oa-fln{max-width:240px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .oa-fl small{font-size:12.5px;color:var(--text-muted)}
-.oa-ans{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
-.oa-av{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong)}
-.oa-av svg.i{width:17px;height:17px}
-.oa-ab{display:flex;flex-direction:column;gap:14px;min-width:0;padding-top:4px}
-.oa-a{color:var(--text);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.oa-ans{display:flex;flex-direction:column;align-items:flex-start;margin-left:10px}
+.oa-ab{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;max-width:min(680px, 90%);min-width:0}
+.oa-ab > .oa-card,.oa-ab > .oa-bk,.oa-ab > .oa-unvn{align-self:stretch}
+/* while it answers: dots in its bubble, and what it's doing under them */
+.oa-typing{position:relative;display:inline-flex;align-items:center;gap:5px;padding:13px 16px;border-radius:20px;background:var(--oa-in)}
+.oa-typing i{width:8px;height:8px;border-radius:50%;background:var(--text-muted);animation:oaDot 1.2s ease-in-out infinite}
+.oa-typing i:nth-child(2){animation-delay:.15s}
+.oa-typing i:nth-child(3){animation-delay:.3s}
+@keyframes oaDot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion: reduce){.oa-typing i{animation:none;opacity:.6}}
+.oa-step{margin:0 0 0 4px;font-size:13px;color:var(--text-muted)}
+.oa-a{position:relative;max-width:100%;padding:8px 14px;border-radius:20px;background:var(--oa-in);color:var(--text);font-size:16px;line-height:1.45;overflow-wrap:anywhere}
 .oa-a p + p,.oa-a p + ul,.oa-a ul + p{margin-top:9px}
 .oa-a ul{margin:0;padding-left:20px;list-style:disc}
 .oa-a li + li{margin-top:3px}
@@ -541,7 +570,7 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .oa-mark svg.i{width:26px;height:26px}
 .oa-hello h2{margin:6px 0 0;font:700 24px/1.25 var(--sans);color:var(--text)}
 .oa-hello p{max-width:540px;font-size:15px;line-height:1.5;color:var(--text-dim)}
-.oa-brief{padding-top:14px;border-top:1px solid var(--border-soft)}
+.oa-brief{max-width:800px}
 .oa-bh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .oa-bh h3{margin:0;font:700 18px/1.3 var(--sans);color:var(--text)}
 .oa-bnew{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:36px}
@@ -550,22 +579,37 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .oa-list{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--border-soft)}
 .oa-it{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--border-soft)}
 .oa-it b{display:block;font:600 15px/1.35 var(--sans);color:var(--text)}
-.oa-it .btn{margin-top:9px;min-height:34px;font-size:13.5px}
-.oa-sugs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.oa-itb{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.oa-it .btn{min-height:34px;font-size:13.5px}
+.oa-sgw{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 8px 46px}
+.oa-sgl{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.oa-sgb{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid var(--border);border-radius:17px;background:var(--surface);color:var(--accent-strong);font:600 13.5px/1.2 var(--sans);cursor:pointer}
+.oa-sgb svg.i{width:15px;height:15px}
+.oa-sgb[aria-expanded="true"] svg.i:last-child{transform:rotate(180deg)}
+.oa-sgb[disabled]{opacity:.5;cursor:default}
 .oa-sug{min-height:40px;padding:8px 15px;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);font:500 14px/1.35 var(--sans);text-align:left;cursor:pointer}
 @media (hover:hover){ .oa-sug:hover{border-color:var(--accent);color:var(--accent-strong)} }
 /* the box, always at the bottom: files on it, Attach files beside it, Send */
-.oa-comp{position:sticky;bottom:0;z-index:5;width:100%;max-width:800px;margin:0 auto;padding:10px 0 14px;background:linear-gradient(to top, var(--bg) 72%, rgba(244,246,249,0))}
+.oa-comp{position:sticky;bottom:0;z-index:5;width:100%;max-width:800px;margin:0 auto;padding:10px 0 14px;background:linear-gradient(to top, var(--oa-bg) 72%, rgba(255,255,255,0))}
 :root[data-theme="night"] .oa-comp{background:linear-gradient(to top, var(--bg) 72%, rgba(8,22,49,0))}
-.oa-box{display:flex;flex-direction:column;gap:6px;padding:10px 10px 8px 14px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:0 10px 28px -16px rgba(var(--shade),.4)}
-.oa-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),0 10px 28px -16px rgba(var(--shade),.4)}
-.oa-ta{width:100%;min-height:24px;max-height:220px;padding:6px 2px 2px;border:0;outline:0;resize:none;overflow-y:hidden;background:none;color:var(--text);font:15px/1.5 var(--sans)}
+.oa-inrow{display:flex;align-items:flex-end;gap:8px}
+.oa-plus{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;margin-bottom:3px;border:0;border-radius:50%;background:var(--surface-2);color:var(--text-dim);cursor:pointer}
+.oa-plus:hover{background:var(--surface-3);color:var(--text)}
+.oa-plus svg.i{width:20px;height:20px}
+.oa-plus[disabled],.oa-send[disabled]{opacity:.5;cursor:default}
+.oa-pill{flex:1 1 auto;display:flex;align-items:flex-end;gap:6px;min-width:0;padding:4px 4px 4px 16px;border:1px solid var(--border);border-radius:22px;background:var(--surface);box-shadow:0 8px 24px -16px rgba(var(--shade),.4)}
+.oa-pill:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.oa-ta{flex:1 1 auto;width:100%;min-height:24px;max-height:220px;padding:7px 0;border:0;outline:0;resize:none;overflow-y:hidden;background:none;color:var(--text);font:16px/1.45 var(--sans)}
 .oa-ta[disabled]{opacity:.55}
-.oa-bar{display:flex;align-items:center;gap:8px}
-.oa-att{min-height:36px}
-.oa-hint{flex:1 1 auto;padding-right:6px;font-size:12.5px;color:var(--text-muted);text-align:right}
-.oa-send{flex:0 0 auto;width:40px;min-height:40px;margin-left:auto;border-radius:12px}
-.oa-chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
+.oa-send{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.oa-send:hover{background:var(--accent-strong)}
+.oa-send svg.i{width:18px;height:18px}
+/* a briefing item being asked about, over the box */
+.oa-qt{display:flex;align-items:center;gap:8px;margin:0 0 8px 46px;padding:6px 6px 6px 12px;border-left:3px solid var(--accent);border-radius:10px;background:var(--surface-2)}
+.oa-qtb{display:flex;flex:1 1 auto;flex-direction:column;min-width:0}
+.oa-qtb small{font-size:12.5px;color:var(--text-muted)}
+.oa-qtb b{overflow:hidden;font:600 14px/1.35 var(--sans);color:var(--text);white-space:nowrap;text-overflow:ellipsis}
+.oa-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px 46px}
 .oa-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 4px 4px 10px;border-radius:10px;background:var(--surface-2);font-size:13.5px;color:var(--text)}
 .oa-chip svg.i{flex:0 0 auto;width:16px;height:16px;color:var(--text-dim)}
 .oa-chn{max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -668,9 +712,12 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
   .rail .navbtn.nav-assistant{display:none}
   .oa-tabs{margin-bottom:10px}
   .oa-ws{display:block}
-  .oa-side{display:none;position:static;max-height:none}
+  .oa-side{display:none;position:static;height:auto;max-height:none;margin:0;padding:0;background:none;border:0}
   .oa-ws.list-on .oa-side{display:flex}
-  .oa-ws.list-on .oa-main{display:none}
+  .oa-ws.list-on .oa-right{display:none}
+  .oa-tabs .ptab > svg.i{display:none}
+  .oa-tabs .ptab{flex:1 1 auto;justify-content:center}
+  .oa-sgb{min-height:40px}
   .oa-mrow.phone-only{display:flex;gap:8px;margin-bottom:12px}
   .oa-mrow .btn{min-height:42px}
   .oa-mrow .btn:first-child{flex:1 1 auto;justify-content:flex-start;min-width:0;overflow:hidden;white-space:nowrap}
@@ -679,16 +726,15 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
   .oa-cm{width:42px;height:42px;opacity:1}
   .oa-main{min-height:calc(100dvh - var(--top-h, 64px) - 190px - env(safe-area-inset-bottom))}
   .oa-thread{gap:18px;padding-bottom:16px}
-  .oa-u{max-width:92%}
-  .oa-ans{grid-template-columns:minmax(0,1fr)}
-  .oa-av{display:none}
+  .oa-u{max-width:85%}
+  .oa-ab{max-width:94%}
   .oa-hello{padding-top:10px}
   .oa-hello h2{font-size:21px}
-  .oa-comp{bottom:calc(76px + env(safe-area-inset-bottom));margin:0 -12px;padding:8px 12px;background:var(--bg)}
+  .oa-comp{bottom:calc(76px + env(safe-area-inset-bottom));margin:0 -12px;padding:8px 12px;background:var(--oa-bg)}
   .oa-ta{font-size:16px}
   .oa-fine{display:none}
-  .oa-att{min-height:42px}
-  .oa-send{width:44px;min-height:44px}
+  .oa-plus{width:40px;height:40px;margin-bottom:2px}
+  .oa-send{width:36px;height:36px}
   .oa-chx{width:36px;height:36px}
   .oa-grid{grid-template-columns:minmax(0,1fr)}
   .oa-cf .btn{flex:1 1 0;min-height:44px}
@@ -4450,6 +4496,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.77.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Ops Assistant looks like texting now: your messages in blue bubbles on the right, its answers on the left, on a white background, with your conversations down the side. Today's briefing has its own tab, and each thing in it has Ask about this. Suggested questions sit under one Suggestions button and are about what's happening today."
+    ]
+  },
+  {
     "version": "1.76.0",
     "date": "2026-12-14",
     "notes": [
@@ -7995,7 +8048,7 @@ function renderPage(){
   const p=$("#page");
   if(FP && p.contains(FP.sel)) fpClose(false);
   const t=TAB_TYPE[VIEW];
-  p.classList.toggle("oa-pg", VIEW==="assistant");
+  p.classList.toggle("oa-pg", VIEW==="assistant"); document.body.classList.toggle("oa-on", VIEW==="assistant");
   p.innerHTML = VIEW==="ops" ? vOps() : VIEW==="assistant" ? vAssistant() : trailersOn() ? vTrucksTabs()+vTrailers() : hiringOn() ? vDriversTabs()+vRecruit() : contactsOn() ? vDriversTabs()+vContacts() : t ? (t==="truck" ? vTrucksTabs() : t==="driver" ? vDriversTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : setFoldWrap(vSettings());
   markMixed(p); fpEnhance(p);
   /* (the Ops Assistant page) an email card's To and Cc suggest as you type */
@@ -19827,7 +19880,8 @@ async function oaBrief(fresh){
   OA.busyB=true; OA.errB=""; oaDraw();
   try{
     const j=await oaCall({kind:"brief", facts:oaFacts()});
-    OA.brief={day:todayISO(), at:Date.now(), items:(j.items||[]).map(o=>({title:String(o.title||""), detail:String(o.detail||""), tone:String(o.tone||"blue"), page:String(o.page||"none")}))};
+    OA.brief={day:todayISO(), at:Date.now(), items:(j.items||[]).map(o=>({title:String(o.title||""), detail:String(o.detail||""), tone:String(o.tone||"blue"), page:String(o.page||"none")})),
+      asks:(Array.isArray(j.asks) ? j.asks : []).map(s=>String(s||"").trim().slice(0, 90)).filter(Boolean).slice(0, 4)};
     try{ localStorage.setItem(oaKey(), JSON.stringify(OA.brief)); }catch(err){}
     oopsOk("assistant");
   }catch(err){ OA.errB=oaWords(err); oops("assistant", OA.errB, err, null, {quiet:VIEW==="assistant"}); }
@@ -19848,17 +19902,38 @@ async function oaBrief(fresh){
    another device starts again from its words); what the owner decided on its cards since is said first, then what the app read in any files
    attached, then the question. Claude asks for lookups and tools the app runs, up to 10 rounds. If it can't be answered, what this question
    added is taken back off, and the question and its files go back in the box */
+/* (2026-12-14, the owner: "those issues that arise need to be able to be pulled into the convo and be asked about quickly") a briefing item
+   over the box to ask about: the words written with it, or none for what's going on and what to do */
+const OA_ASKIT="What’s going on with this, and what should I do about it?";
+/* asked from the Briefing tab: in a new conversation unless the open one hasn't started */
+function oaAskIt(i){ const o=OA.brief && OA.brief.items[i]; if(!o || OA.busyQ) return; const c=oaChatById(OA.chat);
+  if(c && c.turns.length){ OA.chat=""; OA.msgs=null; OA.err=""; OA.files=[]; OA.draft=""; }
+  OA.quote={title:String(o.title||""), detail:String(o.detail||""), page:o.page||""}; OA.tab="chat"; OA.list=false; OA.sugOpen=false; render(); const q=$("#oaQ"); if(q) q.focus(); }
+/* (2026-12-14, the owner: "make sure those prompts make sense for what's been happening. Needs to be current") what to ask now: the questions
+   today's briefing gives; until it has some, ones the app's own numbers call for */
+function oaSugsNow(){
+  const B=OA.brief; if(B && B.day===todayISO() && (B.asks||[]).length) return B.asks.slice(0, 4);
+  const out=[], td=todayISO(), P=payPlan();
+  if(P){ const nx=nextPayday(td); out.push("Will the bank cover driver pay "+(nx===td ? "today" : "on "+fmtDay(nx, {weekday:"long"}))+"?"); }
+  const dps=S.disputes.filter(d=>dpLive(d).open); if(dps.length) out.push(dps.length===1 ? "Where does dispute "+dps[0].ref+" stand?" : "Where do my "+dps.length+" open disputes stand?");
+  const un=opsWeekRows(mondayOf(td)).all.filter(x=>x.iso<td && !x.st).length; if(un) out.push(un===1 ? "Which day this week still needs marking?" : "Which "+un+" days this week still need marking?");
+  const rd=S.applicants.filter(a=>apIsOpen(a) && apHit("docsin", a)).length; if(rd) out.push(rd===1 ? "Is the applicant who sent everything ready for Lead?" : "Which of the "+rd+" applicants who sent everything should move to Lead?");
+  out.push("How did last week go?");
+  return out.slice(0, 4);
+}
+function oaQuoteSaid(q){ return "About this in today’s briefing: “"+q.title+"”"+(q.detail ? " ("+q.detail+")" : "")+"."; }
 async function oaSend(text, opt){
-  opt=opt||{}; text=String(text||"").trim(); const files=opt.cont ? [] : OA.files.slice(), cont=opt.cont||null;
-  if((!text && !files.length && !cont) || OA.busyQ || !oaOn()) return;
+  opt=opt||{}; text=String(text||"").trim(); const files=opt.cont ? [] : OA.files.slice(), cont=opt.cont||null, quote=cont ? null : OA.quote||null, typed=text;
+  if((!text && !files.length && !cont && !quote) || OA.busyQ || !oaOn()) return;
+  if(quote && !text && !files.length) text=OA_ASKIT;
   let c=oaChatById(OA.chat), made=false;
-  if(!c){ const t=Date.now(); c={id:uid("ai"), title:oaTitleOf(text, files), created:t, updated:t, turns:[]}; S.aichats.push(c); OA.chat=c.id; OA.msgs=[]; made=true; }
+  if(!c){ const t=Date.now(); c={id:uid("ai"), title:quote ? quote.title.slice(0, 80) : oaTitleOf(text, files), created:t, updated:t, turns:[]}; S.aichats.push(c); OA.chat=c.id; OA.msgs=[]; made=true; }
   if(!OA.msgs) OA.msgs=oaMsgsLoad(c.id) || oaRebuild(c);
   const at0=c.turns.length;
   if(OA.msgs.length && JSON.stringify(OA.msgs).length>400000){ OA.msgs=[]; c.turns.push({id:uid("t"), role:"note", text:"This conversation got long, so Ops Assistant starts again from here with fresh numbers.", at:Date.now()}); }
-  const turn=Object.assign({id:uid("t"), role:"user", text:text, at:Date.now(), files:files.map(f=>({k:f.k, name:f.name, size:f.size}))}, cont ? {auto:cont.title} : {});
+  const turn=Object.assign({id:uid("t"), role:"user", text:text, at:Date.now(), files:files.map(f=>({k:f.k, name:f.name, size:f.size}))}, cont ? {auto:cont.title} : {}, quote ? {quote:{title:quote.title, detail:quote.detail}} : {});
   c.turns.push(turn); c.updated=Date.now(); touch(c);
-  if(!cont){ OA.files=[]; OA.draft=""; } OA.busyQ=true; OA.err=""; OA.step=files.length ? "Reading the files…" : ""; OA.cur={chat:c.id, blocks:[], acts:[], pages:[], files:files}; OA.scroll=true;
+  if(!cont){ OA.files=[]; OA.draft=""; OA.quote=null; } OA.busyQ=true; OA.err=""; OA.step=files.length ? "Reading the files…" : ""; OA.cur={chat:c.id, blocks:[], acts:[], pages:[], files:files}; OA.scroll=true;
   save(); oaDraw("");
   const start=OA.msgs.length, acts0=new Set(S.aiacts.map(a=>a.id));
   try{
@@ -19879,7 +19954,7 @@ async function oaSend(text, opt){
     const pa=c.turns.slice(0, -1).reverse().find(x=>x.role==="assistant"), tellU=pa && (pa.unv||[]).length && !pa.unvTold ? pa : null;
     if(tellU) content.push({type:"text", text:"In your last answer the app couldn’t find these amounts in its numbers or your calculations: "+tellU.unv.join(", ")+". Give amounts only from the app’s numbers, or work them out with calculate."});
     if(turn.facts) content.push({type:"text", text:turn.facts});
-    content.push({type:"text", text:cont ? "(The owner approved “"+cont.title+"”: "+(cont.res||"done")+". Go on with what you said comes next: "+cont.then+")" : text || "(No words: just the files.)"});
+    content.push({type:"text", text:cont ? "(The owner approved “"+cont.title+"”: "+(cont.res||"done")+". Go on with what you said comes next: "+cont.then+")" : (quote ? oaQuoteSaid(quote)+"\n\n" : "")+(text || "(No words: just the files.)")});
     OA.msgs.push({role:"user", content:content});
     OA.step=""; oaDraw();
     let done=false, said="", cut=false;
@@ -19906,8 +19981,8 @@ async function oaSend(text, opt){
   }catch(err){
     OA.msgs.splice(start); c.turns.splice(at0); S.aiacts=S.aiacts.filter(a=>acts0.has(a.id));
     if(made && !c.turns.length){ S.aichats=S.aichats.filter(x=>x!==c); OA.chat=""; OA.msgs=null; } else touch(c);
-    if(!cont) OA.files=files; OA.err=oaWords(err); oops("assistant", OA.err, err, null, {quiet:VIEW==="assistant"});
-    OA.busyQ=false; OA.step=""; OA.cur=null; save(); oaDraw(cont ? OA.draft : text); return;
+    if(!cont){ OA.files=files; if(quote) OA.quote=quote; } OA.err=oaWords(err); oops("assistant", OA.err, err, null, {quiet:VIEW==="assistant"});
+    OA.busyQ=false; OA.step=""; OA.cur=null; save(); oaDraw(cont ? OA.draft : typed); return;
   }
   OA.busyQ=false; OA.step=""; OA.cur=null; OA.scroll=true; oaDraw();
 }
@@ -19939,7 +20014,7 @@ function oaMsgsKeep(id, msgs){ try{ localStorage.setItem(oaMsgsKey(), JSON.strin
 function oaRebuild(c){
   const out=[];
   (c.turns||[]).forEach(t=>{
-    if(t.role==="user"){ const tx=t.auto ? "(The owner approved “"+t.auto+"”. Go on with what comes next.)" : [t.facts||"", t.text || "(No words: just the files.)"].filter(Boolean).join("\n\n"), last=out[out.length-1];
+    if(t.role==="user"){ const tx=t.auto ? "(The owner approved “"+t.auto+"”. Go on with what comes next.)" : [t.facts||"", t.quote ? oaQuoteSaid(t.quote) : "", t.text || "(No words: just the files.)"].filter(Boolean).join("\n\n"), last=out[out.length-1];
       if(last && last.role==="user") last.content.push({type:"text", text:tx}); else out.push({role:"user", content:[{type:"text", text:tx}]}); }
     else if(t.role==="assistant" && out.length && out[out.length-1].role==="user"){
       const cards=(t.acts||[]).map(oaActById).filter(Boolean).map(a=>"(A card: “"+a.title+"”.)");
@@ -19965,10 +20040,10 @@ function oaNews(c){
 function oaStSaid(a){ const rf=(a.rres||[]).filter(x=>!x.ok); return a.status==="done" ? "approved and done"+(a.res ? " ("+a.res+")" : "")+(rf.length ? "; these rows didn’t go through: "+rf.slice(0, 10).map(x=>"row "+(x.i+1)+": "+x.text).join("; ") : "") : a.status==="cancel" ? "canceled by the owner"+(a.res ? " ("+a.res+")" : "") : a.status==="undone" ? "done, then undone by the owner"
   : a.status==="fail" ? "approved, but it didn’t work: "+(a.err||"") : a.status==="open" ? "open in its own window, not finished yet" : "still waiting for the owner"; }
 const OA_ST={wait:["Waiting for you", "b"], open:["In its window", "a"], done:["Done", "g"], fail:["Didn’t work", "r"], cancel:["Canceled", "n"], undone:["Undone", "n"]};
-function oaNew(){ if(OA.busyQ) return; OA.chat=""; OA.msgs=null; OA.err=""; OA.files=[]; OA.tab="chat"; OA.list=false; OA.draft=""; if(VIEW!=="assistant") go("assistant"); else { renderPage(); window.scrollTo(0, 0); } setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches) q.focus(); }, 0); if(!OA.brief || OA.brief.day!==todayISO()) oaBrief(false); }
+function oaNew(){ if(OA.busyQ) return; OA.chat=""; OA.msgs=null; OA.err=""; OA.files=[]; OA.quote=null; OA.tab="chat"; OA.list=false; OA.draft=""; if(VIEW!=="assistant") go("assistant"); else { renderPage(); window.scrollTo(0, 0); } setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches) q.focus(); }, 0); if(!OA.brief || OA.brief.day!==todayISO()) oaBrief(false); }
 function oaOpenChat(id, card){
   if(OA.busyQ && id!==OA.chat){ toast("Ops Assistant is still answering. Open it when it’s done."); return; }
-  if(id!==OA.chat){ OA.chat=id; OA.msgs=null; OA.err=""; OA.files=[]; OA.draft=""; }
+  if(id!==OA.chat){ OA.chat=id; OA.msgs=null; OA.err=""; OA.files=[]; OA.draft=""; OA.quote=null; }
   OA.tab="chat"; OA.list=false;
   if(VIEW!=="assistant") go("assistant"); else renderPage();
   setTimeout(()=>{ const el=card ? $("#oac_"+card) : null; if(el) el.scrollIntoView({block:"center"}); else window.scrollTo(0, document.documentElement.scrollHeight); }, 30);
@@ -20918,24 +20993,27 @@ async function oaApplyWork(a, v){
   return {text:res.length===1 ? res[0].text : plural(okN, "row")+" done"+(fail.length ? ", "+fail.length+" didn’t go through" : ""), page:W.page||""};
 }
 /* ---- the page ---- */
-const OA_SUGS=["What needs my attention this week?", "How did last week go? Show me the breakdown.", "Chart our profit for the last 8 weeks", "Which truck cost the most this month?"];
 function vAssistant(){
   if(!oaOn()) return '<div class="oa-off"><h2>Ops Assistant</h2><p>Ops Assistant isn’t on for this account.</p></div>';
   /* a card whose window closed with the app (it was open when the app was): waiting again, with a word */
   S.aiacts.forEach(a=>{ if(a.status==="open" && !OA.watch[a.id]){ a.status="wait"; a.err="Its window closed before it finished. Check that page before adding it again."; touch(a); } });
-  const n=S.aiacts.filter(a=>a.status==="wait" || a.status==="open").length;
-  const tab=(v, label, icon, extra)=>'<button type="button" class="ptab" data-act="oa-tab" data-v="'+v+'" aria-pressed="'+((OA.tab==="history")===(v==="history"))+'">'+ic(icon)+label+(extra || "")+'</button>';
-  if(OA.tab!=="history" && !oaChatById(OA.chat) && (!OA.brief || OA.brief.day!==todayISO()) && !OA.busyB && !OA.errB) setTimeout(()=>oaBrief(false), 0);
-  return '<div class="oa-page"><div class="ptabs oa-tabs" role="group" aria-label="Ops Assistant">'+tab("chat", "Conversation", "chat")+tab("history", "Action history", "clock", n ? ' <span class="tcnt">'+n+' waiting</span>' : '')+'</div>'
-    +(OA.tab==="history" ? oaHistHtml() : oaWsHtml())+'</div>';
+  const n=S.aiacts.filter(a=>a.status==="wait" || a.status==="open").length, cur=oaTabNow(), B=OA.brief, nb=B && B.day===todayISO() ? B.items.length : 0;
+  const tab=(v, label, icon, extra)=>'<button type="button" class="ptab" data-act="oa-tab" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+ic(icon)+label+(extra || "")+'</button>';
+  if((cur==="brief" || (cur==="chat" && !oaChatById(OA.chat))) && (!B || B.day!==todayISO()) && !OA.busyB && !OA.errB) setTimeout(()=>oaBrief(false), 0);
+  /* (2026-12-14, the owner: "The conversation history side bar needs to be a different color", "the daily briefing please put it somewhere
+     else") the conversations down the left in their own color on every tab; the briefing a tab of its own */
+  return '<div class="oa-page"><div class="oa-ws'+(OA.list ? ' list-on' : '')+'"><aside class="oa-side" aria-label="Conversations">'+oaSideHtml()+'</aside>'
+    +'<div class="oa-right"><div class="ptabs oa-tabs" role="group" aria-label="Ops Assistant">'+tab("chat", "Conversation", "chat")+tab("brief", "Briefing", "sun", nb ? ' <span class="tcnt">'+nb+'</span>' : '')
+    +tab("history", '<span class="wide-only">Action history</span><span class="phone-only">History</span>', "clock", n ? ' <span class="tcnt">'+n+' waiting</span>' : '')+'</div>'
+    +(cur==="history" ? oaHistHtml() : cur==="brief" ? oaBriefHtml() : oaWsHtml())+'</div></div></div>';
 }
+function oaTabNow(){ return OA.tab==="history" || OA.tab==="brief" ? OA.tab : "chat"; }
 function oaWsHtml(){
   const c=oaChatById(OA.chat);
-  return '<div class="oa-ws'+(OA.list ? ' list-on' : '')+'"><aside class="oa-side" aria-label="Conversations">'+oaSideHtml()+'</aside>'
-    +'<section class="oa-main" aria-label="Conversation">'
+  return '<section class="oa-main" aria-label="Conversation">'
     +'<div class="oa-mrow phone-only"><button type="button" class="btn sm" data-act="oa-list" aria-expanded="'+OA.list+'">'+ic("chat")+(c ? esc(c.title.length>26 ? c.title.slice(0, 24)+"…" : c.title) : "Conversations")+ic("chevD")+'</button>'
     +'<button type="button" class="btn sm" data-act="oa-new">'+ic("plus")+'New</button></div>'
-    +'<div class="oa-thread" id="oaThread" aria-live="polite">'+oaThreadHtml()+'</div>'+oaComposerHtml()+'</section></div>';
+    +'<div class="oa-thread" id="oaThread" aria-live="polite">'+oaThreadHtml()+'</div>'+oaComposerHtml()+'</section>';
 }
 function oaSideHtml(){
   const cs=oaChats(), t=todayISO(), grp=c=>{ const d=isoOf(new Date(c.updated||c.created)); return d===t ? "Today" : d===addDays(t, -1) ? "Yesterday" : d>=addDays(t, -7) ? "This week" : "Earlier"; };
@@ -20950,47 +21028,57 @@ function oaSideHtml(){
   return h+'</ul>';
 }
 function oaThreadHtml(){
-  const c=oaChatById(OA.chat), busy=OA.busyQ ? '<div class="oa-ans"><span class="oa-av" aria-hidden="true">'+ic("sparkle")+'</span><div class="oa-ab"><div class="oa-wait" role="status"><span class="gate-spin" aria-hidden="true"></span>'+esc(OA.step || "Thinking…")+'</div></div></div>' : '';
+  const c=oaChatById(OA.chat), busy=OA.busyQ ? '<div class="oa-ans"><div class="oa-ab"><div class="oa-typing" role="status" aria-label="Ops Assistant is answering"><i></i><i></i><i></i></div>'+(OA.step ? '<p class="oa-step">'+esc(OA.step)+'</p>' : '')+'</div></div>' : '';
   const err=OA.err ? '<p class="oa-err" role="alert">'+ic("alert")+'<span>'+esc(OA.err)+'</span></p>' : '';
   if(!c || !c.turns.length) return oaEmptyHtml()+busy+err;
-  return c.turns.map(oaTurnHtml).join("")+busy+err;
+  let last=0; return c.turns.map(t=>{ const at=+t.at||0, s=at && (!last || at-last>15*60000) ? '<p class="oa-ts">'+oaStamp(at)+'</p>' : ''; if(at) last=at; return s+oaTurnHtml(t); }).join("")+busy+err;
 }
+/* the time over a part of the conversation, as a phone's messages say it: "Today 2:13 PM", "Yesterday 9:05 AM", "Monday 4:10 PM", "Thu, Dec 3 at 4:10 PM" */
+function oaStamp(at){ const d=new Date(at), iso=isoOf(d), td=todayISO(), tm=ckTime(at);
+  const day=iso===td ? "Today" : iso===addDays(td, -1) ? "Yesterday" : iso>addDays(td, -7) ? d.toLocaleDateString("en-US", {weekday:"long"}) : fmtDay(iso, {weekday:"short", month:"short", day:"numeric"});
+  return '<b>'+esc(day)+'</b> '+esc((iso>addDays(td, -7) ? "" : "at ")+tm); }
 function oaEmptyHtml(){
-  const B=OA.brief, hr=new Date().getHours(), first=oaFirst(), hi=(hr<12 ? "Good morning" : hr<17 ? "Good afternoon" : "Good evening")+(first ? ", "+first : "")+".";
-  const TONE={red:["r", "alert"], amber:["a", "clock"], blue:["b", "info"], green:["g", "checkCircle"]};
-  const items=B ? B.items.map(o=>{ const tn=TONE[o.tone]||TONE.blue;
-    return '<li class="oa-it"><span class="nb-ic '+tn[0]+'" aria-hidden="true">'+ic(tn[1])+'</span><div class="nb-t"><b>'+esc(o.title)+'</b>'+(o.detail ? '<p>'+esc(o.detail)+'</p>' : '')
-      +(OA_PAGES[o.page] ? '<button type="button" class="btn sm" data-act="oa-go" data-v="'+o.page+'">'+esc("Open "+OA_PAGES[o.page])+'</button>' : '')+'</div></li>'; }).join("") : "";
+  const hr=new Date().getHours(), first=oaFirst(), hi=(hr<12 ? "Good morning" : hr<17 ? "Good afternoon" : "Good evening")+(first ? ", "+first : "")+".";
   return '<div class="oa-hello"><span class="oa-mark" aria-hidden="true">'+ic("sparkle")+'</span><h2>'+esc(hi)+'</h2>'
-    +'<p>Ask about the business, attach a statement, a bank file or a receipt, or tell me what to add or change. Nothing changes or goes out until you approve it.</p></div>'
-    +'<section class="oa-brief" aria-label="Today’s briefing"><div class="oa-bh"><h3>Today’s briefing</h3>'+(B ? '<span class="oa-when">'+esc("Made at "+ckTime(B.at)+" from the app’s numbers")+'</span>' : '')
+    +'<p>Ask about the business, attach a statement, a bank file or a receipt, or tell me what to add or change. Nothing changes or goes out until you approve it.</p></div>';
+}
+/* today's briefing, on its own tab: each thing with its page and Ask about this */
+function oaBriefHtml(){
+  const B=OA.brief, TONE={red:["r", "alert"], amber:["a", "clock"], blue:["b", "info"], green:["g", "checkCircle"]};
+  const items=B ? B.items.map((o, i)=>{ const tn=TONE[o.tone]||TONE.blue;
+    return '<li class="oa-it"><span class="nb-ic '+tn[0]+'" aria-hidden="true">'+ic(tn[1])+'</span><div class="nb-t"><b>'+esc(o.title)+'</b>'+(o.detail ? '<p>'+esc(o.detail)+'</p>' : '')
+      +'<div class="oa-itb">'+(OA_PAGES[o.page] ? '<button type="button" class="btn sm" data-act="oa-go" data-v="'+o.page+'">'+esc("Open "+OA_PAGES[o.page])+'</button>' : '')
+      +'<button type="button" class="btn sm" data-act="oa-askit" data-v="'+i+'"'+(OA.busyQ ? ' disabled' : '')+'>'+ic("chat")+'Ask about this</button></div></div></li>'; }).join("") : "";
+  return '<section class="oa-brief" aria-label="Today’s briefing"><div class="oa-bh"><h3>Today’s briefing</h3>'+(B ? '<span class="oa-when">'+esc("Made at "+ckTime(B.at)+" from the app’s numbers")+'</span>' : '')
     +'<button type="button" class="linkbtn oa-bnew" data-act="oa-refresh"'+(OA.busyB ? ' disabled' : '')+'>'+ic("refresh")+'Get a new one</button></div>'
-    +(OA.busyB ? '<div class="oa-load" role="status"><span class="gate-spin" aria-hidden="true"></span>Looking over the business…</div>' : B ? '<ul class="oa-list">'+items+'</ul>' : OA.errB ? '<p class="oa-err" role="alert">'+ic("alert")+'<span>'+esc(OA.errB)+'</span></p>' : '')+'</section>'
-    +'<div class="oa-sugs" role="group" aria-label="Try asking">'+OA_SUGS.map(s=>'<button type="button" class="oa-sug" data-act="oa-sug" data-v="'+esc(s)+'">'+esc(s)+'</button>').join("")+'</div>';
+    +(OA.busyB ? '<div class="oa-load" role="status"><span class="gate-spin" aria-hidden="true"></span>Looking over the business…</div>' : B ? '<ul class="oa-list">'+items+'</ul>' : OA.errB ? '<p class="oa-err" role="alert">'+ic("alert")+'<span>'+esc(OA.errB)+'</span></p>' : '')+'</section>';
 }
 function oaTurnHtml(t){
   if(t.role==="note") return '<p class="oa-tn">'+esc(t.text)+'</p>';
   if(t.role==="user" && t.auto) return '<p class="oa-tn oa-auto">'+ic("sparkle")+esc("Going on after you approved “"+t.auto+"”")+'</p>';
-  if(t.role==="user") return '<div class="oa-u">'+(t.text ? '<div class="oa-q">'+esc(t.text)+'</div>' : '')
+  if(t.role==="user") return '<div class="oa-u">'+(t.quote ? '<div class="oa-rq">'+ic("chat")+'<span>'+esc(t.quote.title)+'</span></div>' : '')+(t.text ? '<div class="oa-q">'+esc(t.text)+'</div>' : '')
     +((t.files||[]).length ? '<div class="oa-fls">'+t.files.map(f=>'<span class="oa-fl">'+ic(oaFileIcon(f.name))+'<span class="oa-fln">'+esc(f.name)+'</span>'+(f.label ? '<small>'+esc(f.label)+'</small>' : '')+'</span>').join("")+'</div>' : '')+'</div>';
   const acts=(t.acts||[]).map(oaActById).filter(Boolean), pgs=(t.pages||[]).filter(pg=>OA_PAGES[pg]);
-  return '<div class="oa-ans"><span class="oa-av" aria-hidden="true">'+ic("sparkle")+'</span><div class="oa-ab">'
+  return '<div class="oa-ans"><div class="oa-ab">'
     +(t.text ? '<div class="oa-a">'+oaHtml(t.text, t.unv)+'</div>' : '')
     +((t.unv||[]).length ? '<p class="oa-unvn">'+ic("alert")+'<span>'+esc((t.unv.length===1 ? t.unv[0]+" isn’t" : niceList(t.unv)+" aren’t")+" in the app’s numbers or a sum it worked out. Check "+(t.unv.length===1 ? "it" : "them")+" before using "+(t.unv.length===1 ? "it" : "them")+".")+'</span></p>' : '')+(t.blocks||[]).map(oaBlockHtml).join("")+acts.map(oaCardHtml).join("")
     +(pgs.length ? '<div class="oa-pgs">'+pgs.map(pg=>'<button type="button" class="btn sm" data-act="oa-go" data-v="'+pg+'">'+esc("Open "+OA_PAGES[pg])+'</button>').join("")+'</div>' : '')+'</div></div>';
 }
 function oaFileIcon(n){ return /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(n||"") ? "image" : "note"; }
 function oaComposerHtml(){
-  const off=OA.busyQ;
-  return '<form class="oa-comp" data-oa="ask" autocomplete="off"><div class="oa-box">'
+  const off=OA.busyQ, Q=OA.quote, sg=Q ? [] : oaSugsNow();
+  return '<form class="oa-comp" data-oa="ask" autocomplete="off">'
+    /* (2026-12-14, the owner: "let the suggested prompts be folded under one button") */
+    +(sg.length ? '<div class="oa-sgw">'+(OA.sugOpen ? '<div class="oa-sgl" role="group" aria-label="Suggestions">'+sg.map(s=>'<button type="button" class="oa-sug" data-act="oa-sug" data-v="'+esc(s)+'"'+(off ? ' disabled' : '')+'>'+esc(s)+'</button>').join("")+'</div>' : '')
+      +'<button type="button" class="oa-sgb" data-act="oa-sugs" aria-expanded="'+(OA.sugOpen ? "true" : "false")+'"'+(off ? ' disabled' : '')+'>'+ic("sparkle")+'Suggestions'+ic("chevD")+'</button></div>' : '')
+    +(Q ? '<div class="oa-qt"><span class="oa-qtb"><small>Asking about</small><b>'+esc(Q.title)+'</b></span><button type="button" class="oa-chx" data-act="oa-unquote" aria-label="Don’t ask about this"'+(off ? ' disabled' : '')+'>'+ic("x")+'</button></div>' : '')
     +(OA.files.length ? '<div class="oa-chips">'+OA.files.map(f=>'<span class="oa-chip">'+ic(oaFileIcon(f.name))+'<span class="oa-chn">'+esc(f.name)+'</span><small>'+esc(fmtSize(f.size))+'</small>'
       +'<button type="button" class="oa-chx" data-act="oa-unfile" data-v="'+f.k+'" aria-label="'+esc("Take off "+f.name)+'"'+(off ? ' disabled' : '')+'>'+ic("x")+'</button></span>').join("")+'</div>' : '')
-    +'<label class="sr" for="oaQ">Ask Ops Assistant</label><textarea id="oaQ" class="oa-ta" rows="1" maxlength="4000" placeholder="'+(PHONE.matches ? "Ask, or tell it what to do…" : "Ask about the business, or tell it what to add or change…")+'"'+(off ? ' disabled' : '')+'>'+esc(OA.draft||"")+'</textarea>'
-    +'<div class="oa-bar"><button type="button" class="btn sm ghost oa-att" data-act="oa-attach"'+(off ? ' disabled' : '')+'>'+ic("upload")+'Attach files</button>'
+    +'<div class="oa-inrow"><button type="button" class="oa-plus" data-act="oa-attach" aria-label="Attach files" title="Attach files"'+(off ? ' disabled' : '')+'>'+ic("plus")+'</button>'
+    +'<div class="oa-pill"><label class="sr" for="oaQ">Ask Ops Assistant</label><textarea id="oaQ" class="oa-ta" rows="1" maxlength="4000" placeholder="'+(Q ? "Ask about it, or just send" : PHONE.matches ? "Ask, or tell it what to do…" : "Ask about the business, or tell it what to add or change…")+'"'+(off ? ' disabled' : '')+'>'+esc(OA.draft||"")+'</textarea>'
+    +'<button type="submit" class="oa-send" aria-label="Send"'+(off ? ' disabled' : '')+'>'+ic("arrowUp")+'</button></div></div>'
     +'<input type="file" id="oaFile" multiple hidden aria-label="Attach files">'
-    +'<span class="oa-hint wide-only">Enter sends · Shift+Enter for a new line</span>'
-    +'<button type="submit" class="btn primary icon oa-send" aria-label="Send"'+(off ? ' disabled' : '')+'>'+ic("arrowUp")+'</button></div></div>'
-    +'<p class="oa-fine">It reads the app’s numbers. Nothing changes or goes out until you approve its card.</p></form>';
+    +'<p class="oa-fine">It reads the app’s numbers. Nothing changes or goes out until you approve its card. Enter sends; Shift+Enter starts a new line.</p></form>';
 }
 /* a chart or a breakdown: the app's own numbers, drawn the way Financials draws them */
 function oaBlockHtml(b){
@@ -21148,7 +21236,7 @@ function oaDraw(box){
 function oaGrow(q){ const mx=PHONE.matches ? 150 : 220; q.style.height="auto"; q.style.height=Math.min(mx, Math.max(24, q.scrollHeight))+"px"; q.style.overflowY=q.scrollHeight>mx ? "auto" : "hidden"; }
 function oaEnter(){
   if(!oaOn()) return;
-  if(OA.tab!=="history" && oaChatById(OA.chat)) window.scrollTo(0, document.documentElement.scrollHeight);
+  if(oaTabNow()==="chat" && oaChatById(OA.chat)) window.scrollTo(0, document.documentElement.scrollHeight);
   setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches && !q.disabled) q.focus({preventScroll:true}); }, 0);
 }
 /* (2026-12-14, the audit's Phase 0; the owner: "What do you think is the estimate use") Settings › Ops Assistant: today's cost, the last 30
@@ -27742,7 +27830,7 @@ function onAct(el, ev){
     case "nb-toggle": if(NB.open) nbClose(); else nbOpen(); break;
     case "nb-close": nbClose(); { const b=$("#nbBell"); if(b) b.focus(); } break;
     /* (2026-12-14) Ops Assistant */
-    case "oa-tab": OA.tab=v==="history" ? "history" : "chat"; render(); break;
+    case "oa-tab": OA.tab=v==="history" || v==="brief" ? v : "chat"; OA.list=false; render(); break;
     case "oa-chat": oaOpenChat(v, el.dataset.card||""); break;
     case "oa-list": OA.list=!OA.list; renderPage(); break;
     case "oa-attach": { const i=$("#oaFile"); if(i) i.click(); } break;
@@ -27750,7 +27838,10 @@ function onAct(el, ev){
     case "oa-unatt": { const [aid, i]=String(v).split(":"), a=oaActById(aid); if(a && Array.isArray(a.vals.att)){ a.vals.att.splice(+i, 1); touch(a); save(); oaDraw(); } } break;
     case "oa-no": oaNo(v); break;
     case "oa-rec": oaOpenRef(v); break;
-    case "oa-sug": oaSend(v); break;
+    case "oa-sug": OA.sugOpen=false; oaSend(v); break;
+    case "oa-sugs": OA.sugOpen=!OA.sugOpen; oaDraw(); break;
+    case "oa-askit": oaAskIt(+v); break;
+    case "oa-unquote": OA.quote=null; oaDraw(); { const q=$("#oaQ"); if(q) q.focus(); } break;
     case "oa-hist": OA.hist=v; renderPage(); break;
     case "oa-del": pmClose(false); oaDelChat(v); break;
     case "oa-cap": oaCapSave(); break;
