@@ -731,6 +731,13 @@ body.oa-on{background:var(--surface)}
   .oa-hello{padding-top:10px}
   .oa-hello h2{font-size:21px}
   .oa-comp{bottom:calc(76px + env(safe-area-inset-bottom));margin:0 -12px;padding:8px 12px;background:var(--oa-bg)}
+  /* (2026-12-14, the owner's phone: "Why's it doing this", the box floating mid-screen with the menu bar over the keyboard) while writing, the
+     conversation fills the part of the screen the keyboard leaves (--vvt, --vvh, as dialogs do): its newest messages over the box, the box
+     right on the keyboard, and the menu bar away */
+  body.oa-kb .rail{display:none}
+  body.oa-kb .oa-main{position:fixed;z-index:40;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);min-height:0;margin:0;padding:8px 12px 0;background:var(--oa-bg)}
+  body.oa-kb .oa-thread{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+  body.oa-kb .oa-comp{position:static;margin:0 -12px;padding:8px 12px 10px}
   .oa-ta{font-size:16px}
   .oa-fine{display:none}
   .oa-plus{width:40px;height:40px;margin-bottom:2px}
@@ -4498,6 +4505,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.77.1",
+    "date": "2026-12-14",
+    "notes": [
+      "On a phone, while you write to Ops Assistant the conversation now fits the space above the keyboard: the newest messages right over the box, the box on the keyboard, and the menu bar out of the way."
+    ]
+  },
+  {
     "version": "1.77.0",
     "date": "2026-12-14",
     "notes": [
@@ -5652,7 +5666,7 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.77.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.77.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -7833,7 +7847,7 @@ function renderPage(){
   const p=$("#page");
   if(FP && p.contains(FP.sel)) fpClose(false);
   const t=TAB_TYPE[VIEW];
-  p.classList.toggle("oa-pg", VIEW==="assistant"); document.body.classList.toggle("oa-on", VIEW==="assistant");
+  p.classList.toggle("oa-pg", VIEW==="assistant"); document.body.classList.toggle("oa-on", VIEW==="assistant"); if(VIEW!=="assistant") document.body.classList.remove("oa-kb");
   p.innerHTML = VIEW==="ops" ? vOps() : VIEW==="assistant" ? vAssistant() : trailersOn() ? vTrucksTabs()+vTrailers() : hiringOn() ? vDriversTabs()+vRecruit() : contactsOn() ? vDriversTabs()+vContacts() : t ? (t==="truck" ? vTrucksTabs() : t==="driver" ? vDriversTabs() : "")+(listMode(t) ? vList(t) : vBoard(t)) : VIEW==="money" ? vMoney() : VIEW==="docs" ? vDocs() : setFoldWrap(vSettings());
   markMixed(p); fpEnhance(p);
   /* (the Ops Assistant page) an email card's To and Cc suggest as you type */
@@ -26839,6 +26853,13 @@ function scrollRes(){ const el=$("#res-"+resIdx); if(el) el.scrollIntoView({bloc
 /* (1.41) a phone's search box closes when it's left empty, or after a pick */
 function qShut(){ const top=$(".top"), b=$(".q-btn"); if(top) top.classList.remove("q-on"); if(b) b.setAttribute("aria-expanded", "false"); }
 document.addEventListener("focusout", ev=>{ if(!ev.target || ev.target.id!=="q") return; setTimeout(()=>{ const q=$("#q"); if(q && document.activeElement!==q && !q.value.trim()) qShut(); }, 200); });
+/* (2026-12-14) a phone's keyboard in Ops Assistant's box: the box goes on top of it and the menu bar away (body.oa-kb), and the newest
+   messages show over it; when the keyboard goes (and the box hasn't the keyboard back a moment later), all goes back */
+let oaKbT=0;
+function oaKbFit(){ const go=()=>{ const th=$("#oaThread"); if(th && document.body.classList.contains("oa-kb")) th.scrollTop=th.scrollHeight; }; go(); setTimeout(go, 120); setTimeout(go, 400); }
+if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ if(document.body.classList.contains("oa-kb")) oaKbFit(); });
+document.addEventListener("focusin", ev=>{ if(!ev.target || ev.target.id!=="oaQ" || !PHONE.matches) return; clearTimeout(oaKbT); if(!document.body.classList.contains("oa-kb")){ document.body.classList.add("oa-kb"); oaKbFit(); } });
+document.addEventListener("focusout", ev=>{ if(!ev.target || ev.target.id!=="oaQ") return; clearTimeout(oaKbT); oaKbT=setTimeout(()=>{ const q=$("#oaQ"); if(!q || document.activeElement!==q) document.body.classList.remove("oa-kb"); }, 250); });
 /* (1.41) a phone's keyboard: the part of the screen it leaves, so a dialog sits in it with its buttons in reach */
 if(window.visualViewport){ const vv=window.visualViewport, vvPut=()=>{ const r=document.documentElement.style; r.setProperty("--vvh", Math.round(vv.height)+"px"); r.setProperty("--vvt", Math.round(vv.offsetTop)+"px"); }; vv.addEventListener("resize", vvPut); vv.addEventListener("scroll", vvPut); vvPut(); }
 
