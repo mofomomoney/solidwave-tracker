@@ -592,6 +592,9 @@ body:not(.tdragging):not(.tresizing) .tg-ev:focus-within .cc-t{display:block;-we
 .oa-fd.full{grid-column:1 / -1}
 .oa-fd.miss .inp,.oa-card [aria-invalid="true"]{border-color:var(--amber)}
 .oa-up{text-transform:uppercase}
+.oa-unv{padding:0 2px;border-radius:3px;background:var(--amber-soft);text-decoration:underline dotted var(--amber);text-underline-offset:3px}
+.oa-unvn{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-size:14px;color:var(--text)}
+.oa-unvn svg.i{flex:0 0 auto;width:16px;height:16px;margin-top:2px;color:var(--amber)}
 .oa-chk{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:var(--amber-soft);color:var(--amber);font:600 12px/18px var(--sans);vertical-align:1px}
 .oa-use{margin-bottom:12px}
 .oa-capw{display:flex;align-items:center;gap:8px}
@@ -4427,6 +4430,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.75.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Ops Assistant sees more of the app now: any record's full details, each day's marks, the bank's lines, the calendar, drivers' check-ins and mileage, each company's terms and escrow, toll reports and invoices, for any dates you name. Every dollar amount in its answers is checked against your numbers, and any it can't find is marked for you to check. Its answers can link straight to a week, a day, a statement, a dispute or an applicant."
+    ]
+  },
   {
     "version": "1.74.0",
     "date": "2026-12-14",
@@ -9549,7 +9559,7 @@ function vSettings(){
     +panel("setCo","note","Your company",
       '<p>The heading on your invoices and toll reports, and the name at the end of the emails the app writes to the companies that pay you.</p>'
       +'<label class="fld" for="setCompany"><span class="fl">Company name</span><input id="setCompany" class="inp" maxlength="80" autocomplete="organization" spellcheck="false" value="'+esc(coName())+'" placeholder="Your company’s name"></label>')
-    /* (2026-12-15, the audit's Phase 0) Ops Assistant: what it costs, and the most a day may come to */
+    /* (2026-12-14, the audit's Phase 0) Ops Assistant: what it costs, and the most a day may come to */
     +(oaOn() ? panel("setOa", "sparkle", "Ops Assistant", oaSetBody()) : '')
     /* (1.69) the lock, the password, and papers kept after hiring */
     +(CLOUD ? panel("setSec","lock","Security", secSetBody()) : '')
@@ -19568,10 +19578,12 @@ function oaMoney(){
     financials_says_to_fix:(D.rows||[]).slice(0, 12).map(r=>({what:r.t, more:r.s}))};
 }
 /* ---------- (2026-12-14, the owner: "start step 2") its lookups: each one the app answers from its own numbers, as its pages show them.
-   Nothing changes. (2026-12-15, the owner: yes) a person's phone and email may go; never Social Security, license or bank numbers, or birth dates. Each
+   Nothing changes. (2026-12-14, the owner: yes) a person's phone and email may go; never Social Security, license or bank numbers, or birth dates. Each
    says which page it's from ---------- */
-const OA_TOOL_PAGE={week_numbers:"fin_week", statements:"settlements", statement_check:"settlements", disputes:"settlements", trucks:"fleet", drivers:"drivers", driver_pay:"pay", cash:"financials", tolls:"tolls", applicants:"recruitment", costs:"fin_costs"};
-const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", find_documents:"the documents"};
+const OA_TOOL_PAGE={week_numbers:"fin_week", statements:"settlements", statement_check:"settlements", disputes:"settlements", trucks:"fleet", drivers:"drivers", driver_pay:"pay", cash:"financials", tolls:"tolls", applicants:"recruitment", costs:"fin_costs",
+  day_marks:"week", bank_lines:"bank", checkins:"today", company_terms:"settlements", toll_reports:"tolls", invoices:"week"};
+const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", find_documents:"the documents",
+  record_details:"the details", day_marks:"the marked days", bank_lines:"the bank", reminders:"the calendar", checkins:"the check-ins", company_terms:"the companies’ terms", toll_reports:"the toll reports", invoices:"the invoices", calculate:"the sums"};
 const oaD=iso=>parseISO(iso) ? fmtDay(iso, {month:"short", day:"numeric", year:"numeric"}) : "", oaM=n=>money2(+n||0);
 function oaWeek(w){ const t=todayISO(), s=String(w||"").trim().toLowerCase(); if(!s || s==="this" || s==="this week") return mondayOf(t); if(s==="last" || s==="last week") return addDays(mondayOf(t), -7); return parseISO(s.slice(0, 10)) ? mondayOf(s.slice(0, 10)) : ""; }
 function oaPeriod(p){
@@ -19580,6 +19592,79 @@ function oaPeriod(p){
   if(p==="last_month"){ const end=addDays(ym+"-01", -1); return {from:end.slice(0, 7)+"-01", to:end}; }
   if(p==="last_4_weeks") return {from:addDays(t, -27), to:t}; if(p==="this_year") return {from:t.slice(0, 4)+"-01-01", to:t};
   return null;
+}
+/* (2026-12-14, the audit's Phase 1) any stretch of time: from and to (YYYY-MM-DD, up to 400 days), else the period, else the default */
+function oaRange(a, def){
+  const f=String((a && a.from)||"").slice(0, 10), t=String((a && a.to)||"").slice(0, 10);
+  if(parseISO(f) && parseISO(t) && f<=t && dayDiff(f, t)<=400) return {from:f, to:t};
+  return oaPeriod((a && a.period) || def);
+}
+/* a long list a page at a time (100 to a page): the page's rows, and what's said about the rest */
+function oaPage(list, a, size){
+  const n=size||100, pages=Math.max(1, Math.ceil(list.length/n)), p=Math.min(pages, Math.max(1, Math.round(+((a && a.page)||1))||1));
+  return {items:list.slice((p-1)*n, p*n), meta:Object.assign({count:list.length}, pages>1 ? {page:p, pages:pages} : {}, p<pages ? {more:"ask for page "+(p+1)+" for the next "+Math.min(n, list.length-p*n)} : {})};
+}
+/* (Phase 1) a store's, driver's or truck's details as its page shows them (FIELDS), grouped as there; never a license number */
+function oaFieldsOf(k, e){
+  const out={id:e.id, kind:k, name:k==="store" ? storeName(e) : title(k, e)}, skipK=/^(cdl\.num|ssn|dob|birth)/i, skipT=["photo","taken","link-driver","link-truck","link-trailer","link-routes","derived-drivers","stage"];
+  if(k!=="store") out.stage=isLeft(e) ? "left" : stageOfE(k, e).name;
+  (FIELDS[k]||[]).forEach(g=>{ const sec={}; (g.f||[]).forEach(fd=>{ if(!fd || skipT.indexOf(fd.t)>=0 || (fd.k && skipK.test(fd.k))) return;
+    let v=""; try{ if(fd.t==="calc") v=String(fd.calc(e)||""); else if(fd.k){ const raw=getPath(e, fd.k); v=raw==null || String(raw).trim()==="" ? "" : String(fieldText(fd, String(raw))); } }catch(err){ v=""; }
+    if(v) sec[fd.l || fd.k]=v; }); if(Object.keys(sec).length) out[g.g || "Details"]=sec; });
+  return out;
+}
+/* its stage's checklist: each step, done or not */
+function oaChecklist(t, e){
+  const st=FLOWS[t] && FLOWS[t].stages.find(s=>s.k===e.stage); if(!st) return [];
+  return (st.items||[]).map(it=>({step:it[1], done:!!(e.checks && e.checks[it[0]])})).concat((e.custom||[]).filter(c=>c.stage===e.stage).map(c=>({step:c.label, done:!!(e.checks && e.checks[c.id])})));
+}
+/* a statement's check, line by line (Settlements' own) */
+function oaRcRows(R){ const dpw=dp=>{ const L=dpLive(dp); return {ref:dp.ref, id:dp.id, status:(DP_ST.find(x=>x[0]===L.st)||[0, L.st])[1], still_owed:rcM(L.left)}; };
+  return R.rows.map(r=>Object.assign({what:r.name, expected:r.exp!=null ? rcM(r.exp) : "", on_statement:r.act!=null ? rcM(r.act) : "", difference:rxDiffWords(r), status:(RC_ST[r.st]||RC_ST.none)[2], how_worked_out:r.calc||"", rule:r.rule||""}, r.dp ? {dispute:dpw(r.dp)} : {})); }
+/* (Phase 1) a sum worked out exactly: numbers (dollar amounts too), + - * / %, brackets; nothing else is read */
+function oaCalc(expr){
+  const s=String(expr==null ? "" : expr).replace(/[$,\s]/g, "").replace(/[×x]/g, "*").replace(/÷/g, "/").replace(/[−–]/g, "-");
+  if(!s) throw new Error("There’s nothing to work out.");
+  if(s.length>300 || /[^0-9.+\-*/()%]/.test(s)) throw new Error("Only numbers, + - * / % and brackets can be worked out.");
+  let i=0;
+  const eat=c=>{ if(s[i]===c){ i++; return true; } return false; };
+  const lit=()=>{ const m=/^\d*\.?\d+/.exec(s.slice(i)); if(!m) throw new Error("A number is missing at character "+(i+1)+"."); i+=m[0].length; let v=+m[0]; if(eat("%")) v/=100; return v; };
+  const unit=()=>{ if(eat("-")) return -unit(); if(eat("+")) return unit(); if(eat("(")){ const v=sum(); if(!eat(")")) throw new Error("A bracket isn’t closed."); return v; } return lit(); };
+  const prod=()=>{ let v=unit(); for(;;){ if(eat("*")) v*=unit(); else if(eat("/")){ const d=unit(); if(d===0) throw new Error("It divides by zero."); v/=d; } else return v; } };
+  const sum=()=>{ let v=prod(); for(;;){ if(eat("+")) v+=prod(); else if(eat("-")) v-=prod(); else return v; } };
+  const v=sum(); if(i<s.length) throw new Error("Something after the end can’t be worked out: “"+s.slice(i, i+12)+"”.");
+  return v;
+}
+/* (Phase 1) the dollar amounts in some words: their text and cents */
+function oaMoneyIn(s){ const out=[]; String(s||"").replace(/\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?![\d,]*\d)/g, (m, w, c)=>{ out.push({text:m, cents:Math.round(+w.replace(/,/g, "")*100)+(c ? +(c.length===1 ? c+"0" : c) : 0), whole:!c}); return m; }); return out; }
+/* every amount the app gave in this conversation: its snapshot, each lookup and chart, the sums worked out, the owner's own words, and earlier
+   answers' amounts that checked out */
+function oaKnown(c){
+  const set=new Set(), add=s=>oaMoneyIn(s).forEach(x=>set.add(x.cents)), bare=s=>String(s||"").replace(/(?<![\d.])(\d+\.\d{1,2})(?!\d)/g, m=>{ set.add(Math.round(+m*100)); return m; });
+  (OA.msgs||[]).forEach(m=>{ if(m.role!=="user") return; (Array.isArray(m.content) ? m.content : [{type:"text", text:String(m.content||"")}]).forEach(b=>{
+    if(b.type==="text") add(b.text); else if(b.type==="tool_result"){ const s=typeof b.content==="string" ? b.content : JSON.stringify(b.content); add(s); bare(s); } }); });
+  ((OA.cur && OA.cur.calcs)||[]).forEach(v=>set.add(Math.round(v*100)));
+  ((c && c.turns)||[]).forEach(x=>{ if(x.role==="user") add(x.text); else if(x.role==="assistant"){ const bad=new Set(x.unv||[]); oaMoneyIn(x.text).forEach(m=>{ if(!bad.has(m.text)) set.add(m.cents); }); } });
+  return set;
+}
+/* the amounts in an answer the app can't find in its numbers (one said "about" may be rounded a little) */
+function oaUnchecked(text, known){
+  const ks=[...known], bad=[], s=String(text||"");
+  oaMoneyIn(s).forEach(x=>{
+    if(!x.cents || known.has(x.cents)) return;
+    if(x.whole && ks.some(k=>Math.round(k/100)*100===x.cents)) return;
+    const i=s.indexOf(x.text), before=s.slice(Math.max(0, i-24), i).toLowerCase();
+    if(/(about|around|roughly|nearly|almost|over|under|more than|less than|close to|~|≈)\s*$/.test(before) && ks.some(k=>k>0 && Math.abs(k-x.cents)<=Math.max(100, k*0.05))) return;
+    if(bad.indexOf(x.text)<0) bad.push(x.text);
+  });
+  return bad;
+}
+/* one driver, truck or store from what Claude said: its id, else its name or number when only one fits */
+function oaOneOf(kind, s){
+  const q=String(s||"").trim(); if(!q) return null;
+  if(kind==="driver"){ const d=byId("driver", q.replace(/^driver:/, "")); if(d) return d; const m=S.drivers.filter(x=>oaNorm(x.name)===oaNorm(q)); if(m.length===1) return m[0]; const p=S.drivers.filter(x=>oaHit(q, x.name)); return p.length===1 ? p[0] : null; }
+  if(kind==="truck"){ const k=byId("truck", q.replace(/^truck:/, "")); if(k) return k; const m=S.trucks.filter(x=>oaNorm(x.unit)===oaNorm(q)); return m.length===1 ? m[0] : null; }
+  const s0=storeById(q.replace(/^store:/, "")); if(s0) return s0; const m=S.stores.filter(x=>String(x.num).toLowerCase()===q.replace(/^#/, "").toLowerCase()); return m.length===1 ? m[0] : null;
 }
 /* the companies a name fits (part of it will do, any punctuation); none said: all of them */
 function oaCo(name){ const n=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g, ""), q=n(name), ks=payerNames().map(x=>x[0]); return q ? ks.filter(k=>n(payerName(k)).indexOf(q)>=0 || n(k).indexOf(q)>=0) : ks; }
@@ -19590,7 +19675,7 @@ const OA_TOOLS={
     const sun=addDays(mon, 6), to=sun<t ? sun : t, L=ledger(mon), T=tally(L, {}, mon, to), E=weekEarned(L, T, {}, mon, to), C=weekCosts(T, E.pks), spent=C.reduce((n, p)=>n+p.v, 0), rev=Math.round(E.rev);
     const rows=opsWeekRows(mon).all, o=opsSum(rows), by=new Map();
     rows.forEach(x=>{ const dv=opsDriver(x), k=dv ? dv.name : "No driver", g=by.get(k)||{driver:k, routes:0, missed:0, not_marked:0}; if(x.st==="done" || x.st==="two") g.routes+=tripsOf(x.rd); else if(x.st==="miss") g.missed++; else if(!x.st) g.not_marked++; by.set(k, g); });
-    return {week:weekRange(mon), counted_up_to:oaD(to), so_far:to<sun, earned:usd(rev), costs:C.map(p=>({what:p.l, amount:usd(p.v)})), spent:usd(spent), profit:usd(rev-spent), earned_not_paid_yet:usd(E.out),
+    return {week:weekRange(mon), week_monday:mon, counted_up_to:oaD(to), so_far:to<sun, earned:usd(rev), costs:C.map(p=>({what:p.l, amount:usd(p.v)})), spent:usd(spent), profit:usd(rev-spent), earned_not_paid_yet:usd(E.out),
       routes_run:o.routes, second_trips:o.two, days_missed:o.miss, days_not_marked:o.todo, by_driver:[...by.values()],
       statements:E.pks.map(k=>{ const l=stmts(k, mon); return {company:payerName(k), statement:l.length ? "in, net settlement "+oaM(stmtSum(l).net) : "not in yet"}; })};
   },
@@ -19600,7 +19685,7 @@ const OA_TOOLS={
     return pks.map(pk=>{ const O=rxOwedPays([pk]), nx=O.find(o=>o.date>=t)||null;
       const weeks=stWeeks(pk).slice(0, n).map(w=>{ const end=w.list && w.list[0].weekEnd ? w.list[0].weekEnd : addDays(w.mon, 5), b=billedOf(pk, w.mon, w.list||[]);
         if(w.list){ const s=stmtSum(w.list), A=stAlarms(pk, w.mon, w.list), R=slReview(w.list, A);
-          return Object.assign({week_ending:oaD(end), statement:w.list.map(x=>x.no).filter(Boolean).join(", "), pay_date:oaD(w.list[0].paid), routes_run:b.routes||0, routes_worth:usd(b.amt), gross:oaM(s.gross-s.tollOut),
+          return Object.assign({week_ending:oaD(end), statement:w.list.map(x=>x.no).filter(Boolean).join(", "), statement_id:w.list[0].id, pay_date:oaD(w.list[0].paid), routes_run:b.routes||0, routes_worth:usd(b.amt), gross:oaM(s.gross-s.tollOut),
             fee:oaM(s.fee), escrow:oaM(s.escrow), deductions:oaM(s.other), net_settlement:oaM(s.net), status:R.settled ? "settled" : R.n ? R.n+" to review" : R.due ? "awaiting deposit" : "reconciled"},
             A.length ? {alarms:A.map(x=>({what:x.t || capFirst(x.head), amount:x.amt!=null ? oaM(x.amt) : "", detail:x.d || x.text}))} : {}); }
         const due=w.it ? w.it.date : "", E=b.amt ? exSettle(pk, w.mon, []) : null;
@@ -19613,19 +19698,19 @@ const OA_TOOLS={
     const iso=String(a.week_ending||"").slice(0, 10); if(!parseISO(iso)) return {error:"Give the week as YYYY-MM-DD."};
     const mon=mondayOf(iso), pk=oaCo(a.company).find(k=>stmts(k, mon).length); if(!pk) return {error:"No statement is in for the week ending "+oaD(addDays(mon, 5))+(a.company ? " from "+a.company : "")+"."};
     const U=rcUnitOf(stmts(pk, mon)[0]), R=rcCheck(U), dpw=dp=>{ const L=dpLive(dp); return {ref:dp.ref, status:(DP_ST.find(x=>x[0]===L.st)||[0, L.st])[1], still_owed:rcM(L.left)}; };
-    return {company:payerName(pk), week_ending:oaD(U.weekEnd), statement:U.no||"", pay_date:oaD(U.paid), settled:!!R.settled,
+    return {company:payerName(pk), week_ending:oaD(U.weekEnd), statement:U.no||"", statement_id:(U.st||{}).id||"", pay_date:oaD(U.paid), settled:!!R.settled,
       lines:R.rows.map(r=>Object.assign({what:r.name, expected:r.exp!=null ? rcM(r.exp) : "", on_statement:r.act!=null ? rcM(r.act) : "", difference:rxDiffWords(r), status:(RC_ST[r.st]||RC_ST.none)[2], how_worked_out:r.calc||"", rule:r.rule||""}, r.dp ? {dispute:dpw(r.dp)} : {}))};
   },
   disputes(a){
     const open=a.open_only!==false, ds=S.disputes.filter(d=>!open || dpLive(d).open).sort((x, y)=>String(y.weekEnd||"").localeCompare(String(x.weekEnd||"")));
     return {count:ds.length, disputes:ds.slice(0, 60).map(d=>{ const L=dpLive(d);
-      return {ref:d.ref, company:payerName(payerKey(d.payer)), week_ending:oaD(d.weekEnd), statement:d.sno||"", what:d.what, amount:rcM(Math.round(d.amt||0)), still_owed:rcM(L.left), recovered:rcM(L.rec),
+      return {id:d.id, ref:d.ref, company:payerName(payerKey(d.payer)), week_ending:oaD(d.weekEnd), statement:d.sno||"", what:d.what, amount:rcM(Math.round(d.amt||0)), still_owed:rcM(L.left), recovered:rcM(L.rec),
         status:(DP_ST.find(x=>x[0]===L.st)||[0, L.st])[1], sent:d.sub ? "yes" : "not sent yet", next_follow_up:oaD(d.next), follow_up_overdue:!!L.late}; })};
   },
   trucks(a){
-    const P=oaPeriod(a.period); if(!P) return {error:"Pick a period."};
+    const P=oaRange(a, "last_4_weeks"); if(!P) return {error:"Pick a period, or give from and to."};
     const list=oaTruckCosts(P).map(g=>{ const t=g.t, c=t.cost||{};
-      return {truck:title("truck", t), configuration:configLabel(t), status:(FLOWS.truck.stages.find(s=>s.k===t.stage)||{}).name||"", drivers:driversOfTruck(t).map(x=>x.d.name),
+      return {id:t.id, truck:title("truck", t), configuration:configLabel(t), status:(FLOWS.truck.stages.find(s=>s.k===t.stage)||{}).name||"", drivers:driversOfTruck(t).map(x=>x.d.name),
         rented_from:String(t.vendor||"").trim(), taken_out_by:String(c.takenBy||"").trim(), rent_a_week:oaM(perWeek(c.monthly, c.per, 6)), insurance_a_week:oaM(perWeek(c.ins, c.insPer, 6)),
         registration_expires:oaD(t.regExp), inspection_due:oaD(t.inspExp),
         cost_in_period:{total:oaM(g.total), rent:oaM(g.rent), insurance:oaM(g.insurance), fuel:oaM(g.fuel), tolls:oaM(g.tolls), other:Object.keys(g.other).map(k=>({what:k, amount:oaM(g.other[k])}))}}; });
@@ -19633,11 +19718,11 @@ const OA_TOOLS={
   },
   drivers(a){
     const m=mondayOf(todayISO()), wk=mon=>{ const by=new Map(); opsWeekRows(mon).all.forEach(x=>{ const dv=opsDriver(x); if(!dv) return; const g=by.get(dv.id)||{run:0, missed:0}; if(x.st==="done" || x.st==="two") g.run+=tripsOf(x.rd); else if(x.st==="miss") g.missed++; by.set(dv.id, g); }); return by; };
-    const w0=wk(m), w1=wk(addDays(m, -7)), ds=all("driver").filter(d=>a.include_left || !isClosed(d)).sort(SORT.driver);
-    return {count:ds.length, drivers:ds.slice(0, 150).map(d=>{ const r=routesOfDriver(d)[0], s=driverStore(d), tk=byId("truck", (r && r.truckId) || d.truckId), c=d.cdl||{}, p=d.pay||{}, g0=w0.get(d.id)||{}, g1=w1.get(d.id)||{};
-      return {name:d.name, status:isLeft(d) ? "left" : (FLOWS.driver.stages.find(x=>x.k===d.stage)||{}).name||"", store:s ? storeLabel(s) : "", truck:tk ? title("truck", tk) : "", pay:num(p.rate) ? usd(num(p.rate))+" a "+(p.basis||"day") : "",
+    const w0=wk(m), w1=wk(addDays(m, -7)), ds=all("driver").filter(d=>a.include_left || !isClosed(d)).sort(SORT.driver), P=oaPage(ds, a);
+    return Object.assign(P.meta, {drivers:P.items.map(d=>{ const r=routesOfDriver(d)[0], s=driverStore(d), tk=byId("truck", (r && r.truckId) || d.truckId), c=d.cdl||{}, p=d.pay||{}, g0=w0.get(d.id)||{}, g1=w1.get(d.id)||{};
+      return {id:d.id, name:d.name, status:isLeft(d) ? "left" : (FLOWS.driver.stages.find(x=>x.k===d.stage)||{}).name||"", store:s ? storeLabel(s) : "", truck:tk ? title("truck", tk) : "", pay:num(p.rate) ? usd(num(p.rate))+" a "+(p.basis||"day") : "",
         start:oaD(d.start), routes_this_week:g0.run||0, missed_this_week:g0.missed||0, routes_last_week:g1.run||0, missed_last_week:g1.missed||0, cdl_expires:oaD(c.exp), medical_card_expires:oaD(c.med),
-        sign_on_bonus:d.bonusApproved ? "approved "+oaD(d.bonusApproved) : ""}; })};
+        sign_on_bonus:d.bonusApproved ? "approved "+oaD(d.bonusApproved) : ""}; })});
   },
   driver_pay(a){
     const P=payPlan(); if(!P) return {error:"No payday is set (Operations › Driver pay)."};
@@ -19655,17 +19740,18 @@ const OA_TOOLS={
   },
   applicants(a){
     const K={open:"", not_called:"new", no_answer:"noans", call_back:"back", awaiting_documents:"docs", documents_received:"docsin"}, s=a.status||"open";
-    const xs=s==="all" ? S.applicants.slice() : S.applicants.filter(x=>apHit(K[s]!=null ? K[s] : "", x));
-    return {count:xs.length, applicants:xs.slice(0, 80).map(x=>{ const c=apDqCount(x), lc=apLast(x);
-      return {name:x.name, where:oaApWhere(x), calls:(x.calls||[]).length, last_call:lc && lc.t ? oaD(isoOf(new Date(lc.t))) : "", documents:c.n ? c.got+" of "+c.n+" received" : "none asked for", added:x.created ? oaD(isoOf(new Date(x.created))) : "", phone:x.phone ? fmtPhone(x.phone) : "", email:String(x.email||"").trim()}; })};
+    const xs=s==="all" ? S.applicants.slice() : S.applicants.filter(x=>apHit(K[s]!=null ? K[s] : "", x)), P=oaPage(xs, a);
+    return Object.assign(P.meta, {applicants:P.items.map(x=>{ const c=apDqCount(x), lc=apLast(x);
+      return {id:x.id, name:x.name, where:oaApWhere(x), calls:(x.calls||[]).length, last_call:lc && lc.t ? oaD(isoOf(new Date(lc.t))) : "", documents:c.n ? c.got+" of "+c.n+" received" : "none asked for", added:x.created ? oaD(isoOf(new Date(x.created))) : "", phone:x.phone ? fmtPhone(x.phone) : "", email:String(x.email||"").trim()}; })});
   },
   costs(a){
-    const P=oaPeriod(a.period); if(!P) return {error:"Pick a period."};
+    const P=oaRange(a, "this_month"); if(!P) return {error:"Pick a period, or give from and to."};
     const kind=String(a.kind||"").trim().toLowerCase(), es=S.money.filter(e=>e.kind==="cost" && parseISO(e.date) && e.date>=P.from && e.date<=P.to && (!kind || costLabel(e.type).toLowerCase().indexOf(kind)>=0)), by={};
     es.forEach(e=>{ const k=costLabel(e.type); by[k]=(by[k]||0)+num(e.amount); });
     const forOf=e=>{ const tk=byId("truck", e.truckId), dv=byId("driver", e.driverId), st=storeById(e.storeId); return tk ? "truck "+title("truck", tk) : dv ? dv.name : st ? storeLabel(st) : ""; };
     return {period:oaD(P.from)+" to "+oaD(P.to), total:oaM(es.reduce((n, e)=>n+num(e.amount), 0)), by_kind:Object.keys(by).sort((x, y)=>by[y]-by[x]).map(k=>({kind:k, amount:oaM(by[k])})),
-      biggest:es.slice().sort((x, y)=>num(y.amount)-num(x.amount)).slice(0, 40).map(e=>({date:oaD(e.date), kind:costLabel(e.type), amount:oaM(e.amount), for:forOf(e), paid_with:e.paidWith||"", note:String(e.note||"").slice(0, 80)})),
+      biggest:oaPage(es.slice().sort((x, y)=>num(y.amount)-num(x.amount)), a).items.map(e=>({id:e.id, date:oaD(e.date), kind:costLabel(e.type), amount:oaM(e.amount), for:forOf(e), paid_with:e.paidWith||"", note:String(e.note||"").slice(0, 80)})),
+      page_of_biggest:oaPage(es, a).meta,
       counted:"costs put in by hand or from receipts; Financials › Costs also counts rent, insurance and fuel worked out from the routes"};
   }
 };
@@ -19747,6 +19833,8 @@ async function oaSend(text){
       if(lastDay && lastDay!==day) content.push({type:"text", text:"A new day since this conversation's last snapshot. The app's snapshot of the business now:\n"+JSON.stringify(oaFacts())}); }
     c.factsDay=day;
     if(N.text) content.push({type:"text", text:N.text});
+    const pa=c.turns.slice(0, -1).reverse().find(x=>x.role==="assistant"), tellU=pa && (pa.unv||[]).length && !pa.unvTold ? pa : null;
+    if(tellU) content.push({type:"text", text:"In your last answer the app couldn’t find these amounts in its numbers or your calculations: "+tellU.unv.join(", ")+". Give amounts only from the app’s numbers, or work them out with calculate."});
     if(turn.facts) content.push({type:"text", text:turn.facts});
     content.push({type:"text", text:text || "(No words: just the files.)"});
     OA.msgs.push({role:"user", content:content});
@@ -19764,6 +19852,9 @@ async function oaSend(text){
       said=String(j.text||"").trim(); cut=!!j.cut; done=true;
     }
     const cur=OA.cur, ans={id:uid("t"), role:"assistant", at:Date.now(), text:done ? said+(cut ? "\n\n(It stopped there. Ask it to go on.)" : "") : "I looked up a lot and didn’t finish. Ask again in smaller parts.", pages:cur.pages, blocks:cur.blocks, acts:cur.acts};
+    /* (Phase 1) every dollar amount in the answer, checked against the app's numbers in this conversation */
+    const unv=done ? oaUnchecked(said, oaKnown(c)) : []; if(unv.length) ans.unv=unv;
+    if(tellU) tellU.unvTold=true;
     c.turns.push(ans);
     cur.acts.forEach(id=>{ const a=oaActById(id); if(a) a.turn=ans.id; });
     oaTrim(c);
@@ -19911,7 +20002,7 @@ function oaPlace(r, q, text, kind){
   r.what="document"; r.label=kind==="photo" ? "Photo" : "PDF";
   r.say=q+": a "+kind+" the app doesn’t place itself."+whoSay+" Its words begin: “"+oaRedact(String(text).replace(/\s+/g, " ").trim()).slice(0, 2500)+"”"; return r;
 }
-/* (2026-12-15, the audit's Phase 0) what goes to Claude from a document the app doesn't place: Social Security numbers, birth dates, card,
+/* (2026-12-14, the audit's Phase 0) what goes to Claude from a document the app doesn't place: Social Security numbers, birth dates, card,
    account and license numbers (in one run or in groups), a license's labeled number and a street address never go */
 function oaRedact(s){
   const keep=[], put=m=>{ keep.push(m); return "\u0000"+(keep.length-1)+"\u0000"; };
@@ -19969,31 +20060,31 @@ const OA_PAGE_TOOLS={
   find_records(a){
     const t=a.type, q=a.name||"", rp=p=>((RENT_PER.find(o=>o[0]===(p||"month"))||[0, "a month"])[1]);
     if(t==="store"){ const xs=S.stores.filter(s=>oaHit(q, "#"+s.num, s.num, s.city, s.state, s.retailer, s.payer, storeName(s))).sort(cmpStores);
-      return {count:xs.length, records:xs.slice(0, 80).map(s=>({id:s.id, store:storeName(s), number:s.num, city:s.city||"", state:s.state||"", retailer:s.retailer||"", paid_by:s.payer||"", day_rate:num(s.rate) ? oaM(s.rate) : "", per_stop:num(s.stopRate) ? oaM(s.stopRate) : "", drivers:storeWorkers(s).map(d=>d.name),
+      return {count:xs.length, page:oaPage(xs, a).meta.page||1, pages:oaPage(xs, a).meta.pages||1, more:oaPage(xs, a).meta.more||undefined, records:oaPage(xs, a).items.map(s=>({id:s.id, store:storeName(s), number:s.num, city:s.city||"", state:s.state||"", retailer:s.retailer||"", paid_by:s.payer||"", day_rate:num(s.rate) ? oaM(s.rate) : "", per_stop:num(s.stopRate) ? oaM(s.stopRate) : "", drivers:storeWorkers(s).map(d=>d.name),
         contacts:(Array.isArray(s.contacts) ? s.contacts : []).map(c=>({name:c.name||"", role:c.role||"", phone:c.phone ? fmtPhone(c.phone) : "", email:String(c.email||"").trim()}))}))}; }
     if(t==="driver"){ const xs=all("driver").filter(d=>oaHit(q, d.name)).sort(SORT.driver);
-      return {count:xs.length, records:xs.slice(0, 120).map(d=>{ const s=driverStore(d), tk=oaDriverTruck(d), p=d.pay||{};
+      return {count:xs.length, page:oaPage(xs, a).meta.page||1, pages:oaPage(xs, a).meta.pages||1, more:oaPage(xs, a).meta.more||undefined, records:oaPage(xs, a).items.map(d=>{ const s=driverStore(d), tk=oaDriverTruck(d), p=d.pay||{};
         return {id:d.id, name:d.name, status:isLeft(d) ? "left" : stageOfE("driver", d).name, store:s ? storeLabel(s) : "", store_id:s ? s.id : "", truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : "",
           pay:num(p.rate) ? usd(num(p.rate))+" a "+(p.basis||"day") : "", start:oaD(d.start), phone:d.phone ? fmtPhone(d.phone) : "", email:String(d.email||"").trim()}; })}; }
     if(t==="contact"){ const xs=[]; S.payers.forEach(p=>(Array.isArray(p.contacts) ? p.contacts : []).forEach(c=>xs.push({name:c.name||"", role:c.role||"", company:p.name||"", phone:c.phone ? fmtPhone(c.phone) : "", email:String(c.email||"").trim()})));
       S.stores.forEach(s=>(Array.isArray(s.contacts) ? s.contacts : []).forEach(c=>xs.push({name:c.name||"", role:c.role||"", store:storeName(s), store_id:s.id, phone:c.phone ? fmtPhone(c.phone) : "", email:String(c.email||"").trim()})));
-      const hit=xs.filter(c=>oaHit(q, c.name, c.role, c.company, c.store, c.email)); return {count:hit.length, contacts:hit.slice(0, 120)}; }
+      const hit=xs.filter(c=>oaHit(q, c.name, c.role, c.company, c.store, c.email)); const P=oaPage(hit, a); return Object.assign(P.meta, {contacts:P.items}); }
     if(t==="truck"){ const xs=S.trucks.filter(k=>oaHit(q, k.unit, k.vendor, k.plate, k.ymm)).sort(SORT.truck);
-      return {count:xs.length, records:xs.slice(0, 120).map(k=>{ const c=k.cost||{}, tr=trailerOf(k);
+      return {count:xs.length, page:oaPage(xs, a).meta.page||1, pages:oaPage(xs, a).meta.pages||1, more:oaPage(xs, a).meta.more||undefined, records:oaPage(xs, a).items.map(k=>{ const c=k.cost||{}, tr=trailerOf(k);
         return {id:k.id, unit:title("truck", k), configuration:configLabel(k), status:stageOfE("truck", k).name, vendor:k.vendor||"", rent:num(c.monthly) ? oaM(c.monthly)+" "+rp(c.per) : "",
           drivers:driversOfTruck(k).map(x=>x.d.name), trailer:tr ? tr.num : "", plate:k.plate||"", registration_expires:oaD(k.regExp), inspection_due:oaD(k.inspExp)}; })}; }
     if(t==="trailer"){ const xs=S.trailers.filter(x=>oaHit(q, x.num, x.vendor, x.plate)).sort((p, r)=>natural(p.num, r.num));
-      return {count:xs.length, records:xs.slice(0, 120).map(x=>{ const tk=trailerTruck(x);
+      return {count:xs.length, page:oaPage(xs, a).meta.page||1, pages:oaPage(xs, a).meta.pages||1, more:oaPage(xs, a).meta.more||undefined, records:oaPage(xs, a).items.map(x=>{ const tk=trailerTruck(x);
         return {id:x.id, number:x.num, configuration:(TRAILER_KIND.find(o=>o[0]===x.kind)||[0, ""])[1], vendor:x.vendor||"", rent:num(x.rent) ? oaM(x.rent)+" "+rp(x.rentPer) : "", truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : ""}; })}; }
     return {error:"Say store, driver, truck, trailer or contact."};
   },
   find_documents(a){
     const who=d=>{ const o=ownerOf(docOwnerKey(d)); return o ? (o.type==="store" ? "store "+storeName(o.e) : ownerName(o)) : ""; };
     const xs=S.docs.filter(d=>oaHit(a.name||"", d.name, d.ext, who(d), (d.tags||[]).join(" "))).sort((x, y)=>(y.created||0)-(x.created||0));
-    return {count:xs.length, documents:xs.slice(0, 40).map(d=>({id:d.id, name:docFileName(d), kind:docKind(d.kind)[1], whose:who(d), added:d.created ? oaD(isoOf(new Date(d.created))) : "", size:fmtSize(d.size||0)}))};
+    const P=oaPage(xs, a); return {count:xs.length, page:P.meta.page||1, pages:P.meta.pages||1, more:P.meta.more||undefined, documents:P.items.map(d=>({id:d.id, name:docFileName(d), kind:docKind(d.kind)[1], whose:who(d), added:d.created ? oaD(isoOf(new Date(d.created))) : "", size:fmtSize(d.size||0)}))};
   },
   show_chart(a){
-    const w=a.what, pd=(p, def)=>oaPeriod(p||def);
+    const w=a.what, pd=(p, def)=>oaRange(a, def);
     if(w==="weekly_results"){
       const n=Math.max(2, Math.min(26, Math.round(+a.weeks||8))), m0=mondayOf(todayISO()), rows=[];
       for(let i=n-1; i>=0; i--){ const x=oaWeekNums(addDays(m0, -7*i)); if(x) rows.push(x); }
@@ -20036,7 +20127,7 @@ const OA_PAGE_TOOLS={
       oaBlock({k:"sum", title:payerName(pk)+"’s statement, week ending "+oaD(l[0].weekEnd || addDays(mon, 5)), sub:"As on Settlements › Statements"+(nos.length ? " · #"+nos.join(", #") : ""), lines:lines, page:"settlements"});
       return {breakdown:"shown under your answer", company:payerName(pk), lines:lines.map(r=>({what:r.l, amount:oaM(r.v)}))};
     }
-    if(a.what==="truck"){ const P=oaPeriod(a.period||"last_4_weeks"); if(!P) return {error:"Pick a period."};
+    if(a.what==="truck"){ const P=oaRange(a, "last_4_weeks"); if(!P) return {error:"Pick a period, or give from and to."};
       const tk=byId("truck", a.truck) || S.trucks.find(k=>oaNorm(k.unit)===oaNorm(a.truck)); if(!tk) return {error:"No truck “"+(a.truck||"")+"”: find it with find_records."};
       const g=oaTruckCosts(P).find(z=>z.t===tk); if(!g) return {error:title("truck", tk)+" isn’t in use."};
       const lines=[{l:"Rent", v:g.rent, in:1}, {l:"Insurance", v:g.insurance, in:1}, {l:"Fuel", v:g.fuel, in:1}, {l:"Tolls", v:g.tolls, in:1}].concat(Object.keys(g.other).map(k=>({l:k, v:g.other[k], in:1}))).filter(r=>r.v>=0.005).concat([{l:"Total", v:g.total, t:1}]);
@@ -20044,6 +20135,125 @@ const OA_PAGE_TOOLS={
       return {breakdown:"shown under your answer", truck:title("truck", tk), period:oaD(P.from)+" to "+oaD(P.to), lines:lines.map(r=>({what:r.l, amount:oaM(r.v)}))};
     }
     return {error:"Say week, statement or truck."};
+  },
+  /* ---------- (2026-12-14, the audit's Phase 1: "See everything") one record whole, the marked days, the bank, the calendar, check-ins,
+     each company's terms, toll reports, invoices, and sums worked out exactly. Read only, the app's own numbers; never a license, Social
+     Security or bank number, or a birth date ---------- */
+  record_details(a){
+    const k=String(a.type||""), id=String(a.id||"").trim().replace(/^[a-z]+:/, ""), nf=()=>({error:"No "+k+" has the id “"+id+"”: find it with a lookup first."});
+    const logOf=e=>(Array.isArray(e.log) ? e.log : []).slice(-20).reverse().map(l=>Object.assign({when:+l.t ? oaD(isoOf(new Date(+l.t))) : "", kind:l.type||"note", text:oaRedact(String(l.text||"")).slice(0, 400)}, l.type==="issue" && !l.resolved ? {open_issue:true} : {}));
+    if(k==="store" || k==="driver" || k==="truck"){
+      const e=k==="store" ? storeById(id) : byId(k, id); if(!e) return nf();
+      const out=oaFieldsOf(k, e);
+      if(k==="driver"){ const s=driverStore(e), tk=oaDriverTruck(e); Object.assign(out, {store:s ? storeName(s) : "", store_id:s ? s.id : "", truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : "", routes:routesOfDriver(e).map(r=>title("route", r)),
+        checklist:oaChecklist("driver", e), documents:docsOf("driver:"+e.id).slice(0, 40).map(d=>({id:d.id, name:docFileName(d)}))}); }
+      if(k==="truck"){ const tr=trailerOf(e); Object.assign(out, {drivers:driversOfTruck(e).map(x=>({name:x.d.name, id:x.d.id})), trailer:tr ? tr.num : "", trailer_id:tr ? tr.id : "", checklist:oaChecklist("truck", e)}); }
+      if(k==="store") Object.assign(out, {drivers:storeWorkers(e).map(d=>({name:d.name, id:d.id})), documents:docsOf("store:"+e.id).slice(0, 40).map(d=>({id:d.id, name:docFileName(d)})),
+        contacts:(Array.isArray(e.contacts) ? e.contacts : []).map(c=>({name:c.name||"", role:c.role||"", phone:c.phone ? fmtPhone(c.phone) : "", email:String(c.email||"").trim()}))});
+      out.activity=logOf(e); return out;
+    }
+    if(k==="trailer"){ const x=S.trailers.find(y=>y.id===id); if(!x) return nf(); const tk=trailerTruck(x);
+      return {id:x.id, kind:"trailer", number:x.num, configuration:(TRAILER_KIND.find(o=>o[0]===x.kind)||[0, ""])[1], vendor:x.vendor||"", rent:num(x.rent) ? oaM(x.rent)+" "+((RENT_PER.find(o=>o[0]===(x.rentPer||"month"))||[0, "a month"])[1]) : "",
+        taken_out_by:String(x.takenBy||"").trim(), vin:x.vin||"", plate:[x.plate, x.plateState].filter(Boolean).join(" "), registration_expires:oaD(x.regExp), inspection_expires:oaD(x.inspExp), truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : "", notes:String(x.notes||"").slice(0, 400)}; }
+    if(k==="applicant"){ const x=apById(id); if(!x) return nf(); const c=apDqCount(x), s=storeById(x.storeId), ans=x.iv && x.iv.ans && typeof x.iv.ans==="object" ? x.iv.ans : {};
+      return {id:x.id, kind:"applicant", name:x.name, where:oaApWhere(x), phone:x.phone ? fmtPhone(x.phone) : "", email:String(x.email||"").trim(), lives_in:[x.city, x.state].filter(Boolean).join(", "), store:s ? storeName(s) : "",
+        source:x.source||"", first_contact:oaD(x.applied), job:x.job||"", experience:x.exp||"", interest:x.interest||"", documents:c.n ? c.got+" of "+c.n+" received" : "none asked for",
+        calls:(x.calls||[]).slice(-20).reverse().map(cl=>({when:oaD(isoOf(new Date(cl.t))), result:cl.res||"", note:String(cl.note||"").slice(0, 300)})),
+        interview:Object.keys(ans).map(q=>({question:ans[q].q||q, answer:ans[q].v||"", note:String(ans[q].note||"").slice(0, 200)})).filter(z=>z.answer || z.note),
+        indeed_answers:(x.qa||[]).slice(0, 20).map(q=>Object.assign({question:q[0], answer:q[1]}, q[2] ? {meets:q[2]} : {})), notes:logOf(x)}; }
+    if(k==="dispute"){ const d=S.disputes.find(y=>y.id===id) || S.disputes.find(y=>String(y.ref||"").toLowerCase()===id.toLowerCase()); if(!d) return nf(); const L=dpLive(d);
+      return {id:d.id, kind:"dispute", ref:d.ref, company:payerName(payerKey(d.payer)), status:(DP_ST.find(x=>x[0]===L.st)||[0, L.st])[1], what:d.what, week_ending:oaD(d.weekEnd), statement:d.sno||"",
+        expected:d.exp!=null ? rcM(d.exp) : "", on_statement:d.act!=null ? rcM(d.act) : "", amount:rcM(Math.round(d.amt||0)), still_owed:rcM(L.left), recovered:rcM(L.rec), promised:d.prom!=null ? rcM(d.prom) : "",
+        how_worked_out:d.calc||"", rule:d.rule||"", first_sent:oaD(d.sub), last_written:oaD(d.last), next_follow_up:oaD(d.next), follow_up_overdue:!!L.late,
+        money_back:S.recoveries.filter(r=>r.dispute===d.id).map(r=>({amount:rcM(r.amt), kind:r.kind, status:r.st||"", note:String(r.text||r.why||"").slice(0, 200)})),
+        history:(d.log||[]).slice(-15).reverse().map(l=>Object.assign({when:+l.at ? oaD(isoOf(new Date(+l.at))) : "", what:l.t||""}, l.sub ? {subject:l.sub} : {}, {text:oaRedact(String(l.text||"")).slice(0, 500)}))}; }
+    if(k==="statement"){ const st=S.settlements.find(y=>y.id===id); if(!st) return nf(); const U=rcUnitOf(st), R=rcCheck(U), s=stmtSum(U.list), pdf=st.docId ? docById(st.docId) : null;
+      return {id:st.id, kind:"statement", company:payerName(U.pk), statement:U.list.map(x=>x.no).filter(Boolean).join(", "), week_ending:oaD(U.weekEnd), pay_date:oaD(st.paid), gross:oaM(s.gross-s.tollOut), fee:oaM(s.fee), escrow:oaM(s.escrow),
+        deductions:oaM(s.other), tolls_paid_back:oaM(s.tolls), net_settlement:oaM(s.net), settled:!!R.settled, pdf:pdf ? {id:pdf.id, name:docFileName(pdf)} : "", lines:oaRcRows(R)}; }
+    if(k==="document"){ const d=docById(id); if(!d) return nf(); const o=ownerOf(docOwnerKey(d));
+      return {id:d.id, kind:"document", name:docFileName(d), type:docKind(d.kind)[1], size:fmtSize(d.size||0), whose:o ? (o.type==="store" ? "store "+storeName(o.e) : ownerName(o)) : "", tags:(d.tags||[]).join(", "), added:d.created ? oaD(isoOf(new Date(d.created))) : ""}; }
+    return {error:"Say store, driver, truck, trailer, applicant, dispute, statement or document."};
+  },
+  day_marks(a){
+    const R=oaRange(a, "this_week"); if(!R) return {error:"Give from and to as YYYY-MM-DD."};
+    const dv=a.driver ? oaOneOf("driver", a.driver) : null; if(a.driver && !dv) return {error:"No one driver fits “"+a.driver+"”: use their id from find_records."};
+    const st=a.store ? oaOneOf("store", a.store) : null; if(a.store && !st) return {error:"No one store fits “"+a.store+"”: use its id from find_records."};
+    const W={done:"ran", two:"ran more than one trip", miss:"missed", off:"off", pre:"before they started"}, rows=[], n={ran:0, trips:0, missed:0, off:0, todo:0}, today=todayISO();
+    for(let mon=mondayOf(R.from); mon<=R.to; mon=addDays(mon, 7)) opsWeekRows(mon).all.forEach(x=>{
+      if(x.iso<R.from || x.iso>R.to) return; const d=opsDriver(x), s=storeById(x.f.store); if(dv && (!d || d.id!==dv.id)) return; if(st && (!s || s.id!==st.id)) return;
+      const tk=byId("truck", x.f.truck), tr=tripsOf(x.rd);
+      if(x.st==="done" || x.st==="two"){ n.ran++; n.trips+=tr; } else if(x.st==="miss") n.missed++; else if(x.st==="off" || x.st==="pre") n.off++; else if(x.iso<=today) n.todo++;
+      rows.push(Object.assign({date:x.iso, day:fmtDay(x.iso, {weekday:"short", month:"short", day:"numeric"}), driver:d ? d.name : "No driver", driver_id:d ? d.id : "", store:s ? storeLabel(s) : "", truck:tk ? title("truck", tk) : "",
+        marked:W[x.st] || (x.iso>today ? "still to come" : "not marked yet")}, tr>1 ? {trips:tr} : {}, x.st==="off" && x.c && x.c.why ? {why:String(x.c.why)} : {}, x.rd && x.rd.note ? {note:String(x.rd.note).slice(0, 160)} : {}));
+    });
+    rows.sort((p, q)=>p.date<q.date ? -1 : p.date>q.date ? 1 : p.driver.localeCompare(q.driver));
+    const P=oaPage(rows, a, 150);
+    return Object.assign({from:oaD(R.from), to:oaD(R.to), days_ran:n.ran, routes_run:n.trips, days_missed:n.missed, days_off:n.off, days_not_marked:n.todo}, P.meta, {days:P.items});
+  },
+  bank_lines(a){
+    if(!S.bank.length) return {error:"No bank file is in the app yet (Financials › Bank)."};
+    const R=oaRange(a, "last_4_weeks"); if(!R) return {error:"Give from and to as YYYY-MM-DD."};
+    const M=bankMatch(), dir=a.direction==="in" || a.direction==="out" ? a.direction : "all", q=String(a.search||"").trim();
+    const ls=bankAllLines().filter(l=>l.date>=R.from && l.date<=R.to && (dir==="all" || (dir==="in" ? l.amt>0 : l.amt<0)) && (!q || oaHit(q, l.desc))).sort((x, y)=>x.date<y.date ? 1 : x.date>y.date ? -1 : 0);
+    const tin=ls.filter(l=>l.amt>0).reduce((s, l)=>s+l.amt, 0), tout=ls.filter(l=>l.amt<0).reduce((s, l)=>s-l.amt, 0), P=oaPage(ls, a), B=bankBal();
+    return Object.assign({from:oaD(R.from), to:oaD(R.to), money_in:oaM(tin), money_out:oaM(tout)}, B && B.amt!=null ? {latest_balance:{amount:oaM(B.amt), as_of:oaD(B.on)}} : {}, P.meta, {lines:P.items.map(l=>{ const c=bankCatOf(l, M), so=M.byLine.get(l.k);
+      return Object.assign({date:oaD(l.date), bank_says:oaRedact(l.desc).slice(0, 140), amount:oaM(Math.abs(l.amt)), direction:l.amt>0 ? "in" : "out", sorted_as:bankCatName(c)},
+        so ? {deposit_for:payerName(payerKey(so.payer))+(so.no ? " statement #"+so.no : "")+", week ending "+oaD(so.weekEnd || addDays(so.mon, 5)), statement_id:so.id} : {}, l.bal!=="" && l.bal!=null ? {balance_after:oaM(l.bal)} : {}); })});
+  },
+  reminders(a){
+    const t0=todayISO(), R=oaRange(a, "") || {from:t0, to:addDays(t0, 30)}, map=itemsByDay(R.from, R.to), out=[];
+    const forOf=key=>{ const o=String(key||""), i=o.indexOf(":"), k=o.slice(0, i), id=o.slice(i+1), e=k==="store" ? storeById(id) : k==="trailer" ? S.trailers.find(x=>x.id===id) : k==="driver" || k==="truck" || k==="route" ? byId(k, id) : null;
+      return !e ? {} : Object.assign({for:k==="store" ? storeName(e) : k==="trailer" ? trailerTitle(e) : title(k, e)}, k!=="route" ? {link:k+"/"+id} : {}); };
+    Object.keys(map).sort().forEach(iso=>map[iso].forEach(x=>{
+      if(x.task){ if(x.done && !a.include_done) return; out.push(Object.assign({date:oaD(iso), what:x.label, kind:"reminder", done:!!x.done}, x.time ? {time:x.time} : {}, forOf(x.task.link))); }
+      else out.push(Object.assign({date:oaD(iso), what:x.label, kind:x.kind==="due" ? "runs out or due" : x.sub==="pickup" ? "pickup" : "starts"}, forOf(x.open)));
+    }));
+    return {from:oaD(R.from), to:oaD(R.to), count:out.length, items:out.slice(0, 400)};
+  },
+  checkins(a){
+    const R=oaRange(a, "this_week"); if(!R) return {error:"Give from and to as YYYY-MM-DD."};
+    const dv=a.driver ? oaOneOf("driver", a.driver) : null; if(a.driver && !dv) return {error:"No one driver fits “"+a.driver+"”: use their id from find_records."};
+    const tk=a.truck ? oaOneOf("truck", a.truck) : null; if(a.truck && !tk) return {error:"No one truck fits “"+a.truck+"”: use its id from find_records."};
+    const xs=S.checkins.filter(c=>c.day>=R.from && c.day<=R.to && (!dv || c.driverId===dv.id) && (!tk || c.truckId===tk.id)).sort((p, q)=>p.day<q.day ? 1 : p.day>q.day ? -1 : (q.at||0)-(p.at||0));
+    const mi={}; xs.forEach(c=>{ if(!(c.odo>0) || !c.truckId) return; const m=mi[c.truckId]||{lo:c.odo, hi:c.odo}; m.lo=Math.min(m.lo, c.odo); m.hi=Math.max(m.hi, c.odo); mi[c.truckId]=m; });
+    const P=oaPage(xs, a);
+    return Object.assign({from:oaD(R.from), to:oaD(R.to), miles_by_truck:Object.keys(mi).map(id=>{ const k=byId("truck", id), m=mi[id]; return {truck:k ? title("truck", k) : "", miles:m.hi-m.lo, first_reading:m.lo, last_reading:m.hi}; }).filter(x=>x.miles>0)}, P.meta,
+      {checkins:P.items.map(c=>{ const d=byId("driver", c.driverId), k=byId("truck", c.truckId);
+        return Object.assign({date:oaD(c.day), time:c.at ? ckTime(c.at) : "", driver:d ? d.name : "", kind:c.kind==="fuel" ? "fuel" : "check-in", truck:k ? title("truck", k) : c.truckNum||""}, c.odo ? {mileage:c.odo} : {},
+          c.kind!=="fuel" && c.trips ? {routes:c.trips} : {}, c.stops ? {stops:String(c.stops)} : {}, c.diesel || num(c.gal) || num(c.amt) ? {diesel:Object.assign({}, num(c.gal) ? {gallons:num(c.gal)} : {}, num(c.amt) ? {amount:oaM(c.amt)} : {})} : {},
+          c.note ? {note:String(c.note).slice(0, 200)} : {}); })});
+  },
+  company_terms(a){
+    const pks=oaCo(a.company); if(!pks.length) return {error:a.company ? "No company called "+a.company+"." : "No companies yet."};
+    return pks.map(pk=>{ const name=payerName(pk), tt=payerTerms(name), py=payerRec(name)||{}, C=S.contracts.filter(c=>payerKey(c.payer)===pk), L=esLedger(pk), amt=r=>r.per==="percent" ? String(r.amt)+"%" : num(r.amt) ? oaM(r.amt) : String(r.amt||"");
+      return Object.assign({company:name, pays:payWords(tt)}, tt.hold ? {holds_first_weeks:tt.hold} : {}, tt.bonus ? {sign_on_bonus:oaM(tt.bonus)} : {}, String(py.email||"").trim() ? {email:String(py.email).trim()} : {},
+        {stores:S.stores.filter(s=>payerKey(s.payer)===pk).map(s=>({store:storeLabel(s), id:s.id, day_rate:num(s.rate) ? oaM(s.rate) : "", per_stop:num(s.stopRate) ? oaM(s.stopRate) : ""})),
+        contract_rules:[].concat(...C.map(c=>(c.rules||[]).map(r=>Object.assign({rule:r.name||r.k, kind:r.cat||""}, r.amt!=="" ? {amount:amt(r)} : {}, r.per && r.per!=="percent" ? {per:r.per} : {}, r.max!=="" ? {at_most:num(r.max) ? oaM(r.max) : r.max} : {}, r.ex ? {note:String(r.ex).slice(0, 200)} : {})))),
+        contract_agreed:C.length ? C.map(c=>c.ok ? "agreed"+(c.okBy ? " by "+c.okBy : "")+(parseISO(c.from) ? " from "+oaD(c.from) : "") : "not agreed yet") : "no contract rules kept",
+        escrow:{held_in_all:rcM(L.held), trucks:L.accts.map(o=>Object.assign({truck:esName(o.a), a_week:rcM(o.a.wk), up_to:o.a.cap ? rcM(o.a.cap) : "no limit", held:rcM(o.bal), from:oaD(o.a.on)}, o.left ? {still_to_fill:rcM(o.left)} : {},
+          parseISO(o.a.off) ? {returned_on:oaD(o.a.off)} : {}, o.owed ? {owed_back:rcM(o.owed)} : {}))}}); });
+  },
+  toll_reports(a){
+    const pks=oaCo(a.company); if(a.company && !pks.length) return {error:"No company called "+a.company+"."};
+    const xs=S.tollreps.filter(x=>pks.indexOf(payerKey(x.payer))>=0).sort((p, q)=>String(q.mon).localeCompare(String(p.mon)));
+    if(!xs.length) return {error:"No toll reports made yet"+(a.company ? " for "+a.company : "")+"."};
+    const pay=new Map();
+    return {count:xs.length, reports:xs.slice(0, 120).map(x=>{ const pk=payerKey(x.payer); if(!pay.has(pk)) pay.set(pk, tollPayback(pk)); const w=pay.get(pk).weeks.get(x.mon)||{};
+      return Object.assign({report:x.no, company:payerName(pk), week:parseISO(x.mon) ? weekRange(x.mon) : "", tolls:x.count, total:num(x.total) ? oaM(num(x.total)) : "", made:x.made ? oaD(isoOf(new Date(x.made))) : ""},
+        w.paid!=null ? {paid_back:oaM(w.paid), not_paid_back:oaM(w.left||0), late:!!w.late} : {}); })};
+  },
+  invoices(a){
+    const pks=oaCo(a.company); if(a.company && !pks.length) return {error:"No company called "+a.company+"."};
+    const R=oaRange(a, "this_year"), xs=S.invoices.filter(x=>pks.indexOf(payerKey(x.payer))>=0 && (!R || (x.mon>=mondayOf(R.from) && x.mon<=R.to))).sort((p, q)=>String(q.mon).localeCompare(String(p.mon)));
+    if(!xs.length) return {error:"No invoices made"+(a.company ? " for "+a.company : "")+(R ? " from "+oaD(R.from)+" to "+oaD(R.to) : "")+"."};
+    return {count:xs.length, invoices:xs.slice(0, 120).map(x=>{ const tot=(x.lines||[]).reduce((s, l)=>s+num(l.amount), 0), rts=(x.lines||[]).reduce((s, l)=>s+(+l.routes||0), 0);
+      return {invoice:x.no, company:payerName(payerKey(x.payer)), week:parseISO(x.mon) ? weekRange(x.mon) : "", week_monday:x.mon, routes:rts, total:oaM(Math.round(tot*100)/100), issued:oaD(x.issued), bill_to:x.billTo||""}; })};
+  },
+  calculate(a){
+    let v; try{ v=oaCalc(a.expression); }catch(err){ return {error:String((err && err.message) || err)}; }
+    if(!isFinite(v)) return {error:"That doesn’t come to a number."};
+    if(OA.cur) (OA.cur.calcs=OA.cur.calcs||[]).push(v);
+    return Object.assign({expression:String(a.expression||"").slice(0, 300), result:Math.round(v*1e6)/1e6}, /\$/.test(String(a.expression||"")) ? {as_money:money2(v)} : {}, a.what ? {what:String(a.what).slice(0, 120)} : {});
   },
   propose_change(a){
     const t=String(a.type||""), op=a.action==="change" ? "change" : "add", F=OA_REC[t];
@@ -20101,7 +20311,7 @@ function oaBookFind(book, s){
   const exact=book.filter(o=>oaNorm(o.n)===q); if(exact.length===1) return exact[0];
   const part=book.filter(o=>oaHit(q, o.n, o.w)); return part.length===1 ? part[0] : null;
 }
-/* (2026-12-15, the audit's Phase 0) the owner's own words in this conversation, to tell what Claude filled in on a card from what they said */
+/* (2026-12-14, the audit's Phase 0) the owner's own words in this conversation, to tell what Claude filled in on a card from what they said */
 function oaOwnerWords(){ const c=oaChatById(OA.cur ? OA.cur.chat : OA.chat); return " "+(c ? oaNorm(c.turns.filter(x=>x.role==="user").map(x=>x.text||"").join(" ")) : "")+" "; }
 /* a card's value: is it in what the owner wrote (or the app's own: a record, a stage or a store's company picked from the app)? */
 function oaSaid(W, t, fd, v){
@@ -20460,7 +20670,8 @@ function oaTurnHtml(t){
     +((t.files||[]).length ? '<div class="oa-fls">'+t.files.map(f=>'<span class="oa-fl">'+ic(oaFileIcon(f.name))+'<span class="oa-fln">'+esc(f.name)+'</span>'+(f.label ? '<small>'+esc(f.label)+'</small>' : '')+'</span>').join("")+'</div>' : '')+'</div>';
   const acts=(t.acts||[]).map(oaActById).filter(Boolean), pgs=(t.pages||[]).filter(pg=>OA_PAGES[pg]);
   return '<div class="oa-ans"><span class="oa-av" aria-hidden="true">'+ic("sparkle")+'</span><div class="oa-ab">'
-    +(t.text ? '<div class="oa-a">'+oaHtml(t.text)+'</div>' : '')+(t.blocks||[]).map(oaBlockHtml).join("")+acts.map(oaCardHtml).join("")
+    +(t.text ? '<div class="oa-a">'+oaHtml(t.text, t.unv)+'</div>' : '')
+    +((t.unv||[]).length ? '<p class="oa-unvn">'+ic("alert")+'<span>'+esc((t.unv.length===1 ? t.unv[0]+" isn’t" : niceList(t.unv)+" aren’t")+" in the app’s numbers or a sum it worked out. Check "+(t.unv.length===1 ? "it" : "them")+" before using "+(t.unv.length===1 ? "it" : "them")+".")+'</span></p>' : '')+(t.blocks||[]).map(oaBlockHtml).join("")+acts.map(oaCardHtml).join("")
     +(pgs.length ? '<div class="oa-pgs">'+pgs.map(pg=>'<button type="button" class="btn sm" data-act="oa-go" data-v="'+pg+'">'+esc("Open "+OA_PAGES[pg])+'</button>').join("")+'</div>' : '')+'</div></div>';
 }
 function oaFileIcon(n){ return /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(n||"") ? "image" : "note"; }
@@ -20497,14 +20708,25 @@ function oaBlockHtml(b){
 }
 /* a link to a record (a store, driver, truck, trailer, document or cost): opens it, when it's still in the app */
 function oaRefRec(ref){ const s=String(ref||""), i=s.indexOf(":"), t=s.slice(0, i), id=s.slice(i+1);
-  return {t:t, e:t==="store" ? storeById(id) : t==="trailer" ? S.trailers.find(x=>x.id===id)||null : t==="driver" || t==="truck" ? byId(t, id) : t==="doc" ? docById(id) : null}; }
-function oaRefName(ref){ const r=oaRefRec(ref), e=r.e; return !e ? "" : r.t==="store" ? "store #"+e.num : r.t==="trailer" ? trailerTitle(e) : r.t==="doc" ? "the document" : r.t==="driver" ? shortName(e)+"’s page" : title(r.t, e); }
+  return {t:t, e:t==="store" ? storeById(id) : t==="trailer" ? S.trailers.find(x=>x.id===id)||null : t==="driver" || t==="truck" ? byId(t, id) : t==="doc" ? docById(id)
+    : t==="applicant" ? apById(id) : t==="dispute" ? S.disputes.find(x=>x.id===id)||null : t==="statement" ? S.settlements.find(x=>x.id===id)||null : t==="cost" ? S.money.find(x=>x.id===id && x.kind==="cost")||null
+    : (t==="week" || t==="day") && parseISO(id) ? {iso:id} : null}; }
+function oaRefName(ref){ const r=oaRefRec(ref), e=r.e; return !e ? "" : r.t==="store" ? "store #"+e.num : r.t==="trailer" ? trailerTitle(e) : r.t==="doc" ? "the document" : r.t==="driver" ? shortName(e)+"’s page"
+  : r.t==="applicant" ? e.name||"the applicant" : r.t==="dispute" ? e.ref||"the dispute" : r.t==="statement" ? payerName(payerKey(e.payer))+"’s statement"+(e.no ? " #"+e.no : "") : r.t==="cost" ? "the cost"
+  : r.t==="week" ? "the week of "+weekRange(mondayOf(e.iso)) : r.t==="day" ? fmtDay(e.iso, {weekday:"short", month:"short", day:"numeric"}) : title(r.t, e); }
 function oaRefBtn(ref, label){ return oaRefRec(ref).e ? '<button type="button" class="oa-ln" data-act="oa-rec" data-v="'+esc(ref)+'">'+esc(label || oaRefName(ref))+'</button>' : esc(label||""); }
 function oaOpenRef(ref){
   const r=oaRefRec(ref); if(!r.e){ toast("It isn’t in the app anymore."); return; }
   if(r.t==="store" || r.t==="driver" || r.t==="truck") openSheet(r.t, r.e.id);
   else if(r.t==="trailer") trailerDialog(r.e);
   else if(r.t==="doc") openViewer(r.e);
+  /* (Phase 1) an applicant's profile, a dispute or a statement on Settlements, a week in Financials, a day in Operations, a cost */
+  else if(r.t==="applicant") apShow(r.e.id);
+  else if(r.t==="dispute") rxOpenDp(r.e.id);
+  else if(r.t==="statement") rxOpenUnit(rcUnitOf(r.e).key);
+  else if(r.t==="week"){ const u=MU(), mon=mondayOf(r.e.iso); u.tab="week"; u.week=mon===mondayOf(todayISO()) ? "" : mon; u.store=""; u.payer=""; save(); if(VIEW==="money"){ render(); window.scrollTo(0, 0); } else go("money"); }
+  else if(r.t==="day") opsShow("today", r.e.iso);
+  else if(r.t==="cost") costDialog(r.e);
 }
 /* ---- a card ---- */
 function oaCardHtml(a){
@@ -20620,7 +20842,7 @@ function oaEnter(){
   if(OA.tab!=="history" && oaChatById(OA.chat)) window.scrollTo(0, document.documentElement.scrollHeight);
   setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches && !q.disabled) q.focus({preventScroll:true}); }, 0);
 }
-/* (2026-12-15, the audit's Phase 0; the owner: "What do you think is the estimate use") Settings › Ops Assistant: today's cost, the last 30
+/* (2026-12-14, the audit's Phase 0; the owner: "What do you think is the estimate use") Settings › Ops Assistant: today's cost, the last 30
    days' and the most a day may come to (what Anthropic charges for each answer, kept by the helper on Firebase; nothing said is kept) */
 const OAU={got:null, busy:false, err:""};
 function oaSetBody(){
@@ -20674,9 +20896,11 @@ document.addEventListener("change", ev=>{
 document.addEventListener("paste", ev=>{ if(VIEW!=="assistant" || !ev.target || ev.target.id!=="oaQ" || !ev.clipboardData) return; const fs=[...ev.clipboardData.files]; if(fs.length){ ev.preventDefault(); oaAttach(fs); } });
 /* its answer's words, safely: a line starting "- " or "1." is a list, **words** are bold, [a name](app:driver/ID) is a link that opens that
    record, and lines of "| a | b |" are a small table (its own sideways scroll, never the page's; a row of dashes under the first is left out) */
-function oaHtml(t){
-  const inl=s=>esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
-    .replace(/\[([^\]]+)\]\(app:(store|driver|truck|trailer|doc)\/([A-Za-z0-9_-]+)\)/g, (m, lb, k, id)=>oaRefRec(k+":"+id).e ? '<button type="button" class="oa-ln" data-act="oa-rec" data-v="'+k+':'+id+'">'+lb+'</button>' : lb)
+function oaHtml(t, unv){
+  const re=a=>new RegExp(String(a).replace(/[$.*+?^()[\]{}|\\]/g, "\\$&")+"(?![\\d,]*\\d)", "g");
+  const mark=h=>(unv||[]).slice().sort((p, q)=>q.length-p.length).reduce((x, a)=>x.replace(re(esc(a)), m=>'<span class="oa-unv" title="Not in the app’s numbers: check it">'+m+'</span>'), h);
+  const inl=s=>mark(esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"))
+    .replace(/\[([^\]]+)\]\(app:(store|driver|truck|trailer|doc|applicant|dispute|statement|week|day|cost)\/([A-Za-z0-9_-]+)\)/g, (m, lb, k, id)=>oaRefRec(k+":"+id).e ? '<button type="button" class="oa-ln" data-act="oa-rec" data-v="'+k+':'+id+'">'+lb+'</button>' : lb)
     .replace(/\[([^\]]+)\]\([^)\s]*\)/g, "$1");
   const isRow=l=>/^\s*\|.*\|\s*$/.test(l), cells=l=>l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c=>c.trim());
   const ls=String(t||"").split(/\r?\n/); let h="", list=false;
@@ -23943,7 +24167,7 @@ function rxMailText(items, follow){
 /* o: {U} a statement's differences and disputes, {ds} disputes picked, {d} one dispute (a follow-up once it's sent) */
 /* disputes an email went out about: sent (from detected, review or ready), the day it first went, a follow-up a week out (a later one
    stays), grouped when it's about more than one, and the email kept on each. The dispute email window's, and an Ops Assistant email card's
-   (2026-12-15) */
+   (2026-12-14) */
 function dpMarkSent(ds, to, sub, body){
   const today=todayISO(), now=Date.now(), who=rcWho();
   const grp=ds.length>1 ? (ds.find(d=>d.group) || {}).group || "g-"+rcHash(ds.map(d=>d.id).sort().join("|")) : "";
