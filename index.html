@@ -603,6 +603,8 @@ body.oa-on{background:var(--surface)}
 .oa-ta[disabled]{opacity:.55}
 .oa-send{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);cursor:pointer}
 .oa-send:hover{background:var(--accent-strong)}
+.oa-send.oa-stop{background:var(--text)}
+.oa-send.oa-stop svg.i{width:16px;height:16px}
 .oa-send svg.i{width:18px;height:18px}
 /* a briefing item being asked about, over the box */
 .oa-qt{display:flex;align-items:center;gap:8px;margin:0 0 8px 46px;padding:6px 6px 6px 12px;border-left:3px solid var(--accent);border-radius:10px;background:var(--surface-2)}
@@ -4516,6 +4518,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.79.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Ops Assistant's answers now appear as they're written, and you can stop one partway with the Stop button (what it said so far stays). Questions after a break of up to an hour cost less, and the first answer after you open Ops Assistant comes faster."
+    ]
+  },
+  {
     "version": "1.78.0",
     "date": "2026-12-14",
     "notes": [
@@ -5684,7 +5693,7 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.78.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.79.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -5768,6 +5777,7 @@ const ICON = {
   chart:'<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-6"/>',
   dots:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   arrowUp:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+  stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
   arrowDown:'<path d="M12 5v14M19 12l-7 7-7-7"/>',
   inArrow:'<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
   outArrow:'<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
@@ -19670,6 +19680,33 @@ const OA_TOOLS={
 };
 function oaRunTool(name, input){ const fn=OA_TOOLS[name]; return fn ? fn(input && typeof input==="object" ? input : {}) : {error:"There’s no lookup called "+name+"."}; }
 /* the account's own helper on Firebase; the sign-in says who's asking */
+/* (2026-12-14, the audit's Phase 5: "Faster and cheaper") a question whose answer shows as it's written: the helper sends each piece of its words
+   as they come (onText), then the whole answer as oaCall gets it. The owner's Stop (OA.ctl) ends it; an answer the helper doesn't stream (an
+   older helper, or an error before it starts) comes whole */
+async function oaCallLive(body, onText){
+  if(!navigator.onLine) throw Object.assign(new Error("No internet"), {code:"offline"});
+  const tok=await CL.user.getIdToken(), ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 200000); OA.ctl=ctl;
+  try{
+    const r=await fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/opsAssistant", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+tok}, body:JSON.stringify(Object.assign({stream:true}, body)), signal:ctl.signal});
+    if(!r.ok || (r.headers.get("Content-Type")||"").indexOf("ndjson")<0 || !r.body){ let j=null; try{ j=await r.json(); }catch(e){ j=null; } if(!r.ok || !j || !j.ok) throw Object.assign(new Error("It answered "+r.status), {code:(j && j.error) || "server "+r.status}); return j; }
+    const rd=r.body.getReader(), dec=new TextDecoder(); let buf="", end=null;
+    const take=ln=>{ let o=null; try{ o=JSON.parse(ln); }catch(e){ oops("assistant", "Part of an answer couldn’t be read.", e, null, {quiet:true}); return; }
+      if(o.t==="d") onText(String(o.x||"")); else if(o.t==="end") end=o; else if(o.t==="err") throw Object.assign(new Error("It stopped partway"), {code:o.error||"server"}); };
+    for(;;){ const p=await rd.read(); if(p.done) break; buf+=dec.decode(p.value, {stream:true}); let i; while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0, i).trim(); buf=buf.slice(i+1); if(ln) take(ln); } }
+    if(buf.trim()) take(buf.trim());
+    if(!end || !end.ok) throw Object.assign(new Error("The answer was cut off"), {code:"cut"});
+    return end;
+  }catch(err){ if(err && err.name==="AbortError") throw Object.assign(new Error(OA.stopped ? "Stopped" : "No answer in over 3 minutes"), {code:OA.stopped ? "stopped" : "timeout"}); throw err; }
+  finally{ clearTimeout(tm); if(OA.ctl===ctl) OA.ctl=null; }
+}
+/* the words so far, in their bubble (drawn at most once a frame), the newest kept in view */
+function oaLive(d){ OA.live=(OA.live||"")+d; if(oaLive.f) return; oaLive.f=setTimeout(()=>{ oaLive.f=0; if(!OA.busyQ) return; const el=$("#oaLive"); if(el) el.innerHTML=oaHtml(OA.live); else oaDraw(); oaStick(); }, 50); }
+function oaStick(){ const th=$("#oaThread"); if(document.body.classList.contains("oa-kb") && th){ th.scrollTop=th.scrollHeight; return; } if(innerHeight+scrollY>=document.documentElement.scrollHeight-260) window.scrollTo(0, document.documentElement.scrollHeight); }
+/* the helper woken when the page opens, so the first answer doesn't wait for it to start (nothing asked, nothing charged) */
+function oaWarm(){ if(oaWarm.at && Date.now()-oaWarm.at<5*60000) return; oaWarm.at=Date.now();
+  fetch("https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/opsAssistant", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({kind:"ping"})})
+    .then(r=>{ if(r.ok) oopsOk("assistant-warm"); else oops("assistant-warm", "Ops Assistant’s helper didn’t wake up ("+r.status+").", null, null, {quiet:true}); })
+    .catch(err=>oops("assistant-warm", "Ops Assistant’s helper couldn’t be woken.", err, null, {quiet:true})); }
 async function oaCall(body){
   if(!navigator.onLine) throw Object.assign(new Error("No internet"), {code:"offline"});
   const tok=await CL.user.getIdToken(), ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(), 200000);
@@ -19750,7 +19787,7 @@ async function oaSend(text, opt){
   if(OA.msgs.length && JSON.stringify(oaMsgsLite(OA.msgs)).length>400000){ OA.msgs=[]; c.turns.push({id:uid("t"), role:"note", text:"This conversation got long, so Ops Assistant starts again from here with fresh numbers.", at:Date.now()}); }
   const turn=Object.assign({id:uid("t"), role:"user", text:text, at:Date.now(), files:files.map(f=>({k:f.k, name:f.name, size:f.size}))}, cont ? {auto:cont.title} : {}, quote ? {quote:{title:quote.title, detail:quote.detail}} : {});
   c.turns.push(turn); c.updated=Date.now(); touch(c);
-  if(!cont){ OA.files=[]; OA.draft=""; OA.quote=null; } OA.busyQ=true; OA.err=""; OA.step=files.length ? "Reading the files…" : ""; OA.cur={chat:c.id, blocks:[], acts:[], pages:[], files:files}; OA.scroll=true;
+  if(!cont){ OA.files=[]; OA.draft=""; OA.quote=null; } OA.busyQ=true; OA.err=""; OA.stopped=false; OA.live=""; OA.step=files.length ? "Reading the files…" : ""; OA.cur={chat:c.id, blocks:[], acts:[], pages:[], files:files}; OA.scroll=true;
   save(); oaDraw("");
   const start=OA.msgs.length, acts0=new Set(S.aiacts.map(a=>a.id));
   try{
@@ -19781,7 +19818,8 @@ async function oaSend(text, opt){
     OA.step=""; oaDraw();
     let done=false, said="", cut=false;
     for(let round=0; round<10 && !done; round++){
-      const j=await oaCall({kind:"ask", v:3, msgs:OA.msgs});
+      if(OA.stopped) throw Object.assign(new Error("Stopped"), {code:"stopped"});
+      OA.live=""; const j=await oaCallLive({kind:"ask", v:3, msgs:OA.msgs}, oaLive);
       OA.msgs.push({role:"assistant", content:Array.isArray(j.content) && j.content.length ? j.content : [{type:"text", text:String(j.text||"")}]});
       if(j.stop==="tool_use" && (j.calls||[]).length){
         OA.step=oaStepWords(j.calls); oaDraw();
@@ -19801,6 +19839,13 @@ async function oaSend(text, opt){
     N.xs.forEach(a=>{ a.told=a.status; touch(a); });
     c.memKey=oaMemKey(); c.updated=Date.now(); touch(c); save(); oaMsgsKeep(c.id, OA.msgs); oopsOk("assistant");
   }catch(err){
+    if(String((err && err.code)||"")==="stopped"){
+      const cur=OA.cur||{blocks:[], acts:[], pages:[]}, said=String(OA.live||"").trim();
+      OA.msgs.push({role:"assistant", content:[{type:"text", text:said ? said+"\n\n(The owner stopped this answer here.)" : "(The owner stopped this answer before it began.)"}]});
+      const ans={id:uid("t"), role:"assistant", at:Date.now(), text:(said ? said+"\n\n" : "")+"(Stopped.)", stopped:true, pages:cur.pages, blocks:cur.blocks, acts:cur.acts};
+      c.turns.push(ans); cur.acts.forEach(id=>{ const a=oaActById(id); if(a) a.turn=ans.id; });
+      c.memKey=oaMemKey(); c.updated=Date.now(); touch(c); OA.busyQ=false; OA.step=""; OA.cur=null; OA.live=""; OA.stopped=false; save(); oaMsgsKeep(c.id, OA.msgs); oaDraw(""); return;
+    }
     OA.msgs.splice(start); c.turns.splice(at0); S.aiacts=S.aiacts.filter(a=>acts0.has(a.id));
     if(made && !c.turns.length){ S.aichats=S.aichats.filter(x=>x!==c); OA.chat=""; OA.msgs=null; } else touch(c);
     if(!cont){ OA.files=files; if(quote) OA.quote=quote; } OA.err=oaWords(err); oops("assistant", OA.err, err, null, {quiet:VIEW==="assistant"});
@@ -20926,7 +20971,8 @@ function oaSideHtml(){
   return h+'</ul>';
 }
 function oaThreadHtml(){
-  const c=oaChatById(OA.chat), busy=OA.busyQ ? '<div class="oa-ans"><div class="oa-ab"><div class="oa-typing" role="status" aria-label="Ops Assistant is answering"><i></i><i></i><i></i></div>'+(OA.step ? '<p class="oa-step">'+esc(OA.step)+'</p>' : '')+'</div></div>' : '';
+  const c=oaChatById(OA.chat), busy=OA.busyQ ? '<div class="oa-ans"><div class="oa-ab">'+(OA.live ? '<div class="oa-a oa-live" id="oaLive">'+oaHtml(OA.live)+'</div>' : '<div class="oa-typing" role="status" aria-label="Ops Assistant is answering"><i></i><i></i><i></i></div>')
+      +(OA.step ? '<p class="oa-step">'+esc(OA.step)+'</p>' : '')+'</div></div>' : '';
   const err=OA.err ? '<p class="oa-err" role="alert">'+ic("alert")+'<span>'+esc(OA.err)+'</span></p>' : '';
   if(!c || !c.turns.length) return oaEmptyHtml()+busy+err;
   let last=0; return c.turns.map(t=>{ const at=+t.at||0, s=at && (!last || at-last>15*60000) ? '<p class="oa-ts">'+oaStamp(at)+'</p>' : ''; if(at) last=at; return s+oaTurnHtml(t); }).join("")+busy+err;
@@ -20974,7 +21020,7 @@ function oaComposerHtml(){
       +'<button type="button" class="oa-chx" data-act="oa-unfile" data-v="'+f.k+'" aria-label="'+esc("Take off "+f.name)+'"'+(off ? ' disabled' : '')+'>'+ic("x")+'</button></span>').join("")+'</div>' : '')
     +'<div class="oa-inrow"><button type="button" class="oa-plus" data-act="oa-attach" aria-label="Attach files" title="Attach files"'+(off ? ' disabled' : '')+'>'+ic("plus")+'</button>'
     +'<div class="oa-pill"><label class="sr" for="oaQ">Ask Ops Assistant</label><textarea id="oaQ" class="oa-ta" rows="1" maxlength="4000" placeholder="'+(Q ? "Ask about it, or just send" : PHONE.matches ? "Ask, or tell it what to do…" : "Ask about the business, or tell it what to add or change…")+'"'+(off ? ' disabled' : '')+'>'+esc(OA.draft||"")+'</textarea>'
-    +'<button type="submit" class="oa-send" aria-label="Send"'+(off ? ' disabled' : '')+'>'+ic("arrowUp")+'</button></div></div>'
+    +(off ? '<button type="button" class="oa-send oa-stop" data-act="oa-stop" aria-label="Stop the answer" title="Stop">'+ic("stop")+'</button>' : '<button type="submit" class="oa-send" aria-label="Send">'+ic("arrowUp")+'</button>')+'</div></div>'
     +'<input type="file" id="oaFile" multiple hidden aria-label="Attach files">'
     +'<p class="oa-fine">It reads the app’s numbers. Nothing changes or goes out until you approve its card. Enter sends; Shift+Enter starts a new line.</p></form>';
 }
@@ -21135,7 +21181,7 @@ function oaDraw(box){
 function oaGrow(q){ const mx=PHONE.matches ? 150 : 220; q.style.height="auto"; q.style.height=Math.min(mx, Math.max(24, q.scrollHeight))+"px"; q.style.overflowY=q.scrollHeight>mx ? "auto" : "hidden"; }
 function oaEnter(){
   if(!oaOn()) return;
-  oaFilePrune();
+  oaFilePrune(); oaWarm();
   if(oaTabNow()==="chat" && oaChatById(OA.chat)) window.scrollTo(0, document.documentElement.scrollHeight);
   setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches && !q.disabled) q.focus({preventScroll:true}); }, 0);
 }
@@ -27749,6 +27795,7 @@ function onAct(el, ev){
     case "oa-no": oaNo(v); break;
     case "oa-rec": oaOpenRef(v); break;
     case "oa-sug": OA.sugOpen=false; oaSend(v); break;
+    case "oa-stop": if(OA.busyQ){ OA.stopped=true; if(OA.ctl) OA.ctl.abort(); OA.step="Stopping…"; oaDraw(); } break;
     case "oa-sugs": OA.sugOpen=!OA.sugOpen; oaDraw(); break;
     case "oa-askit": oaAskIt(+v); break;
     case "oa-unquote": OA.quote=null; oaDraw(); { const q=$("#oaQ"); if(q) q.focus(); } break;
