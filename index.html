@@ -4518,6 +4518,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
   "use strict";
   var log = [
   {
+    "version": "1.80.0",
+    "date": "2026-12-16",
+    "notes": [
+      "Ops Assistant can now answer money questions from Financials' own numbers: the profit for any stretch of time, one day's money, which truck makes or loses the most, and how many routes it takes to break even. A truck's cost now counts the rent a company takes out for it, and tolls that get paid back aren't counted as a cost. Telling it a driver left files them as Left with their last day. Break-even routes now goes by the latest four statements."
+    ]
+  },
+  {
     "version": "1.79.1",
     "date": "2026-12-16",
     "notes": [
@@ -5700,7 +5707,7 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.79.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.80.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -13717,10 +13724,16 @@ function boRunway(D){
    costs) over what each one leaves after the driver, fuel and the fee, from the last four weeks that are over */
 function boEven(D){
   const ws=D.all.weeks.filter(w=>w.W.ran>0 && w.L.sun<D.today).slice(-4); if(!ws.length) return null;
-  const sum=f=>ws.reduce((n, w)=>n+(f(w)||0), 0), ran=sum(w=>w.W.ran), ex=w=>w.T.act["s|extra"]||0, paid=D.all.weeks.filter(w=>(w.T.settle||[]).length).slice(-8);
+  /* (1.80, the owner, 2026-12-16, of a week that needed far more routes than this said: "it basically tells me oh I only have to run 4 routes
+     to make a profit?") what companies take out is what they take out now: the last four weeks with a statement, not the last eight (the first
+     weeks, before a company took a truck's rent out, pulled it down), and never less than the rent they take out for the trucks on the routes
+     now (Fleet's "Taken out by") */
+  const sum=f=>ws.reduce((n, w)=>n+(f(w)||0), 0), ran=sum(w=>w.W.ran), ex=w=>w.T.act["s|extra"]||0, paid=D.all.weeks.filter(w=>(w.T.settle||[]).length).slice(-4);
   const each=(sum(w=>w.E.rev)-sum(w=>w.T.est.fee)-sum(w=>(w.T.act.driver||0)+ex(w)+(w.T.act.fuel||0)))/ran;
-  const fixed=sum(w=>(w.T.act.insurance||0)+(w.T.act.truckRent||0)+(w.T.act.trailerRent||0)+(w.T.act.surprise||0)-ex(w))/ws.length+(paid.length ? paid.reduce((n, w)=>n+(w.T.act.taken||0), 0)/paid.length : 0);
-  return {each:each, fixed:fixed, n:each>0 ? Math.max(1, Math.ceil(fixed/each)) : 0};
+  const own=sum(w=>(w.T.act.insurance||0)+(w.T.act.truckRent||0)+(w.T.act.trailerRent||0)+(w.T.act.surprise||0)-ex(w))/ws.length, cur=D.cur || D.all.weeks[D.all.weeks.length-1];
+  const rentNow=cur ? cur.L.rows.reduce((n, r)=>n+(r.f.coming ? 0 : (r.f.takenWeek||0)+(r.f.trailerTakenWeek||0)), 0)+(cur.L.idle||[]).reduce((n, x)=>n+((x.it && x.it.takenWeek)||0), 0) : 0;
+  const taken=Math.max(paid.length ? paid.reduce((n, w)=>n+(w.T.act.taken||0), 0)/paid.length : 0, rentNow), fixed=own+taken;
+  return {each:each, fixed:fixed, n:each>0 ? Math.max(1, Math.ceil(fixed/each)) : 0, own:own, taken:taken, weeks:ws.length, sts:paid.length, ran:ran/ws.length};
 }
 /* the money put in: partner money and your own at the bank, less what was taken out, and what was there when the work began (the bank's
    first balance, when its first line is within two weeks of the first route) */
@@ -14030,22 +14043,33 @@ function boTrend(D){
     +'<ul class="bo-key"><li><i></i>Paid</li><li><i class="due"></i>Due or upcoming</li><li class="n">The number on each bar is its routes</li></ul>'+way
     +'<div class="bo-ms fo-s">'+boTile("Best weekly volume", plural(best, "route"))+boTile("Base rate per route", rates.length ? usd(rates[0])+(rates.length>1 ? " to "+usd(rates[rates.length-1]) : "")+(D.cur.T.routes.some(R=>R.f.stopRate>0) ? " minimum" : "") : D.cur.T.routes.some(R=>R.f.stopRate>0) ? "By the stop" : "Not set")+'</div></section>';
 }
+/* what a company that takes a truck's rent out ("Taken out by") took for it on a week's statements from the companies pks: the lines with its
+   number. known: a line named it (or no company takes its rent out); sts: how many statements were looked at */
+function truckTook(id, pks, mon){
+  const tk=truckRec(id), by=tk ? String((tk.cost||{}).takenBy||"").trim() : "", key=tk ? rcUnitKey(tk.unit) : ""; if(!by) return {by:"", a:0, known:true, sts:0};
+  const sts=[].concat(...pks.map(pk=>stmts(pk, mon))), ls=key.length<3 ? [] : [].concat(...sts.map(x=>rcLinesOf(x).filter(l=>(l.cat==="truck" || l.cat==="trailer") && l.a!=null && rcUnitKey(l.text).indexOf(key)>=0)));
+  return {by:by, a:ls.reduce((n, l)=>n+l.a, 0)/100, known:ls.length>0, sts:sts.length};
+}
+/* (1.80) a week's trucks as Fleet performance counts them, the one that brings in most first: the page's cards, and Ops Assistant's profit by
+   truck. every: also a truck whose routes didn't run that week (it cost the same) */
+function boFleetRows(w, every){
+  const g=new Map();
+  w.T.routes.forEach(R=>{ const n=w.W.by.get(R.f.route)||0; if(R.f.coming || (!n && !every)) return; const k=R.f.truck || "r:"+R.f.route, a=R.act, ex=(R.sur||{}).extra||0, pk=payerKey(R.f.payer), rv=(a.in||0)+(R.owed||0), o=g.get(k)||{k:k, f:R.f, who:[], rids:[], rid:R.f.route, n:0, rev:0, drv:0, fuel:0, eq:0, fee:0, pks:new Set()};
+    o.who.push(fName(R.f)); o.rids.push(R.f.route); o.n+=n; o.rev+=rv; o.est=(o.est||0)+(R.estRent||0)+(R.estRentT||0); o.drv+=(a.driver||0)+ex; o.fuel+=a.fuel||0; o.eq+=(a.insurance||0)+(a.truckRent||0)+(a.trailerRent||0)+R.surprise-ex; o.fee+=rv*feeRate(pk); o.pks.add(pk); g.set(k, o); });
+  /* (1.40) fully loaded, apart from the route contribution: after its insurance, rent and other costs put in, its share of the company's
+     fee (at the rate on the company's last statement), and what a company that takes the truck's rent out took for it on the week's
+     statement, named by its number (its rent isn't in Fleet's costs then, so it's counted once). What isn't known yet is said */
+  const took=o=>{ const k=truckTook(o.f.truck, [...o.pks], w.mon);
+    if(k.by && !k.known && o.est>=0.5) return {by:k.by, a:o.est, known:true, est:true};   /* (1.43) no statement yet: its rent in Fleet, estimated */
+    return {by:k.by, a:k.a, known:k.known}; };
+  return [...g.values()].map(o=>{ const tk=took(o), c=o.rev-o.drv-o.fuel; return Object.assign(o, {c:c, tk:tk, full:c-o.eq-o.fee-tk.a}); }).sort((a, b)=>b.c-a.c);
+}
 /* 5: each truck this week (the last week that ran, when nothing has yet), the one that brings in most first; with more than six, a line
    each, so any number fit */
 function boFleet(D){
   const w=[...D.all.weeks].reverse().find(x=>x.W.ran>0), head='<section class="fo" aria-labelledby="boV"><div class="fo-h"><h2 id="boV">Fleet performance</h2></div>';
   if(!w) return head+'<p class="fo-x">No completed routes yet.</p></section>';
-  const g=new Map();
-  w.T.routes.forEach(R=>{ const n=w.W.by.get(R.f.route)||0; if(R.f.coming || !n) return; const k=R.f.truck || "r:"+R.f.route, a=R.act, ex=(R.sur||{}).extra||0, pk=payerKey(R.f.payer), rv=(a.in||0)+(R.owed||0), o=g.get(k)||{f:R.f, who:[], rid:R.f.route, n:0, rev:0, drv:0, fuel:0, eq:0, fee:0, pks:new Set()};
-    o.who.push(fName(R.f)); o.n+=n; o.rev+=rv; o.est=(o.est||0)+(R.estRent||0)+(R.estRentT||0); o.drv+=(a.driver||0)+ex; o.fuel+=a.fuel||0; o.eq+=(a.insurance||0)+(a.truckRent||0)+(a.trailerRent||0)+R.surprise-ex; o.fee+=rv*feeRate(pk); o.pks.add(pk); g.set(k, o); });
-  /* (1.40) fully loaded, apart from the route contribution: after its insurance, rent and other costs put in, its share of the company's
-     fee (at the rate on the company's last statement), and what a company that takes the truck's rent out took for it on the week's
-     statement, named by its number (its rent isn't in Fleet's costs then, so it's counted once). What isn't known yet is said */
-  const took=o=>{ const tk=truckRec(o.f.truck), by=tk ? String((tk.cost||{}).takenBy||"").trim() : "", key=tk ? rcUnitKey(tk.unit) : ""; if(!by) return {by:"", a:0, known:true};
-    const sts=[].concat(...[...o.pks].map(pk=>stmts(pk, w.mon))), ls=key.length<3 ? [] : [].concat(...sts.map(x=>rcLinesOf(x).filter(l=>(l.cat==="truck" || l.cat==="trailer") && l.a!=null && rcUnitKey(l.text).indexOf(key)>=0)));
-    if(!ls.length && o.est>=0.5) return {by:by, a:o.est, known:true, est:true};   /* (1.43) no statement yet: its rent in Fleet, estimated */
-    return {by:by, a:ls.reduce((n, l)=>n+l.a, 0)/100, known:ls.length>0}; };
-  const xs=[...g.values()].map(o=>{ const tk=took(o), c=o.rev-o.drv-o.fuel; return Object.assign(o, {c:c, tk:tk, full:c-o.eq-o.fee-tk.a}); }).sort((a, b)=>b.c-a.c), one=xs.length<=6, cap=MN_ALL.fleet ? xs.length : 10, fig=(l, v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>';
+  const xs=boFleetRows(w), one=xs.length<=6, cap=MN_ALL.fleet ? xs.length : 10, fig=(l, v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>';
   const what=o=>{ const t=dopTruck(o.f), unit=o.f.unit||""; return {t:t[0]===unit && unit ? "Truck" : t[0], s:[niceList([...new Set(o.who)]), unit].filter(Boolean).join(" · ")}; };
   const note=o=>{ if(!o.f.truck) return "Fully loaded profit pending: no truck assigned, so no truck costs are counted.";
     const k=o.tk, in1=[o.eq>=1 ? "insurance, rent and other costs put in" : "", o.fee>=1 ? "about "+usd(o.fee)+" for the company’s fee" : "", k.a>=1 ? (k.est ? "about "+usd(k.a)+" "+k.by+" takes out for it (its rent in Fleet, until a statement)" : usd(k.a)+" "+k.by+" took out for it") : ""].filter(Boolean);
@@ -14058,6 +14082,13 @@ function boFleet(D){
   return head+'<p class="fo-x bo-sub">'+esc(weekRange(w.mon)+(w===D.cur ? (addDays(w.mon, 5)>D.today ? " · week to date" : "") : " · the last week that ran"))+(one ? "" : " · route contribution, the most first")+'</p>'
     +(one ? xs.map(card).join("") : '<ul class="bo-tl2">'+xs.slice(0, cap).map(row).join("")+'</ul>'+(xs.length>10 ? '<button type="button" class="hlink" data-act="bo-fleet">'+(MN_ALL.fleet ? "Show the first 10" : "Show all "+xs.length)+'</button>' : ''))
     +((idle=>idle.length ? '<p class="fo-x">'+esc("On no route this week: "+niceList(idle.slice(0, 6).map(x=>x.it.label+", "+usd((x.act.truckRent||0)+(x.act.insurance||0))+" in rent and insurance"))+(idle.length>6 ? " and "+(idle.length-6)+" more" : "")+". Counted in costs.")+'</p>' : '')(w.L.idle.filter(x=>x.it.kind==="truck" && ((x.act.truckRent||0)+(x.act.insurance||0))>=1)))+'</section>';   /* (1.43, the audit) */
+}
+/* what the profit doesn't count yet, each in a few words (Business health's last line, and Ops Assistant's profit) */
+function boGaps(D){
+  const names=payerNames(), who=names.length===1 ? names[0][1] : "companies", oddN=D.odd.reduce((a, o)=>a-o.l.amt, 0), oddW=niceList([...new Set(D.odd.map(o=>boWho(o.l)))])+"’s "+money2(oddN);
+  const wk=new Set(D.owed.filter(x=>x.n && !x.st).map(x=>x.mon)).size, nt=D.cur.T.routes.filter(R=>!R.f.truck && R.f.driver && !R.f.coming), M=bankMatch(), todo=bankAllLines().filter(l=>!bankCatOf(l, M)).length;
+  return [wk ? "what "+(names.length===1 ? who+" takes" : "companies take")+" out besides "+(names.length===1 ? "its" : "their")+" fee and truck rent, for the "+plural(wk, "week")+" with no statement yet" : "", nt.length ? (nt.length>2 ? plural(nt.length, "driver")+"’ truck costs" : niceList(nt.map(R=>fName(R.f)+"’s"))+" truck costs (no truck assigned)") : "",
+    oddN ? oddW+" until it’s sorted out" : "", todo ? plural(todo, "bank line")+" to sort" : ""].filter(Boolean);
 }
 /* 6: ten figures, each with what it says; then what isn't counted yet */
 function boHealth(D){
@@ -14073,9 +14104,7 @@ function boHealth(D){
     +row("Cash runway", !rw ? (b ? "Needs costs to count" : add) : rw.on ? "To about "+boDay(rw.on)+" if nothing else comes in, paying the drivers"+(rw.day ? " and about "+usd(rw.day)+" a day" : "") : "If nothing else comes in", !rw ? none : rw.on ? plural(rw.days, "day") : "Over 90 days", rw && rw.on && rw.days<7 ? "warn" : "")
     +row("Return on invested capital", put ? (oddN ? wait+": profit next to the "+usd(put.amt)+" put in" : "Profit next to the "+usd(put.amt)+" put in") : "Needs the money put in, from the bank’s file", !put ? none : oddN ? pend : Math.round(100*D.profit/put.amt)+"%", put && !oddN ? sg(D.profit) : "")
     +row("Owners’ equity", put ? (oddN ? wait+": " : "")+usd(put.amt)+" put in"+(put.open>=1 ? " (with the "+usd(put.open)+" there at the start)" : "")+" and the profit kept" : "Needs the money put in, from the bank’s file", !put ? none : oddN ? pend : usd(put.amt+D.profit), put && !oddN ? sg(put.amt+D.profit) : "");
-  const wk=new Set(D.owed.filter(x=>x.n && !x.st).map(x=>x.mon)).size, nt=D.cur.T.routes.filter(R=>!R.f.truck && R.f.driver && !R.f.coming), M=bankMatch(), todo=bankAllLines().filter(l=>!bankCatOf(l, M)).length;
-  const gap=[wk ? "what "+(names.length===1 ? who+" takes" : "companies take")+" out besides "+(names.length===1 ? "its" : "their")+" fee and truck rent, for the "+plural(wk, "week")+" with no statement yet" : "", nt.length ? (nt.length>2 ? plural(nt.length, "driver")+"’ truck costs" : niceList(nt.map(R=>fName(R.f)+"’s"))+" truck costs (no truck assigned)") : "",
-    oddN ? oddW+" until it’s sorted out" : "", todo ? plural(todo, "bank line")+" to sort" : ""].filter(Boolean);
+  const gap=boGaps(D);
   /* (1.40) the answers at the top and the forecast say most of these already: the ten are a click away */
   const sum="As of today. "+(!ev ? "Break-even needs a week that’s over" : ev.n ? "Break-even at "+plural(ev.n, "route")+" a week" : "Each route costs more than it brings in")+"; "+(!rw ? "no cash runway yet" : rw.on ? "cash runway "+plural(rw.days, "day") : "cash runway over 90 days")+(rw ? " if nothing else comes in" : "")+".";
   return '<section class="fo" aria-labelledby="boH"><div class="fo-h"><h2 id="boH">Business health</h2></div><p class="fo-x bo-sub">'+esc(sum)+'</p><details class="bo-hd"><summary>Show the ten figures</summary><ul class="bo-he">'+rows+'</ul></details>'
@@ -19511,9 +19540,10 @@ function oaMoney(){
    Nothing changes. (2026-12-14, the owner: yes) a person's phone and email may go; never Social Security, license or bank numbers, or birth dates. Each
    says which page it's from ---------- */
 const OA_TOOL_PAGE={week_numbers:"fin_week", statements:"settlements", statement_check:"settlements", disputes:"settlements", trucks:"fleet", drivers:"drivers", driver_pay:"pay", cash:"financials", tolls:"tolls", applicants:"recruitment", costs:"fin_costs",
-  day_marks:"week", bank_lines:"bank", checkins:"today", company_terms:"settlements", toll_reports:"tolls", invoices:"week"};
+  day_marks:"week", bank_lines:"bank", checkins:"today", company_terms:"settlements", toll_reports:"tolls", invoices:"week",
+  profit:"financials", day_money:"today", route_profit:"financials", break_even:"financials"};
 const OA_TOOL_WORDS={week_numbers:"the week’s numbers", statements:"the statements", statement_check:"a statement’s check", disputes:"the disputes", trucks:"the trucks", drivers:"the drivers", driver_pay:"driver pay", cash:"the money", tolls:"the tolls", applicants:"Recruitment", costs:"the costs", find_records:"the records", propose_work:"the work", remember:"its notes", forget:"its notes", past_conversations:"earlier conversations", find_documents:"the documents",
-  record_details:"the details", day_marks:"the marked days", bank_lines:"the bank", reminders:"the calendar", checkins:"the check-ins", company_terms:"the companies’ terms", toll_reports:"the toll reports", invoices:"the invoices", calculate:"the sums"};
+  record_details:"the details", day_marks:"the marked days", bank_lines:"the bank", reminders:"the calendar", checkins:"the check-ins", company_terms:"the companies’ terms", toll_reports:"the toll reports", invoices:"the invoices", calculate:"the sums", profit:"the profit", day_money:"the day’s money", route_profit:"each truck’s profit", break_even:"the break-even"};
 const oaD=iso=>parseISO(iso) ? fmtDay(iso, {month:"short", day:"numeric", year:"numeric"}) : "", oaM=n=>money2(+n||0);
 function oaWeek(w){ const t=todayISO(), s=String(w||"").trim().toLowerCase(); if(!s || s==="this" || s==="this week") return mondayOf(t); if(s==="last" || s==="last week") return addDays(mondayOf(t), -7); return parseISO(s.slice(0, 10)) ? mondayOf(s.slice(0, 10)) : ""; }
 function oaPeriod(p){
@@ -19643,8 +19673,9 @@ const OA_TOOLS={
       return {id:t.id, truck:title("truck", t), configuration:configLabel(t), status:(FLOWS.truck.stages.find(s=>s.k===t.stage)||{}).name||"", drivers:driversOfTruck(t).map(x=>x.d.name),
         rented_from:String(t.vendor||"").trim(), taken_out_by:String(c.takenBy||"").trim(), rent_a_week:oaM(perWeek(c.monthly, c.per, 6)), insurance_a_week:oaM(perWeek(c.ins, c.insPer, 6)),
         registration_expires:oaD(t.regExp), inspection_due:oaD(t.inspExp),
-        cost_in_period:{total:oaM(g.total), rent:oaM(g.rent), insurance:oaM(g.insurance), fuel:oaM(g.fuel), tolls:oaM(g.tolls), other:Object.keys(g.other).map(k=>({what:k, amount:oaM(g.other[k])}))}}; });
-    return {period:oaD(P.from)+" to "+oaD(P.to), counted:"what's recorded in the app: rent and insurance on its days, fuel on its days, its tolls, and other costs put in for it", trucks:list};
+        cost_in_period:Object.assign({total:oaM(g.total), lines:oaTruckLines(g).map(r=>({what:r.l, amount:oaM(r.v)}))}, g.tolls>=0.005 ? {tolls_charged:oaM(g.tolls), tolls_paid_back_or_due_back:oaM(g.tollsBack)} : {}, g.tollsPay>=0.005 ? {tolls_out_of_a_drivers_pay:oaM(g.tollsPay)} : {},
+          g.unnamed ? {weeks_a_statement_didnt_name_it:g.unnamed} : {})}; });
+    return {period:oaD(P.from)+" to "+oaD(P.to), counted:"what it cost over those days: rent paid directly and rent a company took out for it (from its statements, else its rent in Fleet until a statement), insurance and fuel on its days, tolls that aren't paid back, and other costs put in for it. Tolls a company pays back aren't a cost. For what it earned too, use route_profit", trucks:list};
   },
   drivers(a){
     const m=mondayOf(todayISO()), wk=mon=>{ const by=new Map(); opsWeekRows(mon).all.forEach(x=>{ const dv=opsDriver(x); if(!dv) return; const g=by.get(dv.id)||{run:0, missed:0}; if(x.st==="done" || x.st==="two") g.run+=tripsOf(x.rd); else if(x.st==="miss") g.missed++; by.set(dv.id, g); }); return by; };
@@ -19683,8 +19714,69 @@ const OA_TOOLS={
       biggest:oaPage(es.slice().sort((x, y)=>num(y.amount)-num(x.amount)), a).items.map(e=>({id:e.id, date:oaD(e.date), kind:costLabel(e.type), amount:oaM(e.amount), for:forOf(e), paid_with:e.paidWith||"", note:String(e.note||"").slice(0, 80)})),
       page_of_biggest:oaPage(es, a).meta,
       counted:"costs put in by hand or from receipts; Financials › Costs also counts rent, insurance and fuel worked out from the routes"};
+  },
+  /* ---- (1.80, the owner, 2026-12-16: "Can we review ops assistant and make sure it is efficient and effective and we aren't missing any
+     functionality"; their money questions of that week had no lookup) Financials' own figures: the profit over any stretch, a day's money as
+     Today shows it, each truck's profit as Fleet performance counts it, and the break-even ---- */
+  profit(a){
+    const D=boData(); if(!D) return {error:"Financials has nothing to count yet."};
+    const t=D.today, P=a.period==="all_time" ? {from:D.first, to:t} : oaRange(a, "this_month"); if(!P) return {error:"Pick a period, or give from and to."};
+    const from=P.from<D.first ? D.first : P.from, to=P.to>t ? t : P.to; if(from>to) return {error:"Nothing was counted before "+oaD(D.first)+", the first day there’s anything."};
+    const R=boRange(from, to), got=boReceived(from, to), by=new Map();
+    R.weeks.forEach(w=>w.C.forEach(p=>{ if(!(p.x>0 || p.k==="taken")) return; const g=by.get(p.k)||{l:p.l, v:0}; g.v+=p.x; if(!(p.k==="taken" && p.x<0)) g.l=p.l.replace(/ \([\d.]+%\)$/, ""); by.set(p.k, g); }));
+    const weeks=R.weeks.map(w=>Object.assign({week:weekRange(w.mon), earned:usd(w.rev), costs:usd(w.spent), profit:oaPL(w.rev-w.spent), routes_run:w.W.ran}, w.L.sun>=t ? {so_far:true} : {}));
+    return Object.assign({period:oaD(from)+" to "+oaD(to), earned:oaM(R.rev), costs:["driver","fuel","ins","rent","fee","taken","other","estc"].map(k=>by.get(k)).filter(g=>g && Math.abs(g.v)>=0.005).map(g=>({what:g.l, amount:oaM(g.v)})), spent:oaM(R.spent), profit:oaPL(R.rev-R.spent)},
+      R.est>=1 ? {estimated_in_the_costs:oaM(R.est)} : {}, {routes_run:R.ran, routes_at_the_day_rate:usd(R.base), days_not_marked_not_counted:R.loose, money_received_from_companies:oaM(got.amt)},
+      weeks.length>1 ? {by_week:weeks.slice(-60)} : {}, to===t && boGaps(D).length ? {not_counted_yet:boGaps(D)} : {},
+      {counted:"as Financials › Overview’s Business performance: what the routes earned (paid or still owed), less every cost: driver pay, fuel, insurance, rent, the companies’ fees and what they take out, and other costs put in. Earned isn’t money received: that’s money_received_from_companies"});
+  },
+  day_money(a){
+    const t=todayISO(), one=s=>{ const v=String(s||"").trim().toLowerCase(); return !v || v==="today" ? t : v==="yesterday" ? addDays(t, -1) : parseISO(v.slice(0, 10)) ? v.slice(0, 10) : ""; };
+    const f=one(a.from || a.day), to0=a.to ? one(a.to) : f; if(!f || !to0 || to0<f) return {error:"Say the day as today, yesterday or YYYY-MM-DD; or from and to for up to 14 days."};
+    if(f>t) return {error:"That day hasn’t come yet."};
+    const to=to0>t ? t : to0; if(dayDiff(f, to)>13) return {error:"Up to 14 days at a time. For longer, use profit."};
+    const days=[];
+    for(let d=f; d<=to; d=addDays(d, 1)){ const M=dopMoney(d, ""); if(!M) continue;
+      days.push(Object.assign({day:fmtDay(d, {weekday:"long", month:"short", day:"numeric"}), date:d, revenue:usd(M.rev), expenses:M.C.map(p=>({what:p.l, amount:usd(p.v)})), spent:usd(M.spent), profit:oaPL(M.prof)}, M.sure ? {} : {estimate:true}, d===t ? {so_far:true} : {},
+        {drivers:opsRows(d).filter(x=>x.st!=="pre").map(x=>{ const dv=opsDriver(x), n=tripsOf(x.rd); return {driver:dv ? dv.name : "No driver", day:x.st==="done" || x.st==="two" ? "ran"+(n>1 ? " "+n+" trips" : "") : x.st==="miss" ? "missed" : x.st==="off" ? "off" : "not marked yet"}; })})); }
+    return {days:days, counted:"as Operations › Today’s four figures. A truck’s weekly insurance and rent count a day’s share on each day its route is scheduled, run or not. A cost put in for one day (a repair, a bank fee) counts all on that day. Until a company’s statement is in, its fee and the truck rent it takes out are estimated"};
+  },
+  route_profit(a){
+    const D=boData(); if(!D) return {error:"Financials has nothing to count yet."};
+    const t=D.today, P=oaRange(a, "last_4_weeks"); if(!P) return {error:"Pick a period, or give from and to."};
+    const from=mondayOf(P.from<D.first ? D.first : P.from), sun=addDays(mondayOf(P.to>t ? t : P.to), 6), to=sun>t ? t : sun; if(from>to) return {error:"Nothing was counted before "+oaD(D.first)+", the first day there’s anything."};
+    const R=boRange(from, to), g=new Map(); let takenAll=0, takenNamed=0, parked=0;
+    R.weeks.forEach(w=>{
+      const miss=new Map(), todo=new Map(), sched=new Map(w.T.routes.map(x=>[x.f.route, x.sched])); takenAll+=w.T.act.taken||0; parked+=w.T.idle||0;
+      w.T.offs.forEach(o=>{ const m=o.why==="missed" ? miss : o.why==="unmarked" ? todo : null; if(m) m.set(o.f.route, (m.get(o.f.route)||0)+1); });
+      boFleetRows(w, true).forEach(o=>{ const x=g.get(o.k)||{f:o.f, who:new Map(), n:0, miss:0, todo:0, sched:0, rev:0, drv:0, fuel:0, eq:0, fee:0, tk:0, est:0, unk:0, by:""};
+        x.f=o.f; if(o.f.driver) x.who.set(o.f.driver, 1); x.n+=o.n; x.rev+=o.rev; x.drv+=o.drv; x.fuel+=o.fuel; x.eq+=o.eq; x.fee+=o.fee; x.tk+=o.tk.a; if(o.tk.est) x.est+=o.tk.a; else takenNamed+=o.tk.a;
+        if(o.tk.by){ x.by=o.tk.by; if(!o.tk.known) x.unk++; }
+        o.rids.forEach(r=>{ x.miss+=miss.get(r)||0; x.todo+=todo.get(r)||0; x.sched+=sched.get(r)||0; }); g.set(o.k, x); }); });
+    /* (1.80) a week by the days counted: this week so far is part of one */
+    const nw=R.weeks.length, wks=(dayDiff(from, to)+1)/7, rows=[...g.values()].map(x=>Object.assign(x, {c:x.rev-x.drv-x.fuel})).map(x=>Object.assign(x, {full:x.c-x.eq-x.fee-x.tk})).sort((p, q)=>q.full-p.full), sum=rows.reduce((n, x)=>n+x.full, 0), prof=R.rev-R.spent, other=takenAll-takenNamed;
+    return Object.assign({weeks:oaD(from)+" to "+oaD(to), whole_weeks:nw}, R.weeks.length && R.weeks[nw-1].L.sun>=t ? {last_week_so_far:true} : {},
+      {trucks:rows.map(x=>{ const tk=truckRec(x.f.truck), ds=[...x.who.keys()].map(id=>driverRec(id)).filter(Boolean);
+        return Object.assign({truck:tk ? title("truck", tk) : "No truck assigned", truck_id:tk ? tk.id : "", drivers:ds.map(d=>d.name), routes_run:x.n, days_scheduled:x.sched, days_missed:x.miss}, x.todo ? {days_not_marked:x.todo} : {},
+          {revenue:oaM(x.rev), driver_pay:oaM(x.drv), fuel:oaM(x.fuel), route_contribution:oaPL(x.c), insurance_rent_and_other_costs:oaM(x.eq), company_fee_share:oaM(x.fee)},
+          x.by ? {taken_out_for_it:oaM(x.tk), taken_out_by:x.by} : {}, x.est>=0.5 ? {of_that_estimated_until_a_statement:oaM(x.est)} : {}, x.unk ? {weeks_a_statement_didnt_name_it:x.unk} : {},
+          tk ? {profit_after_its_costs:oaPL(x.full), a_week:oaPL(x.full/wks)} : {profit_after_its_costs:"can’t be worked out: no truck is assigned, so no truck costs are counted"}); }),
+      all_the_trucks_together:oaPL(sum)},
+      other>=0.5 ? {taken_out_by_companies_not_for_a_named_truck:oaM(other)} : {}, parked>=0.5 ? {parked_trucks_cost:oaM(parked)} : {},
+      {the_weeks_profit:oaPL(prof), counted:"as Financials › Overview’s Fleet performance, added up over whole weeks (Monday to Sunday). Revenue is what its routes earned, paid or still owed. Route contribution is revenue less driver pay and fuel; it is never called profit. Profit after its costs also takes off its insurance, rent and other costs put in, its share of the company’s fee, and what the company took out for it by its number. What isn’t tied to one truck is in no truck’s figure (what companies take out with no truck’s number on it, what a statement paid over or under the routes’ days, parked trucks), so the trucks together don’t come to the weeks’ profit"});
+  },
+  break_even(){
+    const D=boData(), E=D && D.even; if(!E) return {error:"Break-even needs a week that’s over with routes run."};
+    const o=opsSum(opsWeekRows(mondayOf(D.today)).all), sch=D.cur.T.routes.filter(R=>!R.f.coming).reduce((n, R)=>n+(R.f.dates||[]).length, 0);
+    return Object.assign({routes_needed_a_week:E.n ? E.n : "none would do it: each route costs more than it brings in", goes_out_a_week_however_many_run:oaM(E.fixed),
+      of_that:[{what:"insurance, rent and other costs put in", amount:oaM(E.own)}, {what:"what the companies take out (truck rent and other charges)", amount:oaM(E.taken)}], each_route_leaves:oaPL(E.each),
+      routes_run_a_week_lately:Math.round(E.ran*10)/10, from:"the last "+plural(E.weeks, "week")+" that "+(E.weeks===1 ? "is" : "are")+" over, and the last "+plural(E.sts, "statement week")},
+      sch ? {route_days_scheduled_this_week:sch, run_so_far_this_week:o.routes, missed_so_far_this_week:o.miss} : {},
+      {counted:"as Financials › Overview’s Business health. Each route leaves what it earns less the driver, fuel and the company’s fee. What goes out however many run: insurance, rent, other costs put in, and what the companies take out, which is the average of their latest statements and never less than the truck rent they take out now. A second trip counts as a route"});
   }
 };
+/* a profit or a loss in words: no minus signs */
+function oaPL(n){ const v=Math.round((+n||0)*100)/100; return v<0 ? "a loss of "+money2(-v) : money2(v); }
 function oaRunTool(name, input){ const fn=OA_TOOLS[name]; return fn ? fn(input && typeof input==="object" ? input : {}) : {error:"There’s no lookup called "+name+"."}; }
 /* the account's own helper on Firebase; the sign-in says who's asking */
 /* (2026-12-14, the audit's Phase 5: "Faster and cheaper") a question whose answer shows as it's written: the helper sends each piece of its words
@@ -20086,16 +20178,32 @@ function oaWeekNums(mon){
 }
 function oaCostsBy(P){ const by={}; S.money.forEach(e=>{ if(e.kind!=="cost" || !parseISO(e.date) || e.date<P.from || e.date>P.to) return; const k=costLabel(e.type); by[k]=(by[k]||0)+num(e.amount); }); return by; }
 /* what each truck cost over a stretch, as recorded in the app: rent and insurance on its days, fuel on its days, its tolls, other costs put in for it */
+/* (1.80, the Ops Assistant review of 2026-12-16: a truck whose rent a company takes out read $0 rent, and tolls that get paid back counted as
+   its cost) the rent a company takes out for it (taken): what the week's statement took out for its number, else its rent in Fleet until a
+   statement (takenEst, said so); a week whose statement doesn't name it is counted (unnamed). Its tolls, and how much of them is paid back or
+   due back as Financials counts them (tollsBack), or came out of a driver's pay (tollsPay): only the rest is its cost. Its trailer's rent too */
 function oaTruckCosts(P){
-  const tks=S.trucks.filter(t=>!isClosed(t)), by=new Map(tks.map(t=>[t.id, {t:t, rent:0, insurance:0, fuel:0, tolls:0, other:{}}])), inP=iso=>iso>=P.from && iso<=P.to;
+  const tks=S.trucks.filter(t=>!isClosed(t)), by=new Map(tks.map(t=>[t.id, {t:t, rent:0, trailer:0, taken:0, takenEst:0, unnamed:0, by:String((t.cost||{}).takenBy||"").trim(), insurance:0, fuel:0, tolls:0, tollsBack:0, tollsPay:0, other:{}}])), inP=iso=>iso>=P.from && iso<=P.to;
   for(let mon=mondayOf(P.from); mon<=P.to; mon=addDays(mon, 7)){
-    const L=ledger(mon), a0=mon>P.from ? mon : P.from, b0=addDays(mon, 6)<P.to ? addDays(mon, 6) : P.to, part=Math.max(0, Math.min(1, (dayDiff(a0, b0)+1)/7));
-    L.rows.forEach(r=>{ const g=by.get(r.f.truck); if(!g) return; Object.keys(r.days).forEach(iso=>{ if(!inP(iso)) return; const c=r.days[iso].act||{}; g.rent+=c.truckRent||0; g.insurance+=c.insurance||0; g.fuel+=c.fuel||0; }); });
-    (L.idle||[]).forEach(x=>{ const g=x.it && x.it.kind==="truck" ? by.get(x.it.id) : null; if(!g) return; g.rent+=(x.act.truckRent||0)*part; g.insurance+=(x.act.insurance||0)*part; });
-    (L.tolls||[]).forEach(x=>{ const g=x.tk ? by.get(x.tk.id) : null; if(!g || (x.t.day && !inP(x.t.day))) return; g.tolls+=+x.t.amt||0; });
+    const L=ledger(mon), a0=mon>P.from ? mon : P.from, b0=addDays(mon, 6)<P.to ? addDays(mon, 6) : P.to, part=Math.max(0, Math.min(1, (dayDiff(a0, b0)+1)/7)), T=tally(L, {}, a0, b0), seen=new Set(), stPks=(L.settle||[]).map(x=>x.pk);
+    L.rows.forEach(r=>{ const g=by.get(r.f.truck); if(!g) return; Object.keys(r.days).forEach(iso=>{ if(!inP(iso)) return; const c=r.days[iso].act||{}; g.rent+=c.truckRent||0; g.trailer+=c.trailerRent||0; g.insurance+=c.insurance||0; g.fuel+=c.fuel||0; }); });
+    /* what the company takes out for it: tally's own estimate by the day until its statement; then the statement's lines with its number, by its days here */
+    const took=(g, id, est, share)=>{ if(!g.by) return;
+      if(est>=0.005){ g.taken+=est; g.takenEst+=est; return; }
+      if(seen.has(id)) return; seen.add(id);
+      const k=truckTook(id, stPks, mon); if(k.known) g.taken+=k.a*share; else if(k.sts) g.unnamed++; };
+    T.routes.forEach(R=>{ const g=by.get(R.f.truck); if(!g) return; const ds=R.f.dates||[]; took(g, R.f.truck, (R.estRent||0)+(R.estRentT||0), ds.length ? ds.filter(inP).length/ds.length : part); });
+    (L.idle||[]).forEach(x=>{ const g=x.it && x.it.kind==="truck" ? by.get(x.it.id) : null; if(!g) return; g.rent+=(x.act.truckRent||0)*part; g.insurance+=(x.act.insurance||0)*part;
+      took(g, x.it.id, x.it.takenWeek && !stPks.some(k=>sameCo(k, x.it.takenBy)) ? x.it.takenWeek*part : 0, part); });
+    (L.tolls||[]).forEach(x=>{ const g=x.tk ? by.get(x.tk.id) : null; if(!g || (x.t.day && !inP(x.t.day))) return; const a=+x.t.amt||0; g.tolls+=a; if(x.t.pay) g.tollsPay+=a; else g.tollsBack+=x.t.rep ? a*tollShare(x.pk, x.t.rep) : a; });
   }
   S.money.forEach(e=>{ const g=e.kind==="cost" && e.truckId ? by.get(e.truckId) : null; if(!g || !parseISO(e.date) || !inP(e.date) || ["fuel","insurance","truckRent","trailerRent","driver","extra"].indexOf(e.type)>=0) return; const k=costLabel(e.type); g.other[k]=(g.other[k]||0)+num(e.amount); });
-  return [...by.values()].map(g=>Object.assign(g, {total:g.rent+g.insurance+g.fuel+g.tolls+Object.values(g.other).reduce((n, v)=>n+v, 0)})).sort((x, y)=>y.total-x.total);
+  return [...by.values()].map(g=>Object.assign(g, {tollsKept:Math.max(0, g.tolls-g.tollsBack-g.tollsPay)})).map(g=>Object.assign(g, {total:g.rent+g.trailer+g.taken+g.insurance+g.fuel+g.tollsKept+Object.values(g.other).reduce((n, v)=>n+v, 0)})).sort((x, y)=>y.total-x.total);
+}
+/* the lines of a truck's cost over a stretch, each named for what happened: the trucks lookup, its breakdown and its chart say the same */
+function oaTruckLines(g){
+  return [{l:"Rent paid directly", v:g.rent}, {l:"Rent "+(g.by || "the company")+" took out"+(g.takenEst>=0.5 ? (g.taken-g.takenEst>=0.5 ? " ("+oaM(g.takenEst)+" of it estimated until a statement)" : " (estimated until a statement)") : ""), v:g.taken}, {l:"Its trailer’s rent", v:g.trailer},
+    {l:"Insurance", v:g.insurance}, {l:"Fuel", v:g.fuel}, {l:"Tolls not paid back", v:g.tollsKept}].concat(Object.keys(g.other).map(k=>({l:k, v:g.other[k]}))).filter(r=>r.v>=0.005);
 }
 const OA_PAGE_TOOLS={
   find_records(a){
@@ -20142,7 +20250,7 @@ const OA_PAGE_TOOLS={
     if(w==="truck_costs"){ const P=pd(a.period, "last_4_weeks"); if(!P) return {error:"Pick a period."};
       const L=oaTruckCosts(P).filter(x=>x.total>=0.5);
       if(!L.length) return {error:"No truck costs are recorded from "+oaD(P.from)+" to "+oaD(P.to)+"."};
-      oaBlock({k:"hbars", title:"What each truck cost", sub:oaD(P.from)+" to "+oaD(P.to)+": rent, insurance, fuel, tolls and other costs recorded for it", page:"fleet", rows:L.slice(0, 30).map(x=>({l:title("truck", x.t), v:x.total, ref:"truck:"+x.t.id, say:title("truck", x.t)+": "+usd(x.total)}))});
+      oaBlock({k:"hbars", title:"What each truck cost", sub:oaD(P.from)+" to "+oaD(P.to)+": rent (paid or taken out by a company), insurance, fuel, tolls not paid back and other costs", page:"fleet", rows:L.slice(0, 30).map(x=>({l:title("truck", x.t), v:x.total, ref:"truck:"+x.t.id, say:title("truck", x.t)+": "+usd(x.total)}))});
       return {chart:"shown under your answer", period:oaD(P.from)+" to "+oaD(P.to), trucks:L.map(x=>({truck:title("truck", x.t), id:x.t.id, total:oaM(x.total)}))};
     }
     if(w==="routes_by_driver"){ const P=pd(a.period, "last_4_weeks"); if(!P) return {error:"Pick a period."};
@@ -20171,7 +20279,7 @@ const OA_PAGE_TOOLS={
     if(a.what==="truck"){ const P=oaRange(a, "last_4_weeks"); if(!P) return {error:"Pick a period, or give from and to."};
       const tk=byId("truck", a.truck) || S.trucks.find(k=>oaNorm(k.unit)===oaNorm(a.truck)); if(!tk) return {error:"No truck “"+(a.truck||"")+"”: find it with find_records."};
       const g=oaTruckCosts(P).find(z=>z.t===tk); if(!g) return {error:title("truck", tk)+" isn’t in use."};
-      const lines=[{l:"Rent", v:g.rent, in:1}, {l:"Insurance", v:g.insurance, in:1}, {l:"Fuel", v:g.fuel, in:1}, {l:"Tolls", v:g.tolls, in:1}].concat(Object.keys(g.other).map(k=>({l:k, v:g.other[k], in:1}))).filter(r=>r.v>=0.005).concat([{l:"Total", v:g.total, t:1}]);
+      const lines=oaTruckLines(g).map(r=>({l:r.l, v:r.v, in:1})).concat([{l:"Total", v:g.total, t:1}]);
       oaBlock({k:"sum", title:"What "+title("truck", tk)+" cost", sub:oaD(P.from)+" to "+oaD(P.to)+", as recorded in the app", lines:lines, page:"fleet", ref:"truck:"+tk.id});
       return {breakdown:"shown under your answer", truck:title("truck", tk), period:oaD(P.from)+" to "+oaD(P.to), lines:lines.map(r=>({what:r.l, amount:oaM(r.v)}))};
     }
@@ -20344,9 +20452,16 @@ const OA_PAGE_TOOLS={
     Object.keys(raw).forEach(k=>{ const fd=oaRecField(t, k); if(!fd){ skip.push(k); return; } const v=oaRecVal(t, fd, raw[k]); if(v==="" && String(raw[k]==null ? "" : raw[k]).trim()){ skip.push(k+" (the app has no “"+String(raw[k]).slice(0, 40)+"”)"); return; } vals[fd[0]]=v; });
     if(t==="cost" && !vals.paidWith) vals.paidWith="Company card";
     if(e){ Object.keys(vals).forEach(k=>{ if(String(oaRecGet(t, e, k))===String(vals[k])) delete vals[k]; }); if(!Object.keys(vals).length) return {error:"Those are what the app has already."}; }
+    /* (1.80) a driver who left: Left goes with the last day they drove (today until the owner says, marked to check); a last day alone means they left.
+       Someone new can't have left already */
+    let leftGuess=false;
+    if(t==="driver" && op==="add"){ if(vals.stage==="left"){ delete vals.stage; skip.push("status (someone new can’t have left already: add them, then change their status)"); } if("left" in vals){ delete vals.left; skip.push("last_day (only for a driver who left)"); } }
+    if(t==="driver" && e){ if(vals.left && !("stage" in vals) && !isLeft(e)) vals.stage="left";
+      if(vals.stage==="left" && !vals.left){ vals.left=todayISO(); leftGuess=true; }
+      if("left" in vals && ("stage" in vals ? vals.stage!=="left" : !isLeft(e))){ delete vals.left; skip.push("last_day (only with the status left)"); } }
     const was={}; if(e) Object.keys(vals).forEach(k=>{ was[k]=oaRecShow(t, F.find(f=>f[0]===k), oaRecGet(t, e, k)); });
     const miss=op==="add" ? F.filter(f=>(f[4]||{}).req && !vals[f[0]]).map(f=>f[2]) : [];
-    const W=oaOwnerWords(), guess=Object.keys(raw).map(k=>oaRecField(t, k)).filter(fd=>fd && vals[fd[0]]!=null && !oaSaid(W, t, fd, vals[fd[0]])).map(fd=>fd[0]);
+    const W=oaOwnerWords(), guess=Object.keys(raw).map(k=>oaRecField(t, k)).filter(fd=>fd && vals[fd[0]]!=null && !oaSaid(W, t, fd, vals[fd[0]])).map(fd=>fd[0]).concat(leftGuess ? ["left"] : []);
     const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? e.id : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was, guess:guess, then:oaThen(a)});
     return Object.assign({shown:true, card:act.id, note:OA_SHOWN}, skip.length ? {not_used:skip} : {}, miss.length ? {still_needed:miss, about_that:"The card asks the owner for these: don't guess them."} : {},
       guess.length ? {marked_to_check:guess.map(k=>(F.find(f=>f[0]===k)||[0, 0, k])[2]), why_marked:"they aren't in what the owner wrote in this conversation"} : {});
@@ -20418,7 +20533,7 @@ const OA_REC={
   store:[["num","number num store_number store","Store #","text",{req:1}], ["state","state","State","state",{req:1}], ["city","city","City","text",{req:1}], ["retailer","retailer","Retailer","text"],
     ["address","address","Address","text",{w:1}], ["payer","paid_by payer company","Paid by","text"], ["rate","day_rate rate","Day rate","money"], ["stopRate","per_stop stop_rate","Per stop","money"]],
   driver:[["name","name full_name","Full name","text",{req:1}], ["phone","phone","Phone","tel"], ["email","email","Email","email"], ["city","city lives_in","Lives in","text"], ["state","state","State","state"],
-    ["storeId","store store_id","Store","store"], ["stage","status stage","Stage","stage"], ["start","start start_date","Start date","date"], ["pay.basis","pay_basis","Paid","select",{opts:()=>DRIVER_PAY.map(o=>[o[0], capFirst(o[1])])}],
+    ["storeId","store store_id","Store","store"], ["stage","status stage","Stage","stage"], ["left","last_day last_day_worked last_day_drove","Last day they drove","date"], ["start","start start_date","Start date","date"], ["pay.basis","pay_basis","Paid","select",{opts:()=>DRIVER_PAY.map(o=>[o[0], capFirst(o[1])])}],
     ["pay.rate","pay_rate pay rate","Pay","money"], ["truckId","truck truck_id","Truck","truck"], ["cdl.cls","cdl_class","CDL class","select",{opts:()=>CDL_CLASS}], ["cdl.num","cdl_number","CDL #","text",{upper:1}],
     ["cdl.state","cdl_state","CDL state","state"], ["cdl.exp","cdl_expires","CDL expires","date"], ["cdl.med","medical_card_expires medical_expires","Medical card expires","date"]],
   truck:[["unit","unit name number","Unit","text",{req:1, upper:1}], ["config","configuration config","Configuration","select",{opts:()=>TRUCK_CONFIG}], ["ymm","year_make_model","Year, make, model","text"], ["vendor","vendor","Vendor","text"],
@@ -20439,13 +20554,15 @@ function oaRecGet(t, e, k){
   if(t==="driver" && k==="truckId"){ const tk=oaDriverTruck(e); return tk ? tk.id : ""; }
   if(t==="truck" && k==="driverId"){ const x=driversOfTruck(e)[0]; return x ? x.d.id : ""; }
   if(t==="driver" && k==="storeId"){ const s=driverStore(e); return s ? s.id : ""; }
+  if(t==="driver" && k==="stage" && isLeft(e)) return "left";
   const v=t==="store" || t==="trailer" ? e[k] : getPath(e, k); return v==null ? "" : String(v);
 }
 function oaOpts(t, fd){
   const k=fd[3], ex=fd[4]||{};
   if(k==="select") return (ex.opts ? ex.opts() : []).map(o=>[o[0], o[1]]);
   if(k==="state") return STATES.map(s=>[s[0], s[0]+" · "+s[1]]);
-  if(k==="stage") return FLOWS[t].stages.map(s=>[s.k, s.name]).concat(t==="driver" || t==="truck" ? [["closed", FLOWS[t].closed ? FLOWS[t].closed.name : "Closed"]] : []);
+  /* (1.80, the Ops Assistant review of 2026-12-16: "left" was filed as Not hired, with no last day) a driver who drove and stopped is Left, with their last day; Not hired is its own */
+  if(k==="stage") return FLOWS[t].stages.map(s=>[s.k, s.name]).concat(t==="driver" ? [[LEFT.k, LEFT.name]] : [], t==="driver" || t==="truck" ? [["closed", FLOWS[t].closed ? FLOWS[t].closed.name : "Closed"]] : []);
   if(k==="store") return S.stores.slice().sort(cmpStores).map(s=>[s.id, storeName(s)]);
   if(k==="truck") return S.trucks.filter(x=>!isClosed(x)).sort(SORT.truck).map(x=>[x.id, title("truck", x)+(configLabel(x) ? " · "+configLabel(x) : "")]);
   if(k==="driver") return S.drivers.filter(x=>!isClosed(x)).sort(SORT.driver).map(x=>[x.id, x.name+" · "+stageOfE("driver", x).name]);
@@ -20610,7 +20727,13 @@ function oaApplyRec(a, v){
     if(S.stores.some(x=>x!==e && String(x.num).toLowerCase()===no.toLowerCase() && x.state===m.state)) return {err:"Store #"+no+" in "+m.state+" is already here.", field:"num"}; }
   if(t==="truck" && ch.indexOf("unit")>=0){ const u=val("unit").toUpperCase(); if(!u) return {err:"Give it a unit name or number.", field:"unit"}; if(S.trucks.some(x=>x!==e && String(x.unit||"").trim().toUpperCase()===u)) return {err:"Truck "+u+" is already here.", field:"unit"}; }
   if(t==="driver" && ch.indexOf("name")>=0 && !val("name")) return {err:"A name is required.", field:"name"};
+  /* (1.80) a driver's stage and last day go together, the way Mark as left does it: Left keeps the day (today when none is given) */
+  const stg=t==="driver" && (ch.indexOf("stage")>=0 || ch.indexOf("left")>=0) ? {to:"stage" in v ? val("stage") : isLeft(e) ? "left" : e.stage, day:parseISO(val("left")) ? val("left") : isLeft(e) ? e.left : todayISO(), done:false} : null;
+  if(stg && stg.to==="left"){ if(stg.day>todayISO()) return {err:"Pick today or a day before. Still driving? Mark them as left on their last day.", field:"left"};
+    if(parseISO(e.start) && e.start>stg.day) return {err:"Their last day can’t be before their start date, "+oaD(e.start)+".", field:"left"}; }
+  if(stg && stg.to!=="left" && ch.indexOf("left")>=0){ ch.splice(ch.indexOf("left"), 1); if(!ch.length) return {text:"Nothing to change: it says that already", ref:t+":"+e.id}; }
   ch.forEach(k=>{
+    if(stg && (k==="stage" || k==="left")){ if(stg.done) return; stg.done=true; if(stg.to==="left") setStage("driver", e, "closed", stg.day); else if(ch.indexOf("stage")>=0) oaFieldSet(t, e, "stage", stg.to); return; }
     if(t==="driver" && k==="truckId"){ assignTruck(e, byId("truck", val(k))); return; }
     if(t==="truck" && k==="driverId"){ const d=byId("driver", val(k)); if(d) assignTruck(d, e); else driversOfTruck(e).forEach(x=>{ x.d.truckId=""; touch(x.d); }); return; }
     oaFieldSet(t, e, k, v[k]);
