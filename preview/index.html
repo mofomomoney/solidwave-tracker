@@ -4516,6 +4516,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.79.1",
+    "date": "2026-12-16",
+    "notes": [
+      "Statements on the company's newer page are read again: the plus before the gross, Please Pay, and no Week ended line. The week is worked out from the day it was paid and said, so you can check it."
+    ]
+  },
+  {
     "version": "1.79.0",
     "date": "2026-12-14",
     "notes": [
@@ -22135,7 +22142,7 @@ function stmtExtras(list){
   (list||[]).forEach(x=>String(x.detail||"").split("|").map(s=>s.trim()).filter(Boolean).forEach(s=>{
     const f=s.match(/fuel surcharge\s*\$?([\d.]+)\s*per mile\s*-?\s*([\d.,]+)\s*miles?/i);
     if(f){ miles+=num(f[2]); fuel+=num(f[1])*num(f[2]); return; }
-    if(/^base pay$/i.test(s) || /escrow|admin fee|ryder|trailer|moffett|rental|balance due|facilitation|\btolls?\b|e-?z-?pass/i.test(s)) return;
+    if(/^base pay$/i.test(s) || /escrow|admin fee|ryder|trailer|m[ou]ffett?|rental|balance due|facilitation|\btolls?\b|e-?z-?pass/i.test(s)) return;   /* (2026-12-16) "Muffet" is how some statements spell Moffett */
     const st=s.match(/^addition(?:al)? stops? (?:for|in|at) (.+?)(?: for (.+))?$/i);
     other.push(st ? "an extra stop in "+st[1]+(st[2] ? " ("+st[2]+")" : "") : s);
   }));
@@ -22154,9 +22161,9 @@ function stmtTaken(list){
   (list||[]).forEach(x=>String(x.detail||"").split("|").map(s=>s.trim()).forEach(s=>{
     const r=s.match(/ryder\b.*?truck\s*#?\s*([A-Za-z0-9-]+)/i);
     if(r) out.push("Ryder truck "+r[1]);
-    else if(/moffett/i.test(s) && /trailer/i.test(s)) out.push("trailer and Moffett");
+    else if(/m[ou]ffett?/i.test(s) && /trailer/i.test(s)) out.push("trailer and Moffett");
     else if(/trailer/i.test(s) && /rent|lease/i.test(s)) out.push("trailer");
-    else if(/moffett/i.test(s)) out.push("Moffett");
+    else if(/m[ou]ffett?/i.test(s)) out.push("Moffett");
   }));
   /* one that lists its charges: how much of each kind */
   const K=new Map(); (list||[]).forEach(x=>(Array.isArray(x.took) ? x.took : []).forEach(t=>{ const k=tookKind(t.t); K.set(k, zp2((K.get(k)||0)+num(t.a))); }));
@@ -22239,16 +22246,22 @@ function readStatement(text, fileName){
   const paid=(flat.match(new RegExp(MONTHS_RE, "g"))||[]).find(x=>x!==wk)||"";
   const ci=lines.findIndex(x=>/Carrier Transaction Receipt/i.test(x)), cl=ci<0 ? "" : lines[ci].replace(/\s*Carrier Transaction Receipt.*$/i, "").trim() || (ci>0 && !new RegExp("^"+MONTHS_RE+"$").test(lines[ci-1]) ? lines[ci-1] : "");
   const o={company:cl, no:(String(fileName||"").match(/_(\d+)(?:[-_ (]+\d+\)?)?\.pdf$/i)||[])[1]||"", weekEnd:day(wk), paid:day(paid),
-    gross:amt(/Gross Settlement\s*\$?\s*([\d,]+\.\d{2})/i), fee:off(/Admin Fee\s*-?\s*\$?\s*([-−(])?\s*\$?\s*([\d,]+\.\d{2})/i), escrow:off(/Escrow\s*-\s*\$?\s*([-−(])?\s*\$?\s*([\d,]+\.\d{2})/i),
+    /* (the owner, 2026-12-16, of a statement the app said it didn't know: "Is this a different layout?") the same page, now with a plus
+       before the gross ("Gross Settlement + $11,829.15"), "Please Pay" before what it deposits, no "Week ended" line, and its lines under
+       "Settlement Detail:" at the bottom */
+    gross:amt(/Gross Settlement\s*\+?\s*\$?\s*([\d,]+\.\d{2})/i), fee:off(/Admin Fee\s*-?\s*\$?\s*([-−(])?\s*\$?\s*([\d,]+\.\d{2})/i), escrow:off(/Escrow\s*-\s*\$?\s*([-−(])?\s*\$?\s*([\d,]+\.\d{2})/i),
     other:off(/Other Deductions\s*-?\s*\$?\s*([-−(])?\s*\$?\s*([\d,]+\.\d{2})/i), net:"", trucks:(flat.match(/(\d+)\s+uncovered truck/i)||[])[1]||"",
     tolls:amt(/(?:\btolls?\b|e-?z-?pass)[^|$]{0,60}?\$\s?([\d,]+\.\d{2})/i),
     detail:((flat.match(new RegExp("Week ended "+MONTHS_RE+"\\s*(.*?)\\s*(?:Centro Group|DESCRIPTION|Gross Settlement|$)", "i"))||[])[1]||"").trim()};
+  if(!o.detail) o.detail=((flat.match(/Settlement Detail:?\s*(.*?)\s*(?:Centro Group|DESCRIPTION|Gross Settlement|$)/i)||[])[1]||"").trim();
   /* (1.43, the audit: on one layout the reader could take the gross as the tolls) tolls of half the gross or more aren't tolls: left to type */
   if(num(o.tolls)>0 && num(o.gross)>0 && num(o.tolls)>=num(o.gross)/2) o.tolls="";
   /* what was deposited: the amount that's the gross less the rest, else the last one on the page */
   const all=(flat.match(/\$\s?[\d,]+\.\d{2}/g)||[]).map(num), calc=Math.round((num(o.gross)-num(o.fee)-num(o.escrow)-num(o.other))*100)/100;
   const hit=all.find(n=>Math.abs(n-calc)<0.02);
   o.net=(hit!=null ? hit : all.length ? all[all.length-1] : calc).toFixed(2);
+  /* the gross not found, and the fee and what was taken out are: it's what was deposited plus them (worked out, so it's said) */
+  if(!num(o.gross) && num(o.net)>0 && (num(o.fee) || num(o.other) || num(o.escrow))){ o.gross=(Math.round((num(o.net)+num(o.fee)+num(o.escrow)+num(o.other))*100)/100).toFixed(2); o.grossFrom="sum"; }
   return o;
 }
 /* ---------- a statement that says what each place was paid, day by day (since 1.38, the owner, 2026-12-02, with a friend's "Payment
@@ -22397,7 +22410,7 @@ function stPaidIn(pk, list, from, to, store, rows){
 /* a charge's kind, from its words */
 function tookKind(t){
   return /processing fee|\bfees?\b/i.test(t) ? "fees" : /\bclaims?\b/i.test(t) ? "claims" : /screen|background|\bdrug\b|\bMVR\b|\bbadge/i.test(t) ? "screening" : /insur|occ\.? ?acc|\bcargo\b/i.test(t) ? "insurance"
-    : /ryder|penske|enterprise|truck|trailer|\bveh|rental|\brent\b|lease|moffett|lift ?gate/i.test(t) ? "trucks" : /\bfuel\b|\bgas\b/i.test(t) ? "fuel" : /advance|\bloan\b/i.test(t) ? "advances" : /\btolls?\b|e-?z-?pass/i.test(t) ? "tolls" : "other charges";
+    : /ryder|penske|enterprise|truck|trailer|\bveh|rental|\brent\b|lease|m[ou]ffett?|lift ?gate/i.test(t) ? "trucks" : /\bfuel\b|\bgas\b/i.test(t) ? "fuel" : /advance|\bloan\b/i.test(t) ? "advances" : /\btolls?\b|e-?z-?pass/i.test(t) ? "tolls" : "other charges";
 }
 /* a charge by its long numbers (an invoice, a claim, an authorization) and its amount: the same again is the same charge */
 function tookKey(t){ const n=String(t.t||"").match(/\d{5,}/g); return n ? n.join("-")+"|"+num(t.a).toFixed(2) : ""; }
@@ -22538,11 +22551,23 @@ async function stmtFromFile(f){
   try{
     const text=await pdfText(f), r=readStatement(text, f.name), m=readRemit(text, f.name);
     if(m && m.ok){ stmtDaysDialog(null, m, f); return; }
-    if(num(r.gross) && num(r.net)) pre=r;
+    if(num(r.gross) && num(r.net)){
+      pre=r;
+      if(r.grossFrom==="sum") r.unread="Its gross couldn’t be read, so it’s worked out from the rest: what it deposited plus the fee, escrow and other deductions. Check it against the PDF.";
+      /* one that doesn't say its week: the week its company pays on that day, going by its last statements */
+      if(!parseISO(r.weekEnd) && parseISO(r.paid)){ const w=stWeekFromPaid(r.company, r.paid); if(w){ r.weekEnd=w; r.weekFrom="paid"; } }
+    }
     /* its days don't come to its total: what it says is filled in, on one week */
     else if(m) pre={company:m.company, no:m.no, weekEnd:m.to, paid:m.paid, gross:zp2(m.gross+sumA(m.adds)).toFixed(2), other:sumA(m.took).toFixed(2), net:m.net.toFixed(2), file:f.name, unread:"Its days couldn’t all be read, so this is the whole statement on one week. Check it against the PDF."};
   }catch(err){}
   stmtDialog(null, pre, f);
+}
+/* (2026-12-16) the week a statement that doesn't say it is for: the one its company pays on that day, by how long after the week its last
+   statements came (paid on a Wednesday, 16 days after the week's Monday: the week ended Dec 5 on Dec 16). Only a company paying a week at a time */
+function stWeekFromPaid(company, paid){
+  const ns=payerNames(), pk=(ns.find(x=>company && sameCo(x[1], company))||[])[0] || (ns.length===1 ? ns[0][0] : ""); if(!pk || !parseISO(paid)) return "";
+  const P=stPayShown(pk); if(!P || P.every!==1 || !(P.lag>=0)) return "";
+  return addDays(mondayOf(paid), 5-7*P.lag);
 }
 function stmtPick(){
   if(offInTutorial()) return;
@@ -22644,7 +22669,7 @@ function stLines(list){ const out=[]; (list||[]).forEach(x=>String(x.detail||"")
 /* a line taking out a truck, trailer or Moffett, as a key: the truck and the week it's for when it says them
    ("Ryder Balance due - Truck# 900001 W/E 11/07/26"), else its words */
 function stTakeKey(s){
-  if(/escrow|admin fee|fuel surcharge|base pay|addition(al)? stop|\btolls?\b|e-?z-?pass/i.test(s) || !/ryder|penske|truck|trailer|moffett|rental|\brent\b|lease/i.test(s)) return null;
+  if(/escrow|admin fee|fuel surcharge|base pay|addition(al)? stop|\btolls?\b|e-?z-?pass/i.test(s) || !/ryder|penske|truck|trailer|m[ou]ffett?|rental|\brent\b|lease/i.test(s)) return null;
   const t=s.match(/\btruck\s*(?:#|no\.?)?\s*#?\s*([0-9][A-Za-z0-9-]{2,})/i), w=s.match(/\bW\s*\/?\s*E\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/i);
   const we=w ? (w[3].length===2 ? "20"+w[3] : w[3])+"-"+("0"+w[1]).slice(-2)+"-"+("0"+w[2]).slice(-2) : "";
   return t ? {k:"truck:"+t[1].toUpperCase()+"|"+(parseISO(we) ? we : ""), truck:t[1].toUpperCase(), we:parseISO(we) ? we : ""} : {k:"line:"+s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), line:s};
@@ -22960,6 +22985,7 @@ function stmtDialog(st, pre, file){
   dialog({title:isNew ? (pre.gross ? "Statement read from the PDF" : "Add a statement") : payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+noText(st.no) : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-add" : "st-edit", wide:true,
     extra:isNew ? '' : '<button type="button" class="btn danger left" data-st-del>'+ic("trash")+'Delete</button>',
     body:(pre.unread ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(pre.unread)+'</span></p>' : pre.gross ? '<p class="fhelp">'+esc("Read from "+(file ? file.name : "the PDF")+". Check the numbers, then add it.")+'</p>' : '')
+      +(isNew && pre.weekFrom==="paid" && parseISO(pre.weekEnd) && parseISO(pre.paid) ? '<p class="op-warn">'+ic("info")+'<span>'+esc("It doesn’t say which week it’s for. The week ended "+fmtDay(pre.weekEnd, {month:"short", day:"numeric"})+" is the one "+payerName(guess)+" pays on "+fmtDay(pre.paid, {month:"short", day:"numeric"})+", going by its last statements. Check it.")+'</span></p>' : '')
       +'<div class="two">'+mnFld("sd_payer", "Paid by", '<select id="sd_payer" name="payer" class="inp">'+opts+'</select>')
       +mnFld("sd_no", "Statement number", '<input id="sd_no" name="no" class="inp" autocomplete="off" value="'+esc(d.no)+'" placeholder="1935">')+'</div>'
       +'<div class="two">'+mnFld("sd_week", 'Week ended <span class="req" aria-hidden="true">*</span>', '<input id="sd_week" name="weekEnd" type="date" class="inp" value="'+esc(d.weekEnd)+'" required aria-required="true">')
