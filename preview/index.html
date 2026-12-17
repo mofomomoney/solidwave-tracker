@@ -803,6 +803,14 @@ body.oa-on{background:var(--surface)}
 @media (max-width:760px){ .df-tk .df-ckl,.tl-tk{min-height:44px} }
 .bb-un{border:0;padding:0;margin:14px 0 0;min-width:0}.bb-un legend{font-weight:600;margin-bottom:6px;padding:0}
 .ck-line input{flex:0 0 auto;width:18px;height:18px;accent-color:var(--accent-strong)}
+/* (2026-12-16) an on/off choice is a switch, the same as Notifications' (class="sw" role="switch" on a tick box) */
+html input[type="checkbox"].sw{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 auto;width:42px;height:24px;margin:0;border:0;border-radius:12px;background:#C7D0DC;accent-color:auto;cursor:pointer;vertical-align:middle;transition:background-color .15s}
+html input[type="checkbox"].sw::before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+html input[type="checkbox"].sw:checked{background:var(--accent)}
+html input[type="checkbox"].sw:checked::before{left:21px}
+html input[type="checkbox"].sw:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+html input[type="checkbox"].sw:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){ html input[type="checkbox"].sw,html input[type="checkbox"].sw::before{transition:none} }
 /* the photo window: the pictures among a driver's documents, and the circle the face is framed in */
 .ph-docs{display:flex;flex-wrap:wrap;gap:10px}
 .ph-doc{width:132px;display:flex;flex-direction:column;gap:6px;padding:6px;border:1.5px solid var(--border);border-radius:11px;background:var(--surface);text-align:left}
@@ -4293,6 +4301,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .tx-lock{margin:6px 0;color:var(--text-dim)}
 /* (2026-12-16) the "how it works" icon beside each text, and its bubble under it */
 .tx-wh{display:flex;align-items:center;gap:2px;min-width:0}
+.tx-top{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 0}
+.td-ckl .tx-top{margin:0 0 6px}
+.td-ckl .tx-bub{margin:0 0 12px}
+.tx-onl{display:inline-flex;align-items:center;gap:12px;min-height:48px;font:700 18px var(--sans);color:var(--text);cursor:pointer}
+html input[type="checkbox"].sw.lg{width:52px;height:32px;border-radius:16px}
+html input[type="checkbox"].sw.lg::before{width:26px;height:26px}
+html input[type="checkbox"].sw.lg:checked::before{left:23px}
 .fld > .tx-wh > .fl{font:600 14px var(--sans);color:var(--text-dim)}
 .tx-i{display:inline-grid;place-items:center;flex:0 0 auto;width:32px;height:32px;margin:-6px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--text-muted);cursor:pointer;vertical-align:middle}
 .tx-i svg.i{width:17px;height:17px}
@@ -4323,10 +4338,85 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .tx-pics{display:grid;gap:14px}
 .tx-pics figure{margin:0}
 .tx-pics figcaption{margin:0 0 4px;font-weight:600}
-.tx-log ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-height:60vh;overflow:auto}
-.tx-log li{display:grid;gap:2px;max-width:86%;padding:7px 10px;border-radius:10px;background:var(--surface-2);white-space:pre-wrap}
-.tx-log li.out{justify-self:end;background:var(--accent-soft, var(--surface-2))}
-.tx-log li.bad{box-shadow:inset 3px 0 0 var(--danger, #C0322F)}
+.tx-msgs{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.tx-msgs li{display:grid;gap:2px;max-width:86%;padding:7px 10px;border-radius:10px;background:var(--surface-2);white-space:pre-wrap}
+.tx-msgs li.out{justify-self:end;background:var(--accent-soft, var(--surface-2))}
+.tx-msgs li.bad{box-shadow:inset 3px 0 0 var(--danger, #C0322F)}
+.tx-ptsh{margin:2px 0 0;font-weight:600;color:var(--text)}
+/* (2026-12-17) the card's pulsing Review check-in, and the review's window */
+.dop-txr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0}
+.dop-txt{font-size:13px;color:var(--text-muted)}
+.dop-txq{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:13.5px;color:var(--text-dim)}
+.dop-txq svg.i{width:15px;height:15px}
+.tx-rev{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 14px;border:0;border-radius:22px;background:var(--accent);color:var(--on-accent);font:700 15px var(--sans);cursor:pointer;
+  box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);animation:txPulse 1.8s ease-out infinite}
+.tx-rev:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+.tx-revd{width:9px;height:9px;border-radius:50%;background:currentColor;animation:txBlink 1.8s ease-in-out infinite}
+.tx-revn{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--amber-soft);color:var(--amber);font-size:12.5px}
+@keyframes txPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent)}70%{box-shadow:0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes txBlink{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){ .tx-rev,.tx-revd{animation:none} }
+.dlg.txr{width:min(520px,100%)}
+.txr .dlg-b{padding:0;gap:0}
+.txr-hero{position:relative;display:flex;align-items:center;gap:14px;padding:20px 56px 18px 20px;background:radial-gradient(120% 140% at 0% 0%,#0C2C5E 0%,#001334 70%);color:#fff}
+.txr-av{flex:0 0 auto;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font:800 17px var(--sans);letter-spacing:.02em}
+.txr-who{min-width:0}
+.txr-name{margin:0;color:#fff;font:800 20px/1.2 var(--sans);letter-spacing:-.01em}
+.txr-who p{margin:3px 0 0;color:#C9D6EA;font-size:13.5px;line-height:1.4}
+.txr-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.txr-x svg.i{width:18px;height:18px}
+.txr-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.txr-b{display:flex;flex-direction:column}
+.txr-b > section,.txr-b > .txr-good{padding:16px 20px;border-bottom:1px solid var(--border-soft)}
+.txr-l{margin:0 0 8px;color:var(--text-muted);font:700 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.txr-tag{margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--amber-soft);color:var(--amber);letter-spacing:0;text-transform:none}
+.txr-odo{text-align:center}
+.txr-dig{display:inline-flex;gap:4px;padding:6px;border-radius:12px;background:#0B1730;box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
+.txr-dig i{display:grid;place-items:center;width:34px;height:48px;border-radius:7px;background:linear-gradient(180deg,#1C2A44 0%,#0F1A2E 48%,#0A1424 52%,#18263F 100%);color:#F4F7FB;font:700 28px/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-style:normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.txr-dig i:last-child{background:linear-gradient(180deg,#F4F7FB 0%,#E4EAF2 48%,#D8E0EA 52%,#F4F7FB 100%);color:#0B1730}
+.txr-sub{margin:6px 0 0;color:var(--text-muted);font-size:13.5px}
+.txr-sub.bad{color:var(--danger);font-weight:600}
+.txr-none{margin:0;color:var(--text-dim);font-weight:600}
+.txr-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.txr-fig{padding:0 12px;text-align:center}
+.txr-fig + .txr-fig{border-left:1px solid var(--border-soft)}
+.txr-big{margin:0;color:var(--text);font:800 26px/1.1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.txr-nw .txr-big{font-size:22px}
+.txr-look ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.txr-look li{display:flex;gap:8px;align-items:flex-start;color:var(--amber);font-weight:600;line-height:1.4}
+.txr-look li svg.i{flex:0 0 auto;width:18px;height:18px;margin-top:1px}
+.txr-good{display:flex;gap:8px;align-items:center;margin:0;color:var(--green);font-weight:600}
+.txr-good svg.i{width:18px;height:18px}
+.txr-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.txr-th{flex:0 0 auto;display:grid;gap:6px;width:92px;padding:0;border:0;background:none;text-align:center;cursor:pointer;scroll-snap-align:start}
+.txr-ph{display:grid;place-items:center;width:92px;height:120px;overflow:hidden;border-radius:10px;background:var(--surface-2);color:var(--text-muted);box-shadow:0 0 0 1px var(--border-soft)}
+.txr-ph img{width:100%;height:100%;object-fit:cover}
+.txr-ph svg.i{width:26px;height:26px}
+.txr-cap{font-size:12.5px;color:var(--text-dim);line-height:1.25}
+.txr-th:focus-visible .txr-ph{outline:2px solid var(--accent);outline-offset:2px}
+.txr-view{display:grid;gap:10px;justify-items:center;margin-top:12px}
+.txr-view img{max-width:100%;max-height:60vh;border-radius:12px;box-shadow:var(--shadow-lift)}
+.txr .dlg-f .btn.primary{min-width:180px}
+@media (max-width:760px){
+  .txr .dlg-f{display:grid;grid-template-columns:1fr 1fr}
+  .txr .dlg-f .btn{width:100%;min-width:0;margin:0;justify-content:center}
+  .txr .dlg-f .btn.primary{grid-column:1/-1;order:-1;min-height:48px}
+  .txr-dig i{width:30px;height:44px;font-size:25px}
+}
+.tx-pts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0}
+.tx-pts div{display:contents}
+.tx-pts dt{color:var(--text-muted)}
+.tx-pts dd{margin:0;color:var(--text);font-weight:600}
+.tx-log > .fhelp{margin:0 0 8px}
+.tx-days{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-soft)}
+.tx-dy{border-bottom:1px solid var(--border-soft)}
+.tx-dyh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:48px;cursor:pointer}
+.tx-dst{padding:1px 9px;border-radius:10px;background:var(--surface-2);color:var(--text-dim);font-size:13px;font-weight:600;white-space:nowrap}
+.tx-dst.wait{background:var(--accent-soft);color:var(--accent-strong)}
+.tx-dst.ok{background:var(--green-soft);color:var(--green)}
+.tx-dyb{display:grid;gap:10px;padding:0 0 14px}
+.tx-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.tx-hist{margin:0;font-size:13px;color:var(--text-muted)}
 .tx-when{font-size:12.5px;color:var(--text-muted)}
 .dop-ckl > svg.i{color:var(--green)}
 .dop-ckl > span{flex:1 1 auto;min-width:0}
@@ -4367,7 +4457,7 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .ckl-row + .ckl-yours{margin:-4px 0 10px}
 .ckl-auto{display:flex;align-items:center;gap:10px;min-height:40px;font:600 15px var(--sans);color:var(--text);cursor:pointer}
 .ckl-auto input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
-.ckl-autoh{margin:0 0 14px 30px;line-height:1.5}
+.ckl-autoh{margin:0 0 14px 52px;line-height:1.5}
 .ckl-msg{min-height:104px;font:15px/1.5 var(--sans)}
 .ckl-help{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 16px}
 .ckl-help .fhelp{flex:1 1 280px;margin:0;line-height:1.5}
@@ -4568,6 +4658,14 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.81.3",
+    "date": "2026-12-17",
+    "notes": [
+      "Driver texts: when a driver has texted their check-in, their card on Today shows a pulsing Review check-in. It opens the check-in to review: the mileage, routes, fuel and screenshots, anything to look at, and their pictures, with OK, put it in. Texts with a driver are grouped by day, each saying whether it's waiting for your OK or in the app, with its history, and a day that went in can be undone. Your evening text only asks about what's still waiting.",
+      "On/off choices are now switches. Settings › Driver texts and each driver's page start with their switch, its explanation behind the i. Active drivers' pages no longer show the 30-day check-in step."
+    ]
+  },
   {
     "version": "1.81.2",
     "date": "2026-12-16",
@@ -6271,7 +6369,7 @@ function trailerDialog(x, pre){
       /* (1.45.4, the owner, 2026-12-05: the Ryder trailer's rent "is being taken out by RAS too", and "add a box that I can click to
          checkmark"): ticked, the company that pays its truck's store takes its rent out of your pay, so Financials counts what the
          statement took, not its rent as well */
-      +(co=>'<label class="ck-line tl-tk" for="tl_take"><input type="checkbox" id="tl_take" name="taken"'+(String(d.takenBy||"").trim() ? ' checked' : '')+'><span>'
+      +(co=>'<label class="ck-line tl-tk" for="tl_take"><input type="checkbox" class="sw" role="switch" id="tl_take" name="taken"'+(String(d.takenBy||"").trim() ? ' checked' : '')+'><span>'
         +esc((String(d.takenBy||"").trim() || co || "The company")+" takes its rent out of your pay")+'</span></label>')(truckCompany(byId("truck", d.truckId)))
       +fld("tl_vin", "VIN", '<input id="tl_vin" name="vin" class="inp mono" value="'+esc(d.vin)+'" maxlength="17" autocomplete="off" spellcheck="false" style="text-transform:uppercase" placeholder="17 letters and numbers" aria-describedby="tl_vin_h">'
         +'<span class="fhelp" id="tl_vin_h">The trailer’s own VIN, on its registration and on a plate near the front.</span>')
@@ -6491,6 +6589,15 @@ function cleanFlow(f){
 }
 /* put a set of stages to use (S.flows, or a backup's, before its records are read): the owner's
    where there are some, the original ones elsewhere. A stage keeps its original description */
+/* (2026-12-16, the owner, of an Active driver's page: "Remove that 30 day check in dog shit at the top") the company's own Active stage loses
+   its one step ("30-day check-in"), once: added again in Settings › Stages and steps, it stays */
+function dropDa1(){
+  if(!CL.user || !ownAccount() || setting("noDa1") || !Array.isArray(S.flows)) return false;
+  const x=settingOf("noDa1"); x.at=Date.now(); touch(x);
+  const fl=S.flows.find(y=>y && y.id==="driver"), st=fl && Array.isArray(fl.stages) ? fl.stages.find(s=>s && s.k==="active") : null, idOf=it=>Array.isArray(it) ? it[0] : it && it.id;
+  if(st && Array.isArray(st.items) && st.items.some(it=>idOf(it)==="da1")){ st.items=st.items.filter(it=>idOf(it)!=="da1"); fl.updated=Date.now(); useFlows(S.flows); fixStages(); }
+  return true;
+}
 function useFlows(list){
   ["route","driver","truck"].forEach(t=>{
     const f=cleanFlow((Array.isArray(list) ? list : []).find(x=>x && x.id===t));
@@ -7704,7 +7811,7 @@ function secSetBody(){
     +'<p>Ask for a PIN when the app opens and after it sits unused, so nobody can look in on an unlocked '+dev+'. The PIN is for this '+dev+' only.'
     +(DESK && !DESK.web ? ' It also locks when Windows locks or the computer goes to sleep.' : '')+'</p>'
     +(on ? '<label class="fld" for="lockMins"><span class="fl">Lock after it sits unused for</span><select id="lockMins" class="inp">'+LOCK_MINS.map(n=>opt(n, m, plural(n, "minute"))).join("")+'</select></label>'
-        +(lockBioOk() ? '<label class="ck-line" for="lockBio"><input type="checkbox" id="lockBio"'+(c.pk ? ' checked' : '')+'><span>Also unlock with Face ID or fingerprint</span></label>' : '')
+        +(lockBioOk() ? '<label class="ck-line" for="lockBio"><input type="checkbox" class="sw" role="switch" id="lockBio"'+(c.pk ? ' checked' : '')+'><span>Also unlock with Face ID or fingerprint</span></label>' : '')
         +'<div class="row"><button type="button" class="btn" data-act="lock-now">'+ic("lock")+'Lock now</button><button type="button" class="btn" data-act="lock-set">Change PIN</button>'
         +'<button type="button" class="btn" data-act="lock-off">Turn off the lock</button></div>'
       : '<div class="row"><button type="button" class="btn primary" data-act="lock-set">'+ic("lock")+'Set a PIN</button></div>')
@@ -7783,10 +7890,10 @@ function onRecords(snap){
     S=migrate(d); S.ui=ui; S.lastBackup=lb; S.company=co; splitTrash();
     fixStages();
     CL.shadow.clear(); records().forEach(([id, j])=>CL.shadow.set(id, j));
-    const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), stamped=stampRuns(), named=takeNewCompany(), hiring=hireFlow();
+    const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), stamped=stampRuns(), named=takeNewCompany(), hiring=hireFlow(), noDa=dropDa1();
     CL.ready=true; gateOn(false);
     render(); applyRemote(); cloudStatus(); backupNow(); lockStart(); setTimeout(papersSweep, 20000); txReady();
-    if(unsent || filled || moved || stamped || named || hiring) save();
+    if(unsent || filled || moved || stamped || named || hiring || noDa) save();
     purgeTrash();
     setTimeout(()=>sweepFiles(false), 30000);   /* files left behind by deleted documents */
     if(snap.empty) setTimeout(offerOldData, 400);
@@ -10543,7 +10650,7 @@ function copyDialog(t, id, only){
   /* what goes on the left, where it goes on the right (one under the other on a phone) */
   dialog({title:"Copy from "+title(t, src), ok:"Copy", kind:"copy-details", cls:"cpdlg",
     body:'<div class="cp-cols"><div class="cp-col"><fieldset class="cp-set"><legend>What to copy</legend>'+what+'<p class="fhelp">'+esc(COPY_KEEPS[t])+'</p></fieldset>'
-      +'<label class="cp-r cp-exact"><input type="checkbox" name="exact"><span><b>Make them match exactly</b>'
+      +'<label class="cp-r cp-exact"><input type="checkbox" class="sw" role="switch" name="exact"><span><b>Make them match exactly</b>'
       +'<span class="cp-v">A box that’s empty here gets emptied there too. Left off, theirs keeps what it has.</span></span></label></div>'
       +'<div class="cp-col"><fieldset class="cp-set"><legend>Copy to</legend>'
       +(others.length ? '<div class="cp-find"><input class="inp" id="cpQ" type="search" autocomplete="off" placeholder="Find by name, stage, store or state" aria-label="Find a '+esc(f.one)+'">'
@@ -10600,7 +10707,7 @@ function specField(t, e, fd){
   if(fd.t==="calc") return '<div class="df calc"><span class="df-l">'+esc(fd.l)+'</span><span class="df-t" data-calc="'+esc(fd.l)+'">'+esc(fd.calc(e))+'</span></div>';
   /* (1.45.4) a tick: the company that takes it out of your pay, filled in from its store */
   if(fd.t==="taken"){ const cur=String(getPath(e, fd.k)||"").trim(), co=cur || (t==="truck" ? truckCompany(e) : ""), id=fid(fd.k);
-    return '<div class="df df-tk'+(fd.w===2 ? " w2" : "")+'"><span class="df-l" aria-hidden="true">'+esc(fd.l)+'</span><label class="ck-line df-ckl" for="'+id+'"><input type="checkbox" id="'+id+'" data-taken="'+esc(fd.k)+'"'+(cur ? ' checked' : '')+'>'
+    return '<div class="df df-tk'+(fd.w===2 ? " w2" : "")+'"><span class="df-l" aria-hidden="true">'+esc(fd.l)+'</span><label class="ck-line df-ckl" for="'+id+'"><input type="checkbox" class="sw" role="switch" id="'+id+'" data-taken="'+esc(fd.k)+'"'+(cur ? ' checked' : '')+'>'
       +'<span>'+esc((co || "The company")+" takes it out of your pay")+'</span></label></div>'; }
   const id=fid(fd.k), raw=getPath(e, fd.k), val=raw==null ? "" : String(raw), empty=!val.trim();
   const span=fd.w==="full" ? " full" : fd.w===2 ? " w2" : "";
@@ -11010,6 +11117,9 @@ function tdSteps(t, e){
   const st=stageOf(t, k), i=stageIdx(t, k), here=!closed && k===e.stage, nx=f.stages[i+1];
   const items=itemsFor(t, e, k), todo=items.filter(it=>!isDone(t, e, it)), done=items.filter(it=>isDone(t, e, it));
   const first=here ? todo[0] || null : null;
+  /* (2026-12-16, the owner: "Remove that 30 day check in dog shit at the top") the last stage with no steps: nothing at the top of the page
+     (steps are added in Settings › Stages and steps) */
+  if(here && !items.length && !nx && sheet.addStep!==k) return "";
   /* (1.58, the owner: "I don't need all that junk on top of the checklist. Just straight forward the item. We don't do tasks anymore") the
      stage's steps straight away, on the stage's blue: no heading, count, bar, sentence or task buttons above them (the stage bar at the
      top says which stage it is). A new driver's last stage before Active: on their start date it asks if they started */
@@ -11601,7 +11711,7 @@ function feHTML(){
           +'<label class="sr" for="fe_s'+i+'_'+j+'">Step '+(j+1)+' of '+nm+'</label>'
           +'<input id="fe_s'+i+'_'+j+'" class="inp fe-step-in" data-fe-step="'+i+':'+j+'" value="'+esc(it.label)+'" maxlength="120" autocomplete="off" placeholder="What gets done">'
           +(it.kind==="auto" ? '<span class="fe-auto" title="'+esc(AUTO_HINT[it.id]||"")+'">Ticks itself</span>'
-            : last ? '<span class="fe-auto" aria-hidden="true"></span>' : '<label class="fe-gate"><input type="checkbox" data-fe-gate="'+i+':'+j+'"'+(it.kind==="gate" ? ' checked' : '')+'>Moves on</label>')
+            : last ? '<span class="fe-auto" aria-hidden="true"></span>' : '<label class="fe-gate"><input type="checkbox" class="sw" role="switch" data-fe-gate="'+i+':'+j+'"'+(it.kind==="gate" ? ' checked' : '')+'>Moves on</label>')
           +feBtn("sup", i, j, "arrowUp", "Move “"+sn+"” up", j===0)
           +feBtn("sdown", i, j, "arrowDown", "Move “"+sn+"” down", j===s.items.length-1)
           +feBtn("sdel", i, j, "x", "Take out the step “"+sn+"”", false)
@@ -15441,8 +15551,8 @@ function fcRealDialog(sc){
       +stores.map(x=>'<option value="'+x.id+'">'+esc(storeName(x))+'</option>').join("")+'</select></label>'
       +mnFld("fr_co", "Company", '<input id="fr_co" name="company" class="inp" list="dl-frco" autocomplete="off" value="'+esc(R.t.name)+'" placeholder="Who pays for them">')
       +'<datalist id="dl-frco">'+payerNames().map(x=>'<option value="'+esc(x[1])+'">').join("")+'</datalist>'
-      +'<label class="ck-line" for="fr_trucks"><input type="checkbox" id="fr_trucks" name="trucks" checked> Add their trucks too, with the rent, fuel and insurance from here</label>'
-      +(tlN ? '<label class="ck-line" for="fr_trailers"><input type="checkbox" id="fr_trailers" name="trailers" checked> Add their trailers too, each on its truck</label>' : '')
+      +'<label class="ck-line" for="fr_trucks"><input type="checkbox" class="sw" role="switch" id="fr_trucks" name="trucks" checked> Add their trucks too, with the rent, fuel and insurance from here</label>'
+      +(tlN ? '<label class="ck-line" for="fr_trailers"><input type="checkbox" class="sw" role="switch" id="fr_trailers" name="trailers" checked> Add their trailers too, each on its truck</label>' : '')
       +'<p class="fhelp" id="frSum" aria-live="polite"></p>',
     init:f=>{
       const E=f.elements;
@@ -17119,6 +17229,8 @@ function txFills(k){ return TX_BASE.concat((TX_EXTRA[k]||[]).map(x=>x[0])); }
 /* (the owner, 2026-12-16: "add a small information icon next to each of the text settings that when u click it a small bubble pops up
    explaining how it works with the driver and how the info received gets filled in the app") what each says; true to functions/texts.js */
 const TX_INFO={
+  intro:[["How it works", "Drivers check in by texting your texting number: the morning text at each driver’s time, their mileage, routes and fuel by text, and your evening text to OK the day. Nothing goes into the app until you OK it."],
+    ["Off", "Nothing is texted. Anything a driver texts is still kept: their page shows it under Texts with them. Each driver also has their own switch there."]],
   morning:[["With the driver", "Goes out each day they work, at the time on their page, once they’ve texted JOIN and Check in by text is on. It isn’t sent on a day off or a day you’ve already marked. They answer with a mileage picture, route screenshots and how many routes."],
     ["In the app", "What they send shows on their card on Today, waiting for your OK. A mileage picture with no number counts as 1 route until they text another. After your OK, the routes go on their day, the mileage on the truck’s Mileage tab, and the pictures with their check-in."]],
   morningAsk:[["With the driver", "Goes out in place of the morning text to a driver set to Ask each morning on their page. {Truck Line} asks for SAME, the truck they were in last time, or TRUCK and its number."],
@@ -17255,7 +17367,7 @@ function txApplyAll(){
 }
 function txMarkApplied(){
   const xs=[...TXIN.values()].filter(v=>{ const D=TXD.get(v.id); return D && D.status==="ok" && !D.applied; }); if(!xs.length) return;
-  const b=FB.writeBatch(CL.db); xs.forEach(v=>b.set(FB.doc(CL.db, "users", CL.user.uid, "textdays", v.id), {applied:Date.now(), put:v.put}, {merge:true}));
+  const b=FB.writeBatch(CL.db), at=Date.now(); xs.forEach(v=>{ const D=TXD.get(v.id)||{}; b.set(FB.doc(CL.db, "users", CL.user.uid, "textdays", v.id), {applied:at, put:v.put, hist:(Array.isArray(D.hist) ? D.hist : []).concat([{k:"in", at:at}])}, {merge:true}); });
   b.commit().then(()=>oopsOk("tx-applied"), err=>oops("tx-applied", "Driver texts that went into the app couldn’t be marked online as done. They’re in; it tries again.", err, ()=>txMarkApplied()));
 }
 /* one OK'd day into the app. Its routes go on the day when the owner hasn't marked it, or when the mark there is the one this put on before
@@ -17295,6 +17407,26 @@ function txApply(D){
   for(let i=fuel.length; i<40 && drop(base+"_f"+i); i++);
   return put;
 }
+/* (the owner, 2026-12-17: "Is there an undo option that will remove all pulled in data?") a day that went in comes back out: its routes mark
+   (when it's still the one it put on), its check-in and receipts, and the fuel it put on (when nobody changed it since). The pictures stay. The
+   day waits for the OK again, and its history says it was taken out */
+function txUndo(D){
+  const d=byId("driver", D.driverId); if(!d) return false;
+  const P0=D.put||{}, base="tx_"+D.id, x=txRowOf(D.day, d.id), rd=(x && x.rd)||{}, at=Date.now();
+  if(x && rd.st && txOurs(D, rd)) setRunDay(x.f.route, D.day, {st:""});
+  (P0.fuel||[]).forEach(f=>{ const y=f && txRowOf(f.d, d.id); if(!y) return; if(Math.abs(fuelList(y.rd||{}).reduce((n, e)=>n+num(e.a), 0)-num(f.t))<0.005) fuelSave(y.f.route, f.d, []); });
+  for(let i=S.checkins.length-1; i>=0; i--){ const c=S.checkins[i]; if(c && (c.id===base || String(c.id).indexOf(base+"_f")===0)) S.checkins.splice(i, 1); }
+  TXIN.forEach((v, k)=>{ if(v.id===D.id) TXIN.delete(k); });
+  save(); render();
+  txWrite(D.id, {status:"waiting", applied:null, put:null, okAt:null, okBy:null, undoneAt:at, hist:(Array.isArray(D.hist) ? D.hist : []).concat([{k:"undo", at:at}])}, "Taken out of the app. It’s waiting for your OK again.");
+  return true;
+}
+function txUndoAsk(D){
+  const d=byId("driver", D.driverId); if(!d) return; let sure=false;
+  dialog({title:"Take "+nbFirst(d.name)+"’s "+fmtDay(D.day, {weekday:"long", month:"short", day:"numeric"})+" out of the app?", ok:"Take it out", cancel:"Keep it", danger:true, kind:"tx-undo",
+    body:'<p>'+esc("What it put in comes off:")+'</p>'+txPtsHtml(D, d, p=>p[0]!=="Pictures" && !/^(None|Not sent|Not texted)$/.test(p[1]))+'<p class="fhelp">'+esc("A mark or fuel you changed by hand since stays as you made it. The pictures stay. The day goes back to waiting for your OK.")+'</p>',
+    onOk:()=>{ sure=true; return ()=>{ txUndo(D); setTimeout(()=>txLog(d, D.day), 300); }; }, onClose:()=>{ if(!sure) setTimeout(()=>txLog(d, D.day), 0); }});
+}
 /* old texted days (put in two months ago) and texts (three months) taken off the account's online copy */
 async function txTidy(){
   if(!txOk()) return;
@@ -17310,14 +17442,25 @@ async function txTidy(){
 
 /* ---------- a texted day, waiting on Today ---------- */
 function txDay(day, did){ return TXD.get(day+"_"+did) || null; }
-function txSaid(D, d){
-  const tz=ckTzOf(d), sr=txShotRoutes(D.shots), shots=((D.shots||{}).files||[]).length, fuel=(D.fuel||[]).reduce((n, f)=>n+num(f.total), 0), unit=(D.truck && D.truck.unit) || (D.odo && D.odo.unit) || "";
-  if(D.notWorking) return "Said NOT WORKING at "+txClock(D.notWorking.at, tz);
-  if(!D.firstAt) return "Texted"+(D.morningAt ? " at "+txClock(D.morningAt, tz) : "")+", no answer yet";
-  const r=D.routes!=null ? D.routes : sr;
-  return ["Checked in "+txClock(D.firstAt, tz), r!=null ? plural(r, "route")+(D.routesGuess && sr==null ? " (not texted, counted as 1)" : "") : "routes not texted", unit ? "truck "+unit : "",
-    D.odo ? fmtMiles(D.odo.v)+" mi" : "no mileage", fuel ? "fuel "+money2(fuel) : "", shots ? plural(shots, "route screenshot") : "no route screenshots"].filter(Boolean).join(" · ");
+/* (the owner, 2026-12-17: "can it show me a snippet of what data points will get added instead of me having to look through the text messages")
+   what a texted day puts in the app, each as its name and value */
+function txPoints(D, d){
+  const tz=ckTzOf(d), sr=txShotRoutes(D.shots), shots=((D.shots||{}).files||[]).length, out=[];
+  if(D.notWorking) return [["Not working", "Said so at "+txClock(D.notWorking.at, tz)+": the day goes in as missed"]];
+  if(!D.firstAt) return [["Check-in", D.morningAt ? "Texted at "+txClock(D.morningAt, tz)+", no answer yet" : "No answer yet"]];
+  out.push(["Checked in", txClock(D.firstAt, tz)]);
+  const r=D.routes!=null ? num(D.routes) : sr;
+  out.push(["Routes", r!=null ? String(r)+(D.routes==null ? " (from the screenshots)" : D.routesGuess && sr==null ? " (not texted, counted as 1)" : "") : "Not texted"]);
+  const unit=(D.truck && D.truck.unit) || (D.odo && D.odo.unit) || "";
+  if(unit) out.push(["Truck", unit+(D.truck && D.truck.known===false && !truckByUnit(D.truck.unit) ? " (not in Fleet)" : "")]);
+  out.push(["Mileage", D.odo ? fmtMiles(D.odo.v)+(num(D.odo.last)>0 && num(D.odo.v)>=num(D.odo.last) ? " (+"+fmtMiles(num(D.odo.v)-num(D.odo.last))+" since the last)" : "") : "Not sent"]);
+  const fuel=(D.fuel||[]).filter(f=>num(f.total)>0);
+  out.push(["Fuel", fuel.length ? fuel.map(f=>money2(num(f.total))+(num(f.gal)>0 ? ", "+num(f.gal)+" gal" : "")+(f.lost ? " (receipt lost)" : "")).join(" and ") : "None"]);
+  const nf=fuel.filter(f=>f.fid).length, ks=[D.odo && D.odo.fid ? "1 of the mileage" : "", shots ? plural(shots, "route screenshot") : "", nf ? plural(nf, "receipt") : "", (D.unread||[]).length ? (D.unread.length+" to look at") : ""].filter(Boolean);
+  if(ks.length) out.push(["Pictures", ks.join(", ")]);
+  return out;
 }
+function txPtsHtml(D, d, only){ return '<dl class="tx-pts">'+txPoints(D, d).filter(p=>!only || only(p)).map(([k, v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>'; }
 function txChecks(D, d){
   const out=[], sr=txShotRoutes(D.shots), S0=D.shots||{}, nShots=(S0.files||[]).length, max=txCfg().fuelMax;
   const x=d ? txRowOf(D.day, d.id) : null, rd=(x && x.rd)||{}, hadFuel=x ? fuelList(rd).reduce((a, e)=>a+num(e.a), 0) : 0, ourFuel=((D.put||{}).fuel||[]).some(f=>f && f.d===D.day);
@@ -17338,14 +17481,60 @@ function txChecks(D, d){
 }
 const txPicList=D=>[].concat(D.odo && D.odo.fid ? [{fid:D.odo.fid, what:"Mileage"}] : [], (D.fuel||[]).filter(f=>f.fid).map(f=>({fid:f.fid, what:"Fuel receipt"})),
   ((D.shots||{}).files||[]).map(f=>({fid:f, what:"Route screenshot"})), (D.unread||[]).filter(u=>u.fid).map(u=>({fid:u.fid, what:"To look at"})));
+/* (the owner, 2026-12-17: "show a button that flashes on the drivers card I click it and it pops up a module where I review the data from the
+   check in") a texted day waiting for the OK: one pulsing button on the card (with how many things to look at), the review in its window */
 function dopTx(x, day, d){
   if(!d || !txOk()) return ""; const D=txDay(day, d.id); if(!D || D.applied || (!D.firstAt && !D.morningAt)) return "";
-  const waiting=D.status!=="ok", ch=txChecks(D, d), pics=txPicList(D).length;
-  return '<div class="dop-tx'+(waiting ? ' wait' : '')+'"><p class="dop-ckl">'+ic("chat")+'<span><b>'+esc(waiting ? "By text, waiting for your OK" : "By text, OK’d: going in")+'</b> · '+esc(txSaid(D, d))+'</span></p>'
-    +(ch.length ? '<ul class="dop-txc">'+ch.map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul>' : '')
-    +'<p class="dop-txa">'+(waiting && (D.firstAt || D.notWorking) ? '<button type="button" class="btn sm primary" data-act="tx-ok" data-v="'+esc(D.id)+'">'+ic("check")+'OK, put it in</button>' : '')
-    +(D.firstAt || D.notWorking ? '<button type="button" class="btn sm" data-act="tx-edit" data-v="'+esc(D.id)+'">'+ic("edit")+'Change</button>' : '')
-    +(pics ? '<button type="button" class="btn sm" data-act="tx-pics" data-v="'+esc(D.id)+'">'+ic("camera")+'Pictures ('+pics+')</button>' : '')+'</p></div>';
+  const tz=ckTzOf(d);
+  if(D.status==="ok") return '<p class="dop-txq">'+ic("check")+'<span>'+esc("Check-in OK’d, going in")+'</span></p>';
+  if(!D.firstAt && !D.notWorking) return '<p class="dop-txq">'+ic("chat")+'<span>'+esc("Morning text sent "+txClock(D.morningAt, tz)+", no answer yet")+'</span></p>';
+  const n=txChecks(D, d).length;
+  return '<div class="dop-txr"><button type="button" class="tx-rev" data-act="tx-review" data-v="'+esc(D.id)+'"><span class="tx-revd" aria-hidden="true"></span>'
+    +esc(D.notWorking ? "Review: not working today" : "Review check-in")+(n ? '<span class="tx-revn" aria-label="'+esc(plural(n, "thing")+" to look at")+'">'+n+'</span>' : '')+'</button>'
+    +'<span class="dop-txt">'+esc(D.notWorking ? "Texted "+txClock(D.notWorking.at, tz) : "Checked in "+txClock(D.firstAt, tz))+'</span></div>';
+}
+/* the review: who and when on navy; the mileage as a truck's odometer; routes, fuel and screenshots; what to look at; the pictures, opened
+   right there; Change, Texts and OK, put it in */
+function txReview(id){
+  const D=TXD.get(id), d=D && byId("driver", D.driverId); if(!D || !d) return;
+  const tz=ckTzOf(d), first=nbFirst(d.name), ch=txChecks(D, d), pics=txPicList(D), sr=txShotRoutes(D.shots), nShots=((D.shots||{}).files||[]).length;
+  const ini=String(d.name||"").trim().split(/\s+/).filter(Boolean).map(w=>w.charAt(0)).slice(0, 2).join("").toUpperCase();
+  const when=fmtDay(D.day, {weekday:"long", month:"short", day:"numeric"})+" · "+(D.notWorking ? "said NOT WORKING at "+txClock(D.notWorking.at, tz) : "checked in "+txClock(D.firstAt, tz));
+  const unit=(D.truck && D.truck.unit) || (D.odo && D.odo.unit) || "", newTk=D.truck && D.truck.known===false && !truckByUnit(D.truck.unit);
+  const fig=(label, big, sub)=>'<div class="txr-fig"><p class="txr-l">'+esc(label)+'</p><p class="txr-big">'+esc(big)+'</p><p class="txr-sub">'+esc(sub)+'</p></div>';
+  let body="";
+  if(D.notWorking) body+='<section class="txr-nw"><p class="txr-big">Not working today</p><p class="txr-sub">'+esc("Your OK marks "+first+"’s day missed"+(D.notWorking ? ". They texted at "+txClock(D.notWorking.at, tz)+"." : "."))+'</p></section>';
+  else {
+    const v=D.odo ? Math.round(num(D.odo.v)) : 0, last=D.odo ? num(D.odo.last) : 0;
+    body+='<section class="txr-odo" aria-label="Mileage"><p class="txr-l">'+esc("Mileage"+(unit ? " · truck "+unit : ""))+(newTk ? ' <span class="txr-tag">Not in Fleet</span>' : '')+'</p>'
+      +(D.odo ? '<div class="txr-dig" role="img" aria-label="'+esc(fmtMiles(v)+" miles")+'">'+String(v).split("").map(c=>'<i>'+esc(c)+'</i>').join("")+'</div>'
+        +'<p class="txr-sub'+(last>0 && v<last ? ' bad' : '')+'">'+esc(last>0 ? (v>=last ? "+"+fmtMiles(v-last)+" miles since the last reading" : "Lower than the last reading, "+fmtMiles(last)) : "The first reading for this truck")+'</p>'
+        : '<p class="txr-none">'+esc("No mileage sent")+'</p>')+'</section>';
+    const r=D.routes!=null ? num(D.routes) : sr, fuel=(D.fuel||[]).filter(f=>num(f.total)>0), ft=fuel.reduce((n, f)=>n+num(f.total), 0), gal=fuel.reduce((n, f)=>n+num(f.gal), 0);
+    body+='<section class="txr-figs">'+fig("Routes", r!=null ? String(r) : "–", D.routes!=null ? (D.routesGuess && sr==null ? "not texted, counted as 1" : "texted") : sr!=null ? "from the screenshots" : "not texted")
+      +fig("Fuel", fuel.length ? money2(ft) : "None", fuel.length ? (gal>0 ? (Math.round(gal*10)/10)+" gal" : plural(fuel.length, "receipt")) : D.needFuel ? "asked for about "+usd(num(D.needFuel.amount)) : "no receipt")
+      +fig("Screenshots", String(nShots), sr!=null ? "show "+plural(sr, "route") : nShots ? "not every stop" : "none sent")+'</section>';
+  }
+  body+=ch.length ? '<section class="txr-look"><p class="txr-l">'+esc(plural(ch.length, "thing")+" to look at")+'</p><ul>'+ch.map(c=>'<li>'+ic("alert")+'<span>'+esc(c)+'</span></li>').join("")+'</ul></section>'
+    : '<p class="txr-good">'+ic("checkCircle")+'<span>'+esc("Nothing odd: it all fits.")+'</span></p>';
+  if(pics.length) body+='<section class="txr-pics"><p class="txr-l">'+esc(plural(pics.length, "picture"))+'</p><div class="txr-strip">'+pics.map((x, i)=>'<button type="button" class="txr-th" data-txr-pic="'+i+'" aria-label="'+esc("Open the picture: "+x.what)+'"><span class="txr-ph" id="txrPh'+i+'">'+ic(x.what==="Mileage" ? "truck" : x.what==="Fuel receipt" ? "dollar" : x.what==="Route screenshot" ? "route" : "image")+'</span><span class="txr-cap">'+esc(x.what==="To look at" ? "To look at" : x.what)+'</span></button>').join("")+'</div>'
+    +'<div class="txr-view" id="txrView" hidden><img id="txrImg" alt=""><button type="button" class="btn sm" id="txrBack">'+ic("back")+'Back to the review</button></div></section>';
+  const urls=[];
+  dialog({title:"Check-in review, "+d.name, kind:"tx-review", wide:true, cls:"txr", noCancel:true, ok:D.notWorking ? "OK, mark the day missed" : "OK, put it in",
+    head:'<header class="txr-hero"><span class="txr-av" aria-hidden="true">'+esc(ini||"?")+'</span><div class="txr-who"><h2 class="txr-name" id="dlgT">'+esc(d.name)+'</h2><p>'+esc(when)+'</p></div>'
+      +'<button type="button" class="txr-x" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button></header>',
+    extra:'<button type="button" class="btn" data-act="tx-edit" data-v="'+esc(D.id)+'">'+ic("edit")+'Change</button><button type="button" class="btn" data-act="tx-log" data-v="'+esc(d.id)+'">'+ic("chat")+'Texts</button>',
+    body:'<div class="txr-b">'+body+'</div>',
+    init:f=>{
+      pics.forEach((x, i)=>{ ckPhoto({file:x.fid}).then(blob=>{ const u=URL.createObjectURL(blob), el=document.getElementById("txrPh"+i); urls[i]=u; if(el) el.innerHTML='<img src="'+esc(u)+'" alt="">'; }, ()=>{}); });
+      f.addEventListener("click", ev=>{
+        const th=ev.target.closest("[data-txr-pic]"), back=ev.target.closest("#txrBack"), v=document.getElementById("txrView"), img=document.getElementById("txrImg");
+        if(th && v && img){ const i=+th.dataset.txrPic; if(!urls[i]){ toast(navigator.onLine ? "The picture is still coming. Try again in a moment." : "The pictures need the internet."); return; } img.src=urls[i]; img.alt=pics[i].what; v.hidden=false; v.scrollIntoView({block:"nearest"}); }
+        if(back && v){ v.hidden=true; }
+      });
+    },
+    onClose:()=>{ urls.forEach(u=>u && URL.revokeObjectURL(u)); },
+    onOk:()=>{ const at=Date.now(); txWrite(D.id, {status:"ok", okAt:at, okBy:"app", hist:(Array.isArray(D.hist) ? D.hist : []).concat([{k:"ok", by:"app", at:at}])}, "OK: "+first+"’s check-in goes in now."); return null; }});
 }
 /* a check-in that came by text, once in: its route screenshots and the pictures to look at */
 function txCkExtra(c){
@@ -17368,7 +17557,7 @@ function txEdit(D){
   const d=byId("driver", D.driverId), sr=txShotRoutes(D.shots), fuel=(D.fuel||[]).filter(f=>num(f.total)>0);
   const r=D.routes!=null ? num(D.routes) : sr!=null ? sr : "";
   dialog({title:(d ? d.name : "Driver")+", "+fmtDay(D.day, {weekday:"long", month:"short", day:"numeric"}), ok:"Save", kind:"tx-edit",
-    body:'<label class="ck-line" for="txNw"><input type="checkbox" id="txNw" name="nw"'+(D.notWorking ? ' checked' : '')+'> Not working that day (OK marks it missed)</label>'
+    body:'<label class="ck-line" for="txNw"><input type="checkbox" class="sw" role="switch" id="txNw" name="nw"'+(D.notWorking ? ' checked' : '')+'> Not working that day (OK marks it missed)</label>'
       +'<label class="fld" for="txR"><span class="fl">Routes</span><input id="txR" name="r" class="inp" inputmode="numeric" maxlength="1" value="'+esc(String(r))+'"></label>'
       +'<label class="fld" for="txT"><span class="fl">Truck</span><input id="txT" name="t" class="inp" maxlength="20" value="'+esc((D.truck && D.truck.unit) || (D.odo && D.odo.unit) || "")+'"></label>'
       +'<label class="fld" for="txM"><span class="fl">Mileage</span><input id="txM" name="m" class="inp" inputmode="numeric" maxlength="9" value="'+esc(D.odo ? String(Math.round(num(D.odo.v))) : "")+'"></label>'
@@ -17391,16 +17580,47 @@ async function txWrite(id, ch, said){
   try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "users", CL.user.uid, "textdays", id), ch, {merge:true}); await b.commit(); oopsOk("tx-write|"+id); if(said) toast(said); }
   catch(err){ oops("tx-write|"+id, "That couldn’t be saved online. Check the internet and try again.", err, ()=>txWrite(id, ch, said)); }
 }
-/* a driver's texts, both ways, newest last */
-async function txLog(d){
+/* a driver's texts, both ways (the owner, 2026-12-17: "Is it dated? Is it timed? Is foldable per date? Does it show if I accepted the data to pull
+   into the app?"): a day a line, newest first, folded, saying where the day stands; opened, what it puts in, OK or Undo, its history, and that
+   day's texts with their times (in the driver's time zone) */
+var TXLOGOPEN=new Set();
+function txDayState(D){
+  if(!D) return {t:"", c:""};
+  if(D.applied) return {t:"In the app", c:"ok"};
+  if(D.status==="ok") return {t:"OK’d, going in", c:"ok"};
+  if(D.firstAt || D.notWorking) return {t:D.undoneAt ? "Taken out, waiting for your OK" : "Waiting for your OK", c:"wait"};
+  return {t:"No answer", c:""};
+}
+function txHistWords(D, d){
+  const first=nbFirst(d.name), say={ok:h=>h.by==="text" ? "OK’d by text" : "OK’d in the app", in:()=>"put in the app", undo:()=>"taken out", reopen:()=>"changed by "+first+" after your OK"};
+  return (Array.isArray(D.hist) ? D.hist : []).filter(h=>h && say[h.k]).map(h=>{ const w=say[h.k](h); return w.charAt(0).toUpperCase()+w.slice(1)+" "+fmtWhen(+h.at); }).join(" · ");
+}
+async function txLog(d, openDay){
+  if(openDay) TXLOGOPEN.add(d.id+"|"+openDay);
   dialog({title:"Texts with "+d.name, kind:"tx-log", wide:true, ok:"Close", noCancel:true, body:'<div class="tx-log" id="txLog"><p class="ck-wait">Getting the texts…</p></div>'});
   try{
-    const p=txE164(d.phone), snap=await FB.getDocs(FB.collection(CL.db, "users", CL.user.uid, "textlog")), xs=[];
+    const p=txE164(d.phone), snap=await FB.getDocs(FB.collection(CL.db, "users", CL.user.uid, "textlog")), xs=[], tz=ckTzOf(d), days=new Map();
     snap.forEach(x=>{ const l=x.data()||{}; if(l.driverId===d.id || (p && l.phone===p)) xs.push(l); });
     xs.sort((a, b)=>(+a.at||0)-(+b.at||0)); const el=$("#txLog"); if(!el) return;
-    const said=l=>l.kind==="fail" ? "Couldn’t be sent"+(l.why ? ": "+l.why : "") : l.kind==="capped" ? "Not sent: 10 texts that day already" : String(l.body||"")+(l.pics ? (l.body ? " · " : "")+plural(l.pics, "picture") : "");
-    el.innerHTML=xs.length ? '<ol>'+xs.slice(-80).map(l=>'<li class="'+(l.dir==="in" ? "in" : "out")+(l.kind==="fail" || l.kind==="capped" ? " bad" : "")+'"><span class="tx-when">'+esc((l.dir==="in" ? nbFirst(d.name) : "Us")+" · "+fmtWhen(+l.at))+'</span><span class="tx-body">'+esc(said(l))+'</span></li>').join("")+'</ol>'
-      : '<p class="fhelp">No texts with '+esc(nbFirst(d.name))+' yet.</p>';
+    xs.forEach(l=>{ const k=tzDay(tz, +l.at||0); if(!days.has(k)) days.set(k, []); days.get(k).push(l); });
+    TXD.forEach(D=>{ if(D.driverId===d.id && D.day && !days.has(D.day)) days.set(D.day, []); });
+    const said=l=>l.kind==="fail" ? "Couldn’t be sent"+(l.why ? ": "+l.why : "") : l.kind==="capped" ? "Not sent: 10 texts that day already" : String(l.body||"")+(l.pics ? (l.body ? " · " : "")+plural(l.pics, "picture") : "")+(l.off ? " · Driver texts were off" : "");
+    const time=ms=>{ try{ return new Date(+ms).toLocaleTimeString("en-US", {timeZone:tz, hour:"numeric", minute:"2-digit"}); }catch(err){ return ckTime(ms); } };
+    const keys=[...days.keys()].sort().reverse().slice(0, 60);
+    el.innerHTML=keys.length ? '<p class="fhelp">'+esc("Times are "+tzName(tz)+" time, "+nbFirst(d.name)+"’s.")+'</p><ul class="tx-days">'+keys.map(k=>{
+      const D=txDay(k, d.id), st=txDayState(D), open=TXLOGOPEN.has(d.id+"|"+k), logs=days.get(k), pics=D ? txPicList(D).length : 0, hw=D ? txHistWords(D, d) : "";
+      const acts=!D ? '' : (!D.applied && D.status!=="ok" && (D.firstAt || D.notWorking) ? '<button type="button" class="btn sm primary" data-act="tx-ok" data-from="log" data-v="'+esc(D.id)+'">'+ic("check")+'OK, put it in</button>' : '')
+        +(D.applied ? '<button type="button" class="btn sm danger" data-act="tx-undo" data-v="'+esc(D.id)+'">'+ic("undo")+'Undo: take it out of the app</button>' : '')
+        +(pics ? '<button type="button" class="btn sm" data-act="tx-pics" data-v="'+esc(D.id)+'">'+ic("camera")+'Pictures ('+pics+')</button>' : '');
+      return '<li class="tx-dy"><div class="tx-dyh" data-act="tx-dayfold" data-v="'+esc(k)+'" data-d="'+esc(d.id)+'"><button type="button" class="tx-tg" data-act="tx-dayfold" data-v="'+esc(k)+'" data-d="'+esc(d.id)+'" aria-expanded="'+open+'" aria-controls="txDy_'+esc(k)+'">'+ic("chevD", "set-ch")
+        +'<span class="tx-nm">'+esc(fmtDay(k, {weekday:"short", month:"short", day:"numeric"}))+'</span></button>'+(st.t ? '<span class="tx-dst '+st.c+'">'+esc(st.t)+'</span>' : '')+'</div>'
+        +'<div class="tx-dyb" id="txDy_'+esc(k)+'"'+(open ? '' : ' hidden')+'>'
+        +(D && (D.firstAt || D.notWorking) ? '<p class="tx-ptsh">'+esc(D.applied ? "What went in:" : "Goes in when you OK it:")+'</p>'+txPtsHtml(D, d) : '')
+        +(acts ? '<p class="tx-acts">'+acts+'</p>' : '')+(hw ? '<p class="tx-hist">'+esc(hw)+'</p>' : '')
+        +(logs.length ? '<ol class="tx-msgs">'+logs.map(l=>'<li class="'+(l.dir==="in" ? "in" : "out")+(l.kind==="fail" || l.kind==="capped" ? " bad" : "")+'"><span class="tx-when">'+esc((l.dir==="in" ? nbFirst(d.name) : "Us")+" · "+time(l.at))+'</span><span class="tx-body">'+esc(said(l))+'</span>'
+          +(Array.isArray(l.fids) && l.fids.length ? '<button type="button" class="hlink" data-act="tx-logpics" data-v="'+esc(l.fids.join(","))+'" data-d="'+esc(d.id)+'">'+ic("camera")+'See '+(l.fids.length===1 ? "the picture" : "the pictures")+'</button>' : '')+'</li>').join("")+'</ol>' : '<p class="fhelp">No texts that day.</p>')
+        +'</div></li>';
+    }).join("")+'</ul>' : '<p class="fhelp">No texts with '+esc(nbFirst(d.name))+' yet.</p>';
     oopsOk("tx-log");
   }catch(err){ const el=$("#txLog"); if(el) el.innerHTML='<p class="ck-wait">'+esc(navigator.onLine ? "Couldn’t get the texts. Try again in a moment." : "The texts need the internet.")+'</p>'; oops("tx-log", "A driver’s texts couldn’t be shown.", err, null, {quiet:true}); }
 }
@@ -17409,16 +17629,18 @@ function txInviteMsg(d){ const n=phoneDigits(txCfg().number), num=n.length===10 
   return "Hey "+nbFirst(d.name)+", you can check in by text now. Text JOIN to "+num+" to sign up. Each workday morning you'll get a text saying exactly what to send back."; }
 /* on a driver's page, under their check-in time: by text instead of the link */
 function txDriverPart(e){
-  if(!txOk()) return '<label class="ckl-auto"><input type="checkbox" data-ck-set="auto" data-v="'+esc(e.id)+'"'+(e.ckAuto==="1" ? ' checked' : '')+'><span>Text it to them automatically at that time</span></label>'
+  if(!txOk()) return '<label class="ckl-auto"><input type="checkbox" class="sw" role="switch" data-ck-set="auto" data-v="'+esc(e.id)+'"'+(e.ckAuto==="1" ? ' checked' : '')+'><span>Text it to them automatically at that time</span></label>'
     +'<p class="fhelp ckl-autoh">Starts once texting is set up. Until then, the bell reminds you to send it.</p>';
-  const C=txCfg(), p=txE164(e.phone), c=(TXS.consent||{})[p], stop=(TXS.stopped||{})[p], tnum=C.number ? fmtPhone(C.number) : "the texting number";
+  const C=txCfg(), p=txE164(e.phone), c=(TXS.consent||{})[p], stop=(TXS.stopped||{})[p], tnum=C.number ? fmtPhone(C.number).replace(/-/g, "\u2011") : "the texting number";
   const st=!C.on ? "Driver texts are off: turn them on in Settings › Driver texts. Until then, mark their days on Today."
     : !p ? "Add their mobile number first."
     : stop ? "They texted STOP on "+fmtDay(isoOf(new Date(+stop)), {month:"short", day:"numeric"})+": no texts go to them until they text START to "+tnum+". Mark their days on Today."
     : c ? "Signed up by text on "+fmtDay(isoOf(new Date(+c.at)), {month:"short", day:"numeric"})+(e.ckAuto==="1" ? ". Each day they work, the morning text goes at the time below, and nothing goes in until you OK it." : ". Turn on Check in by text to start their morning texts.")
     : "Not signed up yet: ask them to text JOIN to "+tnum+". Until they do, mark their days on Today.";
-  return '<label class="ckl-auto"><input type="checkbox" data-ck-set="auto" data-v="'+esc(e.id)+'"'+(e.ckAuto==="1" ? ' checked' : '')+'><span>'+(e.ckAuto==="1" ? 'Check in by text: on' : 'Check in by text: off')+'</span></label>'
-    +'<p class="fhelp ckl-autoh">'+esc(st)+'</p>'
+  /* (the owner, 2026-12-16: "Center the check in text make it more prominent like you did with the other one. Info bubble the explanation next
+     to it") the switch large and centered, like Settings › Driver texts', where they stand in its bubble */
+  return '<div class="tx-top"><label class="tx-onl" for="txAuto"><input type="checkbox" class="sw lg" role="switch" id="txAuto" data-ck-set="auto" data-v="'+esc(e.id)+'"'+(e.ckAuto==="1" ? ' checked' : '')+'><span>'+(e.ckAuto==="1" ? 'Check in by text: on' : 'Check in by text: off')+'</span></label>'
+    +txInfoBtn("ck", "Check in by text")+'</div><div class="tx-bub" id="txInfo_ck" hidden><p>'+esc(st)+'</p></div>'
     /* (the owner, 2026-12-16: "Yes", to a button that opens their phone's messages with how to sign up written in) sent from the owner's own
        phone: the texting number can't text anyone first. Only while they haven't signed up, with Driver texts on and the number saved (a JOIN
        gets no answer otherwise); on a computer, the words copied */
@@ -17434,12 +17656,12 @@ function txSetBody(){
   const unk=Object.entries(TXS.unknown||{}).filter(([p, u])=>u && Date.now()-(+u.at||0)<14*864e5).sort((a, b)=>b[1].at-a[1].at).slice(0, 8);
   const fails=(Array.isArray(TXS.fails) ? TXS.fails : []).filter(f=>f && Date.now()-(+f.at||0)<7*864e5).slice(-5).reverse();
   const own=k=>String(C.own[k]||"").trim() && String(C.own[k]).trim()!==TX_DEF[k];
-  return '<p>Drivers check in by texting your texting number: the morning text at each driver’s time, their mileage, routes and fuel by text, and your evening text to OK the day. Nothing goes into the app until you OK it.</p>'
-    +'<label class="ck-line" for="txOn"><input type="checkbox" id="txOn" data-tx-set="on"'+(C.on ? ' checked' : '')+'> Driver texts are on</label>'
-    +'<p class="fhelp">Off: nothing is texted, and anything a driver texts is kept for you to see. Each driver also has their own switch on their page.</p>'
+  /* (the owner, 2026-12-16: "Driver texts line should be at the very top bigger centered and the explanation that first paragraph there should also
+     be an info icon next to it") the switch first, large and centered, what it does in its bubble */
+  return '<div class="tx-top"><label class="tx-onl" for="txOn"><input type="checkbox" class="sw lg" role="switch" id="txOn" data-tx-set="on"'+(C.on ? ' checked' : '')+'><span id="txOnL">'+(C.on ? 'Driver texts: on' : 'Driver texts: off')+'</span></label>'+txInfoBtn("intro", "Driver texts")+'</div>'+txInfoBub("intro")
     +'<label class="fld" for="txNum"><span class="fl">Your texting number</span><input id="txNum" class="inp" type="tel" inputmode="tel" maxlength="20" data-tx-set="number" value="'+esc(n)+'" placeholder="(877) 555-0100"></label>'
     +'<label class="fld" for="txOwn"><span class="fl">Your phone, for alerts and the evening text</span><input id="txOwn" class="inp" type="tel" inputmode="tel" maxlength="20" data-tx-set="owner" value="'+esc(C.owner ? fmtPhone(C.owner) : "")+'"><span class="fhelp">'+esc("Text JOIN from it to "+(n || "your texting number")+" once, to get them.")+'</span></label>'
-    +'<div class="fld"><div class="tx-wh"><label class="fl" for="txEve">Evening text at</label>'+txInfoBtn("evening", "Evening text")+'</div>'+txInfoBub("evening")+'<input id="txEve" class="inp tx-sm" type="time" data-tx-set="evening" value="'+esc(C.evening)+'"><span class="fhelp">'+esc("Your time ("+tzName(devTz())+")")+'</span></div>'
+    +'<div class="fld"><div class="tx-wh"><label class="fl" for="txEve">Evening text at</label>'+txInfoBtn("evening", "Evening text")+'</div>'+txInfoBub("evening")+'<input id="txEve" class="inp ckl-at" type="time" data-tx-set="evening" value="'+esc(C.evening)+'"><span class="fhelp">'+esc("Your time ("+tzName(devTz())+")")+'</span></div>'
     +'<div class="fld"><div class="tx-wh"><label class="fl" for="txMax">Fuel over this needs a look</label>'+txInfoBtn("fuelMax", "Fuel over this needs a look")+'</div>'+txInfoBub("fuelMax")+'<span class="money tx-sm"><input id="txMax" class="inp" inputmode="numeric" maxlength="4" data-tx-set="fuelMax" value="'+esc(String(C.fuelMax))+'"></span></div>'
     +'<h3 class="tx-h">Drivers</h3>'+(drivers.length ? '<ul class="tx-drv">'+drivers.map(d=>'<li><button type="button" class="hlink" data-open="driver:'+esc(d.id)+'">'+esc(d.name)+'</button><span>'+esc(who(d))+'</span></li>').join("")+'</ul>' : '<p class="fhelp">No working drivers yet.</p>')
     +(unk.length ? '<h3 class="tx-h">Numbers the app doesn’t know</h3><ul class="tx-drv">'+unk.map(([p, u])=>'<li><span>'+esc(fmtPhone(p))+'</span><span>'+esc((u.text ? "“"+u.text+"” · " : "")+fmtWhen(+u.at))+'</span></li>').join("")+'</ul><p class="fhelp">A driver texting from a new phone: put that number on their page, then they text JOIN.</p>' : '')
@@ -17453,7 +17675,7 @@ function txSetBody(){
 }
 function txSetChange(el){
   const k=el.dataset.txSet, x=settingOf("texting"), before=snap();
-  if(k==="on") x.on=el.checked ? "1" : "";
+  if(k==="on"){ x.on=el.checked ? "1" : ""; const l=document.getElementById("txOnL"); if(l) l.textContent=x.on ? "Driver texts: on" : "Driver texts: off"; }
   else if(k==="number" || k==="owner"){ const v=String(el.value||"").trim(); if(v && phoneDigits(v).length!==10){ toast("That isn’t a 10-digit phone number."); el.value=x[k] ? fmtPhone(x[k]) : ""; return; } x[k]=v ? fmtPhone(v) : ""; el.value=x[k]; }
   else if(k==="evening"){ if(mins(el.value)==null){ el.value=txCfg().evening; return; } x.evening=nbHHMM(el.value); }
   else if(k==="fuelMax"){ const v=Math.round(num(el.value)); if(!(v>0)){ el.value=String(txCfg().fuelMax); return; } x.fuelMax=String(v); }
@@ -17486,7 +17708,13 @@ function txMsgChange(el, sure){
 }
 function txAct(a, el){
   const v=el.dataset.v;
-  if(a==="tx-ok"){ const D=TXD.get(v); if(!D) return; txWrite(v, {status:"ok", okAt:Date.now(), okBy:"app"}, "OK: it goes in now."); return; }
+  if(a==="tx-ok"){ const D=TXD.get(v); if(!D) return; const at=Date.now();
+    txWrite(v, {status:"ok", okAt:at, okBy:"app", hist:(Array.isArray(D.hist) ? D.hist : []).concat([{k:"ok", by:"app", at:at}])}, "OK: it goes in now.");
+    if(el.dataset.from==="log"){ const d=byId("driver", D.driverId); if(d) setTimeout(()=>txLog(d, D.day), 300); } return; }
+  if(a==="tx-undo"){ const D=TXD.get(v); if(D) txUndoAsk(D); return; }
+  if(a==="tx-review"){ txReview(v); return; }
+  if(a==="tx-dayfold"){ const key=el.dataset.d+"|"+v, b=document.getElementById("txDy_"+v), btn=document.querySelector('.tx-tg[aria-controls="txDy_'+v+'"]'); if(!b || !btn) return;
+    const open=b.hidden; b.hidden=!open; btn.setAttribute("aria-expanded", String(open)); if(open) TXLOGOPEN.add(key); else TXLOGOPEN.delete(key); return; }
   if(a==="tx-edit"){ const D=TXD.get(v); if(D) txEdit(D); return; }
   if(a==="tx-pics"){ const D=TXD.get(v); if(!D) return; const d=byId("driver", D.driverId); txShowPics(txPicList(D), "Pictures from "+(d ? d.name : "the driver")+", "+fmtDay(D.day, {month:"short", day:"numeric"}), d, D.day); return; }
   if(a==="tx-ckpics"){ const c=ckById(v); if(!c) return; const d=byId("driver", c.driverId);
@@ -17497,6 +17725,7 @@ function txAct(a, el){
     toast("Put back the original", {undo:()=>{ restore(before); txSoon(); const t2=$("#txW_"+v); if(t2){ t2.value=txCfg().msgs[v]; txGrow(t2); } txOwnMark(v); }}); return; }
   if(a==="tx-fold"){ const b=document.getElementById("txF_"+v); if(b) txFoldTo(v, b.hidden); return; }
   if(a==="tx-info"){ txInfoOpen(el); return; }
+  if(a==="tx-logpics"){ const d=byId("driver", el.dataset.d), fs=String(v||"").split(",").filter(Boolean); if(fs.length) txShowPics(fs.map(f=>({fid:f, what:"Picture"})), "Pictures from "+(d ? d.name : "a driver"), d, ""); return; }
   if(a==="tx-invite"){ const d=byId("driver", v); if(!d) return; const msg=txInviteMsg(d);
     if(el.dataset.k==="text") ckGo("sms:+1"+phoneDigits(d.phone)+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?")+"body="+encodeURIComponent(msg));
     else copyText(msg, "how to sign up", null);
@@ -17781,7 +18010,7 @@ function indeedDialog(text){
       +(stores.length ? '<label class="fld ind-st" for="ind_store"><span class="fl">Which store are they for? <span class="req">*</span></span><select id="ind_store" name="store" class="inp">'
         +'<option value="">Pick a store</option>'+stores.map(s=>'<option value="'+s.id+'"'+(s.id===pre ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'<option value="__none">No store yet</option></select></label>' : '')
       +'<div id="indSum">'+sum(true)+'</div>'
-      +(nRej ? '<label class="ind-c"><input type="checkbox" name="rej" checked> '+esc("Add the ones Indeed rejected too, as Not hired ("+nRej+")")+'</label>' : '')
+      +(nRej ? '<label class="ind-c"><input type="checkbox" class="sw" role="switch" name="rej" checked> '+esc("Add the ones Indeed rejected too, as Not hired ("+nRej+")")+'</label>' : '')
       +'<p class="fhelp">Each comes with their phone, email, town, the day they applied, and their experience, education and screener answers. They go on Recruitment, not the Drivers list, until you move them to Lead. The file is read on this device only.</p>',
     onOk:f=>{
       const st=f.elements.store; if(st && !st.value){ return "Which store are these applicants for? Pick one, or No store yet."; }
@@ -19197,7 +19426,7 @@ function opsAddDialog(mon){
       +'<div id="oa_store_w" hidden>'+mnFld("oa_s", "Store they drove for", '<select id="oa_s" name="store" class="inp"><option value="">Pick a store</option>'+stores.map(x=>'<option value="'+x.id+'">'+esc(storeName(x))+'</option>').join("")+'</select>')+'</div>'
       +'<div class="two">'+mnFld("oa_from", "First day they drove", '<input id="oa_from" name="from" type="date" class="inp" max="'+today+'" value="'+(mon<=today ? mon : today)+'">')
       +'<div id="oa_to_w">'+mnFld("oa_to", "Last day they drove", '<input id="oa_to" name="to" type="date" class="inp" max="'+today+'" value="'+(sat<today ? sat : today)+'">')+'</div></div>'
-      +'<label class="ow-mark"><input type="checkbox" name="mark" checked><span>Mark those days done (the ones not marked yet)</span></label>',
+      +'<label class="ow-mark"><input type="checkbox" class="sw" role="switch" name="mark" checked><span>Mark those days done (the ones not marked yet)</span></label>',
     init:f=>{
       const E=f.elements;
       const fill=()=>{ const d=byId("driver", E.driver.value); if(!d) return;
@@ -19252,7 +19481,7 @@ function opsWhoDialog(mon, rid){
       +mnFld("ow_d", "Who drove it", '<select id="ow_d" name="driver" class="inp">'+optD+'</select>', "Drivers who left are here too.")
       +'<div class="two">'+mnFld("ow_from", "From", '<input id="ow_from" name="from" type="date" class="inp" max="'+today+'" value="'+(mon<=today ? mon : today)+'">')
       +mnFld("ow_to", "To", '<input id="ow_to" name="to" type="date" class="inp" max="'+today+'" value="'+(end<mon ? today : end)+'">')+'</div>'
-      +'<label class="ow-mark"><input type="checkbox" name="mark" checked><span>Mark those days done (the ones not marked yet)</span></label>',
+      +'<label class="ow-mark"><input type="checkbox" class="sw" role="switch" name="mark" checked><span>Mark those days done (the ones not marked yet)</span></label>',
     onOk:f=>{
       const E=f.elements, r=byId("route", E.route.value), d=byId("driver", E.driver.value), from=E.from.value, to=E.to.value;
       if(!r) return "Pick whose days.";
@@ -19758,7 +19987,7 @@ function weekRemind(){
 /* Settings › Reminders: a tick, a day and a time for each */
 function remPanel(){
   const row=(k, name)=>{ const r=remSet(k);
-    return '<div class="rem-r"><label class="ck-line"><input type="checkbox" data-rem="'+k+'" data-k="on"'+(r.on==="1" ? ' checked' : '')+'><span>'+esc(name)+'</span></label>'
+    return '<div class="rem-r"><label class="ck-line"><input type="checkbox" class="sw" role="switch" data-rem="'+k+'" data-k="on"'+(r.on==="1" ? ' checked' : '')+'><span>'+esc(name)+'</span></label>'
       +'<select class="inp" data-rem="'+k+'" data-k="day" aria-label="'+esc(name+": the day")+'">'+REM_DAYS.map(o=>'<option value="'+o[0]+'"'+(o[0]===String(r.day) ? ' selected' : '')+'>'+o[1]+'</option>').join("")+'</select>'
       +'<select class="inp" data-rem="'+k+'" data-k="at" aria-label="'+esc(name+": the time")+'">'+Array.from({length:17}, (z, i)=>i+6).map(h=>'<option value="'+h+'"'+(String(h)===String(r.at) ? ' selected' : '')+'>'+(h%12 || 12)+(h<12 ? " AM" : " PM")+'</option>').join("")+'</select></div>'; };
   return '<p>On the day and time you pick, the app reminds you to send the week’s toll report and invoice, with a button to make it. It keeps a line in Operations’ heads-ups until it’s made.</p>'
@@ -20158,7 +20387,7 @@ function nbSetBody(){
     +opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(o[0])===String(cur) ? ' selected' : '')+'>'+esc(o[1])+'</option>').join("")+'</select>';
   const times=(k, cur, label, own)=>sel(k, "at", NB_TIMES.map(x=>[x, fmtTime(x)]), nbHHMM(cur), label, own);
   const sw=(attrs, on, label)=>'<label class="nbs-sw"><input type="checkbox" '+attrs+' data-f="on"'+(on ? ' checked' : '')+' aria-label="'+esc(label)+'"><i aria-hidden="true"></i><span>'+(on ? "On" : "Off")+'</span></label>';
-  const tk=(attrs, on, label)=>'<label class="nbs-tk"><input type="checkbox" '+attrs+' data-f="pop"'+(on ? ' checked' : '')+' aria-label="'+esc(label)+'"><span>'+(on ? "Pops up" : "Bell only")+'</span></label>';
+  const tk=(attrs, on, label)=>'<label class="nbs-tk"><input type="checkbox" class="sw" role="switch" '+attrs+' data-f="pop"'+(on ? ' checked' : '')+' aria-label="'+esc(label)+'"><span>'+(on ? "Pops up" : "Bell only")+'</span></label>';
   const row=(k, name, note, when)=>{ const c=nbCfg(k), on=c.on==="1";
     return '<div class="nbs-r'+(on ? '' : ' off')+'">'+sw('data-nb-set="'+k+'"', on, name)+'<div class="nbs-n"><b>'+esc(name)+'</b>'+(note ? '<small>'+esc(note)+'</small>' : '')+'</div>'
       +'<div class="nbs-w">'+when+'</div>'+tk('data-nb-set="'+k+'"', c.pop==="1", name+": pop up")+'</div>'; };
@@ -22014,7 +22243,7 @@ function oaCardBody(a){
       +'<label class="fld" for="'+id("subject")+'"><span class="fl">Subject</span><input class="inp" id="'+id("subject")+'" data-k="subject" autocomplete="off" value="'+esc(v("subject"))+'"></label>'
       +'<label class="fld" for="'+id("body")+'"><span class="fl">Message</span><textarea class="inp oa-msg" id="'+id("body")+'" data-k="body" rows="8">'+esc(v("body"))+'</textarea></label>'
       +'<div class="fld"><span class="fl">Attached</span><ul class="ml-files">'+((a.vals.att||[]).length ? a.vals.att.map((x, i)=>'<li>'+ic("note")+'<span class="ml-fn">'+esc(x.name)+'</span><button type="button" class="ml-x" data-act="oa-unatt" data-v="'+a.id+':'+i+'" aria-label="'+esc("Take off "+x.name)+'">'+ic("x")+'</button></li>').join("") : '<li class="ml-none">Nothing attached</li>')+'</ul></div>'
-      +(mailOn() && hasSig ? '<label class="ck-line" for="'+id("sig")+'"><input type="checkbox" id="'+id("sig")+'" data-k="sig"'+(oaCardVal(a, "sig") ? ' checked' : '')+'><span>Add my signature</span></label>' : '')
+      +(mailOn() && hasSig ? '<label class="ck-line" for="'+id("sig")+'"><input type="checkbox" class="sw" role="switch" id="'+id("sig")+'" data-k="sig"'+(oaCardVal(a, "sig") ? ' checked' : '')+'><span>Add my signature</span></label>' : '')
       +(!mailOn() ? '<p class="fhelp">'+esc(DESK && DESK.emailFile && !DESK.web ? "It opens in your email program, ready to send. Put Gmail in under Settings › Email to send from here." : "It opens in your email app, ready to send.")+'</p>' : '');
   }
   if(a.kind==="file"){
@@ -22029,7 +22258,7 @@ function oaCardBody(a){
     return (as==="cdl" ? li([["Class", R.cls], ["Issued in", R.st], ["Expires", oaD(R.exp)]]) : as==="medical_card" ? li([["Expires", oaD(R.exp)]]) : "")
       +'<div class="oa-grid"><label class="fld" for="'+id("name")+'"><span class="fl">Name <span class="req" aria-hidden="true">*</span></span><input class="inp" id="'+id("name")+'" data-k="name" autocomplete="off" value="'+esc(nm==null ? "" : nm)+'"></label>'
       +'<label class="fld" for="'+id("whose")+'"><span class="fl">Goes with</span><select class="inp" id="'+id("whose")+'" data-k="whose"><option value="">No store or driver</option>'+ownerPicker(own)+'</select></label></div>'
-      +(as==="cdl" || as==="medical_card" ? '<label class="ck-line" for="'+id("read")+'"><input type="checkbox" id="'+id("read")+'" data-k="read"'+(oaCardVal(a, "read") ? ' checked' : '')+'><span>'+esc(as==="cdl" ? "Put its expiry, class, CDL # and state on the driver’s page" : "Put its expiry on the driver’s page")+'</span></label>' : '')
+      +(as==="cdl" || as==="medical_card" ? '<label class="ck-line" for="'+id("read")+'"><input type="checkbox" class="sw" role="switch" id="'+id("read")+'" data-k="read"'+(oaCardVal(a, "read") ? ' checked' : '')+'><span>'+esc(as==="cdl" ? "Put its expiry, class, CDL # and state on the driver’s page" : "Put its expiry on the driver’s page")+'</span></label>' : '')
       +'<p class="fhelp">It’s kept in Documents'+(own ? ", in their folder" : "")+'.</p>';
   }
   return "";
@@ -22383,7 +22612,7 @@ function mailDialog(o){
       +mnFld("ml_sub", "Subject", '<input id="ml_sub" name="sub" class="inp" autocomplete="off" value="'+esc(o.subject||"")+'">')
       +mnFld("ml_body", "Message", '<textarea id="ml_body" name="body" class="inp" rows="7">'+esc(body0)+'</textarea>')
       +'<p class="fhelp ml-hint" id="mlFirst" hidden></p>'
-      +(sigOn ? '<div class="fld ml-sigw"><label class="ml-sigck"><input type="checkbox" id="ml_sig"'+(sig.on ? ' checked' : '')+'><span>Add my signature</span></label><div class="ml-sig">'+sigHTML(sig, sigSrc)+'</div></div>'
+      +(sigOn ? '<div class="fld ml-sigw"><label class="ml-sigck"><input type="checkbox" class="sw" role="switch" id="ml_sig"'+(sig.on ? ' checked' : '')+'><span>Add my signature</span></label><div class="ml-sig">'+sigHTML(sig, sigSrc)+'</div></div>'
         : '<p class="fhelp ml-hint">No signature yet: add one in Settings › Email.</p>')
       +'<div class="fld"><span class="fl">Attached</span><ul class="ml-files" id="mlFiles">'+list()+'</ul>'
       +'<button type="button" class="btn sm ml-add" data-ml-add>'+ic("plus")+'Attach another file</button></div>',
@@ -22567,7 +22796,7 @@ function mailFill(s, first){ return String(s||"").replace(/(^|[ \t]*)\{\s*first\
 function sigSetBody(){
   const s=sigCfg(), src=sigLogoSrc(s), f=(k, label, ph, type)=>mnFld("sg_"+k, label, '<input id="sg_'+k+'" class="inp" data-sig="'+k+'" type="'+(type||"text")+'" value="'+esc(s[k])+'" placeholder="'+esc(ph)+'" autocomplete="off">');
   return '<div class="sg" id="sgBox"><h3 class="sg-h">Signature</h3><p class="fhelp">At the end of the emails you send from the app, with your logo. Gmail’s own signature isn’t added to them.</p>'
-    +'<label class="sg-on"><input type="checkbox" data-sig="on"'+(s.on ? ' checked' : '')+'><span>Add it to every email</span></label>'
+    +'<label class="sg-on"><input type="checkbox" class="sw" role="switch" data-sig="on"'+(s.on ? ' checked' : '')+'><span>Add it to every email</span></label>'
     +'<div class="two">'+f("name", "Name", "e.g. Jordan Reyes")+f("title", "Title and company", "e.g. President | Your Company")+'</div>'
     +'<div class="two">'+f("phone", "Phone", "e.g. (816)555-0100", "tel")+f("site", "Website", "e.g. yourcompany.com")+'</div>'
     +'<div class="fld"><span class="fl">Logo</span><div class="sg-logo">'+(src ? '<img src="'+esc(src)+'" alt="Your logo" class="sg-img">' : '<span class="sg-none">No logo</span>')
@@ -23103,8 +23332,8 @@ function stmtDaysDialog(st, r, file){
       +'<section><div class="ws-h"><h3>Each store, next to the days you ran</h3></div><p class="ws-x">Each line goes to your store in that city. One you don’t have yet is added. If it’s wrong, change it: it’s remembered.</p><div class="ws-list" id="srCmp" aria-live="polite"></div></section>'
       +'<section id="srNot"></section>'
       +'<div id="srOld"></div>'
-      +(keepOk ? '<label class="ck-line" for="sr_keep"><input type="checkbox" id="sr_keep" name="keep" checked> Keep the PDF with your documents</label>' : '')
-      +(isNew ? '' : '<label class="ck-line" for="sr_set"><input type="checkbox" id="sr_set" name="settled"'+(recs.every(x=>x.settled) ? ' checked' : '')+'> Settled: nothing more to ask about it. What’s short and not disputed is written off</label>'),
+      +(keepOk ? '<label class="ck-line" for="sr_keep"><input type="checkbox" class="sw" role="switch" id="sr_keep" name="keep" checked> Keep the PDF with your documents</label>' : '')
+      +(isNew ? '' : '<label class="ck-line" for="sr_set"><input type="checkbox" class="sw" role="switch" id="sr_set" name="settled"'+(recs.every(x=>x.settled) ? ' checked' : '')+'> Settled: nothing more to ask about it. What’s short and not disputed is written off</label>'),
     init:(f, close)=>{
       const E=f.elements, pkNow=()=>isNew ? E.payer.value : cur, openRows=new Set(), fresh=f._fresh=new Map(), okBtn=$('button[type="submit"]', f);
       /* a place the app has no store for: added as a new one ("+", when its city is known), or left out ("-") */
@@ -23134,9 +23363,9 @@ function stmtDaysDialog(st, r, file){
         /* money put in by hand for its weeks, and a statement typed in for one: this counts instead. One that paid the same place the same day would count twice */
         const man=S.money.filter(e=>e.kind==="in" && recs.some(x=>e.forKey==="pay:"+pk+":"+x.mon)), hand=f._hand=mates.filter(x=>!x.file && !stDays([x])), read=mates.filter(x=>x.file && !stDays([x])), mine=new Set([].concat(...recs.map(x=>x.lines.map(l=>l.d+"|"+placeOf(l.p).id)))), twice=f._twice=also.filter(x=>x.lines.some(l=>mine.has(l.d+"|"+placeOf(l.p).id)));
         const warn=xs=>[...new Set(xs.map(x=>x.no || stFor(x)))].join(" and ");
-        $("#srOld", f).innerHTML=(man.length ? '<label class="ck-line" for="sr_rep"><input type="checkbox" id="sr_rep" name="replace"> '+esc("Take out the "+money2(man.reduce((n, e)=>n+num(e.amount), 0))+" you put in by hand for "+(recs.length>1 ? "those weeks" : "that week")+". Leave it if that money came in: it counts as the statement’s deposit")+'</label>' : '')
-          +(hand.length ? '<label class="ck-line" for="sr_typed"><input type="checkbox" id="sr_typed" name="typed" checked> '+esc("Take out the statement typed in before ("+money2(stmtSum(hand).gross)+"): this one counts instead")+'</label>' : '')
-          +(twice.length ? '<label class="ck-line" for="sr_twice"><input type="checkbox" id="sr_twice" name="twice"'+(f._swap===false ? '' : ' checked')+'> '+esc("Take out statement "+warn(twice)+", which already paid some of these same days: this one replaces it. Untick it if they’re two payments, and both count")+'</label>' : read.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("Statement "+warn(read)+" is already in for "+(recs.length>1 ? "one of those weeks" : "that week")+". Both will count.")+'</span></p>' : '');
+        $("#srOld", f).innerHTML=(man.length ? '<label class="ck-line" for="sr_rep"><input type="checkbox" class="sw" role="switch" id="sr_rep" name="replace"> '+esc("Take out the "+money2(man.reduce((n, e)=>n+num(e.amount), 0))+" you put in by hand for "+(recs.length>1 ? "those weeks" : "that week")+". Leave it if that money came in: it counts as the statement’s deposit")+'</label>' : '')
+          +(hand.length ? '<label class="ck-line" for="sr_typed"><input type="checkbox" class="sw" role="switch" id="sr_typed" name="typed" checked> '+esc("Take out the statement typed in before ("+money2(stmtSum(hand).gross)+"): this one counts instead")+'</label>' : '')
+          +(twice.length ? '<label class="ck-line" for="sr_twice"><input type="checkbox" class="sw" role="switch" id="sr_twice" name="twice"'+(f._swap===false ? '' : ' checked')+'> '+esc("Take out statement "+warn(twice)+", which already paid some of these same days: this one replaces it. Untick it if they’re two payments, and both count")+'</label>' : read.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("Statement "+warn(read)+" is already in for "+(recs.length>1 ? "one of those weeks" : "that week")+". Both will count.")+'</span></p>' : '');
       };
       const at=q=>setTimeout(()=>{ const z=$(q, f), b=z && (z.parentElement.querySelector(".fp-btn") || z); if(b) b.focus(); }, 30);
       f.addEventListener("click", ev=>{ const b=ev.target.closest("[data-sr-change]"); if(!b) return; const o=f._C.rows.find(x=>x.k===b.dataset.srChange); openRows.add(b.dataset.srChange); draw(); if(o) at('[data-sr-place="'+CSS.escape([...o.refs.keys()][0])+'"]'); });
@@ -23662,14 +23891,14 @@ function stmtDialog(st, pre, file){
       +'<div class="two">'+box("sd_gross", "gross", 'Gross <span class="req" aria-hidden="true">*</span>', d.gross)+box("sd_fee", "fee", "Admin fee", d.fee)+'</div>'
       +'<div class="two">'+box("sd_esc", "escrow", "Escrow", d.escrow, num(d.trucks) ? esc(plural(num(d.trucks), "uncovered truck")) : null)+box("sd_other", "other", "Other deductions", num(d.other)<0 ? "" : d.other, "")+'</div>'
       +'<div class="two">'+box("sd_tolls", "tolls", "Tolls they added", d.tolls, "")+box("sd_net", "net", "Net settlement", d.net)+'</div>'
-      +'<label class="ck-line" for="sd_out" id="sd_outw" hidden><input type="checkbox" id="sd_out" name="out"> The tolls are on top, not in the gross</label>'
-      +'<label class="ck-line" for="sd_ref" id="sd_refw" hidden><input type="checkbox" id="sd_ref" name="ref"'+(st && st.back==="refund" ? ' checked' : '')+'> It wasn’t tolls: they paid back a charge they took out before</label>'
+      +'<label class="ck-line" for="sd_out" id="sd_outw" hidden><input type="checkbox" class="sw" role="switch" id="sd_out" name="out"> The tolls are on top, not in the gross</label>'
+      +'<label class="ck-line" for="sd_ref" id="sd_refw" hidden><input type="checkbox" class="sw" role="switch" id="sd_ref" name="ref"'+(st && st.back==="refund" ? ' checked' : '')+'> It wasn’t tolls: they paid back a charge they took out before</label>'
       +'<div id="sd_check" aria-live="polite"></div><div id="sd_rc"></div>'
       +mnFld("sd_det", "What it lists", '<textarea id="sd_det" name="detail" class="inp" rows="3" placeholder="Base pay, fuel surcharge, extra stops…">'+esc(d.detail)+'</textarea>')
       +'<div id="sd_manual"></div>'
-      +(file && (pre.unread || !String(pre.detail||"").trim() || !parseISO(pre.weekEnd)) ? '<label class="ck-line" for="sd_rd"><input type="checkbox" id="sd_rd" name="rd"> I checked these numbers against the PDF: it couldn’t all be read</label>' : '')
-      +(keepOk ? '<label class="ck-line" for="sd_keep"><input type="checkbox" id="sd_keep" name="keep" checked> Keep the PDF with your documents</label>' : '')
-      +(isNew ? '' : '<label class="ck-line" for="sd_set"><input type="checkbox" id="sd_set" name="settled"'+(st.settled ? ' checked' : '')+'> Settled: nothing more to ask about this week. What’s short and not disputed is written off</label>'
+      +(file && (pre.unread || !String(pre.detail||"").trim() || !parseISO(pre.weekEnd)) ? '<label class="ck-line" for="sd_rd"><input type="checkbox" class="sw" role="switch" id="sd_rd" name="rd"> I checked these numbers against the PDF: it couldn’t all be read</label>' : '')
+      +(keepOk ? '<label class="ck-line" for="sd_keep"><input type="checkbox" class="sw" role="switch" id="sd_keep" name="keep" checked> Keep the PDF with your documents</label>' : '')
+      +(isNew ? '' : '<label class="ck-line" for="sd_set"><input type="checkbox" class="sw" role="switch" id="sd_set" name="settled"'+(st.settled ? ' checked' : '')+'> Settled: nothing more to ask about this week. What’s short and not disputed is written off</label>'
         +mnFld("sd_why", "Why you’re changing its numbers", '<input id="sd_why" name="why" class="inp" autocomplete="off">', "Needed when you change a number it prints: kept with the numbers it had. Typing the tolls it added isn’t a change.")),
     init:(f, close)=>{
       const E=f.elements;
@@ -23688,7 +23917,7 @@ function stmtDialog(st, pre, file){
           : "Not marked in Operations: type how many ran. A second trip counts as one.";
         const man=S.money.filter(e=>e.kind==="in" && e.forKey==="pay:"+pk+":"+mondayOf(wk)), amt=man.reduce((n, e)=>n+num(e.amount), 0);
         const nid=stmtIdOf(pk, E.no.value.trim(), mondayOf(wk)), dup=f._dup=st ? [] : S.settlements.filter(x=>payerKey(x.payer)===pk && x.mon===mondayOf(wk) && x.id!==nid && !stDays([x]));
-        $("#sd_manual", f).innerHTML=(dup.length ? '<label class="ck-line" for="sd_swap"><input type="checkbox" id="sd_swap" name="swap"'+(f._swap===false ? '' : ' checked')+'> '+esc("Take out statement "+dup.map(x=>x.no || "with no number").join(" and ")+", already in for that week ("+money2(stmtSum(dup).net)+" deposited): this one replaces it. Untick it if they’re two payments, and both count")+'</label>' : '')+(man.length && !st ? '<label class="ck-line" for="sd_rep"><input type="checkbox" id="sd_rep" name="replace"> '+esc("Take out the "+money2(amt)+" you put in by hand for that week. Leave it if that money came in: it counts as the statement’s deposit")+'</label>' : '');
+        $("#sd_manual", f).innerHTML=(dup.length ? '<label class="ck-line" for="sd_swap"><input type="checkbox" class="sw" role="switch" id="sd_swap" name="swap"'+(f._swap===false ? '' : ' checked')+'> '+esc("Take out statement "+dup.map(x=>x.no || "with no number").join(" and ")+", already in for that week ("+money2(stmtSum(dup).net)+" deposited): this one replaces it. Untick it if they’re two payments, and both count")+'</label>' : '')+(man.length && !st ? '<label class="ck-line" for="sd_rep"><input type="checkbox" id="sd_rep" name="replace"> '+esc("Take out the "+money2(amt)+" you put in by hand for that week. Leave it if that money came in: it counts as the statement’s deposit")+'</label>' : '');
       };
       /* the tolls (the owner, 2026-12-02, after a minus and "What did they give back?": "they didnt give anything back with that … money. They added the
          tolls"). Every box is what it says, with no minus: Other deductions is what they took out, and Tolls they added is what they added. More deposited than
@@ -25344,7 +25573,7 @@ function rxDraft(f, st, d, file){
   const rs=R.rows.filter(r=>r.side!=="bank" && ((r.v>1 && (r.st==="diff" || r.st==="maybe")) || r.dp)), chk=R.rows.filter(r=>r.st==="check" && r.side!=="bank" && !r.dp).length;
   if(!rs.length && !chk){ box.innerHTML=""; return; }
   box.innerHTML='<div class="rx-pc"><p class="fl">What its check finds</p>'+(rs.length ? '<ul class="rx-fl">'+rs.map(r=>'<li>'+rcChip(r.st)+'<span>'+esc(r.name+": "+rxDiffWords(r))+'</span>'
-      +(r.dp ? '<span class="fhelp">'+esc("Dispute "+r.dp.ref+" is open")+'</span>' : '<label class="ck-line"><input type="checkbox" name="rcdp_'+esc(r.k)+'"'+(f._rcp.get(r.k) ? " checked" : "")+'> Open a dispute for it</label>')+'</li>').join("")+'</ul>' : '')
+      +(r.dp ? '<span class="fhelp">'+esc("Dispute "+r.dp.ref+" is open")+'</span>' : '<label class="ck-line"><input type="checkbox" class="sw" role="switch" name="rcdp_'+esc(r.k)+'"'+(f._rcp.get(r.k) ? " checked" : "")+'> Open a dispute for it</label>')+'</li>').join("")+'</ul>' : '')
     +(chk ? '<p class="fhelp">'+esc(plural(chk, rs.length ? "more thing" : "thing")+" can’t be checked from the app yet: "+(chk===1 ? "it’s" : "they’re")+" on its check"+(st ? "" : " once it’s in")+".")+'</p>' : '')+'</div>';
 }
 
@@ -25481,7 +25710,7 @@ function rxRecDialog(d){
     +(order.length ? '<div id="rxRcW">'+mnFld("rxRl", "The correction", '<select id="rxRl" name="l" class="inp">'+order.map((l, i)=>'<option value="'+i+'">'+esc(opt(l))+'</option>').join("")+'</select>', "A correction can be split between disputes: what’s tied never comes to more than the correction.")+'</div>' : '')
     +'<div class="rx-f2">'+mnFld("rxRa", "How much", '<input id="rxRa" name="a" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(((order.length ? Math.min(rcLeft(order[0]), need) : need)/100).toFixed(2))+'">')
     +mnFld("rxRd", "The day", '<input id="rxRd" name="d" type="date" class="inp" value="'+esc(todayISO())+'">')+'</div>'
-    +'<label class="ck-line" id="rxRvW" hidden><input type="checkbox" name="v"> I saw it in the bank</label>'
+    +'<label class="ck-line" id="rxRvW" hidden><input type="checkbox" class="sw" role="switch" name="v"> I saw it in the bank</label>'
     +mnFld("rxRw", "What happened", '<textarea id="rxRw" name="w" class="inp" rows="2"></textarea>', "Needed when it was settled with no money: say how."),
     init:f=>{ const k=f.elements.k, sync=()=>{ const w=$("#rxRcW"); if(w) w.hidden=k.value!=="credit"; $("#rxRvW").hidden=k.value!=="cash"; if(k.value==="credit" && f.elements.l) f.elements.a.value=(Math.min(rcLeft(order[+f.elements.l.value]), need)/100).toFixed(2); };
       k.addEventListener("change", sync); if(f.elements.l) f.elements.l.addEventListener("change", sync); sync(); },
@@ -25586,7 +25815,7 @@ function dpStatusSave(d, s, n, ps, po){
 }
 function rxNoteDialog(d){
   dialog({title:"A note on "+d.ref, ok:"Save", body:mnFld("rxNn", "Note", '<textarea id="rxNn" name="n" class="inp" rows="4"></textarea>')
-    +'<label class="ck-line"><input type="checkbox" name="c"> It was a call or an email with '+esc(payerName(payerKey(d.payer)))+'</label>'
+    +'<label class="ck-line"><input type="checkbox" class="sw" role="switch" name="c"> It was a call or an email with '+esc(payerName(payerKey(d.payer)))+'</label>'
     +mnFld("rxNx", "Next follow-up", '<input id="rxNx" name="x" type="date" class="inp" value="'+esc(d.next)+'">'),
     onOk:f=>{ const n=f.elements.n.value.trim(), x=f.elements.x.value; if(!n) return "Type the note."; const before=snap(), c=f.elements.c.checked;
       dpLog(d, c ? "contact" : "note", n); if(c) d.last=todayISO(); if(parseISO(x) && x!==d.next){ d.next=x; } MNC=null; save(); render(); return ()=>toast("Note kept.", {undo:()=>restore(before)}); }});
@@ -26215,7 +26444,7 @@ function tollReadDialog(found, files, bad){
         +(dupes ? " "+(dupes===1 ? "1 toll is" : dupes+" tolls are")+" already here, so "+(dupes===1 ? "it’s" : "they’re")+" left out." : "")+" Pick the truck each tag is on: the app remembers it.")+'</p>'
       +(bad.length ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("No tolls found in "+niceList(bad.map(n=>"“"+n+"”"))+".")+'</span></p>' : '')
       +'<div class="zp-dt" role="table" aria-label="Each tag"><div class="zp-d h" role="row"><span>Tag</span><span class="c">Tolls</span><span>Days</span><span class="c">Amount</span><span>On truck</span></div>'+rows+'</div>'
-      +(keepOk ? '<label class="ck-line" for="zp_keep"><input type="checkbox" id="zp_keep" name="keep" checked> Keep the PDF'+(files.length>1 ? "s" : "")+' with your documents</label>' : ''),
+      +(keepOk ? '<label class="ck-line" for="zp_keep"><input type="checkbox" class="sw" role="switch" id="zp_keep" name="keep" checked> Keep the PDF'+(files.length>1 ? "s" : "")+' with your documents</label>' : ''),
     init:f=>{ $$("select[name^='tk_']", f).forEach(s=>s.addEventListener("change", ()=>s.closest(".zp-pick").classList.toggle("need", !s.value))); },
     onOk:f=>{
       const before=snap(), picks={};
