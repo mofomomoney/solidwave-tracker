@@ -650,6 +650,28 @@ body.oa-on{background:var(--surface)}
 .oa-msh{margin:22px 0 4px;font:700 16px/1.3 var(--sans);color:var(--text)}
 .oa-mems{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .oa-mems li{display:flex;align-items:center;gap:8px}
+.oa-mems.st-learn li > span{flex:1;font-size:15px;line-height:1.4}
+/* (2026-12-17) Ops Assistant's Setup tab: the 7 steps, plain, a thin line between; each step's button beside it */
+.oa-setup{max-width:760px;padding:4px 2px 24px}
+.oa-sethd h2{margin:6px 0 4px;font:700 18px/1.3 var(--sans);color:var(--text)}
+.oa-setn{margin:8px 0 12px;font-size:15px;color:var(--text-dim)}
+.oa-steps{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--border)}
+.oa-step{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border)}
+.oa-stn{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--accent-strong);border-radius:50%;font:700 15px var(--sans);color:var(--accent-strong)}
+.oa-step.done .oa-stn{border-color:var(--green);background:var(--green);color:var(--surface)}
+.oa-step.skip .oa-stn{border-color:var(--border);color:var(--text-dim)}
+.oa-stn svg.i{width:16px;height:16px}
+.oa-stb{flex:1;min-width:0}
+.oa-stb h3{margin:0;font:600 16px/1.3 var(--sans);color:var(--text)}
+.oa-sts{margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--text-dim)}
+.oa-sta{flex:none;display:flex;align-items:center;gap:12px}
+.oa-setai{margin-top:14px}
+.gs-oa{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:10px 0 14px}
+.gs-oa span{font-size:15px;color:var(--text-dim)}
+@media (max-width:560px){ .oa-step{flex-wrap:wrap} .oa-sta{width:100%;padding-left:42px} }
+.st-aiw{display:flex;align-items:center;gap:14px}
+.st-aiw p{margin:0;font-size:15px;line-height:1.45}
+.st-aiw .gate-spin{flex:none}
 .oa-mems .inp{flex:1 1 auto;min-width:0}
 .oa-memadd{display:flex;align-items:flex-end;gap:8px;margin-top:14px}
 .oa-memadd .fld{flex:1 1 auto;margin:0}
@@ -4675,6 +4697,14 @@ html .tx-i > svg.i{color:inherit}
   "use strict";
   var log = [
   {
+    "version": "1.82.0",
+    "date": "2026-12-17",
+    "notes": [
+      "Statements: when the app doesn't know a statement's layout, like a new contractor's, Ops Assistant reads it and fills in the statement window for you to check against the PDF, with where each number came from. Each one you add is kept for its company, so that company's next statements are read the same way. Settings › Ops Assistant lists them, each with Forget.",
+      "Ops Assistant › Setup: the steps of setting up a company (your details, contractors, stores, trucks, drivers, the bank, statements and tolls), each with what's in the app and a button to add more, like Add stores. Each one starts a conversation that asks the same questions every time, reads the files you attach, and makes cards for you to approve, with many stores, drivers or trucks on one card. A new company's account starts there, with Ops Assistant for its setup."
+    ]
+  },
+  {
     "version": "1.81.5",
     "date": "2026-12-17",
     "notes": [
@@ -5908,7 +5938,7 @@ html .tx-i > svg.i{color:inherit}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.81.5", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.82.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -7705,7 +7735,7 @@ function onRecords(snap){
     CL.shadow.clear(); records().forEach(([id, j])=>CL.shadow.set(id, j));
     const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), stamped=stampRuns(), named=takeNewCompany(), hiring=hireFlow(), noDa=dropDa1();
     CL.ready=true; gateOn(false);
-    render(); applyRemote(); cloudStatus(); backupNow(); lockStart(); setTimeout(papersSweep, 20000); txReady();
+    render(); applyRemote(); cloudStatus(); backupNow(); lockStart(); setTimeout(papersSweep, 20000); txReady(); oaSetupFirst();
     if(unsent || filled || moved || stamped || named || hiring || noDa) save();
     purgeTrash();
     setTimeout(()=>sweepFiles(false), 30000);   /* files left behind by deleted documents */
@@ -8022,7 +8052,7 @@ function render(){ MNC=null; renderRail(); renderTop(); renderPage(); noteTopHei
 function renderRail(){
   /* Operations first: the command center for the day (2026-11-26) */
   /* Stores where Routes was (1.28: the drivers are the routes); its page is still "routes" inside */
-  const nav=[["ops","Operations","pulse"],["routes","Stores","store"],["drivers","Drivers","driver"],["trucks","Fleet","truck"],["money","Financials","dollar"]].concat(oaOn() ? [["assistant","Ops Assistant","sparkle"]] : []);
+  const nav=[["ops","Operations","pulse"],["routes","Stores","store"],["drivers","Drivers","driver"],["trucks","Fleet","truck"],["money","Financials","dollar"]].concat(oaAny() ? [["assistant","Ops Assistant","sparkle"]] : []);
   let h='<div class="brand" aria-hidden="true"><img src="brand/logo-dark.png" alt=""></div>';
   nav.forEach(n=>{
     const c=n[0]==="routes" ? storeIssues() : TAB_TYPE[n[0]] ? issuesOfType(TAB_TYPE[n[0]]) : 0;
@@ -11061,7 +11091,7 @@ function pmItems(v){
   }
   /* (1.41) Financials is on the phone's bottom bar now; Stores is here */
   if(p[0]==="oac") return oaChatById(p[1]) ? pmItem("oa-del", p[1], "trash", "Delete conversation", true) : "";
-  if(p[0]==="nav") return (oaOn() ? pmItem("nav-go", "assistant", "sparkle", "Ops Assistant") : "")+pmItem("nav-go", "routes", "store", "Stores")+pmItem("nav-go", "docs", "docs", "Documents")
+  if(p[0]==="nav") return (oaAny() ? pmItem("nav-go", "assistant", "sparkle", "Ops Assistant") : "")+pmItem("nav-go", "routes", "store", "Stores")+pmItem("nav-go", "docs", "docs", "Documents")
     +pmItem("nav-go", "settings", "settings", "Settings")+pmItem("tutorial", "", "cap", TUT.on ? "Stop the tutorial" : "Tutorial");
   /* (1.52) an opened applicant's ⋯: what isn't on its band; and Send reminder's two ways (a phone with their number and email) */
   if(p[0]==="ap"){
@@ -18928,7 +18958,7 @@ function vGetStarted(){
   const btn=(i, act, icon, txt, first, off)=>'<button type="button" class="btn'+(first && next===i ? " primary" : "")+'" data-act="'+act+'"'+(off ? " disabled" : "")+'>'+ic(icon)+txt+'</button>';
   const step=(i, ttl, txt, said, acts)=>'<li class="gs-s'+(done[i] ? " done" : "")+'"><span class="gs-n" aria-hidden="true">'+(done[i] ? ic("check") : i+1)+'</span><div class="gs-b"><h3>'+ttl+(done[i] ? '<span class="sr"> (done)</span>' : '')+'</h3><p>'+txt+'</p>'+(said ? '<p class="gs-d">'+esc(said)+'</p>' : '')+'<div class="gs-a">'+acts+'</div></div></li>';
   return '<section class="dop gs" aria-labelledby="gsT"><div class="dop-h"><h2 id="gsT">Get started</h2>'+(going ? '<button type="button" class="btn sm" data-act="gs-done">'+ic("check")+'Done</button>' : '')+'</div>'
-    +'<p class="gs-p">Three steps and you’re running. Trucks, paydays and the bank can wait.</p><ol class="gs-l">'
+    +'<p class="gs-p">Three steps and you’re running. Trucks, paydays and the bank can wait.</p>'+(oaAny() ? '<p class="gs-oa"><button type="button" class="btn primary" data-act="oa-setgo">'+ic("sparkle")+'Set up with Ops Assistant</button><span>It asks what it needs and reads your files.</span></p>' : '')+'<ol class="gs-l">'
     +step(0, "Your stores", 'Paid by Maersk? Upload a settlement PDF<span class="gs-drop">, or drop it on this page</span>: your stores, who pays you and their pay days go in by themselves. Paid by someone else? Add your stores by hand.',
       n ? plural(n, "store")+": "+cityList(S.stores) : "", btn(0, "st-add", "upload", "Upload a settlement", true)+btn(0, "new-store", "store", "Add a store"))
     +step(1, "What each store pays", "The day rate. If it’s by the stop, the price of a stop and the minimum for a route.", !n ? "" : L.rate.length ? "No rate yet: "+cityList(L.rate) : "Every store has one", btn(1, "gs-rates", "dollar", "Put in the rates", true, !n))
@@ -20403,8 +20433,12 @@ const OA={brief:null, busyB:false, busyQ:false, busyA:"", err:"", errB:"", chat:
 const OA_PAGES={settlements:"Settlements", tolls:"Tolls", today:"Today", week:"Week", pay:"Driver pay", financials:"Financials", bank:"Bank", recruitment:"Recruitment", drivers:"Drivers", fleet:"Fleet", documents:"Documents",
   fin_week:"Financials’ Week", fin_costs:"Costs"};
 function oaOn(){ return !SANDBOX && !TUT.on && !!CLOUD && !!CL.user && ownAccount() && typeof FIREBASE_CONFIG!=="undefined" && !!FIREBASE_CONFIG.projectId; }
+/* (2026-12-17, setup through Ops Assistant; the owner picked: another company's account gets it for its setup only, up to $10 a company and
+   $25 a day for all of them, paid by the company's own account; the helper keeps count) its Setup tab, its setup conversations and their cards */
+function oaSetupOnly(){ return !SANDBOX && !TUT.on && !!CLOUD && !!CL.user && !ownAccount() && typeof FIREBASE_CONFIG!=="undefined" && !!FIREBASE_CONFIG.projectId; }
+function oaAny(){ return oaOn() || oaSetupOnly(); }
 function oaBtnHtml(){
-  if(!oaOn()) return "";
+  if(!oaAny()) return "";
   /* (the Ops Assistant page) it opens the page */
   const on=VIEW==="assistant";
   return '<button type="button" class="btn icon ghost oa-btn'+(on ? ' on' : '')+'" id="oaBtn" data-nav="assistant" aria-label="Ops Assistant"'+(on ? ' aria-current="page"' : '')+' title="Ops Assistant">'+ic("sparkle")+'</button>';
@@ -20415,6 +20449,7 @@ function oaFacts(){
   const t=todayISO(), f={today:fmtDay(t, {weekday:"long", month:"long", day:"numeric", year:"numeric"}), time:ckTime(Date.now()), company:coName()}, miss=[];
   const part=(k, fn)=>{ try{ const v=fn(); if(v!=null) f[k]=v; }catch(err){ miss.push(k); } };
   const m2=n=>money2(+n||0), d=iso=>parseISO(iso) ? fmtDay(iso, {weekday:"short", month:"short", day:"numeric"}) : "", we=mon=>d(addDays(mon, 5));
+  part("setup_steps", ()=>OA_SETUP.map(s=>{ const h=oaSetupHas(s.k); return {step:s.n, status:h.done ? "done" : oaSetupSkips()[s.k] ? "skipped" : "not yet", has:h.words || "nothing yet"}; }));
   part("needs_attention", ()=>nbList(true).slice(0, 40).map(o=>Object.assign({what:o.title, more:o.detail||"", about:(NB_GROUPS.find(g=>g[0]===o.g)||[0, ""])[1], when:nbWhen(o.at)}, o.tone==="r" ? {urgent:true} : {})));
   part("money", ()=>oaMoney());
   part("settlements", ()=>stPayers().map(pk=>{
@@ -20736,7 +20771,9 @@ async function oaCall(body){
 }
 function oaWords(err){
   const c=String((err && err.code)||"");
-  return c==="offline" ? "Ops Assistant needs the internet." : c==="off" ? "Ops Assistant isn’t on for this account." : c==="server 404" ? "Ops Assistant isn’t set up yet."
+  return c==="offline" ? "Ops Assistant needs the internet." : c==="off" ? "Ops Assistant isn’t on for this account."
+    : c==="setup-cap" ? "Setup with Ops Assistant has used what comes with your account. Everything can still be added by hand on its page."
+    : c==="setup-day" ? "Setup with Ops Assistant has done all it can today. Try again tomorrow, or add things by hand on their pages." : c==="server 404" ? "Ops Assistant isn’t set up yet."
     : c==="limit" ? "Ops Assistant has done all it can today (60). It starts again tomorrow." : c==="cap" ? "Ops Assistant reached today’s spending limit. It starts again tomorrow, or raise the limit in Settings › Ops Assistant." : c==="busy" ? "Ops Assistant is busy. Try again in a minute."
     : c==="key" ? "Ops Assistant’s key isn’t working. Check it in the Claude Console." : c==="refused" ? "Ops Assistant couldn’t answer that. Try asking another way."
     : c==="timeout" ? "Ops Assistant didn’t answer in time. Try again." : c==="sign-in" ? "Sign in again to use Ops Assistant." : "Ops Assistant didn’t answer. Try again in a minute.";
@@ -20794,10 +20831,10 @@ function oaSugsNow(){
 function oaQuoteSaid(q){ return "About this in today’s briefing: “"+q.title+"”"+(q.detail ? " ("+q.detail+")" : "")+"."; }
 async function oaSend(text, opt){
   opt=opt||{}; text=String(text||"").trim(); const files=opt.cont ? [] : OA.files.slice(), cont=opt.cont||null, quote=cont ? null : OA.quote||null, typed=text;
-  if((!text && !files.length && !cont && !quote) || OA.busyQ || !oaOn()) return;
+  if((!text && !files.length && !cont && !quote) || OA.busyQ || !(oaOn() || (oaSetupOnly() && (opt.setup || (oaChatById(OA.chat)||{}).setup)))) return;
   if(quote && !text && !files.length) text=OA_ASKIT;
   let c=oaChatById(OA.chat), made=false;
-  if(!c){ const t=Date.now(); c={id:uid("ai"), title:quote ? quote.title.slice(0, 80) : oaTitleOf(text, files), created:t, updated:t, turns:[]}; S.aichats.push(c); OA.chat=c.id; OA.msgs=[]; made=true; }
+  if(!c){ const t=Date.now(); c=Object.assign({id:uid("ai"), title:opt.setup ? oaSetupTitle(opt.setup) : quote ? quote.title.slice(0, 80) : oaTitleOf(text, files), created:t, updated:t, turns:[]}, opt.setup ? {setup:opt.setup} : {}); S.aichats.push(c); OA.chat=c.id; OA.msgs=[]; made=true; }
   if(!OA.msgs) OA.msgs=oaMsgsLoad(c.id) || oaRebuild(c);
   const at0=c.turns.length;
   if(OA.msgs.length && JSON.stringify(oaMsgsLite(OA.msgs)).length>400000){ OA.msgs=[]; c.turns.push({id:uid("t"), role:"note", text:"This conversation got long, so Ops Assistant starts again from here with fresh numbers.", at:Date.now()}); }
@@ -20835,7 +20872,7 @@ async function oaSend(text, opt){
     let done=false, said="", cut=false;
     for(let round=0; round<10 && !done; round++){
       if(OA.stopped) throw Object.assign(new Error("Stopped"), {code:"stopped"});
-      OA.live=""; const j=await oaCallLive({kind:"ask", v:3, msgs:OA.msgs}, oaLive);
+      OA.live=""; const j=await oaCallLive(Object.assign({kind:"ask", v:3, msgs:OA.msgs}, c.setup ? {setup:c.setup} : {}), oaLive);
       OA.msgs.push({role:"assistant", content:Array.isArray(j.content) && j.content.length ? j.content : [{type:"text", text:String(j.text||"")}]});
       if(j.stop==="tool_use" && (j.calls||[]).length){
         OA.step=oaStepWords(j.calls); oaDraw();
@@ -21361,14 +21398,19 @@ const OA_PAGE_TOOLS={
       guess.length ? {marked_to_check:guess.length+" boxes you filled in that aren't in the owner's words"} : {});
   },
   propose_change(a){
-    const t=String(a.type||""), op=a.action==="change" ? "change" : "add", F=OA_REC[t];
-    if(!F) return {error:"Say store, driver, truck, trailer or cost."};
+    const t=String(a.type||""), F=OA_REC[t]; let op=t==="company" || a.action==="change" ? "change" : "add";
+    if(!F) return {error:"Say store, driver, truck, trailer, cost, contractor or company."};
     if(t==="cost" && op==="change") return {error:"A cost that's in already is changed on Financials › Costs."};
-    let e=null; if(op==="change"){ e=oaRecOf(t, a.id); if(!e) return {error:"No "+t+" has the id “"+(a.id||"")+"”: find it with find_records first."}; }
+    /* (2026-12-17) a contractor already in: what's given changes it */
+    let e=null; if(t==="contractor" && op==="add"){ e=oaContractorOf(String((a.fields && a.fields.name) || "")); if(e) op="change"; }
+    if(op==="change" && !e){ e=oaRecOf(t, t==="contractor" ? (a.id || (a.fields && a.fields.name)) : a.id); if(!e) return {error:t==="contractor" ? "No contractor is called “"+(a.id||"")+"”: give its name as the company_terms lookup has it." : "No "+t+" has the id “"+(a.id||"")+"”: find it with find_records first."}; }
     const raw=a.fields && typeof a.fields==="object" ? a.fields : {}, vals={}, skip=[];
     Object.keys(raw).forEach(k=>{ const fd=oaRecField(t, k); if(!fd){ skip.push(k); return; } const v=oaRecVal(t, fd, raw[k]); if(v==="" && String(raw[k]==null ? "" : raw[k]).trim()){ skip.push(k+" (the app has no “"+String(raw[k]).slice(0, 40)+"”)"); return; } vals[fd[0]]=v; });
     if(t==="cost" && !vals.paidWith) vals.paidWith="Company card";
+    if(t==="contractor" && e && "name" in vals){ if(!sameCo(vals.name, e.name)) skip.push("name (a company is renamed on its page)"); delete vals.name; }
     if(e){ Object.keys(vals).forEach(k=>{ if(String(oaRecGet(t, e, k))===String(vals[k])) delete vals[k]; }); if(!Object.keys(vals).length) return {error:"Those are what the app has already."}; }
+    /* the company's card shows all its boxes, the ones not changing as they are */
+    const changed=Object.keys(vals); if(t==="company") F.forEach(fd=>{ if(!(fd[0] in vals)) vals[fd[0]]=oaRecGet(t, e, fd[0]); });
     /* (1.80) a driver who left: Left goes with the last day they drove (today until the owner says, marked to check); a last day alone means they left.
        Someone new can't have left already */
     let leftGuess=false;
@@ -21376,10 +21418,10 @@ const OA_PAGE_TOOLS={
     if(t==="driver" && e){ if(vals.left && !("stage" in vals) && !isLeft(e)) vals.stage="left";
       if(vals.stage==="left" && !vals.left){ vals.left=todayISO(); leftGuess=true; }
       if("left" in vals && ("stage" in vals ? vals.stage!=="left" : !isLeft(e))){ delete vals.left; skip.push("last_day (only with the status left)"); } }
-    const was={}; if(e) Object.keys(vals).forEach(k=>{ was[k]=oaRecShow(t, F.find(f=>f[0]===k), oaRecGet(t, e, k)); });
+    const was={}; if(e) changed.forEach(k=>{ was[k]=oaRecShow(t, F.find(f=>f[0]===k), oaRecGet(t, e, k)); });
     const miss=op==="add" ? F.filter(f=>(f[4]||{}).req && !vals[f[0]]).map(f=>f[2]) : [];
     const W=oaOwnerWords(), guess=Object.keys(raw).map(k=>oaRecField(t, k)).filter(fd=>fd && vals[fd[0]]!=null && !oaSaid(W, t, fd, vals[fd[0]])).map(fd=>fd[0]).concat(leftGuess ? ["left"] : []);
-    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? e.id : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was, guess:guess, then:oaThen(a)});
+    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? (e.id || e.name || "") : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was, guess:guess, then:oaThen(a)});
     return Object.assign({shown:true, card:act.id, note:OA_SHOWN}, skip.length ? {not_used:skip} : {}, miss.length ? {still_needed:miss, about_that:"The card asks the owner for these: don't guess them."} : {},
       guess.length ? {marked_to_check:guess.map(k=>(F.find(f=>f[0]===k)||[0, 0, k])[2]), why_marked:"they aren't in what the owner wrote in this conversation"} : {});
   },
@@ -21455,19 +21497,30 @@ const OA_REC={
     ["cdl.state","cdl_state","CDL state","state"], ["cdl.exp","cdl_expires","CDL expires","date"], ["cdl.med","medical_card_expires medical_expires","Medical card expires","date"]],
   truck:[["unit","unit name number","Unit","text",{req:1, upper:1}], ["config","configuration config","Configuration","select",{opts:()=>TRUCK_CONFIG}], ["ymm","year_make_model","Year, make, model","text"], ["vendor","vendor","Vendor","text"],
     ["state","state","State","state"], ["cost.monthly","rent","Rent","money"], ["cost.per","rent_per","Rent is","select",{opts:OA_PER}], ["cost.ins","insurance","Insurance","money"], ["cost.insPer","insurance_per","Insurance is","select",{opts:OA_PER}],
-    ["cost.mile","per_mile","Per mile","money"], ["plate","plate","Plate","text",{upper:1}], ["plateState","plate_state","Plate state","state"], ["vin","vin","VIN","text",{upper:1}], ["regExp","registration_expires","Registration expires","date"],
+    ["cost.mile","per_mile","Per mile","money"], ["cost.takenBy","rent_taken_out_by taken_out_by rent_taken_out","Rent taken out by","select",{opts:()=>payerNames().map(x=>[x[1], x[1]])}], ["plate","plate","Plate","text",{upper:1}], ["plateState","plate_state","Plate state","state"], ["vin","vin","VIN","text",{upper:1}], ["regExp","registration_expires","Registration expires","date"],
     ["inspExp","inspection_expires inspection_due","Inspection expires","date"], ["ezpass","ezpass toll_tag","E-ZPass tag","text",{upper:1}], ["stage","status stage","Stage","stage"], ["driverId","driver driver_id","Driver","driver"]],
   trailer:[["num","number num","Trailer #","text",{req:1, upper:1}], ["kind","configuration kind","Configuration","select",{opts:()=>TRAILER_KIND}], ["vendor","vendor","Vendor","text"], ["rent","rent","Rent","money"], ["rentPer","rent_per","Rent is","select",{opts:OA_PER}],
     ["plate","plate","Plate","text",{upper:1}], ["plateState","plate_state","Plate state","state"], ["vin","vin","VIN","text",{upper:1}], ["regExp","registration_expires","Registration expires","date"], ["inspExp","inspection_expires","Inspection expires","date"],
     ["truckId","truck truck_id","On truck","truck"], ["notes","notes note","Notes","text",{w:1}]],
   cost:[["amount","amount","Amount","money",{req:1}], ["type","kind type","What for","costtype",{req:1}], ["date","date day","Day","date",{req:1}], ["goes","goes_with for","Goes with","goes"], ["paidTo","paid_to","Paid to","text"],
-    ["paidWith","paid_with","Paid with","select",{opts:()=>PAID_WITH.map(p=>[p, p])}], ["note","note","Note","text",{w:1}]]
+    ["paidWith","paid_with","Paid with","select",{opts:()=>PAID_WITH.map(p=>[p, p])}], ["note","note","Note","text",{w:1}]],
+  /* (2026-12-17, setup) the company's own details, and a contractor: its pay days and terms, and its fee, escrow and route pay as contract rules */
+  company:[["name","name company company_name","Company name","text",{req:1}], ["legal","legal_name legal","Legal name, for invoices","text"], ["phone","phone owner_phone mobile","Your mobile, for texts","tel"],
+    ["email","email owner_email","Your email","email"], ["states","states runs_in","States you run in","text"]],
+  contractor:[["name","name company contractor","Company name","text",{req:1}], ["rate","rate_per_route route_rate day_rate rate","Pays a route","money"], ["payDay","pays_on pay_day payday","Pays on","select",{opts:()=>WDAY.map((w, i)=>[String(i), w])}],
+    ["lag","weeks_after lag","Pays for the week","select",{opts:()=>OA_LAG}], ["every","every pays_every","How often","select",{opts:()=>[["1","Every week"],["2","Every two weeks"]]}], ["from","first_paid_week from","A week it pays for","date"],
+    ["fee","fee_percent admin_fee fee","Admin fee, %","text"], ["escrow","escrow_per_truck escrow","Escrow, a truck a week","money"], ["deducts","takes_out_rent deducts","Takes its trucks’ rent out of your pay","select",{opts:()=>OA_YN}],
+    ["hold","holds_weeks hold","Pay it holds when you start","select",{opts:()=>OA_HOLD}], ["start","first_week start","Your first week with them","date"], ["bonus","sign_on_bonus bonus","Sign-on bonus, a driver","money"], ["email","email","Their email","email"]]
 };
+const OA_LAG=[["0","The same week"],["1","1 week after"],["2","2 weeks after"],["3","3 weeks after"],["4","4 weeks after"],["5","5 weeks after"]];
+const OA_HOLD=[["0","None"],["1","1 week"],["2","2 weeks"],["3","3 weeks"],["4","4 weeks"]];
 /* the ones a new one's card shows even when not given */
-const OA_REC_SHOW={store:["num","state","city","retailer","payer","rate"], driver:["name","phone","storeId","stage","pay.basis","pay.rate"], truck:["unit","config","vendor","cost.monthly","cost.per"], trailer:["num","kind","vendor","rent","rentPer","truckId"], cost:["amount","type","date","goes","paidTo","paidWith","note"]};
+const OA_REC_SHOW={store:["num","state","city","retailer","payer","rate"], driver:["name","phone","storeId","stage","pay.basis","pay.rate"], truck:["unit","config","vendor","cost.monthly","cost.per"], trailer:["num","kind","vendor","rent","rentPer","truckId"], cost:["amount","type","date","goes","paidTo","paidWith","note"], company:["name","legal","phone","email","states"], contractor:["name","rate","payDay","lag","every","fee","escrow","deducts"]};
 function oaRecField(t, k){ const n=oaNorm(k).replace(/ /g, "_"); return (OA_REC[t]||[]).find(f=>f[0]===k || f[1].split(" ").indexOf(n)>=0) || null; }
-function oaRecOf(t, id){ const x=String(id||"").replace(/^(store|driver|truck|trailer):/, ""); return !x ? null : t==="store" ? storeById(x) : t==="trailer" ? S.trailers.find(y=>y.id===x)||null : t==="driver" || t==="truck" ? byId(t, x) : null; }
+function oaRecOf(t, id){ if(t==="company") return {id:"company"}; if(t==="contractor") return oaContractorOf(id); const x=String(id||"").replace(/^(store|driver|truck|trailer):/, ""); return !x ? null : t==="store" ? storeById(x) : t==="trailer" ? S.trailers.find(y=>y.id===x)||null : t==="driver" || t==="truck" ? byId(t, x) : null; }
 function oaRecGet(t, e, k){
+  if(t==="company"){ const c=setting("company")||{}; return k==="legal" ? String((setting("invoice")||{}).company||"") : String(c[k]==null ? "" : c[k]); }
+  if(t==="contractor") return oaContractorGet(e, k);
   if(t==="driver" && k==="truckId"){ const tk=oaDriverTruck(e); return tk ? tk.id : ""; }
   if(t==="truck" && k==="driverId"){ const x=driversOfTruck(e)[0]; return x ? x.d.id : ""; }
   if(t==="driver" && k==="storeId"){ const s=driverStore(e); return s ? s.id : ""; }
@@ -21509,11 +21562,13 @@ function oaRecShow(t, fd, v){
   const o=oaOpts(t, fd).find(p=>p[0]===v); return o ? o[1] : String(v);
 }
 function oaRecTitle(t, op, e, v){
+  if(t==="company") return "Your company’s details";
+  if(t==="contractor") return (op==="add" ? "Add " : "Change ")+(v.name || (e && e.name) || "a contractor");
   const nm=t==="store" ? (v.num ? "store #"+v.num : e ? "store #"+e.num : "a store") : t==="driver" ? (v.name || (e && e.name) || "a driver") : t==="truck" ? (v.unit ? "truck "+v.unit : e ? title("truck", e) : "a truck") : t==="trailer" ? (v.num ? "trailer "+v.num : e ? trailerTitle(e) : "a trailer") : "";
   if(t==="cost") return "Add a cost"+(v.type ? ": "+costLabel(v.type) : "")+(num(v.amount) ? " "+oaM(v.amount) : "");
   return (op==="add" ? "Add " : "Change ")+nm;
 }
-function oaActIcon(a){ return a.kind==="work" ? ((OA_WORK[a.vals.work]||{}).icon||"check") : a.kind==="email" ? "mail" : a.kind==="cost" ? "dollar" : a.kind==="file" ? ({statement:"dollar", tolls:"truck", bank:"dollar", applicants:"driver", receipt:"dollar"}[a.vals.as]||"docs") : a.op==="change" ? "edit" : ({store:"store", driver:"driver", truck:"truck", trailer:"trailer"}[a.type]||"plus"); }
+function oaActIcon(a){ return a.kind==="work" ? ((OA_WORK[a.vals.work]||{}).icon||"check") : a.kind==="email" ? "mail" : a.kind==="cost" ? "dollar" : a.kind==="file" ? ({statement:"dollar", tolls:"truck", bank:"dollar", applicants:"driver", receipt:"dollar"}[a.vals.as]||"docs") : a.op==="change" ? "edit" : ({store:"store", driver:"driver", truck:"truck", trailer:"trailer", contractor:"dollar"}[a.type]||"plus"); }
 
 /* ---- approving a card: its boxes as they are now, checked and done the app's own way. A box that needs fixing keeps the card waiting with
    the problem under it; what went wrong otherwise is "Didn't work", with Try again ---- */
@@ -21606,6 +21661,8 @@ function oaApplyRec(a, v){
   const t=a.type, keys=Object.keys(a.vals).concat(OA_REC_SHOW[t]||[]).filter((k, i, xs)=>xs.indexOf(k)===i), val=k=>String(v[k]==null ? "" : v[k]).trim();
   if(val("phone") && phoneProblem(val("phone"))) return {err:phoneProblem(val("phone"))+" Check it, or leave it empty.", field:"phone"};
   if(val("email") && !MAIL_RE.test(val("email"))) return {err:"“"+val("email")+"” isn’t an email address.", field:"email"};
+  if(t==="company") return oaApplyCompany(v);
+  if(t==="contractor") return oaApplyContractor(a, v);
   if(a.op==="add"){
     if(t==="store"){ const r=storeSave(null, v); if(r.err) return r; return {text:"Store #"+r.store.num+" added under "+stateName(r.store.state), ref:"store:"+r.store.id}; }
     if(t==="trailer"){ const r=trailerSave(null, Object.assign({}, v, {taken:false})); if(r.err) return r; return {text:trailerTitle(r.trailer)+" added"+(r.tk ? ", on "+title("truck", r.tk) : ""), ref:"trailer:"+r.trailer.id}; }
@@ -21622,7 +21679,7 @@ function oaApplyRec(a, v){
     if(t==="truck"){
       const unit=val("unit").toUpperCase(); if(!unit) return {err:"Give it a unit name or number.", field:"unit"};
       if(S.trucks.some(x=>String(x.unit||"").trim().toUpperCase()===unit)) return {err:"Truck "+unit+" is already here.", field:"unit"};
-      const cost={}; ["monthly","per","ins","insPer","mile"].forEach(k=>{ const x=val("cost."+k); if(x) cost[k]=x; }); if(cost.monthly && !cost.per) cost.per="month"; if(cost.ins && !cost.insPer) cost.insPer="month";
+      const cost={}; ["monthly","per","ins","insPer","mile","takenBy"].forEach(k=>{ const x=val("cost."+k); if(x) cost[k]=x; }); if(cost.monthly && !cost.per) cost.per="month"; if(cost.ins && !cost.insPer) cost.insPer="month";
       const st=FLOWS.truck.stages.some(s=>s.k===val("stage")) ? val("stage") : FLOWS.truck.stages[0].k;
       const e=createEntity("truck", {unit:unit, stage:st, config:val("config"), ymm:val("ymm"), vendor:val("vendor"), state:val("state"), cost:cost, plate:val("plate").toUpperCase(), plateState:val("plateState"),
         vin:val("vin").replace(/\s+/g, "").toUpperCase(), regExp:parseISO(val("regExp")) ? val("regExp") : "", inspExp:parseISO(val("inspExp")) ? val("inspExp") : ""});
@@ -21722,7 +21779,7 @@ async function oaApplyFile(a, v){
   if(!K) return {err:"“"+a.vals.fname+"” isn’t on this device anymore: attach it again."};
   const f=K.file, as=a.vals.as;
   if(as==="bank"){ const n0=bankAllLines().length; await bankFromFiles([f]); const n=bankAllLines().length-n0; return {text:n ? "Added "+plural(n, "line")+" from the bank" : "Nothing new: those lines were in already", page:"bank", undo:false}; }
-  if(as==="statement") return oaInWindow(a, "statement", ()=>stmtFromFiles([f]));
+  if(as==="statement") return oaInWindow(a, "statement", ()=>stAiIn((oaChatById(a.chat)||{}).setup, ()=>stmtFromFiles([f])));
   if(as==="tolls") return oaInWindow(a, "tolls", ()=>tollFromFiles([f]));
   if(as==="applicants"){ const text=await f.text(); return oaInWindow(a, "applicants", ()=>indeedDialog(text)); }
   if(as==="receipt") return oaApplyCost(v, f);
@@ -21922,6 +21979,45 @@ const OA_WORK={
     check:v=>{ const pk=payerKey(v.company); if(!pk || !payerNames().some(x=>x[0]===pk)) return "Pick the company."; if(!parseISO(v.week)) return "Pick the week."; return invoiceLines(pk, v.week).lines.length ? "" : "Nothing to bill that week."; },
     window:(a, v)=>oaInWindow(a, "invoice", ()=>invoiceDialog(payerKey(v.company), v.week)) }
 };
+/* (2026-12-17, setup) many stores, drivers or trucks on one card: each row the boxes of its record card, added the app's own way (one Undo
+   for all); the bank's balance and the drivers' paydays, one row each, saved as their own windows save them */
+const OA_ADD_SHOW={store:["num","retailer","city","state","address","payer","rate","stopRate"], driver:["name","phone","email","storeId","pay.basis","pay.rate","truckId","start","stage"],
+  truck:["unit","config","vendor","state","cost.monthly","cost.per","cost.ins","cost.insPer","cost.takenBy","plate","plateState","ezpass","driverId"]};
+function oaAddWork(t, label, icon, page){
+  const F=OA_REC[t], ks=OA_ADD_SHOW[t], kind=fd=>({money:"money", date:"date", tel:"tel", text:"text", email:"text", store:"store", driver:"driver"})[fd[3]] || "select";
+  return {t:label, ok:n=>"Add "+plural(n, t), icon:icon, page:page,
+    f:ks.map(k=>{ const fd=F.find(x=>x[0]===k), kk=kind(fd); return [k, fd[2], kk, kk==="select" ? ()=>[["", "—"]].concat(oaOpts(t, fd)) : null]; }),
+    norm:r=>{ const v={}; ks.forEach(k=>{ v[k]=""; }); Object.keys(r||{}).forEach(n=>{ const fd=oaRecField(t, n); if(fd && ks.indexOf(fd[0])>=0) v[fd[0]]=oaRecVal(t, fd, r[n]); });
+      /* in setup, a driver is one of the crew working now; a rent given is a month's unless it says */
+      if(t==="driver" && !v.stage) v.stage=FLOWS.driver.stages[FLOWS.driver.stages.length-1].k;
+      if(t==="truck" && v["cost.monthly"] && !v["cost.per"]) v["cost.per"]="month"; if(t==="truck" && v["cost.ins"] && !v["cost.insPer"]) v["cost.insPer"]="month"; return v; },
+    who:v=>{ const s=k=>String(v[k]==null ? "" : v[k]).trim(), st=storeById(s("storeId"));
+      return t==="store" ? "Store #"+(s("num") || "?")+(s("city") ? " · "+s("city")+(s("state") ? ", "+s("state") : "") : "") : t==="driver" ? (s("name") || "No name yet")+(st ? " · "+storeName(st) : "") : "Truck "+(s("unit").toUpperCase() || "?")+(s("vendor") ? " · "+s("vendor") : ""); },
+    check:v=>{ const s=k=>String(v[k]==null ? "" : v[k]).trim();
+      if(t==="store"){ const no=s("num").replace(/^#/, ""); if(!no) return "Put in the store’s number."; if(!s("city")) return "Put in its city."; if(!s("state")) return "Pick its state.";
+        if(S.stores.some(x=>String(x.num).toLowerCase()===no.toLowerCase() && x.state===s("state"))) return "Store #"+no+" in "+s("state")+" is already here."; }
+      if(t==="driver"){ if(!s("name")) return "Put in their name."; if(s("phone") && phoneProblem(s("phone"))) return phoneProblem(s("phone")); if(s("email") && !MAIL_RE.test(s("email"))) return "“"+s("email")+"” isn’t an email address."; }
+      if(t==="truck"){ const u=s("unit").toUpperCase(); if(!u) return "Put in its unit number."; if(S.trucks.some(x=>String(x.unit||"").trim().toUpperCase()===u)) return "Truck "+u+" is already here."; }
+      return ""; },
+    run:v=>{ const r=oaApplyRec({type:t, op:"add", vals:v}, v); if(r.err) throw new Error(r.err); return r.text; }};
+}
+Object.assign(OA_WORK, {
+  add_stores:oaAddWork("store", "Add stores", "store", "routes"),
+  add_drivers:oaAddWork("driver", "Add drivers", "driver", "drivers"),
+  add_trucks:oaAddWork("truck", "Add trucks", "truck", "trucks"),
+  bank_balance:{t:"Bank balance", ok:()=>"Save the balance", icon:"dollar", page:"money", one:true,
+    f:[["amount","What the bank says you have","money"],["date","As of","date"]],
+    norm:r=>{ const n=bankNum(String(r.amount==null ? "" : r.amount)); return {amount:n==null ? "" : n.toFixed(2), date:oaISO(r.date) || todayISO()}; },
+    who:v=>(String(v.amount).trim()!=="" ? bo2(num(v.amount)) : "No amount yet")+(parseISO(v.date) ? " as of "+fmtDay(v.date, {month:"short", day:"numeric"}) : ""),
+    check:v=>{ if(bankNum(String(v.amount==null ? "" : v.amount))==null) return "Put in what the bank says you have, like 5,250.00."; if(!parseISO(v.date) || v.date>todayISO()) return "Pick the day, up to today."; return ""; },
+    run:v=>{ const x=settingOf("bankbal"), n=bankNum(String(v.amount)); x.amt=n.toFixed(2); x.on=v.date; x.notIn=[]; touch(x); MNC=null; return "Bank balance: "+bo2(n)+" as of "+boDay(v.date); }},
+  driver_paydays:{t:"Driver paydays", ok:()=>"Save the paydays", icon:"driver", page:"ops", one:true,
+    f:[["every","How often","select",()=>[["2","Every two weeks"],["1","Every week"]]],["next","Your next payday","date"]],
+    norm:r=>{ const e=String(r.every==null ? "" : r.every).toLowerCase(); return {every:/^1$|^1 ?week|^every week|^weekly/.test(e) ? "1" : "2", next:oaISO(r.next) || ""}; },
+    who:v=>(v.every==="1" ? "Every week" : "Every two weeks")+(parseISO(v.next) ? " from "+fmtDay(v.next, {weekday:"short", month:"short", day:"numeric"}) : ""),
+    check:v=>parseISO(v.next) ? "" : "Put in your next payday.",
+    run:v=>{ const s=settingOf("driverpay"); s.every=v.every==="1" ? "1" : "2"; s.next=v.next; touch(s); return "Paydays saved: "+(s.every==="1" ? "every week" : "every two weeks")+" from "+fmtDay(v.next, {weekday:"long", month:"short", day:"numeric"}); }}
+});
 /* a work card's row, as it is now: what the owner typed since, what was approved before, else what Claude gave */
 function oaRowVal(a, i, k){ const e=OA.edits[a.id], fk="r"+i+"."+k; return e && fk in e ? e[fk] : fk in (a.vals||{}) ? a.vals[fk] : ((a.vals.rows||[])[i]||{})[k]; }
 function oaRowOn(a, i){ const e=OA.edits[a.id], fk="on"+i; return e && fk in e ? !!e[fk] : fk in (a.vals||{}) ? !!a.vals[fk] : true; }
@@ -21983,21 +22079,122 @@ async function oaApplyWork(a, v){
   return {text:res.length===1 ? res[0].text : plural(okN, "row")+" done"+(fail.length ? ", "+fail.length+" didn’t go through" : ""), page:W.page||""};
 }
 /* ---- the page ---- */
+/* ---------- (2026-12-17, the owner: a new company's setup "done through ops assistant" in steps 1 to 7, then "another tab that at any
+   point in time will borrow functionality from 1-7 let's say I want to add stores down the road I open that tab up and there's something
+   there that says add more store and we go through the same prompts like the first time set up") the Setup tab: the 7 steps, what each has
+   in the app, and a button that starts its conversation, with the same questions every time (the helper has each step's words) ---------- */
+const OA_SETUP=[
+  {k:"company", n:"Your company", go:"Set up", again:"Change", ask:"Set up my company’s details."},
+  {k:"contractors", n:"Contractors", go:"Add contractors", again:"Add contractors", ask:"Add the contractors I run routes for."},
+  {k:"stores", n:"Stores", go:"Add stores", again:"Add stores", ask:"Add stores."},
+  {k:"trucks", n:"Trucks", go:"Add trucks", again:"Add trucks", ask:"Add trucks.", skip:true},
+  {k:"drivers", n:"Drivers", go:"Add drivers", again:"Add drivers", ask:"Add drivers."},
+  {k:"bank", n:"Bank", go:"Add the bank", again:"Add a bank file", ask:"Add my bank’s file and balance.", skip:true},
+  {k:"statements", n:"Statements and tolls", go:"Add statements", again:"Add statements", ask:"Add statements and tolls.", skip:true}
+];
+function oaSetupSkips(){ const x=setting("oasetup"); return x && x.skip && typeof x.skip==="object" ? x.skip : {}; }
+/* what a step has in the app now, in words, and whether it's done */
+function oaSetupHas(k){
+  if(k==="company"){ const c=setting("company")||{}, nm=coName(); return {done:!!nm, words:nm ? [nm, c.states, c.phone].filter(Boolean).join(" · ") : ""}; }
+  if(k==="contractors"){ const ns=payerNames(), set=ns.filter(x=>{ const p=payerRec(x[1]); return p && String(p.payDay==null ? "" : p.payDay)!==""; }).length;
+    return {done:ns.length>0, words:ns.length ? ns.slice(0, 2).map(x=>x[1]).join(", ")+(ns.length>2 ? " and "+(ns.length-2)+" more" : "")+" · "+(set===ns.length ? "pay days set" : set ? set+" of "+ns.length+" with pay days" : "no pay days yet") : ""}; }
+  if(k==="stores"){ const n=S.stores.length, r=S.stores.filter(x=>num(x.rate)>0 || num(x.stopRate)>0).length; return {done:n>0, words:n ? plural(n, "store")+(r<n ? " · "+(n-r)+" with no day rate" : "") : ""}; }
+  if(k==="trucks"){ const n=S.trucks.filter(x=>!isClosed(x)).length; return {done:n>0, words:n ? plural(n, "truck") : ""}; }
+  if(k==="drivers"){ const ds=S.drivers.filter(x=>!isClosed(x)), w=ds.filter(driverWorks).length; return {done:ds.length>0, words:ds.length ? plural(ds.length, "driver")+(w ? " · "+w+" working" : "")+" · "+(payPlan() ? "paydays set" : "no paydays yet") : ""}; }
+  if(k==="bank"){ const b=bankBal(); return {done:!!b, words:b ? "Balance as of "+fmtDay(b.on, {month:"short", day:"numeric"}) : ""}; }
+  if(k==="statements"){ const n=S.settlements.length; return {done:n>0, words:[n ? plural(n, "statement") : "", S.tolls.length ? "E-ZPass in" : ""].filter(Boolean).join(" · ")}; }
+  return {done:false, words:""};
+}
+function oaSetupTitle(k){ const s=OA_SETUP.find(x=>x.k===k); return k==="all" ? "Setup: all the steps" : "Setup: "+(s ? s.n.charAt(0).toLowerCase()+s.n.slice(1) : k); }
+function oaSetupHtml(){
+  const sk=oaSetupSkips(), rows=OA_SETUP.map((s, i)=>Object.assign({i:i, sk:!!sk[s.k]}, s, oaSetupHas(s.k))), left=rows.filter(r=>!r.done && !r.sk).length, busy=OA.busyQ;
+  return '<div class="oa-setup"><div class="oa-sethd"><h2>Set up your company</h2>'
+    +'<p class="fhelp">Ops Assistant asks what it needs, reads the files you attach, and makes cards for you to check. Nothing goes in until you approve it. Come back any time to add more: each step asks the same questions as the first time.</p>'
+    +'<p class="oa-setn">'+esc(left ? (rows.length-left)+" of "+rows.length+" done" : "All "+rows.length+" done")+'</p>'
+    +(left ? '<button type="button" class="btn primary" data-act="oa-setup" data-v="all"'+(busy ? ' disabled' : '')+'>'+ic("sparkle")+esc(rows.length-left ? "Go on with setup" : "Start setup")+'</button>' : '')+'</div>'
+    +'<ol class="oa-steps">'+rows.map(r=>'<li class="oa-step'+(r.done ? ' done' : r.sk ? ' skip' : '')+'"><span class="oa-stn" aria-hidden="true">'+(r.done ? ic("check") : r.i+1)+'</span>'
+      +'<div class="oa-stb"><h3>'+esc(r.n)+'</h3><p class="oa-sts">'+esc((r.done ? "Done" : r.sk ? "Skipped" : "Not yet")+(r.words ? " · "+r.words : ""))+'</p></div>'
+      +'<span class="oa-sta"><button type="button" class="btn sm" data-act="oa-setup" data-v="'+r.k+'"'+(busy ? ' disabled' : '')+'>'+esc(r.done ? r.again : r.go)+'</button>'
+      +(r.skip && !r.done ? '<button type="button" class="linkbtn" data-act="oa-sskip" data-v="'+r.k+'">'+(r.sk ? "Don’t skip" : "Skip")+'</button>' : '')+'</span></li>').join("")+'</ol>'
+    +(oaSetupOnly() ? '<p class="fhelp oa-setai" data-keep>Ops Assistant uses Claude, made by Anthropic: what you tell it and the files you attach go to Anthropic to be read. Setup with Ops Assistant comes with your account up to a limit; past it, everything can still be added by hand on its page.</p>' : '')
+    +'</div>';
+}
+/* a step's conversation (or all of them, from the first not done): a new one, with the same words each time */
+function oaSetupGo(k){
+  const s=OA_SETUP.find(x=>x.k===k); if(k!=="all" && !s) return;
+  if(OA.busyQ){ toast("Ops Assistant is still answering. Wait for it to finish."); return; }
+  if(s && oaSetupSkips()[k]) oaSetupSkip(k, true);
+  const any=OA_SETUP.some(x=>oaSetupHas(x.k).done);
+  oaNew(); render();
+  oaSend(k==="all" ? (any ? "Go on with setting up my company." : "Set up my company.") : s.ask, {setup:k});
+}
+function oaSetupSkip(k, quiet){ const x=settingOf("oasetup"), sk=Object.assign({}, x.skip||{}); if(sk[k]) delete sk[k]; else sk[k]=true; x.skip=sk; touch(x); save(); if(!quiet) render(); }
+/* a new company's first time in: Ops Assistant's Setup, once on each device */
+function oaSetupFirst(){
+  if(!oaSetupOnly() || (S.ui && S.ui.oaSetupSeen) || S.stores.length || S.drivers.length || S.payers.length || hasExample()) return;
+  S.ui.oaSetupSeen="1"; OA.tab="setup"; save(); if(VIEW!=="assistant") go("assistant"); else render();
+}
+/* the company's details: its name (texts, invoices, emails), the legal name on invoices, the owner's mobile and email, its states */
+function oaStatesText(s){ return String(s||"").split(/[,;/]|\band\b/i).map(x=>x.trim()).filter(Boolean).map(x=>{ const m=STATES.find(y=>y[0].toLowerCase()===x.toLowerCase() || y[1].toLowerCase()===x.toLowerCase()); return m ? m[0] : x; }).filter((x, i, xs)=>xs.indexOf(x)===i).join(", "); }
+function oaApplyCompany(v){
+  const s=k=>String(v[k]==null ? "" : v[k]).trim();
+  if(!s("name")) return {err:"Put in the company’s name.", field:"name"};
+  const c=settingOf("company"); c.name=s("name"); c.phone=s("phone") ? fmtPhone(s("phone")) : ""; c.email=s("email"); c.states=oaStatesText(s("states")); touch(c);
+  const inv=setting("invoice"); if(s("legal")!==String((inv||{}).company||"")){ const x=settingOf("invoice"); x.company=s("legal"); touch(x); }
+  MNC=null; save(); render();
+  return {text:"Your company’s details are saved"};
+}
+/* a contractor: its record (by its name), its pay days as Pay days keeps them, and its fee, escrow and route pay as contract rules, a draft to check */
+function oaContractorOf(id){
+  const s=String(id||"").replace(/^contractor:/, "").trim(); if(!s) return null;
+  const p=S.payers.find(x=>x.id===s) || payerRec(s); if(p) return p;
+  const n=payerNames().find(x=>x[0]===payerKey(s) || sameCo(x[1], s)); return n ? {id:"", name:n[1]} : null;
+}
+function oaContractorGet(e, k){
+  const pk=payerKey(e.name), T=payerTerms(e.name), has=x=>e.id && String(x==null ? "" : x)!=="", rule=c=>{ const R=rcRule(pk, todayISO(), c, ""); return R ? String(R.r.amt||"") : ""; };
+  if(k==="payDay" || k==="lag" || k==="hold") return has(e[k]) ? String(e[k]) : "";
+  if(k==="every") return has(e.payDay) ? String(T.every) : "";
+  if(k==="from") return T.from || "";
+  if(k==="deducts") return e.deducts==="yes" ? "yes" : "";
+  if(k==="fee") return rule("fee"); if(k==="escrow") return rule("escrow"); if(k==="rate") return rule("base");
+  return String(e[k]==null ? "" : e[k]);
+}
+function oaApplyContractor(a, v){
+  const s=k=>String(v[k]==null ? "" : v[k]).trim(), e=a.op==="change" ? oaContractorOf(a.rid) : null, nm=e ? e.name : s("name");
+  if(!nm) return {err:"Put in the company’s name.", field:"name"};
+  const fee=s("fee").replace(/%/g, "").trim(); if(fee!=="" && !(/^\d+(\.\d+)?$/.test(fee) && num(fee)<=40)) return {err:"Put the fee as a percent of the pay, like 3.", field:"fee"};
+  const T=payerTerms(nm), every=s("every")!=="" ? (s("every")==="2" ? 2 : 1) : T.every;
+  if(every===2 && !parseISO(s("from")) && !T.from) return {err:"Pick a week it pays for, so the app knows which weeks it pays.", field:"from"};
+  const py=payerMake(nm);
+  if(s("payDay")!=="" || s("lag")!=="" || s("every")!=="" || parseISO(s("from"))) payTermsSet(py.name, {payDay:s("payDay")!=="" ? +s("payDay") : T.payDay, lag:s("lag")!=="" ? +s("lag") : T.lag, every:every, from:parseISO(s("from")) ? mondayOf(s("from")) : T.from});
+  if("hold" in v) py.hold=s("hold")==="0" ? "" : s("hold"); if("start" in v) py.start=parseISO(s("start")) ? s("start") : ""; if("bonus" in v) py.bonus=num(s("bonus"))>0 ? String(num(s("bonus"))) : "";
+  if("deducts" in v) py.deducts=s("deducts")==="yes" ? "yes" : ""; if("email" in v) py.email=s("email");
+  const pk=payerKey(py.name), r2=n=>String(Math.round(n*100)/100), rules=[];
+  if(num(s("rate"))>0) rules.push(rxNewRule({name:"Base route pay", cat:"base", per:"route", amt:r2(num(s("rate")))}));
+  if(fee!=="") rules.push(rxNewRule({name:"Admin fee", cat:"fee", per:"percent", amt:String(num(fee))}));
+  if(num(s("escrow"))>0) rules.push(rxNewRule({name:"Escrow", cat:"escrow", per:"truck", amt:r2(num(s("escrow")))}));
+  if(rules.length){ const V=rcVers(pk).filter(x=>!x.ok).pop();
+    if(V){ rules.forEach(r=>{ V.rules=V.rules.filter(y=>y.cat!==r.cat).concat([r]); }); rxVerLog(V, "Changed in setup by Ops Assistant.", V.rules); }
+    else { const N=rxNewVer(pk, rcVers(pk).length ? todayISO() : "", rules, "setup"); rxVerLog(N, "Made in setup by Ops Assistant.", rules); S.contracts.push(N); } }
+  touch(py); MNC=null; save(); render();
+  return {text:py.name+(e ? " changed" : " added")+(rules.length ? ". Its "+niceList(rules.map(r=>r.name.toLowerCase()))+" are a draft in Settlements › Contract rules, to check against the contract" : ""), page:"settlements"};
+}
 function vAssistant(){
-  if(!oaOn()) return '<div class="oa-off"><h2>Ops Assistant</h2><p>Ops Assistant isn’t on for this account.</p></div>';
+  if(!oaAny()) return '<div class="oa-off"><h2>Ops Assistant</h2><p>Ops Assistant isn’t on for this account.</p></div>';
+  const own=oaOn();
   /* a card whose window closed with the app (it was open when the app was): waiting again, with a word */
   S.aiacts.forEach(a=>{ if(a.status==="open" && !OA.watch[a.id]){ a.status="wait"; a.err="Its window closed before it finished. Check that page before adding it again."; touch(a); } });
   const n=S.aiacts.filter(a=>a.status==="wait" || a.status==="open").length, cur=oaTabNow(), B=OA.brief, nb=B && B.day===todayISO() ? B.items.length : 0;
   const tab=(v, label, icon, extra)=>'<button type="button" class="ptab" data-act="oa-tab" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+ic(icon)+label+(extra || "")+'</button>';
-  if((cur==="brief" || (cur==="chat" && !oaChatById(OA.chat))) && (!B || B.day!==todayISO()) && !OA.busyB && !OA.errB) setTimeout(()=>oaBrief(false), 0);
+  if(own && (cur==="brief" || (cur==="chat" && !oaChatById(OA.chat))) && (!B || B.day!==todayISO()) && !OA.busyB && !OA.errB) setTimeout(()=>oaBrief(false), 0);
   /* (2026-12-14, the owner: "The conversation history side bar needs to be a different color", "the daily briefing please put it somewhere
      else") the conversations down the left in their own color on every tab; the briefing a tab of its own */
   return '<div class="oa-page"><div class="oa-ws'+(OA.list ? ' list-on' : '')+'"><aside class="oa-side" aria-label="Conversations">'+oaSideHtml()+'</aside>'
-    +'<div class="oa-right"><div class="ptabs oa-tabs" role="group" aria-label="Ops Assistant">'+tab("chat", "Conversation", "chat")+tab("brief", "Briefing", "sun", nb ? ' <span class="tcnt">'+nb+'</span>' : '')
-    +tab("history", '<span class="wide-only">Action history</span><span class="phone-only">History</span>', "clock", n ? ' <span class="tcnt">'+n+' waiting</span>' : '')+'</div>'
-    +(cur==="history" ? oaHistHtml() : cur==="brief" ? oaBriefHtml() : oaWsHtml())+'</div></div></div>';
+    +'<div class="oa-right"><div class="ptabs oa-tabs" role="group" aria-label="Ops Assistant">'+(own ? '' : tab("setup", "Setup", "steps"))+tab("chat", "Conversation", "chat")+(own ? tab("brief", "Briefing", "sun", nb ? ' <span class="tcnt">'+nb+'</span>' : '') : '')
+    +tab("history", '<span class="wide-only">Action history</span><span class="phone-only">History</span>', "clock", n ? ' <span class="tcnt">'+n+' waiting</span>' : '')+(own ? tab("setup", "Setup", "steps") : '')+'</div>'
+    +(cur==="setup" ? oaSetupHtml() : cur==="history" ? oaHistHtml() : cur==="brief" ? oaBriefHtml() : oaWsHtml())+'</div></div></div>';
 }
-function oaTabNow(){ return OA.tab==="history" || OA.tab==="brief" ? OA.tab : "chat"; }
+function oaTabNow(){ return OA.tab==="history" || OA.tab==="setup" || (OA.tab==="brief" && oaOn()) ? OA.tab : !oaOn() && !oaChatById(OA.chat) ? "setup" : "chat"; }
 function oaWsHtml(){
   const c=oaChatById(OA.chat);
   return '<section class="oa-main" aria-label="Conversation">'
@@ -22007,7 +22204,7 @@ function oaWsHtml(){
 }
 function oaSideHtml(){
   const cs=oaChats(), t=todayISO(), grp=c=>{ const d=isoOf(new Date(c.updated||c.created)); return d===t ? "Today" : d===addDays(t, -1) ? "Yesterday" : d>=addDays(t, -7) ? "This week" : "Earlier"; };
-  let h='<button type="button" class="btn primary oa-newc" data-act="oa-new">'+ic("plus")+'New conversation</button>';
+  let h=oaOn() ? '<button type="button" class="btn primary oa-newc" data-act="oa-new">'+ic("plus")+'New conversation</button>' : '<button type="button" class="btn primary oa-newc" data-act="oa-tab" data-v="setup">'+ic("steps")+'Setup</button>';
   if(!cs.length) return h+'<p class="oa-none">Your conversations are kept here, on your phone and computer.</p>';
   let g=""; h+='<h2 class="oa-sh">Conversations</h2><ul class="oa-convs">';
   cs.forEach(c=>{ const k=grp(c), w=S.aiacts.filter(a=>a.chat===c.id && a.status==="wait").length;
@@ -22029,6 +22226,8 @@ function oaStamp(at){ const d=new Date(at), iso=isoOf(d), td=todayISO(), tm=ckTi
   const day=iso===td ? "Today" : iso===addDays(td, -1) ? "Yesterday" : iso>addDays(td, -7) ? d.toLocaleDateString("en-US", {weekday:"long"}) : fmtDay(iso, {weekday:"short", month:"short", day:"numeric"});
   return '<b>'+esc(day)+'</b> '+esc((iso>addDays(td, -7) ? "" : "at ")+tm); }
 function oaEmptyHtml(){
+  if(!oaOn()) return '<div class="oa-hello"><span class="oa-mark" aria-hidden="true">'+ic("steps")+'</span><h2>Set up your company</h2><p>Pick a step on the Setup tab, and Ops Assistant asks what it needs.</p>'
+    +'<p><button type="button" class="btn primary" data-act="oa-tab" data-v="setup">'+ic("steps")+'Go to Setup</button></p></div>';
   const hr=new Date().getHours(), first=oaFirst(), hi=(hr<12 ? "Good morning" : hr<17 ? "Good afternoon" : "Good evening")+(first ? ", "+first : "")+".";
   return '<div class="oa-hello"><span class="oa-mark" aria-hidden="true">'+ic("sparkle")+'</span><h2>'+esc(hi)+'</h2>'
     +'<p>Ask about the business, attach a statement, a bank file or a receipt, or tell me what to add or change. Nothing changes or goes out until you approve it.</p></div>';
@@ -22057,7 +22256,8 @@ function oaTurnHtml(t){
 }
 function oaFileIcon(n){ return /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(n||"") ? "image" : "note"; }
 function oaComposerHtml(){
-  const off=OA.busyQ, Q=OA.quote, sg=Q ? [] : oaSugsNow();
+  /* (2026-12-17) no suggested questions in a setup conversation: they're about the business, and setup asks its own */
+  const off=OA.busyQ, Q=OA.quote, sg=Q || (oaChatById(OA.chat)||{}).setup || !oaOn() ? [] : oaSugsNow();
   return '<form class="oa-comp" data-oa="ask" autocomplete="off">'
     /* (2026-12-14, the owner: "let the suggested prompts be folded under one button") */
     +(sg.length ? '<div class="oa-sgw">'+(OA.sugOpen ? '<div class="oa-sgl" role="group" aria-label="Suggestions">'+sg.map(s=>'<button type="button" class="oa-sug" data-act="oa-sug" data-v="'+esc(s)+'"'+(off ? ' disabled' : '')+'>'+esc(s)+'</button>').join("")+'</div>' : '')
@@ -22227,7 +22427,7 @@ function oaDraw(box){
 }
 function oaGrow(q){ const mx=PHONE.matches ? 150 : 220; q.style.height="auto"; q.style.height=Math.min(mx, Math.max(24, q.scrollHeight))+"px"; q.style.overflowY=q.scrollHeight>mx ? "auto" : "hidden"; }
 function oaEnter(){
-  if(!oaOn()) return;
+  if(!oaAny()) return;
   oaFilePrune(); oaWarm();
   if(oaTabNow()==="chat" && oaChatById(OA.chat)) window.scrollTo(0, document.documentElement.scrollHeight);
   setTimeout(()=>{ const q=$("#oaQ"); if(q && !PHONE.matches && !q.disabled) q.focus({preventScroll:true}); }, 0);
@@ -22243,7 +22443,7 @@ function oaSetBody(){
     +(U ? '<ul class="oa-kv oa-use"><li><span>Today</span><b>'+m(U.today.usd)+(U.today.q ? ' · '+plural(U.today.q, "question") : '')+'</b></li><li><span>The last 30 days</span><b>'+m(sum)+(q ? ' · '+plural(q, "question") : '')+'</b></li>'
       +'<li><span>A day on average, on days it was used</span><b>'+m(U.days.length ? sum/U.days.length : 0)+'</b></li></ul>' : '')
     +'<label class="fld" for="setOaCap"><span class="fl">The most it may cost in a day</span><span class="oa-capw"><span class="money"><input id="setOaCap" class="inp" inputmode="numeric" maxlength="2" value="'+esc(String(cap))+'" aria-describedby="setOaCapH"></span>'
-    +'<button type="button" class="btn sm" data-act="oa-cap">Save</button></span><span class="fhelp" id="setOaCapH">From $1 to $50. When a day reaches it, Ops Assistant stops until the next day. A question usually costs 5 to 20 cents.</span></label>'+oaMemSetHtml();
+    +'<button type="button" class="btn sm" data-act="oa-cap">Save</button></span><span class="fhelp" id="setOaCapH">From $1 to $50. When a day reaches it, Ops Assistant stops until the next day. A question usually costs 5 to 20 cents.</span></label>'+oaMemSetHtml()+stLearnSetHtml();
 }
 async function oaUsageGet(){
   if(OAU.busy || !oaOn()) return; OAU.busy=true; OAU.err="";
@@ -23364,6 +23564,77 @@ function payTermsSet(name, o){
   let py=payerRec(name); if(!py){ py={id:uid("py"), name:name, payDay:"", lag:"", hold:"", start:"", bonus:"", deducts:"", created:Date.now()}; S.payers.push(py); }
   py.payDay=String(o.payDay); py.lag=String(o.lag); py.every=o.every>1 ? String(o.every) : ""; py.from=o.every>1 ? o.from : ""; touch(py); MNC=null;
 }
+/* ---------- (2026-12-17, the owner: "No way the in app ops assistant can learn?", then "Yes" to it reading the statements the app doesn't
+   know) a statement in a layout the app can't read is read by Ops Assistant (Claude) on the company's own account, online: what it read
+   fills the statement window, to check against the PDF before it's added. Each statement added from a layout the app doesn't know (read by
+   Ops Assistant or typed in) is kept for its company, its last 2: its words and what was added, with what Ops Assistant read wrong. A
+   company's next statement goes with them, so it's read the same way each week. Settings › Ops Assistant lists them, each company's to forget ---------- */
+/* (2026-12-17) another company's account: only a statement opened from a card of its setup (STAI_SETUP), counted as setup */
+let STAI_SETUP="";
+function stAiOn(){ return oaOn() || (oaSetupOnly() && !!STAI_SETUP); }
+function stAiOk(){ return stAiOn() && navigator.onLine!==false; }
+async function stAiIn(setup, fn){ STAI_SETUP=setup ? "statements" : ""; try{ return await fn(); } finally { STAI_SETUP=""; } }
+function stLearns(){ const x=setting("stlearn"); return x && Array.isArray(x.list) ? x.list.filter(e=>e && e.k && e.text) : []; }
+function stLearnPut(list){ const x=settingOf("stlearn"); x.list=list.slice(0, 12); touch(x); }
+const stNorm=s=>" "+String(s||"").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()+" ";
+/* the ones for a statement: from the companies whose name is in its words, the latest first, 2 at most */
+function stLearnFor(words){
+  const T=stNorm(words), has=n=>{ const w=stNorm(n).trim(); return w.length>=4 && T.indexOf(" "+w+" ")>=0; };
+  return stLearns().filter(e=>has(e.printed) || has(e.name)).sort((a, b)=>(b.at||0)-(a.at||0)).slice(0, 2);
+}
+/* one added: kept with the company's last one before it (a statement put in again replaces its own) */
+function stLearnAdd(pk, name, pre, v){
+  const words=String(pre.words||"").slice(0, 8000); if(!words.trim() || !pk) return;
+  const M=["gross","fee","escrow","other","tolls","net"], read={}, fixed={};
+  ["no","weekEnd","paid","gross","fee","escrow","other","tolls","net","detail"].forEach(k=>{ const s=String(v[k]==null ? "" : v[k]).trim(); read[k]=M.indexOf(k)>=0 ? (s==="" ? "" : num(s).toFixed(2)) : s; });
+  if(pre.ai) ["no","weekEnd","paid"].concat(M).forEach(k=>{ const a=String(pre[k]||"").trim(), b=read[k]; if(M.indexOf(k)>=0 ? Math.abs(num(a)-num(b))>=0.005 : a!==b) fixed[k]=a; });
+  const e={id:uid("sl"), k:pk, name:name, printed:pre.ai ? String(pre.company||"").slice(0, 80) : "", text:words, read:read, fixed:fixed, when:read.weekEnd, no:read.no, at:Date.now(), by:pre.ai ? "ai" : "typed"};
+  const all=stLearns(), mine=all.filter(y=>y.k===pk && !(e.no && y.no===e.no && y.when===e.when)).sort((a, b)=>(b.at||0)-(a.at||0)).slice(0, 1);
+  stLearnPut([e].concat(mine, all.filter(y=>y.k!==pk)));
+}
+function stLearnForget(k){
+  const all=stLearns(); if(!all.some(e=>e.k===k)) return; const before=snap(); stLearnPut(all.filter(e=>e.k!==k)); save(); render();
+  toast("Ops Assistant forgot how "+payerName(k)+"’s statements read", {undo:()=>restore(before)});
+}
+/* Settings › Ops Assistant: each company it has learned, to forget */
+function stLearnSetHtml(){
+  const by=new Map(); stLearns().slice().sort((a, b)=>(b.at||0)-(a.at||0)).forEach(e=>{ if(!by.has(e.k)) by.set(e.k, []); by.get(e.k).push(e); });
+  return '<h3 class="oa-msh">Statements it has learned</h3><p class="fhelp">When the app doesn’t know a statement’s layout, Ops Assistant reads it and fills in the statement window for you to check. Each one you add is kept for its company, so that company’s next statements are read the same way.</p>'
+    +(by.size ? '<ul class="oa-mems st-learn">'+[...by.entries()].map(([k, es])=>'<li><span>'+esc(payerName(k)+": "+plural(es.length, "statement")+(parseISO(es[0].when) ? ", the last for the week ended "+fmtDay(es[0].when, {month:"short", day:"numeric"}) : ""))+'</span>'
+      +'<button type="button" class="btn sm" data-act="st-learnx" data-v="'+esc(k)+'">Forget</button></li>').join("")+'</ul>' : '<p class="oa-none">None yet.</p>');
+}
+/* the waiting window while it reads: Type it in instead opens the window to type it in; closing it adds nothing */
+async function stAiRead(f, pre){
+  const learned=stLearnFor(pre.words);
+  const ask=oaCall(Object.assign({kind:"statement", text:pre.words, name:oaRedact(f.name), learned:learned.map(e=>({text:e.text, read:e.read, fixed:e.fixed||{}, when:e.when||""}))}, !oaOn() && STAI_SETUP ? {setup:STAI_SETUP} : {})).then(j=>({j:j}), err=>({err:err}));
+  let pick=null; const picked=new Promise(ok=>{ pick=ok; });
+  dialog({title:"Reading the statement", kind:"st-ai", ok:"Type it in instead", body:'<div class="st-aiw"><span class="gate-spin" aria-hidden="true"></span><p>'+esc("Ops Assistant is reading “"+f.name+"”: the app doesn’t know its layout yet. It can take up to a minute.")+'</p></div>',
+    onOk:()=>{ pick("type"); return null; }, onClose:()=>pick("closed")});
+  const r=await Promise.race([ask, picked]);
+  if(r==="closed") return null;
+  if(r==="type") return pre;
+  if(dialog.active && dialog.active.kind==="st-ai") dialog.active.close();
+  if(r.err){ oops("statement-read", "Ops Assistant couldn’t read “"+f.name+"”. "+oaWords(r.err), r.err, null, {quiet:true}); return Object.assign({}, pre, {unread:pre.unread+" "+oaWords(r.err)}); }
+  oopsOk("statement-read");
+  const R=(r.j && r.j.read) || {}, lines=Array.isArray(R.lines) ? R.lines : [];
+  if(R.is===false) return Object.assign({}, pre, {unread:"The app doesn’t know this layout, and Ops Assistant says it isn’t a settlement statement. If it is one, type its numbers in from the PDF."});
+  if(!num(R.gross) && !num(R.net)) return Object.assign({}, pre, {unread:"Ops Assistant couldn’t find this statement’s numbers, so type them in from the PDF."+((R.unsure||[]).length ? " It said: "+R.unsure.join(" ") : "")});
+  const o={company:R.company||"", no:R.no||"", weekEnd:R.weekEnd||"", paid:R.paid||"", gross:R.gross||"", fee:R.fee||"", escrow:R.escrow||"", other:R.other||"", tolls:R.tolls||"", net:R.net||"",
+    detail:lines.filter(l=>l && l.what && num(l.amount)>0).map(l=>l.what).join(" | "), file:f.name, words:pre.words, unknown:true,
+    ai:{from:R.from||{}, unsure:Array.isArray(R.unsure) ? R.unsure : [], took:lines.filter(l=>l && l.what && num(l.amount)<0)},
+    unread:"Ops Assistant read this statement: the app doesn’t know its layout yet. Check each number against the PDF before you add it."};
+  /* one that doesn't say its week: the week its company pays on that day, as for the layouts the app knows */
+  if(!parseISO(o.weekEnd) && parseISO(o.paid)){ const w=stWeekFromPaid(o.company, o.paid); if(w){ o.weekEnd=w; o.weekFrom="paid"; } }
+  return o;
+}
+/* the window's lines on what Ops Assistant read: where each number came from (what it took out, line by line), and what it says to check */
+function stAiNote(pre){
+  const A=pre.ai||{}, F=A.from||{}, took=(A.took||[]).filter(l=>l && l.what), lab={gross:"Gross", fee:"Admin fee", escrow:"Escrow", other:"Other deductions", tolls:"Tolls they added", net:"Net settlement"};
+  const bits=["gross","fee","escrow","other","tolls","net"].filter(k=>num(pre[k])>0 && (F[k] || (k==="other" && took.length)))
+    .map(k=>k==="other" && took.length ? lab[k]+": "+took.map(l=>l.what+" "+money2(Math.abs(num(l.amount)))).join(", ") : lab[k]+" from “"+F[k]+"”");
+  return (bits.length ? '<p class="fhelp" data-keep>'+esc("Where each number came from: "+bits.join(" · ")+".")+'</p>' : '')
+    +((A.unsure||[]).length ? '<p class="op-warn">'+ic("info")+'<span>'+esc("Ops Assistant says to check: "+A.unsure.join(" "))+'</span></p>' : '');
+}
 async function stmtFromFiles(files){
   if(offInTutorial()) return;
   const fs=[...(files||[])].filter(x=>/\.pdf$/i.test(x.name) || x.type==="application/pdf");
@@ -23372,9 +23643,9 @@ async function stmtFromFiles(files){
   for(const f of fs){ await stmtFromFile(f); if(f!==fs[fs.length-1]) await new Promise(ok=>{ const t=setInterval(()=>{ if(!dialog.active){ clearInterval(t); ok(); } }, 200); }); }
 }
 async function stmtFromFile(f){
-  let pre={unread:"The app doesn’t know this statement’s layout yet, so type its numbers in from the PDF.", file:f.name};
+  let pre={unread:"The app doesn’t know this statement’s layout yet, so type its numbers in from the PDF.", file:f.name, unknown:true}, text="";
   try{
-    const text=await pdfText(f), r=readStatement(text, f.name), m=readRemit(text, f.name);
+    text=await pdfText(f); const r=readStatement(text, f.name), m=readRemit(text, f.name);
     if(m && m.ok){ stmtDaysDialog(null, m, f); return; }
     if(num(r.gross) && num(r.net)){
       pre=r;
@@ -23385,6 +23656,13 @@ async function stmtFromFile(f){
     /* its days don't come to its total: what it says is filled in, on one week */
     else if(m) pre={company:m.company, no:m.no, weekEnd:m.to, paid:m.paid, gross:zp2(m.gross+sumA(m.adds)).toFixed(2), other:sumA(m.took).toFixed(2), net:m.net.toFixed(2), file:f.name, unread:"Its days couldn’t all be read, so this is the whole statement on one week. Check it against the PDF."};
   }catch(err){}
+  /* (2026-12-17) a layout the app doesn't know, on the company's own account: Ops Assistant reads its words (ID, account and license numbers
+     taken out first). Offline it's typed in, and kept to learn from all the same */
+  if(pre.unknown && String(text||"").replace(/\s+/g, "").length>40 && stAiOn()){
+    pre.words=oaRedact(String(text).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim()).slice(0, 60000);
+    if(stAiOk()){ const p=await stAiRead(f, pre); if(!p) return; pre=p; }
+    else pre.unread+=" Ops Assistant can read it for you when this device is online.";
+  }
   stmtDialog(null, pre, f);
 }
 /* (2026-12-16) the week a statement that doesn't say it is for: the one its company pays on that day, by how long after the week its last
@@ -23797,6 +24075,8 @@ function stmtDialog(st, pre, file){
   const isNew=!st, names=payerNames();
   /* a new account: who paid is asked for, or read from the PDF, and kept */
   if(!names.length && pre.company) names.push([payerKey(pre.company), String(pre.company).trim()]);
+  /* (2026-12-17) a company Ops Assistant read that isn't in the app yet: picked, to change if it's another (it's added with the statement) */
+  else if(pre.ai && String(pre.company||"").trim() && !names.some(x=>sameCo(x[1], pre.company))) names.push([payerKey(pre.company), String(pre.company).trim()]);
   if(!names.length){ dialog({title:"Who paid you?", ok:"Next", kind:"st-who", body:mnFld("sw_co", "The company that sent this statement", '<input id="sw_co" name="co" class="inp" autocomplete="off" required aria-required="true" placeholder="e.g. J.B. Hunt">'),
     onOk:f=>{ const co=f.elements.co.value.trim(); if(!co){ f.elements.co.focus(); return "Type the company’s name."; } return ()=>stmtDialog(null, Object.assign({}, pre, {company:co}), file); }}); return; }
   const d=st ? Object.assign({}, st, num(st.tollOut) ? {gross:(num(st.gross)-num(st.tollOut)).toFixed(2)} : {}) : Object.assign({payer:"", no:"", weekEnd:"", paid:"", billed:"", ran:"", gross:"", fee:"", escrow:"", other:"", net:"", tolls:"", detail:"", trucks:"", settled:""}, pre);
@@ -23807,9 +24087,9 @@ function stmtDialog(st, pre, file){
   const opts=names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===guess ? " selected" : "")+'>'+esc(x[1])+'</option>').join("");
   const box=(id, nm, label, v, help)=>mnFld(id, label, '<span class="money"><input id="'+id+'" name="'+nm+'" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" placeholder="0.00"></span>'+(help!=null ? '<span class="fhelp" id="'+id+'_h">'+help+'</span>' : ''));
   const keepOk=!!file && CLOUD && CL.user;
-  dialog({title:isNew ? (pre.gross ? "Statement read from the PDF" : "Add a statement") : payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+noText(st.no) : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-add" : "st-edit", wide:true,
+  dialog({title:isNew ? (pre.ai ? "Statement read by Ops Assistant" : pre.gross ? "Statement read from the PDF" : "Add a statement") : payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+noText(st.no) : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-add" : "st-edit", wide:true,
     extra:isNew ? '' : '<button type="button" class="btn danger left" data-st-del>'+ic("trash")+'Delete</button>',
-    body:(pre.unread ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(pre.unread)+'</span></p>' : pre.gross ? '<p class="fhelp" data-keep>'+esc("Read from "+(file ? file.name : "the PDF")+". Check the numbers, then add it.")+'</p>' : '')
+    body:(pre.unread ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(pre.unread)+'</span></p>' : pre.gross ? '<p class="fhelp" data-keep>'+esc("Read from "+(file ? file.name : "the PDF")+". Check the numbers, then add it.")+'</p>' : '')+(pre.ai ? stAiNote(pre) : '')
       +(isNew && pre.weekFrom==="paid" && parseISO(pre.weekEnd) && parseISO(pre.paid) ? '<p class="op-warn">'+ic("info")+'<span>'+esc("It doesn’t say which week it’s for. The week ended "+fmtDay(pre.weekEnd, {month:"short", day:"numeric"})+" is the one "+payerName(guess)+" pays on "+fmtDay(pre.paid, {month:"short", day:"numeric"})+", going by its last statements. Check it.")+'</span></p>' : '')
       +'<div class="two">'+mnFld("sd_payer", "Paid by", '<select id="sd_payer" name="payer" class="inp">'+opts+'</select>')
       +mnFld("sd_no", "Statement number", '<input id="sd_no" name="no" class="inp" autocomplete="off" value="'+esc(d.no)+'" placeholder="1935">')+'</div>'
@@ -23825,7 +24105,7 @@ function stmtDialog(st, pre, file){
       +'<div id="sd_check" aria-live="polite"></div><div id="sd_rc"></div>'
       +mnFld("sd_det", "What it lists", '<textarea id="sd_det" name="detail" class="inp" rows="3" placeholder="Base pay, fuel surcharge, extra stops…">'+esc(d.detail)+'</textarea>')
       +'<div id="sd_manual"></div>'
-      +(file && (pre.unread || !String(pre.detail||"").trim() || !parseISO(pre.weekEnd)) ? '<label class="ck-line" for="sd_rd"><input type="checkbox" class="sw" role="switch" id="sd_rd" name="rd"> I checked these numbers against the PDF: it couldn’t all be read</label>' : '')
+      +(file && (pre.unread || !String(pre.detail||"").trim() || !parseISO(pre.weekEnd)) ? '<label class="ck-line" for="sd_rd"><input type="checkbox" class="sw" role="switch" id="sd_rd" name="rd"> I checked these numbers against the PDF'+(pre.ai ? '' : ': it couldn’t all be read')+'</label>' : '')
       +(keepOk ? '<label class="ck-line" for="sd_keep"><input type="checkbox" class="sw" role="switch" id="sd_keep" name="keep" checked> Keep the PDF with your documents</label>' : '')
       +(isNew ? '' : '<label class="ck-line" for="sd_set"><input type="checkbox" class="sw" role="switch" id="sd_set" name="settled"'+(st.settled ? ' checked' : '')+'> Settled: nothing more to ask about this week. What’s short and not disputed is written off</label>'
         +mnFld("sd_why", "Why you’re changing its numbers", '<input id="sd_why" name="why" class="inp" autocomplete="off">', "Needed when you change a number it prints: kept with the numbers it had. Typing the tolls it added isn’t a change.")),
@@ -23928,7 +24208,7 @@ function stmtDialog(st, pre, file){
       if(!(g>0)){ E.gross.focus(); return "Put in the gross."; }
       const net=v.net;
       if(!v.adds){ E.net.focus(); return "These don’t add up: it comes to "+money2(v.calc)+", not "+money2(net)+". The red box above says how."; }
-      if(E.rd && !E.rd.checked){ E.rd.focus(); return "Part of this PDF couldn’t be read. Check the numbers against it, then tick the box to say you did."; }
+      if(E.rd && !E.rd.checked){ E.rd.focus(); return (pre.ai ? "Ops Assistant read this PDF." : "Part of this PDF couldn’t be read.")+" Check the numbers against it, then turn on “I checked these numbers against the PDF”."; }
       const mon=mondayOf(wk), no=E.no.value.trim(), name=(names.find(x=>x[0]===pk)||[pk, payerName(pk)])[1], now=Date.now(), before=snap();
       if(!payerNames().some(x=>x[0]===pk)) S.payers.push({id:uid("py"), name:name, payDay:"", lag:"", hold:"", start:"", bonus:"", deducts:"", created:now, updated:now});
       const id=st ? st.id : stmtIdOf(pk, no, mon);
@@ -23959,6 +24239,8 @@ function stmtDialog(st, pre, file){
         if(dup.length){ const ids=dup.map(y=>y.id), pv=S.proofs.find(p=>ids.indexOf(p.st)>=0); if(pv && !rcProof(x.id)){ pv.st=x.id; pv.id="pv-"+rcHash(x.id); touch(pv); }
           const set=dup.map(y=>y.settled).filter(Boolean).sort()[0]; if(set && !x.settled && !E.settled) x.settled=set; }
         S.money=S.money.filter(e=>hand.indexOf(e)<0); S.settlements=S.settlements.filter(y=>dup.indexOf(y)<0); f._out=dup; }
+      /* (2026-12-17) one from a layout the app doesn't know: kept for its company, so Ops Assistant reads the next ones the same way */
+      if(isNew && pre.unknown && pre.words && file) stLearnAdd(pk, name, pre, {no:no, weekEnd:wk, paid:parseISO(E.paid.value) ? E.paid.value : "", gross:E.gross.value, fee:E.fee.value, escrow:E.escrow.value, other:E.other.value, tolls:E.tolls.value, net:E.net.value, detail:det});
       touch(x); MNC=null; const rxN=rcAfterIn(x, rcPicks); save(); render();
       const keep=keepOk && E.keep && E.keep.checked, b=billedOf(pk, mon, [x]), dd=b.amt ? num(x.gross)-num(x.tolls)-b.amt : 0, al=stAlarms(pk, mon, stmts(pk, mon)).filter(a=>a.k!=="short");
       return ()=>{
@@ -28853,7 +29135,10 @@ function onAct(el, ev){
     case "nb-toggle": if(NB.open) nbClose(); else nbOpen(); break;
     case "nb-close": nbClose(); { const b=$("#nbBell"); if(b) b.focus(); } break;
     /* (2026-12-14) Ops Assistant */
-    case "oa-tab": OA.tab=v==="history" || v==="brief" ? v : "chat"; OA.list=false; render(); break;
+    case "oa-tab": OA.tab=v==="history" || v==="brief" || v==="setup" ? v : "chat"; OA.list=false; render(); break;
+    case "oa-setup": oaSetupGo(v); break;
+    case "oa-sskip": oaSetupSkip(v); break;
+    case "oa-setgo": OA.tab="setup"; OA.list=false; if(VIEW!=="assistant") go("assistant"); else render(); break;
     case "oa-chat": oaOpenChat(v, el.dataset.card||""); break;
     case "oa-list": OA.list=!OA.list; renderPage(); break;
     case "oa-attach": { const i=$("#oaFile"); if(i) i.click(); } break;
@@ -28870,6 +29155,7 @@ function onAct(el, ev){
     case "oa-del": pmClose(false); oaDelChat(v); break;
     case "oa-cap": oaCapSave(); break;
     case "oa-memx": oaMemForget(v); break;
+    case "st-learnx": stLearnForget(v); break;
     case "oa-memadd": { const i=$("#oamemNew"), tx=i ? i.value : ""; if(!String(tx).trim()){ toast("Write the note first."); if(i) i.focus(); break; }
       const before=snap(), m=oaMemAdd(tx, "owner"); if(!m){ toast("100 notes at most: forget one first."); break; } save(); render(); toast("Ops Assistant will remember it", {undo:()=>restore(before)}); } break;
     case "oa-dpsent": oaDpSent(v); break;
