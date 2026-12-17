@@ -4289,8 +4289,35 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .tx-drv li > span:last-child{color:var(--text-dim)}
 .tx-row{display:flex;flex-wrap:wrap;gap:0 18px}
 .tx-w{margin:0 0 12px}
-.tx-w textarea{width:100%;font:inherit;line-height:1.45}
+.tx-w textarea{width:100%;font:inherit;line-height:1.45;overflow:hidden;resize:none}
 .tx-lock{margin:6px 0;color:var(--text-dim)}
+/* (2026-12-16) the "how it works" icon beside each text, and its bubble under it */
+.tx-wh{display:flex;align-items:center;gap:2px;min-width:0}
+.fld > .tx-wh > .fl{font:600 14px var(--sans);color:var(--text-dim)}
+.tx-i{display:inline-grid;place-items:center;flex:0 0 auto;width:32px;height:32px;margin:-6px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--text-muted);cursor:pointer;vertical-align:middle}
+.tx-i svg.i{width:17px;height:17px}
+.tx-i[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent-strong)}
+@media (hover:hover){ .tx-i:hover{background:var(--accent-soft);color:var(--accent-strong)} }
+.fld > .tx-sm{align-self:flex-start;min-width:160px}
+.tx-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-soft)}
+.tx-f{border-bottom:1px solid var(--border-soft)}
+.tx-fh{display:flex;align-items:center;gap:2px;min-height:48px;cursor:pointer}
+.tx-tg{display:flex;align-items:center;gap:8px;min-height:48px;min-width:0;padding:0;border:0;background:none;color:var(--text);font:500 15px var(--sans);text-align:left;cursor:pointer}
+.tx-tg svg.i.set-ch{width:18px;height:18px;flex:0 0 auto;color:var(--text-muted);transition:transform .15s}
+.tx-tg[aria-expanded="false"] svg.i.set-ch{transform:rotate(-90deg)}
+.tx-tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tx-tg .fs-own{margin-left:0;white-space:nowrap}
+@media (hover:hover){ .tx-fh:hover .tx-tg svg.i.set-ch{color:var(--accent-strong)} }
+.tx-f > .tx-bub{margin:0 0 10px}
+.tx-fb{padding:0 0 14px}
+.tx-fb textarea{width:100%;font:inherit;line-height:1.45;overflow:hidden;resize:none}
+.tx-fb .tx-lock{margin:0}
+.tx-fb .tx-note{margin:6px 0 0}
+.tx-bub{position:relative;margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--text);font:400 14px/1.45 var(--sans)}
+.tx-bub::before{content:"";position:absolute;top:-5px;left:var(--caret, 14px);width:10px;height:10px;background:var(--accent-soft);transform:rotate(45deg)}
+.tx-bub p{margin:0}
+.tx-bub p + p{margin-top:6px}
+.tx-bub b{color:var(--text)}
 .ckl-txl{margin:6px 0 0}
 .tx-pics{display:grid;gap:14px}
 .tx-pics figure{margin:0}
@@ -4540,6 +4567,13 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.81.1",
+    "date": "2026-12-16",
+    "notes": [
+      "Settings › Driver texts: each text is now one line. Tap it to open and change the words; the box fits the whole message. The small i beside each name explains what happens with the driver and where their answer goes in the app. A word in {curly brackets} the app can't fill in, like a misspelled one, is caught before it's saved."
+    ]
+  },
   {
     "version": "1.81.0",
     "date": "2026-12-16",
@@ -6282,6 +6316,7 @@ function phoneDigits(v){ let d=String(v||"").replace(/\D/g, ""); if(d.length===1
 function fmtPhone(v){ const d=phoneDigits(v); return d.length===10 ? "("+d.slice(0,3)+")"+d.slice(3,6)+"-"+d.slice(6) : String(v||"").trim(); }
 function phoneShape(d){ return !d ? "" : d.length<=3 ? "("+d : d.length<=6 ? "("+d.slice(0,3)+")"+d.slice(3) : "("+d.slice(0,3)+")"+d.slice(3,6)+"-"+d.slice(6,10); }
 /* before anything else hears the typing, so what's kept is already shaped; the cursor stays after the same digit */
+document.addEventListener("input", ev=>{ const el=ev.target; if(el && el.tagName==="TEXTAREA" && el.dataset.txMsg!=null) txGrow(el); });
 document.addEventListener("input", ev=>{
   const el=ev.target; if(!el || el.tagName!=="INPUT" || el.type!=="tel") return;
   const v=el.value, at=el.selectionStart==null ? v.length : el.selectionStart, before=v.slice(0, at).replace(/\D/g, "").length;
@@ -8144,6 +8179,7 @@ function renderPage(){
   markMixed(p); fpEnhance(p);
   /* (the Ops Assistant page) an email card's To and Cc suggest as you type */
   if(VIEW==="assistant"){ p.querySelectorAll("[data-mail]").forEach(i=>mailSuggest(i)); const q=$("#oaQ"); if(q) oaGrow(q); }
+  if(VIEW==="settings") p.querySelectorAll("textarea[data-tx-msg]").forEach(txGrow);   /* (2026-12-16) the driver texts' words, each box as tall as its words */
   /* (1.48) Settlements' own views slide the same way on a phone */
   p.querySelectorAll(".ptabs.mn-tabs, .ptabs.op-tabs, .op .rx-seg").forEach(mt=>{ const on=mt.querySelector('[aria-pressed="true"]'), r=on ? on.getBoundingClientRect() : null, c=mt.getBoundingClientRect(); if(r && mt.scrollWidth>mt.clientWidth+1 && r.right>c.right-8) mt.scrollLeft+=r.left-c.left-18; mnTabsEnd(mt); });
 }
@@ -9725,7 +9761,7 @@ function setFold(el){
   const k=el.dataset.v, f=S.ui.setFold=S.ui.setFold||{}, shut=!f[k];
   if(shut) f[k]=1; else delete f[k];
   saveView(); el.setAttribute("aria-expanded", String(!shut));
-  const b=document.getElementById(k+"_b"); if(b) b.hidden=shut;
+  const b=document.getElementById(k+"_b"); if(b){ b.hidden=shut; if(!shut) b.querySelectorAll("textarea[data-tx-msg]").forEach(txGrow); }
 }
 function vSettings(){
   if(SANDBOX) return '<section class="panel welcome" aria-labelledby="setOff"><h2 id="setOff">Settings are off during the tutorial</h2>'
@@ -17064,9 +17100,78 @@ const TX_DEF={
 };
 /* the texts the owner can change, and what each must still ask for (the owner: "the text messages should always be CLEAR IN WHAT THE DRIVER
    NEEDS TO RESPOND WITH"); the sign-up texts stay as the texting provider approved them */
-const TX_WORDS=[["morning", "The morning text", "{First Name}, {Company}"], ["morningAsk", "The morning text, for a driver asked which truck", "{First Name}, {Company}, {Truck Line} (SAME and their last truck, or TRUCK and a number)"],
-  ["reminder", "The reminder, 30 minutes later", "{First Name}, {Missing} (only what they haven’t sent)"], ["fuel", "After NEED FUEL", ""], ["notWorking", "After NOT WORKING", ""], ["working", "After WORKING", ""],
-  ["truckUnknown", "A truck that isn’t in the app", "{Truck}, {Example Truck}"], ["accident", "After a text about an accident", "{Owner Phone}"], ["passedOn", "Anything else they text", ""]];
+const TX_WORDS=[["morning", "The morning text"], ["morningAsk", "The morning text, for a driver asked which truck"], ["reminder", "The reminder, 30 minutes later"], ["fuel", "After NEED FUEL"],
+  ["notWorking", "After NOT WORKING"], ["working", "After WORKING"], ["truckUnknown", "A truck that isn’t in the app"], ["accident", "After a text about an accident"], ["passedOn", "Anything else they text"]];
+/* the words in {curly brackets} each text fills in (the owner, 2026-12-16: "Are those {} working?"): these three in every text, and each
+   text's own; the helper on Google's side (functions/texts.js) fills in the same ones */
+const TX_BASE=["{First Name}", "{Company}", "{Owner Phone}"];
+const TX_EXTRA={morningAsk:[["{Truck Line}", "SAME and their last truck, or TRUCK and a number"]], reminder:[["{Missing}", "only what they haven’t sent"]],
+  truckUnknown:[["{Truck}", "the number they sent"], ["{Example Truck}", "another driver’s truck"]]};
+function txFills(k){ return TX_BASE.concat((TX_EXTRA[k]||[]).map(x=>x[0])); }
+/* (the owner, 2026-12-16: "add a small information icon next to each of the text settings that when u click it a small bubble pops up
+   explaining how it works with the driver and how the info received gets filled in the app") what each says; true to functions/texts.js */
+const TX_INFO={
+  morning:[["With the driver", "Goes out each day they work, at the time on their page, once they’ve texted JOIN and Check in by text is on. It isn’t sent on a day off or a day you’ve already marked. They answer with a mileage picture, route screenshots and how many routes."],
+    ["In the app", "What they send shows on their card on Today, waiting for your OK. A mileage picture with no number counts as 1 route until they text another. After your OK, the routes go on their day, the mileage on the truck’s Mileage tab, and the pictures with their check-in."]],
+  morningAsk:[["With the driver", "Goes out in place of the morning text to a driver set to Ask each morning on their page. {Truck Line} asks for SAME, the truck they were in last time, or TRUCK and its number."],
+    ["In the app", "Their mileage and fuel go on the truck they name. A number that isn’t in Fleet is kept just as they sent it, and after your OK Today has a button to add it to Fleet."]],
+  reminder:[["With the driver", "Sent once, 30 minutes after the morning text, when their truck, mileage or number of routes still hasn’t come in. {Missing} lists only what’s still missing. If they haven’t texted anything 15 minutes after it, you get a text."],
+    ["In the app", "Nothing goes in until they answer. Their card on Today shows what came in and what didn’t."]],
+  fuel:[["With the driver", "Their answer when they text NEED FUEL, like NEED FUEL 150. You get a text right away with the amount and their truck, and once more 15 minutes later unless you reply SEEN."],
+    ["In the app", "When they send the receipt picture, its total and gallons are read. After your OK it goes on the fuel of the day printed on the receipt. A total over your fuel limit is marked for a look first."]],
+  notWorking:[["With the driver", "Their answer when they text NOT WORKING, or say they’re sick or can’t make it. You get a text right away. WORKING takes it back."],
+    ["In the app", "After your OK, their day is marked missed, unless you’ve already marked it yourself."]],
+  working:[["With the driver", "Their answer when they text WORKING to take back a NOT WORKING."],
+    ["In the app", "Their day is no longer marked as not working, and what they send goes in as usual."]],
+  truckUnknown:[["With the driver", "Their answer when they text a truck number that isn’t in Fleet. {Truck} is the number they sent, and {Example Truck} another driver’s truck. They reply CONFIRM with the number, or send the right one."],
+    ["In the app", "A confirmed number is remembered, so they aren’t asked to confirm it again. After your OK their mileage and fuel go on it, and Today has a button to add it to Fleet."]],
+  accident:[["With the driver", "Their answer when a text mentions an accident, a crash or being hit. {Owner Phone} is your phone above; with none saved it says “call us”."],
+    ["In the app", "You get a text right away with their words, and their card on Today shows them."]],
+  passedOn:[["With the driver", "Their answer to anything else they text, like “running late”. “ok”, thanks and a thumbs up get no answer."],
+    ["In the app", "You get their words by text right away, and their card on Today shows them."]],
+  join:[["With the driver", "The one text they get when they sign up by texting JOIN to your texting number. Your number was approved with these words, so they stay as they are. STOP stops every text; START signs them up again."],
+    ["In the app", "Their page shows Signed up by text with the date. Turn on Check in by text there to start their morning texts."]],
+  joinUnknown:[["With the driver", "Goes to a number that texts JOIN but isn’t on any driver’s page."],
+    ["In the app", "The number shows here under Numbers the app doesn’t know. Put it on the driver’s page, then they text JOIN again."]],
+  evening:[["With you", "At this time, your time, you get one text listing each driver’s day: when they checked in, their routes, truck, mileage and fuel, and anything to look at. Reply OK to put it all in. If you haven’t by 8 the next morning, you get one reminder."],
+    ["In the app", "Until your OK, each day waits on Today, where you can press Change or OK, put it in. A day a driver changes after your OK waits for your OK again."]],
+  fuelMax:[["In the app", "A fuel receipt over this total is marked in your evening text and on Today, so you can check it before your OK. Nothing changes for the driver."]]
+};
+function txInfoBtn(k, name){ return '<button type="button" class="tx-i" data-act="tx-info" aria-expanded="false" aria-controls="txInfo_'+k+'" aria-label="'+esc("How “"+name+"” works")+'">'+ic("info")+'</button>'; }
+function txInfoBub(k){ return '<div class="tx-bub" id="txInfo_'+k+'" hidden>'+(TX_INFO[k]||[]).map(([h, t])=>'<p><b>'+esc(h)+':</b> '+esc(t)+'</p>').join("")+'</div>'; }
+/* one open at a time, its point under its icon; closed by its icon again, a tap anywhere else, or Escape */
+function txInfoClose(back){ document.querySelectorAll(".tx-bub:not([hidden])").forEach(b=>{ b.hidden=true; const btn=document.querySelector('[aria-controls="'+b.id+'"]'); if(btn){ btn.setAttribute("aria-expanded", "false"); if(back) btn.focus(); } }); }
+function txInfoOpen(btn){
+  const b=document.getElementById(btn.getAttribute("aria-controls")||""); if(!b) return;
+  const was=!b.hidden; txInfoClose(false); if(was) return;
+  b.hidden=false; btn.setAttribute("aria-expanded", "true");
+  const br=b.getBoundingClientRect(), r=btn.getBoundingClientRect(); b.style.setProperty("--caret", Math.max(8, Math.min(br.width-22, r.left+r.width/2-br.left-7))+"px");
+}
+document.addEventListener("click", ev=>{ const t=ev.target; if(!(t instanceof Element) || t.closest(".tx-bub") || t.closest('[data-act="tx-info"]')) return; txInfoClose(false); }, true);
+document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && document.querySelector(".tx-bub:not([hidden])")){ ev.stopPropagation(); txInfoClose(true); } }, true);
+/* (the owner, 2026-12-16: "fold every box here under one line. Click it to expand and edit the message inside") each text one line: its
+   name, Changed when it isn't the original, its "how it works" icon beside the name; a tap anywhere on the line opens it and again folds it.
+   One opened stays open while the app is open, when the page is drawn again */
+var TXOPEN=new Set();
+function txFold(k, name, changed, inner){
+  const open=TXOPEN.has(k);
+  return '<li class="tx-f'+(open ? ' open' : '')+'"><div class="tx-fh" data-act="tx-fold" data-v="'+k+'"><button type="button" class="tx-tg" data-act="tx-fold" data-v="'+k+'" aria-expanded="'+open+'" aria-controls="txF_'+k+'">'+ic("chevD", "set-ch")
+    +'<span class="tx-nm">'+esc(name)+'</span>'+(changed ? '<span class="fs-own">Changed</span>' : '')+'</button>'+txInfoBtn(k, name)+'</div>'+txInfoBub(k)
+    +'<div class="tx-fb" id="txF_'+k+'"'+(open ? '' : ' hidden')+'>'+inner+'</div></li>';
+}
+function txFoldTo(k, open){
+  const btn=document.querySelector('.tx-tg[aria-controls="txF_'+k+'"]'), b=document.getElementById("txF_"+k); if(!btn || !b) return;
+  b.hidden=!open; btn.setAttribute("aria-expanded", String(open)); const li=btn.closest(".tx-f"); if(li) li.classList.toggle("open", open);
+  if(open){ TXOPEN.add(k); b.querySelectorAll("textarea[data-tx-msg]").forEach(txGrow); } else TXOPEN.delete(k);
+}
+/* a text saved or put back: its line's Changed and its Put back the original follow, without drawing the page again */
+function txOwnMark(k){
+  const C=txCfg(), own=!!String(C.own[k]||"").trim() && String(C.own[k]).trim()!==TX_DEF[k], btn=document.querySelector('.tx-tg[aria-controls="txF_'+k+'"]'), note=document.querySelector("#txF_"+k+" .tx-note");
+  if(btn){ const t=btn.querySelector(".fs-own"); if(own && !t) btn.insertAdjacentHTML("beforeend", '<span class="fs-own">Changed</span>'); else if(!own && t) t.remove(); }
+  if(note){ const r=note.querySelector('[data-act="tx-msg-reset"]'); if(own && !r) note.insertAdjacentHTML("beforeend", ' <button type="button" class="hlink" data-act="tx-msg-reset" data-v="'+k+'">Put back the original</button>'); else if(!own && r) r.remove(); }
+}
+/* a text's box as tall as its words (a phone's narrow box cut them off), once it's on screen */
+function txGrow(el){ if(!el || !el.offsetParent) return; el.style.height="auto"; el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+"px"; }
 const TX_MUST={morning:["PICTURE", "NUMBER", "NEED FUEL", "NOT WORKING"], morningAsk:["{Truck Line}", "PICTURE", "NUMBER", "NEED FUEL", "NOT WORKING"], reminder:["{Missing}", "NOT WORKING"],
   fuel:["PICTURE"], notWorking:["WORKING"], truckUnknown:["CONFIRM", "TRUCK"]};
 var TXD=new Map(), TXS={}, txTimer=null, txTidied=false;
@@ -17318,16 +17423,16 @@ function txSetBody(){
     +'<p class="fhelp">Off: nothing is texted, and anything a driver texts is kept for you to see. Each driver also has their own switch on their page.</p>'
     +'<label class="fld" for="txNum"><span class="fl">Your texting number</span><input id="txNum" class="inp" type="tel" inputmode="tel" maxlength="20" data-tx-set="number" value="'+esc(n)+'" placeholder="(877) 555-0100"></label>'
     +'<label class="fld" for="txOwn"><span class="fl">Your phone, for alerts and the evening text</span><input id="txOwn" class="inp" type="tel" inputmode="tel" maxlength="20" data-tx-set="owner" value="'+esc(C.owner ? fmtPhone(C.owner) : "")+'"><span class="fhelp">'+esc("Text JOIN from it to "+(n || "your texting number")+" once, to get them.")+'</span></label>'
-    +'<div class="tx-row"><label class="fld" for="txEve"><span class="fl">Evening text at</span><input id="txEve" class="inp" type="time" data-tx-set="evening" value="'+esc(C.evening)+'"><span class="fhelp">'+esc("Your time ("+tzName(devTz())+")")+'</span></label>'
-    +'<label class="fld" for="txMax"><span class="fl">Fuel over this needs a look</span><span class="money"><input id="txMax" class="inp" inputmode="numeric" maxlength="4" data-tx-set="fuelMax" value="'+esc(String(C.fuelMax))+'"></span></label></div>'
+    +'<div class="fld"><div class="tx-wh"><label class="fl" for="txEve">Evening text at</label>'+txInfoBtn("evening", "Evening text")+'</div>'+txInfoBub("evening")+'<input id="txEve" class="inp tx-sm" type="time" data-tx-set="evening" value="'+esc(C.evening)+'"><span class="fhelp">'+esc("Your time ("+tzName(devTz())+")")+'</span></div>'
+    +'<div class="fld"><div class="tx-wh"><label class="fl" for="txMax">Fuel over this needs a look</label>'+txInfoBtn("fuelMax", "Fuel over this needs a look")+'</div>'+txInfoBub("fuelMax")+'<span class="money tx-sm"><input id="txMax" class="inp" inputmode="numeric" maxlength="4" data-tx-set="fuelMax" value="'+esc(String(C.fuelMax))+'"></span></div>'
     +'<h3 class="tx-h">Drivers</h3>'+(drivers.length ? '<ul class="tx-drv">'+drivers.map(d=>'<li><button type="button" class="hlink" data-open="driver:'+esc(d.id)+'">'+esc(d.name)+'</button><span>'+esc(who(d))+'</span></li>').join("")+'</ul>' : '<p class="fhelp">No working drivers yet.</p>')
     +(unk.length ? '<h3 class="tx-h">Numbers the app doesn’t know</h3><ul class="tx-drv">'+unk.map(([p, u])=>'<li><span>'+esc(fmtPhone(p))+'</span><span>'+esc((u.text ? "“"+u.text+"” · " : "")+fmtWhen(+u.at))+'</span></li>').join("")+'</ul><p class="fhelp">A driver texting from a new phone: put that number on their page, then they text JOIN.</p>' : '')
     +(fails.length ? '<h3 class="tx-h">Texts that couldn’t be sent</h3><ul class="tx-drv">'+fails.map(f=>'<li><span>'+esc(fmtPhone(f.to)+" · "+fmtWhen(+f.at))+'</span><span>'+esc(f.why || "Code "+f.code)+'</span></li>').join("")+'</ul>' : '')
-    +'<h3 class="tx-h">The words of each text</h3><p class="fhelp">Change any of these. Each must still say what to send back: the app checks before it saves. Words in {curly brackets} are filled in for each driver.</p>'
-    +TX_WORDS.map(([k, name, fills])=>'<div class="tx-w"><label class="ckl-l" for="txW_'+k+'">'+esc(name)+'</label><textarea id="txW_'+k+'" class="inp" rows="'+(/morning/.test(k) ? 7 : k==="reminder" ? 4 : 2)+'" maxlength="900" data-tx-msg="'+k+'">'+esc(C.msgs[k])+'</textarea>'
-      +'<p class="fhelp">'+esc(fills ? "Filled in: "+fills+"." : "")+(own(k) ? ' <button type="button" class="hlink" data-act="tx-msg-reset" data-v="'+k+'">Put back the original</button>' : '')+'</p></div>').join("")
+    +'<h3 class="tx-h">The words of each text</h3><p class="fhelp">Tap a text to see or change it. Each must still say what to send back: the app checks before it saves. {First Name}, {Company} and {Owner Phone} (your phone, above) are filled in for each driver.</p>'
+    +'<ul class="tx-list">'+TX_WORDS.map(([k, name])=>txFold(k, name, own(k), '<textarea id="txW_'+k+'" class="inp" rows="2" maxlength="900" data-tx-msg="'+k+'" aria-label="'+esc(name)+'">'+esc(C.msgs[k])+'</textarea>'
+      +'<p class="fhelp tx-note">'+esc(TX_EXTRA[k] ? "Also filled in: "+TX_EXTRA[k].map(x=>x[0]+", "+x[1]).join("; ")+"." : "")+(own(k) ? ' <button type="button" class="hlink" data-act="tx-msg-reset" data-v="'+k+'">Put back the original</button>' : '')+'</p>')).join("")+'</ul>'
     +'<h3 class="tx-h">These stay as they are</h3><p class="fhelp">The texting provider approved your number with these words.</p>'
-    +'<p class="tx-lock"><b>After JOIN:</b> '+esc(coFill(TX_DEF.join))+'</p><p class="tx-lock"><b>A number the app doesn’t know texts JOIN:</b> '+esc(coFill(TX_DEF.joinUnknown))+'</p>';
+    +'<ul class="tx-list">'+[["join", "After JOIN", TX_DEF.join], ["joinUnknown", "A number the app doesn’t know texts JOIN", TX_DEF.joinUnknown]].map(([k, name, t])=>txFold(k, name, false, '<p class="tx-lock">'+esc(coFill(t))+'</p>')).join("")+'</ul>';
   function coFill(t){ return t.replace(/\{Company\}/g, ()=>coName()||"Your company"); }
 }
 function txSetChange(el){
@@ -17340,8 +17445,19 @@ function txSetChange(el){
   toast(k==="on" ? (x.on ? "Driver texts are on. Drivers who signed up by text and have Check in by text get the morning text." : "Driver texts are off: nothing is texted.") : "Saved", {undo:()=>{ restore(before); txSoon(); }});
 }
 function txMsgChange(el, sure){
-  const k=el.dataset.txMsg, v=String(el.value||"").replace(/\r/g, "").trim(), x=settingOf("texting"), m=Object.assign({}, x.msgs||{});
+  const k=el.dataset.txMsg, x=settingOf("texting"), m=Object.assign({}, x.msgs||{}), fills=txFills(k), norm=w=>String(w).toLowerCase().replace(/[^a-z]/g, "");
+  /* a word in {curly brackets} written another way ({first name}) becomes the one the app fills in; one it doesn't fill in is asked about */
+  const v=String(el.value||"").replace(/\r/g, "").trim().replace(/\{([^{}]*)\}/g, (w, inner)=>fills.find(f=>norm(f)===norm(inner)) || w);
   if(!v){ el.value=txCfg().msgs[k]; return; }
+  const bad=[...new Set((v.match(/\{[^{}]*\}/g)||[]).filter(w=>fills.indexOf(w)<0))];
+  if(bad.length){
+    let fixing=false;
+    dialog({title:(bad.length===1 ? bad[0]+" isn’t" : niceList(bad)+" aren’t")+" filled in", ok:"Change it", cancel:"Keep the old words", kind:"tx-fill",
+      body:'<p>'+esc("Drivers would see "+(bad.length===1 ? "it" : "them")+" just as typed. This text fills in "+niceList(fills)+".")+'</p>',
+      onOk:()=>{ fixing=true; return ()=>{ el.focus(); }; }, onClose:()=>{ if(!fixing){ el.value=txCfg().msgs[k]; txGrow(el); } }});
+    return;
+  }
+  if(el.value!==v){ el.value=v; txGrow(el); }
   const lost=(TX_MUST[k]||[]).filter(w=>v.indexOf(w)<0);
   if(lost.length && !sure){
     let kept=false;
@@ -17349,8 +17465,8 @@ function txMsgChange(el, sure){
       onOk:()=>{ kept=true; return ()=>txMsgChange(el, true); }, onClose:()=>{ if(!kept) el.value=txCfg().msgs[k]; }});
     return;
   }
-  const before=snap(); m[k]=v===TX_DEF[k] ? "" : v; x.msgs=m; touch(x); save(); txSoon();
-  toast("Saved: “"+(TX_WORDS.find(w=>w[0]===k)||[0, k])[1]+"”", {undo:()=>{ restore(before); txSoon(); }});
+  const before=snap(); m[k]=v===TX_DEF[k] ? "" : v; x.msgs=m; touch(x); save(); txSoon(); txOwnMark(k);
+  toast("Saved: “"+(TX_WORDS.find(w=>w[0]===k)||[0, k])[1]+"”", {undo:()=>{ restore(before); txSoon(); txOwnMark(k); }});
 }
 function txAct(a, el){
   const v=el.dataset.v;
@@ -17361,7 +17477,10 @@ function txAct(a, el){
     txShowPics((c.shots||[]).map(f=>({fid:f, what:"Route screenshot"})).concat((c.review||[]).map(f=>({fid:f, what:"To look at"}))), "Pictures from "+(d ? d.name : "the driver")+", "+fmtDay(c.day, {month:"short", day:"numeric"}), d, c.day); return; }
   if(a==="tx-log"){ const d=byId("driver", v); if(d) txLog(d); return; }
   if(a==="tx-msg-reset"){ const x=settingOf("texting"), before=snap(), m=Object.assign({}, x.msgs||{}); m[v]=""; x.msgs=m; touch(x); save(); txSoon();
-    const ta=$("#txW_"+v); if(ta) ta.value=TX_DEF[v]; el.remove(); toast("Put back the original", {undo:()=>{ restore(before); txSoon(); if(ta) ta.value=txCfg().msgs[v]; }}); return; }
+    const ta=$("#txW_"+v); if(ta){ ta.value=TX_DEF[v]; txGrow(ta); } txOwnMark(v);
+    toast("Put back the original", {undo:()=>{ restore(before); txSoon(); const t2=$("#txW_"+v); if(t2){ t2.value=txCfg().msgs[v]; txGrow(t2); } txOwnMark(v); }}); return; }
+  if(a==="tx-fold"){ const b=document.getElementById("txF_"+v); if(b) txFoldTo(v, b.hidden); return; }
+  if(a==="tx-info"){ txInfoOpen(el); return; }
   if(a==="tx-set"){ nbClose(); if(setFolded("setTx")){ delete S.ui.setFold.setTx; saveView(); } go("settings"); return; }
 }
 
