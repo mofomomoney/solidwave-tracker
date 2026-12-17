@@ -666,6 +666,9 @@ body.oa-on{background:var(--surface)}
 .oa-sts{margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--text-dim)}
 .oa-sta{flex:none;display:flex;align-items:center;gap:12px}
 .oa-setai{margin-top:14px}
+/* (2026-12-17) a card's names and numbers close to others, and the switch to say they were checked */
+.oa-close{margin:2px 0 12px}
+.oa-cll{margin:6px 0 8px;padding-left:26px;font-size:15px;line-height:1.45}
 .gs-oa{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:10px 0 14px}
 .gs-oa span{font-size:15px;color:var(--text-dim)}
 @media (max-width:560px){ .oa-step{flex-wrap:wrap} .oa-sta{width:100%;padding-left:42px} }
@@ -4694,6 +4697,13 @@ html .tx-i > svg.i{color:inherit}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.82.1",
+    "date": "2026-12-17",
+    "notes": [
+      "Ops Assistant reads a list of drivers, stores or trucks attached as a CSV (a spreadsheet saved as CSV), leaving out any columns of Social Security, birth date, license or bank numbers first. One card can connect many at once, in whatever order they went in: drivers to trucks or stores, stores to the contractor that pays for them, trucks to the contractor that takes their rent out. A driver who's already in the app isn't added again. Nothing goes in until you approve its card, and when a name or number is close to another, Ops Assistant asks: the card lists it, and goes in only once you turn on I checked these."
+    ]
+  },
   {
     "version": "1.82.0",
     "date": "2026-12-17",
@@ -21205,7 +21215,7 @@ function oaFileByName(n){
    line; never a license number or a birth date ---- */
 async function oaReadFile(file){
   const name=file.name||"file", ext=(name.match(/\.([a-z0-9]{1,6})$/i)||[0, ""])[1].toLowerCase(), r={what:"document", label:"", say:"", data:{}};
-  const pdf=ext==="pdf" || file.type==="application/pdf", csv=ext==="csv" || ext==="txt" || /csv|text\/plain/i.test(file.type||""), img=/^image\//.test(file.type||"") || /^(jpe?g|png|heic|heif|webp|gif)$/.test(ext);
+  const pdf=ext==="pdf" || file.type==="application/pdf", csv=ext==="csv" || ext==="tsv" || ext==="txt" || /csv|tab-separated|text\/plain/i.test(file.type||""), img=/^image\//.test(file.type||"") || /^(jpe?g|png|heic|heif|webp|gif)$/.test(ext);
   const q="“"+name+"” ("+fmtSize(file.size||0)+")";
   try{
     if(csv){
@@ -21215,7 +21225,12 @@ async function oaReadFile(file){
       if(ls.length){ const have=new Set(bankAllLines().map(l=>l.k)), ds=ls.map(l=>l.date).sort(), nw=ls.filter(l=>!have.has(l.k)).length;
         r.what="bank"; r.label="Bank activity"; r.data={n:ls.length, fresh:nw, from:ds[0], to:ds[ds.length-1]};
         r.say=q+": the bank’s activity file, "+plural(ls.length, "line")+" from "+oaD(ds[0])+" to "+oaD(ds[ds.length-1])+", "+nw+" of them not in the app yet."; return r; }
-      r.label="Text file"; r.say=q+": a file of text the app doesn’t read itself."; return r;
+      /* (2026-12-17, the owner: "Let's say there's a csv or something with all the drivers listed?") any other list: its words go to
+         Claude, with the columns of Social Security, birth date, license and bank numbers left out first */
+      const words=oaCsvSafe(text), n=words.split("\n").filter(l=>l.trim()).length;
+      if(words.replace(/\s+/g, "").length>10){ r.label=/\.(csv|tsv)$/i.test(name) ? "Spreadsheet (CSV)" : "Text file"; r.text=words.slice(0, 60000);
+        r.say=q+": "+(r.label==="Text file" ? "a text file" : "a spreadsheet saved as CSV")+", "+plural(n, "line")+(words.length>60000 ? " (the first 60,000 letters)" : "")+". Its words are below."; return r; }
+      r.label="Text file"; r.say=q+": an empty file."; return r;
     }
     if(pdf){
       const text=await pdfText(file), m=readRemit(text, name), st=readStatement(text, name);
@@ -21316,6 +21331,17 @@ function oaRedact(s){
     .replace(/\b[A-Z]{0,3}\d[\d -]{5,}\d\b/gi, "[number]")
     .replace(/\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][A-Za-z.'-]*\s+){1,4}(?:ST|STREET|AVE|AVENUE|RD|ROAD|DR|DRIVE|LN|LANE|BLVD|CT|COURT|WAY|PL|PLACE|HWY|PKWY|CIR|TER|TRL)\b\.?/gi, "[address]")
     .replace(/\u0000(\d+)\u0000/g, (m, i)=>keep[+i]);
+}
+/* (2026-12-17) a list's words for Claude: a column whose heading says Social Security, birth date, license number, or bank or account
+   number is left out on every row; then the app's own hiding of private numbers (oaRedact) over the rest. Phones and emails stay */
+const OA_PRIV_COL=/\bssn\b|social|birth|\bdob\b|d\.o\.b|\bbank\b|account|\bacct\b|routing|\biban\b/i, OA_LIC_COL=/licen[cs]e|\bcdl\b|\bdl\b/i, OA_LIC_OK=/exp|class|state|type|endorse|status|date/i;
+function oaCsvSafe(text){
+  const lines=String(text||"").replace(/\r\n?/g, "\n").split("\n"), hi=lines.findIndex(l=>l.trim()); if(hi<0) return "";
+  const h0=lines[hi], sep=h0.split("\t").length>h0.split(",").length ? "\t" : ",";
+  const cells=l=>{ const out=[]; let cur="", q=false; for(let i=0; i<l.length; i++){ const ch=l[i]; if(q){ if(ch==='"'){ if(l[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=ch; } else if(ch==='"') q=true; else if(ch===sep){ out.push(cur); cur=""; } else cur+=ch; } out.push(cur); return out; };
+  const bad=new Set(cells(h0).map((x, i)=>OA_PRIV_COL.test(x) || (OA_LIC_COL.test(x) && !OA_LIC_OK.test(x)) ? i : -1).filter(i=>i>=0));
+  const put=x=>/[",\t]/.test(x) ? '"'+x.replace(/"/g, '""')+'"' : x;
+  return oaRedact(lines.map((l, i)=>i<=hi || !l.trim() || !bad.size ? l : cells(l).map((x, j)=>bad.has(j) && String(x).trim() ? "[left out]" : put(x)).join(sep)).join("\n"));
 }
 function oaWhoIn(text){
   const U=" "+String(text||"").toUpperCase().replace(/[^A-Z]+/g, " ")+" ";
@@ -21603,13 +21629,13 @@ const OA_PAGE_TOOLS={
     if(!raw.length) return {error:a.work==="pay_driver" && !payPlan() ? "No payday is set yet (Operations › Driver pay), so the app can’t tell who’s owed. Ask the owner to set it there." : "Nothing to do: no one has pay still to give for that payday."};
     if(W.one && raw.length>1) return {error:"One at a time for this: a card for each."};
     if(raw.length>100) return {error:"100 rows at most on one card: split it."};
-    const rows=raw.map(r=>W.norm(r)), Wd=oaOwnerWords(), guess=[];
+    const rows=raw.map(r=>W.norm(r)), Wd=oaOwnerWords(), guess=[], close=oaCloseOf(a.work, raw, rows);
     rows.forEach((v, i)=>W.f.forEach(fd=>{ const k=fd[0], src=raw[i][k]; if(["money","date","text","time","num","tel"].indexOf(fd[2])<0 || src==null || String(src).trim()==="" || v[k]==="" || v[k]==null) return;
       if(fd[2]==="date" && oaDaySaid(Wd, v[k])) return; if(fd[2]==="num" && String(v[k])==="1") return; if(!oaSaid(Wd, "work", [k, "", fd[1], fd[2]==="money" || fd[2]==="date" || fd[2]==="tel" ? fd[2] : "text"], v[k])) guess.push("r"+i+"."+k); }));
     if(W.guess) rows.forEach((v, i)=>W.guess(raw[i], v).forEach(k=>{ if(guess.indexOf("r"+i+"."+k)<0) guess.push("r"+i+"."+k); }));
     const errs=rows.map((v, i)=>{ const e=W.check(v); return e ? (i+1)+". "+W.who(v)+": "+e : ""; }).filter(Boolean);
-    const act=oaMakeAct("work", {title:rows.length===1 ? W.t+": "+W.who(rows[0]) : W.t+" · "+plural(rows.length, "row"), why:String(a.why||"").slice(0, 140), vals:{work:a.work, rows:rows}, guess:guess, then:oaThen(a)});
-    return Object.assign({shown:true, card:act.id, rows:rows.length, note:OA_SHOWN}, errs.length ? {rows_with_problems:errs.slice(0, 20), about_that:"The card shows these for the owner to fix or leave out."} : {},
+    const act=oaMakeAct("work", {title:rows.length===1 ? W.t+": "+W.who(rows[0]) : W.t+" · "+plural(rows.length, "row"), why:String(a.why||"").slice(0, 140), vals:{work:a.work, rows:rows}, guess:guess, close:close, then:oaThen(a)});
+    return Object.assign({shown:true, card:act.id, rows:rows.length, note:OA_SHOWN}, errs.length ? {rows_with_problems:errs.slice(0, 20), about_that:"The card shows these for the owner to fix or leave out."} : {}, close.length ? {close_to_check:close.slice(0, 20), about_close:OA_CLOSE_SAY} : {},
       guess.length ? {marked_to_check:guess.length+" boxes you filled in that aren't in the owner's words"} : {});
   },
   propose_change(a){
@@ -21617,8 +21643,8 @@ const OA_PAGE_TOOLS={
     if(!F) return {error:"Say store, driver, truck, trailer, cost, contractor or company."};
     if(t==="cost" && op==="change") return {error:"A cost that's in already is changed on Financials › Costs."};
     /* (2026-12-17) a contractor already in: what's given changes it */
-    let e=null; if(t==="contractor" && op==="add"){ e=oaContractorOf(String((a.fields && a.fields.name) || "")); if(e) op="change"; }
-    if(op==="change" && !e){ e=oaRecOf(t, t==="contractor" ? (a.id || (a.fields && a.fields.name)) : a.id); if(!e) return {error:t==="contractor" ? "No contractor is called “"+(a.id||"")+"”: give its name as the company_terms lookup has it." : "No "+t+" has the id “"+(a.id||"")+"”: find it with find_records first."}; }
+    let e=null; if(t==="contractor" && op==="add"){ e=oaContractorOf(String((a.fields && a.fields.name) || ""), true); if(e) op="change"; }
+    if(op==="change" && !e){ e=oaRecOf(t, t==="contractor" ? (a.id || (a.fields && a.fields.name)) : a.id); if(!e) return {error:t==="contractor" ? "No contractor is called “"+(a.id||"")+"”"+(oaCoNear(String(a.id||"")).length ? ": close to "+orList(oaCoNear(String(a.id||"")))+". Ask the owner which they mean." : ": give its name as the company_terms lookup has it.") : "No "+t+" has the id “"+(a.id||"")+"”: find it with find_records first."}; }
     const raw=a.fields && typeof a.fields==="object" ? a.fields : {}, vals={}, skip=[];
     Object.keys(raw).forEach(k=>{ const fd=oaRecField(t, k); if(!fd){ skip.push(k); return; } const v=oaRecVal(t, fd, raw[k]); if(v==="" && String(raw[k]==null ? "" : raw[k]).trim()){ skip.push(k+" (the app has no “"+String(raw[k]).slice(0, 40)+"”)"); return; } vals[fd[0]]=v; });
     if(t==="cost" && !vals.paidWith) vals.paidWith="Company card";
@@ -21636,8 +21662,9 @@ const OA_PAGE_TOOLS={
     const was={}; if(e) changed.forEach(k=>{ was[k]=oaRecShow(t, F.find(f=>f[0]===k), oaRecGet(t, e, k)); });
     const miss=op==="add" ? F.filter(f=>(f[4]||{}).req && !vals[f[0]]).map(f=>f[2]) : [];
     const W=oaOwnerWords(), guess=Object.keys(raw).map(k=>oaRecField(t, k)).filter(fd=>fd && vals[fd[0]]!=null && !oaSaid(W, t, fd, vals[fd[0]])).map(fd=>fd[0]).concat(leftGuess ? ["left"] : []);
-    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? (e.id || e.name || "") : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was, guess:guess, then:oaThen(a)});
-    return Object.assign({shown:true, card:act.id, note:OA_SHOWN}, skip.length ? {not_used:skip} : {}, miss.length ? {still_needed:miss, about_that:"The card asks the owner for these: don't guess them."} : {},
+    const close=oaCloseRec(t, op, raw, vals);
+    const act=oaMakeAct(t==="cost" ? "cost" : "rec", {type:t, op:op, rid:e ? (e.id || e.name || "") : "", title:oaRecTitle(t, op, e, vals), why:String(a.why||"").slice(0, 140), vals:vals, was:was, guess:guess, close:close, then:oaThen(a)});
+    return Object.assign({shown:true, card:act.id, note:OA_SHOWN}, close.length ? {close_to_check:close, about_close:OA_CLOSE_SAY} : {}, skip.length ? {not_used:skip} : {}, miss.length ? {still_needed:miss, about_that:"The card asks the owner for these: don't guess them."} : {},
       guess.length ? {marked_to_check:guess.map(k=>(F.find(f=>f[0]===k)||[0, 0, k])[2]), why_marked:"they aren't in what the owner wrote in this conversation"} : {});
   },
   propose_email(a){
@@ -21732,7 +21759,7 @@ const OA_HOLD=[["0","None"],["1","1 week"],["2","2 weeks"],["3","3 weeks"],["4",
 /* the ones a new one's card shows even when not given */
 const OA_REC_SHOW={store:["num","state","city","retailer","payer","rate"], driver:["name","phone","storeId","stage","pay.basis","pay.rate"], truck:["unit","config","vendor","cost.monthly","cost.per"], trailer:["num","kind","vendor","rent","rentPer","truckId"], cost:["amount","type","date","goes","paidTo","paidWith","note"], company:["name","legal","phone","email","states"], contractor:["name","rate","payDay","lag","every","fee","escrow","deducts"]};
 function oaRecField(t, k){ const n=oaNorm(k).replace(/ /g, "_"); return (OA_REC[t]||[]).find(f=>f[0]===k || f[1].split(" ").indexOf(n)>=0) || null; }
-function oaRecOf(t, id){ if(t==="company") return {id:"company"}; if(t==="contractor") return oaContractorOf(id); const x=String(id||"").replace(/^(store|driver|truck|trailer):/, ""); return !x ? null : t==="store" ? storeById(x) : t==="trailer" ? S.trailers.find(y=>y.id===x)||null : t==="driver" || t==="truck" ? byId(t, x) : null; }
+function oaRecOf(t, id){ if(t==="company") return {id:"company"}; if(t==="contractor") return oaContractorOf(id, true); const x=String(id||"").replace(/^(store|driver|truck|trailer):/, ""); return !x ? null : t==="store" ? storeById(x) : t==="trailer" ? S.trailers.find(y=>y.id===x)||null : t==="driver" || t==="truck" ? byId(t, x) : null; }
 function oaRecGet(t, e, k){
   if(t==="company"){ const c=setting("company")||{}; return k==="legal" ? String((setting("invoice")||{}).company||"") : String(c[k]==null ? "" : c[k]); }
   if(t==="contractor") return oaContractorGet(e, k);
@@ -21782,6 +21809,74 @@ function oaRecTitle(t, op, e, v){
   const nm=t==="store" ? (v.num ? "store #"+v.num : e ? "store #"+e.num : "a store") : t==="driver" ? (v.name || (e && e.name) || "a driver") : t==="truck" ? (v.unit ? "truck "+v.unit : e ? title("truck", e) : "a truck") : t==="trailer" ? (v.num ? "trailer "+v.num : e ? trailerTitle(e) : "a trailer") : "";
   if(t==="cost") return "Add a cost"+(v.type ? ": "+costLabel(v.type) : "")+(num(v.amount) ? " "+oaM(v.amount) : "");
   return (op==="add" ? "Add " : "Change ")+nm;
+}
+/* ---------- (2026-12-17, the owner: "Make sure there's always human confirmation and if any names or numbers are close to one another
+   to always ask") two names or numbers that could be one but aren't the same: a letter or two off, two letters swapped, a first name alone,
+   the same words in another order, a number a digit off. Ops Assistant never picks one: what only partly fits is left for the owner to
+   pick, the card lists what's close, and it goes in only once the owner says they checked them ---------- */
+const orList=a=>a.length<2 ? a.join("") : a.slice(0, -1).join(", ")+" or "+a[a.length-1];
+const OA_CLOSE_SAY="Ask the owner about each of these before going on: the card won’t go in until they say they checked them.";
+function oaEdits(a, b){
+  const m=a.length, n=b.length; if(Math.abs(m-n)>2) return 3; const d=[]; for(let i=0; i<=m; i++) d[i]=[i]; for(let j=1; j<=n; j++) d[0][j]=j;
+  for(let i=1; i<=m; i++) for(let j=1; j<=n; j++){ d[i][j]=Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1] ? 0 : 1)); if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j], d[i-2][j-2]+1); }
+  return d[m][n];
+}
+function oaClose(a, b, isNum){
+  const x=oaNorm(a), y=oaNorm(b); if(!x || !y || x===y) return false;
+  const p=x.replace(/ /g, ""), q=y.replace(/ /g, ""); if(p===q) return false;
+  if(isNum) return Math.min(p.length, q.length)>=2 && oaEdits(p, q)<=1;
+  const wx=x.split(" "), wy=y.split(" ");
+  if(wx.length!==wy.length && (wx.every(w=>wy.indexOf(w)>=0) || wy.every(w=>wx.indexOf(w)>=0))) return true;
+  if(wx.slice().sort().join(" ")===wy.slice().sort().join(" ")) return true;
+  return oaEdits(p, q)<=(Math.min(p.length, q.length)>=8 ? 2 : 1);
+}
+/* a contractor a name could be: the same one written another way (sameCo), or close */
+function oaCoNear(s){ return payerNames().filter(x=>payerKey(x[1])!==payerKey(s) && (sameCo(x[1], s) || oaClose(x[1], s))).map(x=>x[1]); }
+/* what's in the app already that a new one is close to */
+function oaNearRecs(t, v){
+  const s=k=>String(v[k]==null ? "" : v[k]).trim(), out=[];
+  if(t==="driver" && s("name")) S.drivers.filter(x=>!isClosed(x) && oaClose(x.name, s("name"))).forEach(x=>out.push("“"+s("name")+"” is close to "+x.name+", already in the app."));
+  if(t==="store" && s("num")){ const no=s("num").replace(/^#/, ""); S.stores.filter(x=>oaClose(x.num, no, true)).forEach(x=>out.push("Store #"+no+" is close to "+storeName(x)+", already in the app.")); }
+  if(t==="truck" && s("unit")) S.trucks.filter(x=>!isClosed(x) && oaClose(x.unit, s("unit"), true)).forEach(x=>out.push("Truck "+s("unit").toUpperCase()+" is close to "+title("truck", x)+", already in the app."));
+  if(t==="contractor" && s("name")) oaCoNear(s("name")).forEach(n=>out.push("“"+s("name")+"” is close to "+n+", already in the app."));
+  if(t==="store" && s("payer")) oaCoNear(s("payer")).forEach(n=>out.push("Paid by “"+s("payer")+"” is close to "+n+", already in the app."));
+  return out;
+}
+/* a name or number Claude gave for a record already in: one that only partly fits isn't picked; one that isn't in, said with what it's close to */
+function oaRefClose(kind, raw, got){
+  const q=String(raw==null ? "" : raw).trim(); if(!q) return {got:got, say:""};
+  if(kind==="driver"){ const d=got ? byId("driver", got) : null; if(d && (d.id===q.replace(/^driver:/, "") || oaNorm(d.name)===oaNorm(q))) return {got:got, say:""};
+    const m=S.drivers.filter(x=>!isClosed(x) && (oaClose(x.name, q) || oaHit(q, x.name))).map(x=>x.name); return {got:"", say:m.length ? "“"+q+"” could be "+orList(m.slice(0, 4))+": pick who it is." : d ? "“"+q+"” isn’t a driver in the app as written: pick who it is." : ""}; }
+  if(kind==="applicant"){ const x=got ? S.applicants.find(y=>y.id===got) : null; if(!x || x.id===q || oaNorm(x.name)===oaNorm(q)) return {got:got, say:""}; return {got:"", say:"“"+q+"” could be "+x.name+": pick who it is."}; }
+  if(got) return {got:got, say:""};
+  if(kind==="store"){ const m=S.stores.filter(x=>oaClose(x.num, q.replace(/^(store:)?#?/, ""), true)).map(storeName); return {got:"", say:m.length ? "Store “"+q+"” isn’t in the app as written: close to "+orList(m.slice(0, 4))+"." : ""}; }
+  if(kind==="truck"){ const m=S.trucks.filter(x=>!isClosed(x) && oaClose(x.unit, q, true)).map(x=>title("truck", x)); return {got:"", say:m.length ? "Truck “"+q+"” isn’t in the app as written: close to "+orList(m.slice(0, 4))+"." : ""}; }
+  return {got:got, say:""};
+}
+/* a work card's rows: each record named that only partly fits, a new one close to one in the app, and new ones close to each other */
+function oaCloseOf(work, raw, rows){
+  const W=OA_WORK[work], out=[], add=s=>{ if(s && out.indexOf(s)<0) out.push(s); }; if(!W) return out;
+  const refs={driver:"driver", store:"store", truck:"truck", applicant:"applicant"};
+  rows.forEach((v, i)=>W.f.forEach(fd=>{ const k=fd[0], r=(raw[i]||{})[k];
+    if(refs[k] && (fd[2]===k || fd[2]==="select")){ const c=oaRefClose(refs[k], r, v[k]); v[k]=c.got; add(c.say); return; }
+    if(k==="contractor" || k==="company"){ const q=String(r==null ? "" : r).trim(), cur=String(v[k]||"").trim(); if(!q || /^(none|no ?one|nobody)$/i.test(q)) return;
+      if(cur && payerKey(cur)===payerKey(q)) return; const near=cur && !payerNames().some(x=>payerKey(x[1])===payerKey(q)) ? [cur] : oaCoNear(q);
+      if(near.length || (cur && payerKey(cur)!==payerKey(q))){ v[k]=""; add("“"+q+"” could be "+orList((near.length ? near : [cur]).slice(0, 4))+": pick which."); } } }));
+  const t=work==="add_stores" ? "store" : work==="add_drivers" ? "driver" : work==="add_trucks" ? "truck" : "";
+  if(t){ rows.forEach(v=>oaNearRecs(t, v).forEach(add));
+    /* a store, truck or driver a new one is with, not in the app as written */
+    const m={storeId:"store", truckId:"truck", driverId:"driver"}; rows.forEach((v, i)=>Object.keys(raw[i]||{}).forEach(rk=>{ const fd=oaRecField(t, rk); if(!fd || !m[fd[0]] || v[fd[0]]) return; add(oaRefClose(m[fd[0]], raw[i][rk], "").say); }));
+    const key=t==="store" ? "num" : t==="driver" ? "name" : "unit", val=v=>String(v[key]==null ? "" : v[key]).trim().replace(t==="store" ? /^#/ : /^$/, ""), both=new Set();
+    rows.forEach((a, i)=>rows.forEach((b, j)=>{ if(j>i && val(a) && val(b) && oaClose(val(a), val(b), t!=="driver")){ both.add(val(a)); both.add(val(b)); } }));
+    if(both.size) add("Close to each other on this card: "+niceList([...both].map(x=>t==="store" ? "#"+x : t==="truck" ? x.toUpperCase() : x))+"."); }
+  return out.slice(0, 30);
+}
+/* a record card: a new one close to one in the app; a record it names that isn't in as written */
+function oaCloseRec(t, op, raw, vals){
+  const out=op==="add" ? oaNearRecs(t, vals) : [], ks={storeId:"store", truckId:"truck", driverId:"driver"};
+  Object.keys(raw||{}).forEach(k=>{ const fd=oaRecField(t, k); if(!fd || !ks[fd[0]] || vals[fd[0]]) return; const c=oaRefClose(ks[fd[0]], raw[k], ""); if(c.say && out.indexOf(c.say)<0) out.push(c.say); });
+  if(op==="change" && t==="store" && vals.payer) oaCoNear(vals.payer).forEach(n=>out.push("Paid by “"+vals.payer+"” is close to "+n+", already in the app."));
+  return out.slice(0, 30);
 }
 function oaActIcon(a){ return a.kind==="work" ? ((OA_WORK[a.vals.work]||{}).icon||"check") : a.kind==="email" ? "mail" : a.kind==="cost" ? "dollar" : a.kind==="file" ? ({statement:"dollar", tolls:"truck", bank:"dollar", applicants:"driver", receipt:"dollar"}[a.vals.as]||"docs") : a.op==="change" ? "edit" : ({store:"store", driver:"driver", truck:"truck", trailer:"trailer", contractor:"dollar"}[a.type]||"plus"); }
 
@@ -21857,6 +21952,7 @@ function oaFormVals(f){
   return v;
 }
 async function oaApply(a, v){
+  if((a.close||[]).length && v.closeok!==true) return {err:"Some names or numbers are close to others. Check them, then turn on “I checked these”.", field:"closeok"};
   if(a.kind==="rec") return oaApplyRec(a, v);
   if(a.kind==="cost") return oaApplyCost(v, null);
   if(a.kind==="email") return oaApplyEmail(a, v);
@@ -22211,7 +22307,10 @@ function oaAddWork(t, label, icon, page){
     check:v=>{ const s=k=>String(v[k]==null ? "" : v[k]).trim();
       if(t==="store"){ const no=s("num").replace(/^#/, ""); if(!no) return "Put in the store’s number."; if(!s("city")) return "Put in its city."; if(!s("state")) return "Pick its state.";
         if(S.stores.some(x=>String(x.num).toLowerCase()===no.toLowerCase() && x.state===s("state"))) return "Store #"+no+" in "+s("state")+" is already here."; }
-      if(t==="driver"){ if(!s("name")) return "Put in their name."; if(s("phone") && phoneProblem(s("phone"))) return phoneProblem(s("phone")); if(s("email") && !MAIL_RE.test(s("email"))) return "“"+s("email")+"” isn’t an email address."; }
+      if(t==="driver"){ if(!s("name")) return "Put in their name."; if(s("phone") && phoneProblem(s("phone"))) return phoneProblem(s("phone")); if(s("email") && !MAIL_RE.test(s("email"))) return "“"+s("email")+"” isn’t an email address.";
+        /* (2026-12-17) someone already in the app (the same name, or the same phone) isn't added twice */
+        const ph=phoneDigits(s("phone")), same=S.drivers.find(x=>!isClosed(x) && (oaNorm(x.name)===oaNorm(s("name")) || (ph.length===10 && phoneDigits(x.phone)===ph)));
+        if(same) return same.name+" is already in the app"+(oaNorm(same.name)!==oaNorm(s("name")) ? " with that phone" : "")+". Untick this row, or tell them apart by name."; }
       if(t==="truck"){ const u=s("unit").toUpperCase(); if(!u) return "Put in its unit number."; if(S.trucks.some(x=>String(x.unit||"").trim().toUpperCase()===u)) return "Truck "+u+" is already here."; }
       return ""; },
     run:v=>{ const r=oaApplyRec({type:t, op:"add", vals:v}, v); if(r.err) throw new Error(r.err); return r.text; }};
@@ -22220,6 +22319,36 @@ Object.assign(OA_WORK, {
   add_stores:oaAddWork("store", "Add stores", "store", "routes"),
   add_drivers:oaAddWork("driver", "Add drivers", "driver", "drivers"),
   add_trucks:oaAddWork("truck", "Add trucks", "truck", "trucks"),
+  /* (2026-12-17, the owner: "for this store and its drivers I want to quick add them to trucks i just added", "No matter what the order
+     ... can I always ask it to connect one to another?") many connections on one card: drivers to trucks or stores, stores to the
+     contractor that pays for them, trucks to the contractor that takes their rent out */
+  assign_trucks:{t:"Put drivers in trucks", ok:n=>"Put "+plural(n, "driver")+" in "+(n===1 ? "the truck" : "the trucks"), icon:"truck", page:"drivers",
+    f:[["driver","Driver","driver"],["truck","Truck","select",()=>[["", "—"]].concat(S.trucks.filter(x=>!isClosed(x)).sort(SORT.truck).map(x=>[x.id, title("truck", x)+(configLabel(x) ? " · "+configLabel(x) : "")]))]],
+    norm:r=>{ const d=oaOneOf("driver", r.driver), k=oaOneOf("truck", r.truck); return {driver:d ? d.id : "", truck:k ? k.id : ""}; },
+    who:v=>{ const d=byId("driver", v.driver), k=byId("truck", v.truck); return (d ? d.name : "No driver picked")+" · "+(k ? title("truck", k) : "no truck picked"); },
+    check:v=>{ const d=byId("driver", v.driver), k=byId("truck", v.truck); if(!d) return "Pick the driver."; if(!k) return "Pick the truck."; if(isClosed(k)) return title("truck", k)+" is returned."; return ""; },
+    run:v=>{ const d=byId("driver", v.driver), k=byId("truck", v.truck), had=S.drivers.filter(x=>x!==d && x.truckId===k.id && !isClosed(x)); assignTruck(d, k); return shortName(d)+": "+title("truck", k)+(had.length ? " (taken from "+niceList(had.map(shortName))+")" : ""); }},
+  driver_stores:{t:"Move drivers to stores", ok:n=>"Move "+plural(n, "driver"), icon:"store", page:"drivers",
+    f:[["driver","Driver","driver"],["store","Store","store"]],
+    norm:r=>{ const d=oaOneOf("driver", r.driver), s=oaOneOf("store", r.store); return {driver:d ? d.id : "", store:s ? s.id : ""}; },
+    who:v=>{ const d=byId("driver", v.driver), s=storeById(v.store); return (d ? d.name : "No driver picked")+" · "+(s ? storeName(s) : "no store picked"); },
+    check:v=>!byId("driver", v.driver) ? "Pick the driver." : !storeById(v.store) ? "Pick the store." : "",
+    run:v=>{ const d=byId("driver", v.driver), s=storeById(v.store), was=storeById(d.storeId); tieDriver(d, s); return shortName(d)+": "+storeName(s)+(was && was!==s ? " (was "+storeName(was)+")" : ""); }},
+  store_contractors:{t:"Who pays for stores", ok:n=>"Change "+plural(n, "store"), icon:"store", page:"routes",
+    f:[["store","Store","store"],["contractor","Paid by","select",()=>[["", "—"]].concat(payerNames().map(x=>[x[1], x[1]]))]],
+    norm:r=>{ const s=oaOneOf("store", r.store), c=String(r.contractor==null ? r.paid_by||"" : r.contractor).trim(), k=c ? payerNames().find(x=>sameCo(x[1], c)) : null; return {store:s ? s.id : "", contractor:k ? k[1] : c}; },
+    who:v=>{ const s=storeById(v.store); return (s ? storeName(s) : "No store picked")+" · "+(v.contractor ? "paid by "+v.contractor : "no contractor picked"); },
+    check:v=>!storeById(v.store) ? "Pick the store." : !String(v.contractor||"").trim() ? "Pick who pays for it." : "",
+    /* set as it is, for this store alone (its page asks whether a company was renamed everywhere) */
+    run:v=>{ const s=storeById(v.store), was=String(s.payer||"").trim(), c=String(v.contractor).trim(); s.payer=c; touch(s); MNC=null; return storeName(s)+": paid by "+c+(was && !sameCo(was, c) ? " (was "+was+")" : ""); }},
+  truck_contractors:{t:"Who takes the rent out", ok:n=>"Change "+plural(n, "truck"), icon:"truck", page:"trucks",
+    f:[["truck","Truck","select",()=>[["", "—"]].concat(S.trucks.filter(x=>!isClosed(x)).sort(SORT.truck).map(x=>[x.id, title("truck", x)]))],["contractor","Rent taken out by","select",()=>[["", "—"], ["none", "No one: you pay it"]].concat(payerNames().map(x=>[x[1], x[1]]))]],
+    norm:r=>{ const k=oaOneOf("truck", r.truck), c=String(r.contractor==null ? r.rent_taken_out_by||"" : r.contractor).trim(), m=c && !/^(none|no ?one|nobody)$/i.test(c) ? payerNames().find(x=>sameCo(x[1], c)) : null;
+      return {truck:k ? k.id : "", contractor:/^(none|no ?one|nobody)$/i.test(c) ? "none" : m ? m[1] : c}; },
+    who:v=>{ const k=byId("truck", v.truck); return (k ? title("truck", k) : "No truck picked")+" · "+(v.contractor==="none" ? "no one takes its rent out" : v.contractor ? "rent taken out by "+v.contractor : "no contractor picked"); },
+    check:v=>!byId("truck", v.truck) ? "Pick the truck." : !String(v.contractor||"").trim() ? "Pick who takes its rent out, or No one." : "",
+    /* the terms before kept for the weeks gone by, as its page keeps them */
+    run:v=>{ const k=byId("truck", v.truck), c=v.contractor==="none" ? "" : String(v.contractor).trim(); truckTermsKeep(k); k.cost=Object.assign({}, k.cost||{}, {takenBy:c}); touch(k); MNC=null; return title("truck", k)+": "+(c ? "rent taken out by "+c : "no one takes its rent out"); }},
   bank_balance:{t:"Bank balance", ok:()=>"Save the balance", icon:"dollar", page:"money", one:true,
     f:[["amount","What the bank says you have","money"],["date","As of","date"]],
     norm:r=>{ const n=bankNum(String(r.amount==null ? "" : r.amount)); return {amount:n==null ? "" : n.toFixed(2), date:oaISO(r.date) || todayISO()}; },
@@ -22360,10 +22489,10 @@ function oaApplyCompany(v){
   return {text:"Your company’s details are saved"};
 }
 /* a contractor: its record (by its name), its pay days as Pay days keeps them, and its fee, escrow and route pay as contract rules, a draft to check */
-function oaContractorOf(id){
+function oaContractorOf(id, exact){
   const s=String(id||"").replace(/^contractor:/, "").trim(); if(!s) return null;
   const p=S.payers.find(x=>x.id===s) || payerRec(s); if(p) return p;
-  const n=payerNames().find(x=>x[0]===payerKey(s) || sameCo(x[1], s)); return n ? {id:"", name:n[1]} : null;
+  const n=payerNames().find(x=>x[0]===payerKey(s) || (!exact && sameCo(x[1], s))); return n ? {id:"", name:n[1]} : null;
 }
 function oaContractorGet(e, k){
   const pk=payerKey(e.name), T=payerTerms(e.name), has=x=>e.id && String(x==null ? "" : x)!=="", rule=c=>{ const R=rcRule(pk, todayISO(), c, ""); return R ? String(R.r.amt||"") : ""; };
@@ -22375,7 +22504,7 @@ function oaContractorGet(e, k){
   return String(e[k]==null ? "" : e[k]);
 }
 function oaApplyContractor(a, v){
-  const s=k=>String(v[k]==null ? "" : v[k]).trim(), e=a.op==="change" ? oaContractorOf(a.rid) : null, nm=e ? e.name : s("name");
+  const s=k=>String(v[k]==null ? "" : v[k]).trim(), e=a.op==="change" ? oaContractorOf(a.rid, true) : null, nm=e ? e.name : s("name");
   if(!nm) return {err:"Put in the company’s name.", field:"name"};
   const fee=s("fee").replace(/%/g, "").trim(); if(fee!=="" && !(/^\d+(\.\d+)?$/.test(fee) && num(fee)<=40)) return {err:"Put the fee as a percent of the pay, like 3.", field:"fee"};
   const T=payerTerms(nm), every=s("every")!=="" ? (s("every")==="2" ? 2 : 1) : T.every;
@@ -22542,7 +22671,9 @@ function oaCardHtml(a){
   }
   const gn=(a.guess||[]).filter(k=>!(OA.edits[a.id] && k in OA.edits[a.id])).length;
   return '<form class="oa-card st-'+a.status+'" id="oac_'+a.id+'" data-oac="'+a.id+'" novalidate aria-label="'+esc(a.title)+'">'+head+'<div class="oa-cb">'
-    +(gn ? '<p class="oa-cnote oa-gnote">'+ic("info")+esc(gn===1 ? "The box marked Check was filled in by Ops Assistant, not from what you wrote. Make sure it’s right." : "The boxes marked Check were filled in by Ops Assistant, not from what you wrote. Make sure they’re right.")+'</p>' : '')+oaCardBody(a)+'</div>'
+    +(gn ? '<p class="oa-cnote oa-gnote">'+ic("info")+esc(gn===1 ? "The box marked Check was filled in by Ops Assistant, not from what you wrote. Make sure it’s right." : "The boxes marked Check were filled in by Ops Assistant, not from what you wrote. Make sure they’re right.")+'</p>' : '')
+    +((a.close||[]).length ? '<div class="oa-close"><p class="oa-cnote oa-clh">'+ic("alert")+esc((a.close.length===1 ? "This is close to another" : "These are close to others")+": check before you approve")+'</p><ul class="oa-cll">'+a.close.slice(0, 12).map(c=>'<li>'+esc(c)+'</li>').join("")+(a.close.length>12 ? '<li>'+esc("and "+(a.close.length-12)+" more")+'</li>' : '')+'</ul>'
+      +'<label class="ck-line" for="oa_'+a.id+'_closeok"><input type="checkbox" class="sw" role="switch" id="oa_'+a.id+'_closeok" data-k="closeok"'+(oaCardVal(a, "closeok")===true ? ' checked' : '')+'> I checked these: they’re right</label></div>' : '')+oaCardBody(a)+'</div>'
     +(a.err ? '<p class="oa-cerr" role="alert">'+ic("alert")+'<span>'+esc(a.err)+'</span></p>' : '')
     +'<div class="oa-cf"><button type="submit" class="btn primary">'+esc(a.status==="fail" ? "Try again" : oaOkWord(a))+'</button><button type="button" class="btn" data-act="oa-no" data-v="'+a.id+'">Cancel</button></div></form>';
 }
@@ -24291,20 +24422,20 @@ function stmtDialog(st, pre, file){
   /* a new account: who paid is asked for, or read from the PDF, and kept */
   if(!names.length && pre.company) names.push([payerKey(pre.company), String(pre.company).trim()]);
   /* (2026-12-17) a company Ops Assistant read that isn't in the app yet: picked, to change if it's another (it's added with the statement) */
-  else if(pre.ai && String(pre.company||"").trim() && !names.some(x=>sameCo(x[1], pre.company))) names.push([payerKey(pre.company), String(pre.company).trim()]);
+  else if(pre.ai && String(pre.company||"").trim() && !names.some(x=>sameCo(x[1], pre.company))){ const near=names.filter(x=>oaClose(x[1], pre.company)).map(x=>x[1]); if(near.length) pre.coNear=near; else names.push([payerKey(pre.company), String(pre.company).trim()]); }
   if(!names.length){ dialog({title:"Who paid you?", ok:"Next", kind:"st-who", body:mnFld("sw_co", "The company that sent this statement", '<input id="sw_co" name="co" class="inp" autocomplete="off" required aria-required="true" placeholder="e.g. J.B. Hunt">'),
     onOk:f=>{ const co=f.elements.co.value.trim(); if(!co){ f.elements.co.focus(); return "Type the company’s name."; } return ()=>stmtDialog(null, Object.assign({}, pre, {company:co}), file); }}); return; }
   const d=st ? Object.assign({}, st, num(st.tollOut) ? {gross:(num(st.gross)-num(st.tollOut)).toFixed(2)} : {}) : Object.assign({payer:"", no:"", weekEnd:"", paid:"", billed:"", ran:"", gross:"", fee:"", escrow:"", other:"", net:"", tolls:"", detail:"", trucks:"", settled:""}, pre);
-  const guess=st ? payerKey(st.payer) : ((names.find(x=>pre.company && sameCo(x[1], pre.company))||[])[0] || stPayer() || names[0][0]);
+  const guess=st ? payerKey(st.payer) : pre.coNear ? "" : ((names.find(x=>pre.company && sameCo(x[1], pre.company))||[])[0] || stPayer() || names[0][0]);
   /* (1.44, the audit: dropping the same PDF in again wiped what was typed on it) the same statement again: the routes, tolls and pay date typed stay */
   const was=isNew && pre.no && parseISO(pre.weekEnd) ? S.settlements.find(y=>y.id===stmtIdOf(guess, pre.no, mondayOf(pre.weekEnd))) || null : null;
   if(was) ["ran","billed","tolls","paid"].forEach(k=>{ if(String(d[k]==null ? "" : d[k]).trim()==="" && String(was[k]||"").trim()!=="") d[k]=was[k]; });
-  const opts=names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===guess ? " selected" : "")+'>'+esc(x[1])+'</option>').join("");
+  const opts=(guess ? '' : '<option value="" selected>Pick who paid it</option>')+names.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===guess ? " selected" : "")+'>'+esc(x[1])+'</option>').join("");
   const box=(id, nm, label, v, help)=>mnFld(id, label, '<span class="money"><input id="'+id+'" name="'+nm+'" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" placeholder="0.00"></span>'+(help!=null ? '<span class="fhelp" id="'+id+'_h">'+help+'</span>' : ''));
   const keepOk=!!file && CLOUD && CL.user;
   dialog({title:isNew ? (pre.ai ? "Statement read by Ops Assistant" : pre.gross ? "Statement read from the PDF" : "Add a statement") : payerName(payerKey(st.payer))+"’s statement"+(st.no ? " "+noText(st.no) : ""), ok:isNew ? "Add statement" : "Save", kind:isNew ? "st-add" : "st-edit", wide:true,
     extra:isNew ? '' : '<button type="button" class="btn danger left" data-st-del>'+ic("trash")+'Delete</button>',
-    body:(pre.unread ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(pre.unread)+'</span></p>' : pre.gross ? '<p class="fhelp" data-keep>'+esc("Read from "+(file ? file.name : "the PDF")+". Check the numbers, then add it.")+'</p>' : '')+(pre.ai ? stAiNote(pre) : '')
+    body:(pre.unread ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(pre.unread)+'</span></p>' : pre.gross ? '<p class="fhelp" data-keep>'+esc("Read from "+(file ? file.name : "the PDF")+". Check the numbers, then add it.")+'</p>' : '')+(pre.ai ? stAiNote(pre) : '')+(pre.coNear ? '<p class="op-warn">'+ic("alert")+'<span>'+esc("It says “"+pre.company+"”, close to "+orList(pre.coNear)+". Pick who paid it.")+'</span></p>' : '')
       +(isNew && pre.weekFrom==="paid" && parseISO(pre.weekEnd) && parseISO(pre.paid) ? '<p class="op-warn">'+ic("info")+'<span>'+esc("It doesn’t say which week it’s for. The week ended "+fmtDay(pre.weekEnd, {month:"short", day:"numeric"})+" is the one "+payerName(guess)+" pays on "+fmtDay(pre.paid, {month:"short", day:"numeric"})+", going by its last statements. Check it.")+'</span></p>' : '')
       +'<div class="two">'+mnFld("sd_payer", "Paid by", '<select id="sd_payer" name="payer" class="inp">'+opts+'</select>')
       +mnFld("sd_no", "Statement number", '<input id="sd_no" name="no" class="inp" autocomplete="off" value="'+esc(d.no)+'" placeholder="1935">')+'</div>'
