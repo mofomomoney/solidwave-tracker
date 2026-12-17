@@ -4675,6 +4675,13 @@ html .tx-i > svg.i{color:inherit}
   "use strict";
   var log = [
   {
+    "version": "1.81.5",
+    "date": "2026-12-17",
+    "notes": [
+      "Driver texts: the morning check-in now comes as a few short texts, each sent once the driver answers the one before: their mileage picture, which truck (only for drivers asked each morning), the route screenshots and how many routes, whether they need fuel, and last, that they're all checked in. A question left unanswered for 30 minutes gets one reminder, and the driver's card on Today says which question they're on. Settings › Driver texts lists the five texts in order, where you can change their words."
+    ]
+  },
+  {
     "version": "1.81.4",
     "date": "2026-12-17",
     "notes": [
@@ -5901,7 +5908,7 @@ html .tx-i > svg.i{color:inherit}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.81.4", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.81.5", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -17009,13 +17016,20 @@ function ckAct(a, el, ev){
    day on Today waiting for the owner's OK (users/<uid>/textdays); and once it's OK'd, by the evening text's OK or OK on Today, puts it in:
    the day's routes, a check-in with the truck and its mileage, the fuel receipts. Putting a day in twice changes nothing. The company's
    own account only, like Ops Assistant ---------- */
+/* (2026-12-17, the owner: "I actually need to break the text message check in to the drivers ... ask for mileage picture. New text, Then
+   confirm truck if set up and turned on. Then new text, ask for route screen shots and confirm the route ... New text, Then see if they want
+   fuel. Then whatever the fuck else") the morning check-in, one text at a time: each goes once the one before is answered, as the answer to
+   it; a step already answered is skipped. New names, so words changed for the old all-in-one morning text aren't sent as the first step */
 const TX_DEF={
-  morning:"{Company}: Good morning {First Name}. When you get to work and park, reply with:\n- a PICTURE of your mileage\n- SCREENSHOTS of today's routes\n- the NUMBER of routes today, like 1 or 2\nNeed fuel? Text NEED FUEL and about how much, like NEED FUEL 150\nNot working today? Text NOT WORKING",
-  morningAsk:"{Company}: Good morning {First Name}. When you get to work and park, reply with:\n- {Truck Line}\n- a PICTURE of your mileage\n- SCREENSHOTS of today's routes\n- the NUMBER of routes today, like 1 or 2\nNeed fuel? Text NEED FUEL and about how much, like NEED FUEL 150\nNot working today? Text NOT WORKING",
-  reminder:"{First Name}, we haven't heard from you. When you're parked, reply with:\n{Missing}\nNot working today? Text NOT WORKING",
+  askMiles:"{Company}: Good morning {First Name}. When you get to work and park, reply with a PICTURE of your mileage.\nNot working today? Text NOT WORKING",
+  askTruck:"Which truck are you in today? Reply {Truck Line}",
+  askRoutes:"Now send SCREENSHOTS of today's routes, then text the NUMBER of routes today, like 1 or 2.",
+  askFuel:"Do you need fuel today? Reply NEED FUEL and about how much, like NEED FUEL 150. No fuel needed? Reply NO.",
+  allDone:"You're all checked in, {First Name}. Thanks! Need fuel later? Text NEED FUEL. Not working after all? Text NOT WORKING.",
+  remind:"{First Name}, we still need {Missing}.\nNot working today? Text NOT WORKING",
   fuel:"Got it, we know you need fuel. After you fill up and park, reply with a PICTURE of the receipt.",
   notWorking:"Got it, you're not working today. No reply needed. Mistake? Text WORKING",
-  working:"Got it, you're working today. No reply needed.",
+  working:"Got it, you're working today.",
   truckUnknown:"TRUCK {Truck} isn't one of our trucks. If {Truck} is right, reply CONFIRM {Truck}. If not, reply with the right one, like TRUCK {Example Truck}",
   accident:"If anyone is hurt, call 911 now. Then call {Owner Phone}.",
   passedOn:"Got your message and passed it on. No reply needed.",
@@ -17024,30 +17038,37 @@ const TX_DEF={
 };
 /* the texts the owner can change, and what each must still ask for (the owner: "the text messages should always be CLEAR IN WHAT THE DRIVER
    NEEDS TO RESPOND WITH"); the sign-up texts stay as the texting provider approved them */
-const TX_WORDS=[["morning", "The morning text"], ["morningAsk", "The morning text, for a driver asked which truck"], ["reminder", "The reminder, 30 minutes later"], ["fuel", "After NEED FUEL"],
+const TX_WORDS=[["askMiles", "1. Good morning: their mileage picture"], ["askTruck", "2. Which truck, for a driver asked each morning"], ["askRoutes", "3. Route screenshots and how many routes"],
+  ["askFuel", "4. Do they need fuel"], ["allDone", "5. All checked in"], ["remind", "A reminder, 30 minutes after a step"], ["fuel", "After NEED FUEL"],
   ["notWorking", "After NOT WORKING"], ["working", "After WORKING"], ["truckUnknown", "A truck that isn’t in the app"], ["accident", "After a text about an accident"], ["passedOn", "Anything else they text"]];
 /* the words in {curly brackets} each text fills in (the owner, 2026-12-16: "Are those {} working?"): these three in every text, and each
    text's own; the helper on Google's side (functions/texts.js) fills in the same ones */
 const TX_BASE=["{First Name}", "{Company}", "{Owner Phone}"];
-const TX_EXTRA={morningAsk:[["{Truck Line}", "SAME and their last truck, or TRUCK and a number"]], reminder:[["{Missing}", "only what they haven’t sent"]],
+const TX_EXTRA={askTruck:[["{Truck Line}", "SAME and their last truck, or TRUCK and a number"]], remind:[["{Missing}", "what that step still needs"]],
   truckUnknown:[["{Truck}", "the number they sent"], ["{Example Truck}", "another driver’s truck"]]};
 function txFills(k){ return TX_BASE.concat((TX_EXTRA[k]||[]).map(x=>x[0])); }
 /* (the owner, 2026-12-16: "add a small information icon next to each of the text settings that when u click it a small bubble pops up
    explaining how it works with the driver and how the info received gets filled in the app") what each says; true to functions/texts.js */
 const TX_INFO={
-  intro:[["How it works", "Drivers check in by texting your texting number: the morning text at each driver’s time, their mileage, routes and fuel by text, and your evening text to OK the day. Nothing goes into the app until you OK it."],
+  intro:[["How it works", "Drivers check in by text, one question at a time. At each driver’s time a text asks for their mileage picture; each answer brings the next question: their truck (only a driver asked each morning), their route screenshots and how many routes, then fuel. Then they’re all checked in. A question already answered is skipped. Your evening text lists each day for your OK, and nothing goes into the app until you OK it."],
     ["Off", "Nothing is texted. Anything a driver texts is still kept: their page shows it under Texts with them. Each driver also has their own switch there."]],
-  morning:[["With the driver", "Goes out each day they work, at the time on their page, once they’ve texted JOIN and Check in by text is on. It isn’t sent on a day off or a day you’ve already marked. They answer with a mileage picture, route screenshots and how many routes."],
-    ["In the app", "What they send shows on their card on Today, waiting for your OK. A mileage picture with no number counts as 1 route until they text another. After your OK, the routes go on their day, the mileage on the truck’s Mileage tab, and the pictures with their check-in."]],
-  morningAsk:[["With the driver", "Goes out in place of the morning text to a driver set to Ask each morning on their page. {Truck Line} asks for SAME, the truck they were in last time, or TRUCK and its number."],
+  askMiles:[["With the driver", "The first text, each day they work, at the time on their page, once they’ve texted JOIN and Check in by text is on. It isn’t sent on a day off or a day you’ve already marked. Their mileage picture brings the next text."],
+    ["In the app", "The mileage is read from the picture and checked against the truck’s last reading. Their card on Today shows it, waiting for your OK; after it, the mileage goes on the truck’s Mileage tab and the picture with their check-in. A picture that can’t be read waits for you to look at it."]],
+  askTruck:[["With the driver", "Next, only for a driver set to Ask each morning on their page. {Truck Line} asks for SAME, the truck they were in last time, or TRUCK and its number. Their answer brings the next text."],
     ["In the app", "Their mileage and fuel go on the truck they name. A number that isn’t in Fleet is kept just as they sent it, and after your OK Today has a button to add it to Fleet."]],
-  reminder:[["With the driver", "Sent once, 30 minutes after the morning text, when their truck, mileage or number of routes still hasn’t come in. {Missing} lists only what’s still missing. If they haven’t texted anything 15 minutes after it, you get a text."],
-    ["In the app", "Nothing goes in until they answer. Their card on Today shows what came in and what didn’t."]],
-  fuel:[["With the driver", "Their answer when they text NEED FUEL, like NEED FUEL 150. You get a text right away with the amount and their truck, and once more 15 minutes later unless you reply SEEN."],
+  askRoutes:[["With the driver", "Next: their route screenshots and how many routes. Once screenshots come in, they’re told how many routes the screenshots show, to reply YES, or asked for the number. The number brings the next text."],
+    ["In the app", "Until they text the number, they’re counted as 1 route. After your OK, the routes go on their day and the screenshots with their check-in. A number that doesn’t match the screenshots is marked for a look."]],
+  askFuel:[["With the driver", "Next: do they need fuel today. NEED FUEL and about how much, or YES and about how much, is the same as texting NEED FUEL any time. NO brings the last text. This one gets no reminder."],
+    ["In the app", "NEED FUEL texts you right away with the amount and their truck. A fuel receipt picture they send later goes on that day’s fuel after your OK."]],
+  allDone:[["With the driver", "The last text of the morning, once every question is answered. Nothing to reply."],
+    ["In the app", "Their day waits on Today for your OK, and it’s in your evening text."]],
+  remind:[["With the driver", "Sent once for a question still unanswered 30 minutes after it was asked: their mileage, their truck or their routes (never the fuel question). {Missing} says what that question still needs. If they haven’t texted anything 15 minutes after the first one, you get a text."],
+    ["In the app", "Nothing goes in until they answer. Their card on Today shows the question they’re on."]],
+  fuel:[["With the driver", "Their answer when they text NEED FUEL, like NEED FUEL 150, or answer the fuel question with YES and about how much. You get a text right away with the amount and their truck, and once more 15 minutes later unless you reply SEEN."],
     ["In the app", "When they send the receipt picture, its total and gallons are read. After your OK it goes on the fuel of the day printed on the receipt. A total over your fuel limit is marked for a look first."]],
   notWorking:[["With the driver", "Their answer when they text NOT WORKING, or say they’re sick or can’t make it. You get a text right away. WORKING takes it back."],
     ["In the app", "After your OK, their day is marked missed, unless you’ve already marked it yourself."]],
-  working:[["With the driver", "Their answer when they text WORKING to take back a NOT WORKING."],
+  working:[["With the driver", "Their answer when they text WORKING to take back a NOT WORKING, with the question of the check-in they’re on after it."],
     ["In the app", "Their day is no longer marked as not working, and what they send goes in as usual."]],
   truckUnknown:[["With the driver", "Their answer when they text a truck number that isn’t in Fleet. {Truck} is the number they sent, and {Example Truck} another driver’s truck. They reply CONFIRM with the number, or send the right one."],
     ["In the app", "A confirmed number is remembered, so they aren’t asked to confirm it again. After your OK their mileage and fuel go on it, and Today has a button to add it to Fleet."]],
@@ -17198,7 +17219,7 @@ function txOwnMark(k){
 }
 /* a text's box as tall as its words (a phone's narrow box cut them off), once it's on screen */
 function txGrow(el){ if(!el || !el.offsetParent) return; el.style.height="auto"; el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+"px"; }
-const TX_MUST={morning:["PICTURE", "NUMBER", "NEED FUEL", "NOT WORKING"], morningAsk:["{Truck Line}", "PICTURE", "NUMBER", "NEED FUEL", "NOT WORKING"], reminder:["{Missing}", "NOT WORKING"],
+const TX_MUST={askMiles:["PICTURE", "NOT WORKING"], askTruck:["{Truck Line}"], askRoutes:["SCREENSHOTS", "NUMBER"], askFuel:["NEED FUEL", "NO"], remind:["{Missing}", "NOT WORKING"],
   fuel:["PICTURE"], notWorking:["WORKING"], truckUnknown:["CONFIRM", "TRUCK"]};
 var TXD=new Map(), TXS={}, txTimer=null, txTidied=false;
 function txCfg(){ const x=setting("texting")||{}, m=x.msgs && typeof x.msgs==="object" ? x.msgs : {}, msgs={};
@@ -17389,6 +17410,8 @@ const txPicList=D=>[].concat(D.odo && D.odo.fid ? [{fid:D.odo.fid, what:"Mileage
   ((D.shots||{}).files||[]).map(f=>({fid:f, what:"Route screenshot"})), (D.unread||[]).filter(u=>u.fid).map(u=>({fid:u.fid, what:"To look at"})));
 /* (the owner, 2026-12-17: "show a button that flashes on the drivers card I click it and it pops up a module where I review the data from the
    check in") a texted day waiting for the OK: one pulsing button on the card (with how many things to look at), the review in its window */
+/* the question of the check-in a driver is on (functions/texts.js keeps it on their day) */
+const TX_STEPW={miles:"asked for the mileage", truck:"asked which truck", routes:"asked for the routes", fuel:"asked about fuel", done:"all checked in"};
 function dopTx(x, day, d){
   if(!d || !txOk()) return ""; const D=txDay(day, d.id); if(!D || D.applied || (!D.firstAt && !D.morningAt)) return "";
   const tz=ckTzOf(d);
@@ -17397,7 +17420,7 @@ function dopTx(x, day, d){
   const n=txChecks(D, d).length;
   return '<div class="dop-txr"><button type="button" class="tx-rev" data-act="tx-review" data-v="'+esc(D.id)+'"><span class="tx-revd" aria-hidden="true"></span>'
     +esc(D.notWorking ? "Review: not working today" : "Review check-in")+(n ? '<span class="tx-revn" aria-label="'+esc(plural(n, "thing")+" to look at")+'">'+n+'</span>' : '')+'</button>'
-    +'<span class="dop-txt">'+esc(D.notWorking ? "Texted "+txClock(D.notWorking.at, tz) : "Checked in "+txClock(D.firstAt, tz))+'</span></div>';
+    +'<span class="dop-txt">'+esc(D.notWorking ? "Texted "+txClock(D.notWorking.at, tz) : "Checked in "+txClock(D.firstAt, tz)+(TX_STEPW[D.step] ? " · "+TX_STEPW[D.step] : ""))+'</span></div>';
 }
 /* the review: who and when on navy; the mileage as a truck's odometer; routes, fuel and screenshots; what to look at; the pictures, opened
    right there; Change, Texts and OK, put it in */
@@ -17532,7 +17555,7 @@ async function txLog(d, openDay){
 }
 /* how to sign up, in the owner's words to a driver (2026-12-16), sent from the owner's own phone */
 function txInviteMsg(d){ const n=phoneDigits(txCfg().number), num=n.length===10 ? "("+n.slice(0, 3)+") "+n.slice(3, 6)+"-"+n.slice(6) : txCfg().number;
-  return "Hey "+nbFirst(d.name)+", you can check in by text now. Text JOIN to "+num+" to sign up. Each workday morning you'll get a text saying exactly what to send back."; }
+  return "Hey "+nbFirst(d.name)+", you can check in by text now. Text JOIN to "+num+" to sign up. Each workday morning you'll get a few short texts, one at a time, each saying exactly what to send back."; }
 /* on a driver's page, under their check-in time: by text instead of the link */
 function txDriverPart(e){
   if(!txOk()) return '<label class="ckl-auto"><input type="checkbox" class="sw" role="switch" data-ck-set="auto" data-v="'+esc(e.id)+'"'+(e.ckAuto==="1" ? ' checked' : '')+'><span>Text it to them automatically at that time</span></label>'
