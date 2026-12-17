@@ -4275,6 +4275,31 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .dop-ck.none{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text-muted)}
 .dop-ck.none > span{display:inline-flex;align-items:center;gap:6px}
 .dop-ckl{display:flex;align-items:center;gap:6px}
+/* (2026-12-16) a driver's day by text, waiting for the owner's OK; Settings › Driver texts; the pictures and the texts */
+.dop-tx{display:grid;gap:6px;margin:10px 0 0;padding:8px 10px;border-radius:9px;background:var(--surface-2);font-size:13.5px;line-height:1.4;color:var(--text-dim)}
+.dop-tx.wait{box-shadow:inset 3px 0 0 var(--accent)}
+.dop-tx p{margin:0}
+.dop-tx svg.i{flex:0 0 auto;width:15px;height:15px}
+.dop-txc{margin:0;padding-left:20px;list-style:disc}
+.dop-txc li{margin:2px 0}
+.dop-txa{display:flex;flex-wrap:wrap;gap:8px}
+.tx-h{margin:22px 0 8px;font-size:15px}
+.tx-drv{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.tx-drv li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:6px 0;border-bottom:1px solid var(--border-soft)}
+.tx-drv li > span:last-child{color:var(--text-dim)}
+.tx-row{display:flex;flex-wrap:wrap;gap:0 18px}
+.tx-w{margin:0 0 12px}
+.tx-w textarea{width:100%;font:inherit;line-height:1.45}
+.tx-lock{margin:6px 0;color:var(--text-dim)}
+.ckl-txl{margin:6px 0 0}
+.tx-pics{display:grid;gap:14px}
+.tx-pics figure{margin:0}
+.tx-pics figcaption{margin:0 0 4px;font-weight:600}
+.tx-log ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-height:60vh;overflow:auto}
+.tx-log li{display:grid;gap:2px;max-width:86%;padding:7px 10px;border-radius:10px;background:var(--surface-2);white-space:pre-wrap}
+.tx-log li.out{justify-self:end;background:var(--accent-soft, var(--surface-2))}
+.tx-log li.bad{box-shadow:inset 3px 0 0 var(--danger, #C0322F)}
+.tx-when{font-size:12.5px;color:var(--text-muted)}
 .dop-ckl > svg.i{color:var(--green)}
 .dop-ckl > span{flex:1 1 auto;min-width:0}
 .dop-ckl b{color:var(--text);font-weight:600}
@@ -4517,6 +4542,14 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.81.0",
+    "date": "2026-12-16",
+    "notes": [
+      "Driver texts: your drivers can check in by texting your company's texting number instead of opening a link. At each driver's time they get a morning text asking for a picture of their mileage, screenshots of the day's routes and how many routes they have, and they can text NEED FUEL or NOT WORKING. What they send waits on Today until you OK it, and your evening text lists each driver's day with the time they checked in: reply OK and it goes into the app. Set it up in Settings › Driver texts. It's only on your account for now, and it starts once your texting number is approved.",
+      "The check-in link is gone from your account: a driver's page shows Driver texts instead, with whether they've signed up, the time of their morning text and their truck."
+    ]
+  },
   {
     "version": "1.80.0",
     "date": "2026-12-16",
@@ -5707,7 +5740,7 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.80.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.81.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -6721,7 +6754,7 @@ function deskText(){
   S.drivers.forEach(d=>{ if(PHOTOS[d.id]) photos[d.id]=PHOTOS[d.id]; });
   return JSON.stringify({app:"project-tracker", v:1, saved:new Date().toISOString(), data:S, photos:photos});
 }
-function save(){ MNC=null; if(NB) NB.at=0; syncRoutes(); if(SANDBOX) return; clearTimeout(saveTimer); saveTimer=setTimeout(flush, 180); }
+function save(){ MNC=null; if(NB) NB.at=0; syncRoutes(); if(SANDBOX) return; txSoon(); clearTimeout(saveTimer); saveTimer=setTimeout(flush, 180); }
 function flush(){
   clearTimeout(saveTimer); saveTimer=null;
   if(SANDBOX) return;
@@ -7466,6 +7499,8 @@ function startSync(user){
   ckRulesCheck();
   CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("cktrucks")), cktSnap, cloudReadFail("cktrucks")));   /* (1.67) their truck photos */
   cktRulesCheck();
+  /* (2026-12-16) the drivers' texted days and the texting helper's notes, the company's own account only */
+  if(ownAccount()){ CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("textdays")), txDaysSnap, cloudReadFail("textdays"))); CL.unsub.push(FB.onSnapshot(FB.doc(CL.db, ...at("texting", "state")), txStateSnap, cloudReadFail("texting"))); }
 }
 /* signed out: drop this person's data from the screen (it stays in their account) */
 function stopSync(){
@@ -7492,7 +7527,7 @@ function onRecords(snap){
     CL.shadow.clear(); records().forEach(([id, j])=>CL.shadow.set(id, j));
     const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), stamped=stampRuns(), named=takeNewCompany(), hiring=hireFlow();
     CL.ready=true; gateOn(false);
-    render(); applyRemote(); cloudStatus(); backupNow(); lockStart(); setTimeout(papersSweep, 20000);
+    render(); applyRemote(); cloudStatus(); backupNow(); lockStart(); setTimeout(papersSweep, 20000); txReady();
     if(unsent || filled || moved || stamped || named || hiring) save();
     purgeTrash();
     setTimeout(()=>sweepFiles(false), 30000);   /* files left behind by deleted documents */
@@ -7610,7 +7645,7 @@ function cloudReadFail(what){
   return err=>{
     if(!CL.ready && what==="in"){ cloudFail(err); return; }
     const c=(err && err.code)||"", why=c==="permission-denied" ? " The online database turned the app away: check that the Firebase Rules are published." : "";
-    oops("sync-"+what, (what==="intake" ? "What applicants send through their online form can’t come in right now." : what==="checkins" ? "Drivers’ check-ins and fuel receipts can’t come in right now." : what==="cktrucks" ? "Drivers’ truck photos can’t come in right now." : "Changes from your other phones and computers can’t come in right now.")+why, err,
+    oops("sync-"+what, (what==="intake" ? "What applicants send through their online form can’t come in right now." : what==="checkins" ? "Drivers’ check-ins and fuel receipts can’t come in right now." : what==="cktrucks" ? "Drivers’ truck photos can’t come in right now." : what==="textdays" || what==="texting" ? "Drivers’ texts can’t come in right now." : "Changes from your other phones and computers can’t come in right now.")+why, err,
       ()=>{ const u=CL.user; if(!u) return; oopsOk("sync-*"); stopSync(); startSync(u); });
   };
 }
@@ -9490,6 +9525,7 @@ function vSettings(){
       +'<label class="fld" for="setCompany"><span class="fl">Company name</span><input id="setCompany" class="inp" maxlength="80" autocomplete="organization" spellcheck="false" value="'+esc(coName())+'" placeholder="Your company’s name"></label>')
     /* (2026-12-14, the audit's Phase 0) Ops Assistant: what it costs, and the most a day may come to */
     +(oaOn() ? panel("setOa", "sparkle", "Ops Assistant", oaSetBody()) : '')
+    +(txOk() ? panel("setTx", "chat", "Driver texts", txSetBody()) : '')
     /* (1.69) the lock, the password, and papers kept after hiring */
     +(CLOUD ? panel("setSec","lock","Security", secSetBody()) : '')
     /* (1.55) emails from your Gmail, on a computer */
@@ -10587,10 +10623,39 @@ function vOverview(t, e){
   /* (1.58, the owner: "We don't do tasks anymore") no Tasks part */
   return '<div class="td">'+tdAttention(t, e)+tdSteps(t, e)+tdHireDocs(t, e)+tdCkLink(t, e)+tdLatest(t, e)+'</div>';
 }
+/* (2026-12-16, the owner: "Remove the link completely we are not using that. We are only going forward with text messages.") the company's
+   own account checks in by text only: no check-in link anywhere (a driver's page, Today, the bell), and the links already sent are turned
+   off. Other companies' accounts keep the link: texting is only the company's own for now */
+function ckNoLink(){ return !!CL.user && ownAccount(); }
+function ckLinksOff(){
+  if(!ckNoLink() || !CL.db) return;
+  const ds=all("driver").filter(d=>d.ck && (d.ck.t || (Array.isArray(d.ck.old) && d.ck.old.length))); if(!ds.length) return;
+  const ts=[]; ds.forEach(d=>{ if(d.ck.t) ts.push(d.ck.t); (Array.isArray(d.ck.old) ? d.ck.old : []).forEach(t=>{ if(t) ts.push(t); }); });
+  try{ const b=FB.writeBatch(CL.db);
+    ts.slice(0, 450).forEach(t=>b.set(FB.doc(CL.db, "links", t), {uid:CL.user.uid, kind:"ck", gone:"off", exp:0, company:coName(), brand:"solidwave"}));
+    b.commit().then(()=>{ ds.forEach(d=>{ delete d.ck; delete d.ckMsg; touch(d); }); save(); oopsOk("link|cklinksoff"); },
+      err=>oops("link|cklinksoff", "The check-in links sent before couldn’t be turned off online. They stop by themselves at midnight.", err, ()=>ckLinksOff())); }
+  catch(err){ oops("link|cklinksoff", "The check-in links sent before couldn’t be turned off online.", err); }
+}
+/* a driver's check-in, by text: whether they're signed up, the switch, their time, their truck, their texts */
+function tdTexts(e){
+  const tz=ckTzOf(e), yours=ckYourTime(e), tk=ckTruckOf(e), ask=e.ckAsk==="1", unit=tk ? String(tk.unit||"").trim() || "their truck" : "";
+  const every=k=>'<button type="button" class="hlink ckl-all" data-act="ck-all" data-k="'+k+'" data-v="'+esc(e.id)+'"'+(ckAllNeed(e, k) ? '' : ' hidden')+'>'+ic("copy")+'Use for every driver</button>';
+  const chip=(v, on, label)=>'<label class="ckl-ch"><input type="radio" name="cklAsk" value="'+v+'" data-ck-set="ask" data-v="'+esc(e.id)+'"'+(on ? ' checked' : '')+'><span>'+esc(label)+'</span></label>';
+  return '<section class="td-sec td-ckl" aria-labelledby="tdCk">'+tdHead("Driver texts", "tdCk")
+    +'<div class="ckl-set">'+txDriverPart(e)
+    +'<label class="ckl-l" for="cklAt">Morning text at</label><div class="ckl-row"><input id="cklAt" type="time" class="inp ckl-at" data-ck-set="at" data-v="'+esc(e.id)+'" value="'+esc(ckAtOf(e))+'">'
+    +'<select class="inp ckl-tz" data-ck-set="tz" data-v="'+esc(e.id)+'" aria-label="'+esc(nbFirst(e.name)+"’s time zone")+'">'+CK_TZS.concat(CK_TZS.some(z=>z[0]===tz) ? [] : [[tz, tzName(tz)]]).map(z=>'<option value="'+esc(z[0])+'"'+(z[0]===tz ? ' selected' : '')+'>'+esc(z[1]+" time")+'</option>').join("")+'</select>'+every("at")+'</div>'
+    +(yours ? '<p class="fhelp ckl-yours" id="cklYours">'+esc(yours)+'</p>' : '<p class="fhelp ckl-yours" id="cklYours" hidden></p>')
+    +'<fieldset class="ckl-tr"><legend class="ckl-l">Their truck</legend><div class="ckl-chs">'+chip("", !ask, tk ? "Always theirs: "+unit : "Always theirs (none on their route yet)")+chip("ask", ask, "Ask each morning")+'</div>'
+    +'<p class="fhelp">'+esc(ask ? "Their morning text asks for SAME (their last truck) or TRUCK and its number. A truck that isn’t in Fleet is kept by its number, with a button to add it." : "They aren’t asked: what they text goes on "+(unit || "the truck on their route")+".")+'</p></fieldset>'
+    +'</div></section>';
+}
 /* (1.66) a driver's daily check-in link: today's (sent or not, checked in), Text or Copy, New link; their own time and message, each beside
    Use for every driver when someone's differs */
 function tdCkLink(t, e){
   if(t!=="driver" || !CLOUD || isClosed(e) || !isHiredish(e)) return "";
+  if(ckNoLink()) return tdTexts(e);
   const today=ckToday(e), c=ckOf(e.id, today), sent=ckSentToday(e), mine=!!(e.ck && e.ck.day===today), phone=ckCanText(e), done=!!(sent || c), tz=ckTzOf(e), yours=ckYourTime(e);
   const say=(cls, icon, html)=>'<p class="ckl-st'+cls+'">'+ic(icon)+'<span>'+html+'</span></p>';
   const st=!CK_OK ? say("", "clock", esc("Check-in links aren’t on yet."))
@@ -10616,8 +10681,7 @@ function tdCkLink(t, e){
     +(yours ? '<p class="fhelp ckl-yours" id="cklYours">'+esc(yours)+'</p>' : '<p class="fhelp ckl-yours" id="cklYours" hidden></p>')
     /* (1.67, the owner: "there should be a tick box for the automatic send link once we figure out the twillio side to either enable or
        disable sending the link") kept now; it texts the link once texting is set up */
-    +'<label class="ckl-auto"><input type="checkbox" data-ck-set="auto" data-v="'+esc(e.id)+'"'+(e.ckAuto==="1" ? ' checked' : '')+'><span>Text it to them automatically at that time</span></label>'
-    +'<p class="fhelp ckl-autoh">Starts once texting is set up (Twilio). Until then, the bell reminds you to send it.</p>'
+    +txDriverPart(e)
     +'<label class="ckl-l" for="cklMsg">Message</label><textarea id="cklMsg" class="inp ckl-msg" rows="4" maxlength="600" data-ck-set="msg" data-v="'+esc(e.id)+'" aria-describedby="cklHelp">'+esc(ckMsgOf(e))+'</textarea>'
     +'<div class="ckl-help"><p class="fhelp" id="cklHelp">'+esc("{First Name} turns into "+(nbFirst(e.name)==="them" ? "their first name" : nbFirst(e.name))+", {Date} into "+fmtDay(today, {weekday:"long", month:"short", day:"numeric"})
       +", and {Link} into today’s link. Each day gets a new link that works until midnight. At the time above, the bell reminds you to send it.")+'</p>'+every("msg")+'</div>'
@@ -16602,7 +16666,7 @@ async function ckTake(ds){
         : who+" checked in: "+fmtMiles(c.odo)+" miles, "+ckRS(c)+(c.diesel ? ", needs diesel"+(num(c.amt)>0 ? " (about "+fuelAmt(c.amt)+")" : "") : ""), {long:true});
     }
     const b=FB.writeBatch(CL.db); b.delete(FB.doc(CL.db, "users", CL.user.uid, "checkins", id)); await b.commit();
-    oopsOk("ckin|"+id); ckPut(d);
+    oopsOk("ckin|"+id); if(!ckNoLink()) ckPut(d);
   }catch(err){ CKIN.delete(id);
     /* (1.66) it stays online and comes in when this works */
     oops("ckin|"+id, "A "+(x.kind==="fuel" ? "fuel receipt" : "check-in")+" from "+nbFirst(d.name)+" couldn’t be put away. It’s kept online and comes in once this works.", err, ()=>ckTake(ds)); }
@@ -16696,10 +16760,11 @@ function ckSetChange(el){
     const y=document.getElementById("cklYours"); if(y){ const s=ckYourTime(d); y.textContent=s; y.hidden=!s; }
     toast(nbFirst(d.name)+"’s time is "+ckTimeSaid(d)); return; }
   if(f==="auto"){ if(el.checked) d.ckAuto="1"; else delete d.ckAuto; touch(d); save();
+    if(ckNoLink()){ refreshSheet(); toast(el.checked ? nbFirst(d.name)+" checks in by text: the morning text at "+ckTimeSaid(d)+(txJoined(d) ? "" : ", once they’ve texted JOIN") : "No more morning texts to "+nbFirst(d.name)); return; }
     toast(el.checked ? nbFirst(d.name)+"’s link will be texted automatically at "+ckTimeSaid(d)+", once texting is set up" : nbFirst(d.name)+"’s link won’t be texted automatically"); return; }
   /* (1.67) their truck: asked each day, or always theirs; today's link (if made) told right away */
-  if(f==="ask"){ const on=el.value==="ask"; if(on) d.ckAsk="1"; else delete d.ckAsk; touch(d); save(); if(d.ck && d.ck.day===todayISO()) ckPut(d); refreshSheet();
-    toast(on ? nbFirst(d.name)+" is asked which truck each day: a photo of the truck number" : nbFirst(d.name)+"’s check-ins go on their truck"); return; }
+  if(f==="ask"){ const on=el.value==="ask"; if(on) d.ckAsk="1"; else delete d.ckAsk; touch(d); save(); if(!ckNoLink() && d.ck && d.ck.day===todayISO()) ckPut(d); refreshSheet();
+    toast(on ? nbFirst(d.name)+(ckNoLink() ? " is asked which truck each morning, by text" : " is asked which truck each day: a photo of the truck number") : nbFirst(d.name)+"’s check-ins go on their truck"); return; }
   const U=ckUsual(), was=f==="at" ? ckAtOf(d) : ckMsgOf(d);
   if(f==="at"){ const v=mins(el.value)!=null ? nbHHMM(el.value) : ""; if(v && v!==U.at) d.ckAt=v; else delete d.ckAt; }
   else { const v=String(el.value||"").replace(/\r\n?/g, "\n").trim().slice(0, 600); if(v && v!==U.msg.trim()) d.ckMsg=v; else delete d.ckMsg; }
@@ -16761,6 +16826,330 @@ function ckAct(a, el, ev){
       renderPage(); break; }
   }
 }
+/* ---------- (2026-12-16) DRIVER TEXTS. The owner: "for #1 how do we do it to where they text the toll free number the mileage image and fuel
+   receipts? instead of them going through a link"; "let me be able to edit what gets sent out in the app somewhere"; "need to be able to
+   still turn off the texting automation"; "I need an evening text to make sure everything is right before anything gets published in the
+   app"; "if he sends a photo and it fails let me review it". The helper on Google's side (functions/texts.js) sends and answers the texts.
+   This tells it who works when, at what time, in which truck, and the words of each text (users/<uid>/texting/roster); shows each texted
+   day on Today waiting for the owner's OK (users/<uid>/textdays); and once it's OK'd, by the evening text's OK or OK on Today, puts it in:
+   the day's routes, a check-in with the truck and its mileage, the fuel receipts. Putting a day in twice changes nothing. The company's
+   own account only, like Ops Assistant ---------- */
+const TX_DEF={
+  morning:"{Company}: Good morning {First Name}. When you get to work and park, reply with:\n- a PICTURE of your mileage\n- SCREENSHOTS of today's routes\n- the NUMBER of routes today, like 1 or 2\nNeed fuel? Text NEED FUEL and about how much, like NEED FUEL 150\nNot working today? Text NOT WORKING",
+  morningAsk:"{Company}: Good morning {First Name}. When you get to work and park, reply with:\n- {Truck Line}\n- a PICTURE of your mileage\n- SCREENSHOTS of today's routes\n- the NUMBER of routes today, like 1 or 2\nNeed fuel? Text NEED FUEL and about how much, like NEED FUEL 150\nNot working today? Text NOT WORKING",
+  reminder:"{First Name}, we haven't heard from you. When you're parked, reply with:\n{Missing}\nNot working today? Text NOT WORKING",
+  fuel:"Got it, we know you need fuel. After you fill up and park, reply with a PICTURE of the receipt.",
+  notWorking:"Got it, you're not working today. No reply needed. Mistake? Text WORKING",
+  working:"Got it, you're working today. No reply needed.",
+  truckUnknown:"TRUCK {Truck} isn't one of our trucks. If {Truck} is right, reply CONFIRM {Truck}. If not, reply with the right one, like TRUCK {Example Truck}",
+  accident:"If anyone is hurt, call 911 now. Then call {Owner Phone}.",
+  passedOn:"Got your message and passed it on. No reply needed.",
+  join:"{Company}: You're signed up for driver shift texts. Up to 10 msgs/day. Msg & data rates may apply. Reply HELP for help, STOP to cancel.",
+  joinUnknown:"This number is for {Company} drivers. Ask us to add your phone number, then text JOIN again."
+};
+/* the texts the owner can change, and what each must still ask for (the owner: "the text messages should always be CLEAR IN WHAT THE DRIVER
+   NEEDS TO RESPOND WITH"); the sign-up texts stay as the texting provider approved them */
+const TX_WORDS=[["morning", "The morning text", "{First Name}, {Company}"], ["morningAsk", "The morning text, for a driver asked which truck", "{First Name}, {Company}, {Truck Line} (SAME and their last truck, or TRUCK and a number)"],
+  ["reminder", "The reminder, 30 minutes later", "{First Name}, {Missing} (only what they haven’t sent)"], ["fuel", "After NEED FUEL", ""], ["notWorking", "After NOT WORKING", ""], ["working", "After WORKING", ""],
+  ["truckUnknown", "A truck that isn’t in the app", "{Truck}, {Example Truck}"], ["accident", "After a text about an accident", "{Owner Phone}"], ["passedOn", "Anything else they text", ""]];
+const TX_MUST={morning:["PICTURE", "NUMBER", "NEED FUEL", "NOT WORKING"], morningAsk:["{Truck Line}", "PICTURE", "NUMBER", "NEED FUEL", "NOT WORKING"], reminder:["{Missing}", "NOT WORKING"],
+  fuel:["PICTURE"], notWorking:["WORKING"], truckUnknown:["CONFIRM", "TRUCK"]};
+var TXD=new Map(), TXS={}, txTimer=null, txTidied=false;
+function txCfg(){ const x=setting("texting")||{}, m=x.msgs && typeof x.msgs==="object" ? x.msgs : {}, msgs={};
+  Object.keys(TX_DEF).forEach(k=>{ msgs[k]=TX_WORDS.some(w=>w[0]===k) && String(m[k]||"").trim() ? String(m[k]) : TX_DEF[k]; });
+  return {on:x.on==="1", number:String(x.number||"").trim(), owner:String(x.owner||"").trim(), evening:mins(x.evening)!=null ? nbHHMM(x.evening) : "19:00", fuelMax:num(x.fuelMax)>0 ? num(x.fuelMax) : 250, msgs:msgs, own:m}; }
+function txOk(){ return !SANDBOX && CLOUD && !!CL.user && ownAccount(); }
+function txE164(s){ const d=phoneDigits(s); return d.length===10 ? "+1"+d : ""; }
+/* a driver signed up by text (texted JOIN, not STOP since) */
+function txJoined(d){ const p=txE164(d && d.phone); return !!p && !!(TXS.consent||{})[p] && !(TXS.stopped||{})[p]; }
+function txByText(d){ return txOk() && txCfg().on && !!d && d.ckAuto==="1" && txJoined(d); }
+function txClock(ms, tz){ try{ return new Date(+ms).toLocaleTimeString("en-US", {timeZone:tz, hour:"numeric", minute:"2-digit"})+" "+tzName(tz); }catch(err){ return ckTime(ms); } }
+/* the routes a day's screenshots show: each load out of the depot is a route (the owner, 2026-12-16: "3 routes"), once every stop's been seen */
+function txShotRoutes(S){
+  if(!S || !S.total) return null; const N=S.total-2, st=S.stops||{}; let seen=0, n=0, prev=null;
+  for(let i=1; i<=N; i++){ const k=st[i]; if(k) seen++; if(k==="P" && prev!=="P") n++; prev=k||null; }
+  return seen===N && N>0 && !S.conflict ? n : null;
+}
+
+/* ---------- what the helper needs to know: the next three weeks' drivers, their times and trucks, the words ---------- */
+function txRoster(){
+  const C=txCfg(), today=todayISO(), days=Array.from({length:22}, (z, i)=>addDays(today, i-1)), rows=new Map(days.map(day=>[day, opsRows(day)]));
+  const working=all("driver").filter(d=>!isClosed(d) && isHiredish(d)), fixed=working.filter(d=>d.ckAsk!=="1").map(d=>ckTruckOf(d)).filter(Boolean), trucks=S.trucks.filter(t=>!isClosed(t));
+  const unitOf=t=>String((t && t.unit)||"").trim();
+  const drivers=working.filter(d=>txE164(d.phone)).map(d=>{
+    const tk=ckTruckOf(d), mine={};
+    days.forEach(day=>{ const x=rows.get(day).find(y=>{ const o=opsDriver(y); return o && o.id===d.id; }); if(x) mine[day]={works:x.st!=="off" && x.st!=="pre", route:x.f.route, marked:!!(x.rd && x.rd.st)}; });
+    const last=S.checkins.filter(c=>c.kind!=="fuel" && c.driverId===d.id && (c.truckId || c.truckNum)).sort((a, b)=>b.at-a.at)[0];
+    /* the example truck number in their texts: another driver's (the owner: "use Gerard's truck # for example") */
+    const ex=fixed.find(t=>!tk || t.id!==tk.id) || trucks.find(t=>!tk || t.id!==tk.id);
+    return {id:d.id, name:d.name, first:nbFirst(d.name), phone:txE164(d.phone), on:d.ckAuto==="1", at:ckAtOf(d), tz:ckTzOf(d), ask:d.ckAsk==="1", truck:tk ? {id:tk.id, unit:unitOf(tk)} : null,
+      lastTruck:last ? (last.truckId ? unitOf(byId("truck", last.truckId)) : String(last.truckNum||"")) : "", example:ex ? unitOf(ex) : "", days:mine};
+  });
+  return {on:C.on, number:txE164(C.number), ownerPhone:txE164(C.owner), tz:devTz(), eveningAt:C.evening, fuelMax:C.fuelMax, company:coName(), msgs:C.msgs, drivers:drivers,
+    trucks:trucks.map(t=>{ const r=ckReadings(t.id), l=r.length ? r[r.length-1].c : null; return {id:t.id, unit:unitOf(t), odo:l ? num(l.odo) : 0}; }),
+    hookUrl:"https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/textIn"};
+}
+function txSoon(){ if(!txOk() || !setting("texting")) return; clearTimeout(txTimer); txTimer=setTimeout(txPublish, 4000); }
+async function txPublish(){
+  if(!txOk() || !CL.ready || !setting("texting")) return;
+  let R; try{ R=txRoster(); }catch(err){ oops("tx-roster", "Driver texts couldn’t work out who works which day.", err); return; }
+  const j=JSON.stringify(R), key="ptTxRoster:"+CL.user.uid; let had=""; try{ had=localStorage.getItem(key)||""; }catch(err){}
+  if(had===j) return;
+  try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "users", CL.user.uid, "texting", "roster"), Object.assign({}, R, {updatedAt:FB.serverTimestamp()})); await b.commit();
+    try{ localStorage.setItem(key, j); }catch(err){} oopsOk("tx-roster"); }
+  catch(err){ oops("tx-roster", "Driver texts couldn’t be told who works which day. It tries again with your next change.", err, ()=>txPublish()); }
+}
+
+/* ---------- what comes back: each texted day, and the helper's own notes (who signed up, numbers it doesn't know, texts that couldn't go) ---------- */
+function txStateSnap(s){ TXS=s.exists() ? s.data()||{} : {}; oopsOk("sync-texting"); txRedraw(); }
+function txDaysSnap(snap){
+  snap.docChanges().forEach(ch=>{ if(ch.type==="removed") TXD.delete(ch.doc.id); else TXD.set(ch.doc.id, Object.assign({}, ch.doc.data(), {id:ch.doc.id})); });
+  oopsOk("sync-textdays"); if(CL.ready) txApplyAll(); txRedraw(); txSoon();
+  if(!txTidied && CL.ready){ txTidied=true; setTimeout(txTidy, 30000); }
+}
+function txRedraw(){ if(NB) NB.at=0; if(!CL.ready || dialog.active || isTyping(document.activeElement)) { renderTop(); return; } if(VIEW==="ops" || VIEW==="settings" || VIEW==="drivers"){ MNC=null; renderPage(); } renderTop(); }
+/* the day a receipt goes on: the day printed on it, when that's one of the last 7 with a route for them; else the day it was texted */
+function txFuelDay(f, day, d){
+  const p=String(f.printed||""); if(!parseISO(p) || p>day || p<addDays(day, -7) || p===day) return day;
+  return opsRows(p).some(y=>{ const o=opsDriver(y); return o && o.id===d.id; }) ? p : day;
+}
+/* the records are in: the texted days already OK'd go in now (the days can come in before the records do), and the tidying starts, once */
+function txReady(){ if(!txOk()) return; txApplyAll(); if(!txTidied){ txTidied=true; setTimeout(txTidy, 30000); } }
+/* each OK'd day goes in once on this phone or computer, by when it was OK'd (a day changed after its OK and OK'd again goes in again), then
+   it's marked online with what it put on the day, so a change texted later updates the app's own mark and never one the owner made */
+var TXIN=new Map();
+function txApplyAll(){
+  if(!txOk() || !CL.ready) return;
+  const key=D=>D.id+"|"+(D.okAt||""), due=[...TXD.values()].filter(D=>D.status==="ok" && !D.applied && !TXIN.has(key(D))), done=[];
+  due.forEach(D=>{ try{ TXIN.set(key(D), {id:D.id, put:txApply(D)||null}); done.push(D.id); oopsOk("tx-apply|"+D.id); }catch(err){ oops("tx-apply|"+D.id, "A driver’s texted day couldn’t go into the app.", err); } });
+  if(done.length){ save(); render(); }
+  txMarkApplied();
+}
+function txMarkApplied(){
+  const xs=[...TXIN.values()].filter(v=>{ const D=TXD.get(v.id); return D && D.status==="ok" && !D.applied; }); if(!xs.length) return;
+  const b=FB.writeBatch(CL.db); xs.forEach(v=>b.set(FB.doc(CL.db, "users", CL.user.uid, "textdays", v.id), {applied:Date.now(), put:v.put}, {merge:true}));
+  b.commit().then(()=>oopsOk("tx-applied"), err=>oops("tx-applied", "Driver texts that went into the app couldn’t be marked online as done. They’re in; it tries again.", err, ()=>txMarkApplied()));
+}
+/* one OK'd day into the app. Its routes go on the day when the owner hasn't marked it, or when the mark there is the one this put on before
+   (a change texted after the OK, OK'd again); a mark the owner made stays as they made it. Returns what it put on the day (D.put next time) */
+function txOurs(D, rd){ const P0=D && D.put; return !!P0 && (rd.st||"")===(P0.st||"") && String(rd.trips||"")===String(P0.trips||""); }
+function txRowOf(day, did){ return opsRows(day).find(y=>{ const o=opsDriver(y); return o && o.id===did; }) || null; }
+function txApply(D){
+  const d=byId("driver", D.driverId); if(!d) return null;
+  const day=D.day, x=txRowOf(day, d.id), rd=(x && x.rd)||{}, P0=D.put||null, put={st:(P0 && P0.st)||"", trips:(P0 && P0.trips)||"", fuel:[]};
+  const unit=(D.truck && D.truck.unit) || (D.odo && D.odo.unit) || "", tk=unit ? truckByUnit(unit) : ckTruckOf(d), base="tx_"+D.id;
+  const n=D.routes!=null ? Math.min(MAX_TRIPS, Math.max(1, Math.round(num(D.routes)))) : txShotRoutes(D.shots);
+  if(x && (!rd.st || txOurs(D, rd))){
+    if(D.notWorking){ setRunDay(x.f.route, day, {st:"miss"}); put.st="miss"; put.trips=""; }
+    else if(n){ const st=n>1 ? "two" : "done", trips=n>2 ? String(n) : ""; setRunDay(x.f.route, day, {st:st, trips:trips}); put.st=st; put.trips=trips; }
+  }
+  const drop=id=>{ const j=S.checkins.findIndex(c=>c.id===id); if(j>=0){ S.checkins.splice(j, 1); return true; } return false; };
+  const note=(D.forwarded||[]).map(f=>"“"+f.text+"”").concat(D.accident ? ["An accident: “"+D.accident.text+"”"] : []).join(" · ").slice(0, 500);
+  const shots=((D.shots||{}).files||[]).slice(0, 20), review=(D.unread||[]).map(u=>u.fid).filter(Boolean).slice(0, 20);
+  if(D.firstAt && !D.notWorking && (D.odo || unit || shots.length || review.length)){
+    const had=ckById(base), c=had || {id:base, created:Date.now()};
+    Object.assign(c, {driverId:d.id, day:day, at:+D.firstAt, kind:"in", truckId:tk ? tk.id : "", truckNum:tk ? "" : unitKey(unit), odo:D.odo ? Math.max(0, Math.round(num(D.odo.v))) : 0, trips:n||1, stops:"",
+      diesel:!!D.needFuel, amt:D.needFuel && num(D.needFuel.amount)>0 ? String(num(D.needFuel.amount)) : "", gal:"", note:note, file:(D.odo && D.odo.fid)||"", parts:0, shots:shots, review:review, via:"text", updated:Date.now()});
+    if(!had) S.checkins.push(c);
+  }
+  else if(D.notWorking) drop(base);   /* NOT WORKING texted after a check-in went in */
+  const fuel=(D.fuel||[]).filter(f=>num(f.total)>0), byDay=new Map();
+  fuel.forEach((f, i)=>{ const id=base+"_f"+i, had=ckById(id), c=had || {id:id, created:Date.now()}, fd=txFuelDay(f, day, d), a=String(Math.round(num(f.total)*100)/100);
+    Object.assign(c, {driverId:d.id, day:fd, at:+f.at||+D.firstAt||Date.now(), kind:"fuel", truckId:tk ? tk.id : "", truckNum:tk ? "" : unitKey(unit), odo:0, trips:1, stops:"", diesel:false, amt:a, gal:num(f.gal)>0 ? String(num(f.gal)) : "",
+      note:f.lost ? "Receipt lost: the total they texted" : f.typed ? "The total they texted" : "", file:f.fid||"", parts:0, via:"text", updated:Date.now()});
+    if(!had) S.checkins.push(c);
+    byDay.set(fd, (byDay.get(fd)||[]).concat([{a:a, at:+f.at||Date.now()}])); });
+  /* the day's fuel: what the receipts say (the evening text showed it, and the owner OK'd it); a day this put fuel on before that has no
+     receipt now goes back to none, unless it was changed since; receipts taken off, their check-ins go */
+  byDay.forEach((list, fd)=>{ const y=txRowOf(fd, d.id); if(!y) return; const r=fuelSave(y.f.route, fd, list); put.fuel.push({d:fd, t:r.tot}); });
+  ((P0 && P0.fuel)||[]).forEach(f=>{ if(!f || byDay.has(f.d)) return; const y=txRowOf(f.d, d.id); if(!y) return;
+    if(Math.abs(fuelList(y.rd||{}).reduce((a, e)=>a+num(e.a), 0)-num(f.t))<0.005) fuelSave(y.f.route, f.d, []); });
+  for(let i=fuel.length; i<40 && drop(base+"_f"+i); i++);
+  return put;
+}
+/* old texted days (put in two months ago) and texts (three months) taken off the account's online copy */
+async function txTidy(){
+  if(!txOk()) return;
+  ckLinksOff();
+  try{
+    const b=FB.writeBatch(CL.db), cut=addDays(todayISO(), -60), old=Date.now()-90*864e5; let n=0;
+    TXD.forEach(D=>{ if(n<400 && D.applied && D.day<cut){ b.delete(FB.doc(CL.db, "users", CL.user.uid, "textdays", D.id)); n++; } });
+    const logs=await FB.getDocs(FB.collection(CL.db, "users", CL.user.uid, "textlog"));
+    logs.forEach(x=>{ if(n<400 && +((x.data()||{}).at)<old){ b.delete(x.ref); n++; } });
+    if(n) await b.commit(); oopsOk("tx-tidy");
+  }catch(err){ oops("tx-tidy", "Old driver texts couldn’t be cleared from the online copy. Nothing’s lost; it tries again next time.", err, ()=>txTidy()); }
+}
+
+/* ---------- a texted day, waiting on Today ---------- */
+function txDay(day, did){ return TXD.get(day+"_"+did) || null; }
+function txSaid(D, d){
+  const tz=ckTzOf(d), sr=txShotRoutes(D.shots), shots=((D.shots||{}).files||[]).length, fuel=(D.fuel||[]).reduce((n, f)=>n+num(f.total), 0), unit=(D.truck && D.truck.unit) || (D.odo && D.odo.unit) || "";
+  if(D.notWorking) return "Said NOT WORKING at "+txClock(D.notWorking.at, tz);
+  if(!D.firstAt) return "Texted"+(D.morningAt ? " at "+txClock(D.morningAt, tz) : "")+", no answer yet";
+  const r=D.routes!=null ? D.routes : sr;
+  return ["Checked in "+txClock(D.firstAt, tz), r!=null ? plural(r, "route")+(D.routesGuess && sr==null ? " (not texted, counted as 1)" : "") : "routes not texted", unit ? "truck "+unit : "",
+    D.odo ? fmtMiles(D.odo.v)+" mi" : "no mileage", fuel ? "fuel "+money2(fuel) : "", shots ? plural(shots, "route screenshot") : "no route screenshots"].filter(Boolean).join(" · ");
+}
+function txChecks(D, d){
+  const out=[], sr=txShotRoutes(D.shots), S0=D.shots||{}, nShots=(S0.files||[]).length, max=txCfg().fuelMax;
+  const x=d ? txRowOf(D.day, d.id) : null, rd=(x && x.rd)||{}, hadFuel=x ? fuelList(rd).reduce((a, e)=>a+num(e.a), 0) : 0, ourFuel=((D.put||{}).fuel||[]).some(f=>f && f.d===D.day);
+  if(!x && D.firstAt && !D.notWorking) out.push("They have no route that day in the app, so OK can’t mark one. The mileage and fuel still go in.");
+  if(x && rd.st && !txOurs(D, rd)) out.push("You marked this day "+(rd.st==="miss" ? "missed" : plural(tripsOf(rd), "route"))+" already: OK keeps your mark.");
+  if(hadFuel>0 && !ourFuel && (D.fuel||[]).some(f=>num(f.total)>0)) out.push("Fuel already on this day: "+money2(hadFuel)+". OK replaces it with the receipts.");
+  if(sr!=null && D.routes!=null && !D.routesGuess && sr!==num(D.routes)) out.push("They said "+plural(num(D.routes), "route")+"; the screenshots show "+sr+".");
+  else if(sr!=null && D.routesGuess && sr!==1) out.push("The screenshots show "+plural(sr, "route")+".");
+  if(nShots && sr==null && S0.total) out.push("The screenshots don’t show every stop, so the routes can’t be counted from them.");
+  if(D.odo && D.odo.fit===false) out.push(fmtMiles(D.odo.v)+" miles doesn’t fit "+(D.odo.unit || "the truck")+"’s last reading"+(D.odo.last ? " ("+fmtMiles(D.odo.last)+")" : "")+".");
+  if(D.truck && D.truck.known===false && !truckByUnit(D.truck.unit)) out.push("Truck "+D.truck.unit+" isn’t in Fleet.");
+  if((D.unread||[]).length) out.push(plural(D.unread.length, "picture")+" couldn’t be read: look at "+(D.unread.length===1 ? "it" : "them")+" with Pictures.");
+  (D.fuel||[]).forEach(f=>{ if(num(f.total)>max) out.push("Fuel "+money2(num(f.total))+" is more than your "+usd(max)+" limit."); });
+  if(D.notWorking) out.push("OK marks the day missed.");
+  if(D.accident) out.push("They texted about an accident: “"+D.accident.text+"”");
+  (D.forwarded||[]).slice(-3).forEach(f=>out.push("They texted: “"+f.text+"”"));
+  return out;
+}
+const txPicList=D=>[].concat(D.odo && D.odo.fid ? [{fid:D.odo.fid, what:"Mileage"}] : [], (D.fuel||[]).filter(f=>f.fid).map(f=>({fid:f.fid, what:"Fuel receipt"})),
+  ((D.shots||{}).files||[]).map(f=>({fid:f, what:"Route screenshot"})), (D.unread||[]).filter(u=>u.fid).map(u=>({fid:u.fid, what:"To look at"})));
+function dopTx(x, day, d){
+  if(!d || !txOk()) return ""; const D=txDay(day, d.id); if(!D || D.applied || (!D.firstAt && !D.morningAt)) return "";
+  const waiting=D.status!=="ok", ch=txChecks(D, d), pics=txPicList(D).length;
+  return '<div class="dop-tx'+(waiting ? ' wait' : '')+'"><p class="dop-ckl">'+ic("chat")+'<span><b>'+esc(waiting ? "By text, waiting for your OK" : "By text, OK’d: going in")+'</b> · '+esc(txSaid(D, d))+'</span></p>'
+    +(ch.length ? '<ul class="dop-txc">'+ch.map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul>' : '')
+    +'<p class="dop-txa">'+(waiting && (D.firstAt || D.notWorking) ? '<button type="button" class="btn sm primary" data-act="tx-ok" data-v="'+esc(D.id)+'">'+ic("check")+'OK, put it in</button>' : '')
+    +(D.firstAt || D.notWorking ? '<button type="button" class="btn sm" data-act="tx-edit" data-v="'+esc(D.id)+'">'+ic("edit")+'Change</button>' : '')
+    +(pics ? '<button type="button" class="btn sm" data-act="tx-pics" data-v="'+esc(D.id)+'">'+ic("camera")+'Pictures ('+pics+')</button>' : '')+'</p></div>';
+}
+/* a check-in that came by text, once in: its route screenshots and the pictures to look at */
+function txCkExtra(c){
+  if(!c || c.via!=="text") return "";
+  const n=(c.shots||[]).length, r=(c.review||[]).length; if(!n && !r) return "";
+  return '<p class="dop-cka"><button type="button" class="hlink" data-act="tx-ckpics" data-v="'+esc(c.id)+'">'+ic("camera")+esc([n ? plural(n, "route screenshot") : "", r ? plural(r, "picture")+" to look at" : ""].filter(Boolean).join(", "))+'</button></p>';
+}
+async function txShowPics(list, title, d, day){
+  let urls=[];
+  dialog({title:title, kind:"tx-pics", wide:true, ok:"Close", noCancel:true, body:'<div class="tx-pics" id="txPics">'+list.map((p, i)=>'<figure><figcaption>'+esc(p.what)+'</figcaption><div class="ck-ph" id="txPic'+i+'"><p class="ck-wait">Getting the picture…</p></div></figure>').join("")+'</div>',
+    onClose:()=>{ urls.forEach(u=>URL.revokeObjectURL(u)); }});
+  for(let i=0; i<list.length; i++){
+    try{ const blob=await ckPhoto({file:list[i].fid}), u=URL.createObjectURL(blob), el=$("#txPic"+i); urls.push(u);
+      if(el) el.innerHTML='<img src="'+esc(u)+'" alt="'+esc(list[i].what+(d ? ", "+d.name : "")+(day ? ", "+fmtDay(day) : ""))+'">'; }
+    catch(err){ const el=$("#txPic"+i); if(el) el.innerHTML='<p class="ck-wait">'+esc(navigator.onLine ? "Couldn’t get this picture. Try again in a moment." : "The pictures need the internet.")+'</p>'; }
+  }
+}
+/* the owner changes what a driver texted, before their OK */
+function txEdit(D){
+  const d=byId("driver", D.driverId), sr=txShotRoutes(D.shots), fuel=(D.fuel||[]).filter(f=>num(f.total)>0);
+  const r=D.routes!=null ? num(D.routes) : sr!=null ? sr : "";
+  dialog({title:(d ? d.name : "Driver")+", "+fmtDay(D.day, {weekday:"long", month:"short", day:"numeric"}), ok:"Save", kind:"tx-edit",
+    body:'<label class="ck-line" for="txNw"><input type="checkbox" id="txNw" name="nw"'+(D.notWorking ? ' checked' : '')+'> Not working that day (OK marks it missed)</label>'
+      +'<label class="fld" for="txR"><span class="fl">Routes</span><input id="txR" name="r" class="inp" inputmode="numeric" maxlength="1" value="'+esc(String(r))+'"></label>'
+      +'<label class="fld" for="txT"><span class="fl">Truck</span><input id="txT" name="t" class="inp" maxlength="20" value="'+esc((D.truck && D.truck.unit) || (D.odo && D.odo.unit) || "")+'"></label>'
+      +'<label class="fld" for="txM"><span class="fl">Mileage</span><input id="txM" name="m" class="inp" inputmode="numeric" maxlength="9" value="'+esc(D.odo ? String(Math.round(num(D.odo.v))) : "")+'"></label>'
+      +'<label class="fld" for="txF"><span class="fl">Fuel ($), each receipt</span><input id="txF" name="f" class="inp" inputmode="decimal" maxlength="60" value="'+esc(fuel.map(f=>String(num(f.total))).join(", "))+'"><span class="fhelp">Separate two receipts with a comma, like 182.40, 95.00</span></label>',
+    onOk:f=>{
+      const nw=f.elements.nw.checked, rs=String(f.elements.r.value||"").trim(), tv=String(f.elements.t.value||"").trim(), mv=String(f.elements.m.value||"").replace(/[,\s]/g, ""), fv=String(f.elements.f.value||"").trim();
+      if(rs && !/^[1-5]$/.test(rs)) return "Routes: a number from 1 to 5.";
+      if(mv && !/^\d{1,7}$/.test(mv)) return "Mileage: the number on the dashboard, like 412380.";
+      const fs=fv ? fv.split(/[,;]+/).map(s=>s.replace(/[$\s]/g, "")).filter(Boolean) : [];
+      if(fs.some(s=>!(num(s)>0))) return "Fuel: each receipt’s total, like 182.40.";
+      const ch={edited:Date.now(), notWorking:nw ? (D.notWorking || {at:Date.now()}) : null};
+      if(rs){ ch.routes=+rs; ch.routesGuess=false; }
+      if(tv) ch.truck={unit:tv, known:!!truckByUnit(tv), at:(D.truck && D.truck.at) || Date.now()};
+      if(mv) ch.odo=Object.assign({}, D.odo||{}, {v:+mv, typed:true, fit:true, unit:tv || (D.odo && D.odo.unit) || ""});
+      const old=D.fuel||[]; ch.fuel=fs.map((s, i)=>Object.assign({}, old[i]||{at:Date.now(), typed:true}, {total:Math.round(num(s)*100)/100}));
+      return ()=>txWrite(D.id, ch, "Saved. Press OK, put it in when it’s right.");
+    }});
+}
+async function txWrite(id, ch, said){
+  try{ const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "users", CL.user.uid, "textdays", id), ch, {merge:true}); await b.commit(); oopsOk("tx-write|"+id); if(said) toast(said); }
+  catch(err){ oops("tx-write|"+id, "That couldn’t be saved online. Check the internet and try again.", err, ()=>txWrite(id, ch, said)); }
+}
+/* a driver's texts, both ways, newest last */
+async function txLog(d){
+  dialog({title:"Texts with "+d.name, kind:"tx-log", wide:true, ok:"Close", noCancel:true, body:'<div class="tx-log" id="txLog"><p class="ck-wait">Getting the texts…</p></div>'});
+  try{
+    const p=txE164(d.phone), snap=await FB.getDocs(FB.collection(CL.db, "users", CL.user.uid, "textlog")), xs=[];
+    snap.forEach(x=>{ const l=x.data()||{}; if(l.driverId===d.id || (p && l.phone===p)) xs.push(l); });
+    xs.sort((a, b)=>(+a.at||0)-(+b.at||0)); const el=$("#txLog"); if(!el) return;
+    const said=l=>l.kind==="fail" ? "Couldn’t be sent"+(l.why ? ": "+l.why : "") : l.kind==="capped" ? "Not sent: 10 texts that day already" : String(l.body||"")+(l.pics ? (l.body ? " · " : "")+plural(l.pics, "picture") : "");
+    el.innerHTML=xs.length ? '<ol>'+xs.slice(-80).map(l=>'<li class="'+(l.dir==="in" ? "in" : "out")+(l.kind==="fail" || l.kind==="capped" ? " bad" : "")+'"><span class="tx-when">'+esc((l.dir==="in" ? nbFirst(d.name) : "Us")+" · "+fmtWhen(+l.at))+'</span><span class="tx-body">'+esc(said(l))+'</span></li>').join("")+'</ol>'
+      : '<p class="fhelp">No texts with '+esc(nbFirst(d.name))+' yet.</p>';
+    oopsOk("tx-log");
+  }catch(err){ const el=$("#txLog"); if(el) el.innerHTML='<p class="ck-wait">'+esc(navigator.onLine ? "Couldn’t get the texts. Try again in a moment." : "The texts need the internet.")+'</p>'; oops("tx-log", "A driver’s texts couldn’t be shown.", err, null, {quiet:true}); }
+}
+/* on a driver's page, under their check-in time: by text instead of the link */
+function txDriverPart(e){
+  if(!txOk()) return '<label class="ckl-auto"><input type="checkbox" data-ck-set="auto" data-v="'+esc(e.id)+'"'+(e.ckAuto==="1" ? ' checked' : '')+'><span>Text it to them automatically at that time</span></label>'
+    +'<p class="fhelp ckl-autoh">Starts once texting is set up. Until then, the bell reminds you to send it.</p>';
+  const C=txCfg(), p=txE164(e.phone), c=(TXS.consent||{})[p], stop=(TXS.stopped||{})[p], tnum=C.number ? fmtPhone(C.number) : "the texting number";
+  const st=!C.on ? "Driver texts are off: turn them on in Settings › Driver texts. Until then, mark their days on Today."
+    : !p ? "Add their mobile number first."
+    : stop ? "They texted STOP on "+fmtDay(isoOf(new Date(+stop)), {month:"short", day:"numeric"})+": no texts go to them until they text START to "+tnum+". Mark their days on Today."
+    : c ? "Signed up by text on "+fmtDay(isoOf(new Date(+c.at)), {month:"short", day:"numeric"})+(e.ckAuto==="1" ? ". Each day they work, the morning text goes at the time below, and nothing goes in until you OK it." : ". Turn on Check in by text to start their morning texts.")
+    : "Not signed up yet: ask them to text JOIN to "+tnum+". It’s up to them: for anyone who doesn’t, mark their days on Today.";
+  return '<label class="ckl-auto"><input type="checkbox" data-ck-set="auto" data-v="'+esc(e.id)+'"'+(e.ckAuto==="1" ? ' checked' : '')+'><span>'+(e.ckAuto==="1" ? 'Check in by text: on' : 'Check in by text: off')+'</span></label>'
+    +'<p class="fhelp ckl-autoh">'+esc(st)+'</p>'
+    +(p ? '<p class="ckl-txl"><button type="button" class="hlink" data-act="tx-log" data-v="'+esc(e.id)+'">'+ic("chat")+'Texts with '+esc(nbFirst(e.name))+'</button></p>' : '');
+}
+
+/* ---------- Settings › Driver texts ---------- */
+function txSetBody(){
+  const C=txCfg(), drivers=all("driver").filter(d=>!isClosed(d) && isHiredish(d)).sort(SORT.driver), n=C.number ? fmtPhone(C.number) : "";
+  const who=d=>{ const p=txE164(d.phone); if(!p) return "No mobile number"; if((TXS.stopped||{})[p]) return "Texted STOP"; return (TXS.consent||{})[p] ? (d.ckAuto==="1" ? "By text" : "Signed up, on the link") : "Not signed up"; };
+  const unk=Object.entries(TXS.unknown||{}).filter(([p, u])=>u && Date.now()-(+u.at||0)<14*864e5).sort((a, b)=>b[1].at-a[1].at).slice(0, 8);
+  const fails=(Array.isArray(TXS.fails) ? TXS.fails : []).filter(f=>f && Date.now()-(+f.at||0)<7*864e5).slice(-5).reverse();
+  const own=k=>String(C.own[k]||"").trim() && String(C.own[k]).trim()!==TX_DEF[k];
+  return '<p>Drivers check in by texting your texting number: the morning text at each driver’s time, their mileage, routes and fuel by text, and your evening text to OK the day. Nothing goes into the app until you OK it.</p>'
+    +'<label class="ck-line" for="txOn"><input type="checkbox" id="txOn" data-tx-set="on"'+(C.on ? ' checked' : '')+'> Driver texts are on</label>'
+    +'<p class="fhelp">Off: nothing is texted, and anything a driver texts is kept for you to see. Each driver also has their own switch on their page.</p>'
+    +'<label class="fld" for="txNum"><span class="fl">Your texting number</span><input id="txNum" class="inp" type="tel" inputmode="tel" maxlength="20" data-tx-set="number" value="'+esc(n)+'" placeholder="(877) 555-0100"></label>'
+    +'<label class="fld" for="txOwn"><span class="fl">Your phone, for alerts and the evening text</span><input id="txOwn" class="inp" type="tel" inputmode="tel" maxlength="20" data-tx-set="owner" value="'+esc(C.owner ? fmtPhone(C.owner) : "")+'"><span class="fhelp">'+esc("Text JOIN from it to "+(n || "your texting number")+" once, to get them.")+'</span></label>'
+    +'<div class="tx-row"><label class="fld" for="txEve"><span class="fl">Evening text at</span><input id="txEve" class="inp" type="time" data-tx-set="evening" value="'+esc(C.evening)+'"><span class="fhelp">'+esc("Your time ("+tzName(devTz())+")")+'</span></label>'
+    +'<label class="fld" for="txMax"><span class="fl">Fuel over this needs a look</span><span class="money"><input id="txMax" class="inp" inputmode="numeric" maxlength="4" data-tx-set="fuelMax" value="'+esc(String(C.fuelMax))+'"></span></label></div>'
+    +'<h3 class="tx-h">Drivers</h3>'+(drivers.length ? '<ul class="tx-drv">'+drivers.map(d=>'<li><button type="button" class="hlink" data-open="driver:'+esc(d.id)+'">'+esc(d.name)+'</button><span>'+esc(who(d))+'</span></li>').join("")+'</ul>' : '<p class="fhelp">No working drivers yet.</p>')
+    +(unk.length ? '<h3 class="tx-h">Numbers the app doesn’t know</h3><ul class="tx-drv">'+unk.map(([p, u])=>'<li><span>'+esc(fmtPhone(p))+'</span><span>'+esc((u.text ? "“"+u.text+"” · " : "")+fmtWhen(+u.at))+'</span></li>').join("")+'</ul><p class="fhelp">A driver texting from a new phone: put that number on their page, then they text JOIN.</p>' : '')
+    +(fails.length ? '<h3 class="tx-h">Texts that couldn’t be sent</h3><ul class="tx-drv">'+fails.map(f=>'<li><span>'+esc(fmtPhone(f.to)+" · "+fmtWhen(+f.at))+'</span><span>'+esc(f.why || "Code "+f.code)+'</span></li>').join("")+'</ul>' : '')
+    +'<h3 class="tx-h">The words of each text</h3><p class="fhelp">Change any of these. Each must still say what to send back: the app checks before it saves. Words in {curly brackets} are filled in for each driver.</p>'
+    +TX_WORDS.map(([k, name, fills])=>'<div class="tx-w"><label class="ckl-l" for="txW_'+k+'">'+esc(name)+'</label><textarea id="txW_'+k+'" class="inp" rows="'+(/morning/.test(k) ? 7 : k==="reminder" ? 4 : 2)+'" maxlength="900" data-tx-msg="'+k+'">'+esc(C.msgs[k])+'</textarea>'
+      +'<p class="fhelp">'+esc(fills ? "Filled in: "+fills+"." : "")+(own(k) ? ' <button type="button" class="hlink" data-act="tx-msg-reset" data-v="'+k+'">Put back the original</button>' : '')+'</p></div>').join("")
+    +'<h3 class="tx-h">These stay as they are</h3><p class="fhelp">The texting provider approved your number with these words.</p>'
+    +'<p class="tx-lock"><b>After JOIN:</b> '+esc(coFill(TX_DEF.join))+'</p><p class="tx-lock"><b>A number the app doesn’t know texts JOIN:</b> '+esc(coFill(TX_DEF.joinUnknown))+'</p>';
+  function coFill(t){ return t.replace(/\{Company\}/g, ()=>coName()||"Your company"); }
+}
+function txSetChange(el){
+  const k=el.dataset.txSet, x=settingOf("texting"), before=snap();
+  if(k==="on") x.on=el.checked ? "1" : "";
+  else if(k==="number" || k==="owner"){ const v=String(el.value||"").trim(); if(v && phoneDigits(v).length!==10){ toast("That isn’t a 10-digit phone number."); el.value=x[k] ? fmtPhone(x[k]) : ""; return; } x[k]=v ? fmtPhone(v) : ""; el.value=x[k]; }
+  else if(k==="evening"){ if(mins(el.value)==null){ el.value=txCfg().evening; return; } x.evening=nbHHMM(el.value); }
+  else if(k==="fuelMax"){ const v=Math.round(num(el.value)); if(!(v>0)){ el.value=String(txCfg().fuelMax); return; } x.fuelMax=String(v); }
+  touch(x); save(); txSoon();
+  toast(k==="on" ? (x.on ? "Driver texts are on. Drivers who signed up by text and have Check in by text get the morning text." : "Driver texts are off: nothing is texted.") : "Saved", {undo:()=>{ restore(before); txSoon(); }});
+}
+function txMsgChange(el, sure){
+  const k=el.dataset.txMsg, v=String(el.value||"").replace(/\r/g, "").trim(), x=settingOf("texting"), m=Object.assign({}, x.msgs||{});
+  if(!v){ el.value=txCfg().msgs[k]; return; }
+  const lost=(TX_MUST[k]||[]).filter(w=>v.indexOf(w)<0);
+  if(lost.length && !sure){
+    let kept=false;
+    dialog({title:"This text no longer says what to send back", ok:"Save it anyway", cancel:"Keep the old words", kind:"tx-must", body:'<p>'+esc("It’s missing "+niceList(lost.map(w=>w.charAt(0)==="{" ? w : "“"+w+"”"))+". Drivers answer best when every text says exactly what to send back, in capitals, like a PICTURE of your mileage.")+'</p>',
+      onOk:()=>{ kept=true; return ()=>txMsgChange(el, true); }, onClose:()=>{ if(!kept) el.value=txCfg().msgs[k]; }});
+    return;
+  }
+  const before=snap(); m[k]=v===TX_DEF[k] ? "" : v; x.msgs=m; touch(x); save(); txSoon();
+  toast("Saved: “"+(TX_WORDS.find(w=>w[0]===k)||[0, k])[1]+"”", {undo:()=>{ restore(before); txSoon(); }});
+}
+function txAct(a, el){
+  const v=el.dataset.v;
+  if(a==="tx-ok"){ const D=TXD.get(v); if(!D) return; txWrite(v, {status:"ok", okAt:Date.now(), okBy:"app"}, "OK: it goes in now."); return; }
+  if(a==="tx-edit"){ const D=TXD.get(v); if(D) txEdit(D); return; }
+  if(a==="tx-pics"){ const D=TXD.get(v); if(!D) return; const d=byId("driver", D.driverId); txShowPics(txPicList(D), "Pictures from "+(d ? d.name : "the driver")+", "+fmtDay(D.day, {month:"short", day:"numeric"}), d, D.day); return; }
+  if(a==="tx-ckpics"){ const c=ckById(v); if(!c) return; const d=byId("driver", c.driverId);
+    txShowPics((c.shots||[]).map(f=>({fid:f, what:"Route screenshot"})).concat((c.review||[]).map(f=>({fid:f, what:"To look at"}))), "Pictures from "+(d ? d.name : "the driver")+", "+fmtDay(c.day, {month:"short", day:"numeric"}), d, c.day); return; }
+  if(a==="tx-log"){ const d=byId("driver", v); if(d) txLog(d); return; }
+  if(a==="tx-msg-reset"){ const x=settingOf("texting"), before=snap(), m=Object.assign({}, x.msgs||{}); m[v]=""; x.msgs=m; touch(x); save(); txSoon();
+    const ta=$("#txW_"+v); if(ta) ta.value=TX_DEF[v]; el.remove(); toast("Put back the original", {undo:()=>{ restore(before); txSoon(); if(ta) ta.value=txCfg().msgs[v]; }}); return; }
+  if(a==="tx-set"){ nbClose(); if(setFolded("setTx")){ delete S.ui.setFold.setTx; saveView(); } go("settings"); return; }
+}
+
 /* on a driver's card: their check-in that day (when, the truck's mileage and the miles since its last reading, their routes and stops, a
    photo), their numbers put on the day with one tap when they differ, the diesel they asked for; today, not checked in yet */
 function dopCk(x, day, d){
@@ -16768,7 +17157,7 @@ function dopCk(x, day, d){
   const c=ckOf(d.id, day), rs=ckFuels(d.id, day);
   if(!c && rs.length) return '<div class="dop-ck">'+dopRcpt(x, day, d, rs)+'</div>';
   /* not checked in: said only once the company uses check-ins (a link made, or one in) */
-  if(!c) return day===todayISO() && CLOUD && (S.checkins.length || all("driver").some(e=>e.ck && e.ck.t)) ? '<div class="dop-ck none"><span>'+ic("clock")+'Not checked in yet</span>'+ckSendBtn(d, "hlink")+'</div>' : "";
+  if(!c) return day===todayISO() && CLOUD && !ckNoLink() && (S.checkins.length || all("driver").some(e=>e.ck && e.ck.t)) ? '<div class="dop-ck none"><span>'+ic("clock")+'Not checked in yet</span>'+ckSendBtn(d, "hlink")+'</div>' : "";
   const tk=byId("truck", c.truckId), p=ckPrev(c), mi=p ? c.odo-p.odo : null, n=tripsOf(x.rd), ds=dayStops(x.rd), sv=ckStops(c);
   const same=n===Math.min(MAX_TRIPS, c.trips) && (!stopJob(x) || sv.every((s, i)=>ds[i]===s)), fuel=fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0), sent=c.diesel && fuel>0 && fuel>=num(c.amt||0);
   const at=' data-v="'+c.id+'" data-r="'+x.f.route+'" data-d="'+day+'"', full=d.name;
@@ -16777,7 +17166,7 @@ function dopCk(x, day, d){
     +(c.file ? '<button type="button" class="dop-ckp" data-act="ck-photo" data-v="'+c.id+'" aria-label="'+esc("Dashboard photo "+full+" sent")+'" title="Dashboard photo">'+ic("camera")+'</button>' : '')
     /* (1.67) the photo of the truck number, when they were asked which truck */
     +(c.tfile ? '<button type="button" class="dop-ckp" data-act="ck-photo" data-k="truck" data-v="'+c.id+'" aria-label="'+esc("Truck number photo "+full+" sent")+'" title="Truck number photo">'+ic("truck")+'</button>' : '')+'</p>'
-    +ckAddTruckBtn(c)
+    +ckAddTruckBtn(c)+txCkExtra(c)
     +(same ? '' : '<p class="dop-cka"><button type="button" class="hlink" data-act="ck-use"'+at+'>'+ic("check")+esc("Use "+(stopJob(x) ? ckRS(c) : plural(Math.min(MAX_TRIPS, c.trips), "route")))+'</button></p>')
     +(rs.length ? dopRcpt(x, day, d, rs) : '')
     +(c.diesel && !rs.length ? '<p class="dop-ckd'+(sent ? ' done' : '')+'">'+ic(sent ? "checkCircle" : "bang")+'<span>'+esc(sent ? "Diesel: "+fuelAmt(fuel)+" in fuel" : "Needs diesel"+(num(c.amt)>0 ? ": about "+fuelAmt(c.amt) : ""))+'</span>'
@@ -17983,7 +18372,7 @@ function opsBarInner(){
 /* beside the title: back to today, and any day from the calendar */
 function opsDayTools(){
   const day=opsDay(), today=todayISO();
-  return (CLOUD ? '<button type="button" class="btn sm" data-act="ck-links" data-v="'+day+'">'+ic("link")+'Check-in links</button>' : '')   /* (1.53) */
+  return (CLOUD && !ckNoLink() ? '<button type="button" class="btn sm" data-act="ck-links" data-v="'+day+'">'+ic("link")+'Check-in links</button>' : '')   /* (1.53); (2026-12-16) not for the company's own account: by text only */
     +(day!==today ? '<button type="button" class="btn sm" data-act="ops-day" data-v="0">Today</button>' : '')
     +'<span class="dop-cal" title="Pick a day">'+ic("calendar")+'<input type="date" data-ops-date value="'+day+'" aria-label="Pick a day"></span>';
 }
@@ -18250,6 +18639,7 @@ function dopCard(x, day, nm){
     +(f.driver ? '<button type="button" class="hlink" data-act="drv-start" data-v="'+f.driver+'" aria-label="'+esc("Change "+full+"’s start date")+'">Change</button>' : '')+'</p></article>';
   if(st==="off") return h+'<p class="dop-off">'+ic("xCircle")+'<span>'+(dayOff(mondayOf(day), f.route, day)==="closed" ? "Closed: no routes this day" : "Called off in Financials")+'</span></p></article>';
   h+=dopCk(x, day, d);   /* (1.53) their morning check-in */
+  h+=dopTx(x, day, d);   /* (2026-12-16) their day by text, waiting for the owner's OK */
   /* what they brought in, their pay (how it adds up when you point at it) and their fuel */
   let how="";
   if(ran){ const base=dayPayOf(f, Object.assign({}, rd, {st:"done"})), each=n>1 ? (x.c.est.driver-base)/(n-1) : 0;
@@ -19114,7 +19504,7 @@ addEventListener("unhandledrejection", ev=>{
    invoice's and toll report's day and time are still the 1.45.5 reminders' own, setting "remind"). It only knows while the app is open:
    a phone's alerts with the app closed would need a server (Firebase's pay-as-you-go plan), left for later ---------- */
 var NB={list:null, at:0, open:false, f:"", late:null, lateAt:0};
-const NB_DEF={fail:{on:"1", pop:""}, app:{on:"1", pop:"1"}, apwait:{on:"1", pop:"", n:"2"}, cklink:{on:"1", pop:"1"}, cktruck:{on:"1", pop:"1"}, ck:{on:"1", pop:"", at:"07:30"}, diesel:{on:"1", pop:"1"}, rcpt:{on:"", pop:""},
+const NB_DEF={fail:{on:"1", pop:""}, txok:{on:"1", pop:""}, txwho:{on:"1", pop:""}, txfail:{on:"1", pop:"1"}, txstop:{on:"1", pop:"1"}, app:{on:"1", pop:"1"}, apwait:{on:"1", pop:"", n:"2"}, cklink:{on:"1", pop:"1"}, cktruck:{on:"1", pop:"1"}, ck:{on:"1", pop:"", at:"07:30"}, diesel:{on:"1", pop:"1"}, rcpt:{on:"", pop:""},
   exp:{on:"1", pop:"", n:"30"}, inv:{pop:"1"}, toll:{pop:"1"}, pay:{on:"1", pop:"", n:"1", at:"09:00"}, late:{on:"1", pop:""}, unmk:{on:"1", pop:"1", when:"same", at:"19:00"},
   start:{on:"1", pop:"1", at:"08:00"}};
 const NB_GROUPS=[["", "All"], ["fail", "Problems"], ["app", "Applicants"], ["drv", "Drivers"], ["money", "Money"], ["route", "Routes"], ["own", "Your reminders"]];
@@ -19194,10 +19584,10 @@ function nbItems(){
   /* (1.66) drivers: their time come and today's check-in link not sent (the drivers working today, not checked in): one line, made again
      as each later time comes. One driver: Text them (Copy on a computer) right from it; more: the Check-in links list */
   const clc=nbCfg("cklink");
-  if(clc.on==="1" && CK_OK && CLOUD && ckInUse()){
+  if(clc.on==="1" && CK_OK && CLOUD && ckInUse() && !ckNoLink()){
     const ds=[...new Map(opsRows(today).filter(x=>x.st!=="off" && x.st!=="pre").map(opsDriver).filter(Boolean).map(d=>[d.id, d])).values()];
     const dueAt=d=>zonedTs(ckToday(d), ckAtOf(d), ckTzOf(d));
-    const due=ds.filter(d=>now>=dueAt(d) && !ckSentToday(d) && !ckOf(d.id, ckToday(d))).sort((a, b)=>dueAt(a)-dueAt(b) || SORT.driver(a, b));
+    const due=ds.filter(d=>now>=dueAt(d) && !ckSentToday(d) && !ckOf(d.id, ckToday(d)) && !txByText(d)).sort((a, b)=>dueAt(a)-dueAt(b) || SORT.driver(a, b));
     if(due.length){
       const dl=due[due.length-1], lastAt=ckAtOf(dl)+"|"+ckTzOf(dl), d1=due[0], text=ckCanText(d1);
       add({id:"cklink|"+today+"|"+lastAt, k:"cklink", g:"drv", tone:"b", icon:"link", at:dueAt(dl), due:1,
@@ -19238,8 +19628,21 @@ function nbItems(){
     if(!c || c.kind!=="fuel" || c.day<addDays(today, -1)) return;
     const d=byId("driver", c.driverId); if(!d) return; const tk=byId("truck", c.truckId);
     add({id:"rcpt|"+c.id, k:"rcpt", g:"drv", tone:"n", icon:"note", at:+c.at||nbAt(c.day, "12:00"), title:d.name+" sent a fuel receipt: "+fuelAmt(num(c.amt)),
-      detail:[ckGal(c)||"", tk && tk.unit ? tk.unit : ""].filter(Boolean).join(" · ") || "From their check-in link", acts:[{label:"Open Today", attrs:'data-act="ops-goday" data-v="'+c.day+'"'}]});
+      detail:[ckGal(c)||"", tk && tk.unit ? tk.unit : ""].filter(Boolean).join(" · ") || (c.via==="text" ? "By text" : "From their check-in link"), acts:[{label:"Open Today", attrs:'data-act="ops-goday" data-v="'+c.day+'"'}]});
   });
+  /* (2026-12-16) driver texts: days waiting for the owner's OK (after their evening text), a number the app doesn't know, a text that couldn't go, a driver who texted STOP */
+  if(txOk()){
+    if(on("txok")){ const by=new Map(); TXD.forEach(D=>{ if(D.applied || D.status==="ok" || !(D.firstAt || D.notWorking) || D.day>today || D.day<addDays(today, -7)) return; by.set(D.day, (by.get(D.day)||[]).concat([D])); });
+      by.forEach((xs, day)=>{ const ev=(TXS.evening||{})[day]; if(day===today && !(ev && ev.at)) return;
+        add({id:"txok|"+day, k:"txok", g:"drv", tone:"a", icon:"chat", at:(ev && +ev.at) || nbAt(day, "19:00"), title:"Driver texts waiting for your OK: "+fmtDay(day, {weekday:"long", month:"short", day:"numeric"}),
+          detail:niceList(xs.map(D=>{ const d=byId("driver", D.driverId); return d ? d.name : String(D.name||"A driver"); })), acts:[{label:"Open Today", attrs:'data-act="ops-goday" data-v="'+day+'"', primary:1}]}); }); }
+    if(on("txwho")) Object.entries(TXS.unknown||{}).forEach(([ph, u])=>{ if(!u || now-(+u.at||0)>7*864e5) return;
+      add({id:"txwho|"+ph+"|"+u.at, k:"txwho", g:"drv", tone:"n", icon:"chat", at:+u.at, title:"A number the app doesn’t know texted: "+fmtPhone(ph), detail:u.text ? "“"+u.text+"”" : u.pics ? plural(u.pics, "picture") : "", acts:[{label:"Open Driver texts", attrs:'data-act="tx-set"'}]}); });
+    if(on("txfail")) (Array.isArray(TXS.fails) ? TXS.fails : []).forEach(f=>{ if(!f || now-(+f.at||0)>3*864e5) return; const d=all("driver").find(x=>txE164(x.phone)===f.to);
+      add({id:"txfail|"+f.at, k:"txfail", g:"drv", tone:"r", icon:"bang", at:+f.at, title:"A text couldn’t be sent to "+(d ? d.name : f.to===txE164(txCfg().owner) ? "you" : fmtPhone(f.to)), detail:f.why || "Code "+f.code, acts:[{label:"Open Driver texts", attrs:'data-act="tx-set"'}]}); });
+    if(on("txstop")) Object.entries(TXS.stopped||{}).forEach(([ph, t])=>{ if(!t || now-(+t)>7*864e5) return; const d=all("driver").find(x=>txE164(x.phone)===ph); if(!d) return;
+      add({id:"txstop|"+ph+"|"+t, k:"txstop", g:"drv", tone:"a", icon:"chat", at:+t, title:d.name+" texted STOP", detail:"No texts go to them until they text START. Mark their days on Today.", acts:[{label:"Open "+nbFirst(d.name), attrs:'data-open="driver:'+esc(d.id)+'"'}]}); });
+  }
   /* a CDL or a medical card running out (or just run out), the days set ahead */
   /* (1.58, the owner: "once its the start date neeed a reminder or notification to confirm they've begun and it will move them into
      Active") a new driver's start date come: did they start? They started moves them on */
@@ -19424,11 +19827,13 @@ function nbSetBody(){
         row("app", "An applicant sends their documents", "They filled in the online form; says when all of them are in", "Right away")
       + row("apwait", "An applicant hasn’t sent their documents", "A nudge to follow up", "After "+sel("apwait", "n", nOpts([1, 2, 3, 5, 7]), C("apwait").n, "Days after they were asked")+" days"))
     +grp("b", "driver", "Drivers",
-        row("cklink", "Time to send check-in links", "For the drivers working that day whose link isn’t sent yet. Each driver’s time is on their page", "At each driver’s time")
+        (ckNoLink() ? "" : row("cklink", "Time to send check-in links", "For the drivers working that day whose link isn’t sent yet. Each driver’s time is on their page", "At each driver’s time"))
       + row("cktruck", "A driver’s truck isn’t in Fleet", "When they’re asked which truck and give a number Fleet doesn’t have; Add it to Fleet clears it", "Right away")
       + row("ck", "Morning check-ins", "One line for everyone, not one per driver", "A summary at "+times("ck", C("ck").at, "The time of the summary"))
       + row("diesel", "A driver asks for diesel", "From their morning check-in; clears once the fuel is on their day", "Right away")
       + row("rcpt", "A driver sends a fuel receipt", "", "Right away")
+      + (txOk() ? row("txok", "Driver texts waiting for your OK", "A day drivers texted, from your evening text until you OK it", "After the evening text")
+        + row("txstop", "A driver texts STOP", "", "Right away") + row("txfail", "A text can’t be sent", "Like the texting number not approved yet", "Right away") + row("txwho", "A number the app doesn’t know texts", "", "Right away") : "")
       + row("exp", "A CDL or medical card is running out", "", sel("exp", "n", nOpts([7, 14, 30, 60, 90]), C("exp").n, "Days before")+" days before")
       + row("start", "A new driver’s start date", "Asks if they started; They started moves them to "+hireActive().name, "On the day at "+times("start", C("start").at, "The time to ask")))
     +grp("a", "dollar", "Money",
@@ -27706,6 +28111,7 @@ if(window.ResizeObserver && $("header.top")) new ResizeObserver(noteTopHeight).o
 function onAct(el, ev){
   const a=el.dataset.act, v=el.dataset.v, t=sheet.type, e=sheet.open ? byId(sheet.type, sheet.id) : null;
   if(a.indexOf("ap-")===0){ apAct(a, el, ev); return; }
+  if(a.indexOf("tx-")===0){ txAct(a, el, ev); return; }
   if(a.indexOf("ck-")===0){ ckAct(a, el, ev); return; }
   switch(a){
     case "undo": if(toast.undo){ const u=toast.undo; hideToast(); u(); } break;
@@ -28191,6 +28597,8 @@ document.addEventListener("change", ev=>{
   if(el.dataset.nbOwn!=null){ nbOwnChange(el); return; }
   /* (1.66) a driver's check-in link: their time or message */
   if(el.dataset.ckSet!=null){ ckSetChange(el); return; }
+  if(el.dataset.txSet!=null){ txSetChange(el); return; }
+  if(el.dataset.txMsg!=null){ txMsgChange(el); return; }
   if(el.id==="docInput"){ if(el.files && el.files.length) addDocsDialog(el.files, docPickFor); return; }
   /* Operations › Tolls: the truck a tag is on, from the week shown on */
   if(el.dataset.zptag!=null){ tollLinkPick(el.dataset.zptag, el.value, el.dataset.w); return; }
