@@ -5254,6 +5254,14 @@ html .tx-i > svg.i{color:inherit}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.85.3",
+    "date": "2026-12-18",
+    "notes": [
+      "Settlements: a difference that came back in full on its dispute shows as Paid back, in green, and is no longer flagged.",
+      "Settlements › Escrow: money that came back on a statement's escrow dispute comes off that statement, so splitting it by truck starts from what was kept. Statements from before your trucks' escrow starts are no longer flagged."
+    ]
+  },
+  {
     "version": "1.85.2",
     "date": "2026-12-18",
     "notes": [
@@ -26331,8 +26339,9 @@ function rcCheck(U){
     /* (1.43, the audit: escrow on statements from before the trucks' escrow was set up turned into "found short") those are what was held then */
     const old=rs.length>0 && rs.every(z=>z.old), e=old ? eAct : Object.keys(by).reduce((n, id)=>n+by[id], 0), v=eAct-e, un=old ? 0 : rs.reduce((n, z)=>n+Math.max(0, z.un), 0), fl=old ? [] : [].concat(...rs.map(z=>z.fl)), nm=id=>{ const a=S.escrows.find(y=>y.id===id); return a ? esName(a) : "A truck"; };
     const how=rs.some(z=>z.how==="hand") ? " Split by truck by you." : rs.some(z=>z.how==="match") ? " Split by truck by itself: it’s exactly what they call for." : "";
+    const bk=rs.reduce((n, z)=>n+(z.back||0), 0);
     add({k:"escrow", cat:"escrow", name:"Escrow", exp:e, act:eAct, v:v, st:Math.abs(v)<=1 ? (un>1 ? "check" : "match") : v>0 ? "diff" : "over", rule:"Your trucks’ escrow (Settlements › Escrow)",
-      calc:(old ? "Before your trucks’ escrow was set up: what it took then is kept as held" : e ? "Your trucks call for "+niceList(Object.keys(by).map(id=>nm(id)+" "+rcM(by[id])))+(Object.keys(by).length>1 ? " = "+rcM(e) : "") : "None of your trucks calls for escrow that week")+". Taken: "+rcM(eAct)+"."+how
+      calc:(old ? "Before your trucks’ escrow was set up: what it took then is kept as held" : e ? "Your trucks call for "+niceList(Object.keys(by).map(id=>nm(id)+" "+rcM(by[id])))+(Object.keys(by).length>1 ? " = "+rcM(e) : "") : "None of your trucks calls for escrow that week")+". Taken: "+rcM(eAct)+"."+(bk>0 ? " "+rcM(bk)+" of it came back on its dispute." : "")+how
         +(fl.length ? " "+capFirst(niceList(fl.map(f=>rcM(f.amt)+" "+ES_FLAG[f.k]+(f.a ? " ("+esName(f.a)+")" : ""))))+"." : ""),
       lim:un>1 ? [rcM(un)+" of it isn’t split by truck yet: split it under Settlements › Escrow, so each truck’s balance is right."] : []}); }
   else if(eR && ["truck","week"].indexOf(eR.r.per)>=0 && num(eR.r.amt)>0 && (eR.r.per==="week" || nT>0)){
@@ -26419,6 +26428,9 @@ function rcCheck(U){
       else if(rv.say==="real" && (r.st==="maybe" || r.st==="check") && r.v>1) r.st="diff";
       else if(rv.say==="amount"){ r.v=Math.round(rv.amt||0); r.st=r.v>1 ? "diff" : Math.abs(r.v)<=1 ? "match" : "over"; } }
     r.dp=S.disputes.find(d=>d.id===dpIdOf(U.key, r.k)) || null;
+    /* (2026-12-18, the owner: "if we got it back why do we still have flags everywhere") a difference its dispute got back in full is recovered:
+       green, not counted as found anywhere */
+    if(r.dp && (r.st==="diff" || r.st==="maybe")){ const Ld=dpLive(r.dp); if(!Ld.open && !r.dp.closed && (Ld.st==="full" || Ld.st==="resolved")){ r.st0=r.st0 || r.st; r.st="rec"; } }
   });
   const owe=rows.filter(r=>r.st==="diff" && r.v>1), may=rows.filter(r=>r.st==="maybe" && r.v>1 && r.side!=="bank"), chk=rows.filter(r=>r.st==="check" && r.side!=="bank");
   const bRow=rows.find(r=>r.k==="base")||null;
@@ -26599,34 +26611,40 @@ function esLedger(pk){
   const tx=[]; as.forEach(a=>(a.txns||[]).forEach(t=>tx.push({id:a.id, t:t}))); tx.sort((p, q)=>String(p.t.date).localeCompare(String(q.t.date)));
   let ti=0; const upTo=d=>{ while(ti<tx.length && (!parseISO(tx[ti].t.date) || tx[ti].t.date<d)){ const o=A.get(tx[ti].id), t=tx[ti].t; if(t.t==="refund"){ if(!sts.some(z=>rcC(z.escrow)<0 && Math.abs(rcC(z.escrow)+t.amt)<=1 && parseISO(t.date) && Math.abs(dayDiff(z.mon, t.date))<=28)) o.back+=t.amt; } else o.adj+=t.amt; ti++;   /* (1.43) a refund the statement printed isn't taken off again */ } };
   const first=as.map(a=>a.on).filter(parseISO).sort()[0]||"", rows=[];
+  /* (2026-12-18, the owner: escrow refunded through its dispute still showed as held; then "When I split the escrow by truck it still says 600")
+     money back on the company's escrow disputes (paid to you, or on a later statement) counts on its day: on its own statement, what that
+     statement kept (and what's split by truck) is what it took less what came back; one whose statement isn't here comes off what they hold.
+     The same money put in on a truck as a refund, or printed on a statement as escrow given back, isn't taken off twice */
+  const dpb=esDpBack(pk).filter(o=>{ const a=Math.round(o.r.amt||0);
+    return !sts.some(z=>rcC(z.escrow)<0 && Math.abs(rcC(z.escrow)+a)<=1 && parseISO(z.mon) && Math.abs(dayDiff(z.mon, o.r.at))<=28) && !tx.some(t=>t.t.t==="refund" && Math.abs(Math.round(t.t.amt||0)-a)<=1 && parseISO(t.t.date) && Math.abs(dayDiff(t.t.date, o.r.at))<=28); });
+  const stBack=new Map(); let restBack=0;
+  dpb.forEach(o=>{ const a=Math.round(o.r.amt||0), x=o.d.st ? sts.find(z=>z.id===o.d.st) : null; if(x && rcC(x.escrow)>0) stBack.set(x.id, (stBack.get(x.id)||0)+a); else restBack+=a; });
   sts.forEach(x=>{
     upTo(x.mon);
-    const amt=rcC(x.escrow), exp={}; let eSum=0;
+    /* (2026-12-18, the owner of 5 statements flagged when the first truck's escrow starts after them: "wtf am I looking at") a statement from before every
+       truck's escrow starts has nothing to be checked against: it counts in what they hold, and isn't said to look wrong */
+    const taken=rcC(x.escrow), back=taken>0 ? Math.min(taken, stBack.get(x.id)||0) : 0, old0=!!first && x.mon<mondayOf(first), amt=taken-back, exp={}; let eSum=0;
+    if(taken>0 && (stBack.get(x.id)||0)>taken) restBack+=(stBack.get(x.id)||0)-taken;
     as.forEach(a=>{ if(!(a.wk>0) || !esOn(a, x.mon)) return; const o=A.get(a.id), room=a.cap>0 ? Math.max(0, a.cap-bal(o)) : Infinity, e=Math.max(0, Math.min(a.wk-(o.wk.get(x.mon)||0), room)); if(e>0){ exp[a.id]=e; eSum+=e; } });
     const hand=!!x.esc && typeof x.esc==="object" && Object.keys(x.esc).some(id=>A.has(id)) && Object.keys(x.esc).reduce((n, id)=>n+(A.has(id) ? Math.round(x.esc[id]||0) : 0), 0)<=amt, al={}, fl=[]; let how="";
     if(hand){ Object.keys(x.esc).forEach(id=>{ if(A.has(id)) al[id]=Math.round(x.esc[id]||0); }); how="hand"; }
     else if(eSum>0 && amt===eSum){ Object.assign(al, exp); how="match"; }
     let sum=0;
     Object.keys(al).forEach(id=>{ const o=A.get(id), v=al[id]; if(!v) return;
-      if(v>(exp[id]||0)){ const a=o.a, over=v-(exp[id]||0); fl.push({k:!esOn(a, x.mon) ? "off" : (o.wk.get(x.mon)||0)>0 ? "twice" : a.cap>0 && bal(o)>=a.cap ? "cap" : "over", a:a, amt:over}); }
+      if(v>(exp[id]||0) && !old0){ const a=o.a, over=v-(exp[id]||0); fl.push({k:!esOn(a, x.mon) ? "off" : (o.wk.get(x.mon)||0)>0 ? "twice" : a.cap>0 && bal(o)>=a.cap ? "cap" : "over", a:a, amt:over}); }
       o.paid+=v; o.wk.set(x.mon, (o.wk.get(x.mon)||0)+v); o.hist.push({x:x, v:v, how:how}); sum+=v; });
-    if(!hand && as.length && amt>eSum){
+    if(!hand && as.length && amt>eSum && !old0){
       const over=amt-eSum, fit=a=>a.wk>0 && over%a.wk===0, same=rows.find(r=>r.x.mon===x.mon && r.amt===amt);
       const off=as.find(a=>!esOn(a, x.mon) && parseISO(a.off) && a.off<x.mon && fit(a)), full=as.find(a=>esOn(a, x.mon) && a.cap>0 && bal(A.get(a.id))>=a.cap && fit(a));
       fl.push({k:same ? "twice" : off ? "off" : full ? "cap" : "over", a:off || full || null, amt:over}); }
-    rows.push({x:x, amt:amt, exp:exp, eSum:eSum, al:al, how:how, un:amt-sum, fl:fl, old:!as.length || (!!first && x.mon<mondayOf(first))});
+    rows.push({x:x, amt:amt, taken:taken, back:back, exp:exp, eSum:eSum, al:al, how:how, un:amt-sum, fl:fl, old:!as.length || old0});
   });
   upTo("9999-12-31");
   const today=todayISO(), accts=as.map(a=>{ const o=A.get(a.id), b=bal(o); return {a:a, paid:o.paid, adj:o.adj, back:o.back, bal:b, left:a.cap>0 ? Math.max(0, a.cap-b) : 0, full:a.cap>0 && b>=a.cap,
     on:!parseISO(a.off) || a.off>=today, owed:parseISO(a.off) && a.off<today && b>0 ? b : 0, hist:o.hist}; });
-  /* (2026-12-18, the owner: escrow refunded through its dispute still showed as held) money back on the company's escrow disputes (paid to you,
-     or on a later statement) comes off what it holds, on its day; the same money put in on a truck as a refund, or printed on a statement as
-     escrow given back, isn't taken off twice. It isn't split by truck */
-  const dpb=esDpBack(pk).filter(o=>{ const a=Math.round(o.r.amt||0);
-    return !sts.some(z=>rcC(z.escrow)<0 && Math.abs(rcC(z.escrow)+a)<=1 && parseISO(z.mon) && Math.abs(dayDiff(z.mon, o.r.at))<=28) && !tx.some(t=>t.t.t==="refund" && Math.abs(Math.round(t.t.amt||0)-a)<=1 && parseISO(t.t.date) && Math.abs(dayDiff(t.t.date, o.r.at))<=28); });
   const dpBack=dpb.reduce((n, o)=>n+Math.round(o.r.amt||0), 0);
-  const R={pk:pk, rows:rows, accts:accts, held:sts.reduce((n, x)=>n+rcC(x.escrow), 0)+accts.reduce((n, o)=>n+o.adj-o.back, 0)-dpBack, un:rows.reduce((n, r)=>n+Math.max(0, r.un), 0),
-    back:rows.reduce((n, r)=>n+Math.max(0, -r.un), 0), owed:accts.reduce((n, o)=>n+o.owed, 0), flags:[].concat(...rows.map(r=>r.fl.map(f=>Object.assign({x:r.x}, f)))), dpBack:dpBack, dpb:dpb};
+  const R={pk:pk, rows:rows, accts:accts, held:rows.reduce((n, r)=>n+r.amt, 0)+accts.reduce((n, o)=>n+o.adj-o.back, 0)-restBack, un:rows.reduce((n, r)=>n+Math.max(0, r.un), 0),
+    back:rows.reduce((n, r)=>n+Math.max(0, -r.un), 0), owed:accts.reduce((n, o)=>n+o.owed, 0), flags:[].concat(...rows.map(r=>r.fl.map(f=>Object.assign({x:r.x}, f)))), dpBack:dpBack, dpb:dpb, restBack:restBack};
   MNC.set(ck, R); return R;
 }
 /* what the trucks call for in a week: as it was worked out for the statement of that week, else each truck still being filled */
@@ -27005,7 +27023,8 @@ function vRxRow(U, r, solo){
   const rv=r.rv, dp=r.dp, L=dp ? dpLive(dp) : null, k=esc(r.k), u=esc(U.key), ev=x=>esc(x);
   const num3='<dl class="rx-n"><div><dt>Expected</dt><dd>'+(r.exp!=null ? ev(rcM(r.exp)) : '–')+'</dd></div><div><dt>'+(r.side==="bank" ? "Seen" : "On the statement")+'</dt><dd>'+(r.act!=null ? ev(rcM(r.act)) : '–')+'</dd></div>'
     +'<div><dt>Difference</dt><dd'+(r.v>1 && ["diff","maybe"].indexOf(r.st)>=0 ? ' class="'+(r.st==="diff" ? "bad" : "warn")+'"' : '')+'>'+ev(rxDiffWords(r))+'</dd></div></dl>';
-  let h='<div class="rx-row" id="'+rxRowId(U.key+"|"+r.k)+'">'+(solo ? (L ? '<div class="rx-rh">'+dpChip(L.st)+'</div>' : '') : '<div class="rx-rh"><h4>'+ev(r.name)+'</h4>'+rcChip(r.st)+(L ? dpChip(L.st) : '')+'</div>')+num3;
+  const dpc=L && !(r.st==="rec" && (L.st==="full" || L.st==="resolved")) ? dpChip(L.st) : '';
+  let h='<div class="rx-row" id="'+rxRowId(U.key+"|"+r.k)+'">'+(solo ? (dpc ? '<div class="rx-rh">'+dpc+'</div>' : '') : '<div class="rx-rh"><h4>'+ev(r.name)+'</h4>'+rcChip(r.st, r.st==="rec" && L ? "Paid back" : "")+dpc+'</div>')+num3;
   if(r.calc) h+='<p class="rx-p"><b>How it’s worked out.</b> '+ev(r.calc)+'</p>';
   h+='<p class="rx-p"><b>Rule used.</b> '+ev(r.rule || "None: nothing in the app says what it should be")+'</p>';
   if((r.refs||[]).length) h+='<p class="rx-p"><b>On the statement.</b> '+ev(r.refs.map(t=>"“"+t+"”").join("; "))+'</p>';
@@ -27193,7 +27212,8 @@ function vRxEscrow(){
   const tot=stmts(pk).reduce((n, x)=>n+rcC(x.escrow), 0), L=esLedger(pk), refs=niceList([...new Set(L.dpb.map(o=>o.d.ref))]), dpSaid=L.dpBack>1 ? rcM(L.dpBack)+" came back on "+(L.dpb.length>1 ? "disputes " : "dispute ")+refs : "";
   if(!as.length) return h+'<p class="rx-sum">'+esc(tot ? name+"’s statements held "+rcM(tot)+" in escrow in all."+(dpSaid ? " "+dpSaid+", so "+name+" holds "+rcM(Math.max(0, L.held))+"." : "")+" Put in each truck’s escrow, what it has to hold and how much a week, and every statement is checked against it." : "No escrow on "+name+"’s statements yet. Put in each truck’s escrow, and every statement is checked against it.")+'</p><div class="rx-acts">'+add+'</div></section>';
   const say=[name+" holds "+rcM(Math.max(0, L.held))+" of your money in escrow."];
-  if(dpSaid) say.push(dpSaid+" and isn’t split by truck.");
+  L.rows.filter(r=>r.back>0).forEach(r=>{ const ds=L.dpb.filter(o=>o.d.st===r.x.id).map(o=>o.d.ref); say.push(rcM(r.back)+" came back on "+(ds.length>1 ? "disputes " : "dispute ")+niceList([...new Set(ds)])+", so "+(r.x.no ? "statement "+r.x.no : stFor(r.x))+" counts "+rcM(r.amt)+" of the "+rcM(r.taken)+" it took."); });
+  if(L.restBack>1) say.push(rcM(L.restBack)+" more came back on a dispute and isn’t split by truck.");
   if(L.owed>1) say.push(rcM(L.owed)+" of it is to come back for trucks that were returned.");
   if(L.un>1) say.push(rcM(L.un)+" on statements isn’t split by truck yet, so the trucks’ balances below don’t count it.");
   if(L.back>1) say.push(rcM(L.back)+" came back on statements and isn’t split by truck yet.");
@@ -27206,7 +27226,7 @@ function vRxEscrow(){
   /* the statements not split by truck yet, the newest first */
   const open=L.rows.filter(r=>Math.abs(r.un)>1).sort((p, q)=>q.x.mon.localeCompare(p.x.mon)), now=open.filter(r=>!r.old), old=open.filter(r=>r.old);
   const srow=r=>{ const U=rcUnitOf(r.x), A=Math.abs(r.amt);
-    return '<li><span>'+esc(rxUnitWords(U)+", "+stFor(r.x)+": "+rcM(A)+(r.amt<0 ? " given back" : " held")+(r.how==="hand" ? ", "+rcM(A-Math.abs(r.un))+" of it split" : "")+". "+rcM(Math.abs(r.un))+" not split.")+(r.eSum && r.amt>0 ? '<small>'+esc("The trucks called for "+rcM(r.eSum)+" that week")+'</small>' : '')+'</span>'
+    return '<li><span>'+esc(rxUnitWords(U)+", "+stFor(r.x)+": "+rcM(A)+(r.amt<0 ? " given back" : " held")+(r.back>0 ? " ("+rcM(r.taken)+" taken, "+rcM(r.back)+" came back)" : "")+(r.how==="hand" ? ", "+rcM(A-Math.abs(r.un))+" of it split" : "")+". "+rcM(Math.abs(r.un))+" not split.")+(r.eSum && r.amt>0 ? '<small>'+esc("The trucks called for "+rcM(r.eSum)+" that week")+'</small>' : '')+'</span>'
       +'<button type="button" class="btn sm" data-act="rx-essplit" data-v="'+esc(r.x.id)+'">'+ic("steps")+'Split it by truck</button></li>'; };
   if(now.length) h+='<h3 class="rx-h3">Not split by truck yet</h3><p class="fo-x rx-sub">A statement is split by itself only when it’s exactly what the trucks call for that week. Split the rest from what '+esc(name)+' sent: nothing is spread out by a guess.</p><ul class="rx-fl">'+now.slice(0, 25).map(srow).join("")+'</ul>'+(now.length>25 ? '<p class="fo-x">And '+plural(now.length-25, "more statement")+'.</p>' : '');
   if(old.length) h+='<details class="rx-hist"><summary>'+esc(plural(old.length, "statement")+" from before the trucks’ escrow starts")+'</summary><p class="fo-x">Their escrow is counted in what '+esc(name)+' holds. Split one by truck only if you know which trucks it was for.</p><ul class="rx-fl">'+old.map(srow).join("")+'</ul></details>';
@@ -27303,11 +27323,11 @@ function esTxnDialog(a, kind){
 function esSplitDialog(sid){
   const x=S.settlements.find(y=>y.id===sid); if(!x) return; const pk=payerKey(x.payer), as=esOf(pk);
   if(!as.length){ toast("Put in each truck’s escrow first, under Settlements › Escrow."); return; }
-  const amt=rcC(x.escrow), neg=amt<0, A=Math.abs(amt); if(!A){ toast("This statement held no escrow."); return; }
-  const row=esLedger(pk).rows.find(r=>r.x===x), was=x.esc && typeof x.esc==="object" ? x.esc : {}, had=as.some(a=>was[a.id]);
+  const row=esLedger(pk).rows.find(r=>r.x===x), amt=row ? row.amt : rcC(x.escrow), neg=amt<0, A=Math.abs(amt), was=x.esc && typeof x.esc==="object" ? x.esc : {}, had=as.some(a=>was[a.id]);
+  if(!A){ toast(row && row.back ? "All of this statement’s escrow came back: there’s nothing to split." : "This statement held no escrow."); return; }
   const list=as.slice().sort((p, q)=>(esOn(q, x.mon) ? 1 : 0)-(esOn(p, x.mon) ? 1 : 0));
   dialog({title:"Split its escrow by truck", ok:"Save", wide:true,
-    body:'<p class="rx-dp1">'+esc((x.no ? "Statement "+x.no : capFirst(stFor(x)))+": "+rcM(A)+(neg ? " of escrow given back" : " held in escrow"))+'</p>'
+    body:'<p class="rx-dp1">'+esc((x.no ? "Statement "+x.no : capFirst(stFor(x)))+": "+rcM(A)+(neg ? " of escrow given back" : " held in escrow")+(row && row.back ? " ("+rcM(row.taken)+" taken, "+rcM(row.back)+" came back on its dispute)" : ""))+'</p>'
       +'<div class="rx-sp" role="group" aria-label="Trucks">'+list.map(a=>{ const v=was[a.id], e=row && row.exp[a.id];
         return mnFld(esc("esSp_"+a.id), esc(esName(a)), '<span class="money"><input id="esSp_'+esc(a.id)+'" name="es" data-a="'+esc(a.id)+'" class="inp rx-amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+(v ? (Math.abs(v)/100).toFixed(2) : "")+'"></span>',
           esc([!neg && e ? "Calls for "+rcM(e)+" that week" : "", parseISO(a.off) && a.off<x.mon ? "returned "+rcD(a.off) : "", parseISO(a.on) && a.on>addDays(x.mon, 6) ? "starts "+rcD(a.on) : ""].filter(Boolean).join(", "))); }).join("")+'</div>'
