@@ -4140,6 +4140,104 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .ap{max-width:1240px}
 .ap-f{display:flex}
 .ap-f .lq{flex:1 1 auto;max-width:520px}
+/* (2026-12-17, the owner's pictures: "Like this") the filters: under the search, a dark Filters button, the filters on (each takes itself off) and the
+   one-tap ones, in one line that slides on a phone; the All filters sheet: the kinds down the left, the picked kind's choices on the right with how many */
+.af-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.af-fbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--text);color:var(--surface);
+  font:700 15px var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.af-fbtn svg.i{width:18px;height:18px}
+.af-fbtn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.af-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--surface);color:var(--text);font:700 12px var(--sans)}
+.af-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);
+  color:var(--text-dim);font:500 15px var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+@media (hover:hover){ .af-chip:hover{border-color:var(--accent);color:var(--text)} }
+.af-chip.on{padding:0 12px 0 16px;border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+.af-chip svg.i{width:15px;height:15px}
+.af-chip:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ap-clr{flex:0 0 auto;margin-left:auto;min-height:36px;padding:0 6px;font-size:14px;white-space:nowrap}
+.af-dlg{width:min(760px,100%);height:min(640px,calc(100vh - 32px))}
+.af-dlg > form{flex:1 1 auto;min-height:0}
+.af-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border-soft)}
+.af-x{justify-self:start;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--text-dim);cursor:pointer}
+.af-x svg.i{width:22px;height:22px}
+.af-ttl{margin:0;font:700 18px/1.3 var(--sans);color:var(--text)}
+.af-reset{justify-self:end;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;font:600 15px var(--sans);color:var(--accent-strong);cursor:pointer}
+.af-reset[aria-disabled="true"]{color:var(--text-muted);cursor:default}
+.af-dlg .dlg-b{padding:0;gap:0;flex:1 1 auto;min-height:0;overflow:hidden}
+.af{display:grid;grid-template-columns:minmax(118px,35%) minmax(0,1fr);height:100%;min-height:0}
+.af-nav{overflow-y:auto;overscroll-behavior:contain;background:var(--surface-2);border-right:1px solid var(--border-soft)}
+.af-cat{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;width:100%;min-height:56px;padding:8px 12px 8px 14px;border:0;border-left:3px solid transparent;
+  background:none;text-align:left;font:500 15px/1.3 var(--sans);color:var(--text-dim);cursor:pointer}
+.af-cat[aria-selected="true"]{background:var(--surface);border-left-color:var(--accent);color:var(--text);font-weight:700}
+.af-cat:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
+.af-cn{max-width:100%;overflow-wrap:anywhere}
+.af-cv{max-width:100%;font:600 12.5px/1.3 var(--sans);color:var(--accent-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af-cv:empty{display:none}
+.af-ps{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.af-p{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 16px}
+.af-p[hidden]{display:none}
+.af-s{width:100%;margin:0 0 4px;border-radius:12px;border-color:transparent;background:var(--surface-2)}
+.af-opts{list-style:none;margin:0;padding:0}
+.af-opts li[hidden]{display:none}
+.af-o{position:relative;display:flex;align-items:center;gap:14px;min-height:56px;padding:4px 0;cursor:pointer}
+.af-o input{position:absolute;left:0;top:50%;width:22px;height:22px;margin:-11px 0 0;opacity:0;cursor:pointer}
+.af-mk{flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--on-accent)}
+.af-o input[type="radio"] + .af-mk{border-radius:50%}
+.af-mk svg.i{width:15px;height:15px;opacity:0;stroke-width:3}
+.af-o input:checked + .af-mk{border-color:var(--accent);background:var(--accent)}
+.af-o input:checked + .af-mk svg.i{opacity:1}
+.af-o input[type="radio"]:checked + .af-mk::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-accent)}
+.af-o input:focus-visible + .af-mk{box-shadow:var(--focus-ring)}
+.af-t{flex:1 1 auto;min-width:0;font:400 16px/1.35 var(--sans);color:var(--text)}
+.af-o input:checked ~ .af-t{font-weight:600}
+.af-c{flex:0 0 auto;font:400 15px var(--sans);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.af-none{margin:6px 0 4px;color:var(--text-dim);font-size:15px}
+.af-jedit{margin-top:10px;min-height:42px}
+.af-dlg .dlg-f{padding:12px 16px}
+.af-dlg .dlg-f button[type="submit"]{flex:1 1 auto;min-height:52px;border-radius:12px;font-size:16px;border-color:var(--text);background:var(--text);color:var(--surface)}
+@media (hover:hover){ .af-dlg .dlg-f button[type="submit"]:hover{border-color:var(--text-dim);background:var(--text-dim);color:var(--surface)} }
+@media (max-width:760px){
+  .af-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+  .af-row::-webkit-scrollbar{display:none}
+  .af-row > *{flex:0 0 auto}
+  .af-dlg{height:calc(var(--vvh,100dvh) - 8px - env(safe-area-inset-top, 0px))}
+  .af-dlg .dlg-f{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+.jb-l{list-style:none;margin:0 0 12px;padding:0}
+.jb-l > li{border-bottom:1px solid var(--border-soft)}
+.jb-r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 2px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.jb-r svg{flex:0 0 auto;width:16px;height:16px;color:var(--text-muted)}
+.jb-t{flex:0 1 auto;min-width:0}
+.jb-nm{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.jb-md{display:block;font-size:13.5px;color:var(--text-muted)}
+.jb-u{display:flex;align-items:center;gap:12px;padding:8px 2px}
+.jb-u .btn{flex:0 0 auto}
+.jb-h{font-size:18px;margin:4px 0 0}
+.jb-none{margin:0;color:var(--text-muted)}
+.jb-add,.jb-del{align-self:flex-start}
+.jb-say{margin:-4px 0 10px}
+.jb-say:empty{display:none}
+.jb-also ul{list-style:none;margin:4px 0 10px;padding:0}
+.jb-also li{display:flex;align-items:center;gap:6px;font-size:14px}
+.jb-cl{list-style:none;margin:0 0 10px;padding:0}
+.jb-c{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0;border-bottom:1px solid var(--border-soft)}
+.jb-cn{flex:0 0 140px;font-size:15px;font-weight:600}
+.jb-cs{flex:0 1 280px;min-width:0;margin:0}
+.jb-cs .fp-btn{width:100%}
+.jb-cb{display:flex;align-items:center;gap:4px}
+.jb-c .op-warn{flex:1 0 100%;margin:0}
+.jb-addc{display:flex;align-items:flex-end;gap:8px;margin-top:6px}
+.jb-addc .fld{flex:0 1 280px;margin:0}
+.jb-post{border-top:1px solid var(--border-soft)}
+.jb-post > summary{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font-size:15px;font-weight:600;list-style:none}
+.jb-post > summary::-webkit-details-marker{display:none}
+.jb-post > summary .jb-pc{flex:0 0 auto;width:18px;height:18px;color:var(--text-muted);transition:transform .15s}
+.jb-post[open] > summary .jb-pc{transform:rotate(180deg)}
+.jb-post .fld{margin-top:6px}
+.ind-job{margin:0;font-size:15px}
+.ind-job .fl{display:inline;margin:0 4px 0 0}
+.ind-sts{display:flex;flex-direction:column;gap:10px;border:0;margin:0;padding:0;min-width:0}
+.ind-sts legend{font-size:14px;font-weight:600;margin-bottom:8px;padding:0}
 .ap-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-soft)}
 .ap-r{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--border-soft)}
 .ap-r.on{background:var(--accent-soft)}
@@ -4186,13 +4284,6 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .ap-tbt{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;column-gap:6px;font-size:14px;color:var(--text-muted)}
 .ap-so{color:var(--text-dim);font-weight:600}
 .ap-so::before{content:"· ";font-weight:400;color:var(--text-muted)}
-.ap-fbtn{flex:0 0 auto;margin-left:10px}
-.ap-fbtn .lf-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:2px;border-radius:10px;background:var(--accent);color:var(--on-accent);font:700 12px var(--sans)}
-.ap-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
-.ap-fchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 12px;border-radius:17px;border:1.5px solid var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong);font:600 13.5px var(--sans);cursor:pointer}
-.ap-fchip svg.i{width:14px;height:14px}
-.ap-fall{font-size:14px;padding:0 6px}
-.ap-fclear{margin-right:auto}
 #apSb{display:contents}
 .ap-int{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font:600 12px var(--sans);vertical-align:2px;background:var(--surface-2);color:var(--text-muted)}
 .ap-int.yes{background:var(--green-soft);color:var(--green)}
@@ -4211,6 +4302,10 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
   .ap-call{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;color:var(--accent-strong)}
   .ap-call span{display:none}
   .ap-call svg.i{width:20px;height:20px}
+  /* (2026-12-17) a job's city: its name, then its store across the row, then its buttons */
+  .jb-cn{flex:1 0 100%}
+  .jb-cs{flex:1 1 100%}
+  .jb-addc .fld{flex:1 1 auto}
 }
 .ap-main:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .ap-nm{font:600 16px var(--sans);color:var(--text);overflow-wrap:anywhere}
@@ -4699,6 +4794,15 @@ html .tx-i > svg.i{color:inherit}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.83.0",
+    "date": "2026-12-17",
+    "notes": [
+      "Recruitment keeps your jobs, each in one city or more, with the store each city goes with. Add from Indeed puts every applicant on the store for the city they applied in; when a town or a job title is only close to one you have, it asks you instead of picking. Someone who applied in two cities is added once, with both. Paste your posting into a job to copy it for each city with that city's name in it, and the still-interested text names the job and its city.",
+      "Recruitment's filters: a Filters button under the search, with the filters that are on beside it (tap one to take it off) and one-tap ones for each job, each city, Applied today and Interested. Filters opens All filters: each kind of filter down the left, its choices on the right with how many each would show, and more than one job, city, store, interest or documents choice can be picked at once. With a filter on, the list says how many of all your applicants it shows, with Clear all beside it.",
+      "Settings has a gear instead of the sliders, so it doesn't look like the Filters button."
+    ]
+  },
   {
     "version": "1.82.1",
     "date": "2026-12-17",
@@ -5948,7 +6052,7 @@ html .tx-i > svg.i{color:inherit}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.82.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.83.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -5981,7 +6085,8 @@ const ICON = {
   route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
   driver:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
-  settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  /* (2026-12-17) a gear: sliders looked like the Filters button under it */
+  settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   cap:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -6042,6 +6147,7 @@ const ICON = {
   chat:'<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/>',
   xCircle:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
   funnel:'<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
+  filters:'<path d="M4 7h16M7 12h10M10 17h4"/>',
   pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   sparkle:'<path d="M12 3.5 13.9 9l5.6 2-5.6 2L12 18.5 10.1 13l-5.6-2 5.6-2z"/><path d="M19 3v3.5M17.25 4.75h3.5M5 17v3.5M3.25 18.75h3.5"/>'
 };
@@ -6872,6 +6978,8 @@ function migrate(d){
     /* (1.49) an applicant on Recruitment: their details, what they told Indeed, their calls (numbered by their order) and notes */
     d.applicants=d.applicants.filter(x=>x && typeof x==="object" && x.id);
     d.applicants.forEach(x=>{ str(x, ["name","phone","email","city","state","storeId","source","applied","job","jobLoc","exp","edu","interest","indeed","st","driverId","back"]); arr(x, "qa"); arr(x, "calls"); arr(x, "log");
+      /* (2026-12-17) where else they applied: the same job in another city, or another job */
+      arr(x, "also"); x.also=x.also.filter(o=>o && typeof o==="object").map(o=>({job:String(o.job||""), jobLoc:String(o.jobLoc||"")})).filter(o=>o.job || o.jobLoc);
       if(["", "no", "lead"].indexOf(x.st)<0) x.st=""; x.qa=x.qa.filter(q=>Array.isArray(q)).map(q=>[String(q[0]==null ? "" : q[0]), String(q[1]==null ? "" : q[1]), String(q[2]==null ? "" : q[2])]);
       x.calls=x.calls.filter(c=>c && typeof c==="object" && +c.t>0).map(c=>({t:+c.t, res:String(c.res||""), note:String(c.note||"")}));
       x.log=x.log.filter(l=>l && typeof l==="object" && +l.t>0).map(l=>Object.assign(l, {t:+l.t, text:String(l.text||"")}));
@@ -10324,9 +10432,9 @@ function whereChip(kind, x, pays){
 }
 function addChip(what, focusId){ return '<button type="button" class="wchip add" data-act="focus" data-v="'+focusId+'">'+ic("plus")+'<span class="wc-tx"><span class="wc-t">'+what+'</span></span></button>'; }
 /* a phone number or email copied for pasting elsewhere; its button turns to a green tick for a moment */
-function copyText(text, what, btn){
+function copyText(text, what, btn, said){
   const ok=()=>{
-    toast(capFirst(what||"it")+" copied");
+    toast(said || capFirst(what||"it")+" copied");
     if(btn && document.contains(btn) && !btn.classList.contains("done")){
       const icon=btn.innerHTML, tip=btn.dataset.tip;
       btn.classList.add("done"); btn.innerHTML=ic("check"); if(tip) btn.dataset.tip="Copied";
@@ -15515,6 +15623,105 @@ function indeedRows(text){
   }).filter(x=>x.name);
 }
 function indeedRejected(x){ return String(x.status||"").trim().toLowerCase()==="rejected"; }
+
+/* ---------- (2026-12-17, the owner: "What if it's the same job listing but a different city?", then "Just do the regular one") jobs on
+   Recruitment: a job (its name, its title on Indeed, its posting) put up in as many cities as wanted, each city tied to one of the
+   stores. Indeed's file says the job and the city each person applied in, so each one goes to that city's store; a city or a title
+   that only partly fits is asked about, never picked (the owner: "if any names or numbers are close to one another to always ask").
+   Kept in setting "jobs" ---------- */
+/* a place as Indeed writes a job's: "Edison, NJ 08817", "Newark, NJ", "Newark, New Jersey", "NJ", "Remote" */
+function jobLocOf(s){
+  const t=String(s||"").replace(/\s+/g, " ").trim().replace(/\s+\d{5}(-\d{4})?$/, ""), m=t.match(/^(.*?),\s*([A-Za-z][A-Za-z .]*)$/);
+  if(m){ const st=m[2].trim(), code=/^[A-Za-z]{2}$/.test(st) ? (STATE_NAME[st.toUpperCase()] ? st.toUpperCase() : "") : stateCodeOf(st); if(code) return {city:m[1].trim(), state:code}; }
+  if(/^[A-Za-z]{2}$/.test(t) && STATE_NAME[t.toUpperCase()]) return {city:"", state:t.toUpperCase()};
+  const code=t.length>3 ? stateCodeOf(t) : ""; return code ? {city:"", state:code} : {city:t, state:""};
+}
+function jobLocKey(L){ return oaNorm(L && L.city)+"|"+String((L && L.state)||"").toUpperCase(); }
+function jobLocSay(L){ return !L ? "" : L.city && L.state ? L.city+", "+L.state : L.city || L.state || ""; }
+/* the jobs kept: {id, name, titles (as Indeed writes them), cities [{city, state, storeId ("" for no store yet)}], post} */
+function jobsAll(){
+  const x=setting("jobs"); if(!x || !Array.isArray(x.list)) return [];
+  return x.list.filter(j=>j && typeof j==="object" && j.id).map(j=>{
+    if(typeof j.name!=="string") j.name=String(j.name||""); if(typeof j.post!=="string") j.post=String(j.post||"");
+    if(!Array.isArray(j.titles)) j.titles=[]; if(!Array.isArray(j.cities)) j.cities=[];
+    return j; });
+}
+function jobById(id){ return id ? jobsAll().find(j=>j.id===id)||null : null; }
+function jobTKey(t){ return String(t||"").replace(/\s+/g, " ").trim().toLowerCase(); }
+function jobByTitle(t){ const k=jobTKey(t); return k ? jobsAll().find(j=>j.titles.some(x=>jobTKey(x)===k))||null : null; }
+function apJob(a){ return a && a.job ? jobByTitle(a.job) : null; }
+function jobsPut(list){ const x=settingOf("jobs"); x.list=list; touch(x); }
+/* the titles on Indeed the owner said aren't a job kept, though close to one: not asked about again */
+function jobsNot(){ const x=setting("jobs"); return new Set(x && Array.isArray(x.not) ? x.not.map(jobTKey) : []); }
+function jobsNotAdd(t){ const x=settingOf("jobs"), L=Array.isArray(x.not) ? x.not : []; if(!L.some(y=>jobTKey(y)===jobTKey(t))) L.push(String(t)); x.not=L.slice(-50); touch(x); }
+/* a job's name from Indeed's title: up to its first *, |, ( or " - " ("Class A Box Driver ***Home Nightly*** Local": Class A Box Driver) */
+function jobNameOf(t){ const s=String(t||"").split(/\*|\||\(|\s[-–—]\s/)[0].replace(/\s+/g, " ").trim(); return s || String(t||"").trim(); }
+/* the job's city a place is, with the store kept for it */
+function jobCity(j, L){ const k=jobLocKey(L); return j ? j.cities.find(c=>c && jobLocKey(c)===k)||null : null; }
+/* the stores in a place: in the same town (and state, when both say one); and the ones only close to it, to ask about: the same town in
+   another state, a letter or two off, one name part of the other */
+function jobStoresAt(L){
+  const c=oaNorm(L && L.city), same=[], near=[]; if(!c) return {same:same, near:near};
+  S.stores.forEach(s=>{ const sc=oaNorm(s.city); if(!sc) return; const st=!L.state || !s.state || String(s.state).toUpperCase()===L.state;
+    if(sc===c && st) same.push(s); else if(sc===c || oaClose(s.city, L.city)) near.push(s); });
+  return {same:same.sort(cmpStores), near:near.sort(cmpStores)};
+}
+/* what a city's store is said with: one of several in the town, or one only close to it */
+function jobStoreWarn(L){
+  const A=jobStoresAt(L);
+  return A.same.length>1 ? A.same.length+" of your stores are in "+jobLocSay(L)+": pick the one they’re for."
+    : A.near.length && !A.same.length ? jobLocSay(L)+" is close to "+orList(A.near.map(storeLong))+". Check it’s the same place." : "";
+}
+/* the job they applied for, said in a text ({job}): "Class A Box Driver position in Edison"; without a job kept for it, the words
+   the text always had */
+function apJobSay(a){
+  const j=apJob(a), L=jobLocOf(a && a.jobLoc), city=/^remote\b/i.test(L.city) ? "" : L.city;
+  return j ? j.name+" position"+(city ? " in "+city : "") : "CDL-A driver position";
+}
+/* the first of a job's cities its posting names: the one it's written for */
+function jobPostFrom(j){
+  const post=String(j && j.post || ""), re=s=>s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  return post ? j.cities.find(c=>c && c.city && new RegExp("\\b"+re(c.city)+"\\b", "i").test(post)) || null : null;
+}
+/* the posting for another city: the town it's written for changed to the new one, in the same case, and that town's state after it
+   when the new city is in another state; said back: how many places changed */
+function jobPostFor(j, L){
+  const post=String(j && j.post || ""), from=jobPostFrom(j), re=s=>s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  if(!post || !from || !L || !L.city || jobLocKey(from)===jobLocKey(L)) return {text:post, n:0, from:from};
+  let n=0, text=post.replace(new RegExp("\\b"+re(from.city)+"\\b", "gi"), m=>{ n++; return m===m.toUpperCase() && /[A-Z]/.test(m) ? L.city.toUpperCase() : L.city; });
+  if(from.state && L.state && from.state!==L.state){
+    const was=[from.state, STATE_NAME[from.state]].filter(Boolean).map(re).join("|");
+    text=text.replace(new RegExp("(\\b"+re(L.city)+"\\b,?\\s*)("+was+")\\b", "gi"), (m, a, s)=>a+(s.length===2 ? (s===s.toUpperCase() ? L.state : L.state.toLowerCase()) : (STATE_NAME[L.state]||L.state)));
+  }
+  return {text:text, n:n, from:from};
+}
+/* where else they applied (the same job in another city, or another job): kept once each, never their own */
+function apAlsoAdd(a, xs){
+  if(!Array.isArray(a.also)) a.also=[];
+  const k=(j, l)=>jobTKey(j)+"@"+jobLocKey(jobLocOf(l)), have=new Set([k(a.job, a.jobLoc)].concat(a.also.map(o=>k(o.job, o.jobLoc))));
+  xs.forEach(x=>{ if(!x || !(x.job || x.jobLoc)) return; const kk=k(x.job, x.jobLoc); if(have.has(kk)) return; have.add(kk); a.also.push({job:String(x.job||""), jobLoc:String(x.jobLoc||"")}); });
+}
+/* said: [the label, the places] ("Also applied in", "Edison, NJ"), or null */
+function apAlsoSay(a){
+  const L=(a && a.also)||[]; if(!L.length) return null;
+  const j=apJob(a), mine=jobTKey(a.job), same=o=>jobTKey(o.job)===mine || (!!j && jobByTitle(o.job)===j);
+  const say=L.map(o=>{ const loc=jobLocSay(jobLocOf(o.jobLoc)) || o.jobLoc, oj=jobByTitle(o.job); return same(o) ? loc : (oj ? oj.name : o.job)+(loc ? " ("+loc+")" : ""); }).filter(Boolean);
+  return say.length ? [L.every(same) ? "Also applied in" : "Also applied for", say.join("; ")] : null;
+}
+/* the titles on applicants that no kept job has: each with how many, and where */
+function jobsUnsaved(){
+  const out=[];
+  S.applicants.forEach(a=>{ if(!a.job || apJob(a)) return; const k=jobTKey(a.job); let t=out.find(y=>y.k===k); if(!t){ t={k:k, title:a.job, n:0, locs:[]}; out.push(t); } t.n++;
+    [a.jobLoc].concat((a.also||[]).filter(o=>jobTKey(o.job)===k).map(o=>o.jobLoc)).forEach(l=>{ const L=jobLocOf(l); if(jobLocSay(L) && !t.locs.some(x=>jobLocKey(x)===jobLocKey(L))) t.locs.push(L); }); });
+  return out.sort((x, y)=>y.n-x.n);
+}
+/* a store to start a job's city with: the one most of its applicants are on already, else the one store in that town */
+function jobStoreGuess(t, L){
+  const m=new Map(), k=jobLocKey(L);
+  S.applicants.forEach(a=>{ if(jobTKey(a.job)!==t.k || jobLocKey(jobLocOf(a.jobLoc))!==k || !storeById(a.storeId)) return; m.set(a.storeId, (m.get(a.storeId)||0)+1); });
+  const top=[...m].sort((x, y)=>y[1]-x[1])[0]; if(top) return top[0];
+  const A=jobStoresAt(L); return A.same.length===1 ? A.same[0].id : "";
+}
 /* the same person in a list (applicants or drivers): by phone, then email, then every word of the shorter name in the other one */
 function personMatch(x, ds){
   const pd=phoneDigits(x.phone), em=String(x.email||"").trim().toLowerCase(), w=s=>String(s||"").toLowerCase().split(/[^a-z']+/).filter(t=>t.length>1), a=w(x.name);
@@ -15531,7 +15738,7 @@ function apDue(a){ return apIsOpen(a) && !!parseISO(a.back) && a.back<=todayISO(
 function apTown(a){ return a.city && a.state ? a.city+", "+a.state : a.city || a.state || ""; }
 function newApplicant(init){
   const a=Object.assign({id:uid("a"), name:"", phone:"", email:"", city:"", state:"", storeId:"", source:"", applied:"", job:"", jobLoc:"", exp:"", edu:"", interest:"", indeed:"",
-    qa:[], st:"", driverId:"", back:"", calls:[], log:[], dq:{}, created:Date.now(), updated:Date.now()}, init||{});
+    qa:[], also:[], st:"", driverId:"", back:"", calls:[], log:[], dq:{}, created:Date.now(), updated:Date.now()}, init||{});
   S.applicants.push(a); return a;
 }
 function apTel(a){ const d=phoneDigits(a.phone); return d.length===10 ? "+1"+d : ""; }
@@ -15552,8 +15759,9 @@ function apHistory(a){
 function apIndeedNote(a){
   if(!a.job && !a.exp && !a.edu && !a.qa.length && !a.interest) return "";
   const d=parseISO(a.applied) ? fmtDay(a.applied, {month:"short", day:"numeric", year:"numeric"}) : "";
+  const also=apAlsoSay(a);
   return [(a.source==="Indeed" ? "From Indeed: applied" : "Applied")+(d ? " "+d : "")+(a.job ? " for “"+a.job+"”"+(a.jobLoc ? " ("+a.jobLoc+")" : "") : "")+"."]
-    .concat(a.exp ? ["Experience: "+a.exp+"."] : [], a.edu ? ["Education: "+a.edu+"."] : [], a.qa.map(q=>q[0]+" "+(q[1]||"–")+"."), a.interest ? ["Interest: "+(AP_INT[apInt(a)]||a.interest)+"."] : []).join(" ");
+    .concat(also ? [also[0]+" "+also[1]+"."] : [], a.exp ? ["Experience: "+a.exp+"."] : [], a.edu ? ["Education: "+a.edu+"."] : [], a.qa.map(q=>q[0]+" "+(q[1]||"–")+"."), a.interest ? ["Interest: "+(AP_INT[apInt(a)]||a.interest)+"."] : []).join(" ");
 }
 
 /* ---- the Drivers page's two tabs: Drivers, and Recruitment. This device remembers which one was showing (S.ui.driverTab) ---- */
@@ -15590,8 +15798,10 @@ let APMAX=200;   /* rows shown before "Show more" */
 let SELA=new Set(), APLAST="";   /* the ticked applicants; the last one ticked (shift ticks the ones between) */
 function APU(){
   const u=S.ui.apl=S.ui.apl && typeof S.ui.apl==="object" ? S.ui.apl : {};
-  ["tab","q","store","sort","days","int","meets","dq"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  ["tab","q","store","sort","days","int","meets","dq","job","city"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
   if(!u.qf || typeof u.qf!=="object" || Array.isArray(u.qf)) u.qf={};
+  if(u.job && apMulti(u.job).some(v=>v!=="__none" && !jobById(v))) u.job=apMulti(u.job).filter(v=>v==="__none" || jobById(v)).join(",");   /* (2026-12-17) a job taken off takes its pick with it */
+  if(u.job && !jobsAll().length) u.job="";
   if(!AP_TABS.some(t=>t[0]===u.tab)) u.tab="";
   return u;
 }
@@ -15627,13 +15837,20 @@ function apInt(a){ const s=String(a.interest||"").trim().toLowerCase(); return s
 function apMeets(a){ const ms=a.qa.map(q=>apYN(q[2])).filter(Boolean); return !ms.length ? "" : ms.indexOf("no")>=0 ? "no" : "yes"; }
 function apMissed(a){ return a.qa.filter(q=>apYN(q[2])==="no").map(q=>apQShort(q[0])); }
 function apApplied(a){ return a.applied || isoOf(new Date(a.created||0)); }
-function apFiltersOn(){ const u=APU(); return (u.days ? 1 : 0)+(u.int ? 1 : 0)+(u.meets ? 1 : 0)+(u.dq ? 1 : 0)+(u.store ? 1 : 0)+Object.keys(u.qf).filter(k=>u.qf[k]).length; }
+function apFiltersOn(){ const u=APU(); return (u.days ? 1 : 0)+(u.int ? 1 : 0)+(u.meets ? 1 : 0)+(u.dq ? 1 : 0)+(u.store ? 1 : 0)+(u.job ? 1 : 0)+(u.city ? 1 : 0)+Object.keys(u.qf).filter(k=>u.qf[k]).length; }
+/* (2026-12-17) the filters with tick boxes (job, city, store, interest, documents) can have several picks: kept joined by commas (no pick has one) */
+function apMulti(v){ return v ? String(v).split(",").filter(Boolean) : []; }
+function apOne(k){ const vs=apMulti(APU()[k]); return vs.length===1 && vs[0]!=="__none" ? vs[0] : ""; }
+/* the places someone applied in: Indeed's job location, and where else they applied */
+function apPlaceKeys(a){ return [a.jobLoc].concat((a.also||[]).map(o=>o.jobLoc)).map(s=>String(s||"").trim()).filter(Boolean).map(s=>jobLocKey(jobLocOf(s))); }
 function apPass(a){
-  const u=APU();
+  const u=APU(), any=(k, fn)=>!u[k] || apMulti(u[k]).some(fn);
+  if(!any("job", v=>{ const j=apJob(a); return v==="__none" ? !j : !!j && j.id===v; })) return false;
+  if(!any("city", v=>apPlaceKeys(a).indexOf(v)>=0)) return false;
   if(u.days && apApplied(a)<addDays(todayISO(), -(+u.days-1))) return false;
-  if(u.int && (u.int==="none" ? apInt(a)!=="" : apInt(a)!==u.int)) return false;
+  if(!any("int", v=>v==="none" ? apInt(a)==="" : apInt(a)===v)) return false;
   if(u.meets && apMeets(a)!==u.meets) return false;
-  if(u.dq && apDqState(a)!==u.dq) return false;
+  if(!any("dq", v=>apDqState(a)===v)) return false;
   for(const k of Object.keys(u.qf)){
     const v=u.qf[k]; if(!v) continue; const q=apAns(a, k); if(!q) return false;
     if(v.indexOf("min:")===0){ const n=apNum(q[1]); if(n==null || n<+v.slice(4)) return false; }
@@ -15643,11 +15860,11 @@ function apPass(a){
   return true;
 }
 function apHit(k, a){ return k==="" ? apIsOpen(a) : k==="new" ? apIsOpen(a) && !a.calls.length : k==="called" ? apIsOpen(a) && a.calls.length>0 : k==="noans" ? apIsOpen(a) && apNoAns(a) : k==="back" ? apDue(a) : k==="docs" ? apIsOpen(a) && apDqState(a)==="wait" : k==="docsin" ? apIsOpen(a) && apDqState(a)==="in" : a.st===k; }
-function apFind(a){ const s=storeById(a.storeId); return [a.name, a.phone, fmtPhone(a.phone), phoneDigits(a.phone), a.email, a.city, a.state, a.job, a.source, s && "#"+s.num, s && s.city].join(" "); }
+function apFind(a){ const s=storeById(a.storeId), j=apJob(a); return [a.name, a.phone, fmtPhone(a.phone), phoneDigits(a.phone), a.email, a.city, a.state, a.job, j && j.name, a.jobLoc, (a.also||[]).map(o=>o.job+" "+o.jobLoc).join(" "), a.source, s && "#"+s.num, s && s.city].join(" "); }
 /* what gets past the search, the store picked and the filters (skip: leave the store out, to count each one's) */
 function apBase(skipStore){
   const u=APU(), w=u.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return S.applicants.filter(a=>(skipStore || !u.store || (u.store==="__none" ? !storeById(a.storeId) : a.storeId===u.store)) && (!w.length || qHit(w, apFind(a))) && apPass(a));
+  return S.applicants.filter(a=>(skipStore || !u.store || apMulti(u.store).some(v=>v==="__none" ? !storeById(a.storeId) : a.storeId===v)) && (!w.length || qHit(w, apFind(a))) && apPass(a));
 }
 /* who to call first: the ones to call back, then the ones not called yet (newest first), then the rest (the longest since a call first) */
 function apCmp(k){
@@ -15686,60 +15903,140 @@ function vApTabs(){
   }).join("");
 }
 function apStoreOpts(){
-  const u=APU(), k=u.tab, L=apBase(true).filter(a=>apHit(k, a)), m=new Map(); let none=0;
+  const u=APU(), k=u.tab, L=apBase(true).filter(a=>apHit(k, a)), m=new Map(), picked=apMulti(u.store); let none=0;
   L.forEach(a=>{ const s=storeById(a.storeId); if(s) m.set(s.id, (m.get(s.id)||0)+1); else none++; });
-  if(u.store && u.store!=="__none" && !m.has(u.store) && storeById(u.store)) m.set(u.store, 0);
+  picked.forEach(v=>{ if(v!=="__none" && !m.has(v) && storeById(v)) m.set(v, 0); });
   return [{v:"", name:"All stores", n:L.length}].concat([...m.keys()].map(storeById).sort(cmpStores).map(s=>({v:s.id, name:storeLabel(s), n:m.get(s.id)})),
-    none || u.store==="__none" ? [{v:"__none", name:"No store yet", n:none}] : []);
+    none || picked.indexOf("__none")>=0 ? [{v:"__none", name:"No store yet", n:none}] : []);
 }
-/* the filters on, said short, each with what takes it off */
+/* (2026-12-17) the places applicants applied in, and a kept job's cities, each named as it's written ("Edison, NJ") */
+function apPlaceNames(){
+  const m=new Map(), put=L=>{ const k=jobLocKey(L); if(!m.has(k)) m.set(k, jobLocSay(L)); };
+  jobsAll().forEach(j=>j.cities.forEach(put));
+  S.applicants.forEach(a=>[a.jobLoc].concat((a.also||[]).map(o=>o.jobLoc)).forEach(s=>{ s=String(s||"").trim(); if(s) put(jobLocOf(s)); }));
+  return m;
+}
+/* the filters on, said short, each with what takes it off ("job:<id>" takes off one pick of several) */
 function apActive(){
-  const u=APU(), qs=apQs(), out=[];
+  const u=APU(), qs=apQs(), out=[], P=u.city ? apPlaceNames() : null;
+  apMulti(u.job).forEach(v=>{ const j=jobById(v); out.push(["job:"+v, v==="__none" ? "No job" : j ? j.name : "Job"]); });
+  apMulti(u.city).forEach(v=>out.push(["city:"+v, P.get(v) || v.split("|")[0]]));
+  apMulti(u.store).forEach(v=>{ const s=storeById(v); out.push(["store:"+v, s ? storeLabel(s) : "No store yet"]); });
   if(u.days) out.push(["days", u.days==="1" ? "Applied today" : "Applied in the last "+u.days+" days"]);
-  if(u.int) out.push(["int", u.int==="none" ? "Interest not marked" : AP_INT[u.int]]);
+  apMulti(u.int).forEach(v=>out.push(["int:"+v, v==="none" ? "Interest not marked" : AP_INT[v] || v]));
   if(u.meets) out.push(["meets", u.meets==="yes" ? "Meets Indeed’s requirements" : "Misses a requirement"]);
-  if(u.dq) out.push(["dq", u.dq==="none" ? "Documents not asked for" : u.dq==="wait" ? "Waiting on documents" : "All documents in"]);
+  apMulti(u.dq).forEach(v=>out.push(["dq:"+v, v==="none" ? "Documents not asked for" : v==="wait" ? "Waiting on documents" : "All documents in"]));
   Object.keys(u.qf).forEach(k=>{ const v=u.qf[k], q=qs.find(x=>x.key===k), nm=q ? q.short : "Answer"; if(!v) return;
     out.push(["q:"+k, v.indexOf("min:")===0 ? nm+" "+v.slice(4)+"+"+(!q || q.years ? " yrs" : "") : v.indexOf("yn:")===0 ? nm+": "+(v==="yn:yes" ? "Yes" : "No") : nm+": "+v.slice(3)]); });
-  if(u.store){ const s=storeById(u.store); out.push(["store", s ? storeLabel(s) : "No store yet"]); }
   return out;
 }
-/* the line over the list: tick all, how many, the order if it isn't the usual one, and Sort and filter; the filters on under it */
-function vApBar(L){
-  const u=APU(), on=L.filter(a=>SELA.has(a.id)).length, act=apActive(), so=apSortOpts().find(o=>o[0]===u.sort);
-  return '<div class="ap-tb">'+(L.length ? '<label class="lr-ck"><input type="checkbox" data-apsel-all="1"'+(on && on===L.length ? ' checked' : '')+(on && on<L.length ? ' data-mixed="1"' : '')
-      +' aria-label="'+esc("Tick all "+plural(L.length, "applicant")+" shown")+'"></label>' : '')
-    +'<span class="ap-tbt"><span class="ap-lhn">'+esc(plural(L.length, "applicant")+(on ? " · "+on+" ticked" : ""))+'</span>'+(u.sort && so ? '<span class="ap-so">'+esc(so[2])+'</span>' : '')+'</span>'
-    +'<button type="button" class="btn sm ap-fbtn" data-act="ap-filters" aria-haspopup="dialog">'+ic("funnel")+'<span>Sort and filter</span>'+(act.length ? '<span class="lf-n">'+act.length+'<span class="sr"> on</span></span>' : '')+'</button></div>'
-    +(act.length ? '<div class="ap-act" role="group" aria-label="Filters on">'+act.map(o=>'<button type="button" class="ap-fchip" data-act="ap-funset" data-v="'+esc(o[0])+'" aria-label="'+esc("Take off: "+o[1])+'"><span>'+esc(o[1])+'</span>'+ic("x")+'</button>').join("")
-      +'<button type="button" class="linkbtn ap-fall" data-act="ap-clear">Clear all</button></div>' : '');
+/* (2026-12-17) the jobs, each with how many it would show (the stage, the search and the other filters as they are); and the ones no job kept has */
+function apJobCounts(){
+  const u=APU(), k=u.tab, L=apWith({job:""}, ()=>apBase().filter(a=>apHit(k, a))), m=new Map(), none=L.filter(a=>!apJob(a)).length;
+  L.forEach(a=>{ const j=apJob(a); if(j) m.set(j.id, (m.get(j.id)||0)+1); });
+  return jobsAll().map(j=>({v:j.id, name:j.name, n:m.get(j.id)||0})).concat(none || apMulti(u.job).indexOf("__none")>=0 ? [{v:"__none", name:"No job", n:none}] : []);
 }
-/* the sheet: the order, then each filter as a row of choices; the button says how many it would show */
-function apState(){ const u=APU(); return {sort:u.sort, days:u.days, int:u.int, meets:u.meets, dq:u.dq, store:u.store, qf:Object.assign({}, u.qf)}; }
+/* the places, each with how many it would show (someone who applied in two is in both); the ones with no one in them left out unless picked */
+function apPlaces(){
+  const u=APU(), k=u.tab, L=apWith({city:""}, ()=>apBase().filter(a=>apHit(k, a))), P=apPlaceNames(), n=new Map(), picked=apMulti(u.city);
+  L.forEach(a=>new Set(apPlaceKeys(a)).forEach(key=>n.set(key, (n.get(key)||0)+1)));
+  return [...P.keys()].concat(picked.filter(v=>!P.has(v))).map(key=>({v:key, name:P.get(key) || key.split("|")[0], n:n.get(key)||0}))
+    .filter(o=>o.n>0 || picked.indexOf(o.v)>=0).sort((x, y)=>natural(x.name, y.name));
+}
+/* the one-tap filters beside Filters: each job kept, each place when there are two or more, applied today, interested, meets the requirements */
+function apQuick(){
+  const out=jobsAll().map(j=>({k:"job:"+j.id, name:j.name})), P=apPlaces();
+  if(P.length>1) P.forEach(p=>out.push({k:"city:"+p.v, name:p.name}));
+  out.push({k:"days", name:"Applied today"});
+  if(S.applicants.some(a=>apInt(a))) out.push({k:"int:yes", name:"Interested"});
+  if(S.applicants.some(a=>apMeets(a))) out.push({k:"meets", name:"Meets requirements"});
+  return out;
+}
+/* (2026-12-17, the owner's pictures: "Like this") under the search: Filters, the filters on (each takes itself off), then the one-tap ones */
+function vApFRow(){
+  const act=apActive(), on=new Set(act.map(o=>o[0])), quick=apQuick().filter(o=>!on.has(o.k));
+  return '<div class="af-row" role="group" aria-label="Filters">'
+    +'<button type="button" class="af-fbtn" data-act="ap-filters" aria-haspopup="dialog">'+ic("filters")+'<span>Filters</span>'+(act.length ? '<span class="af-n">'+act.length+'<span class="sr"> on</span></span>' : '')+'</button>'
+    +act.map(o=>'<button type="button" class="af-chip on" data-act="ap-funset" data-v="'+esc(o[0])+'" aria-label="'+esc("Take off: "+o[1])+'"><span>'+esc(o[1])+'</span>'+ic("x")+'</button>').join("")
+    +quick.map(o=>'<button type="button" class="af-chip" data-act="ap-quick" data-v="'+esc(o.k)+'">'+esc(o.name)+'</button>').join("")
+    +'</div>';
+}
+/* (2026-12-17) a filter or a search on: how many are shown "of" all there are, so it lines up with the top's count (the open ones; Not hired and
+   Moved to Lead count their own); then Clear all at the right */
+function apNarrowed(){ const u=APU(); return apActive().length>0 || !!u.q.trim(); }
+function apOfAll(){ const k=APU().tab; return S.applicants.filter(a=>k==="no" || k==="lead" ? a.st===k : apIsOpen(a)).length; }
+function apCountSay(n, on){ return (apNarrowed() ? n+" of "+plural(apOfAll(), "applicant") : plural(n, "applicant"))+(on ? " · "+on+" ticked" : ""); }
+/* the line over the list: tick all, how many, the order if it isn't the usual one, and Clear all when something narrows it */
+function vApBar(L){
+  const u=APU(), on=L.filter(a=>SELA.has(a.id)).length, so=apSortOpts().find(o=>o[0]===u.sort);
+  return vApFRow()+'<div class="ap-tb">'+(L.length ? '<label class="lr-ck"><input type="checkbox" data-apsel-all="1"'+(on && on===L.length ? ' checked' : '')+(on && on<L.length ? ' data-mixed="1"' : '')
+      +' aria-label="'+esc("Tick all "+plural(L.length, "applicant")+" shown")+'"></label>' : '')
+    +'<span class="ap-tbt"><span class="ap-lhn">'+esc(apCountSay(L.length, on))+'</span>'+(u.sort && so ? '<span class="ap-so">'+esc(so[2])+'</span>' : '')+'</span>'
+    +(apNarrowed() ? '<button type="button" class="linkbtn ap-clr" data-act="ap-clear">Clear all</button>' : '')+'</div>';
+}
+/* the sheet (the owner's picture): the kinds of filter down the left, the picked kind's choices on the right with how many each would show;
+   tick boxes where several can be picked, round marks where it's one; Reset at the top, Show N applicants at the bottom */
+function apState(){ const u=APU(); return {sort:u.sort, days:u.days, int:u.int, meets:u.meets, dq:u.dq, store:u.store, job:u.job, city:u.city, qf:Object.assign({}, u.qf)}; }
 function apFormState(f){
-  const pick=n=>{ const x=f.querySelector('input[name="'+n+'"]:checked'); return x ? x.value : ""; }, qf={};
-  $$('input[data-apq]:checked', f).forEach(x=>{ if(x.value) qf[x.dataset.apq]=x.value; });
-  return {sort:pick("sort"), days:pick("days"), int:pick("int"), meets:pick("meets"), dq:pick("dq"), store:pick("store"), qf:qf};
+  const st={sort:"", days:"", int:"", meets:"", dq:"", store:"", job:"", city:"", qf:{}};
+  $$("input[data-k]", f).forEach(x=>{ if(!x.checked || !x.value) return; const k=x.dataset.k;
+    if(k.indexOf("q:")===0) st.qf[k.slice(2)]=x.value; else if(x.type==="checkbox") st[k]=st[k] ? st[k]+","+x.value : x.value; else st[k]=x.value; });
+  return st;
 }
 function apWith(st, fn){ const u=APU(), keep=apState(); Object.assign(u, st); try{ return fn(); } finally { Object.assign(u, keep); } }
+function apCount(st){ return apWith(st, ()=>{ const k=APU().tab; return apBase().filter(a=>apHit(k, a)).length; }); }
 function apFiltersDialog(){
-  const u=APU(), qs=apQs().filter(q=>q.kind==="num" || q.vary || u.qf[q.key]), st=apStoreOpts();
-  const chip=(name, v, label, on, attr)=>'<label class="ap-chip"><input type="radio" name="'+name+'" value="'+esc(v)+'"'+(on ? ' checked' : '')+(attr||"")+'><span>'+esc(label)+'</span></label>';
-  const group=(title, name, opts, cur, attr)=>'<fieldset class="ap-q"><legend>'+esc(title)+'</legend><div class="ap-chips">'+opts.map(o=>chip(name, o[0], o[1], o[0]===(cur||""), attr)).join("")+'</div></fieldset>';
-  const body=group("Sort by", "sort", apSortOpts(), u.sort)
-    +group("Applied", "days", [["", "Any time"], ["1", "Today"], ["3", "Last 3 days"], ["7", "Last 7 days"], ["14", "Last 14 days"], ["30", "Last 30 days"]], u.days)
-    +(S.applicants.some(a=>apInt(a)) || u.int ? group("Interest", "int", [["", "Any"], ["yes", "Interested"], ["maybe", "Maybe"], ["no", "Not interested"], ["none", "Not marked"]], u.int) : "")
-    +(S.applicants.some(a=>apMeets(a)==="no") || u.meets ? group("Indeed’s requirements", "meets", [["", "Any"], ["yes", "Meets them all"], ["no", "Misses one or more"]], u.meets) : "")
-    +qs.map((q, i)=>group(q.kind==="num" && /experience/i.test(q.text) ? q.short+" experience" : q.short, "q"+i,
-      [["", "Any"]].concat(q.kind==="num" ? [1, 2, 3, 5, 10].map(v=>["min:"+v, v+"+"+(q.years ? " yrs" : "")]) : q.kind==="yn" ? [["yn:yes", "Yes"], ["yn:no", "No"]] : q.picks.map(p=>["is:"+p.toLowerCase(), p])),
-      u.qf[q.key], ' data-apq="'+esc(q.key)+'"')).join("")
-    +group("Documents", "dq", [["", "Any"], ["none", "Not asked for"], ["wait", "Waiting on some"], ["in", "All in"]], u.dq)
-    +(st.length>2 || u.store ? group("Store", "store", st.map(o=>[o.v, o.name+" ("+o.n+")"]), u.store) : "");
-  dialog({title:"Sort and filter", kind:"ap-filters", cls:"ap-fdlg", ok:"Show "+plural(apShown().length, "applicant"), extra:'<button type="button" class="btn ghost ap-fclear" id="apFClear">Clear filters</button>', body:body,
+  const u=APU(), qs=apQs().filter(q=>q.kind==="num" || q.vary || u.qf[q.key]), st=apStoreOpts().filter(o=>o.v), J=jobsAll(), P=apPlaces();
+  /* each kind: its id, name, the key it sets, one pick or several, its choices [value, name] */
+  const C=[{id:"sort", name:"Sort by", k:"sort", one:true, noN:true, opts:apSortOpts().map(o=>[o[0], o[1]])}];
+  if(J.length || u.job || S.applicants.some(a=>a.job)) C.push({id:"job", name:"Job", k:"job", jobs:true, opts:J.length ? apJobCounts().map(o=>[o.v, o.name]) : []});
+  if(P.length>1 || u.city) C.push({id:"city", name:"City", k:"city", opts:P.map(o=>[o.v, o.name])});
+  if(st.length>1 || u.store) C.push({id:"store", name:"Store", k:"store", opts:st.map(o=>[o.v, o.name])});
+  C.push({id:"days", name:"Applied", k:"days", one:true, opts:[["", "Any time"], ["1", "Today"], ["3", "Last 3 days"], ["7", "Last 7 days"], ["14", "Last 14 days"], ["30", "Last 30 days"]]});
+  if(S.applicants.some(a=>apInt(a)) || u.int) C.push({id:"int", name:"Interest", k:"int", opts:[["yes", "Interested"], ["maybe", "Maybe"], ["no", "Not interested"], ["none", "Not marked"]]});
+  if(S.applicants.some(a=>apMeets(a)==="no") || u.meets) C.push({id:"meets", name:"Indeed’s requirements", k:"meets", one:true, opts:[["", "Any"], ["yes", "Meets them all"], ["no", "Misses one or more"]]});
+  qs.forEach((q, i)=>C.push({id:"q"+i, name:q.kind==="num" && /experience/i.test(q.text) ? q.short+" experience" : q.short, k:"q:"+q.key, one:true,
+    opts:[["", "Any"]].concat(q.kind==="num" ? [1, 2, 3, 5, 10].map(v=>["min:"+v, v+"+"+(q.years ? " yrs" : "")]) : q.kind==="yn" ? [["yn:yes", "Yes"], ["yn:no", "No"]] : q.picks.map(p=>["is:"+p.toLowerCase(), p]))}));
+  C.push({id:"dq", name:"Documents", k:"dq", opts:[["none", "Not asked for"], ["wait", "Waiting on some"], ["in", "All in"]]});
+  const cur=k=>k.indexOf("q:")===0 ? u.qf[k.slice(2)]||"" : u[k]||"", isOn=(c, v)=>c.one ? cur(c.k)===v : apMulti(cur(c.k)).indexOf(v)>=0;
+  const first=(C.find(c=>c.id!=="sort" && cur(c.k)) || C.find(c=>c.id==="job") || C[1] || C[0]).id;
+  const nav='<div class="af-nav" role="tablist" aria-label="Kinds of filter" aria-orientation="vertical">'+C.map(c=>'<button type="button" class="af-cat" role="tab" id="afc_'+c.id+'" data-cat="'+c.id+'" aria-controls="afp_'+c.id+'" aria-selected="'+(c.id===first)+'"'+(c.id===first ? '' : ' tabindex="-1"')+'>'
+    +'<span class="af-cn">'+esc(c.name)+'</span><span class="af-cv" id="afv_'+c.id+'"></span></button>').join("")+'</div>';
+  const pane=c=>'<section class="af-p" role="tabpanel" id="afp_'+c.id+'" data-cat="'+c.id+'" aria-labelledby="afc_'+c.id+'"'+(c.id===first ? '' : ' hidden')+'>'
+    +(c.opts.length>8 ? '<input type="search" class="inp af-s" data-for="'+c.id+'" placeholder="'+esc("Search "+c.name.toLowerCase()+"…")+'" aria-label="'+esc("Search "+c.name.toLowerCase())+'" autocomplete="off">' : '')
+    +(c.jobs && !J.length ? '<p class="af-none">No jobs saved yet.</p>' : '')
+    +'<ul class="af-opts">'+c.opts.map(o=>'<li data-name="'+esc(String(o[1]).toLowerCase())+'"><label class="af-o"><input type="'+(c.one ? "radio" : "checkbox")+'" name="af_'+c.id+'" data-k="'+esc(c.k)+'" value="'+esc(o[0])+'"'+(isOn(c, o[0]) ? ' checked' : '')+'>'
+      +'<span class="af-mk" aria-hidden="true">'+(c.one ? '' : ic("check"))+'</span><span class="af-t">'+esc(o[1])+'</span>'+(c.noN ? '' : '<span class="af-c"></span>')+'</label></li>').join("")+'</ul>'
+    +(c.jobs ? '<button type="button" class="btn af-jedit" id="apJEdit" aria-haspopup="dialog">'+ic(J.length ? "edit" : "plus")+'<span>'+(J.length ? "Edit jobs" : "Save a job")+'</span></button>' : '')
+    +'</section>';
+  const head='<div class="af-h"><button type="button" class="af-x" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button><h2 class="af-ttl" id="dlgT">All filters</h2><button type="button" class="af-reset" id="afReset">Reset</button></div>';
+  dialog({title:"All filters", kind:"ap-filters", cls:"af-dlg", head:head, noCancel:true, ok:"Show "+plural(apShown().length, "applicant"), first:'.af-cat[aria-selected="true"]',
+    body:'<div class="af">'+nav+'<div class="af-ps">'+C.map(pane).join("")+'</div></div>',
     init:f=>{
-      const ok=$('button[type="submit"]', f), upd=()=>{ ok.textContent="Show "+plural(apWith(apFormState(f), ()=>apShown().length), "applicant"); };
+      const ok=$('button[type="submit"]', f), reset=$("#afReset", f);
+      /* how many each choice of the kind shown would show, what each kind has picked (in words, on the left), the button's count, anything to reset */
+      const upd=()=>{
+        const s=apFormState(f), vis=$(".af-p:not([hidden])", f), c=vis && C.find(x=>x.id===vis.dataset.cat);
+        if(c && !c.noN) $$("input[data-k]", vis).forEach(x=>{ const t=Object.assign({}, s, {qf:Object.assign({}, s.qf)});
+          if(c.k.indexOf("q:")===0){ if(x.value) t.qf[c.k.slice(2)]=x.value; else delete t.qf[c.k.slice(2)]; } else t[c.k]=x.value;
+          const n=x.closest(".af-o").querySelector(".af-c"); if(n) n.textContent="("+apCount(t)+")"; });
+        C.forEach(k=>{ const on=$$("input[data-k]:checked", $("#afp_"+k.id, f)).filter(x=>x.value), v=$("#afv_"+k.id, f);
+          v.textContent=!on.length ? "" : on.length===1 ? on[0].closest(".af-o").querySelector(".af-t").textContent : on.length+" picked"; });
+        ok.textContent="Show "+plural(apCount(s), "applicant");
+        reset.setAttribute("aria-disabled", String(!(Object.keys(s).some(k=>k!=="sort" && k!=="qf" && s[k]) || Object.keys(s.qf).length)));
+      };
+      const show=id=>{ $$(".af-cat", f).forEach(b=>{ const on=b.dataset.cat===id; b.setAttribute("aria-selected", String(on)); b.tabIndex=on ? 0 : -1; });
+        $$(".af-p", f).forEach(p=>{ p.hidden=p.dataset.cat!==id; }); const p=$("#afp_"+id, f); if(p) p.scrollTop=0; upd(); };
+      f.addEventListener("click", ev=>{ const b=ev.target.closest && ev.target.closest(".af-cat"); if(b){ show(b.dataset.cat); b.focus(); } });
+      /* up and down move along the kinds */
+      f.addEventListener("keydown", ev=>{ const b=ev.target.closest && ev.target.closest(".af-cat"); if(!b || (ev.key!=="ArrowDown" && ev.key!=="ArrowUp")) return; ev.preventDefault();
+        const L=$$(".af-cat", f), i=L.indexOf(b), n=L[(i+(ev.key==="ArrowDown" ? 1 : L.length-1))%L.length]; show(n.dataset.cat); n.focus(); });
       f.addEventListener("change", upd);
-      $("#apFClear", f).addEventListener("click", ()=>{ $$(".ap-chips", f).forEach(g=>{ const first=$("input", g); if(first && first.name!=="sort") first.checked=true; }); upd(); });
+      f.addEventListener("input", ev=>{ const s=ev.target; if(!s.classList || !s.classList.contains("af-s")) return; const w=s.value.trim().toLowerCase();
+        $$("li", $("#afp_"+s.dataset.for, f)).forEach(li=>{ li.hidden=!!w && li.dataset.name.indexOf(w)<0; }); });
+      reset.addEventListener("click", ()=>{ $$("input[data-k]", f).forEach(x=>{ if(x.dataset.k!=="sort") x.checked=x.type==="radio" ? !x.value : false; }); upd(); });
+      const je=$("#apJEdit", f); if(je) je.addEventListener("click", ()=>apJobsDialog());
+      upd();
     },
     onOk:f=>{ Object.assign(APU(), apFormState(f)); APMAX=200; SELA.clear(); save(); return ()=>{ renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); }; }});
 }
@@ -15802,13 +16099,105 @@ function vRecruit(){
     +'<div class="ap-f" role="search"><input id="apq" class="inp lq" type="search" value="'+esc(APU().q)+'" placeholder="Find an applicant: name, phone, town" aria-label="Find an applicant" autocomplete="off"></div>'
     +'<div id="apBody">'+vApBody()+'</div></div>';
 }
+/* the jobs: each one opens; the jobs Indeed says applicants applied for that aren't kept, each to save as one; and a new one */
+function apJobsDialog(){
+  const J=jobsAll(), un=jobsUnsaved(), nOf=j=>S.applicants.filter(a=>apJob(a)===j).length;
+  const where=j=>j.cities.length ? j.cities.map(jobLocSay).join(" · ") : "No city yet";
+  dialog({title:"Jobs", kind:"ap-jobs", wide:true, cls:"jb-dlg", noCancel:true, ok:"Done",
+    body:(J.length ? '<ul class="jb-l">'+J.map(j=>'<li><button type="button" class="jb-r" data-jb="open" data-v="'+esc(j.id)+'"><span class="jb-t"><span class="jb-nm">'+esc(j.name)+'</span>'
+        +'<span class="jb-md">'+esc(where(j)+" · "+plural(nOf(j), "applicant"))+'</span></span>'+ic("chevR")+'</button></li>').join("")+'</ul>' : '<p class="jb-none">No jobs saved yet.</p>')
+      +(un.length ? '<h3 class="jb-h">On Indeed, not saved as a job</h3><ul class="jb-l">'+un.map((t, i)=>'<li class="jb-u"><span class="jb-t"><span class="jb-nm">'+esc(t.title)+'</span>'
+        +'<span class="jb-md">'+esc([plural(t.n, "applicant")].concat(t.locs.map(jobLocSay)).join(" · "))+'</span></span><button type="button" class="btn sm" data-jb="from" data-v="'+i+'">Save as a job</button></li>').join("")+'</ul>' : '')
+      +'<button type="button" class="btn sm jb-add" data-jb="new">'+ic("plus")+'Add a job</button>',
+    init:(f, close)=>f.addEventListener("click", ev=>{
+      const b=ev.target.closest("[data-jb]"); if(!b) return; ev.preventDefault();
+      const k=b.dataset.jb, v=b.dataset.v, t=k==="from" ? un[+v] : null; close();
+      if(k==="open"){ const j=jobById(v); if(j) jobDialog(j); }
+      else if(k==="from" && t) jobDialog(null, {name:jobNameOf(t.title), titles:[t.title], cities:t.locs.map(L=>({city:L.city, state:L.state, storeId:jobStoreGuess(t, L)}))});
+      else if(k==="new") jobDialog(null, null);
+    }),
+    onOk:()=>null});
+}
+/* a job: its name (said in texts), its title on Indeed, its cities each with a store and the posting for it, and the posting */
+function jobDialog(j, preset){
+  const isNew=!j, d=JSON.parse(JSON.stringify(j || Object.assign({id:uid("j"), name:"", titles:[], cities:[], post:""}, preset||{}))), stores=S.stores.slice().sort(cmpStores);
+  let postOpen=!String(d.post||"").trim(), nearOk="", sure="";
+  const say=()=>{ const c=d.cities.find(x=>x.city && !/^remote\b/i.test(x.city)); return apNaCfg().msg.indexOf("{job}")>=0 && d.name.trim() ? "In the text when they don’t answer: “…regarding our "+d.name.trim()+" position"+(c ? " in "+c.city : "")+".”" : ""; };
+  const opts=v=>'<option value=""'+(!v ? ' selected' : '')+'>No store yet</option>'+stores.map(s=>'<option value="'+s.id+'"'+(s.id===v ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("");
+  const cityRow=(c, i)=>{ const w=c.storeId ? "" : jobStoreWarn(c);
+    return '<li class="jb-c"><span class="jb-cn">'+esc(jobLocSay(c))+'</span>'
+      +(stores.length ? '<label class="jb-cs"><span class="fl sr">'+esc("Store for "+jobLocSay(c))+'</span><select class="inp" name="cst_'+i+'">'+opts(c.storeId)+'</select></label>' : '')
+      +'<span class="jb-cb"><button type="button" class="btn sm" data-jb="copy" data-v="'+i+'" aria-label="'+esc("Copy the posting for "+jobLocSay(c))+'">'+ic("copy")+'Copy the posting</button>'
+      +'<button type="button" class="btn sm icon ghost" data-jb="cdel" data-v="'+i+'" aria-label="'+esc("Take off "+jobLocSay(c))+'">'+ic("x")+'</button></span>'
+      +(w ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(w)+'</span></p>' : '')+'</li>'; };
+  const body=()=>{ const from=jobPostFrom(d);
+    return mnFld("jb_name", 'Name <span class="req">*</span>', '<input id="jb_name" name="name" class="inp" autocomplete="off" maxlength="80" value="'+esc(d.name)+'" placeholder="e.g. Class A Driver">')
+      +'<p class="fhelp jb-say" id="jbSay" data-keep>'+esc(say())+'</p>'
+      +mnFld("jb_title", 'Its title on Indeed <span class="req">*</span>', '<input id="jb_title" name="title" class="inp" autocomplete="off" value="'+esc(d.titles[0]||"")+'">',
+        "Applicants whose job on Indeed has this title go under this job. Copy it from Indeed as it’s written there.")
+      +(d.titles.length>1 ? '<div class="jb-also"><span class="fl">These titles go under it too</span><ul>'+d.titles.slice(1).map((t, i)=>'<li><span>'+esc(t)+'</span><button type="button" class="btn sm icon ghost" data-jb="tdel" data-v="'+(i+1)+'" aria-label="'+esc("Take off “"+t+"”")+'">'+ic("x")+'</button></li>').join("")+'</ul></div>' : '')
+      +'<h3 class="jb-h">Cities</h3>'
+      +(d.cities.length ? '<ul class="jb-cl">'+d.cities.map(cityRow).join("")+'</ul>' : '<p class="jb-none">No city yet.</p>')
+      +'<div class="jb-addc"><label class="fld" for="jb_city"><span class="fl">Add a city</span><input id="jb_city" class="inp" autocomplete="off" placeholder="e.g. Edison, NJ"></label><button type="button" class="btn sm" data-jb="cadd">'+ic("plus")+'Add</button></div>'
+      +'<details class="jb-post"'+(postOpen ? ' open' : '')+'><summary><span>'+esc(String(d.post||"").trim() ? "The posting · written for "+(from ? jobLocSay(from) : "none of these cities") : "The posting")+'</span>'+ic("chevD", "jb-pc")+'</summary>'
+        +'<label class="fld" for="jb_post"><span class="fl">The posting, as it is on Indeed</span><textarea id="jb_post" name="post" class="inp" rows="10">'+esc(d.post)+'</textarea>'
+        +'<span class="fhelp">Paste it in once. Copy the posting gives it back for each city, with the town it names changed to that city, and its state too when the city is in another state.</span></label></details>'
+      +(isNew ? '' : '<button type="button" class="btn sm danger jb-del" data-jb="del">'+ic("trash")+'Delete this job</button>');
+  };
+  /* what's typed kept in d, so the window can be drawn again with a city added or taken off */
+  const keep=f=>{ const E=f.elements; d.name=E.name.value; const t=E.title.value.trim(); if(d.titles.length) d.titles[0]=t; else if(t) d.titles=[t]; d.post=E.post.value;
+    d.cities.forEach((c, i)=>{ const s=E["cst_"+i]; if(s) c.storeId=s.value; }); const det=$(".jb-post", f); postOpen=!!(det && det.open); };
+  const redraw=(f, focus)=>{ keep(f); $(".dlg-b", f).innerHTML=body(); $("#dlgErr").textContent=""; const x=focus && $(focus, f); if(x) x.focus(); };
+  dialog({title:isNew ? "Add a job" : d.name || "Job", kind:"ap-job", wide:true, cls:"jb-dlg", ok:"Save", body:body(),
+    init:f=>{
+      f.addEventListener("input", ev=>{ if(ev.target && ev.target.name==="name"){ d.name=ev.target.value; const p=$("#jbSay", f); if(p) p.textContent=say(); } });
+      f.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target && ev.target.id==="jb_city"){ ev.preventDefault(); const b=$('[data-jb="cadd"]', f); if(b) b.click(); } });
+      f.addEventListener("click", ev=>{
+        const b=ev.target.closest("[data-jb]"); if(!b) return; ev.preventDefault();
+        const k=b.dataset.jb, i=+b.dataset.v, err=s=>{ $("#dlgErr").textContent=s; };
+        if(k==="copy"){ keep(f); const c=d.cities[i]; if(!c) return;
+          if(!String(d.post||"").trim()){ const det=$(".jb-post", f); if(det) det.open=true; const ta=$("#jb_post", f); if(ta) ta.focus(); err("Paste the posting from Indeed under The posting first."); return; }
+          const r=jobPostFor(d, c), w=jobLocSay(c);
+          copyText(r.text, "the posting", b, !r.from ? "Posting copied. It names none of this job’s cities, so it’s the same for every city."
+            : r.n ? "Posting for "+w+" copied: "+r.from.city+" is now "+c.city+(r.n>1 ? " in "+r.n+" places" : "")+"." : "Posting for "+w+" copied.");
+          err(""); return; }
+        if(k==="cdel"){ d.cities.splice(i, 1); redraw(f, "#jb_city"); return; }
+        if(k==="tdel"){ d.titles.splice(i, 1); redraw(f, "#jb_title"); return; }
+        if(k==="cadd"){ const box=$("#jb_city", f), L=jobLocOf(box ? box.value : "");
+          if(!L.city || !L.state){ if(box) box.focus(); err("Type the city and its state, like Edison, NJ."); return; }
+          if(jobCity(d, L)){ if(box) box.focus(); err(jobLocSay(L)+" is on the list already."); return; }
+          /* one close to a city already on the list: asked, then added on a second Add */
+          const near=d.cities.filter(c=>oaClose(c.city, L.city) && (!c.state || c.state===L.state)).map(jobLocSay), k2=jobLocKey(L);
+          if(near.length && nearOk!==k2){ nearOk=k2; if(box) box.focus(); err(jobLocSay(L)+" is close to "+orList(near)+", on the list already. Press Add again if it’s another city."); return; }
+          const A=jobStoresAt(L); keep(f); d.cities.push({city:L.city, state:L.state, storeId:A.same.length===1 ? A.same[0].id : ""}); nearOk=""; redraw(f, "#jb_city"); return; }
+        if(k==="del" && !isNew){ const dlg=dialog.active, before=snap(), name=d.name; jobsPut(jobsAll().filter(x=>x.id!==d.id)); save(); if(dlg) dlg.close(); render();
+          toast("Deleted the job "+name+". Its applicants stay on Recruitment.", {undo:()=>restore(before)}); }
+      });
+    },
+    onOk:f=>{
+      keep(f); const E=f.elements, name=d.name.trim(), t=(d.titles[0]||"").trim();
+      if(!name){ E.name.focus(); return "Give the job a name."; }
+      if(!t){ E.title.focus(); return "Put its title as it is on Indeed, so its applicants go under it."; }
+      const others=jobsAll().filter(x=>x.id!==d.id), hasT=x=>others.find(o=>o.titles.some(y=>jobTKey(y)===jobTKey(x)));
+      const dupT=d.titles.find(hasT); if(dupT){ E.title.focus(); return "“"+dupT+"” is the title of "+hasT(dupT).name+" already."; }
+      const dupN=others.find(o=>jobTKey(o.name)===jobTKey(name)); if(dupN){ E.name.focus(); return "There’s a job called "+dupN.name+" already. Give this one another name."; }
+      /* a name or title close to another job's: asked once, then saved on a second Save */
+      const near=others.filter(o=>oaClose(o.name, name) || o.titles.some(y=>oaClose(y, t))).map(o=>o.name), k2=jobTKey(name)+"|"+jobTKey(t);
+      if(near.length && sure!==k2){ sure=k2; E.name.focus(); return "“"+name+"” is close to "+orList(near)+", saved already. Press Save again if it’s another job."; }
+      const seen=new Set(); d.name=name; d.titles=d.titles.map(s=>String(s||"").trim()).filter(s=>s && !seen.has(jobTKey(s)) && seen.add(jobTKey(s)));
+      d.post=String(d.post||"").replace(/\s+$/, "");
+      const before=snap(), list=jobsAll(), at=list.findIndex(x=>x.id===d.id);
+      if(at>=0) list[at]=d; else list.push(d); jobsPut(list); save(); render();
+      return ()=>toast((isNew ? "Saved the job " : "Saved the changes to ")+name, {undo:()=>restore(before)});
+    }});
+}
 function apRedraw(){ const tb=$("#apTabs"), bd=$("#apBody"); if(tb) tb.innerHTML=vApTabs(); if(bd){ bd.innerHTML=vApBody(); markMixed(bd); } }
 /* a box ticked or unticked: the rows, the tick-all box and the bar follow, without drawing the list again */
 function apSelSync(){
   const L=apShown(), on=L.filter(a=>SELA.has(a.id)).length;
   $$('#apBody input[data-apsel]').forEach(x=>{ const v=SELA.has(x.dataset.apsel); x.checked=v; const li=x.closest("li"); if(li) li.classList.toggle("on", v); });
   const all=$('#apBody input[data-apsel-all]'); if(all){ all.checked=!!on && on===L.length; all.indeterminate=!!on && on<L.length; }
-  const n=$("#apBody .ap-lhn"); if(n) n.textContent=plural(L.length, "applicant")+(on ? " · "+on+" ticked" : "");
+  const n=$("#apBody .ap-lhn"); if(n) n.textContent=apCountSay(L.length, on);
   const sb=$("#apSb"); if(sb) sb.innerHTML=vApSelBar();
 }
 document.addEventListener("input", ev=>{ const el=ev.target; if(!el || el.id!=="apq") return; APU().q=el.value; APMAX=200; save(); apRedraw(); });
@@ -16178,11 +16567,13 @@ function apIsBgForm(n){ return /background\s*(check|form)|authori[sz]/i.test(Str
 /* (2026-12-09, the owner: "if they don't answer I want to send a quick text like this") the text after a call that wasn't answered: their
    first name, the sender's first name ({me}: typed once in the app, never kept in the code) and the company; changed in Documents and
    messages */
-const AP_NA_MSG="Hi {first}, this is {me} with {company}. I received your application and tried reaching out regarding our CDL-A driver position. Are you still interested? If so, please let me know a good time to connect. Thank you!";
+/* (2026-12-17) {job}: the job they applied for and its city ("Class A Box Driver position in Edison"), or "CDL-A driver position", the
+   owner's own words, when it isn't a job kept */
+const AP_NA_MSG="Hi {first}, this is {me} with {company}. I received your application and tried reaching out regarding our {job}. Are you still interested? If so, please let me know a good time to connect. Thank you!";
 function apNaCfg(){ const x=setting("recruit")||{}; return {msg:String(x.naMsg||"").trim() ? String(x.naMsg) : AP_NA_MSG, me:String(x.me||"").trim()}; }
 function apNaText(a, me){
   const c=apNaCfg(), first=String((a && a.name)||"").trim().split(/\s+/)[0]||"there", name=String(me==null ? c.me : me).trim()||"(your first name)";
-  return c.msg.replace(/\{first\}/g, ()=>first).replace(/\{me\}/g, ()=>name).replace(/\{company\}/g, ()=>coName()||"us").trim();
+  return c.msg.replace(/\{first\}/g, ()=>first).replace(/\{me\}/g, ()=>name).replace(/\{company\}/g, ()=>coName()||"us").replace(/\{job\}/g, ()=>apJobSay(a)).trim();
 }
 function apNaMe(v){ const x=settingOf("recruit"), n=String(v||"").trim().slice(0, 40); if(n && n!==x.me){ x.me=n; touch(x); save(); } return n; }
 /* sent: on a phone the text opens ready to send; on a computer it's copied. In their history either way, and on their row */
@@ -16382,7 +16773,7 @@ function apDqSettings(then){
       +'<span class="fhelp" id="dq_msg_h">{first} becomes their first name, {list} the documents still to come, {link} their own link and what it’s for, {company} your company’s name.</span></label>'
       /* (2026-12-09) the text when they don't answer */
       +'<label class="fld" for="dq_na"><span class="fl">The text when they don’t answer</span><textarea id="dq_na" name="na" class="inp" rows="4" aria-describedby="dq_na_h">'+esc(na.msg)+'</textarea>'
-      +'<span class="fhelp" id="dq_na_h">{first} becomes their first name, {me} your first name, {company} your company’s name.</span></label>'
+      +'<span class="fhelp" id="dq_na_h">{first} becomes their first name, {me} your first name, {company} your company’s name, {job} the job they applied for and its city.</span></label>'
       +'<label class="fld" for="dq_me"><span class="fl">Your first name, for that text</span><input id="dq_me" name="me" class="inp" autocomplete="given-name" maxlength="40" value="'+esc(na.me)+'"></label>',
     onOk:f=>{
       const E=f.elements, items=E.items.value.split(/\n+/).map(s=>s.trim()).filter(Boolean), form=E.form.value.trim();
@@ -17837,7 +18228,9 @@ function vApIv(a){
 }
 /* what they told Indeed: the job, their answers (a miss of Indeed's requirement said) */
 function vApTold(a){
-  const rows=[["Job", (a.job||"")+(a.job && a.jobLoc ? " ("+a.jobLoc+")" : "")], ["Indeed status", a.indeed], ["Experience", a.exp], ["Education", a.edu]].filter(r=>r[1])
+  /* (2026-12-17) the job kept for it by its name, the city as Indeed writes it, and where else they applied */
+  const j=apJob(a), loc=jobLocSay(jobLocOf(a.jobLoc)) || a.jobLoc, also=apAlsoSay(a);
+  const rows=[["Job", (j ? j.name : a.job||"")+((j || a.job) && loc ? " ("+loc+")" : "")], also || ["", ""], ["Indeed status", a.indeed], ["Experience", a.exp], ["Education", a.edu]].filter(r=>r[1])
     .concat(a.qa.map(q=>[q[0], (q[1]||"–")+(apYN(q[2])==="no" ? " (doesn’t meet the requirement on Indeed)" : "")]));
   return rows.length ? '<div class="cp-sh"><h3>What they told us</h3></div><dl class="ap-dl">'+rows.map(r=>'<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join("")+'</dl>' : "";
 }
@@ -17901,7 +18294,7 @@ function apSaveForm(f, a){
 
 /* ---- adding: by hand, several at a time ---- */
 function apAddDialog(){
-  const stores=S.stores.slice().sort(cmpStores), u=APU(), at=u.store && u.store!=="__none" ? u.store : stores.length===1 ? stores[0].id : "";
+  const stores=S.stores.slice().sort(cmpStores), at=apOne("store") || (stores.length===1 ? stores[0].id : "");
   const line='<div class="mline">'+mf('Full name <span class="req">*</span>', '<input class="inp" name="name" autocomplete="off" placeholder="e.g. Dana Brooks">')
     +mf("Phone", '<input class="inp" name="phone" type="tel" autocomplete="off" placeholder="e.g. (913)555-0187">')
     +'<button type="button" class="btn sm icon ghost" data-line-del>'+ic("x")+'</button></div>';
@@ -17937,25 +18330,32 @@ function apAddDialog(){
 
 /* ---- adding from Indeed: what reading the file would do, before anything is changed ---- */
 function indeedPlan(xs, withRejected){
-  const ds=all("driver"), as=S.applicants, seen=new Set(), out={add:[], keep:[], drv:[], skip:[], dup:0};
+  const ds=all("driver"), as=S.applicants, seen=new Map(), out={add:[], keep:[], drv:[], skip:[], dup:0};
   xs.forEach(x=>{
-    const key=phoneDigits(x.phone) || String(x.email||"").toLowerCase() || x.name.toLowerCase(); if(seen.has(key)){ out.dup++; return; } seen.add(key);
-    const a=personMatch(x, as); if(a){ out.keep.push({x:x, a:a}); return; }
+    const key=phoneDigits(x.phone) || String(x.email||"").toLowerCase() || x.name.toLowerCase();
+    /* (2026-12-17) the same person on a second line (the job in another city, or another job): added once, the line kept as where else they applied */
+    if(seen.has(key)){ out.dup++; const o=seen.get(key); if(o) (o.more=o.more||[]).push(x); return; }
+    seen.set(key, null);
+    const a=personMatch(x, as); if(a){ const o={x:x, a:a}; out.keep.push(o); seen.set(key, o); return; }
     const d=personMatch(x, ds); if(d){ out.drv.push({x:x, d:d}); return; }
     const rej=indeedRejected(x); if(rej && !withRejected){ out.skip.push(x); return; }
-    out.add.push({x:x, st:rej ? "no" : ""});
+    const o={x:x, st:rej ? "no" : ""}; out.add.push(o); seen.set(key, o);
   });
   return out;
 }
-/* new ones go on Recruitment for the store picked; one already there gets only what's missing; drivers are left as they are */
+/* new ones go on Recruitment for the store picked (sid: one store for everyone, or a function: each one's, from the city they applied
+   in); one already there gets only what's missing; drivers are left as they are */
 function indeedApply(P, sid){
+  const sidOf=typeof sid==="function" ? sid : ()=>sid||"";
   const info=x=>({job:x.job, jobLoc:x.jobLoc, exp:x.exp, edu:x.edu, interest:x.interest, indeed:x.status, qa:x.qa});
   P.add.forEach(o=>{ const x=o.x, L=indeedLoc(x.loc);
-    newApplicant(Object.assign({name:x.name, phone:x.phone ? fmtPhone(x.phone) : "", email:x.email, city:L.city, state:L.state, storeId:sid||"", source:"Indeed", applied:parseISO(x.date) ? x.date : "", st:o.st}, info(x))); });
-  P.keep.forEach(o=>{ const a=o.a, x=o.x, L=indeedLoc(x.loc), I=info(x);
+    const a=newApplicant(Object.assign({name:x.name, phone:x.phone ? fmtPhone(x.phone) : "", email:x.email, city:L.city, state:L.state, storeId:sidOf(x)||"", source:"Indeed", applied:parseISO(x.date) ? x.date : "", st:o.st}, info(x)));
+    if(o.more) apAlsoAdd(a, o.more); });
+  P.keep.forEach(o=>{ const a=o.a, x=o.x, L=indeedLoc(x.loc), I=info(x), s=sidOf(x);
     if(!a.phone && x.phone) a.phone=fmtPhone(x.phone); if(!a.email && x.email) a.email=x.email; if(!a.city && !a.state && L.city){ a.city=L.city; a.state=L.state; }
-    if(!a.applied && parseISO(x.date)) a.applied=x.date; if(!a.storeId && sid) a.storeId=sid; if(!a.source) a.source="Indeed";
-    Object.keys(I).forEach(k=>{ if(k==="qa" ? !a.qa.length : !a[k]) a[k]=I[k]; }); if(x.status) a.indeed=x.status; touch(a); });
+    if(!a.applied && parseISO(x.date)) a.applied=x.date; if(!a.storeId && s) a.storeId=s; if(!a.source) a.source="Indeed";
+    Object.keys(I).forEach(k=>{ if(k==="qa" ? !a.qa.length : !a[k]) a[k]=I[k]; }); if(x.status) a.indeed=x.status;
+    apAlsoAdd(a, [x].concat(o.more||[])); touch(a); });
 }
 function indeedPick(){
   const inp=document.createElement("input"); inp.type="file"; inp.accept=".csv,text/csv"; inp.hidden=true;
@@ -17965,9 +18365,39 @@ function indeedPick(){
 function indeedDialog(text){
   const xs=indeedRows(text);
   if(!xs || !xs.length){ toast("That isn’t an Indeed candidates file. On Indeed: Candidates, pick the job, then Export candidates."); return; }
-  const jobs=[...new Set(xs.map(x=>x.job).filter(Boolean))], nRej=xs.filter(indeedRejected).length, stores=S.stores.slice().sort(cmpStores);
-  const u=APU(), pre=u.store && storeById(u.store) ? u.store : stores.length===1 ? stores[0].id : "";
+  const nRej=xs.filter(indeedRejected).length, stores=S.stores.slice().sort(cmpStores), J=jobsAll();
+  const u=APU(), pre=apOne("store") && storeById(apOne("store")) ? apOne("store") : stores.length===1 ? stores[0].id : "";
   const names=L=>L.slice(0, 3).map(o=>o.d.name).join(", ")+(L.length>3 ? " and "+(L.length-3)+" more" : "");
+  /* (2026-12-17) the jobs in the file: one kept already (by its title on Indeed), one only close to a kept one (asked), or a new one */
+  const T=[]; xs.forEach(x=>{ const k=jobTKey(x.job); if(!k) return; let t=T.find(y=>y.k===k); if(!t){ t={k:k, title:x.job, n:0}; T.push(t); } t.n++; });
+  const no=jobsNot();
+  T.forEach((t, i)=>{ t.i=i; t.job=jobByTitle(t.title); t.near=t.job || no.has(t.k) ? [] : J.filter(j=>j.titles.some(y=>oaClose(y, t.title)) || oaClose(j.name, t.title) || oaClose(j.name, jobNameOf(t.title))); });
+  /* the cities in it, each with its store: the one its job keeps, else the one store in that town; one only close is asked about */
+  const C=[]; xs.forEach(x=>{ const L=jobLocOf(x.jobLoc), k=String(x.jobLoc||"").trim() ? jobLocKey(L) : ""; let c=C.find(y=>y.k===k); if(!c){ c={k:k, L:L, n:0, tks:new Set()}; C.push(c); } c.n++; c.tks.add(jobTKey(x.job)); });
+  C.forEach((c, i)=>{ c.i=i; c.pre=""; c.warn="";
+    if(!c.k){ c.pre=C.length===1 ? pre : ""; return; }
+    const kept=[...c.tks].map(k=>{ const t=T.find(y=>y.k===k); return t && t.job ? jobCity(t.job, c.L) : null; }).find(z=>z && (!z.storeId || storeById(z.storeId)));
+    if(kept){ c.pre=kept.storeId || "__none"; return; }
+    const A=jobStoresAt(c.L); if(A.same.length===1){ c.pre=A.same[0].id; return; }
+    c.warn=jobStoreWarn(c.L);
+  });
+  const one=C.length===1, opt=(v, l, on)=>'<option value="'+esc(v)+'"'+(on ? ' selected' : '')+'>'+esc(l)+'</option>';
+  const stOpts=v=>opt("", "Pick a store", !v)+stores.map(s=>opt(s.id, storeName(s), s.id===v)).join("")+opt("__none", "No store yet", v==="__none");
+  const warn=s=>s ? '<p class="op-warn">'+ic("alert")+'<span>'+esc(s)+'</span></p>' : '';
+  const jobF=t=>{
+    if(t.job) return '<p class="ind-job"><span class="fl">Job</span> <b>'+esc(t.job.name)+'</b>'+(T.length>1 ? esc(" · "+plural(t.n, "applicant")) : '')+'</p>';
+    const id="ind_job"+t.i;
+    return warn(t.near.length ? "“"+t.title+"” is close to "+orList(t.near.map(j=>j.name))+". Is it the same job?" : "")
+      +'<label class="fld ind-jb" for="'+id+'"><span class="fl">'+esc("Job on Indeed: “"+t.title+"”"+(T.length>1 ? " · "+plural(t.n, "applicant") : ""))+(t.near.length ? ' <span class="req">*</span>' : '')+'</span><select id="'+id+'" name="job_'+t.i+'" class="inp">'
+      +(t.near.length ? opt("", "Pick one", true)+t.near.map(j=>opt(j.id, "The same job: "+j.name)).join("") : '')
+      +opt("__no", "Not saved as a job", !t.near.length)+opt("__new", "Save it as a job: "+jobNameOf(t.title))+'</select></label>';
+  };
+  const c0=C[0];
+  const storeF=!stores.length ? '' : one
+    ? '<label class="fld ind-st" for="ind_store"><span class="fl">Which store are they for? <span class="req">*</span></span><select id="ind_store" name="store" class="inp">'+stOpts(c0.pre)+'</select>'
+        +(c0.k && !c0.warn ? '<span class="fhelp" data-keep>'+esc("The job is in "+jobLocSay(c0.L)+".")+'</span>' : '')+'</label>'+warn(c0.warn)
+    : '<fieldset class="ind-sts"><legend>Which store is each city for? <span class="req">*</span></legend>'
+        +C.map(c=>'<label class="fld" for="ind_st'+c.i+'"><span class="fl">'+esc((c.k ? jobLocSay(c.L) : "No city in the file")+" · "+plural(c.n, "applicant"))+'</span><select id="ind_st'+c.i+'" name="store_'+c.i+'" class="inp">'+stOpts(c.pre)+'</select></label>'+warn(c.warn)).join("")+'</fieldset>';
   const sum=withR=>{ const P=indeedPlan(xs, withR), no=P.add.filter(o=>o.st==="no").length;
     return '<ul class="ind-l"><li><b>'+plural(P.add.length, "new applicant")+'</b>'+esc(" for Recruitment"+(no ? ", "+no+" of them as Not hired" : ""))+'</li>'
       +(P.keep.length ? '<li>'+esc(P.keep.length+" already on Recruitment: anything missing is filled in")+'</li>' : '')
@@ -17975,17 +18405,37 @@ function indeedDialog(text){
       +(P.skip.length ? '<li>'+esc(P.skip.length+" Indeed rejected: left out")+'</li>' : '')
       +(P.dup ? '<li>'+esc(plural(P.dup, "applicant")+" listed twice in the file, added once")+'</li>' : '')+'</ul>'; };
   dialog({title:"Add applicants from Indeed", ok:"Add them", kind:"dr-indeed", wide:true,
-    body:'<p class="ind-j">'+esc((jobs.length ? jobs.join(" · ")+" · " : "")+plural(xs.length, "applicant")+" in the file")+'</p>'
-      +(stores.length ? '<label class="fld ind-st" for="ind_store"><span class="fl">Which store are they for? <span class="req">*</span></span><select id="ind_store" name="store" class="inp">'
-        +'<option value="">Pick a store</option>'+stores.map(s=>'<option value="'+s.id+'"'+(s.id===pre ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'<option value="__none">No store yet</option></select></label>' : '')
+    body:'<p class="ind-j">'+esc(plural(xs.length, "applicant")+" in the file")+'</p>'
+      +T.map(jobF).join("")+storeF
       +'<div id="indSum">'+sum(true)+'</div>'
       +(nRej ? '<label class="ind-c"><input type="checkbox" class="sw" role="switch" name="rej" checked> '+esc("Add the ones Indeed rejected too, as Not hired ("+nRej+")")+'</label>' : '')
       +'<p class="fhelp">Each comes with their phone, email, town, the day they applied, and their experience, education and screener answers. They go on Recruitment, not the Drivers list, until you move them to Lead. The file is read on this device only.</p>',
     onOk:f=>{
-      const st=f.elements.store; if(st && !st.value){ return "Which store are these applicants for? Pick one, or No store yet."; }
-      const sid=st && st.value!=="__none" ? st.value : "", P=indeedPlan(xs, f.elements.rej ? f.elements.rej.checked : true), before=snap(), s=storeById(sid);
-      indeedApply(P, sid); S.ui.driverTab="hiring"; APU().tab=""; save(); render();
-      const msg=P.add.length ? plural(P.add.length, "applicant")+" added to Recruitment"+(s ? " for #"+s.num : "")+(P.keep.length ? ", "+P.keep.length+" updated" : "")
+      const E=f.elements;
+      for(const t of T){ const s=E["job_"+t.i]; if(s && !s.value){ s.focus(); return "Say if “"+t.title+"” is the same job as "+orList(t.near.map(j=>j.name))+"."; } }
+      /* each city's store picked (one for all when the file has one city, or none) */
+      const ch={};
+      if(stores.length){
+        if(one){ const st=E.store; if(st && !st.value){ st.focus(); return "Which store are these applicants for? Pick one, or No store yet."; } ch[c0.k]=st ? st.value : ""; }
+        else for(const c of C){ const s=E["store_"+c.i]; if(s && !s.value){ s.focus(); return "Pick a store for "+(c.k ? jobLocSay(c.L) : "the ones with no city")+", or No store yet."; } ch[c.k]=s ? s.value : ""; }
+      }
+      const P=indeedPlan(xs, E.rej ? E.rej.checked : true), before=snap();
+      /* the jobs: a kept one as it is, one more title on a kept one (the same job), or a new one */
+      const list=jobsAll(), byT={}; let changed=false;
+      T.forEach(t=>{ if(t.job){ byT[t.k]=t.job; return; } const v=(E["job_"+t.i]||{}).value||"__no";
+        if(v==="__new"){ const j={id:uid("j"), name:jobNameOf(t.title), titles:[t.title], cities:[], post:"", made:Date.now()}; list.push(j); byT[t.k]=j; changed=true; }
+        else if(v!=="__no"){ const j=list.find(y=>y.id===v); if(j){ j.titles.push(t.title); byT[t.k]=j; changed=true; } }
+        else if(t.near.length) jobsNotAdd(t.title); });
+      /* each city's store kept with its job, for the next file */
+      C.forEach(c=>{ if(!c.k || !(c.k in ch)) return; const sid=ch[c.k]==="__none" ? "" : ch[c.k];
+        c.tks.forEach(k=>{ const j=byT[k]; if(!j) return; const have=jobCity(j, c.L);
+          if(have){ if(have.storeId!==sid){ have.storeId=sid; changed=true; } } else { j.cities.push({city:c.L.city, state:c.L.state, storeId:sid}); changed=true; } }); });
+      if(changed) jobsPut(list);
+      const sidOf=x=>{ const k=String(x.jobLoc||"").trim() ? jobLocKey(jobLocOf(x.jobLoc)) : "", v=k in ch ? ch[k] : ""; return v==="__none" ? "" : v||""; };
+      indeedApply(P, sidOf); S.ui.driverTab="hiring"; APU().tab=""; save(); render();
+      const by=new Map(); P.add.forEach(o=>{ const s=storeById(sidOf(o.x)), k=s ? "#"+s.num : ""; by.set(k, (by.get(k)||0)+1); });
+      const where=by.size===1 ? ([...by.keys()][0] ? " for "+[...by.keys()][0] : "") : by.size>1 ? ": "+[...by].map(e=>e[1]+(e[0] ? " for "+e[0] : " with no store yet")).join(", ") : "";
+      const msg=P.add.length ? plural(P.add.length, "applicant")+" added to Recruitment"+where+(P.keep.length ? ", "+P.keep.length+" updated" : "")
         : P.keep.length ? P.keep.length+" on Recruitment updated: no one new" : "No one new: they’re all here already";
       return ()=>toast(msg, {undo:()=>restore(before)});
     }});
@@ -17999,10 +18449,18 @@ function apAct(a, el, ev){
   const keepForm=()=>{ const f=inDlg(); if(f && ap){ const r=apSaveForm(f, ap); if(typeof r==="string"){ $("#dlgErr").textContent=r; return false; } } return true; };
   switch(a){
     case "ap-tab": APU().tab=v||""; APMAX=200; SELA.clear(); save(); apRedraw(); refocus('[data-act="ap-tab"][data-v="'+(v||"")+'"]'); break;
-    case "ap-clear": { const u=APU(); u.q=u.store=u.days=u.int=u.meets=u.dq=""; u.qf={}; APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus("#apq"); break; }
+    case "ap-clear": { const u=APU(); u.q=u.store=u.days=u.int=u.meets=u.dq=u.job=u.city=""; u.qf={}; APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus("#apq"); break; }
+    case "ap-jobs": apJobsDialog(); break;
     case "ap-more": APMAX+=200; apRedraw(); break;
     case "ap-filters": apFiltersDialog(); break;
-    case "ap-funset": { const u=APU(); if(v && v.indexOf("q:")===0) delete u.qf[v.slice(2)]; else if(["days","int","meets","dq","store"].indexOf(v)>=0) u[v]=""; APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); break; }
+    /* a one-tap filter beside Filters turned on: a job, a place or an interest added to what's picked; applied today; meets the requirements */
+    case "ap-quick": { const u=APU(), i=(v||"").indexOf(":"), k=i>0 ? v.slice(0, i) : v, x=i>0 ? v.slice(i+1) : "";
+      if(k==="days") u.days="1"; else if(k==="meets") u.meets="yes"; else if(["job","city","store","int","dq"].indexOf(k)>=0){ const vs=apMulti(u[k]); if(vs.indexOf(x)<0) vs.push(x); u[k]=vs.join(","); }
+      APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus('[data-act="ap-funset"][data-v="'+String(v||"").replace(/["\\]/g, "\\$&")+'"]'); break; }
+    case "ap-funset": { const u=APU(), i=v ? v.indexOf(":") : -1;
+      if(v && v.indexOf("q:")===0) delete u.qf[v.slice(2)];
+      else if(i>0 && ["job","city","store","int","dq"].indexOf(v.slice(0, i))>=0){ const k=v.slice(0, i), x=v.slice(i+1); u[k]=apMulti(u[k]).filter(y=>y!==x).join(","); }
+      else if(["days","int","meets","dq","store","job","city"].indexOf(v)>=0) u[v]=""; APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); break; }
     case "ap-selclear": SELA.clear(); apSelSync(); refocus('#apBody input[data-apsel-all]'); break;
     case "ap-blead": apBulk("lead"); break;
     case "ap-bno": apBulk("no"); break;
@@ -21286,7 +21744,7 @@ const OA_PAGE_TOOLS={
         taken_out_by:String(x.takenBy||"").trim(), vin:x.vin||"", plate:[x.plate, x.plateState].filter(Boolean).join(" "), registration_expires:oaD(x.regExp), inspection_expires:oaD(x.inspExp), truck:tk ? title("truck", tk) : "", truck_id:tk ? tk.id : "", notes:String(x.notes||"").slice(0, 400)}; }
     if(k==="applicant"){ const x=apById(id); if(!x) return nf(); const c=apDqCount(x), s=storeById(x.storeId), ans=x.iv && x.iv.ans && typeof x.iv.ans==="object" ? x.iv.ans : {};
       return {id:x.id, kind:"applicant", name:x.name, where:oaApWhere(x), phone:x.phone ? fmtPhone(x.phone) : "", email:String(x.email||"").trim(), lives_in:[x.city, x.state].filter(Boolean).join(", "), store:s ? storeName(s) : "",
-        source:x.source||"", first_contact:oaD(x.applied), job:x.job||"", experience:x.exp||"", interest:x.interest||"", documents:c.n ? c.got+" of "+c.n+" received" : "none asked for",
+        source:x.source||"", first_contact:oaD(x.applied), job:(apJob(x) ? apJob(x).name : x.job||"")+(x.jobLoc ? " in "+(jobLocSay(jobLocOf(x.jobLoc)) || x.jobLoc) : ""), experience:x.exp||"", interest:x.interest||"", documents:c.n ? c.got+" of "+c.n+" received" : "none asked for",
         calls:(x.calls||[]).slice(-20).reverse().map(cl=>({when:oaD(isoOf(new Date(cl.t))), result:cl.res||"", note:String(cl.note||"").slice(0, 300)})),
         interview:Object.keys(ans).map(q=>({question:ans[q].q||q, answer:ans[q].v||"", note:String(ans[q].note||"").slice(0, 200)})).filter(z=>z.answer || z.note),
         indeed_answers:(x.qa||[]).slice(0, 20).map(q=>Object.assign({question:q[0], answer:q[1]}, q[2] ? {meets:q[2]} : {})), notes:logOf(x)}; }
