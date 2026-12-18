@@ -3790,6 +3790,279 @@ body:has(.selbar) .toast{bottom:84px}
   .dop-stn h3{font-size:18px}
 }
 @media (max-width:380px){ .dop-c.v2 .dop-cf.zero .dop-nl{display:none} }
+/* (2026-12-17, the owner's picture) the day's four figures in one white card: four columns with thin lines between them, each figure over its
+   name (the routes over the drivers out, with "+N Extra" in a green pill); Expenses opens them all. One store on the page: "Active Drivers (n)"
+   in a slim row with Swap drivers, where the store's name was */
+.dop-kp{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));padding:14px 4px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.dop-kp .dop-t,:root[data-theme="night"] .dop-kp .dop-t{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;min-width:0;min-height:0;margin:0;padding:2px 14px;
+  border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left}
+.dop-kp .dop-t + .dop-t{border-left:1px solid var(--border-soft)}
+.dop-kp .dop-t > span:first-child{font-size:14px;line-height:1.3;color:var(--text-dim)}
+.dop-kp .dop-t b{font:700 22px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+.dop-kp .dop-t b.sm{font-size:19px}
+.dop-kp .dop-t b.good{color:var(--green)} .dop-kp .dop-t b.bad{color:var(--danger)} .dop-kp .dop-t b.dim{color:var(--text-muted)}
+.dop-kp .dop-t b small{display:block;margin:2px 0 0;font:500 13px/1.3 var(--sans);color:var(--text-dim)}
+.dop-kp .dop-kv{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.dop-kp .dop-kx{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:11px;background:var(--green-soft);color:var(--green);font:650 12.5px/1 var(--sans);white-space:nowrap}
+.dop-kp button.dop-t{width:auto;cursor:pointer;touch-action:manipulation}
+@media (hover:hover){ .dop-kp button.dop-t:hover,:root[data-theme="night"] .dop-kp button.dop-t:hover{background:var(--surface-2)} }
+.dop-kp button.dop-t:focus-visible{outline:none;box-shadow:inset var(--focus-ring);border-radius:8px}
+.dop-today .dop-s.one .dop-sh{align-items:center}
+@media (max-width:760px){
+  .dop-kp{padding:11px 0}
+  .dop-kp .dop-t,:root[data-theme="night"] .dop-kp .dop-t{padding:2px 8px;gap:3px}
+  .dop-kp .dop-t > span:first-child{font-size:12.5px}
+  .dop-kp .dop-t b{font-size:17px}
+  .dop-kp .dop-t b.sm{font-size:15px}
+  .dop-kp .dop-kx{min-height:20px;padding:0 6px;font-size:12px}
+}
+/* (2026-12-17, the owner's pictures) Today: the heads-ups in one slim amber line (a phone: how many, and Open); the store and the day on one row;
+   no side column, the figures and the drivers the full width; on a wide screen the drivers are a table. Ops Assistant's icon is in the side bar
+   on a computer, so not at the top too */
+@media (min-width:761px){ .top .acts #oaBtn{display:none} }
+.dop-w.full{grid-template-columns:minmax(0,1fr)}
+.dop-hu{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 10px 8px 14px;border:1px solid #F0CF85;border-radius:12px;background:#FFF6E0;color:#5A3A00}
+:root[data-theme="night"] .dop-hu{border-color:#6B4A12;background:#2A1E08;color:#F6D9A0}
+.dop-hu > svg.i{flex:0 0 auto;width:19px;height:19px;color:#A35F00}
+:root[data-theme="night"] .dop-hu > svg.i{color:#F0B95C}
+.dop-hut{flex:1 1 auto;min-width:0;margin:0;font-size:14.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dop-hut b{font-weight:700}
+.dop-hua{flex:0 0 auto;display:flex;align-items:center;gap:2px 16px}
+.dop-hua .hlink{min-height:34px;font-size:14.5px;white-space:nowrap}
+.dop-huo{display:none}
+.dop-hux{display:grid;place-items:center;width:34px;height:34px;margin-left:-4px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+.dop-hux svg.i{width:17px;height:17px}
+@media (hover:hover){ .dop-hux:hover{background:rgba(0,0,0,.07)} }
+.op-hu{display:none}
+.dop-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0 0 14px}
+.dop-bar .dop-pick,.dop-bar .dop-day{margin:0}
+.dop-bar .dop-day{margin-left:auto}
+.dop-pick .lp-btn,.dop-pick .lp-btn.on{border-color:var(--border);background:var(--surface);color:var(--text)}
+.dop-pick .lp-k,.dop-pick .lp-btn.on .lp-k{font-weight:500;color:var(--text-muted)}
+.dop-pick .lp-k::after{content:":"}
+.dop-pick .lp-v{font-weight:600;color:var(--accent-strong)}
+.dop-kp .dop-kc{flex:0 0 auto;width:17px;height:17px;color:var(--text-muted)}
+.dop-thead,.dop-tfoot{display:none}
+@media (max-width:760px){
+  .dop-hud,.dop-hul,.dop-ckl{display:none}
+  .dop-huo{display:inline-flex}
+  .dop-hu{margin:0 0 10px;padding:4px 4px 4px 12px}
+  .dop-bar{display:block;margin:0}
+  .dop-kp .dop-kc{display:none}
+}
+@media (min-width:761px){
+  .dop.dop-today{padding:0;border:0;border-radius:0;background:transparent}
+  .ptabs .op-hu{display:inline-flex;align-items:center;gap:8px;min-height:36px;margin:0 0 4px auto;align-self:center;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:600 14px var(--sans);cursor:pointer}
+  .ptabs .op-hu svg.i{width:16px;height:16px}
+  .dop-bar .dop-day{display:inline-flex;align-items:stretch;gap:0;height:44px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+  .dop-bar .dop-ar{width:44px;height:auto;margin:0;border-radius:0}
+  .dop-bar .dop-dl{display:flex;align-items:center;gap:8px;padding:0 18px;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+  .dop-bar .dop-day b{font-size:17px}
+  .dop-bar .dop-tdy{display:inline-flex;align-self:center;margin:0 6px}
+}
+:root{--dop-cols:minmax(200px,2.3fr) minmax(170px,1.4fr) minmax(84px,.8fr) minmax(84px,.8fr) minmax(150px,1fr) minmax(200px,1.2fr) minmax(70px,.6fr)}
+@media (min-width:1240px){
+  .dop-today .dop-s{margin-top:16px;padding:0;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+  .dop-today .dop-sh{margin:0;padding:16px 20px 14px}
+  .dop-thead{display:grid;grid-template-columns:var(--dop-cols);column-gap:16px;padding:11px 20px;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);background:var(--surface-2);
+    font:600 12.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted)}
+  .dop-thead .r{text-align:right} .dop-thead .c{text-align:center}
+  .dop-today .dop-s > .dop-cs,.dop-w.many .dop-today .dop-cs{display:block;padding:0}
+  .dop-today .dop-c.v2{display:grid;grid-template-columns:var(--dop-cols);column-gap:16px;align-items:center;padding:12px 20px;border:0;border-bottom:1px solid var(--border-soft);border-radius:0;background:none;box-shadow:none}
+  .dop-today .dop-c.v2 .dop-ch,.dop-today .dop-c.v2 .dop-fs,.dop-today .dop-c.v2 .dop-cf:not(.stops){display:contents}
+  .dop-today .dop-c.v2 > *{grid-column:1/-1}
+  .dop-today .dop-c.v2 .dop-who{grid-column:1;grid-row:1;min-width:0}
+  .dop-today .dop-c.v2 .dop-p{grid-column:2;grid-row:1;justify-self:start}
+  .dop-today .dop-c.v2 .dop-fs > :nth-child(1){grid-column:3;grid-row:1;text-align:right}
+  .dop-today .dop-c.v2 .dop-fs > :nth-child(2){grid-column:4;grid-row:1;text-align:right}
+  .dop-today .dop-c.v2 .dop-fs > :nth-child(3){grid-column:5;grid-row:1;justify-self:end}
+  .dop-today .dop-c.v2 .dop-fs b{margin-top:0}
+  .dop-today .dop-c.v2 .dop-fl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .dop-today .dop-c.v2 .dop-fr{height:40px;margin:0;padding:0 4px 0 12px;border:1px solid var(--border);border-radius:10px}
+  .dop-today .dop-c.v2 .dop-n{grid-column:6;grid-row:1;justify-content:center}
+  .dop-today .dop-c.v2 .dop-n .dop-m{margin:0}
+  .dop-today .dop-c.v2 .dop-nl{display:none}
+  .dop-today .dop-c.v2 .dop-cl{grid-column:7;grid-row:1;justify-content:flex-end}
+  .dop-today .dop-c.v2 > .dop-off{grid-column:3/-1;grid-row:1;margin:0;padding:0;border:0}
+  .dop-today .dop-c.v2 > .dop-nt,.dop-today .dop-c.v2 > .dop-say,.dop-today .dop-c.v2 > .dop-cf.stops{margin:10px 0 0;padding:0}
+  .dop-tfoot{display:block;margin:0;padding:13px 20px;color:var(--text-dim);font-size:14px}
+}
+/* (2026-12-17, the owner's picture) the bell's list: each kind with how many; Action needed with Mark all read beside it; light blue buttons
+   (solid only for money that's late), Snooze; no footer (the gear is at the top) */
+.nb-head .nb-sp{flex:1 1 auto}
+.nb-head .nb-hb{border:1px solid var(--border);background:var(--surface)}
+.nb-seg{gap:6px;padding:2px 18px 14px}
+.nb-seg button{gap:6px;min-height:36px;padding:0 12px;font-size:14px}
+.nb-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--surface-3);color:var(--text-dim);font:700 12px var(--sans)}
+.nb-seg button[aria-pressed="true"] .nb-n{background:rgba(255,255,255,.18);color:inherit}
+.nb-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 18px;border-bottom:1px solid var(--border-soft);background:var(--surface-2);
+  font:600 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.nb-sec .nb-all{min-height:32px;margin:0;padding:0 2px;border:0;background:none;color:var(--accent-strong);font:600 14px var(--sans);letter-spacing:0;text-transform:none;cursor:pointer}
+.nb-tag{flex:0 0 auto;color:var(--text-muted);font-size:12.5px}
+.nb-acts{align-items:center}
+.nb-acts .btn.tint{border-color:transparent;background:var(--accent-soft);color:var(--accent-strong)}
+.nb-acts .btn.outline{border-color:var(--accent-strong);background:transparent;color:var(--accent-strong)}
+.nb-acts .btn.outline svg.i{width:15px;height:15px}
+.nb-acts .btn.ghost{color:var(--accent-strong)}
+.nb-foot,.nb-mall{display:none}
+@media (max-width:760px){
+  .nb-sec{padding:11px 16px}
+  .nb-ln b{font-size:17px} .nb-t p{font-size:15px}
+  .nb-tag,.nb-ln time{font-size:14px}
+}
+/* (2026-12-17, the owner's picture) the Week: the four figures in one card; Weekly Route Performance (a ring, and a bar a day: completed blue,
+   missed red, extra green, unmarked gray; the colors checked to stay apart for color-blind readers, day and night); the invoice card with the
+   money in and out under it; the drivers searched, filtered, sorted and paged, with a total under them */
+:root{--wk-d:#1D6FE0;--wk-m:#E0533D;--wk-x:#0E9F8E;--wk-u:#B9C4D2}
+:root[data-theme="night"]{--wk-d:#4486F5;--wk-m:#E8634F;--wk-x:#1AA595;--wk-u:#3A4F74}
+.wv.wk2{display:flex;flex-direction:column;align-items:stretch;gap:14px;max-width:1220px}
+.wv.wk2 > *{grid-column:auto}
+.wk-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:14px 4px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.wk-k{display:flex;flex-direction:column;gap:3px;min-width:0;margin:0;padding:2px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.wk-k + .wk-k{border-left:1px solid var(--border-soft)}
+.wk-kv{order:-1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.wk-kv b{font:700 22px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+.wk-kv b.pos{color:var(--green)} .wk-kv b.neg{color:var(--danger)}
+.wk-kl{font-size:14px;line-height:1.3;color:var(--text-dim)}
+.wk-k small{font-size:13px;line-height:1.35;color:var(--text-muted)}
+.wk-pc{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:11px;background:var(--accent-soft);color:var(--accent-strong);font:650 12.5px/1 var(--sans)}
+.wk-kc{flex:0 0 auto;width:17px;height:17px;color:var(--text-muted)}
+button.wk-k{cursor:pointer;touch-action:manipulation}
+@media (hover:hover){ button.wk-k:hover{background:var(--surface-2)} }
+button.wk-k:focus-visible{outline:none;box-shadow:inset var(--focus-ring);border-radius:8px}
+.wk-ch,.wk-iv,.wk-dr{min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.wk-ch{padding:16px 18px 14px}
+.wk-chh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px}
+.wk-chh h3{margin:0;font:700 17px/1.3 var(--sans);color:var(--text)}
+.wk-lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--text-dim)}
+.wk-lg li{display:flex;align-items:center;gap:6px}
+.wk-lg i{width:10px;height:10px;border-radius:50%}
+.wk-lg i.d,.wk-st i.d{background:var(--wk-d)} .wk-lg i.m,.wk-st i.m{background:var(--wk-m)} .wk-lg i.x,.wk-st i.x{background:var(--wk-x)} .wk-lg i.u,.wk-st i.u{background:var(--wk-u)}
+.wk-chb{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);align-items:center;gap:20px}
+.wk-ring{position:relative;width:100%;max-width:170px;aspect-ratio:1}
+.wk-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.wk-ring circle{fill:none;stroke-width:12}
+.wk-ring circle.t{stroke:var(--surface-2)} .wk-ring circle.a{stroke:var(--wk-d);stroke-linecap:round}
+.wk-rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.wk-rv b{font:700 22px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--text)}
+.wk-rv small{font-size:13px;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.wk-bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;min-width:0;padding-bottom:24px}
+.wk-ax{display:flex;flex-direction:column;justify-content:space-between;height:150px;margin:-6px 0;font-size:12px;line-height:12px;color:var(--text-muted);text-align:right;font-variant-numeric:tabular-nums}
+.wk-plot{position:relative;display:flex;align-items:stretch;gap:4px;height:150px}
+.wk-gl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.wk-gl i{display:block;height:1px;background:var(--border-soft)} .wk-gl i:last-child{background:var(--border)}
+.wk-bar{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.wk-st{display:flex;flex-direction:column-reverse;justify-content:flex-start;width:min(34px,62%);height:100%}
+.wk-st i{display:block;flex:0 0 auto;width:100%;border-top:2px solid var(--surface)}
+.wk-st i:last-child{border-radius:4px 4px 0 0}
+.wk-dl{position:absolute;bottom:-22px;left:0;right:0;font-size:12.5px;line-height:16px;color:var(--text-dim);text-align:center}
+.wk-bar.today .wk-dl{font-weight:700;color:var(--text)}
+@media (hover:hover){ .wk-bar:hover .wk-st{filter:brightness(.9)} }
+.wk-bar:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:6px}
+.wk-ivt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px}
+.wk-ivw{min-width:0}
+.wk-ivw h3{margin:0;font:700 17px/1.35 var(--sans);color:var(--text)}
+.wk-ivw h3 em{display:inline-flex;align-items:center;min-height:22px;margin-left:6px;padding:0 9px;border-radius:11px;font:650 12.5px/1 var(--sans);font-style:normal;vertical-align:2px}
+.wk-ivw h3 em.attn{background:var(--amber-soft);color:var(--amber)} .wk-ivw h3 em.good{background:var(--green-soft);color:var(--green)}
+.wk-ivw p{margin:3px 0 0;font-size:14px;color:var(--text-dim)}
+.wk-iv .wv-ivb{flex:0 0 auto;min-height:42px;padding:0 18px;font-size:15px}
+.wk-iv .wk-ivt + .wv-pays{border-top:1px solid var(--border-soft)}
+.wk-iv .wv-pay{display:block;padding:12px 18px 14px}
+.wk-iv .wv-pay + .wv-pay{border-left:1px solid var(--border-soft)}
+.wk-iv .wv-pt{display:inline}
+.wk-iv .wv-when,.wk-iv .wv-io{display:inline;font:700 13px var(--sans);letter-spacing:.02em;text-transform:uppercase;color:var(--text)}
+.wk-iv .wv-io::before{content:" ("} .wk-iv .wv-io::after{content:")"}
+.wk-iv .wv-io svg.i{display:none}
+.wk-iv .wv-pay b{display:inline;font:700 13.5px var(--sans);color:var(--text)} .wk-iv .wv-pay b::before{content:" · "}
+.wk-iv .wv-pay small{display:block;margin-top:3px;font-size:13.5px;color:var(--text-dim)}
+.wk-drh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:16px 18px 10px}
+.wk-drh h3{margin:0;font:700 18px/1.3 var(--sans);color:var(--text)}
+.wk-acts{display:flex;align-items:center;gap:4px 16px}
+.wk-acts .hlink{min-height:36px;font-size:15px}
+.wk-s{position:relative;margin:0 18px 12px}
+.wk-s > svg.i{position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--text-muted);pointer-events:none}
+.wk-s .inp{width:100%;padding-left:38px}
+.wk-fr{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:0 18px 12px}
+.wk-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.wk-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:1.5px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text-dim);font:600 14px var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.wk-chip[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong)}
+.wk-chip.al{color:var(--danger)} .wk-chip.al > i{width:8px;height:8px;border-radius:50%;background:var(--danger)}
+.wk-chip.al[aria-pressed="true"]{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+.wk-cn{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--surface-2);color:inherit;font:700 12.5px var(--sans)}
+.wk-chip[aria-pressed="true"] .wk-cn{background:var(--accent);color:var(--on-accent)}
+.wk-chip.al .wk-cn{background:var(--danger);color:var(--on-tone)}
+.wk-chip:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.wk-sortw{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-left:auto;padding:0 32px 0 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);font:600 14px var(--sans);color:var(--text);cursor:pointer}
+.wk-sortw > span{color:var(--text-muted);font-weight:500}
+.wk-sortw select{appearance:none;-webkit-appearance:none;min-height:34px;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;outline:none}
+.wk-sortw > svg.i{position:absolute;right:10px;width:16px;height:16px;color:var(--text-muted);pointer-events:none}
+.wk-sortw:focus-within{box-shadow:var(--focus-ring)}
+.wk-t{border-top:1px solid var(--border-soft)}
+.wk-r{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px 60px 92px 16px;align-items:center;column-gap:10px;width:100%;min-height:60px;margin:0;padding:9px 18px;border:0;border-bottom:1px solid var(--border-soft);
+  background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+.wk-r.h{min-height:0;padding:10px 18px;background:var(--surface-2);cursor:default;font:600 12.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted)}
+.wk-r .n{text-align:right;font-variant-numeric:tabular-nums}
+.wk-r .n.m{color:var(--danger);font-weight:650} .wk-r .n.x{color:var(--wk-x);font-weight:650} .wk-r .n.dim{color:var(--text-muted)}
+.wk-r .rev{font-weight:650}
+.wk-r > svg.i{width:16px;height:16px;color:var(--text-muted)}
+@media (hover:hover){ button.wk-r:hover{background:var(--surface-2)} }
+button.wk-r:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
+.wk-who{display:flex;flex-direction:column;gap:6px;min-width:0}
+.wk-nm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.wk-nm b{min-width:0;overflow:hidden;font:650 15.5px/1.3 var(--sans);text-overflow:ellipsis;white-space:nowrap}
+.wk-nm em{display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border-radius:6px;font:700 11.5px/1 var(--sans);font-style:normal;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.wk-nm em.m{background:var(--danger-soft);color:var(--danger)} .wk-nm em.x{background:var(--green-soft);color:var(--green)} .wk-nm em.u{background:var(--surface-2);color:var(--text-dim)}
+.wk2 .wv-ms{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.wk2 .wv-ms i{display:block;width:14px;height:14px;border-radius:3px;background:var(--wk-d)}
+.wk2 .wv-ms i.x{background:var(--wk-x)} .wk2 .wv-ms i.m{background:var(--wk-m)} .wk2 .wv-ms i.u{background:var(--wk-u)} .wk2 .wv-ms i.f{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border)}
+.wk2 .wv-pb.wv-ms{width:140px;height:8px}
+.wk2 .wv-pb.wv-ms i{width:auto;height:100%;border-radius:2px}
+.wk-r.t{cursor:default;border-top:2px solid var(--border);font-weight:700}
+.wk-r.t .n{font-weight:700;color:var(--text)}
+.wk-none{margin:0;padding:18px;color:var(--text-dim)}
+.wk-pf{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:12px 18px 14px;font-size:14px;color:var(--text-dim)}
+.wk-pn{display:flex;align-items:center;gap:4px}
+.wk-po{margin-right:8px}
+.wk-pg{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--text);font:600 14px var(--sans);cursor:pointer}
+.wk-pg.on{background:var(--accent-soft);color:var(--accent-strong)}
+.wk-pg svg.i{width:16px;height:16px}
+.wk-gap{padding:0 2px;color:var(--text-muted)}
+.wk-tags{display:inline-flex;flex-wrap:wrap;gap:4px 6px}
+@media (max-width:760px){
+  .wk-kp{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));padding:11px 0}
+  .wk-k{gap:2px;padding:2px 6px}
+  .wk-kv{gap:3px 4px;flex-wrap:nowrap}
+  .wk-kv b{font-size:16px}
+  .wk-kl{font-size:12px} .wk-k small{font-size:11px;line-height:1.3}
+  .wk-pc{min-height:17px;padding:0 4px;font-size:10.5px}
+  /* a driver: the name, then the day marks with what's missed or extra beside them */
+  .wk-who{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px 6px}
+  .wk-nm{display:contents}
+  .wk-nm b{flex:1 1 100%}
+  .wk-who .wv-ms{order:1}
+  .wk-tags{order:2}
+  .wk-kc{display:none}
+  .wk-ch{padding:12px 12px 10px}
+  .wk-chb{grid-template-columns:104px minmax(0,1fr);gap:10px}
+  .wk-rv b{font-size:17px} .wk-rv small{font-size:12px}
+  .wk-ax,.wk-plot{height:120px}
+  .wk-ivt{padding:12px 14px} .wk-iv .wv-pay{padding:10px 14px 12px}
+  .wk-ivw h3{font-size:16px}
+  .wk-iv .wv-ivb{min-height:40px;padding:0 14px;font-size:14px}
+  .wk-drh{padding:12px 14px 8px} .wk-s{margin:0 14px 10px} .wk-fr{padding:0 14px 10px}
+  .wk-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .wk-chips::-webkit-scrollbar{display:none}
+  .wk-chip{flex:0 0 auto}
+  .wk-sortw{margin-left:0}
+  .wk-r{grid-template-columns:minmax(0,1fr) 42px 36px 42px 62px 10px;column-gap:5px;padding:8px 12px}
+  .wk-r.h{padding:9px 12px;font-size:10.5px;letter-spacing:.02em}
+  .wk-nm em.u{display:none}   /* on a phone the gray marks say it */
+  .wk-nm b{font-size:15px}
+  .wk2 .wv-ms{gap:3px}
+  .wk2 .wv-ms i{width:8px;height:8px;border-radius:2px}
+  .wk-nm em{min-height:18px;padding:0 5px;font-size:10.5px}
+  .wk-pf{padding:10px 12px 12px;font-size:13px}
+}
 /* ---------- (1.46) Financials › Overview as the owner's approved mockup (2026-12-06): the cash in a navy band, its buttons beside it;
    a white sheet under it with what needs attention, receivables and operating profit side by side (a dotted amber line under a figure
    that still includes estimated deductions, and how much in amber), and the 14-day cash outlook: the lowest projected balance, then
@@ -4792,6 +5065,15 @@ html .tx-i > svg.i{color:inherit}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.84.0",
+    "date": "2026-12-17",
+    "notes": [
+      "Operations › Today: the top says how many drivers are out; the day's four figures sit in one card, with the routes run over the drivers out and +1 Extra for a second trip; Active Drivers with Swap drivers where the store's name was; the store and the day on one row. On a computer the drivers are a table, the heads-ups are one slim line (× puts it away), and Ops Assistant's icon is in the side bar only.",
+      "Notifications: All, Ops, Money and Applicants, each with how many; Today's heads-ups under Ops; Mark all read beside Action needed; a solid blue button only for pay that's late, and Snooze; applicants who haven't sent their documents in one line with Review applicants.",
+      "Operations › Week: the four figures in one card, Weekly Route Performance (the share of routes done, and a bar a day: completed, missed, extra, unmarked), each company's invoice with the money in and out under it, and the drivers searched, filtered (Alerts, Active, Completed), sorted, ten to a page, with a total."
+    ]
+  },
   {
     "version": "1.83.0",
     "date": "2026-12-17",
@@ -6363,6 +6645,7 @@ const ICON = {
   xCircle:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
   funnel:'<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
   filters:'<path d="M4 7h16M7 12h10M10 17h4"/>',
+  arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   sparkle:'<path d="M12 3.5 13.9 9l5.6 2-5.6 2L12 18.5 10.1 13l-5.6-2 5.6-2z"/><path d="M19 3v3.5M17.25 4.75h3.5M5 17v3.5M3.25 18.75h3.5"/>'
 };
@@ -19563,7 +19846,9 @@ function vOps(){
   /* (1.45.6, the owner, 2026-12-05: "Driver pay needs its own tab") */
   return '<div class="ptabs op-tabs" role="group" aria-label="Operations">'+[["today","Today"],["week","Week"],["pay","Driver pay"],["tolls","Tolls"],["settle","Settlements"]].map(t=>'<button type="button" class="ptab" data-act="ops-tab" data-v="'+t[0]+'" aria-pressed="'+(u.tab===t[0])+'">'+t[1]
     +(t[0]==="settle" && nA ? ' <span class="tcnt bad">'+nA+'<span class="sr"> '+(nA===1 ? "alarm" : "alarms")+'</span></span>' : '')
-    +(t[0]==="week" && nU ? ' <span class="tcnt bad">'+nU+'<span class="sr"> '+(nU===1 ? "day" : "days")+' not marked</span></span>' : '')+'</button>').join("")+'</div>'
+    +(t[0]==="week" && nU ? ' <span class="tcnt bad">'+nU+'<span class="sr"> '+(nU===1 ? "day" : "days")+' not marked</span></span>' : '')+'</button>').join("")
+    /* (2026-12-17, the owner's picture) on a computer, at the bar's far right: the heads-ups, opened in the bell */
+    +(u.tab==="today" && opsHeads().length ? '<button type="button" class="op-hu" data-act="ops-heads">'+ic("flag")+'<span>'+esc(plural(opsHeads().length, "Heads-up", "Heads-ups"))+'</span></button>' : '')+'</div>'
     +'<div class="op">'+(u.tab==="week" ? vOpsWeek() : u.tab==="pay" ? vOpsDriverPay() : u.tab==="tolls" ? vOpsTolls() : u.tab==="settle" ? vOpsSettle() : vOpsToday())+'</div>';
 }
 function opsTop(){
@@ -19575,8 +19860,9 @@ function opsTop(){
     const pk=stPayer(); if(!pk) return "Settlements: what each company paid, next to the routes you ran";
     return fmtDay(todayISO(), {weekday:"long", month:"long", day:"numeric", year:"numeric"});
   }
-  const day=opsDay(), rows=opsRows(day), o=opsSum(rows);
-  return [fmtDay(day, {weekday:"long", month:"long", day:"numeric"}), plural(rows.filter(x=>x.st!=="off" && x.st!=="pre").length, "driver")+" out"].concat(o.todo ? [o.todo+" not marked yet"] : []).join(" · ");
+  /* (2026-12-17, the owner's picture) the day is under the Store box already: the top says who's out, in the owner's words */
+  const day=opsDay(), rows=opsRows(day);
+  return [plural(rows.filter(x=>x.st!=="off" && x.st!=="pre").length, "driver")+" out", "Active routes"].join(" · ");
 }
 function opsBar(){ return '<div class="mw-bar'+(LFON ? ' lf-on' : '')+'" id="lFilters" role="group" aria-label="Show">'+opsBarInner()+'</div>'; }
 function opsBarInner(){
@@ -19708,17 +19994,20 @@ function crewDialog(){
 }
 function vOpsToday(){
   if(gsShown()) return '<div class="dop-w">'+vGetStarted()+'</div>';
-  const day=opsDay(), u=OU(), today=todayISO(), alerts=opsAlerts();
+  const day=opsDay(), u=OU(), today=todayISO(), H=opsHeads();
   const said=Object.assign({weekday:"long", month:"long", day:"numeric"}, day.slice(0, 4)!==today.slice(0, 4) ? {year:"numeric"} : {});
-  const page=(inner, many)=>'<div class="dop-w'+(many ? ' many' : '')+'"><section class="dop dop-today" aria-labelledby="dopT"><div class="dop-h"><h2 id="dopT">Daily operations</h2>'
-    +'<div class="dop-fl">'+opsDayTools()+'</div></div>'+gsLine()
-    +'<div class="dop-pick" id="lFilters" role="group" aria-label="Which store">'+opsBarInner()+'</div>'
-    /* (1.41) the day's date opens the calendar too; on a phone it's where the calendar is, with Today beside it on another day */
+  /* (2026-12-17, the owner's picture) no side column: the heads-ups in a slim line on top (the bell has them under Ops); the store and the day
+     on one row (no "Daily operations" title or second calendar); the figures and the drivers the full width */
+  const page=(inner, many)=>'<div class="dop-w full'+(many ? ' many' : '')+'"><section class="dop dop-today" aria-labelledby="dopT"><h2 id="dopT" class="sr">Daily operations</h2>'
+    +opsHeadsBar(H)+gsLine()
+    +'<div class="dop-bar"><div class="dop-pick" id="lFilters" role="group" aria-label="Which store">'+opsBarInner()+'</div>'
+    +(CLOUD && !ckNoLink() ? '<button type="button" class="btn sm dop-ckl" data-act="ck-links" data-v="'+day+'">'+ic("link")+'Check-in links</button>' : '')   /* (1.53); (2026-12-16) not for the company's own account: by text only */
+    /* (1.41) the day's date opens the calendar too, with Today beside it on another day */
     +'<div class="dop-day"><button type="button" class="dop-ar" data-act="ops-day" data-v="-1" aria-label="Day before">'+ic("chevL")+'</button><span class="dop-dl"><b>'+esc(fmtDay(day, said))+'</b>'+ic("calendar", "dop-dli")
     +'<input type="date" data-ops-date value="'+day+'" aria-label="'+esc(fmtDay(day, said)+": pick another day")+'"></span>'
     +'<button type="button" class="dop-ar" data-act="ops-day" data-v="1" aria-label="Next day">'+ic("chevR")+'</button>'
-    +(day!==today ? '<button type="button" class="btn sm dop-tdy" data-act="ops-day" data-v="0">Today</button>' : '')+'</div>'
-    +inner+'</section>'+(alerts ? '<div class="dop-side">'+alerts+'</div>' : '')+'</div>';
+    +(day!==today ? '<button type="button" class="btn sm dop-tdy" data-act="ops-day" data-v="0">Today</button>' : '')+'</div></div>'
+    +inner+'</section></div>';
   if(!S.routes.some(r=>r.stage===runKey()))
     return page('<div class="board-hint">'+ic("pulse")+'<span><b>No drivers working yet.</b> Operations lists every driver who’s Active at a store (or Hired with a start date): one card each, every day they work.</span>'
       +'<button type="button" class="btn sm" data-nav="routes">'+ic("store")+'Open Stores</button></div>');
@@ -19726,15 +20015,21 @@ function vOpsToday(){
   if(!rows.length) return page('<p class="op-none">No drivers work '+(u.store && storeById(u.store) ? 'at '+esc(storeName(storeById(u.store)))+' ' : '')+'on '+esc(fmtDay(day, {weekday:"long", month:"long", day:"numeric"}))+'.</p>');
   const names=dopNames(rows), groups=new Map();
   rows.forEach(x=>{ const k=x.f.store||""; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
-  let h='<div class="dop-ts" id="dopTs">'+dopTiles(rows)+'</div>';
+  let h='<div class="dop-kp" id="dopTs">'+dopTiles(rows)+'</div>';
+  /* (2026-12-17, the owner's picture) one store on the page, and the Store box names it: "Active Drivers (n)" where its name was */
+  const one=groups.size===1 && (!!u.store || S.stores.length<2);
   [...groups.keys()].sort((a, b)=>(!a)-(!b) || cmpStores(storeById(a), storeById(b))).forEach(k=>{
-    const list=groups.get(k), s=storeById(k), id="opg-"+(k||"none"), todo=list.filter(x=>!x.st).length;
-    h+='<section class="dop-s" aria-labelledby="'+id+'"><div class="dop-sh"><span class="dop-stn"><h3 id="'+id+'">'+esc(s ? (s.retailer || "Store")+" #"+s.num : "No store yet")+'</h3>'
-      +(s ? '<span class="dop-city">'+esc([s.city, s.state].filter(Boolean).join(", "))+'</span>' : '')+'</span>'
+    const list=groups.get(k), s=storeById(k), id="opg-"+(k||"none"), todo=list.filter(x=>!x.st).length, live=list.filter(x=>x.st!=="off" && x.st!=="pre").length;
+    h+='<section class="dop-s'+(one ? ' one' : '')+'" aria-labelledby="'+id+'"><div class="dop-sh"><span class="dop-stn">'
+      +(one ? '<h3 id="'+id+'">'+esc("Active Drivers ("+live+")")+'</h3>'
+        : '<h3 id="'+id+'">'+esc(s ? (s.retailer || "Store")+" #"+s.num : "No store yet")+'</h3>'+(s ? '<span class="dop-city">'+esc([s.city, s.state].filter(Boolean).join(", "))+'</span>' : ''))+'</span>'
       +'<span class="dop-sa">'+(todo>1 && !list.every(stopJob) ? '<button type="button" class="btn sm" data-act="ops-rest" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("check")+'Mark the rest completed</button>' : '')
       +'<button type="button" class="hlink" data-act="ops-swap" data-v="'+day+'" data-s="'+esc(k)+'">'+ic("repeat")+'Swap drivers</button></span>'
       +(s && num(s.stopRate)>0 ? '<span class="dop-how">'+esc("Paid by the stop: "+stopText(s.stopRate)+" each"+(num(s.rate)>0 ? ", "+stopText(s.rate)+" minimum a route" : ""))+'</span>' : '')+'</div>'
-      +'<div class="dop-cs">'+list.map(x=>dopCard(x, day, names.get(x.f.route))).join("")+'</div></section>';
+      /* (2026-12-17, the owner's picture) on a wide screen the drivers are a table: these are its column names, and how many it shows */
+      +'<div class="dop-thead" aria-hidden="true"><span>Driver</span><span>Status</span><span class="r">Revenue</span><span class="r">Driver pay</span><span class="r">Fuel</span><span class="c">Routes</span><span class="r">Note</span></div>'
+      +'<div class="dop-cs">'+list.map(x=>dopCard(x, day, names.get(x.f.route))).join("")+'</div>'
+      +'<p class="dop-tfoot">'+esc("Showing "+list.length+" of "+plural(opsRows(day).length, "driver"))+'</p></section>';
   });
   return page(h+'<div class="dop-fg" id="dopFg">'+dopFlags(rows, day)+'</div>', rows.length>8);
 }
@@ -19812,16 +20107,21 @@ function dopMoney(day, store){
   /* as the Week says it: a profit with something still estimated, still to be paid, or a day not over yet is an estimate */
   return {rev:rev, spent:spent, prof:rev-spent, est:est, C:C, sure:est<1 && (T.unpaid||0)<1 && day!==todayISO()};
 }
-/* the day's four figures: each route completed counts one, out of at least one a driver; the revenue, the expenses (a tap shows them
-   all) and the profit, as dopMoney works them out */
+/* the day's four figures: the routes completed over the drivers out (green once every one's done), "+N Extra" for the trips after the
+   first; the revenue, the expenses (a tap shows them all) and the profit, as dopMoney works them out. (2026-12-17, the owner's picture) in one
+   card, each figure over its name; the name comes first for a screen reader */
 function dopTiles(rows){
-  const o=opsSum(rows), of=rows.filter(x=>x.st!=="off" && x.st!=="pre").reduce((n, x)=>n+Math.max(1, tripsOf(x.rd)), 0), day=rows.length ? rows[0].iso : opsDay(), M=dopMoney(day, OU().store);
-  const t=(lbl, val, cls)=>'<div class="dop-t"><span>'+lbl+'</span><b'+(cls ? ' class="'+cls+'"' : '')+'>'+val+'</b></div>';
-  /* all of them by the stop: the stops lead, with the routes beside them */
-  const live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), byS=live.length>0 && live.every(stopJob), n=byS ? live.reduce((a, x)=>a+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((b, v)=>b+(v||0), 0), 0) : 0;
-  return (byS ? t("Stops completed", n+'<small>'+o.routes+" of "+plural(of, "route")+'</small>', of && o.routes===of ? "good" : "") : t("Routes completed", o.routes+" / "+of, of && o.routes===of ? "good" : ""))
+  const o=opsSum(rows), live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), of=live.reduce((n, x)=>n+Math.max(1, tripsOf(x.rd)), 0), day=rows.length ? rows[0].iso : opsDay(), M=dopMoney(day, OU().store);
+  /* a long figure a size smaller, so the four fit a phone */
+  const bc=(cls, val)=>{ const c=[cls, String(val).replace(/<[^>]*>/g, "").length>6 ? "sm" : ""].filter(Boolean).join(" "); return c ? ' class="'+c+'"' : ''; };
+  const t=(lbl, val, cls)=>'<div class="dop-t"><span>'+lbl+'</span><b'+bc(cls, val)+'>'+val+'</b></div>';
+  /* all of them by the stop: the stops lead, with the routes under them */
+  const byS=live.length>0 && live.every(stopJob), n=byS ? live.reduce((a, x)=>a+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((b, v)=>b+(v||0), 0), 0) : 0, done=of && o.routes===of ? "good" : "";
+  return (byS ? t("Stops completed", n+'<small>'+o.routes+" of "+plural(of, "route")+'</small>', done)
+      : '<div class="dop-t"><span>Routes / Drivers</span><span class="dop-kv"><b'+bc(done, o.routes+"/"+live.length)+'>'+o.routes+"/"+live.length+'</b>'
+        +(o.two>0 ? '<span class="dop-kx">+'+o.two+' Extra</span>' : '')+'</span></div>')
     +t("Revenue", usd(M ? M.rev : o.billed))
-    +(M ? '<button type="button" class="dop-t dop-tb" data-act="dop-costs" data-v="'+day+'" title="See every expense"><span>Expenses'+ic("chevR")+'</span><b>'+usd(M.spent)+'</b></button>'
+    +(M ? '<button type="button" class="dop-t dop-tb" data-act="dop-costs" data-v="'+day+'" title="See every expense"><span>Expenses</span><span class="dop-kv"><b'+bc("", usd(M.spent))+'>'+usd(M.spent)+'</b>'+ic("chevR", "dop-kc")+'</span></button>'
       +t(M.sure ? "Profit" : "Est. profit", usd(M.prof), M.prof>0 ? "good" : M.prof<0 ? "bad" : "")
       : t("Expenses", "–", "dim")+t("Profit", "–", "dim"));
 }
@@ -19972,16 +20272,25 @@ function opsTodoDays(){
   const todo=new Map(); for(let i=14; i>=1; i--){ const iso=addDays(today, -i), xs=opsRows(iso).filter(x=>!x.st); if(xs.length) todo.set(iso, xs); }
   MNC.set(ck, todo); return todo;
 }
-/* the heads-ups under the day: days nobody marked, a driver who keeps missing, last week not invoiced, payday */
-function opsAlerts(){
-  const today=todayISO(), items=[], li=(cls, icon, html)=>items.push('<li class="'+cls+'">'+ic(icon)+'<span>'+html+'</span></li>');
+/* the heads-ups: days nobody marked, routes with no stops, a driver who keeps missing, statements with alarms, last week not invoiced, tolls,
+   this week's reminders, payday. (2026-12-17, the owner's pictures) kept as data: the bell shows them under Ops (or Money), Today says them in one
+   slim line. Each: k what it's about, g the bell's group, title and detail (the bell), short (Today's line), act (its one button), twin (the
+   bell's own line for the same thing, so it isn't said twice). Worked out once a minute */
+function opsHeads(){
+  if(!MNC) MNC=new Map(); const today=todayISO(), ck="opsheads|"+today+"|"+Math.floor(Date.now()/60000); if(MNC.has(ck)) return MNC.get(ck);
+  const out=[], add=o=>out.push(Object.assign({tone:"a", icon:"alert", g:"ops"}, o));
+  const wk=m=>{ const e=addDays(m, 5); return fmtDay(m, {month:"short", day:"numeric"})+"–"+(m.slice(5, 7)===e.slice(5, 7) ? String(+e.slice(8)) : fmtDay(e, {month:"short", day:"numeric"})); };
   const ns=[]; let low=false; for(let i=14; i>=1; i--){ const iso=addDays(today, -i), xs=opsRows(iso), n=xs.reduce((a, x)=>a+stopsLeft(x.f, x.rd), 0); if(n){ ns.push([iso, n]); if(xs.some(x=>x.f.stopRate>0 && stopsLeft(x.f, x.rd))) low=true; } }
-  if(ns.length) li("w", "bang", '<b>'+plural(ns.reduce((a, x)=>a+x[1], 0), "route")+' with no stops entered</b>'+(low ? ', counted at the minimum' : '')+': '+esc(ns.slice(0, 3).map(x=>fmtDay(x[0])).join("; "))+(ns.length>3 ? " and "+plural(ns.length-3, "more day") : "")+'. <button type="button" class="hlink" data-act="ops-goday" data-v="'+ns[0][0]+'">Open '+esc(fmtDay(ns[0][0]))+'</button>');
+  if(ns.length){ const n=ns.reduce((a, x)=>a+x[1], 0);
+    add({k:"stops", id:"hu|stops|"+ns[0][0]+"|"+n, icon:"bang", title:plural(n, "route")+" with no stops entered",
+      detail:ns.slice(0, 3).map(x=>fmtDay(x[0])).join("; ")+(ns.length>3 ? " and "+plural(ns.length-3, "more day") : "")+(low ? " · counted at the minimum" : ""),
+      short:plural(n, "route")+" with no stops entered", act:{label:"Open "+fmtDay(ns[0][0]), attrs:'data-act="ops-goday" data-v="'+ns[0][0]+'"'}}); }
   const todo=opsTodoDays();
   if(todo.size){
-    const ds=[...todo.keys()], last=ds.slice(-2).reverse().map(iso=>esc(fmtDay(iso))+': '+esc(opsNames(todo.get(iso))));
-    li("x", "alert", '<b>'+plural(ds.reduce((n, iso)=>n+todo.get(iso).length, 0), "day")+' not marked</b> in the last two weeks: '+last.join("; ")+(ds.length>2 ? " and "+plural(ds.length-2, "more day") : "")
-      +'. Not counted until they’re marked. <button type="button" class="hlink" data-act="ops-goweek" data-v="'+ds[0]+'">Open the week</button>');
+    const ds=[...todo.keys()], n=ds.reduce((a, iso)=>a+todo.get(iso).length, 0), last=todo.get(ds[ds.length-1]), who=last && last[0] ? opsName(last[0]) : "";
+    add({k:"marked", id:"hu|marked|"+ds[0]+"|"+n, title:plural(n, "day")+" not marked",
+      detail:!who ? "Not counted until they’re marked" : n>1 ? who+" & "+(n-1)+" more days unmarked" : who+" · "+fmtDay(ds[0]),
+      short:plural(n, "day")+" not marked"+(who ? " ("+who+(n>1 ? " & "+(n-1)+" more" : "")+")" : ""), act:{label:"Open week", attrs:'data-act="ops-goweek" data-v="'+ds[0]+'"'}});
   }
   const miss=new Map();
   S.runs.forEach(r=>Object.keys(r.days).forEach(iso=>{
@@ -19990,46 +20299,65 @@ function opsAlerts(){
     if(!miss.has(id)) miss.set(id, []); miss.get(id).push(iso);
   }));
   miss.forEach((ds, id)=>{ const dv=byId("driver", id); if(!dv || ds.length<2) return;
-    li("x", "xCircle", '<b>'+esc(dv.name)+' has missed '+ds.length+' days</b> in the last 30: '+esc(ds.sort().map(iso=>fmtDay(iso, {month:"short", day:"numeric"})).join(", "))+'.'); });
-  /* a company's statements with alarms (short of the routes run, no fuel surcharge, a truck taken out twice or over
-     what was agreed…), not settled, in the last two months: one line a company */
+    add({k:"miss", id:"hu|miss|"+id+"|"+ds.length, tone:"r", icon:"xCircle", title:dv.name+" has missed "+ds.length+" days", detail:"In the last 30: "+ds.sort().map(iso=>fmtDay(iso, {month:"short", day:"numeric"})).join(", "),
+      short:dv.name+" missed "+ds.length+" days", act:{label:"Open "+shortName(dv), attrs:'data-open="driver:'+esc(dv.id)+'"'}}); });
+  /* a company's statements with alarms (short of the routes run, no fuel surcharge, a truck taken out twice or over what was agreed…), not
+     settled, in the last two months: one a company */
   stPayers().forEach(pk=>{
     const ws=[...new Set(stmts(pk).map(x=>x.mon))].filter(m=>m>=addDays(today, -60)).sort().map(m=>{ const l=stmts(pk, m); return {m:m, l:l, A:stAlarms(pk, m, l)}; }).filter(o=>o.A.length);
     if(!ws.length) return;
-    const go=' <button type="button" class="hlink" data-act="ops-settle" data-v="'+esc(pk)+'">Open Settlements</button>', end=o=>fmtDay(o.l[0].weekEnd || addDays(o.m, 5), {month:"short", day:"numeric"});
+    const act={label:"Open Settlements", attrs:'data-act="ops-settle" data-v="'+esc(pk)+'"'}, end=o=>fmtDay(o.l[0].weekEnd || addDays(o.m, 5), {month:"short", day:"numeric"});
     if(ws.length===1 && ws[0].A.length===1 && ws[0].A[0].k==="short"){
-      const o=ws[0], b=billedOf(pk, o.m, o.l), s=stmtSum(o.l);
-      li("x", "alert", '<b>'+esc(payerName(pk))+' paid '+money2(stShy(pk, o.m, o.l, "", true) || (stDays(o.l) ? -(stCheck(pk, o.m, o.l).adj||0) : b.amt-s.gross+s.tolls))+' less than '+esc(ranWords(b))+'</b> for the week ending '+esc(end(o))+'.'+go); return;
+      const o=ws[0], b=billedOf(pk, o.m, o.l), s=stmtSum(o.l), amt=money2(stShy(pk, o.m, o.l, "", true) || (stDays(o.l) ? -(stCheck(pk, o.m, o.l).adj||0) : b.amt-s.gross+s.tolls));
+      add({k:"stshort", g:"money", id:"hu|st|"+pk+"|"+o.m, tone:"r", title:payerName(pk)+" paid "+amt+" less than "+ranWords(b), detail:"Week ending "+end(o), short:payerName(pk)+" paid "+amt+" less than "+ranWords(b), act:act}); return;
     }
     const n=ws.reduce((t, o)=>t+o.A.length, 0);
-    li("x", "alert", '<b>'+plural(n, "alarm")+' on '+esc(payerName(pk))+'’s statements</b>: '+esc(ws.map(o=>"week ending "+end(o)+", "+o.A.map(a=>a.head).join(", ")).join("; "))+'.'+go);
+    add({k:"stalarm", g:"money", id:"hu|st|"+pk+"|"+n, tone:"r", title:plural(n, "alarm")+" on "+payerName(pk)+"’s statements", detail:ws.map(o=>"Week ending "+end(o)+": "+o.A.map(a=>a.head).join(", ")).join("; "),
+      short:plural(n, "alarm")+" on "+payerName(pk)+"’s statements", act:act});
   });
   const lastMon=addDays(mondayOf(today), -7);
   opsPayers(lastMon).forEach(pk=>{
     if(invoiceRec(pk, lastMon)) return;
     const inv=invoiceLines(pk, lastMon); if(!inv.lines.length) return;
-    li("w", "note", '<b>Last week isn’t invoiced yet</b> for '+esc(payerName(pk))+' ('+esc(weekRange(lastMon))+'): '+plural(inv.routes, "route")+', '+usd(inv.total)+'. '
-      +'<button type="button" class="hlink" data-act="ops-invoice" data-v="'+esc(pk)+'" data-w="'+lastMon+'">Make the invoice</button>');
+    add({k:"inv", id:"hu|inv|"+lastMon+"|"+pk, tone:"n", icon:"note", title:"Last week not invoiced: "+usd(inv.total), detail:payerName(pk)+" · "+wk(lastMon)+" · "+plural(inv.routes, "route"),
+      short:"Last week not invoiced for "+payerName(pk)+" ("+usd(inv.total)+")", act:{label:"Make invoice", attrs:'data-act="ops-invoice" data-v="'+esc(pk)+'" data-w="'+lastMon+'"'}, twin:"inv|"+lastMon+"|"+pk});
   });
   /* tolls: last week's not on a report yet, and weeks sent and not paid back */
   tollPayersAll().forEach(pk=>{
     const R=tollItems(pk, lastMon);
-    if(R.n && !tollRepRec(pk, lastMon)) li("w", "map", '<b>Last week’s tolls aren’t on a report yet</b> for '+esc(payerName(pk))+' ('+esc(weekRange(lastMon))+'): '+plural(R.n, "toll")+', '+money2(R.total)+'. '
-      +'<button type="button" class="hlink" data-act="zp-report" data-v="'+esc(pk)+'" data-w="'+lastMon+'">Make the toll report</button>');
+    if(R.n && !tollRepRec(pk, lastMon)) add({k:"tollrep", id:"hu|tollrep|"+lastMon+"|"+pk, tone:"n", icon:"map", title:"Last week’s tolls not on a report: "+money2(R.total), detail:payerName(pk)+" · "+wk(lastMon)+" · "+plural(R.n, "toll"),
+      short:"Last week’s tolls not on a report for "+payerName(pk)+" ("+money2(R.total)+")", act:{label:"Make toll report", attrs:'data-act="zp-report" data-v="'+esc(pk)+'" data-w="'+lastMon+'"'}, twin:"toll|"+lastMon+"|"+pk});
     const late=[...tollPayback(pk).weeks.values()].filter(w=>w.made && w.late && w.left>=0.01);
-    if(late.length) li("x", "alert", '<b>'+esc(payerName(pk))+' hasn’t paid back '+money2(zp2(late.reduce((n, w)=>n+w.left, 0)))+' in tolls</b> for the '+(late.length===1 ? "week" : "weeks")+' ending '
-      +esc(niceList(late.map(w=>fmtDay(addDays(w.mon, 5), {month:"short", day:"numeric"}))))+'. <button type="button" class="hlink" data-act="ops-tolls" data-v="'+late[0].mon+'">Open Tolls</button>');
+    if(late.length){ const amt=money2(zp2(late.reduce((n, w)=>n+w.left, 0)));
+      add({k:"tollback", g:"money", id:"hu|tollback|"+pk+"|"+late.map(w=>w.mon).join(","), tone:"r", title:payerName(pk)+" hasn’t paid back "+amt+" in tolls",
+        detail:"For the "+(late.length===1 ? "week" : "weeks")+" ending "+niceList(late.map(w=>fmtDay(addDays(w.mon, 5), {month:"short", day:"numeric"}))), short:payerName(pk)+" hasn’t paid back "+amt+" in tolls",
+        act:{label:"Open Tolls", attrs:'data-act="ops-tolls" data-v="'+late[0].mon+'"'}}); }
   });
   /* (1.45.5) a reminder for this week's toll report or invoice (one set for Saturday or Sunday), from its day and time: last week's are above */
   ["toll", "inv"].forEach(k=>{ const R=remDue(k); if(!R || R.mon===lastMon) return;
-    li("w", k==="toll" ? "map" : "note", '<b>'+esc(remWords(R))+'</b>. <button type="button" class="hlink" data-act="'+(k==="toll" ? "zp-report" : "ops-invoice")+'" data-v="'+esc(R.due[0])+'" data-w="'+R.mon+'">'+(k==="toll" ? "Make the toll report" : "Make the invoice")+'</button>'); });
+    add({k:"rem"+k, id:"hu|rem|"+k+"|"+R.mon, tone:"b", icon:k==="toll" ? "map" : "note", title:remWords(R), detail:"Week of "+weekRange(R.mon), short:remWords(R),
+      act:{label:k==="toll" ? "Make toll report" : "Make invoice", attrs:'data-act="'+(k==="toll" ? "zp-report" : "ops-invoice")+'" data-v="'+esc(R.due[0])+'" data-w="'+R.mon+'"'}, twin:k+"|"+R.mon+"|"+R.due[0]}); });
   const pay=payPlan() ? nextPayday(today) : "";
   if(pay && dayDiff(today, pay)<=7){
     const per=periodOfPay(pay), rows=payRows(per.from, per.to), owe=rows.filter(x=>!x.paidN || payDue(x)>0), amt=owe.reduce((n, x)=>n+payDue(x), 0), hol=holidayOf(pay);
-    if(owe.length) li("i", "calendar", '<b>Payday '+esc(dayWord(pay)==="Today" ? "today" : fmtDay(pay, {weekday:"long", month:"short", day:"numeric"}))+'</b>: '+usd(amt)+' to '+plural(owe.length, "driver")+' for '+esc(periodLabel(per))+'.'
-      +(hol ? ' It’s '+esc(hol)+': pay '+esc(fmtDay(addDays(pay, -1), {weekday:"long"}))+'?' : '')+' <button type="button" class="hlink" data-act="ops-gopay" data-v="'+pay+'">See who gets what</button>');
+    const when=dayWord(pay)==="Today" ? "today" : fmtDay(pay, {weekday:"short", month:"short", day:"numeric"});
+    if(owe.length) add({k:"pay", g:"money", id:"hu|pay|"+pay, tone:"b", icon:"calendar", title:"Payday "+when+": "+usd(amt),
+      detail:plural(owe.length, "driver")+" · "+periodLabel(per)+(hol ? " · It’s "+hol+": pay "+fmtDay(addDays(pay, -1), {weekday:"long"})+"?" : ""), short:"Payday "+when+": "+usd(amt)+" to "+plural(owe.length, "driver"),
+      act:{label:"See who gets what", attrs:'data-act="ops-gopay" data-v="'+pay+'"'}});
   }
-  return items.length ? '<section class="ovb slate mw-diff"><div class="ovb-h"><span class="ovb-i" aria-hidden="true">'+ic("flag")+'</span><h3>Heads-ups</h3></div><ul>'+items.join("")+'</ul></section>' : "";
+  MNC.set(ck, out); return out;
+}
+/* (2026-12-17, the owner's picture) Today's heads-ups in one slim amber line: the first two said short, each one's button at the right, ×
+   puts the line away until something changes (the bell keeps them). A phone says how many, and Open shows them in the bell */
+function opsHeadsBar(H){
+  if(!H.length) return "";
+  const sig=H.map(h=>h.id).join(","); if(S.ui.opsHuOff===sig) return "";
+  const two=H.slice(0, 2), more=H.length-two.length;
+  return '<div class="dop-hu" role="status">'+ic("alert")+'<p class="dop-hut"><b>'+esc(plural(H.length, "Heads-up", "Heads-ups"))+'</b><span class="dop-hud">: '+esc(two.map(h=>h.short).join(" · ")+(more ? " · "+more+" more" : ""))+'</span></p>'
+    +'<span class="dop-hua">'+two.map(h=>'<button type="button" class="hlink dop-hul" '+h.act.attrs+'>'+esc(h.act.label)+'</button>').join("")
+    +(more ? '<button type="button" class="hlink dop-hul" data-act="ops-heads">See all</button>' : '')
+    +'<button type="button" class="hlink dop-huo" data-act="ops-heads">Open</button>'
+    +'<button type="button" class="dop-hux" data-act="ops-huoff" data-v="'+esc(sig)+'" aria-label="Put the heads-ups away" title="Put away">'+ic("x")+'</button></span></div>';
 }
 const HOLIDAYS={"01-01":"New Year’s Day", "07-04":"Independence Day", "12-25":"Christmas Day"};
 function holidayOf(iso){ return HOLIDAYS[String(iso).slice(5)] || ""; }
@@ -20232,54 +20560,67 @@ function wvBar(mon){
     +'<span class="wv-d">'+esc(weekRange(mon))+'</span><button type="button" class="wv-nav" data-act="ops-week" data-v="1" aria-label="Next week">'+ic("chevR")+'</button></span>'
     +(on ? '<span class="wv-meta">Week to date</span>' : '<button type="button" class="hlink wv-this" data-act="ops-week" data-v="0">This week</button>')+opsPayerPicker(mon)+'</div>';
 }
-/* the week (1.45.9, the owner, 2026-12-05, of a mockup: "Run it", after asking for "an operational command center, not a financial report
-   or a consumer banking app. Maximize useful information visible without scrolling"): the whole week on one phone screen.
-   - the scoreboard: revenue, expenses (a tap shows them all) and the profit with its margin, as Financials › Week counts them
-     (weekEarned, weekCosts); under them the routes completed of planned, missed, unmarked (a tap opens the first on Today), extra
-     trips, and a mark a planned route;
-   - the drivers as a table: routes done of planned, extra trips, missed, revenue, a strip of marks under each name, a total row
-     (a tap opens their report for the week); Add driver days and Swap driver at its top;
-   - billing: each company's weekly invoice (Create invoice, or Open), then the next money in and out side by side (each company's
-     settlement; the driver payroll, a tap opens Driver pay);
+/* the week (1.45.9, the owner's mockup: "an operational command center"; 2026-12-17, the owner's picture: "match this scalable layout"):
+   - the four figures in one card: routes completed of planned with the share done, missed and extra under it; revenue (routes × the rate);
+     expenses (a tap shows them all) with what's estimated; the profit and its margin, as Financials › Week counts them (weekEarned, weekCosts);
+   - Weekly Route Performance: the share done in a ring, and each day's planned routes in a bar: completed, missed, extra, unmarked. Every
+     number comes from the same count (wvCount), so the figures, the chart and the table's total always agree;
+   - each company's weekly invoice (Create invoice, or Open), the settlement coming in and the driver payroll going out under it;
+   - the drivers: searched, filtered (alerts: missed or unmarked; active: routes still to come; completed: every route done), sorted
+     (alerts and missed first), ten to a page, a total under them; a tap opens their report for the week;
    - Daily breakdown and Each day, by driver (the grid that marks days), a tap away, kept open or closed (OU().wd, OU().wg) */
 function vOpsWeek(){
   const mon=opsWeek(), today=todayISO(), pk=opsPayer(mon), W=opsWeekRows(mon, pk), u=OU();
   let h=wvBar(mon);
   if(!W.rows.length) return h+'<p class="op-none">No drivers worked this week. A driver who left? <button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">Add their days</button></p>'+opsPayLine(mon);
-  const pks=opsPayers(mon), cos=pk ? [pk] : pks, C0=wvCount(W.all, today), o=C0.s, plan=C0.plan, past=W.all.filter(x=>!x.st && x.iso<=today).map(x=>x.iso).sort();
+  const pks=opsPayers(mon), cos=pk ? [pk] : pks, C0=wvCount(W.all, today), o=C0.s, plan=C0.plan;
   /* (1.43, the audit: Operations said $6,010 and Financials $5,859 for one week) the money the way Financials › Week works it out: what the
      routes earned (a statement's surcharge too), and every cost put in (driver pay with extra pay, fuel, rent, fees, what's estimated) */
   const fl=pk ? {payer:pk} : {}, wL=ledger(mon), wT=tally(wL, fl, null, today), wE=weekEarned(wL, wT, fl), wC=weekCosts(wT, wE.pks), wof=k=>(wC.find(x=>x.k===k)||{v:0}).v;
   const rev=Math.round(wE.rev), spent=wC.reduce((n, p)=>n+p.v, 0), est=wof("estc"), prof=rev-spent, sofar=today<=addDays(mon, 6), mg=rev>0 ? Math.round(1000*prof/rev)/10 : null;
   const ivs=cos.map(p=>({p:p, iv:invoiceLines(p, mon), rec:invoiceRec(p, mon)})), ivN=ivs.reduce((n, x)=>n+x.iv.routes, 0), rates=[...new Set(ivs.reduce((a, x)=>a.concat(x.iv.lines.map(l=>l.rate)), []))];
-  const rt=r=>Math.round(r)===r ? usd(r) : money2(r), pct=plan ? Math.round(1000*o.routes/plan)/10 : 0, pc=pct>=90 ? "good" : pct>=75 ? "warn" : "bad";
-  h+='<div class="wv">';
-  /* the scoreboard */
-  h+='<section class="wv-c wv-a" aria-label="'+esc("The week of "+weekRange(mon))+'"><div class="wv-k">'
-    +'<div class="wv-kp"><span class="wv-lb">Revenue</span><b>'+usd(rev)+'</b><small>'+esc(!ivN ? "Nothing billed yet" : rates.length===1 ? plural(ivN, "route")+" × "+rt(rates[0]) : plural(ivN, "route")+" billed")+'</small></div>'
-    +'<button type="button" class="wv-kp" data-act="wv-costs" data-v="'+mon+'" title="See every expense"><span class="wv-lb">Expenses'+ic("chevR")+'</span><b>'+usd(spent)+'</b><small>'+esc(est>=1 ? usd(est)+" estimated" : sofar ? "Recorded so far" : "Recorded")+'</small></button>'
-    +'<div class="wv-kp"><span class="wv-lb">'+(est>=1 || sofar || wT.unpaid>=1 ? "Est. profit" : "Profit")+'</span><b class="'+(prof<0 ? "neg" : "pos")+'">'+usd(prof)+'</b>'
-      +'<small>'+(mg!=null ? '<strong class="'+(prof<0 ? "neg" : "pos")+'">'+(mg<0 ? "−" : "")+Math.abs(mg).toFixed(1)+'%</strong> margin' : 'No revenue yet')+'</small></div></div>'
-    +'<div class="wv-rt"><div class="wv-rh"><span class="wv-rl"><b>'+o.routes+'<span>/'+plan+'</span></b><span class="u">routes</span>'+(plan ? '<span class="p '+pc+'">'+pct.toFixed(1)+'%</span>' : '')+'</span>'
-    +'<span class="wv-rr"><span><em class="'+(o.miss ? "neg" : "")+'">'+o.miss+'</em> missed</span>'
-    +(past.length ? '<button type="button" class="hlink" data-act="ops-goday" data-v="'+past[0]+'" title="Mark them on Today"><em>'+past.length+'</em> unmarked</button>' : '<span><em>0</em> unmarked</span>')
-    +'<span><em class="'+(o.two ? "ext" : "")+'">'+o.two+'</em> extra</span></span></div>'+wvMarks(C0, 60, "wv-mk")+'</div></section>';
-  /* the drivers */
-  h+='<section class="wv-c wv-b" aria-labelledby="wvDr"><div class="wv-ph"><h3 id="wvDr">Drivers</h3><span class="wv-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
+  const rt=r=>Math.round(r)===r ? usd(r) : money2(r), pct=plan ? Math.round(1000*o.routes/plan)/10 : 0;
+  h+='<div class="wv wk2">';
+  /* the four figures: each one's name first for a screen reader, its figure shown on top */
+  const k=(lbl, val, sub, cls, tag)=>'<'+(tag||"div")+' class="wk-k"'+(tag ? ' type="button" data-act="wv-costs" data-v="'+mon+'" title="See every expense"' : '')+'><span class="wk-kl">'+lbl+'</span><span class="wk-kv">'+val+'</span><small>'+sub+'</small></'+(tag||"div")+'>';
+  h+='<section class="wk-kp" aria-label="'+esc("The week of "+weekRange(mon))+'">'
+    +k("Routes", '<b>'+o.routes+'/'+plan+'</b>'+(plan ? '<span class="wk-pc">'+pct.toFixed(1)+'%</span>' : ''), esc(o.miss+" missed · "+o.two+" extra"))
+    +k("Revenue", '<b>'+usd(rev)+'</b>', esc(!ivN ? "Nothing billed yet" : rates.length===1 ? plural(ivN, "route")+" × "+rt(rates[0]) : plural(ivN, "route")+" billed"))
+    +k("Expenses", '<b>'+usd(spent)+'</b>'+ic("chevR", "wk-kc"), esc(est>=1 ? usd(est)+" est." : sofar ? "Recorded so far" : "Recorded"), "", "button")
+    +k(est>=1 || sofar || wT.unpaid>=1 ? "Est. profit" : "Profit", '<b class="'+(prof<0 ? "neg" : "pos")+'">'+usd(prof)+'</b>', mg!=null ? esc((mg<0 ? "−" : "")+Math.abs(mg).toFixed(1)+"% margin") : "No revenue yet")+'</section>';
+  /* Weekly Route Performance: the ring, then a bar a day (stacked: completed, missed, extra, unmarked or still to come); a tap opens the day */
+  const D=W.days.map(iso=>{ const C=wvCount(W.all.filter(x=>x.iso===iso), today); return {iso:iso, done:C.done, miss:C.miss, extra:C.extra, todo:C.todo+C.fut, plan:C.plan}; });
+  const tall=Math.max(4, ...D.map(d=>d.plan)), step=[1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(s=>tall/s<=4) || 2000, ymax=Math.ceil(tall/step)*step;
+  const ticks=[]; for(let v=0; v<=ymax; v+=step) ticks.push(v);
+  const R0=40, CIR=2*Math.PI*R0, arc=plan ? Math.min(1, o.routes/plan) : 0;
+  const seg=(cls, n)=>n>0 ? '<i class="'+cls+'" style="height:'+(100*n/ymax).toFixed(3)+'%"></i>' : '';
+  h+='<section class="wk-ch" aria-labelledby="wkChT"><div class="wk-chh"><h3 id="wkChT">Weekly Route Performance</h3><ul class="wk-lg" aria-label="What the colors mean">'
+    +[["d", "Completed"], ["m", "Missed"], ["x", "Extra"], ["u", "Unmarked"]].map(p=>'<li><i class="'+p[0]+'"></i>'+p[1]+'</li>').join("")+'</ul></div>'
+    +'<div class="wk-chb"><div class="wk-ring" role="img" aria-label="'+esc(pct.toFixed(1)+"% of the week’s "+plural(plan, "route")+" completed: "+o.routes+" of "+plan+", with "+plural(o.two, "extra trip"))+'">'
+    +'<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="'+R0+'"/>'+(arc>0 ? '<circle class="a" cx="50" cy="50" r="'+R0+'" stroke-dasharray="'+(CIR*arc).toFixed(2)+' '+CIR.toFixed(2)+'"/>' : '')+'</svg>'
+    +'<span class="wk-rv"><b>'+pct.toFixed(1)+'%</b><small>'+o.routes+' / '+plan+'</small></span></div>'
+    +'<div class="wk-bars"><div class="wk-ax" aria-hidden="true">'+ticks.slice().reverse().map(v=>'<span>'+v+'</span>').join("")+'</div>'
+    +'<div class="wk-plot"><div class="wk-gl" aria-hidden="true">'+ticks.map(()=>'<i></i>').join("")+'</div>'
+    +D.map(d=>{ const day=fmtDay(d.iso, {weekday:"short", month:"short", day:"numeric"}), say=day+": "+[d.done+" completed", d.miss ? d.miss+" missed" : "", d.extra ? plural(d.extra, "extra trip") : "", d.todo ? d.todo+(d.iso>today ? " still to come" : " unmarked") : ""].filter(Boolean).join(", ");
+      return '<button type="button" class="wk-bar'+(d.iso===today ? " today" : "")+'" data-act="ops-goday" data-v="'+d.iso+'" title="'+esc(say)+'" aria-label="'+esc(say+". Open it on Today")+'">'
+        +'<span class="wk-st">'+seg("d", d.done)+seg("m", d.miss)+seg("x", d.extra)+seg("u", d.todo)+'</span><span class="wk-dl" aria-hidden="true">'+esc(fmtDay(d.iso, {weekday:"narrow"}))+'</span></button>'; }).join("")
+    +'</div></div></div></section>';
+  /* each company's weekly invoice; under it the settlement coming in, and (once) the driver payroll going out */
+  const payroll=opsPayroll(mon), invs=ivs.filter(x=>x.iv.lines.length || x.rec), when=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"}), had=new Set(invs.map(x=>x.p));
+  /* a company with a settlement coming and no invoice this week: its settlement under the first card (or on its own) */
+  const loose=opsPayWhen(mon, cos.filter(p=>!had.has(p)), W.all);
+  const card=(x, i)=>{ const st=x ? (x.rec ? ["good", x.rec.sent ? "Emailed "+when(x.rec.sent) : "Created "+when(x.rec.made||x.rec.updated||Date.now())] : ["attn", "Not created"]) : null;
+    const ins=(x ? opsPayWhen(mon, [x.p], W.all) : []).concat(i===0 ? loose : []), cells=ins.concat(i===0 ? [payroll] : []);
+    return '<section class="wk-iv"'+(x ? ' aria-label="'+esc(payerName(x.p)+" weekly invoice")+'"' : ' aria-label="Payments"')+'>'
+      +(x ? '<div class="wk-ivt"><div class="wk-ivw"><h3>'+esc(payerName(x.p))+' weekly invoice <em class="'+st[0]+'">'+esc(st[1])+'</em></h3><p>'+esc(plural(x.iv.routes, "route")+" · "+usd(x.iv.total)+" billed")+'</p></div>'
+        +'<button type="button" class="btn'+(x.rec ? "" : " primary")+' wv-ivb" data-act="ops-invoice" data-v="'+esc(x.p)+'" data-w="'+mon+'">'+(x.rec ? "Open invoice" : "Create invoice")+'</button></div>' : '')
+      +(cells.length ? '<div class="wv-pays">'+cells.map(wvPayCell).join("")+'</div>' : '')+'</section>'; };
+  h+=(invs.length ? invs.map(card).join("") : card(null, 0));
+  /* the drivers: the search stays while typing (only the table under it is drawn again) */
+  h+='<section class="wk-dr" aria-labelledby="wkDrT"><div class="wk-drh"><h3 id="wkDrT">'+esc("Drivers ("+W.rows.length+")")+'</h3><span class="wk-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
     +'<button type="button" class="hlink" data-act="ops-who" data-v="'+mon+'">Swap driver</button></span></div>'
-    +'<div role="table" aria-label="Drivers this week"><div class="wv-g h" role="row"><span role="columnheader">Driver</span><span class="n" role="columnheader">Routes</span><span class="n" role="columnheader">Extra</span><span class="n" role="columnheader">Missed</span><span class="n" role="columnheader">Revenue</span><span></span></div>'
-    +W.rows.map(R=>{ const f=R.r.f, main=weekDriverOf(f, R.r.days), nm=weekDriverName(f, R.r.days), C=wvCount(R.xs.filter(Boolean), today), s=C.s;
-      return '<button type="button" class="wv-g wv-row" role="row" data-act="mn-drv" data-v="'+f.route+'" data-w="'+mon+'" title="'+esc("Open "+(nm || "the driver")+"’s report for this week"+(f.unit ? " · "+f.unit : ""))+'">'
-        +'<span class="wv-who"><b>'+esc(nm || "No driver")+'</b>'+wvMarks(C, 24, "wv-ms")+'</span><span class="n">'+s.routes+'/'+C.plan+'</span><span class="n'+(s.two ? "" : " dim")+'">'+(s.two || "–")+'</span>'
-        +'<span class="n'+(s.miss ? " neg" : " dim")+'">'+(s.miss || "–")+'</span><span class="n rev">'+usd(s.billed)+'</span>'+ic("chevR")+'</button>'; }).join("")
-    +(W.rows.length>1 ? '<div class="wv-g t" role="row"><span class="wv-who">Total</span><span class="n">'+o.routes+'/'+plan+'</span><span class="n">'+o.two+'</span><span class="n">'+o.miss+'</span><span class="n rev">'+usd(o.billed)+'</span><span></span></div>' : '')+'</div></section>';
-  /* billing and the next money in and out */
-  const prs=opsPayWhen(mon, cos, W.all).concat([opsPayroll(mon)]).sort((a, b)=>(a.date||"").localeCompare(b.date||""));
-  h+='<section class="wv-c wv-side" aria-label="Billing and payments">'+ivs.filter(x=>x.iv.lines.length || x.rec).map(x=>{
-      const when=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"}), st=x.rec ? ["good", x.rec.sent ? "Emailed "+when(x.rec.sent) : "Created "+when(x.rec.made||x.rec.updated||Date.now())] : ["attn", "Not created"];
-      return '<div class="wv-inv"><div><b>'+esc(payerName(x.p))+' weekly invoice</b><span><em class="'+st[0]+'">'+esc(st[1])+'</em> · '+esc(plural(x.iv.routes, "route")+" · "+usd(x.iv.total)+" billed")+'</span></div>'
-        +'<button type="button" class="btn sm'+(x.rec ? "" : " primary")+' wv-ivb" data-act="ops-invoice" data-v="'+esc(x.p)+'" data-w="'+mon+'">'+(x.rec ? "Open invoice" : "Create invoice")+'</button></div>'; }).join("")
-    +'<div class="wv-pays">'+prs.map(wvPayCell).join("")+'</div></section>';
+    +'<div class="wk-s">'+ic("search")+'<input id="wkq" class="inp" type="search" value="'+esc(u.wq||"")+'" placeholder="'+esc("Search "+plural(W.rows.length, "driver")+", trucks…")+'" aria-label="Find a driver or a truck" autocomplete="off"></div>'
+    +'<div id="wkTb">'+vWkTable(mon, W, today)+'</div></section>';
   /* the rest of the week, a tap away */
   h+='<div class="wv-c wv-more"><button type="button" class="wv-tog" data-act="wv-tog" data-v="wd" aria-expanded="'+!!u.wd+'">Daily breakdown'+ic("chevD")+'</button>'
     +'<button type="button" class="wv-tog" data-act="wv-tog" data-v="wg" aria-expanded="'+!!u.wg+'">Each day, by driver'+ic("chevD")+'</button></div>';
@@ -20314,6 +20655,42 @@ function vOpsWeek(){
   return h+'<div class="wv-grid"'+(u.wg ? '' : ' hidden')+'>'+g
     +'<p class="op-meta">Click a day to change it: done, second trip, third trip, missed, or not marked. Someone covered? Use Swap who drove at the top. A driver who’s left: their start date and last day on their page.</p></div>';
 }
+/* (2026-12-17, the owner's picture) the week's drivers: the chips (All, Alerts, Active, Completed, each with how many) and the order beside them;
+   ten to a page, a total for what's shown under all the pages, the pages under it. Drawn again as the search is typed */
+const WK_SORTS=[["", "Alerts / Missed"], ["name", "Name"], ["rev", "Revenue"], ["routes", "Routes"], ["extra", "Extra"]], WK_PER=10;
+function vWkTable(mon, W, today){
+  const u=OU(), w=String(u.wq||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const all=W.rows.map(R=>{ const f=R.r.f, nm=weekDriverName(f, R.r.days) || "No driver", C=wvCount(R.xs.filter(Boolean), today), s=C.s;
+    const alert=s.miss>0 || C.todo>0, done=C.plan>0 && !s.miss && !C.todo && !C.fut;
+    return {R:R, f:f, nm:nm, C:C, s:s, k:alert ? "alert" : done ? "done" : "active"}; }).filter(x=>!w.length || qHit(w, [x.nm, x.f.unit, x.f.driverName].join(" ")));
+  const n=k=>all.filter(x=>x.k===k).length, f=["alert", "active", "done"].indexOf(u.wf)>=0 ? u.wf : "", L=all.filter(x=>!f || x.k===f);
+  const by=u.wsort||"", nm=(a, b)=>natural(a.nm, b.nm);
+  L.sort(by==="name" ? nm : by==="rev" ? (a, b)=>b.s.billed-a.s.billed || nm(a, b) : by==="routes" ? (a, b)=>b.s.routes-a.s.routes || nm(a, b) : by==="extra" ? (a, b)=>b.s.two-a.s.two || nm(a, b)
+    : (a, b)=>(b.k==="alert")-(a.k==="alert") || b.s.miss-a.s.miss || b.C.todo-a.C.todo || nm(a, b));
+  const pages=Math.max(1, Math.ceil(L.length/WK_PER)), pg=Math.min(pages, Math.max(1, +u.wpg||1)), shown=L.slice((pg-1)*WK_PER, pg*WK_PER);
+  const chip=(v, label, cnt, cls)=>'<button type="button" class="wk-chip'+(cls ? " "+cls : "")+'" data-act="wk-f" data-v="'+v+'" aria-pressed="'+(f===v)+'">'+(cls ? '<i aria-hidden="true"></i>' : '')+esc(label)+'<span class="wk-cn">'+cnt+'</span></button>';
+  let h='<div class="wk-fr"><div class="wk-chips" role="group" aria-label="Show">'+chip("", "All", all.length)+chip("alert", "Alerts", n("alert"), "al")+chip("active", "Active", n("active"))+chip("done", "Completed", n("done"))+'</div>'
+    +'<label class="wk-sortw"><span>Sort:</span><select id="wkSort" aria-label="Sort the drivers">'+WK_SORTS.map(o=>'<option value="'+o[0]+'"'+(o[0]===by ? ' selected' : '')+'>'+esc(o[1])+'</option>').join("")+'</select>'+ic("chevD")+'</label></div>';
+  const T=L.reduce((t, x)=>({routes:t.routes+x.s.routes, plan:t.plan+x.C.plan, two:t.two+x.s.two, miss:t.miss+x.s.miss, billed:t.billed+x.s.billed}), {routes:0, plan:0, two:0, miss:0, billed:0});
+  h+='<div class="wk-t" role="table" aria-label="Drivers this week"><div class="wk-r h" role="row"><span role="columnheader">Driver</span><span class="n" role="columnheader">Routes</span><span class="n" role="columnheader">Extra</span><span class="n" role="columnheader">Missed</span><span class="n" role="columnheader">Revenue</span><span></span></div>'
+    +(shown.length ? shown.map(x=>{ const s=x.s, C=x.C;
+      const tags=(s.miss ? '<em class="m">'+s.miss+' missed</em>' : '')+(s.two ? '<em class="x">+'+s.two+' extra</em>' : '')+(C.todo ? '<em class="u">'+C.todo+' unmarked</em>' : '');
+      return '<button type="button" class="wk-r" role="row" data-act="mn-drv" data-v="'+x.f.route+'" data-w="'+mon+'" title="'+esc("Open "+x.nm+"’s report for this week"+(x.f.unit ? " · "+x.f.unit : ""))+'">'
+        +'<span class="wk-who"><span class="wk-nm"><b>'+esc(x.nm)+'</b>'+(tags ? '<span class="wk-tags">'+tags+'</span>' : '')+'</span>'+wvMarks(C, 24, "wv-ms")+'</span><span class="n">'+s.routes+'/'+C.plan+'</span><span class="n'+(s.two ? " x" : " dim")+'">'+(s.two || "—")+'</span>'
+        +'<span class="n'+(s.miss ? " m" : " dim")+'">'+(s.miss || "—")+'</span><span class="n rev">'+usd(s.billed)+'</span>'+ic("chevR")+'</button>'; }).join("")
+      : '<p class="wk-none">No drivers here.'+(w.length || f ? ' <button type="button" class="hlink" data-act="wk-f" data-v="" data-all="1">Show them all</button>' : '')+'</p>')
+    +(L.length ? '<div class="wk-r t" role="row"><span role="cell">'+esc("Total ("+plural(L.length, "driver")+")")+'</span><span class="n" role="cell">'+T.routes+'/'+T.plan+'</span><span class="n" role="cell">'+T.two+'</span><span class="n" role="cell">'+T.miss+'</span><span class="n rev" role="cell">'+usd(T.billed)+'</span><span></span></div>' : '')+'</div>';
+  if(L.length){
+    const nums=[...new Set([1, pg-1, pg, pg+1, pages].filter(p=>p>=1 && p<=pages))].sort((a, b)=>a-b), go=(p, label, aria, on)=>'<button type="button" class="wk-pg'+(on ? " on" : "")+'" data-act="wk-pg" data-v="'+p+'"'+(on ? ' aria-current="page"' : '')+(aria ? ' aria-label="'+esc(aria)+'"' : '')+'>'+label+'</button>';
+    let pl=""; nums.forEach((p, i)=>{ if(i && p-nums[i-1]>1) pl+='<span class="wk-gap" aria-hidden="true">…</span>'; pl+=go(p, String(p), "Page "+p, p===pg); });
+    h+='<div class="wk-pf"><span class="wk-sh">'+esc("Showing "+((pg-1)*WK_PER+1)+"–"+((pg-1)*WK_PER+shown.length)+" of "+plural(L.length, "driver"))+'</span>'
+      +(pages>1 ? '<nav class="wk-pn" aria-label="Pages"><span class="wk-po">'+esc("Page "+pg+" of "+pages)+'</span>'+(pg>1 ? go(pg-1, ic("chevL"), "Page before") : '')+pl+(pg<pages ? go(pg+1, ic("chevR"), "Next page") : '')+'</nav>' : '')+'</div>';
+  }
+  return h;
+}
+function wkRedraw(){ const b=$("#wkTb"); if(!b) return; const mon=opsWeek(); b.innerHTML=vWkTable(mon, opsWeekRows(mon, opsPayer(mon)), todayISO()); }
+document.addEventListener("input", ev=>{ const el=ev.target; if(!el || el.id!=="wkq") return; const u=OU(); u.wq=el.value; u.wpg=1; save(); wkRedraw(); });
+document.addEventListener("change", ev=>{ const el=ev.target; if(!el || el.id!=="wkSort") return; const u=OU(); u.wsort=el.value||""; u.wpg=1; save(); wkRedraw(); refocus("#wkSort"); });
 /* the week's expenses by kind (a tap on the estimated expenses under the week's profit): each to the dollar, the estimated part said so */
 function wvCostsDialog(mon){
   if(!parseISO(mon)) return;
@@ -20732,7 +21109,8 @@ var NB={list:null, at:0, open:false, f:"", late:null, lateAt:0};
 const NB_DEF={fail:{on:"1", pop:""}, txok:{on:"1", pop:""}, txwho:{on:"1", pop:""}, txfail:{on:"1", pop:"1"}, txstop:{on:"1", pop:"1"}, app:{on:"1", pop:"1"}, apwait:{on:"1", pop:"", n:"2"}, cklink:{on:"1", pop:"1"}, cktruck:{on:"1", pop:"1"}, ck:{on:"1", pop:"", at:"07:30"}, diesel:{on:"1", pop:"1"}, rcpt:{on:"", pop:""},
   exp:{on:"1", pop:"", n:"30"}, inv:{pop:"1"}, toll:{pop:"1"}, pay:{on:"1", pop:"", n:"1", at:"09:00"}, late:{on:"1", pop:""}, unmk:{on:"1", pop:"1", when:"same", at:"19:00"},
   start:{on:"1", pop:"1", at:"08:00"}};
-const NB_GROUPS=[["", "All"], ["fail", "Problems"], ["app", "Applicants"], ["drv", "Drivers"], ["money", "Money"], ["route", "Routes"], ["own", "Your reminders"]];
+/* (2026-12-17, the owner's picture) All, Ops (the drivers', the routes' and Today's heads-ups), Money, Applicants; problems and your own reminders when there are some */
+const NB_GROUPS=[["", "All"], ["ops", "Ops"], ["money", "Money"], ["app", "Applicants"], ["fail", "Problems"], ["own", "Your reminders"]];
 const NB_TIMES=(()=>{ const out=[]; for(let m=5*60; m<=22*60; m+=30) out.push(pad(Math.floor(m/60))+":"+pad(m%60)); return out; })();
 /* a time as minutes: "07:30", or a whole hour ("9", the reminders' old way) */
 function nbMin(s){ s=String(s==null ? "" : s).trim(); if(/^\d{1,2}$/.test(s)) return +s*60; const m=mins(s); return m==null ? 0 : m; }
@@ -20746,8 +21124,10 @@ function nbCfg(k){
 function nbOwnList(){ const x=setting("notify"); return x && Array.isArray(x.own) ? x.own : []; }
 function nbSeen(){ const x=setting("nstate"); return {read:(x && x.read)||{}, snooze:(x && x.snooze)||{}, done:(x && x.done)||{}}; }
 /* read, put off or done: kept in the account (a month's worth) */
+/* (2026-12-17) a line standing for several ("grp:" and their ids) is marked as each of them */
+function nbIds(ids){ return [].concat(...ids.map(id=>String(id).indexOf("grp:")===0 ? String(id).slice(4).split("~") : [id])); }
 function nbMark(ids, field, val){
-  if(!ids.length) return;
+  ids=nbIds(ids); if(!ids.length) return;
   const x=settingOf("nstate"), now=Date.now(); ["read", "snooze", "done"].forEach(f=>{ if(!x[f] || typeof x[f]!=="object") x[f]={}; });
   ids.forEach(id=>{ x[field][id]=val; if(field==="snooze") delete x.read[id]; });
   ["read", "done"].forEach(f=>Object.keys(x[f]).forEach(k=>{ if(now-(+x[f][k]||0)>31*864e5) delete x[f][k]; }));
@@ -20802,7 +21182,7 @@ function nbItems(){
     const q=apDq(a), last=Math.max(0, ...apDqItems().map(i=>+((q[i.k]||{}).req)||0)); if(!last) return;
     const due=last+Math.max(1, +aw.n||2)*864e5; if(now<due) return;
     const c=apDqCount(a);
-    add({id:"apwait|"+a.id+"|"+last, k:"apwait", g:"app", tone:"a", icon:"clock", at:due, due:1, title:a.name+" hasn’t sent their documents",
+    add({id:"apwait|"+a.id+"|"+last, k:"apwait", g:"app", tone:"a", icon:"clock", at:due, due:1, who:a.name, got:c.got, of:c.n, title:a.name+" hasn’t sent their documents",
       detail:"Asked "+fmtDay(isoOf(new Date(last)), {month:"short", day:"numeric"})+" · "+c.got+" of "+c.n+" received",
       acts:[{label:"Open "+nbFirst(a.name), attrs:'data-act="ap-open" data-v="'+esc(a.id)+'"', primary:1}]});
   });
@@ -20943,9 +21323,26 @@ function nbItems(){
     add({id:id, k:"own", g:"own", tone:"n", icon:"bell", at:oc.at, due:1, own:1, pop:r.pop==="1", title:String(r.text).trim(), detail:nbOwnWords(r),
       acts:[{label:"Done", attrs:'data-act="nb-done" data-v="'+esc(id)+'"', primary:1, keep:1}]});
   });
+  /* (2026-12-17, the owner's pictures) Today's heads-ups here too, under Ops (or Money), "Ops" where the time goes; one the bell says already
+     (the invoice, the toll report, payday) isn't said twice; with the days not marked, the days before today aren't listed one by one */
+  const H=opsHeads(), ids=new Set(out.map(o=>o.id));
+  H.forEach(h=>{ if((h.twin && ids.has(h.twin)) || (h.k==="pay" && out.some(o=>o.k==="pay"))) return;
+    add({id:h.id, k:"hu", hu:h.k, g:h.g, tone:h.tone, icon:h.icon, at:nbAt(today, "00:00"), due:1, tag:"Ops", title:h.title, detail:h.detail, acts:[Object.assign({primary:1}, h.act)]}); });
+  if(H.some(h=>h.k==="marked")) out.forEach(o=>{ if(o.k==="unmk" && o.id.slice(5)<today) o.hide=1; });
+  out.forEach(o=>{ if(o.g==="drv" || o.g==="route") o.g="ops"; });   /* the drivers' and the routes' are Operations' */
   const seen=nbSeen();
-  return out.filter(o=>!seen.done[o.id] && !(+seen.snooze[o.id]>now)).map(o=>Object.assign(o, {unread:!seen.read[o.id], pop:o.own ? o.pop : nbCfg(o.k).pop==="1"}))
-    .sort((a, b)=>b.at-a.at);
+  let L=out.filter(o=>!seen.done[o.id] && !(+seen.snooze[o.id]>now)).map(o=>Object.assign(o, {unread:!seen.read[o.id], pop:o.own ? o.pop : nbCfg(o.k).pop==="1"}));
+  /* (2026-12-17) applicants who haven't sent their documents: one line for them all, Review applicants opening Awaiting documents */
+  const awL=L.filter(o=>o.k==="apwait");
+  if(awL.length>1){
+    const same=awL.every(o=>o.got===awL[0].got && o.of===awL[0].of), nm=awL.map(o=>o.who);
+    L=L.filter(o=>o.k!=="apwait").concat([{id:"grp:"+awL.map(o=>o.id).join("~"), ids:awL.map(o=>o.id), k:"apwait", g:"app", tone:"a", icon:"clock", at:Math.max(...awL.map(o=>o.at)), due:1,
+      unread:awL.some(o=>o.unread), pop:awL.some(o=>o.pop), title:plural(awL.length, "applicant")+" missing documents",
+      detail:(nm.length>3 ? nm.slice(0, 3).join(", ")+" and "+(nm.length-3)+" more" : nm.join(", "))+(same ? " · "+awL[0].got+" of "+awL[0].of+" received" : ""),
+      acts:[{label:"Review applicants", attrs:'data-act="nb-apdocs"', outline:1}]}]);
+  }
+  /* the late pay first, then the newest */
+  return L.sort((a, b)=>(b.k==="late")-(a.k==="late") || b.at-a.at);
 }
 function nbList(fresh){ if(fresh || !NB.list || Date.now()-NB.at>20000){ NB.list=nbItems(); NB.at=Date.now(); } return NB.list; }
 function nbBellHtml(){
@@ -20954,7 +21351,7 @@ function nbBellHtml(){
 }
 function nbBadge(){
   const b=NB ? $("#nbBell") : null; if(!b) return;
-  const n=nbList().filter(o=>o.unread).length, s=b.querySelector(".nb-badge");
+  const n=nbList().filter(o=>o.unread && !o.hide).length, s=b.querySelector(".nb-badge");
   s.textContent=n>99 ? "99+" : String(n); s.hidden=!n;
   b.setAttribute("aria-label", n ? "Notifications, "+n+" new" : "Notifications");
 }
@@ -20971,21 +21368,25 @@ function nbDraw(){
       const li=ev.target.closest(".nb-item"); if(li && !ev.target.closest("button,a") && li.classList.contains("new")){ nbMark([li.dataset.id], "read", Date.now()); nbRefresh(); }
     });
   }
-  const L=nbList(), f=NB.f, shown=L.filter(o=>!f || o.g===f), nNew=L.filter(o=>o.unread).length, gs=NB_GROUPS.filter(g=>!g[0] || L.some(o=>o.g===g[0]) || g[0]===f);
+  /* (2026-12-17, the owner's picture) All, then each kind with how many; what's new under Action needed with Mark all read beside it, the rest
+     under Earlier; Today's heads-ups say "Ops" where the time goes; a solid blue button only for money that's late, the rest light blue; Snooze */
+  const L=nbList().filter(o=>!o.hide), f=NB.f, shown=L.filter(o=>!f || o.g===f), nNew=L.filter(o=>o.unread).length, gs=NB_GROUPS.filter(g=>!g[0] || L.some(o=>o.g===g[0]) || g[0]===f);
+  const cnt=g=>L.filter(o=>o.g===g).reduce((n, o)=>n+(o.ids ? o.ids.length : 1), 0);
+  const btn=(o, a, i)=>'<button type="button" class="btn sm '+(a.primary && o.k==="late" ? "primary" : a.outline ? "outline" : i===0 ? "tint" : "ghost")+'" '+a.attrs+(a.keep ? '' : ' data-nb="'+esc(o.id)+'"')+'>'+esc(a.label)+(a.outline ? ic("arrowR") : '')+'</button>';
   const item=o=>'<li class="nb-item'+(o.unread ? ' new' : '')+'" data-id="'+esc(o.id)+'"><span class="nb-ic '+o.tone+'" aria-hidden="true">'+ic(o.icon)+'</span><div class="nb-t">'
-    +'<div class="nb-ln"><b>'+(o.unread ? '<span class="sr">New: </span>' : '')+esc(o.title)+'</b><time>'+esc(nbWhen(o.at))+'</time></div>'+(o.detail ? '<p>'+esc(o.detail)+'</p>' : '')
-    +'<div class="nb-acts">'+o.acts.map(a=>'<button type="button" class="btn sm'+(a.primary ? ' primary' : '')+'" '+a.attrs+(a.keep ? '' : ' data-nb="'+esc(o.id)+'"')+'>'+esc(a.label)+'</button>').join("")
-    +(o.due ? '<button type="button" class="nb-later" data-act="nb-later" data-v="'+esc(o.id)+'">'+ic("clock")+'Remind me later</button>' : '')+'</div></div></li>';
+    +'<div class="nb-ln"><b>'+(o.unread ? '<span class="sr">New: </span>' : '')+esc(o.title)+'</b>'+(o.tag ? '<span class="nb-tag">'+esc(o.tag)+'</span>' : '<time>'+esc(nbWhen(o.at))+'</time>')+'</div>'+(o.detail ? '<p>'+esc(o.detail)+'</p>' : '')
+    +'<div class="nb-acts">'+o.acts.map((a, i)=>btn(o, a, i)).join("")
+    +(o.due ? '<button type="button" class="nb-later" data-act="nb-later" data-v="'+esc(o.id)+'">'+ic("clock")+'Snooze</button>' : '')+'</div></div></li>';
   const neu=shown.filter(o=>o.unread), old=shown.filter(o=>!o.unread);
-  p.innerHTML='<div class="nb-head"><h2>Notifications</h2>'+(nNew ? '<span class="nb-cnt">'+nNew+' new</span>' : '')
-    +(nNew ? '<button type="button" class="nb-all" data-act="nb-read-all">Mark all read</button>' : '<span style="margin-left:auto"></span>')
+  p.innerHTML='<div class="nb-head"><h2>Notifications</h2>'+(nNew ? '<span class="nb-cnt">'+nNew+' new</span>' : '')+'<span class="nb-sp"></span>'
     +'<button type="button" class="nb-hb" data-act="nb-set" aria-label="Notification settings" title="Notification settings">'+ic("settings")+'</button>'
     +'<button type="button" class="nb-hb nb-x" data-act="nb-close" aria-label="Close notifications">'+ic("x")+'</button></div>'
-    +(L.length ? '<div class="nb-seg" role="group" aria-label="Show">'+gs.map(g=>'<button type="button" data-act="nb-f" data-v="'+g[0]+'" aria-pressed="'+(f===g[0])+'">'+esc(g[1])+'</button>').join("")+'</div>' : '')
-    +(nNew ? '<div class="nb-mall"><button type="button" data-act="nb-read-all">Mark all read</button></div>' : '')
-    +(shown.length ? '<ul class="nb-list">'+(neu.length ? '<li class="nb-sec" role="presentation">New</li>'+neu.map(item).join("") : '')+(old.length ? '<li class="nb-sec" role="presentation">Earlier</li>'+old.map(item).join("") : '')+'</ul>'
-      : '<div class="nb-empty">'+ic("checkCircle")+'<b>You’re all caught up</b><span>'+esc(f ? "Nothing here right now." : "New things show up here as they happen.")+'</span></div>')
-    +'<div class="nb-foot"><button type="button" data-act="nb-set">'+ic("settings")+'Notification settings</button></div>';
+    +(L.length ? '<div class="nb-seg" role="group" aria-label="Show">'+gs.map(g=>'<button type="button" data-act="nb-f" data-v="'+g[0]+'" aria-pressed="'+(f===g[0])+'">'+esc(g[1])
+      +(g[0] ? '<span class="nb-n">'+cnt(g[0])+'</span>' : '')+'</button>').join("")+'</div>' : '')
+    +(shown.length ? '<ul class="nb-list">'
+      +(neu.length ? '<li class="nb-sec" role="presentation"><span>Action needed</span><button type="button" class="nb-all" data-act="nb-read-all">Mark all read</button></li>'+neu.map(item).join("") : '')
+      +(old.length ? '<li class="nb-sec" role="presentation"><span>Earlier</span></li>'+old.map(item).join("") : '')+'</ul>'
+      : '<div class="nb-empty">'+ic("checkCircle")+'<b>You’re all caught up</b><span>'+esc(f ? "Nothing here right now." : "New things show up here as they happen.")+'</span></div>');
   /* under the bell on a computer (a phone's fills the screen) */
   const b=$("#nbBell"), r=b ? b.getBoundingClientRect() : null;
   if(r && innerWidth>760){ p.style.top=Math.round(r.bottom+10)+"px"; p.style.right=Math.max(12, Math.round(innerWidth-r.right-6))+"px"; }
@@ -20996,7 +21397,7 @@ function nbLater(id){
   if(until.getHours()>=20 || until.getDate()!==now.getDate()){ until=new Date(now); until.setDate(until.getDate()+1); until.setHours(8, 0, 0, 0); }
   nbMark([id], "snooze", until.getTime()); nbRefresh();
   const same=isoOf(until)===todayISO();
-  toast("I’ll remind you "+(same ? "at "+ckTime(until.getTime()) : "tomorrow at 8:00 AM"), {undo:()=>{ const x=settingOf("nstate"); if(x.snooze) delete x.snooze[id]; touch(x); save(); nbRefresh(); }});
+  toast("I’ll remind you "+(same ? "at "+ckTime(until.getTime()) : "tomorrow at 8:00 AM"), {undo:()=>{ const x=settingOf("nstate"); if(x.snooze) nbIds([id]).forEach(k=>{ delete x.snooze[k]; }); touch(x); save(); nbRefresh(); }});
 }
 function nbAskPerm(){ if(window.Notification && Notification.permission==="default"){ try{ Notification.requestPermission(); }catch(err){} } }
 /* every half minute (checkReminders): the count, and a pop-up for what's new and set to pop up. Once per device each; something that
@@ -29967,6 +30368,14 @@ function onAct(el, ev){
     case "oa-go": oaGo(v); break;
     case "oa-new": oaNew(); break;
     case "nb-f": NB.f=NB.f===v ? "" : (v||""); nbDraw(); refocus('#nbPanel [data-act="nb-f"][data-v="'+(v||"")+'"]'); break;
+    /* (2026-12-17) Today's heads-ups: shown in the bell (under Ops when they're all Ops'), or their slim line put away until something changes */
+    case "ops-heads": { const H=opsHeads(); NB.f=H.length && H.every(h=>h.g==="ops") ? "ops" : ""; nbOpen(); break; }
+    /* (2026-12-17) the Week's drivers: a chip (Show them all takes the search off too), and a page */
+    case "wk-f": { const u=OU(); u.wf=["alert", "active", "done"].indexOf(v)>=0 && u.wf!==v ? v : ""; if(el.dataset.all){ u.wf=""; u.wq=""; const q=$("#wkq"); if(q) q.value=""; } u.wpg=1; save(); wkRedraw(); refocus('[data-act="wk-f"][data-v="'+u.wf+'"]'); break; }
+    case "wk-pg": { const u=OU(); u.wpg=Math.max(1, +v||1); save(); wkRedraw(); refocus('#wkTb .wk-pg.on'); const t=$("#wkDrT"); if(t && t.getBoundingClientRect().top<0) t.scrollIntoView({block:"start"}); break; }
+    case "ops-huoff": S.ui.opsHuOff=v||""; saveView(); renderPage(); toast("Heads-ups put away: the bell keeps them", {undo:()=>{ S.ui.opsHuOff=""; saveView(); renderPage(); }}); break;
+    /* (2026-12-17) the bell's line for applicants who haven't sent their documents: Recruitment's Awaiting documents */
+    case "nb-apdocs": nbClose(); S.ui.driverTab="hiring"; APU().tab="docs"; APMAX=200; SELA.clear(); save(); go("drivers"); break;
     case "nb-read-all": nbMark((NB.list||[]).filter(o=>o.unread).map(o=>o.id), "read", Date.now()); nbRefresh(); break;
     case "nb-later": nbLater(v); break;
     /* (1.66) a problem: tried again, or put away */
