@@ -3964,6 +3964,9 @@ button.wk-k:focus-visible{outline:none;box-shadow:inset var(--focus-ring);border
 .wk-ivw h3{margin:0;font:700 17px/1.35 var(--sans);color:var(--text)}
 .wk-ivw h3 em{display:inline-flex;align-items:center;min-height:22px;margin-left:6px;padding:0 9px;border-radius:11px;font:650 12.5px/1 var(--sans);font-style:normal;vertical-align:2px}
 .wk-ivw h3 em.attn{background:var(--amber-soft);color:var(--amber)} .wk-ivw h3 em.good{background:var(--green-soft);color:var(--green)}
+.wk-ivw h3 em.prog{background:var(--accent-soft);color:var(--accent-strong)}
+.wk-ivr{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 4px;font:600 14.5px var(--sans);color:var(--text-dim);white-space:nowrap}
+.wk-ivr svg.i{width:17px;height:17px;color:var(--text-muted)}
 .wk-ivw p{margin:3px 0 0;font-size:14px;color:var(--text-dim)}
 .wk-iv .wv-ivb{flex:0 0 auto;min-height:42px;padding:0 18px;font-size:15px}
 .wk-iv .wk-ivt + .wv-pays{border-top:1px solid var(--border-soft)}
@@ -5067,6 +5070,13 @@ html .tx-i > svg.i{color:inherit}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.84.1",
+    "date": "2026-12-18",
+    "notes": [
+      "Operations › Week: until the last work day of the week, each company's invoice says In progress, with its routes and amount so far, and shows the day it's ready where Create invoice was."
+    ]
+  },
   {
     "version": "1.84.0",
     "date": "2026-12-17",
@@ -6334,7 +6344,7 @@ html .tx-i > svg.i{color:inherit}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.84.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.84.1", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -20394,11 +20404,16 @@ function vOpsWeek(){
   const payroll=opsPayroll(mon), invs=ivs.filter(x=>x.iv.lines.length || x.rec), when=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"}), had=new Set(invs.map(x=>x.p));
   /* a company with a settlement coming and no invoice this week: its settlement under the first card (or on its own) */
   const loose=opsPayWhen(mon, cos.filter(p=>!had.has(p)), W.all);
-  const card=(x, i)=>{ const st=x ? (x.rec ? ["good", x.rec.sent ? "Emailed "+when(x.rec.sent) : "Created "+when(x.rec.made||x.rec.updated||Date.now())] : ["attn", "Not created"]) : null;
+  /* (2026-12-17, the owner: "some indication that the week isn't complete so there's no point creating the invoice before Saturday") until the
+     company's last work day of the week comes, the invoice is In progress, its numbers so far, and the day it's ready instead of the button */
+  const lastDay=p=>W.days.filter(iso=>W.all.some(y=>y.iso===iso && payerKey(y.f.payer)===p && y.st!=="off" && y.st!=="pre")).pop() || W.days[W.days.length-1];
+  const card=(x, i)=>{ const end=x ? lastDay(x.p) : "", early=!!x && !x.rec && today<end;
+    const st=x ? (x.rec ? ["good", x.rec.sent ? "Emailed "+when(x.rec.sent) : "Created "+when(x.rec.made||x.rec.updated||Date.now())] : early ? ["prog", "In progress"] : ["attn", "Not created"]) : null;
     const ins=(x ? opsPayWhen(mon, [x.p], W.all) : []).concat(i===0 ? loose : []), cells=ins.concat(i===0 ? [payroll] : []);
     return '<section class="wk-iv"'+(x ? ' aria-label="'+esc(payerName(x.p)+" weekly invoice")+'"' : ' aria-label="Payments"')+'>'
-      +(x ? '<div class="wk-ivt"><div class="wk-ivw"><h3>'+esc(payerName(x.p))+' weekly invoice <em class="'+st[0]+'">'+esc(st[1])+'</em></h3><p>'+esc(plural(x.iv.routes, "route")+" · "+usd(x.iv.total)+" billed")+'</p></div>'
-        +'<button type="button" class="btn'+(x.rec ? "" : " primary")+' wv-ivb" data-act="ops-invoice" data-v="'+esc(x.p)+'" data-w="'+mon+'">'+(x.rec ? "Open invoice" : "Create invoice")+'</button></div>' : '')
+      +(x ? '<div class="wk-ivt"><div class="wk-ivw"><h3>'+esc(payerName(x.p))+' weekly invoice <em class="'+st[0]+'">'+esc(st[1])+'</em></h3><p>'+esc(plural(x.iv.routes, "route")+" · "+usd(x.iv.total)+" billed"+(early ? " so far" : ""))+'</p></div>'
+        +(early ? '<span class="wk-ivr">'+ic("calendar")+esc("Ready "+fmtDay(end, {weekday:"short", month:"short", day:"numeric"}))+'</span>'
+          : '<button type="button" class="btn'+(x.rec ? "" : " primary")+' wv-ivb" data-act="ops-invoice" data-v="'+esc(x.p)+'" data-w="'+mon+'">'+(x.rec ? "Open invoice" : "Create invoice")+'</button>')+'</div>' : '')
       +(cells.length ? '<div class="wv-pays">'+cells.map(wvPayCell).join("")+'</div>' : '')+'</section>'; };
   h+=(invs.length ? invs.map(card).join("") : card(null, 0));
   /* the drivers: the search stays while typing (only the table under it is drawn again) */
