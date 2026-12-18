@@ -1796,6 +1796,9 @@ button.zp-l{font:inherit;cursor:pointer}
 .rx-dage small.bad{color:var(--danger);font-weight:600}
 .rx-da{text-align:right;font-variant-numeric:tabular-nums}
 .rx-dage{font-size:14px}
+/* (2026-12-18) Paid back, beside each open dispute; under it on a phone */
+.rx-pb{flex:0 0 auto;margin-right:8px}
+@media (max-width:760px){ .rx-dr{flex-wrap:wrap} .rx-do{flex-basis:calc(100% - 48px)} .rx-pb{margin:-2px 0 10px 42px} }
 .rx-ver{padding:14px 0 6px;border-top:1px solid var(--border-soft);margin-top:14px}
 .rx-vh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
 .rx-vh h3{margin:0;font:700 17px/1.35 var(--sans);color:var(--text)}
@@ -5253,6 +5256,14 @@ html .tx-i > svg.i{color:inherit}
   "use strict";
   var log = [
   {
+    "version": "1.85.2",
+    "date": "2026-12-18",
+    "notes": [
+      "Settlements: money that comes back on an escrow dispute now comes off the escrow they hold, on the Escrow page and in Financials, and is counted once in your cash.",
+      "Settlements › Disputes: Paid back records what's still owed as paid to you today and in the bank, in one tap with Undo. Part of it, or another way, opens a simpler window."
+    ]
+  },
+  {
     "version": "1.85.1",
     "date": "2026-12-18",
     "notes": [
@@ -6543,7 +6554,7 @@ html .tx-i > svg.i{color:inherit}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.85.1", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.85.2", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -14501,7 +14512,9 @@ function boSince(b){
   const inHand=(a, d)=>S.money.some(e=>e.kind==="in" && Math.abs(num(e.amount)-a)<0.005 && parseISO(e.date) && Math.abs(dayDiff(e.date, d))<=7);
   const onSt=(x, t0)=>S.settlements.some(z=>payerKey(z.payer)===payerKey(x.payer) && rcC(z.escrow)<0 && Math.abs(rcC(z.escrow)+t0.amt)<=1 && parseISO(z.mon) && Math.abs(dayDiff(z.mon, t0.date))<=28);
   S.recoveries.forEach(r=>{ if(r.kind==="cash" && parseISO(r.verified) && hit(r.verified, r.at)){ const a=Math.round(r.amt||0)/100; if(a>0 && !inHand(a, r.verified)) o.in+=a; } });
-  S.escrows.forEach(x=>(x.txns||[]).forEach(t0=>{ if(t0.t==="refund" && parseISO(t0.date) && hit(t0.date, t0.at) && !onSt(x, t0)){ const a=Math.round(t0.amt||0)/100; if(a>0 && !inHand(a, t0.date)) o.in+=a; } }));
+  /* (2026-12-18) and a truck's refund that's the same money as an escrow dispute's money back seen in the bank is that one's, counted just above */
+  const onDp=(x, t0)=>S.recoveries.some(r=>r.kind==="cash" && parseISO(r.verified) && Math.abs(Math.round(r.amt||0)-Math.round(t0.amt||0))<=1 && Math.abs(dayDiff(r.verified, t0.date))<=7 && (S.disputes.find(d=>d.id===r.dispute)||{}).cat==="escrow" && payerKey((S.disputes.find(d=>d.id===r.dispute)||{}).payer)===payerKey(x.payer));
+  S.escrows.forEach(x=>(x.txns||[]).forEach(t0=>{ if(t0.t==="refund" && parseISO(t0.date) && hit(t0.date, t0.at) && !onSt(x, t0) && !onDp(x, t0)){ const a=Math.round(t0.amt||0)/100; if(a>0 && !inHand(a, t0.date)) o.in+=a; } }));
   S.money.forEach(e=>{
     /* (1.45) money put in by hand that's the bank's line (in the balance, or counted above) or a deposit said seen is counted once */
     if(e.kind==="in"){ if(!P.handLine.has(e) && !P.handProof.has(e) && hit(e.date, e.created, e)) o.in+=num(e.amount); return; }
@@ -26358,6 +26371,12 @@ function esLog(a, text){ a.log=(Array.isArray(a.log) ? a.log : []).concat([{at:D
 const ES_FLAG={twice:"taken twice in one week", cap:"taken after the truck’s escrow was full", off:"taken for a truck that was returned", over:"more than the trucks call for"};
 /* a company's escrow worked through week by week: each statement's split and what the trucks called for, each truck's money, and what's
    wrong with it (twice in a week, after a truck was full, after it was returned, or more than they call for) */
+/* money back on a company's escrow disputes, up to today: each {r: the money back, d: its dispute} */
+function esDpBack(pk){
+  const t=todayISO(), byId=new Map(S.disputes.map(d=>[d.id, d]));
+  return S.recoveries.filter(r=>(r.kind==="cash" || r.kind==="credit") && Math.round(r.amt||0)>0 && parseISO(r.at) && r.at<=t).map(r=>({r:r, d:byId.get(r.dispute)}))
+    .filter(o=>o.d && o.d.cat==="escrow" && payerKey(o.d.payer)===pk);
+}
 function esLedger(pk){
   if(!MNC) MNC=new Map(); const ck="esl|"+pk; if(MNC.has(ck)) return MNC.get(ck);
   const as=esOf(pk), A=new Map(as.map(a=>[a.id, {a:a, paid:0, adj:0, back:0, wk:new Map(), hist:[]}])), bal=o=>o.paid+o.adj-o.back;
@@ -26385,8 +26404,14 @@ function esLedger(pk){
   upTo("9999-12-31");
   const today=todayISO(), accts=as.map(a=>{ const o=A.get(a.id), b=bal(o); return {a:a, paid:o.paid, adj:o.adj, back:o.back, bal:b, left:a.cap>0 ? Math.max(0, a.cap-b) : 0, full:a.cap>0 && b>=a.cap,
     on:!parseISO(a.off) || a.off>=today, owed:parseISO(a.off) && a.off<today && b>0 ? b : 0, hist:o.hist}; });
-  const R={pk:pk, rows:rows, accts:accts, held:sts.reduce((n, x)=>n+rcC(x.escrow), 0)+accts.reduce((n, o)=>n+o.adj-o.back, 0), un:rows.reduce((n, r)=>n+Math.max(0, r.un), 0),
-    back:rows.reduce((n, r)=>n+Math.max(0, -r.un), 0), owed:accts.reduce((n, o)=>n+o.owed, 0), flags:[].concat(...rows.map(r=>r.fl.map(f=>Object.assign({x:r.x}, f))))};
+  /* (2026-12-18, the owner: escrow refunded through its dispute still showed as held) money back on the company's escrow disputes (paid to you,
+     or on a later statement) comes off what it holds, on its day; the same money put in on a truck as a refund, or printed on a statement as
+     escrow given back, isn't taken off twice. It isn't split by truck */
+  const dpb=esDpBack(pk).filter(o=>{ const a=Math.round(o.r.amt||0);
+    return !sts.some(z=>rcC(z.escrow)<0 && Math.abs(rcC(z.escrow)+a)<=1 && parseISO(z.mon) && Math.abs(dayDiff(z.mon, o.r.at))<=28) && !tx.some(t=>t.t.t==="refund" && Math.abs(Math.round(t.t.amt||0)-a)<=1 && parseISO(t.t.date) && Math.abs(dayDiff(t.t.date, o.r.at))<=28); });
+  const dpBack=dpb.reduce((n, o)=>n+Math.round(o.r.amt||0), 0);
+  const R={pk:pk, rows:rows, accts:accts, held:sts.reduce((n, x)=>n+rcC(x.escrow), 0)+accts.reduce((n, o)=>n+o.adj-o.back, 0)-dpBack, un:rows.reduce((n, r)=>n+Math.max(0, r.un), 0),
+    back:rows.reduce((n, r)=>n+Math.max(0, -r.un), 0), owed:accts.reduce((n, o)=>n+o.owed, 0), flags:[].concat(...rows.map(r=>r.fl.map(f=>Object.assign({x:r.x}, f)))), dpBack:dpBack, dpb:dpb};
   MNC.set(ck, R); return R;
 }
 /* what the trucks call for in a week: as it was worked out for the statement of that week, else each truck still being filled */
@@ -26864,7 +26889,8 @@ function vRxDispute(d){
     +mnFld("rxNext", "Next follow-up", '<input id="rxNext" type="date" class="inp" data-rx-dfield="next" data-v="'+esc(d.id)+'" value="'+esc(d.next)+'">', L.late ? '<b class="bad">Overdue</b>' : '')+'</div>';
   h+='<p class="fo-x">'+esc(["Found "+rcDay(created), d.sub ? "sent "+rcDay(d.sub) : "not sent yet", d.last ? "last heard "+rcDay(d.last) : "", plural(L.age, "day")+" old", d.closed ? "closed "+rcDay(d.closed.on)+(d.closed.why ? ": “"+d.closed.why+"”" : "") : ""].filter(Boolean).join(" · "))+'</p>';
   const ab=(act, icn, label, extra)=>'<button type="button" class="btn sm" data-act="'+act+'" data-v="'+esc(d.id)+'"'+(extra||"")+'>'+ic(icn)+label+'</button>';
-  h+='<div class="rx-acts">'+(d.closed ? ab("rx-dopen", "undo", "Reopen it") : ab("rx-mail", "mail", d.sub ? "Write a follow-up" : "Write the email", ' data-m="d"')+ab("rx-dst", "flag", "Change its status")+ab("rx-drec", "dollar", "Money back")+ab("rx-dclose", "xCircle", "Close it"))
+  h+='<div class="rx-acts">'+(d.closed ? ab("rx-dopen", "undo", "Reopen it") : (dpPaidOn(d) ? '<button type="button" class="btn sm primary" data-act="rx-dpaid" data-v="'+esc(d.id)+'" aria-label="'+esc("Paid back: "+rcM(dpNeed(d))+", in the bank today")+'">'+ic("check")+'Paid back</button>'+ab("rx-drec", "dollar", "Part of it, or another way") : ab("rx-drec", "dollar", "Money back"))
+    +ab("rx-mail", "mail", d.sub ? "Write a follow-up" : "Write the email", ' data-m="d"')+ab("rx-dst", "flag", "Change its status")+ab("rx-dclose", "xCircle", "Close it"))
     +ab("rx-dnote", "note", "Add a note")+ab("rx-dev", "upload", "Add evidence")+ab("rx-pack", "download", "Save the evidence", ' data-m="d"')+'</div>';
   h+='<h3 class="rx-h3">What it’s about</h3><p class="rx-p">'+esc(d.calc || "–")+'</p>'+(d.rule ? '<p class="rx-p"><b>Rule used.</b> '+esc(d.rule)+'</p>' : '')
     +((d.refs||[]).length ? '<p class="rx-p"><b>On the statement.</b> '+esc(d.refs.map(t=>"“"+t+"”").join("; "))+'</p>' : '')+((d.rel||[]).length ? '<p class="rx-p"><b>Who and what.</b> '+rcRelHtml(d.rel)+'</p>' : '');
@@ -26898,7 +26924,8 @@ function vRxDlRows(){
     return '<div class="rx-dr'+(L.late ? " late" : "")+'" role="listitem"><label class="rx-ckl"><input type="checkbox" class="rx-ck" data-rx-pick="'+esc(d.id)+'" aria-label="'+esc("Pick dispute "+d.ref)+'"'+(on ? " checked" : "")+'></label>'
       +'<button type="button" class="rx-do" data-act="rx-dp" data-v="'+esc(d.id)+'"><span class="rx-dn"><b>'+esc(d.ref)+'</b> '+esc(d.what)+'<small>'+esc((pk==="*" ? payerName(payerKey(d.payer))+", " : "")+(d.sno ? "statement "+d.sno+", " : "")+"week ending "+rcD(d.weekEnd)+(d.group ? ", asked together with "+plural(S.disputes.filter(x=>x.group===d.group).length-1, "other") : ""))+'</small></span>'
       +'<span class="rx-dst">'+dpChip(L.st)+'</span><span class="rx-da"><b>'+esc(rcM(L.left))+'</b><small>'+esc(L.left<d.amt ? "still owed of "+rcM(d.amt) : "still owed")+'</small></span>'
-      +'<span class="rx-dage">'+esc(plural(L.age, "day"))+'<small'+(L.late ? ' class="bad"' : '')+'>'+esc(!L.open ? (d.closed ? "Closed" : "Paid back") : L.late ? "Follow-up overdue since "+rcD(d.next) : d.next ? "Follow up "+rcD(d.next) : "No follow-up set")+'</small></span></button></div>'; }).join("");
+      +'<span class="rx-dage">'+esc(plural(L.age, "day"))+'<small'+(L.late ? ' class="bad"' : '')+'>'+esc(!L.open ? (d.closed ? "Closed" : "Paid back") : L.late ? "Follow-up overdue since "+rcD(d.next) : d.next ? "Follow up "+rcD(d.next) : "No follow-up set")+'</small></span></button>'
+      +(dpPaidOn(d) ? '<button type="button" class="btn sm rx-pb" data-act="rx-dpaid" data-v="'+esc(d.id)+'" aria-label="'+esc(d.ref+": paid back, "+rcM(dpNeed(d))+", in the bank today")+'">'+ic("check")+'Paid back</button>' : '')+'</div>'; }).join("");
 }
 function rxSelActs(){
   const ids=[...RC_SEL].filter(id=>S.disputes.some(d=>d.id===id)); RC_SEL=new Set(ids);
@@ -26948,9 +26975,10 @@ function vRxEscrow(){
   let h='<section class="fo rx-esc" aria-labelledby="rxET"><div class="fo-h"><h2 id="rxET">'+esc(name ? name+"’s escrow, truck by truck" : "Escrow, truck by truck")+'</h2></div>'
     +'<p class="fo-x rx-sub">Escrow is your money the company holds back. It isn’t a cost: it comes back when a truck is returned. Each truck keeps its own, so a truck that takes another’s place never takes over its money.</p>';
   if(!pk) return h+'<div class="rx-acts">'+add+'</div></section>';
-  const tot=stmts(pk).reduce((n, x)=>n+rcC(x.escrow), 0);
-  if(!as.length) return h+'<p class="rx-sum">'+esc(tot ? name+"’s statements held "+rcM(tot)+" in escrow in all. Put in each truck’s escrow, what it has to hold and how much a week, and every statement is checked against it." : "No escrow on "+name+"’s statements yet. Put in each truck’s escrow, and every statement is checked against it.")+'</p><div class="rx-acts">'+add+'</div></section>';
-  const L=esLedger(pk), say=[name+" holds "+rcM(L.held)+" of your money in escrow."];
+  const tot=stmts(pk).reduce((n, x)=>n+rcC(x.escrow), 0), L=esLedger(pk), refs=niceList([...new Set(L.dpb.map(o=>o.d.ref))]), dpSaid=L.dpBack>1 ? rcM(L.dpBack)+" came back on "+(L.dpb.length>1 ? "disputes " : "dispute ")+refs : "";
+  if(!as.length) return h+'<p class="rx-sum">'+esc(tot ? name+"’s statements held "+rcM(tot)+" in escrow in all."+(dpSaid ? " "+dpSaid+", so "+name+" holds "+rcM(Math.max(0, L.held))+"." : "")+" Put in each truck’s escrow, what it has to hold and how much a week, and every statement is checked against it." : "No escrow on "+name+"’s statements yet. Put in each truck’s escrow, and every statement is checked against it.")+'</p><div class="rx-acts">'+add+'</div></section>';
+  const say=[name+" holds "+rcM(Math.max(0, L.held))+" of your money in escrow."];
+  if(dpSaid) say.push(dpSaid+" and isn’t split by truck.");
   if(L.owed>1) say.push(rcM(L.owed)+" of it is to come back for trucks that were returned.");
   if(L.un>1) say.push(rcM(L.un)+" on statements isn’t split by truck yet, so the trucks’ balances below don’t count it.");
   if(L.back>1) say.push(rcM(L.back)+" came back on statements and isn’t split by truck yet.");
@@ -27420,19 +27448,27 @@ function rxRecDialog(d){
   const pk=payerKey(d.payer), need=dpNeed(d), mine=new Set(S.recoveries.filter(r=>r.dispute===d.id).map(r=>r.st+"|"+r.line)), sug=rcSug(d), lines=rcCands(pk).filter(l=>rcLeft(l)>0 && !mine.has(l.x.id+"|"+l.key) && l.x.mon>=d.mon && rcUnitKeyOf(l.x)!==d.unit);
   const order=[...sug.map(z=>z.l), ...lines.filter(l=>!sug.some(z=>z.l===l))], opt=l=>(l.x.no ? "Statement "+l.x.no : capFirst(stFor(l.x)))+": “"+(l.text.length>60 ? l.text.slice(0, 57)+"…" : l.text)+"”, "+rcM(l.a)+(rcLeft(l)<l.a ? ", "+rcM(rcLeft(l))+" of it not tied yet" : "");
   dialog({title:"Money back on "+d.ref, ok:"Save", body:'<p>'+esc(rcM(need)+" still to be put right.")+'</p>'
-    +mnFld("rxRk", "How it came back", '<select id="rxRk" name="k" class="inp">'+(order.length ? '<option value="credit">A correction on a later statement</option>' : '')+'<option value="cash">Money paid apart from a statement</option><option value="noncash">Settled another way, with no money</option></select>')
+    +mnFld("rxRk", "How it came back", '<select id="rxRk" name="k" class="inp">'+(order.length ? '<option value="credit">On a later statement</option>' : '')+'<option value="cash"'+(order.length ? '' : ' selected')+'>Paid to you, not on a statement</option><option value="noncash">Settled with no money</option></select>')
     +(order.length ? '<div id="rxRcW">'+mnFld("rxRl", "The correction", '<select id="rxRl" name="l" class="inp">'+order.map((l, i)=>'<option value="'+i+'">'+esc(opt(l))+'</option>').join("")+'</select>', "A correction can be split between disputes: what’s tied never comes to more than the correction.")+'</div>' : '')
     +'<div class="rx-f2">'+mnFld("rxRa", "How much", '<input id="rxRa" name="a" class="inp" inputmode="decimal" autocomplete="off" value="'+esc(((order.length ? Math.min(rcLeft(order[0]), need) : need)/100).toFixed(2))+'">')
     +mnFld("rxRd", "The day", '<input id="rxRd" name="d" type="date" class="inp" value="'+esc(todayISO())+'">')+'</div>'
-    +'<label class="ck-line" id="rxRvW" hidden><input type="checkbox" class="sw" role="switch" name="v"> I saw it in the bank</label>'
-    +mnFld("rxRw", "What happened", '<textarea id="rxRw" name="w" class="inp" rows="2"></textarea>', "Needed when it was settled with no money: say how."),
-    init:f=>{ const k=f.elements.k, sync=()=>{ const w=$("#rxRcW"); if(w) w.hidden=k.value!=="credit"; $("#rxRvW").hidden=k.value!=="cash"; if(k.value==="credit" && f.elements.l) f.elements.a.value=(Math.min(rcLeft(order[+f.elements.l.value]), need)/100).toFixed(2); };
+    +'<label class="ck-line" id="rxRvW" hidden><input type="checkbox" class="sw" role="switch" name="v" checked> It’s in the bank</label>'
+    +'<div id="rxRwW" hidden>'+mnFld("rxRw", "How it was settled", '<textarea id="rxRw" name="w" class="inp" rows="2"></textarea>')+'</div>',
+    init:f=>{ const k=f.elements.k, sync=()=>{ const w=$("#rxRcW"); if(w) w.hidden=k.value!=="credit"; $("#rxRvW").hidden=k.value!=="cash"; $("#rxRwW").hidden=k.value!=="noncash"; if(k.value==="credit" && f.elements.l) f.elements.a.value=(Math.min(rcLeft(order[+f.elements.l.value]), need)/100).toFixed(2); };
       k.addEventListener("change", sync); if(f.elements.l) f.elements.l.addEventListener("change", sync); sync(); },
     onOk:f=>{
       const kind=f.elements.k.value, r=dpRecSave(d, kind, f.elements.a.value.trim(), f.elements.d.value, f.elements.w.value.trim(), kind==="cash" && f.elements.v.checked, kind==="credit" ? order[+f.elements.l.value] || null : null);
       if(r.err) return r.err;
       return ()=>toast("Saved. "+rcM(dpLive(d).left)+" still owed.", {undo:()=>restore(r.before)});
     }});
+}
+/* (2026-12-18, the owner: the dispute steps for money back were "abhorrent and not user friendly") one tap: what's still owed came back today,
+   paid to you and in the bank, with Undo; some of it, or another way, is the window */
+function dpPaidOn(d){ const L=dpLive(d); return L.open && dpNeed(d)>0; }
+function dpPaid(d){
+  if(!d || !dpPaidOn(d)) return; const a=dpNeed(d), r=dpRecSave(d, "cash", (a/100).toFixed(2), todayISO(), "", true, null);
+  if(r.err){ toast(r.err); return; }
+  toast(d.ref+": "+rcM(a)+" paid back, in the bank today", {undo:()=>restore(r.before)});
 }
 /* money back on a dispute: a correction on a later statement (l), money paid apart (seen in the bank or not), or settled another way. From its
    window, or an Ops Assistant card (2026-12-14). {before}, or {err} */
@@ -27755,6 +27791,7 @@ function rxAct(a, el, v){
     case "rx-pack": { if(d0.m==="d"){ const d=D(); if(d) rxPackSave({d:d}); break; } const U=rcUnitByKey(String(v||"").replace(/^u\|/, "")); if(U) rxPackSave({U:U}); break; }
     case "rx-dst": { const d=D(); if(d) rxStatusDialog(d); break; }
     case "rx-drec": { const d=D(); if(d) rxRecDialog(d); break; }
+    case "rx-dpaid": { const d=D(); if(d) dpPaid(d); break; }
     case "rx-dnote": { const d=D(); if(d) rxNoteDialog(d); break; }
     case "rx-dev": { const d=D(); if(d) rxEvidencePick(d); break; }
     case "rx-evdel": rxEvDel(v, d0.e); break;
