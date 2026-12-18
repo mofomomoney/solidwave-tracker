@@ -5254,6 +5254,13 @@ html .tx-i > svg.i{color:inherit}
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
   {
+    "version": "1.85.4",
+    "date": "2026-12-18",
+    "notes": [
+      "Settlements › Escrow: Set up from your statements fills in each truck that ran for the company (from its first day, at one amount a week) and splits every statement by the trucks that ran that week, in one window with Undo."
+    ]
+  },
+  {
     "version": "1.85.3",
     "date": "2026-12-18",
     "notes": [
@@ -27045,7 +27052,8 @@ function vRxRow(U, r, solo){
   /* (1.40) a correction split between disputes; a statement's escrow split by truck */
   if(r.split && r.sid && !U.draft) acts.push('<button type="button" class="btn sm" data-act="rx-split" data-s="'+esc(r.sid)+'" data-l="'+esc(r.line)+'">'+ic("steps")+(r.tied ? 'Change how it’s split between disputes' : 'Split it between disputes')+'</button>');
   if(r.k==="escrow" && !U.draft){ if(esOf(U.pk).length) U.list.filter(x=>x.id && rcC(x.escrow)).forEach(x=>acts.push('<button type="button" class="btn sm" data-act="rx-essplit" data-v="'+esc(x.id)+'">'+ic("steps")+(x.esc && Object.keys(x.esc).length ? "Change how it’s split by truck" : "Split it by truck")+(U.list.length>1 && x.no ? " ("+esc(x.no)+")" : "")+'</button>'));
-    else acts.push('<button type="button" class="btn sm" data-act="rx-goto" data-v="esc">'+ic("truck")+'Put in each truck’s escrow</button>'); }
+    else acts.push('<button type="button" class="btn sm" data-act="rx-goto" data-v="esc">'+ic("truck")+'Put in each truck’s escrow</button>');
+    if(rcC(U.st.escrow)>0 && (!esOf(U.pk).length || (r.lim||[]).length)) acts.unshift('<button type="button" class="btn sm primary" data-act="rx-esauto" data-v="'+esc(U.pk)+'">'+ic("steps")+'Set up from your statements</button>'); }
   if(r.k==="bank" && r.st!=="match"){ const x=U.list.find(y=>!rcBank().bySt.has(y.id)); if(x) acts.push('<button type="button" class="btn sm" data-act="rx-proof" data-v="'+esc(x.id)+'">'+ic("checkCircle")+(rcProof(x.id) ? "Change what you saw" : "I saw it in the bank")+'</button>'); }
   if(dp) acts.push('<button type="button" class="btn sm" data-act="rx-dp" data-v="'+esc(dp.id)+'">'+ic("flag")+esc("Dispute "+dp.ref)+'</button>');
   else if(r.v>1 && ["diff","maybe"].indexOf(r.st)>=0 && r.side!=="bank") acts.push('<button type="button" class="btn sm" data-act="rx-dpnew" data-u="'+u+'" data-k="'+k+'">'+ic("flag")+'Open a dispute</button>');
@@ -27205,7 +27213,9 @@ function esState(o){ const a=o.a, t=todayISO();
   return o.full ? ["ok","checkCircle","Full"] : a.wk>0 ? ["info","info","Being filled"] : ["dim","info","Nothing taken a week"]; }
 function esChip(o){ const m=esState(o); return '<span class="rx-s '+m[0]+'">'+ic(m[1])+'<span>'+esc(m[2])+'</span></span>'; }
 function vRxEscrow(){
-  const pk=rxPk()==="*" ? stPayer() : rxPk(), name=pk ? payerName(pk) : "", as=pk ? esOf(pk) : [], add='<button type="button" class="btn sm" data-act="rx-esadd" data-v="'+esc(pk)+'">'+ic("plus")+'Add a truck’s escrow</button>';
+  const pk=rxPk()==="*" ? stPayer() : rxPk(), name=pk ? payerName(pk) : "", as=pk ? esOf(pk) : [];
+  /* (2026-12-18) set up from the statements first, when a statement took escrow */
+  const add=(pk && stmts(pk).some(x=>rcC(x.escrow)>0) ? '<button type="button" class="btn sm primary" data-act="rx-esauto" data-v="'+esc(pk)+'">'+ic("steps")+'Set up from your statements</button>' : '')+'<button type="button" class="btn sm" data-act="rx-esadd" data-v="'+esc(pk)+'">'+ic("plus")+'Add a truck’s escrow</button>';
   let h='<section class="fo rx-esc" aria-labelledby="rxET"><div class="fo-h"><h2 id="rxET">'+esc(name ? name+"’s escrow, truck by truck" : "Escrow, truck by truck")+'</h2></div>'
     +'<p class="fo-x rx-sub">Escrow is your money the company holds back. It isn’t a cost: it comes back when a truck is returned. Each truck keeps its own, so a truck that takes another’s place never takes over its money.</p>';
   if(!pk) return h+'<div class="rx-acts">'+add+'</div></section>';
@@ -27256,6 +27266,75 @@ function vRxEsAcct(o){
   return h+'</details>';
 }
 const ES_MONEY=/^\$?\s*\d[\d,]*(\.\d{0,2})?$/;
+/* ---------- (2026-12-18, the owner: "There's gotta be an easier way to add escrow from backdated statements lord have mercy") escrow set up
+   from the statements in one window: the trucks in Fleet that ran a route for the company each week a statement took escrow (Operations), each
+   from the first day it ran; one amount a week and what each holds; every statement split by the trucks that ran that week, the week's amount
+   each, up to what it kept. A split you made stays as you made it; a truck already put in keeps what's in it (it starts earlier when it ran
+   earlier). What's more than the trucks call for is left not split, and the statement's check says so ---------- */
+/* the trucks that ran a route for the company in a statement's week, each with its first day: {ran: Map(truck id → day), none: days run with no truck in Fleet} */
+function esAutoRan(pk, x){
+  const out=new Map(), end=addDays(x.mon, 6); let none=0;
+  ledger(x.mon).rows.forEach(r=>{ if(payerKey(r.f.payer)!==pk) return; const tk=r.f.truck && byId("truck", r.f.truck);
+    Object.keys(r.days).forEach(iso=>{ if(iso<x.mon || iso>end || !(tripsOf(runDay(r.f.route, iso)||{})>0)) return; if(!tk){ none++; return; } const was=out.get(tk.id); if(!was || iso<was) out.set(tk.id, iso); }); });
+  return {ran:out, none:none};
+}
+/* what a truck's escrow is a week: a truck's already put in, the contract's rule, else what the statements took a truck most often */
+function esAutoRate(pk, rows){
+  const a0=esOf(pk).find(a=>a.wk>0); if(a0) return a0.wk;
+  const R=rcRule(pk, todayISO(), "escrow", ""); if(R && R.r.per==="truck" && num(R.r.amt)>0) return rcC(R.r.amt);
+  const c=new Map(); rows.forEach(r=>{ const n=esAutoRan(pk, r.x).ran.size; if(n>0 && r.taken>0 && r.taken%n===0) c.set(r.taken/n, (c.get(r.taken/n)||0)+1); });
+  const top=[...c.entries()].sort((p, q)=>q[1]-p[1] || p[0]-q[0])[0]; return top ? top[0] : 0;
+}
+function esAutoPlan(pk, rate){
+  const L=esLedger(pk), as=esOf(pk), acctOf=id=>as.find(a=>a.truckId===id), tks=new Map(), sts=[];
+  L.rows.filter(r=>r.taken>0 && !r.x.grp).forEach(r=>{ const R=esAutoRan(pk, r.x); R.ran.forEach((d, id)=>{ const t=tks.get(id); if(!t) tks.set(id, {id:id, first:d, n:1}); else { t.n++; if(d<t.first) t.first=d; } }); sts.push({r:r, ran:R.ran, none:R.none}); });
+  const trucks=[...tks.values()].map(t=>Object.assign(t, {a:acctOf(t.id)})).sort((p, q)=>p.first.localeCompare(q.first) || natural(title("truck", byId("truck", p.id)), title("truck", byId("truck", q.id))));
+  const splits=sts.map(o=>{ const x=o.r.x, was=x.esc && typeof x.esc==="object" ? x.esc : {}, want={}; let sum=0;
+    Object.keys(was).forEach(id=>{ if(as.some(a=>a.id===id) && Math.round(was[id]||0)>0){ want[id]=Math.round(was[id]); sum+=want[id]; } });
+    [...o.ran.keys()].forEach(tk=>{ const a=acctOf(tk), k=a ? a.id : "new:"+tk; if(want[k]!=null) return; const v=Math.max(0, Math.min(rate, o.r.amt-sum)); if(v>0){ want[k]=v; sum+=v; } });
+    return {x:x, r:o.r, ran:o.ran, none:o.none, want:want, sum:sum, over:Math.max(0, o.r.amt-sum), changed:Object.keys(want).some(k=>Math.round(was[k]||0)!==want[k])}; });
+  return {trucks:trucks, splits:splits, over:splits.reduce((n, z)=>n+z.over, 0)};
+}
+function esAutoHtml(pk, rate){
+  if(!(rate>0)) return '<p class="fhelp">'+esc("Type what’s taken a week for a truck to see each statement split.")+'</p>';
+  const P=esAutoPlan(pk, rate), tn=id=>"Truck "+title("truck", byId("truck", id)), an=k=>{ const a=S.escrows.find(y=>y.id===k); return a ? esName(a) : tn(k.replace(/^new:/, "")); };
+  if(!P.trucks.length) return '<p class="fhelp">'+esc("No truck in Fleet ran a route for "+payerName(pk)+" in the weeks its statements took escrow. Put the trucks on the drivers’ routes first, or add each truck’s escrow by hand.")+'</p>';
+  return '<h3 class="rx-h3">The trucks</h3><ul class="rx-hl">'+P.trucks.map(t=>'<li><span>'+esc(tn(t.id))+'<small>'+esc(["From "+rcD(t.first), "ran "+plural(t.n, "week"), t.a ? (parseISO(t.a.on) && t.a.on>t.first ? "put in already from "+rcD(t.a.on)+": it starts "+rcD(t.first)+" now" : "put in already") : "new"].join(" · "))+'</small></span><b>'+esc(rcM(t.a && t.a.wk>0 ? t.a.wk : rate)+" a week")+'</b></li>').join("")+'</ul>'
+    +'<h3 class="rx-h3">Each statement</h3><ul class="rx-hl">'+P.splits.map(z=>{ const ks=Object.keys(z.want);
+      return '<li><span>'+esc((z.x.no ? "Statement "+z.x.no : capFirst(stFor(z.x)))+", "+stFor(z.x)+(z.r.back>0 ? " ("+rcM(z.r.taken)+" taken, "+rcM(z.r.back)+" came back)" : ""))+'<small>'+esc((ks.length ? niceList(ks.map(k=>an(k)+" "+rcM(z.want[k]))) : "No truck ran that week")+(z.none ? " · "+plural(z.none, "day")+" ran with no truck in Fleet" : ""))
+        +(z.over>0 ? ' · <b class="bad">'+esc(rcM(z.over)+" more than the trucks call for")+'</b>' : '')+'</small></span><b>'+esc(rcM(z.r.amt))+'</b></li>'; }).join("")+'</ul>'
+    +(P.over>0 ? '<p class="rx-p">'+esc(rcM(P.over)+" more was taken than the trucks call for. It stays not split, and each statement’s check says so: dispute it from there.")+'</p>' : '');
+}
+function esAutoDialog(pk){
+  if(offInTutorial()) return;
+  const name=payerName(pk), L=esLedger(pk), rows=L.rows.filter(r=>r.taken>0 && !r.x.grp); if(!rows.length){ toast("No escrow on "+name+"’s statements yet."); return; }
+  const as=esOf(pk), cap0=(as.find(a=>a.cap>0)||{}).cap || (()=>{ const R=rcRule(pk, todayISO(), "escrow", ""); return R && num(R.r.max)>0 ? rcC(R.r.max) : 0; })(), rate0=esAutoRate(pk, rows);
+  dialog({title:"Set up escrow from your statements", ok:"Set it up", wide:true, kind:"es-auto",
+    body:'<p class="fhelp">'+esc("From your routes: the trucks that ran for "+name+" each week a statement took escrow, and each statement split by those trucks. A split you made stays as you made it.")+'</p>'
+      +'<div class="rx-f2">'+mnFld("esAw", "Taken a week, a truck", '<span class="money"><input id="esAw" name="wk" class="inp" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+(rate0 ? (rate0/100).toFixed(2) : "")+'"></span>')
+      +mnFld("esAc", "What each truck has to hold", '<span class="money"><input id="esAc" name="cap" class="inp" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+(cap0 ? (cap0/100).toFixed(2) : "")+'"></span>', "Leave it empty if there’s no most.")+'</div>'
+      +'<div id="esAp" class="es-ap" aria-live="polite"></div>',
+    first:"#esAw",
+    init:f=>{ const draw=()=>{ const v=f.elements.wk.value.trim(); $("#esAp").innerHTML=esAutoHtml(pk, ES_MONEY.test(v) ? rcC(v) : 0); }; f.elements.wk.addEventListener("input", draw); draw(); },
+    onOk:f=>{
+      const wv=f.elements.wk.value.trim(), cv=f.elements.cap.value.trim();
+      if(!ES_MONEY.test(wv) || !(rcC(wv)>0)) return "Type what’s taken a week for a truck, like 150.00.";
+      if(cv && !ES_MONEY.test(cv)) return "Type what each truck has to hold, like 5000.00, or leave it empty.";
+      const rate=rcC(wv), cap=cv ? rcC(cv) : 0, P=esAutoPlan(pk, rate);
+      if(!P.trucks.length) return "No truck in Fleet ran a route for "+name+" in those weeks: put the trucks on the drivers’ routes first.";
+      const before=snap(), now=Date.now(), map=new Map();
+      P.trucks.forEach(t=>{ let a=t.a;
+        if(!a){ a={id:uid("es-"), payer:name, truckId:t.id, unit:"", cap:cap, wk:rate, on:t.first, off:"", replaces:"", note:"", txns:[], log:[], created:now}; S.escrows.push(a); esLog(a, "Put in from the statements: "+rcM(rate)+" a week"+(cap ? ", holds "+rcM(cap) : "")+", from "+rcD(t.first)+"."); }
+        else { const ch=[]; if(!(a.wk>0)){ a.wk=rate; ch.push(rcM(rate)+" a week"); } if(!(a.cap>0) && cap){ a.cap=cap; ch.push("holds "+rcM(cap)); }
+          if(!parseISO(a.on) || a.on>t.first){ ch.push("from "+rcD(t.first)+(parseISO(a.on) ? " (was "+rcD(a.on)+")" : "")); a.on=t.first; } if(ch.length) esLog(a, "Set up from the statements: "+ch.join(", ")+"."); }
+        map.set("new:"+t.id, a.id); });
+      let n=0; P.splits.forEach(z=>{ if(!z.changed) return; const want={}; Object.keys(z.want).forEach(k=>{ const id=map.get(k) || k; if(z.want[k]>0) want[id]=z.want[k]; });
+        const x=z.x, text=niceList(Object.keys(want).map(id=>esName(S.escrows.find(a=>a.id===id))+" "+rcM(want[id])))+(z.over>0 ? ", "+rcM(z.over)+" not split" : "");
+        x.esc=want; x.escLog=(Array.isArray(x.escLog) ? x.escLog : []).concat([{at:now, by:rcWho(), text:text, why:"Set up from the statements"}]).slice(-30); touch(x); n++; });
+      MNC=null; save(); render();
+      return ()=>toast(plural(P.trucks.length, "truck")+" set up, "+plural(n, "statement")+" split."+(P.over>0 ? " "+rcM(P.over)+" more than the trucks call for: each statement’s check says so." : ""), {undo:()=>restore(before), long:true});
+    }});
+}
 /* a truck's escrow put in or changed: the truck, what it has to hold, a week of it, its first week, the day it was returned, the one it took
    the place of. A change needs a reason, kept in its history */
 function esAcctDialog(a, pk0){
@@ -27998,6 +28077,7 @@ function rxAct(a, el, v){
     case "rx-exp": u.xw=String(v||""); u.sid=u.did=""; lpClose(false); opsShow("settle"); window.scrollTo(0, 0); break;
     case "rx-exput": { const p=String(v||"").split("|"); if(p.length===2 && parseISO(p[1])) stmtDialog(null, {weekEnd:addDays(p[1], 5), company:payerName(p[0])}); break; }
     case "rx-esadd": esAcctDialog(null, v); break;
+    case "rx-esauto": esAutoDialog(v); break;
     case "rx-esedit": { const a=S.escrows.find(y=>y.id===v); if(a) esAcctDialog(a); break; }
     case "rx-esret": { const a=S.escrows.find(y=>y.id===v); if(!a) break; if(d0.m==="on") esBackOn(a); else esReturnDialog(a); break; }
     case "rx-esref": { const a=S.escrows.find(y=>y.id===v); if(a) esTxnDialog(a, "refund"); break; }
