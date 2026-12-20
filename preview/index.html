@@ -5202,11 +5202,292 @@ html .tx-i > svg.i{color:inherit}
 .cp-fold details[open] summary{margin-bottom:12px}
 .cp-fold .cp-tl{margin:0}
 .cp-dlg .cp-none{margin:0 0 8px;font-size:14px;color:var(--text-muted)}
+/* (2026-12-19) the invite (08), the applicant's paperwork (09) and one new photo (10), as the owner's design draws them: navy at the top,
+   white cards on the light page, one blue action at the bottom */
+.sw-dlg,.cp-dlg{--sw-navy:#0A1A33;--sw-bg:#F3F6FA;--sw-card:#FFFFFF;--sw-line:#DFE6F0;--sw-ink:#10213D;--sw-muted:#526681;--sw-on:#B9C9E3;--sw-blue:#1F5EF5;--sw-link:#1250D3;--sw-tint:#EAF1FF;
+  --sw-ok:#087854;--sw-ok-t:#E0F6EC;--sw-warn:#96500B;--sw-warn-t:#FFF1D7;--sw-av:#E7ECFF;--sw-av-ink:#3C51A6}
+:root[data-theme="night"] .sw-dlg,:root[data-theme="night"] .cp-dlg{--sw-navy:#050D1C;--sw-bg:var(--bg);--sw-card:var(--surface);--sw-line:var(--border-soft);--sw-ink:var(--text);--sw-muted:var(--text-muted);--sw-tint:var(--accent-soft);--sw-link:var(--accent-strong);--sw-ok:var(--green);--sw-ok-t:var(--green-soft);--sw-warn:var(--amber);--sw-warn-t:var(--amber-soft);--sw-av:var(--surface-2);--sw-av-ink:var(--text)}
+.dlg.sw-dlg{width:min(560px,100%);background:var(--sw-bg)}
+.sw-dlg .dlg-b{padding:0;gap:0;background:var(--sw-bg)}
+.sw-ic{display:block;flex:0 0 auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sw-hd{background:var(--sw-navy);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 19px 18px 18px}
+.sw-r1{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:22px}
+.sw-brand{display:flex;align-items:center;gap:9px;font:700 13px/1 var(--sans);color:#fff;white-space:nowrap}
+.sw-wave{display:block;width:31px;height:13px;position:relative;top:-3px}
+.sw-ctx{font:700 12.5px/1.2 var(--sans);color:var(--sw-on);white-space:nowrap;text-align:right}
+.sw-r2{display:flex;align-items:center;gap:8px;margin-top:19px;min-height:30px}
+.sw-r2 h2,.sw-r2 .sw-ctx{align-self:baseline}
+.sw-r2 h2{flex:1 1 auto;min-width:0;margin:0;font:700 23px/28px var(--sans);letter-spacing:-.01em;color:#fff;overflow-wrap:anywhere}
+.sw-back{display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;margin:-8px -8px -8px -16px;padding:0;border:0;border-radius:12px;background:none;color:#fff;cursor:pointer}
+.sw-back .sw-ic{width:24px;height:24px;stroke-width:2.2}
+.sw-back:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.sw-body{padding:19px 16px 22px;display:block}
+.sw-card{background:var(--sw-card);border:1px solid var(--sw-line);border-radius:16px}
+.sw-who{display:flex;align-items:center;gap:13px;padding:18px 16px 18px 16px;margin:0}
+.sw-av{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sw-av);color:var(--sw-av-ink);font:700 15px var(--sans);letter-spacing:.01em}
+.sw-pt{flex:1 1 auto;min-width:0;display:grid;gap:4px}
+.sw-pt b{font:700 15.25px/1.25 var(--sans);color:var(--sw-ink);overflow-wrap:anywhere}
+.sw-pt small{font-size:12.5px;line-height:1.3;color:var(--sw-muted)}
+.sw-pill{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;height:24px;padding:0 11px 0 10px;border-radius:999px;background:var(--sw-tint);color:var(--sw-link);font:700 11.5px var(--sans);white-space:nowrap}
+.sw-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.sw-pill.on{background:var(--sw-tint);color:var(--sw-link)} .sw-pill.ok{background:var(--sw-ok-t);color:var(--sw-ok)} .sw-pill.due,.sw-pill.new{background:var(--sw-warn-t);color:var(--sw-warn)} .sw-pill.off{background:#ECF0F6;color:var(--sw-muted)}
+.sw-sh,.cp-dlg .sw-sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:27px 3px 11px 2px}
+.sw-sh h3{margin:0;font:700 16px/1.25 var(--sans);color:var(--sw-ink)}
+.sw-lk{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;margin:-10px -6px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--sw-link);font:700 12.75px var(--sans);cursor:pointer;white-space:nowrap}
+.sw-lk:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.sw-kv{list-style:none;margin:0;padding:12px 16px 4px 17px}
+.sw-kv li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0;line-height:20.6px}
+.sw-kv span{font-size:13px;color:var(--sw-muted)}
+.sw-kv b{font:700 13.5px var(--sans);color:var(--sw-ink);text-align:right;overflow-wrap:anywhere}
+.sw-kv b.miss{color:var(--sw-warn)}
+.sw-ed{padding:14px 16px 4px}
+.sw-ed .fld{margin:0 0 12px}
+.sw-bubble{margin:0;padding:15px 18px 16px 17px;border-radius:16px;background:var(--sw-tint);color:var(--sw-ink)}
+.sw-bubble p{margin:0;font-size:13.5px;line-height:19.2px;color:var(--sw-ink);overflow-wrap:anywhere}
+.sw-bubble .sw-url{margin-top:17px;font-weight:700;color:var(--sw-link)}
+.sw-bubble .sw-tap{margin-top:8px;font-size:12.5px;color:var(--sw-muted)}
+.sw-bubble textarea{min-height:150px;font-size:14px;line-height:1.4}
+.sw-edt .fhelp{margin:10px 0 0}
+.sw-rem{display:flex;gap:13px;margin:30px 4px 0 5px;color:var(--sw-ink)}
+.sw-rem .sw-ic{width:20px;height:20px;margin-top:0;color:var(--sw-muted)}
+.sw-rem b{display:block;font:700 13px/1.35 var(--sans)}
+.sw-rem small{display:block;margin-top:7px;font-size:12.75px;line-height:1.35;color:var(--sw-muted)}
+.sw-warn,.cp-dlg .sw-warn{display:flex;gap:9px;margin:14px 2px 0;font-size:13px;line-height:1.35;color:var(--sw-warn)}
+.sw-warn .sw-ic{width:18px;height:18px;margin-top:1px}
+.sw-foot{position:sticky;bottom:0;z-index:2;padding:15px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--sw-card);border-top:1px solid var(--sw-line)}
+.sw-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:51px;padding:8px 16px;border:0;border-radius:14px;background:var(--sw-blue);color:#fff;font:700 15px/1.3 var(--sans);cursor:pointer;text-align:center}
+.sw-btn .sw-ic{width:22px;height:22px}
+.sw-btn[disabled]{background:#7E9CEB;cursor:default}
+.sw-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--sw-card),0 0 0 4px var(--sw-blue)}
+.sw-links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 22px;margin-top:9px}
+.sw-links .sw-lk,.sw-next .sw-lk{min-height:40px;margin:0;font-size:13.25px}
+.sw-err{margin:0 0 10px;font:700 13px/1.35 var(--sans);color:var(--danger)}
+.sw-foot .sw-err:last-of-type{margin:8px 0 0}
+.sw-q{margin:7px 2px 16px;font:700 16px/1.25 var(--sans);color:var(--sw-ink)}
+.sw-pick{position:relative;display:flex;align-items:center;gap:13px;padding:18px 26px 18px 16px;cursor:pointer}
+.sw-pick > .sw-ic{color:var(--sw-link);width:22px;height:22px}
+.sw-pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.sw-pick:focus-within{box-shadow:var(--focus-ring)}
+.sw-tile{flex:0 0 auto;display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:var(--sw-tint);color:var(--sw-link)}
+.sw-tile .sw-ic{width:24px;height:24px}
+.sw-tile.warn{background:var(--sw-warn-t);color:var(--sw-warn)}
+.sw-lbl{display:block;margin:23px 0 8px;font:700 12.5px var(--sans);color:var(--sw-muted)}
+.sw-selbox{position:relative;display:block}
+.sw-sel{display:block;width:100%;height:46px;padding:0 44px 0 13px;border:1px solid #C9D4E2;border-radius:16px;background:var(--sw-card);color:var(--sw-ink);font:700 14.25px var(--sans);appearance:none;-webkit-appearance:none;cursor:pointer}
+.sw-sel:focus{outline:none;box-shadow:var(--focus-ring)}
+.sw-selbox > .sw-ic{position:absolute;right:16px;top:13px;width:20px;height:20px;color:var(--sw-muted);pointer-events:none}
+.sw-said{margin:12px 0 0}
+.sw-ntc,.cp-dlg .sw-ntc{display:flex;gap:10px;margin:28px 0 0;padding:13px 22px 22px 15px;border-radius:16px;background:var(--sw-tint);color:var(--sw-ink)}
+.sw-ntc > .sw-ic{width:20px;height:20px;margin-top:1px;color:var(--sw-link)}
+.sw-ntc b{display:block;font:700 14px/1.35 var(--sans);color:var(--sw-link)}
+.sw-ntc p{margin:6px 0 0;font-size:12.75px;line-height:1.35;color:var(--sw-ink)}
+.sw-ntc.warn{background:var(--sw-warn-t)} .sw-ntc.warn > .sw-ic,.sw-ntc.warn b{color:var(--sw-warn)}
+.sw-sent{margin:0 0 14px}
+.sw-when{margin:0 0 6px;font:700 13px var(--sans);color:var(--sw-muted)}
+/* What happened: the time, a line with circles, the event and one plain line */
+.sw-tl{list-style:none;margin:0;padding:17px 16px 9px 14px}
+.sw-tl li{position:relative;display:grid;grid-template-columns:44px 28px minmax(0,1fr);column-gap:12px;align-items:start;min-height:63px;padding:0 0 6px}
+.sw-tl li::before{content:"";position:absolute;left:69px;top:30px;bottom:-1px;width:2px;background:#D5E0F0}
+.sw-tl li:last-child{min-height:0}
+.sw-tl li:last-child::before{display:none}
+.sw-tl time{padding-top:5px;font:700 12px/1.25 var(--sans);color:var(--sw-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw-tl time span{display:block;font-weight:400}
+.sw-dot{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sw-tint);color:var(--sw-link)}
+.sw-dot .sw-ic{width:15px;height:15px;stroke-width:2.25}
+.sw-dot.ok{background:var(--sw-ok-t);color:var(--sw-ok)} .sw-dot.warn{background:var(--sw-warn-t);color:var(--sw-warn)}
+.sw-ev{display:block;min-width:0}
+.sw-ev b{display:block;font:700 14px/1.3 var(--sans);color:var(--sw-ink)}
+.sw-ev small{display:block;margin-top:3px;font-size:12.25px;line-height:1.35;color:var(--sw-muted)}
+.sw-evb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:-6px 0 0;padding:6px 0;border:0;background:none;text-align:left;cursor:pointer}
+.sw-evb > .sw-ev{flex:1 1 auto}
+.sw-evb > .sw-ic{color:var(--sw-muted);width:18px;height:18px;margin-right:-6px}
+.sw-evb:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:8px}
+/* the applicant's window: the paperwork first, on the light page, and its one next step kept in reach at the bottom */
+.cp-sec.sw-pw{margin:0 -20px;padding:16px 16px 18px;border-top:0;background:var(--sw-bg)}
+.sw-pw .sw-who{padding:19px 16px}
+/* a narrow phone: the pill goes under the name and number (the picture's row at 390), so neither breaks */
+@media (max-width:374px){.sw-who{flex-wrap:wrap;row-gap:10px}.sw-who .sw-pt{flex:1 1 calc(100% - 57px)}.sw-who .sw-pill{margin-left:57px}}
+.sw-pw .sw-ntc{margin-top:20px}
+.sw-pw .sw-sh{margin-top:31px}
+.sw-selbox + .sw-sh{margin-top:31px}
+.sw-pw .cp-none{margin:0 2px}
+.sw-next{position:sticky;bottom:-22px;z-index:2;margin:0 -20px -22px;padding:15px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--sw-card);border-top:1px solid var(--sw-line);display:grid;justify-items:center;gap:4px}
+.sw-next .sw-btn{width:100%}
+.cp-flag{min-width:40px;justify-content:center}
+.cp-flag.on{color:var(--sw-warn)}
+.cp-flag.on svg{fill:currentColor}
+.cp-gx small.flg{color:var(--sw-warn)}
+@media (max-width:760px){
+  .dlg.cp-dlg,.dlg.sw-dlg{height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);border-radius:0}
+  .cp-hd{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+  .cp-sec.sw-pw{margin:0 -16px}
+  .sw-next{margin:0 -16px calc(-22px - env(safe-area-inset-bottom,0px));bottom:calc(-22px - env(safe-area-inset-bottom,0px))}
+  .dlg.sw-dlg,.dlg.cp-dlg{border:0}
+}
+/* the band as drawn: their name, their town at the right, then what to do */
+.cp-who{align-items:baseline;justify-content:space-between;gap:12px;margin:14px 4px 16px 0}
+.cp-nm{font-size:22.75px;line-height:28px}
+.cp-who .cp-town .nw{white-space:nowrap}
+.cp-who .cp-town{flex:0 0 auto;max-width:45%;font-weight:700;font-size:12.5px;line-height:1.3;color:var(--sw-on);text-align:right}
+
 @media (max-width:760px){
   .cp-dlg .dlg-b{padding:2px 16px calc(22px + env(safe-area-inset-bottom))}
   .cp-hd{padding:8px 10px 14px 16px}
   .cp-b{font-size:14.5px;padding:0 6px}
 }
+/* (batch 7, Dec 19) Operations on a phone, from the owner's pictures (screens 37 Today, 38 Driver pay, 57 Week, 58 Add fuel): the
+   design guide's white cards with thin lines, three figures in one card, a row a thing, the one blue button above the bottom bar.
+   The top navy bar with its tabs and the bottom bar are the tracker's own. Night look: the same parts in the night colors */
+.o7,.o7f{--o7-ink:#10213D;--o7-ink2:#526681;--o7-ink3:#647893;--o7-line:#DFE6F0;--o7-card:#FFFFFF;--o7-link:#1250D3;--o7-blue:#1F5EF5;
+  --o7-ok:#087854;--o7-okT:#E0F6EC;--o7-warn:#96500B;--o7-warnT:#FFF1D7;--o7-bad:#BC2C38;--o7-badT:#FFE9EA;--o7-vio:#694AB4;--o7-vioT:#F0EBFF;
+  --o7-blueT:#EAF1FF;--o7-grayT:#ECF0F6;--o7-field:#CFD9E8;--o7-off:#E1E7EF;--o7-onblue:#FFFFFF}
+:root[data-theme="night"] .o7,:root[data-theme="night"] .o7f{--o7-ink:var(--text);--o7-ink2:var(--text-muted);--o7-ink3:var(--text-muted);--o7-line:var(--border-soft);--o7-card:var(--surface);
+  --o7-link:var(--accent-strong);--o7-blue:var(--accent);--o7-ok:var(--green);--o7-okT:var(--green-soft);--o7-warn:var(--amber);--o7-warnT:var(--amber-soft);--o7-bad:var(--danger);
+  --o7-badT:var(--danger-soft);--o7-vio:var(--purple);--o7-vioT:var(--purple-soft);--o7-blueT:var(--accent-soft);--o7-grayT:var(--slate-soft);--o7-field:var(--border);--o7-off:var(--surface-3);--o7-onblue:var(--on-accent)}
+.o7{padding:0 6px;color:var(--o7-ink)}
+.o7 a,.o7f a{text-decoration:none}
+.o7 .dtp-bar{margin:6px 0 0}
+.o7 .dtp-back{margin:8px 0 -4px}
+.o7 .gs-left{margin:6px 0 0}
+.o7-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 3px 0 2px}
+.o7-sec h3{margin:0;font:700 16px/21px var(--sans);color:var(--o7-ink)}
+.o7-lk,.o7-cnt{font:700 13px/18px var(--sans);color:var(--o7-link);white-space:nowrap}
+a.o7-lk,button.o7-lk{display:inline-flex;align-items:center;gap:4px;padding:13px 8px;margin:-13px -8px;border-radius:10px;cursor:pointer}
+.o7-lk svg.i{width:14px;height:14px;stroke-width:2.4}
+.o7-cnt{color:var(--o7-ink2)}
+.o7-card{margin-top:12px;background:var(--o7-card);border:1px solid var(--o7-line);border-radius:15px;overflow:hidden}
+/* three figures in one card, each over its name */
+.o7-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;background:var(--o7-card);border:1px solid var(--o7-line);border-radius:15px}
+.o7-c{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:16px 4px 19px;text-align:center;color:inherit;border-radius:15px;font:inherit}
+.o7-c + .o7-c::before{content:"";position:absolute;left:0;top:19px;height:50px;width:1px;background:var(--o7-line)}
+.o7-c b{display:block;max-width:100%;font:700 24px/29px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--o7-ink)}
+.o7-c b.sm{font-size:20px}
+.o7-c b.ok{color:var(--o7-ok)} .o7-c b.dim{color:var(--o7-ink3)}
+.o7-c > span{display:inline-flex;align-items:center;gap:2px;margin-top:2px;font:400 12.2px/17px var(--sans);color:var(--o7-ink2)}
+.o7-ci{width:12px;height:12px;stroke-width:2.4}
+button.o7-c{cursor:pointer}
+/* the approved day from Dispatch */
+.o7-ban{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:13px 14px 15px 14px;border-radius:13px;background:var(--o7-okT);color:var(--o7-ink);text-align:left}
+.o7-ban > svg.i:first-child{flex:0 0 auto;width:20px;height:20px;margin-top:0;color:var(--o7-ok)}
+.o7-bt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.o7-bt > b{font:700 14px/19px var(--sans);color:var(--o7-ok)}
+.o7-bt > span{margin-top:2px;font:400 12.8px/17px var(--sans);color:var(--o7-ink)}
+.o7-ban .o7-go{flex:0 0 auto;width:16px;height:16px;margin-top:2px;color:var(--o7-ok)}
+.o7-ban.warn{background:var(--o7-warnT)} .o7-ban.warn > svg.i:first-child,.o7-ban.warn .o7-bt > b{color:var(--o7-warn)}
+.o7-ban.bad{background:var(--o7-badT)} .o7-ban.bad > svg.i:first-child,.o7-ban.bad .o7-bt > b{color:var(--o7-bad)}
+.o7-ban.wait{background:var(--o7-grayT)} .o7-ban.wait > svg.i:first-child,.o7-ban.wait .o7-bt > b{color:var(--o7-ink2)}
+.o7-ba{display:flex;flex-wrap:wrap;gap:0 18px;margin:4px 0 -10px}
+.o7-ba .hlink{min-height:40px;font-size:14px}
+/* lines with an amount at the right */
+.o7-ln{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:2px 17px 0 16px}
+.o7-ln + .o7-ln::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--o7-line)}
+.o7-ln span{min-width:0;font:400 13.3px/18px var(--sans);color:var(--o7-ink2)}
+.o7-ln b{flex:0 0 auto;font:700 14.2px/19px var(--sans);font-variant-numeric:tabular-nums;color:var(--o7-ink);white-space:nowrap}
+.o7-ln b.neg{color:var(--o7-bad)} .o7-ln.warn span{color:var(--o7-warn);font-weight:700}
+/* a row a thing: a tile, its name and one line, a chevron */
+.o7-row{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:61px;padding:1px 14px 0 15px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.o7-row + .o7-row::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--o7-line)}
+.o7-tile{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;border-radius:10.44px}
+.o7-tile svg.i{width:19.8px;height:19.8px}
+.o7-tile.blue{background:var(--o7-blueT);color:var(--o7-link)} .o7-tile.vio{background:var(--o7-vioT);color:var(--o7-vio)}
+.o7-rt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.o7-rt b{font:700 14.5px/20px var(--sans);color:var(--o7-ink)}
+.o7-rt span{margin-top:1px;font:400 12.4px/16.5px var(--sans);color:var(--o7-ink2);overflow-wrap:anywhere}
+.o7 .o7-go,.o7f .o7-go{flex:0 0 auto;width:16px;height:16px;color:var(--o7-ink3)}
+.o7-rows{margin-top:17px}
+/* the drivers to mark, under the day's cards */
+.o7-mark{margin-top:4px}
+.o7-mark .dtp-dh{margin-top:26px}
+/* a narrow phone: the table's column names may take two lines rather than run into each other */
+@media (max-width:360px){ .o7 .dtp-th{white-space:normal;line-height:1.15;padding-top:6px;padding-bottom:6px} }
+/* the one blue button, just above the bottom bar */
+.o7.o7-today{padding-bottom:66px}
+.o7-act{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:15;padding:0 16px;pointer-events:none}
+.o7-act .btn{pointer-events:auto;display:flex;width:100%;max-width:600px;min-height:50px;margin:0 auto;justify-content:center;gap:8px;border-radius:12px;font:700 15px var(--sans);background:var(--o7-blue);border-color:var(--o7-blue);color:var(--o7-onblue)}
+.o7-act .btn svg.i{width:18px;height:18px;stroke-width:2.3}
+body:has(.o7-act) .toast{bottom:calc(146px + env(safe-area-inset-bottom))}
+/* Week: the days, each with its routes and how it stands */
+.o7-wk{margin-top:14px;align-items:center}
+.o7-wa{display:inline-flex;align-items:center;gap:6px}
+.o7-wa .hlink{min-height:40px;font-size:14px;margin-right:4px}
+.o7-ar{display:grid;place-items:center;width:40px;height:40px;margin:-10px 0;border-radius:10px;color:var(--o7-ink2);cursor:pointer}
+.o7-ar svg.i{width:19px;height:19px}
+.o7-wp{margin-top:10px}
+.o7-dr{position:relative;display:grid;grid-template-columns:minmax(92px,119px) minmax(0,1fr) auto 16px;align-items:center;column-gap:8px;width:100%;min-height:54px;padding:0 11px 0 16px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.o7-dr + .o7-dr::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--o7-line)}
+.o7-dr > b{font:700 13.7px/18px var(--sans);color:var(--o7-ink);white-space:nowrap}
+.o7-dn{min-width:0;font:400 12.5px/17px var(--sans);color:var(--o7-ink2)}
+/* a narrow phone: the date column only as wide as a date, so a day's routes stay on one line, lined up */
+@media (max-width:360px){ .o7-dr{grid-template-columns:92px minmax(0,1fr) auto 16px;column-gap:7px;padding-right:9px} }
+.o7-pl{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px 0 8px;border-radius:12px;font:700 11px var(--sans);white-space:nowrap;background:var(--o7-grayT);color:var(--o7-ink2)}
+.o7-pl::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.o7-pl.sync{background:var(--o7-okT);color:var(--o7-ok)} .o7-pl.mark,.o7-pl.prog{background:var(--o7-blueT);color:var(--o7-link)} .o7-pl.todo{background:var(--o7-warnT);color:var(--o7-warn)}
+.o7-fn{margin:24px 0 0;text-align:center;font:400 12.7px/17px var(--sans);color:var(--o7-ink2)}
+.o7-more{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+/* Driver pay: the total and where it stands, a row a driver, what it adds up from */
+.o7-pd{margin-top:14px;align-items:center;flex-wrap:wrap;row-gap:4px}
+.o7-pd h3{white-space:nowrap}
+.o7-sch{margin:-13px -8px}
+.o7-bk{display:inline-flex;align-items:center;gap:2px;min-height:40px;font-size:14px}
+.o7-bk svg.i{width:16px;height:16px}
+.o7-nx{margin:6px 2px 0} .o7-nx .hlink{min-height:36px;font-size:14px}
+.o7-pw{margin:10px 2px 0}
+.o7-tot{position:relative;margin-top:12px;padding:17px 17px 20px;background:var(--o7-card);border:1px solid var(--o7-line);border-radius:15px}
+.o7-tl{margin:0;padding-right:96px;font:700 13px/18px var(--sans);color:var(--o7-ink2)}
+.o7-big{display:block;margin-top:13px;font:700 32px/38px var(--sans);font-variant-numeric:tabular-nums;color:var(--o7-ink)}
+.o7-pill{position:absolute;right:18px;top:45px;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px 0 8px;border-radius:12px;font:700 11.5px var(--sans);white-space:nowrap;background:var(--o7-grayT);color:var(--o7-ink2)}
+.o7-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.o7-pill.ok{background:var(--o7-okT);color:var(--o7-ok)} .o7-pill.warn{background:var(--o7-warnT);color:var(--o7-warn)} .o7-pill.mark,.o7-pill.prog{background:var(--o7-blueT);color:var(--o7-link)}
+.o7-ts{margin:8px 0 0;font:400 12.5px/17px var(--sans);color:var(--o7-ink2)}
+.o7-pr{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:4px 19px 4px 13px;text-align:left;color:inherit;font:inherit}
+button.o7-pr{cursor:pointer}
+.o7-pr + .o7-pr::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--o7-line)}
+.o7-av{flex:0 0 auto;display:grid;place-items:center;width:33px;height:33px;border-radius:50%;font:700 11.2px var(--sans)}
+.o7-pn{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.o7-pn b{font:700 13.6px/18px var(--sans);color:var(--o7-ink);overflow-wrap:anywhere}
+.o7-pn > span{margin-top:1px;font:400 11.6px/16px var(--sans);color:var(--o7-ink2);overflow-wrap:anywhere}
+.o7-pn .o7-src{font-weight:700;color:var(--o7-ink3)}
+.o7-pa{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.o7-pa b{font:700 14.5px/19px var(--sans);font-variant-numeric:tabular-nums;color:var(--o7-ink);white-space:nowrap}
+.o7-pa small{font:700 11px/14px var(--sans);color:var(--o7-warn);white-space:nowrap} .o7-pa small.ok{color:var(--o7-ok)} .o7-pa small.dim{font-weight:400;color:var(--o7-ink2)}
+.o7-fm{margin:22px 0 0;text-align:center;font:700 12.5px/17px var(--sans);color:var(--o7-ink2);word-spacing:1px}
+.o7-none{margin:0;padding:16px;font-size:14px;color:var(--o7-ink2)}
+/* the pop-ups in the same look: Add fuel (58), trip records, a driver's pay period */
+.dlg.o7f{width:min(500px,100%)}
+.o7f .dlg-b{padding:0 23px 4px}
+.o7f .dps-h{border-bottom:0;padding-bottom:4px;padding-left:23px}
+.o7f .dps-who h2{font:700 23px/1.25 var(--sans);color:var(--o7-ink)}
+.o7f .dps-who p{font-size:14px;color:var(--o7-ink2)}
+.o7f-l{display:block;margin:16px 0 8px;font:700 12.5px/17px var(--sans);color:var(--o7-ink2)}
+.o7f-sel{position:relative;display:block}
+.o7f-l .fl{display:inline;margin:0;font:inherit;color:inherit}
+.o7f-sel .fp-btn,.o7f-sel select.inp{width:100%;height:46px;padding:0 14px 0 13px;border:1px solid var(--o7-field);border-radius:10px;background:var(--o7-card);font:700 14.3px var(--sans);color:var(--o7-ink)}
+.o7f-sel .fp-tx{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o7f-sel .fp-ic{flex:0 0 auto;margin-left:auto;width:18px;height:18px;color:var(--o7-ink2)}
+.o7f-nh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin:20px 0 8px}
+.o7f-nh > label:first-child{font:700 13px/18px var(--sans);color:var(--o7-ink2)}
+.o7f-in{position:relative}
+.o7f-in > span{position:absolute;left:16px;top:0;bottom:0;display:flex;align-items:center;font:700 23px var(--sans);color:var(--o7-ink2);pointer-events:none}
+.o7f-in .inp{width:100%;height:61px;padding:0 14px 0 39px;border:1.6px solid var(--o7-field);border-radius:11px;background:var(--o7-card);font:700 25px var(--sans);font-variant-numeric:tabular-nums;color:var(--o7-ink)}
+.o7f-in .inp::placeholder{color:var(--o7-ink3)}
+.o7f-in .inp:focus{border-color:var(--o7-blue);box-shadow:none}
+.o7f-rec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 0}
+.o7f-rec span{font:400 12.8px/17px var(--sans);color:var(--o7-ink2)}
+.o7f-rec b{font:700 13.6px/18px var(--sans);font-variant-numeric:tabular-nums;color:var(--o7-ink)}
+.o7f-es{margin:8px 0 0;padding:0;list-style:none}
+.o7f-es li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:40px;border-top:1px solid var(--o7-line);font-size:13px;color:var(--o7-ink2)}
+.o7f-es li b{font:700 13.6px var(--sans);color:var(--o7-ink);font-variant-numeric:tabular-nums}
+.o7f-es li .hlink{min-height:40px;font-size:13.5px}
+.o7f-es li.on{background:var(--o7-blueT);margin:0 -23px;padding:0 23px}
+.o7f .dfs-q{margin-top:12px}
+.o7f .dlg-f{display:grid;grid-template-columns:118fr 230fr;gap:10px;padding:14px 16px;border-top:0}
+.o7f .dlg-f .btn{min-height:48px;border-radius:12px;font:700 15px var(--sans)}
+.o7f .dlg-f .btn:not(.primary){background:var(--surface);color:var(--o7-link);border-color:#CAD6E7}
+.o7f .dlg-f .btn.primary{background:var(--o7-blue);border-color:var(--o7-blue);color:var(--o7-onblue)}
+.o7f .dlg-f .btn.primary:disabled{background:var(--o7-off);border-color:var(--o7-off);color:var(--o7-ink2);opacity:1;cursor:not-allowed}
+.o7f.o7t .dlg-b,.o7f.o7d .dlg-b{padding:4px 16px 8px}
+.o7f.o7t .o7-fn{margin:14px 0 4px}
+.o7f .o7-list{margin-top:4px}
 </style>
 </head>
 <body>
@@ -5253,6 +5534,17 @@ html .tx-i > svg.i{color:inherit}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.86.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Operations on a phone: Today, Driver pay and Week redone, and fuel added in one window",
+      "Days approved in SolidWave Dispatch come into Today, Week and Driver pay",
+      "The applicant's documents link redone: one photo at a time, then check the details, sign and get a receipt",
+      "Recruitment: invite after the interview, see what came in and when, and ask for one photo again",
+      "Settings opens at Driver texts from SolidWave Dispatch"
+    ]
+  },
   {
     "version": "1.85.4",
     "date": "2026-12-18",
@@ -7059,7 +7351,7 @@ function trailerDialog(x, pre){
       +fld("tl_rent", "Rent", '<span class="mn-rent"><span class="money"><input id="tl_rent" name="rent" class="inp" inputmode="decimal" value="'+esc(d.rent||"")+'" autocomplete="off" placeholder="0"></span>'
         +'<select name="rentPer" class="inp" aria-label="Rent is">'+RENT_PER.map(o=>'<option value="'+o[0]+'"'+(o[0]===(d.rentPer||"month") ? ' selected' : '')+'>'+capFirst(o[1])+'</option>').join("")+'</select></span>')+'</div>'
       +'<datalist id="dl-tlven">'+tlVendors().map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
-      /* (1.45.4, the owner, 2026-12-05: the Ryder trailer's rent "is being taken out by RAS too", and "add a box that I can click to
+      /* (1.45.4, the owner, 2026-12-05: the Ryder trailer's rent is being taken out by the contractor too, and "add a box that I can click to
          checkmark"): ticked, the company that pays its truck's store takes its rent out of your pay, so Financials counts what the
          statement took, not its rent as well */
       +(co=>'<label class="ck-line tl-tk" for="tl_take"><input type="checkbox" class="sw" role="switch" id="tl_take" name="taken"'+(String(d.takenBy||"").trim() ? ' checked' : '')+'><span>'
@@ -8560,13 +8852,14 @@ function startSync(user){
   CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("cktrucks")), cktSnap, cloudReadFail("cktrucks")));   /* (1.67) their truck photos */
   cktRulesCheck();
   /* (2026-12-16) the drivers' texted days and the texting helper's notes, the company's own account only */
+  dspListen(at);   /* (batch 7) days approved in Dispatch, and its groups and standby pay */
   if(ownAccount()){ CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at("textdays")), txDaysSnap, cloudReadFail("textdays"))); CL.unsub.push(FB.onSnapshot(FB.doc(CL.db, ...at("texting", "state")), txStateSnap, cloudReadFail("texting"))); }
 }
 /* signed out: drop this person's data from the screen (it stays in their account) */
 function stopSync(){
   CL.unsub.forEach(u=>{ try{ u(); }catch(err){} }); CL.unsub=[];
   clearTimeout(CL.retry);
-  CL.user=null; CL.ready=false; CL.shadow.clear(); CL.photoShadow.clear(); CL.metaShadow=null; CL.remote.clear();
+  CL.user=null; CL.ready=false; CL.shadow.clear(); CL.photoShadow.clear(); CL.metaShadow=null; CL.remote.clear(); dspReset();
   if(sheet.open) closeSheet();
   if(dialog.active) dialog.active.close();
   const ui=S.ui, lb=S.lastBackup; S=blank(); S.ui=ui; S.lastBackup=lb; useFlows(S.flows);
@@ -8587,7 +8880,7 @@ function onRecords(snap){
     CL.shadow.clear(); records().forEach(([id, j])=>CL.shadow.set(id, j));
     const unsent=outboxReplay(), filled=opsFillWho(), moved=driverModel(), stamped=stampRuns(), named=takeNewCompany(), hiring=hireFlow(), noDa=dropDa1();
     CL.ready=true; gateOn(false);
-    render(); applyRemote(); cloudStatus(); backupNow(); lockStart(); setTimeout(papersSweep, 20000); txReady(); oaSetupFirst();
+    render(); applyRemote(); cloudStatus(); backupNow(); lockStart(); setTimeout(papersSweep, 20000); txReady(); dspApplyAll(false); oaSetupFirst();
     if(unsent || filled || moved || stamped || named || hiring || noDa) save();
     purgeTrash();
     setTimeout(()=>sweepFiles(false), 30000);   /* files left behind by deleted documents */
@@ -8705,7 +8998,7 @@ function cloudReadFail(what){
   return err=>{
     if(!CL.ready && what==="in"){ cloudFail(err); return; }
     const c=(err && err.code)||"", why=c==="permission-denied" ? " The online database turned the app away: check that the Firebase Rules are published." : "";
-    oops("sync-"+what, (what==="intake" ? "What applicants send through their online form can’t come in right now." : what==="checkins" ? "Drivers’ check-ins and fuel receipts can’t come in right now." : what==="cktrucks" ? "Drivers’ truck photos can’t come in right now." : what==="textdays" || what==="texting" ? "Drivers’ texts can’t come in right now." : "Changes from your other phones and computers can’t come in right now.")+why, err,
+    oops("sync-"+what, (what==="intake" ? "What applicants send through their online form can’t come in right now." : what==="checkins" ? "Drivers’ check-ins and fuel receipts can’t come in right now." : what==="cktrucks" ? "Drivers’ truck photos can’t come in right now." : what==="textdays" || what==="texting" ? "Drivers’ texts can’t come in right now." : what==="dispatch" ? "Days approved in Dispatch can’t come in right now." : "Changes from your other phones and computers can’t come in right now.")+why, err,
       ()=>{ const u=CL.user; if(!u) return; oopsOk("sync-*"); stopSync(); startSync(u); });
   };
 }
@@ -17217,9 +17510,8 @@ function apAsk(a, n, back, ivOpen){
       f.addEventListener("click", ev=>{
         const m=ev.target.closest('input[name="dqmail"]'); if(m) m.dataset.touched="1";
         /* (1.59, the owner: "from that same popup there should be a button where I can text them the form link and document request") */
-        const sms=ev.target.closest("[data-dq-sms]"), cp=ev.target.closest("[data-dq-copy]"), said=$("#apDqSaid", f);
-        if(sms){ apDqSend(a, "text"); if(said) said.textContent="Texted just now. Their link is in the message."; sms.lastChild.textContent="Text it again"; }
-        if(cp){ const link=apLink(a), m2=apDqText(a, link, true); apDqMark(a, "text"); save(); copyText(m2.body, "message", cp); if(said) said.textContent="Copied: paste it in a text to them."; }
+        /* (2026-12-19, the owner's design: "After the interview") the invite: the call is saved, then its window opens with the packet and the text */
+        const inv=ev.target.closest("[data-dq-inv]"); if(inv){ f.dataset.inv="1"; if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", {cancelable:true})); }
         const nas=ev.target.closest("[data-na-sms]"), nac=ev.target.closest("[data-na-copy]");
         if(nas || nac){
           const me=$("#ap_me", f); if(me){ if(!me.value.trim()){ me.focus(); const p=$("#apNaSay", f); if(p) p.textContent="Type your first name first: it goes at the start of the text."; return; } apNaMe(me.value); }
@@ -17240,10 +17532,9 @@ function apAsk(a, n, back, ivOpen){
         +'<button type="button" class="btn wide-only" data-na-copy>'+ic("copy")+'Copy the text</button></div>'
         +'<p class="fhelp ap-nasay" id="apNaSay">'+esc(apNaText(a))+'</p></fieldset>' : '')
       +(apDqState(a)!=="in" && (apTel(a) || a.email) ? '<fieldset class="ap-q ap-dqq"><legend>Form link and documents</legend><div class="ap-chips iv-sms">'
-        +(apTel(a) ? '<button type="button" class="btn phone-only" data-dq-sms>'+ic("chat")+'<span>Text them the form link</span></button>'
-          +'<button type="button" class="btn wide-only" data-dq-copy>'+ic("copy")+'Copy the message to text them</button>' : '')
+        +'<button type="button" class="btn primary" data-dq-inv>'+ic("chat")+'<span>Save and invite them</span></button>'
         +(a.email ? '<label class="ap-chip"><input type="checkbox" name="dqmail" value="1"><span>Email it to them when I save</span></label>' : '')+'</div>'
-        +'<p class="fhelp" id="apDqSaid">'+esc("The document request ("+apDqItems().map(i=>i.name.split(",")[0]).join(", ")+") with their form link.")+'</p></fieldset>' : '')
+        +'<p class="fhelp" id="apDqSaid">'+esc("The invite: their packet, the text and their own link, to send from your phone.")+'</p></fieldset>' : '')
       +'<div class="two"><label class="fld" for="ap_back"><span class="fl">Call back</span><select id="ap_back" name="back" class="inp">'
       +[["", "No"], ["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"]].map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select></label>'
       +(a.email ? '<div class="fld"><span class="fl">Email</span><span><a class="btn" href="mailto:'+esc(a.email)+'" data-act="ap-email" data-v="'+a.id+'">'+ic("mail")+'Email them</a></span></div>'
@@ -17258,7 +17549,8 @@ function apAsk(a, n, back, ivOpen){
       save(); render();
       const msg=d ? a.name+" moved to Lead: on the Drivers list now" : next==="no" ? a.name+" marked Not hired"
         : "Call "+n+" with "+a.name+" saved"+(a.back ? ", call back "+(a.back===todayISO() ? "later today" : a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back)) : "");
-      return ()=>{ toast(msg, {undo:()=>restore(before)}); if(dqh) apDqSend(a, dqh); };
+      const inv=f.dataset.inv==="1";
+      return ()=>{ toast(msg, {undo:()=>restore(before)}); if(dqh) apDqSend(a, dqh); if(inv && apById(a.id) && !d && next!=="no") apInvite(a); };
     }});
 }
 function apSms(id){
@@ -17316,6 +17608,12 @@ function apIsBgForm(n){ return /background\s*(check|form)|authori[sz]/i.test(Str
    messages */
 /* (2026-12-17) {job}: the job they applied for and its city ("Class A Box Driver position in Edison"), or "CDL-A driver position", the
    owner's own words, when it isn't a job kept */
+/* (decision 6) the owner's design's words for the invite, for the company's own account (and any account that hasn't changed its own):
+   {first} their first name, {me} the sender's first name, {company} the company, {area} the packet's town, {role} its role, {docs} what to
+   have ready and what the link is for, {url} their own link */
+const AP_INV_MSG="Hi {first}, it’s {me} from {company}. Good talking with you. Here’s the next step for the {area} {role} role. {docs}\n\n{url}";
+const AP_FIX_MSG="Hi {first}, it’s {me} at {company}. We need one clearer photo to finish reviewing your paperwork. Everything else is saved. Please use your personal link below.\n\n{url}";
+const apInvKind=msg=>/\{(docs|url|role|area|me)\}/.test(String(msg||""));
 const AP_NA_MSG="Hi {first}, this is {me} with {company}. I received your application and tried reaching out regarding our {job}. Are you still interested? If so, please let me know a good time to connect. Thank you!";
 function apNaCfg(){ const x=setting("recruit")||{}; return {msg:String(x.naMsg||"").trim() ? String(x.naMsg) : AP_NA_MSG, me:String(x.me||"").trim()}; }
 function apNaText(a, me){
@@ -17349,7 +17647,9 @@ function apDqCfg(){
   /* (1.51.1) SolidWave's own account has its form's link without pasting it (signed in; other accounts paste theirs). (2026-12-09) Its
      message is the owner's new wording, unless it's been changed in the app since (msgV 2); other accounts keep a message they changed */
   return {items:items.length ? items : AP_DQ_DEF, subject:String(x.subject||"").trim() || "Next step: your documents",
-    msg:String(x.msg||"").trim() && (+x.msgV===2 || !ownAccount()) ? String(x.msg) : AP_DQ_MSG,
+    /* (2026-12-19, the owner's design: "the design's wording replaces the owner's Dec 9 wording") the invite's words, unless changed in the
+       app since (msgV 3); other accounts keep a message they changed */
+    msg:String(x.msg||"").trim() && (+x.msgV>=3 || !ownAccount()) ? String(x.msg) : AP_INV_MSG,
     form:String(x.form||"").trim() || (CL.user && ownAccount() ? "https://solidwavelogistics.com/forms/background-check-authorization.pdf" : "")};
 }
 function apDqItems(){ const seen=new Set(); return apDqCfg().items.map(n=>({k:apQKey(n), name:n})).filter(i=>!seen.has(i.k) && !!seen.add(i.k)); }
@@ -17376,7 +17676,13 @@ function apDqDoc(a, k){ const x=apDq(a)[k]; return x && x.doc ? docById(x.doc) :
    or save it (the owner sees a link either way). The owner said yes to this line under the link, in texts only (sms: a text, not the email) */
 const AP_TAP_NOTE="If you can't tap the link, reply to this text and it will work.";
 function apDqText(a, link, sms){
-  const c=apDqCfg(), q=a ? apDq(a) : {}, L=apDqItems(), miss=L.filter(i=>!(q[i.k] && q[i.k].got)), items=miss.length ? miss : L;
+  /* (2026-12-19) the invite's kind of message goes with their own link; without one it can't, so the earlier wording does (photos by reply) */
+  const msg=apDqCfg().msg;
+  if(apInvKind(msg)) return link ? apInvText(a, link, sms, msg) : apDqTextOld(a, link, sms, AP_DQ_MSG);
+  return apDqTextOld(a, link, sms, msg);
+}
+function apDqTextOld(a, link, sms, msg){
+  const c=Object.assign({}, apDqCfg(), {msg:msg}), q=a ? apDq(a) : {}, L=apDqItems(), miss=L.filter(i=>!(q[i.k] && q[i.k].got)), items=miss.length ? miss : L;
   const shown=link && items.some(i=>!apIsBgForm(i.name)) ? items.filter(i=>!apIsBgForm(i.name)) : items;
   const bullets=shown.map(i=>"• "+i.name+(apIsBgForm(i.name) && !link ? (c.form ? ". The form: "+c.form : " (the form is attached)") : "")).join("\n");
   const says=link ? apLinkSays(apLinkAsk(a)) : "", hasLink=c.msg.indexOf("{link}")>=0;
@@ -17386,23 +17692,23 @@ function apDqText(a, link, sms){
   return {subject:c.subject, body:c.msg.replace(/\{first\}/g, ()=>first||"there").replace(/\{list\}/g, ()=>list).replace(/\{link\}/g, ()=>linkPart).replace(/\{company\}/g, ()=>coName()).replace(/\n{3,}/g, "\n\n").trim()+"\n"};
 }
 /* asked: each one not in yet is marked asked today, it's in their history, and (with no call-back day set) they're to call back in 2 days */
-function apDqMark(a, how){
+function apDqMark(a, how, o){
   const t=Date.now(), q=apDq(a); apDqItems().forEach(i=>{ const x=q[i.k]=q[i.k]||{}; if(!x.got) x.req=t; });
-  a.log.push({id:uid("l"), t:t, type:"docs", text:"Documents asked for by "+how});
+  a.log.push(Object.assign({id:uid("l"), t:t, type:"docs", text:"Documents asked for by "+how}, o||{}));
   if(apIsOpen(a) && !parseISO(a.back)) a.back=addDays(todayISO(), 2);
   touch(a);
 }
 function apDqSend(a, how){
   if(!a) return;
   if(apDqCount(a).got>=apDqCount(a).n){ toast("You have all of "+a.name+"’s documents already. Untick one to ask for it again.", {long:true}); return; }
-  const link=apLink(a), m=apDqText(a, link, how==="text"), tel=apTel(a);
+  const link=apLink(a), m=apDqText(a, link, how==="text"), tel=apTel(a), rem=apDqCount(a).asked, mark=h=>{ apDqMark(a, h, {how:h, msg:m.body, inv:rem ? 0 : 1, rem:rem ? 1 : 0}); if(rem && a.inv) a.inv.rem=Date.now(); else if(!rem) a.inv={t:Date.now(), how:h}; };
   if(how==="text"){
     if(!tel){ toast("There’s no phone number for "+a.name+"."); return; }
-    apDqMark(a, "text"); save();
+    mark("text"); save();
     location.href="sms:"+tel+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?")+"body="+encodeURIComponent(m.body);
   }else{
     if(!a.email){ toast("There’s no email for "+a.name+". Add it on their page, or ask by text."); return; }
-    apDqMark(a, "email"); save();
+    mark("email"); save();
     const back=dialog.active && dialog.active.kind==="ap-ap" ? ()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); } : null;
     mailtoGo("mailto:"+encodeURIComponent(a.email)+"?subject="+encodeURIComponent(m.subject)+"&body="+encodeURIComponent(m.body), {title:"Ask "+a.name+" for their documents", back:back});
   }
@@ -17425,7 +17731,7 @@ function vApDocs(a){
   const q=apDq(a), L=apDqItems(), c=apDqCount(a), day=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"});
   const cf=apDqCfg(), noForm=!cf.form && L.some(i=>apIsBgForm(i.name)), got=L.filter(i=>q[i.k] && q[i.k].got), out=L.filter(i=>!(q[i.k] && q[i.k].got));
   const ways=apWays(a), said=c.asked ? "Send reminder" : "Request documents";
-  const ask=!ways.length ? '' : ways.length===2 ? '<span class="pm"><button type="button" class="cp-lk" data-act="pm" data-v="apask:'+a.id+'" aria-haspopup="menu" aria-expanded="false">'+ic("mail")+said+'</button></span>'
+  const ask=!c.asked && ways.length ? '<button type="button" class="cp-lk" data-act="ap-invite" data-v="'+a.id+'">'+ic("chat")+said+'</button>' : !ways.length ? '' : ways.length===2 ? '<span class="pm"><button type="button" class="cp-lk" data-act="pm" data-v="apask:'+a.id+'" aria-haspopup="menu" aria-expanded="false">'+ic("mail")+said+'</button></span>'
     : '<button type="button" class="cp-lk" data-act="'+(ways[0]==="text" ? "ap-dqsms" : "ap-dqmail")+'" data-v="'+a.id+'">'+ic(ways[0]==="text" ? "chat" : "mail")+said+'</button>';
   const right=i=>'<span class="cp-oar"><button type="button" class="cp-lk" data-act="ap-dqadd" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Upload "+apDocTitle(i.name))+'">'+ic("upload")+'Upload</button></span>';
   let s='<div class="cp-sh"><h3>Documents</h3><span class="cp-cnt'+(c.got ? ' got' : '')+'">'+esc(c.asked || c.got ? c.got+" of "+c.n+" received" : "Not requested yet")+'</span></div>'
@@ -17446,7 +17752,10 @@ function vApDocs(a){
   if(!out.length && got.length && apIsOpen(a)) s+='<p class="cp-ready">'+ic("checkCircle")+'<span>All in. Check each one, then Move to Lead.</span></p>';
   if(got.length) s+='<ul class="cp-got">'+got.map(i=>{ const x=q[i.k], d=apDqDoc(a, i.k), nm=apDocTitle(i.name);
     return '<li><button type="button" class="cp-ck" data-act="ap-dqtick" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc(nm+": received. Tap if it isn’t")+'"><span>'+ic("check")+'</span></button>'
-      +'<span class="cp-gx"><span>'+esc(nm)+'</span><small>'+esc("Received "+day(x.got)+(x.gone ? " · Deleted "+day(x.gone)+" for privacy" : "")+(/\bcdl\b/i.test(i.name) && parseISO(a.cdlExp) ? " · Expires "+fmtDay(a.cdlExp, {month:"short", day:"numeric", year:"numeric"}) : /medical/i.test(i.name) && parseISO(a.medExp) ? " · Expires "+fmtDay(a.medExp, {month:"short", day:"numeric", year:"numeric"}) : ""))+'</small></span>'
+      +'<span class="cp-gx"><span>'+esc(nm)+'</span><small'+(x.flag ? ' class="flg"' : '')+'>'+esc((x.flag ? "Flagged: "+(AP_FIX_WHY[x.flag.why]||"needs a new photo")+" · " : "")+(Array.isArray(x.was) && x.was.length ? "New photo " : "Received ")+day(x.got)+(x.gone ? " · Deleted "+day(x.gone)+" for privacy" : "")+(/\bcdl\b/i.test(i.name) && parseISO(a.cdlExp) ? " · Expires "+fmtDay(a.cdlExp, {month:"short", day:"numeric", year:"numeric"}) : /medical/i.test(i.name) && parseISO(a.medExp) ? " · Expires "+fmtDay(a.medExp, {month:"short", day:"numeric", year:"numeric"}) : ""))+'</small></span>'
+      /* a flagged photo keeps its flag here, pressed: tap it to take the flag off */
+      +(d && apIsOpen(a) && !apIsBgForm(i.name) ? (x.flag ? '<button type="button" class="cp-lk cp-flag on" data-act="ap-flagoff" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-pressed="true" aria-label="'+esc("Take the flag off the "+nm)+'" title="Take the flag off">'+ic("flag")+'</button>'
+        : '<button type="button" class="cp-lk cp-flag" data-act="ap-flag" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Flag a problem with the "+nm)+'" title="Flag a problem">'+ic("flag")+'</button>') : '')
       +(d ? '<button type="button" class="cp-lk" data-act="ap-dqview" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("View "+nm)+'">View'+ic("chevR")+'</button>'
         : x.gone ? '' : '<button type="button" class="cp-lk" data-act="ap-dqadd" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Add the file for "+nm)+'">'+ic("upload")+'Add file</button>')+'</li>'; }).join("")+'</ul>';
   return s+'<button type="button" class="cp-lk cp-man" data-act="ap-dqset" data-v="'+a.id+'">Manage document requirements</button>';
@@ -17454,6 +17763,7 @@ function vApDocs(a){
 function apDqRedraw(a){
   const el=$("#apDq"); if(!el || !a || !dialog.active || dialog.active.kind!=="ap-ap") return;
   el.innerHTML=vApDocs(a);
+  const pw=$("#apPw"); if(pw) pw.innerHTML=vApPaper(a);
   const ac=$("#cpAc"), nb=$("#cpNb"); if(ac && (!nb || nb.hidden)) ac.innerHTML=vApActivity(a);   /* (1.52) a request or an email is in what happened */
 }
 /* their folder in Documents: Recruitment › their name, made with their first file */
@@ -17517,19 +17827,20 @@ function apDqSettings(then){
       +'<span class="fhelp" id="dq_form_h">If the form is online, its link goes in the message. If not, the message says it’s attached, and you attach it in the email.</span></label>'
       +'<label class="fld" for="dq_sub"><span class="fl">Email subject</span><input id="dq_sub" name="subject" class="inp" autocomplete="off" value="'+esc(c.subject)+'"></label>'
       +'<label class="fld" for="dq_msg"><span class="fl">The message</span><textarea id="dq_msg" name="msg" class="inp" rows="9" aria-describedby="dq_msg_h">'+esc(c.msg)+'</textarea>'
-      +'<span class="fhelp" id="dq_msg_h">{first} becomes their first name, {list} the documents still to come, {link} their own link and what it’s for, {company} your company’s name.</span></label>'
+      +'<span class="fhelp" id="dq_msg_h">{first} becomes their first name, {me} your first name, {company} your company’s name, {area} and {role} their packet’s town and role, {docs} what to have ready and what the link is for, {url} their own link. (An earlier message’s {list} and {link} still work.)</span></label>'
       /* (2026-12-09) the text when they don't answer */
       +'<label class="fld" for="dq_na"><span class="fl">The text when they don’t answer</span><textarea id="dq_na" name="na" class="inp" rows="4" aria-describedby="dq_na_h">'+esc(na.msg)+'</textarea>'
       +'<span class="fhelp" id="dq_na_h">{first} becomes their first name, {me} your first name, {company} your company’s name, {job} the job they applied for and its city.</span></label>'
-      +'<label class="fld" for="dq_me"><span class="fl">Your first name, for that text</span><input id="dq_me" name="me" class="inp" autocomplete="given-name" maxlength="40" value="'+esc(na.me)+'"></label>',
+      +'<div class="two"><label class="fld" for="dq_me"><span class="fl">Your name, for applicants (texts use your first name)</span><input id="dq_me" name="me" class="inp" autocomplete="name" maxlength="60" value="'+esc(apMe().full||na.me)+'"></label>'
+      +'<label class="fld" for="dq_tel"><span class="fl">Your phone, for applicants to reach you</span><input id="dq_tel" name="tel" class="inp" type="tel" autocomplete="tel" value="'+esc(apMe().tel ? fmtPhone(apMe().tel) : "")+'"></label></div>',
     onOk:f=>{
       const E=f.elements, items=E.items.value.split(/\n+/).map(s=>s.trim()).filter(Boolean), form=E.form.value.trim();
       if(!items.length){ E.items.focus(); return "Put at least one document in the list."; }
       if(form && !/^https?:\/\/\S+$/i.test(form)){ E.form.focus(); return "A link starts with https://. Check it, or leave it empty."; }
-      if(E.msg.value.indexOf("{list}")<0){ E.msg.focus(); return "Keep {list} in the message: it’s where the documents go."; }
+      if(!/\{(list|docs)\}/.test(E.msg.value)){ E.msg.focus(); return "Keep {list} in the message: it’s where the documents go."; }
       if(!E.na.value.trim()){ E.na.focus(); return "Write the text for when they don’t answer, or put back the one that was there."; }
-      const x=settingOf("recruit"); x.items=items; x.form=form; x.subject=E.subject.value.trim(); x.msg=E.msg.value.trim()===AP_DQ_MSG ? "" : E.msg.value; x.msgV=2;
-      x.naMsg=E.na.value.trim()===AP_NA_MSG ? "" : E.na.value.trim(); x.me=E.me.value.trim().slice(0, 40); touch(x); save(); render();
+      const x=settingOf("recruit"); x.items=items; x.form=form; x.subject=E.subject.value.trim(); x.msg=E.msg.value.trim()===AP_INV_MSG.trim() ? "" : E.msg.value; x.msgV=3;
+      x.naMsg=E.na.value.trim()===AP_NA_MSG ? "" : E.na.value.trim(); touch(x); apMeSet(E.me.value, E.tel ? E.tel.value : apMe().tel); save(); render();
       return ()=>toast("Saved: the documents and the messages");
     }});
 }
@@ -17704,7 +18015,7 @@ function apLink(a, fresh){
   /* (1.55.1) the phone number the link goes to, so the form has it filled in (the owner: "the phone would be nice to be prefilled") */
   const ph=String(a.phone||"").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""), phone=ph.length===10 ? ph : "";
   try{ const b=FB.writeBatch(CL.db), brand=ownAccount() ? "solidwave" : "";
-    b.set(FB.doc(CL.db, "links", lk.t), {uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", phone:phone, company:coName(), brand:brand, items:k.items, form:k.form, exp:lk.exp});
+    b.set(FB.doc(CL.db, "links", lk.t), Object.assign({uid:CL.user.uid, ap:a.id, first:String(a.name||"").trim().split(/\s+/)[0]||"", phone:phone, company:coName(), brand:brand, items:k.items, form:k.form, exp:lk.exp}, apLinkMore(a)));
     if(off) b.set(FB.doc(CL.db, "links", off), {uid:CL.user.uid, gone:"new", exp:0, company:coName(), brand:brand});
     APLK_SAVED=b.commit();
     /* (1.66) not saved online, the link won't open for them: said, and kept in the bell until it saves */
@@ -17714,7 +18025,9 @@ function apLink(a, fresh){
 }
 function apLinkOpen(a){ return !!(a && a.lk && a.lk.t && +a.lk.exp>Date.now()); }
 /* whose link it is: their link now, or one it replaced */
-function apByLink(t){ return S.applicants.find(p=>p.lk && p.lk.t===t) || S.applicants.find(p=>Array.isArray(p.lkOld) && p.lkOld.indexOf(t)>=0) || null; }
+function apByLink(t){ return S.applicants.find(p=>p.lk && p.lk.t===t) || S.applicants.find(p=>Array.isArray(p.lkOld) && p.lkOld.indexOf(t)>=0)
+  /* (2026-12-19) a photo asked for again: its own link, and one it replaced */
+  || S.applicants.find(p=>(p.fix && p.fix.t===t) || (Array.isArray(p.fixOld) && p.fixOld.indexOf(t)>=0)) || null; }
 /* links can be made here: signed in, online, the database set to keep them */
 function apLinksOn(){ return !!(LINKS_OK && CLOUD && CL.user && CL.db); }
 /* (1.57, the owner: "when texting the applicant the URL for the form, I need to be able to refresh the link in case something happens") New
@@ -17774,6 +18087,8 @@ async function apIntakeTake(ds){
   try{
     const ps=await FB.getDocs(FB.collection(CL.db, "users", uid, "intake", t, "parts")), chunks={};
     ps.forEach(p=>{ const d=p.data(); (chunks[d.k+"|"+d.i]=chunks[d.k+"|"+d.i]||[])[+d.n]=String(d.d||""); });
+    /* (2026-12-19) a new photo through the photo's own link: in the old one's place */
+    if((a.fix && a.fix.t===t) || (Array.isArray(a.fixOld) && a.fixOld.indexOf(t)>=0) || (x.data && x.data.fix)){ await apFixTake(a, ds, x, chunks, ps); return; }
     let photos=0, form=false;
     for(const f of (Array.isArray(x.files) ? x.files : [])){
       const b64=(chunks[f.k+"|"+f.i]||[]).join(""); if(!b64) continue;
@@ -17811,6 +18126,363 @@ async function apIntakeTake(ds){
     /* (1.66) anything else: what they sent stays online and comes in once this works */
     else oops("intake|"+t, "What "+a.name+" sent online couldn’t be put away. It’s kept online and comes in once this works.", err);
   }
+}
+/* ---------- (2026-12-19) THE INVITE, WHAT HAPPENED AND ONE NEW PHOTO, from the owner's design ("After the first call", screens 08 to 10; the
+   owner: "I want to revamp that documents and background link"). After the call, one private invitation: the packet it's for (the role
+   and area from the call, who they'll hear from) and the text, sent from the owner's phone (Messages on a phone, copied on a computer,
+   email as before). The bell reminds the owner once, 24 hours on, if it isn't in (no automatic texts until texting is approved). What
+   happened: only what really happened and was kept, oldest first (no answers). A photo flagged, and asked for again through a link that
+   opens only that photo with the reason; the replacement takes its place and the original stays in the history ---------- */
+const SW_IC={
+  send:'<path d="M4.2 4.4l16.3 7.2a.5.5 0 0 1 0 .8L4.2 19.6a.5.5 0 0 1-.7-.6L6 12 3.5 5a.5.5 0 0 1 .7-.6z"/><path d="M6 12h7"/>',
+  camera:'<path d="M3 8.5a2 2 0 0 1 2-2h2.3l1.6-2.2h6.2l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.4"/>',
+  phone:'<path d="M21 16.4v2.8a1.9 1.9 0 0 1-2 1.9 18.6 18.6 0 0 1-8.1-2.9 18.3 18.3 0 0 1-5.6-5.6A18.6 18.6 0 0 1 2.4 4.5 1.9 1.9 0 0 1 4.3 2.5h2.8a1.9 1.9 0 0 1 1.9 1.6c.1.9.4 1.8.7 2.6a1.9 1.9 0 0 1-.4 2L8 10a15 15 0 0 0 5.6 5.6l1.3-1.3a1.9 1.9 0 0 1 2-.4c.8.3 1.7.6 2.6.7a1.9 1.9 0 0 1 1.5 1.8z"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.9"/>',
+  doc:'<path d="M14 3H7.2A2.2 2.2 0 0 0 5 5.2v13.6A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 2.2-2.2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  idcard:'<rect x="3" y="5" width="18" height="14" rx="2.2"/><circle cx="8.6" cy="10.6" r="1.9"/><path d="M5.8 15.6c.5-1.3 1.6-1.9 2.8-1.9s2.3.6 2.8 1.9M14 10h4M14 14h4"/>',
+  medcard:'<rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M8.5 9v6M5.5 12h6M14 10.2h4M14 13.8h4"/>',
+  selfie:'<path d="M4 8.5V6.2A2.2 2.2 0 0 1 6.2 4h2.3M15.5 4h2.3A2.2 2.2 0 0 1 20 6.2v2.3M20 15.5v2.3a2.2 2.2 0 0 1-2.2 2.2h-2.3M8.5 20H6.2A2.2 2.2 0 0 1 4 17.8v-2.3"/><path d="M9 14.2a4 4 0 0 0 6 0M9.5 9.5v.6M14.5 9.5v.6"/>',
+  check:'<path d="M5 12.6l4.4 4.4L19 7.4"/>', alert:'<path d="M10.3 4.3L2.8 17.4A2 2 0 0 0 4.5 20.4h15a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.2v4.4M12 17v.2"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>', shield:'<path d="M12 3l7 2.8v5.6c0 4.4-2.9 7.9-7 9.6-4.1-1.7-7-5.2-7-9.6V5.8z"/><path d="M9 12.2l2.1 2.1 4-4.1"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>', chev:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2.2"/><circle cx="8.8" cy="9.6" r="1.8"/><path d="M21 15.5l-4.6-4.6L7 20"/>',
+  flag:'<path d="M5 21V4.5M5 4.5h11.5l-2.2 4 2.2 4H5"/>',
+};
+function swIc(n){ return '<svg class="sw-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(SW_IC[n]||"")+'</svg>'; }
+const SW_WAVE='<svg class="sw-wave" viewBox="0 0 64 26" aria-hidden="true" focusable="false"><path d="M0 20Q19 -7 41 13Q21 1 0 20" fill="#398AFF"/><path d="M0 24Q18 8 33 15Q49 23 64 14Q49 30 30 21Q19 16 0 24" fill="#FFFFFF"/><path d="M5 15Q24 -10 39 10Q21 0 5 15" fill="#27C4FF"/></svg>';
+/* who the applicant hears from: the sender's name (recruit.full, the whole name their page shows; recruit.me, the first name the texts use)
+   and a number to reach them (recruit.tel), typed once in the app, never kept in the code */
+function apMe(){ const x=setting("recruit")||{}, full=String(x.full||"").trim(), me=String(x.me||"").trim(), tel=phoneDigits(x.tel||""); return {first:(me||full).split(/\s+/)[0]||"", full:full||me, tel:tel.length===10 ? tel : ""}; }
+function apMeSet(full, tel){ const x=settingOf("recruit"), f=String(full||"").trim().slice(0, 60), d=phoneDigits(tel||""); x.full=f; x.me=f.split(/\s+/)[0]||""; x.tel=d.length===10 ? d : ""; touch(x); }
+/* the company said short, as the design's texts do ("SolidWave"): its legal ending and "Logistics" left off */
+function apCoShort(){ const n=String(coName()||"").trim(), s=n.replace(/[,\s]+(LLC|L\.L\.C\.|Inc\.?|Incorporated|Corp\.?|Corporation|Co\.?|Ltd\.?)$/i, "").trim(), w=s.replace(/\s+Logistics$/i, "").trim(); return w || s || n; }
+/* the packet the invite is for: the role and the area (the job they applied for and its city, else their town or their store's), changed per applicant */
+function apPk(a){
+  const p=a && a.pk && typeof a.pk==="object" ? a.pk : {}, j=apJob(a), L=jobLocOf(a && a.jobLoc), s=a ? storeById(a.storeId) : null;
+  const role=String(p.role||"").trim() || (j ? j.name : a && a.job ? jobNameOf(a.job) : "Driver");
+  const area=String(p.area||"").trim() || (jobLocSay(L) && !/^remote\b/i.test(L.city||"") ? jobLocSay(L) : (a && apTown(a)) || (s ? [s.city, s.state].filter(Boolean).join(", ") : ""));
+  return {role:role, area:area};
+}
+function apAnd(xs){ return xs.length<2 ? xs.join("") : xs.slice(0, -1).join(", ")+" and "+xs[xs.length-1]; }
+/* what to have ready: the cards still to come (the CDL and the medical card first, as the design lists them), the selfie, the form */
+function apInvDocs(a){
+  const q=a ? apDq(a) : {}, L=apDqItems(), miss=L.filter(i=>!(q[i.k] && q[i.k].got)), items=miss.length ? miss : L;
+  const rank=n=>/\bcdl\b/i.test(n) ? 0 : /medical/i.test(n) ? 1 : 2, photos=items.filter(i=>!apIsBgForm(i.name)), form=items.some(i=>apIsBgForm(i.name));
+  const cards=photos.filter(i=>!/selfie/i.test(i.name)).sort((x, y)=>rank(x.name)-rank(y.name)).map(i=>apDocTitle(i.name)), selfie=photos.some(i=>/selfie/i.test(i.name));
+  return (cards.length ? "Have your "+apAnd(cards)+" handy. " : "")+(selfie ? (cards.length ? "You’ll also take a selfie. " : "You’ll take a selfie. ") : "")
+    +(photos.length ? "Use the link for photos." : form ? "Use the link to read and sign the background check authorization." : "Use the link to send it.");
+}
+/* the invite (or the photo request) said: the account's words with the packet, their own link and, in a text, the line about tapping it */
+function apInvText(a, link, sms, msg, o){
+  o=o||{}; const pk=apPk(a), me=apMe().first, first=a ? String(a.name||"").trim().split(/\s+/)[0] : "";
+  const city=String(pk.area||"").split(",")[0].trim(), url=link ? link+(sms ? "\n\n"+AP_TAP_NOTE : "") : "";
+  const body=String(msg).replace(/\{first\}/g, ()=>first||"there").replace(/\{me\}/g, ()=>me||"(your first name)").replace(/\{company\}/g, ()=>o.short ? apCoShort() : coName()||"us")
+    .replace(/\{area\}/g, ()=>city).replace(/\{role\}/g, ()=>String(pk.role||"driver").replace(/^(Driver|Helper|Owner)$/, w=>w.toLowerCase())).replace(/\{docs\}/g, ()=>apInvDocs(a)).replace(/\{url\}/g, ()=>url).replace(/\{link\}/g, ()=>url)
+    .replace(/\{list\}/g, ()=>apInvDocs(a)).replace(/[ \t]{2,}/g, " ").replace(/ +([.,])/g, "$1").replace(/\n{3,}/g, "\n\n").trim();
+  return {subject:apDqCfg().subject, body:body+"\n"};
+}
+/* the link's own details, so the applicant's page can say them: who they are (from the call), the packet, who to contact, how long the
+   company keeps each paper (Settings › Security) */
+function apLinkMore(a){
+  const pk=apPk(a), me=apMe(), P=privacyCfg(), em=String(a.email||"").trim();
+  return {name:String(a.name||"").trim(), email:/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) ? em : "", role:pk.role, area:pk.area, me:me.full, tel:me.tel, privacy:{ssn:P.ssn, bg:P.bg}};
+}
+/* sent: the invite (or a reminder) from the owner's phone (Messages opens with it), copied on a computer, or by email; kept with them */
+function apInvSend(a, how, o){
+  o=o||{}; if(!a) return false;
+  const tel=apTel(a), link=apLink(a);
+  if(how==="text" && !tel){ toast("There’s no phone number for "+a.name+"."); return false; }
+  if(how==="email" && !a.email){ toast("There’s no email for "+a.name+". Add it on their page, or send it by text."); return false; }
+  const m=o.body!=null && link ? {subject:apDqCfg().subject, body:String(o.body).trim()+"\n\n"+link+(how!=="email" ? "\n\n"+AP_TAP_NOTE : "")+"\n"} : apDqText(a, link, how!=="email");
+  const t=Date.now(), rem=!!o.rem;
+  apDqMark(a, how==="email" ? "email" : "text", {inv:rem ? 0 : 1, rem:rem ? 1 : 0, how:how, msg:m.body});
+  a.inv=rem && a.inv ? Object.assign(a.inv, {rem:t}) : {t:t, how:how}; touch(a); save();
+  if(how==="text") location.href="sms:"+tel+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?")+"body="+encodeURIComponent(m.body);
+  else if(how==="copy") copyText(m.body, rem ? "reminder" : "invite", o.btn||null, (rem ? "Reminder" : "Invite")+" copied: paste it in a text to "+(String(a.name||"").split(/\s+/)[0]||"them"));
+  else mailtoGo("mailto:"+encodeURIComponent(a.email)+"?subject="+encodeURIComponent(m.subject)+"&body="+encodeURIComponent(m.body), {title:(rem ? "Remind " : "Invite ")+a.name, back:o.back||null});
+  setTimeout(()=>{ render(); apDqRedraw(a); nbRefresh(); }, 60);
+  return true;
+}
+/* how this device sends: a text from a phone with their number, else copied (a computer), else email */
+function apSendWay(a){ return apTel(a) && matchMedia("(max-width:760px)").matches ? "text" : apTel(a) ? "copy" : a && a.email ? "email" : ""; }
+/* the paperwork's place, said in a word on their card */
+function apPwState(a){
+  const c=apDqCount(a), fx=apFixOpen(a);
+  if(a.st==="lead") return {t:"Moved to lead", c:"ok"};
+  if(a.st==="no") return {t:"Not hired", c:"off"};
+  if(fx) return {t:"Photo requested", c:"due"};
+  if(c.n && c.got>=c.n) return {t:"In review", c:"on"};
+  if(c.got) return {t:"Awaiting documents", c:"due"};
+  if(c.asked) return {t:"Invited", c:"on"};
+  const p=apPill(a); return p;
+}
+/* What happened: what really happened and was kept, oldest first; never what they answered */
+function apPwEvents(a){
+  const ev=[], q=apDq(a), me=apMe().first, who=me || "You", ans=(a.iv && a.iv.ans) || {}, nIv=Object.keys(ans).filter(k=>apIvHas(ans[k])).length;
+  if(nIv && +(a.iv && a.iv.at)>0) ev.push({t:+a.iv.at, k:"call", title:"Interview completed", sub:plural(nIv, "question")+" answered."});
+  else { const c=a.calls.filter(x=>x.res==="answered").pop(); if(c) ev.push({t:c.t, k:"call", title:"Call complete", sub:"Call "+(a.calls.indexOf(c)+1)+"."}); }
+  (a.log||[]).forEach(l=>{
+    const s=String(l.text||""); let m;
+    if(l.type==="docs" && (m=/^Documents asked for by (text|email)$/.exec(s))){
+      const how=l.how || m[1], rem=!!l.rem;
+      ev.push({t:l.t, k:"send", title:(rem ? "Reminder " : l.inv ? "Invitation " : "Documents requested ")+(how==="copy" ? "copied to send by text" : how==="email" ? "sent by email" : "sent from your phone"), sub:l.inv || rem ? "Personal link"+(how==="email" ? " by email." : " by text.") : "By "+m[1]+".", msg:l.msg ? l.id : ""});
+    } else if(l.type==="docs" && /^Sent online: /.test(s)){
+      const form=/background check form/.test(s), n=+((/(\d+) photos?/.exec(s)||[])[1]||0);
+      ev.push({t:l.t, k:"in", title:"Paperwork received", sub:[n ? plural(n, "photo") : "", form ? "authorization" : ""].filter(Boolean).join(" and ").replace(/^./, c=>c.toUpperCase())+"."});
+    } else if(l.type==="docs" && l.flag){
+      ev.push({t:l.t, k:"flag", title:who+" reviewed the photos", sub:String(l.what||"A photo")+" flagged.", doc:l.doc||""});
+    } else if(l.type==="docs" && l.fix){
+      ev.push({t:l.t, k:"ask", title:"One photo requested", sub:apFixWas(l.why, l.said), msg:l.msg ? l.id : ""});
+    } else if(l.type==="docs" && l.fixin){
+      ev.push({t:l.t, k:"new", title:"Replacement received", sub:String(l.what||"The photo")+". Waiting for your review.", doc:l.doc||""});
+    }
+  });
+  return ev.sort((x, y)=>x.t-y.t);
+}
+/* the paperwork at the top of their window (09): where it stands, a photo that needs attention, What happened, and the next step */
+function vApPaper(a){
+  const pk=apPk(a), st=apPwState(a), me=apMe(), q=apDq(a), L=apDqItems(), ev=apPwEvents(a), inv=a.inv && +a.inv.t ? a.inv.t : 0, nb=x=>String(x).replace(/ /g, "\u00a0");
+  const sub=[me.full || "", inv ? nb(fmtDay(isoOf(new Date(inv)), {weekday:"short", month:"short", day:"numeric"})) : a.calls.length ? "Call "+a.calls.length+" · "+nb(apWhen(apLast(a).t)) : parseISO(a.applied) ? nb("Applied "+fmtDay(a.applied, {month:"short", day:"numeric"})) : ""].filter(Boolean).join(" · ");
+  const flagged=L.filter(i=>q[i.k] && q[i.k].got && q[i.k].flag);
+  let s='<div class="sw-card sw-who"><span class="cp-av sw-av" aria-hidden="true">'+esc(initials(a.name))+'</span><span class="sw-pt"><b>'+esc(pk.role)+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span><span class="cp-pill sw-pill '+st.c+'">'+esc(st.t)+'</span></div>';
+  if(flagged.length){
+    const one=flagged[0], f=q[one.k].flag;
+    s+='<div class="sw-ntc warn" role="status">'+swIc("alert")+'<div><b>'+esc(flagged.length===1 ? "One photo needs attention" : plural(flagged.length, "photo")+" need attention")+'</b>'
+      +'<p>'+esc(flagged.length===1 ? apFixIs(f.why, f.said, apDocTitle(one.name))+(L.filter(i=>q[i.k] && q[i.k].got && !apIsBgForm(i.name)).length>1 ? " No other photo is flagged." : "") : flagged.map(i=>apDocTitle(i.name)).join(", ")+".")+'</p></div></div>';
+  }
+  const texts=ev.some(e=>e.msg);
+  s+='<div class="cp-sh sw-sh"><h3>What happened</h3>'+(texts ? '<button type="button" class="cp-lk" data-act="ap-texts" data-v="'+a.id+'">View text</button>' : '')+'</div>';
+  if(ev.length){
+    const day0=isoOf(new Date());
+    s+='<div class="sw-card"><ol class="sw-tl">'+ev.map((e, i)=>{ const d=isoOf(new Date(e.t)), prev=i ? isoOf(new Date(ev[i-1].t)) : day0, hm=ckTime(e.t).replace(/\s?[AP]M$/, "");
+      const when=(d!==prev || d!==day0 ? '<span>'+esc(fmtDay(d, {month:"short", day:"numeric"}))+'</span>' : '')+esc(hm);
+      const dot={call:"phone", send:"send", in:"check", flag:"eye", ask:"camera", new:"image"}[e.k]||"doc", cls={in:"ok", flag:"warn", ask:"warn", new:"ok"}[e.k]||"";
+      const body='<span class="sw-ev"><b>'+esc(e.title)+'</b><small>'+esc(e.sub)+'</small></span>';
+      return '<li><time datetime="'+new Date(e.t).toISOString()+'">'+when+'</time><span class="sw-dot '+cls+'">'+swIc(dot)+'</span>'
+        +(e.doc && docById(e.doc) ? '<button type="button" class="sw-evb" data-act="ap-docview" data-v="'+a.id+'" data-d="'+esc(e.doc)+'" aria-label="'+esc(e.title+": view the photo")+'">'+body+swIc("chev")+'</button>' : body)+'</li>'; }).join("")+'</ol></div>';
+  } else s+='<p class="cp-none">No updates yet. The interview, the invite and what they send show here.</p>';
+  return s;
+}
+/* the one next step for their paperwork, at the bottom of their window */
+function vApNext(a){
+  if(!apIsOpen(a)) return "";
+  const c=apDqCount(a), first=String(a.name||"").trim().split(/\s+/)[0]||"them", photos=apDqItems().some(i=>!apIsBgForm(i.name) && apDq(a)[i.k] && apDq(a)[i.k].got && apDqDoc(a, i.k));
+  if(photos) return '<div class="sw-next"><button type="button" class="sw-btn" data-act="ap-fix" data-v="'+a.id+'">'+swIc("camera")+'<span>Request one new photo</span></button>'
+    +'<button type="button" class="sw-lk" data-act="ap-preview" data-v="'+a.id+'" data-k="status">Preview application status</button></div>';
+  if(!c.asked && (apTel(a) || a.email)) return '<div class="sw-next"><button type="button" class="sw-btn" data-act="ap-invite" data-v="'+a.id+'">'+swIc("send")+'<span>'+esc("Invite "+first)+'</span></button>'
+    +'<button type="button" class="sw-lk" data-act="ap-preview" data-v="'+a.id+'">Preview driver page</button></div>';
+  return "";
+}
+/* the practice copy of their page (what they'd see), with the packet and the sender: nothing is sent from it */
+function apPreview(a, k){
+  const pk=apPk(a), me=apMe(), fx=apFixOpen(a), P=new URLSearchParams({demo:"1"});
+  if(pk.role) P.set("role", pk.role); if(pk.area) P.set("area", pk.area); if(me.full) P.set("me", me.full);
+  if(!ownAccount()){ P.set("co", coName()||""); P.set("brand", ""); }
+  if(k==="status"){ if(fx){ P.set("fix", fx.kind); P.set("why", fx.why||"other"); } else P.set("view", "status"); }
+  const url=(ownAccount() ? "https://solidwavelogistics.com/hiring" : FORM_URL)+"?"+P.toString();
+  try{ window.open(url, "_blank", "noopener"); }catch(err){ oops("preview|"+a.id, "The practice copy couldn’t open.", err); }
+}
+
+/* ---- 08: the invite, after the interview ---- */
+function swHead(title, right, back){
+  return '<div class="sw-hd"><div class="sw-r1"><span class="sw-brand">'+SW_WAVE+'<b>SolidWave Tracker</b></span><span class="sw-ctx">Applicants</span></div>'
+    +'<div class="sw-r2">'+(back ? '<button type="button" class="sw-back" data-sw="back" aria-label="Back">'+swIc("back")+'</button>' : '')+'<h2 id="dlgT">'+esc(title)+'</h2><span class="sw-ctx">'+esc(right)+'</span></div></div>';
+}
+function apInvite(a){
+  if(!a) return;
+  const S0={pk:false, txt:false, text:null, err:""}, first=String(a.name||"").trim().split(/\s+/)[0]||"them";
+  let closed=false;
+  const back=()=>setTimeout(()=>{ if(!closed) return; if(!dialog.active && apById(a.id)) apShow(a.id); }, 0);
+  const draw=()=>{
+    const box=$("#swInv"); if(!box) return;
+    const pk=apPk(a), me=apMe(), last=apLast(a), pill=last && last.res==="answered" ? {t:"Call complete", c:"ok"} : apPwState(a), way=apSendWay(a), links=apLinksOn();
+    const m=links ? apInvText(a, "[Personal application link]", way==="text" || way==="copy", apDqCfg().msg) : apDqText(a, "", way!=="email");
+    const shown=S0.text!=null ? S0.text : links ? m.body.replace(/\n*\[Personal application link\][\s\S]*$/, "").trim() : m.body.trim();
+    const job=uniqVals(jobsAll().map(j=>j.name), ["Driver", "Class A driver", "Helper"]);
+    let h='<div class="sw-card sw-who"><span class="sw-av" aria-hidden="true">'+esc(initials(a.name))+'</span><span class="sw-pt"><b>'+esc(a.name||"Applicant")+'</b><small>'+esc(a.phone ? fmtPhone(a.phone) : a.email || "No phone number")+'</small></span><span class="sw-pill '+pill.c+'">'+esc(pill.t)+'</span></div>'
+      +'<div class="sw-sh"><h3>Application packet</h3><button type="button" class="sw-lk" data-sw="pk" aria-expanded="'+S0.pk+'">'+(S0.pk ? "Done" : "Change")+'</button></div>';
+    h+=S0.pk ? '<div class="sw-card sw-ed"><label class="fld" for="sw_role"><span class="fl">Role</span><input id="sw_role" class="inp" list="sw_roles" autocomplete="off" value="'+esc(pk.role)+'"></label><datalist id="sw_roles">'+job.map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>'
+        +'<label class="fld" for="sw_area"><span class="fl">Area</span><input id="sw_area" class="inp" autocomplete="off" placeholder="e.g. Joplin, MO" value="'+esc(pk.area)+'"></label>'
+        +'<div class="two"><label class="fld" for="sw_me"><span class="fl">Your name, for applicants</span><input id="sw_me" class="inp" autocomplete="name" value="'+esc(me.full)+'"></label>'
+        +'<label class="fld" for="sw_tel"><span class="fl">Your phone, to reach you</span><input id="sw_tel" class="inp" type="tel" autocomplete="tel" value="'+esc(me.tel ? fmtPhone(me.tel) : "")+'"></label></div>'
+        +'<p class="fhelp">The role and area are for '+esc(first)+' only. Your name and phone are for every applicant: their page shows them, to call or text you.</p></div>'
+      : '<div class="sw-card"><ul class="sw-kv"><li><span>Role</span><b>'+esc(pk.role)+'</b></li><li><span>Area</span><b'+(pk.area ? '' : ' class="miss"')+'>'+esc(pk.area || "Not set: tap Change")+'</b></li><li><span>Contact</span><b'+(me.full ? '' : ' class="miss"')+'>'+esc(me.full || "Your name: tap Change")+'</b></li></ul></div>';
+    h+='<div class="sw-sh"><h3>Text preview</h3><button type="button" class="sw-lk" data-sw="txt" aria-expanded="'+S0.txt+'">'+(S0.txt ? "Done" : "Edit")+'</button></div>';
+    h+=S0.txt ? '<div class="sw-bubble sw-edt"><label class="sr" for="sw_text">The text</label><textarea id="sw_text" class="inp" rows="7">'+esc(shown)+'</textarea>'+(links ? '<p class="sw-url">[Personal application link]</p>' : '')
+        +'<p class="fhelp">This changes the text for '+esc(first)+' only. <button type="button" class="cp-lk" data-sw="all">Change it for everyone</button></p></div>'
+      : '<div class="sw-bubble"><p>'+esc(shown).replace(/\n/g, "<br>")+'</p>'+(links ? '<p class="sw-url">[Personal application link]</p>'+(way==="text" || way==="copy" ? '<p class="sw-tap">'+esc(AP_TAP_NOTE)+'</p>' : '') : '')+'</div>';
+    if(!links) h+='<p class="sw-warn">'+swIc("alert")+'<span>Their personal link can’t be made here (it needs you signed in and online), so the text asks them to reply with photos.</span></p>';
+    h+='<p class="sw-rem">'+swIc("clock")+'<span><b>One reminder after 24 hours if unfinished</b><small>In your bell, for you to send. Stops when the paperwork arrives, or they’re moved on or turned down.</small></span></p>';
+    box.innerHTML=h;
+    const ft=$("#swFoot"); if(!ft) return;
+    const lbl=way==="text" ? "Send invite to "+first : way==="copy" ? "Copy invite for "+first : way==="email" ? "Email invite to "+first : "Send invite";
+    ft.innerHTML=(S0.err ? '<p class="sw-err" role="alert">'+esc(S0.err)+'</p>' : '')+'<button type="button" class="sw-btn" data-sw="send"'+(way ? '' : ' disabled')+'>'+swIc(way==="copy" ? "doc" : "send")+'<span>'+esc(lbl)+'</span></button>'
+      +(way ? '' : '<p class="sw-err">Add their phone number or email first (Edit contact details in ⋯).</p>')
+      +'<div class="sw-links"><button type="button" class="sw-lk" data-sw="preview">Preview driver page</button>'+(a.email && way!=="email" ? '<button type="button" class="sw-lk" data-sw="email">Email it instead</button>' : '')+'</div>';
+  };
+  const keepPk=()=>{ const r=$("#sw_role"), ar=$("#sw_area"), me=$("#sw_me"), tel=$("#sw_tel"); if(!r) return true;
+    const t=tel.value.trim(); if(t && phoneDigits(t).length!==10){ S0.err="Your phone has 10 digits. Check it, or leave it empty."; tel.focus(); return false; }
+    a.pk={role:r.value.trim().slice(0, 60), area:ar.value.trim().slice(0, 60)}; touch(a); apMeSet(me.value, t); save(); return true; };
+  const keepTxt=()=>{ const t=$("#sw_text"); if(t) S0.text=t.value; };
+  dialog({title:"Invite a driver", kind:"ap-inv", cls:"sw-dlg", noFoot:true, head:swHead("Invite a driver", "Post-interview", true),
+    body:'<div class="sw-body" id="swInv"></div><div class="sw-foot" id="swFoot"></div>', first:'[data-sw="send"]',
+    onClose:()=>{ closed=true; back(); },
+    init:(f, close)=>{
+      draw();
+      f.addEventListener("click", ev=>{
+        const b=ev.target.closest("[data-sw]"); if(!b) return; const k=b.dataset.sw; S0.err="";
+        if(k==="back"){ close(); return; }
+        if(k==="pk"){ if(S0.pk && !keepPk()){ draw(); return; } S0.pk=!S0.pk; draw(); const x=$(S0.pk ? "#sw_role" : '[data-sw="pk"]'); if(x) x.focus(); return; }
+        if(k==="txt"){ if(S0.txt) keepTxt(); S0.txt=!S0.txt; draw(); const x=$(S0.txt ? "#sw_text" : '[data-sw="txt"]'); if(x) x.focus(); return; }
+        if(k==="all"){ keepTxt(); closed=false; close(); apDqSettings(()=>setTimeout(()=>apInvite(a), 0)); return; }
+        if(k==="preview"){ if(S0.pk && !keepPk()){ draw(); return; } apPreview(a); return; }
+        if(k==="send" || k==="email"){
+          if(S0.pk && !keepPk()){ draw(); return; } if(S0.txt) keepTxt();
+          if(!apMe().first){ S0.pk=true; S0.err="Add your name first: the text starts with it, and their page shows it."; draw(); const x=$("#sw_me"); if(x) x.focus(); return; }
+          const how=k==="email" ? "email" : apSendWay(a); if(!how) return;
+          const ok=apInvSend(a, how, {body:S0.text, btn:b, back:()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); }});
+          if(ok){ closed=true; close(); toast(how==="text" ? "Messages opened with "+first+"’s invite. Their link works for 7 days." : how==="copy" ? "Invite copied. Paste it in a text to "+first+"." : "Your email app opened with "+first+"’s invite.", {long:true}); }
+        }
+      });
+    }});
+}
+
+/* ---- 10: one new photo, asked for through a link that opens only that photo ---- */
+/* the reasons (the applicant's page says each in its own words, with its pictures), for a card or for the selfie */
+const AP_FIX_WHY={date:"Expiration date is cut off", glare:"Glare covers part of the card", corner:"A corner is cut off", blur:"Too blurry to read", wrong:"Wrong document",
+  bg:"Background isn’t plain", face:"Face isn’t clear", other:"Something else"};
+function apFixWhys(name){ return /selfie/i.test(name) ? ["bg", "face", "blur", "wrong", "other"] : /\bcdl\b|medical/i.test(name) ? ["date", "glare", "corner", "blur", "wrong", "other"] : ["glare", "corner", "blur", "wrong", "other"]; }
+function apFixIs(why, said, doc){
+  const d=String(doc||"the photo");
+  return {date:"The expiration date is cut off on the "+d+".", glare:"Glare covers part of the "+d+".", corner:"A corner of the "+d+" is cut off.", blur:"The "+d+" photo is too blurry to read.",
+    wrong:"That photo isn’t the "+d+".", bg:"The selfie’s background isn’t plain.", face:"The face in the selfie isn’t clear."}[why] || (String(said||"").trim() ? String(said).trim().replace(/([^.!?])$/, "$1.") : "The "+d+" needs a clearer photo.");
+}
+function apFixWas(why, said){ return {date:"The expiration date was cut off.", glare:"Glare covered part of the card.", corner:"A corner was cut off.", blur:"The photo was blurry.", wrong:"It wasn’t the right document.", bg:"The background wasn’t plain.", face:"The face wasn’t clear."}[why] || (String(said||"").trim() ? String(said).trim().replace(/([^.!?])$/, "$1.") : "It needed a clearer photo."); }
+/* the photo request still open: its link, the document and why (a link past its 7 days isn't open) */
+function apFixOpen(a){ const f=a && a.fix; return f && typeof f==="object" && f.t && +f.exp>Date.now() ? Object.assign({kind:/medical/i.test(f.k) ? "med" : /social|\bssn\b/i.test(f.k) ? "ssn" : /selfie/i.test(f.k) ? "selfie" : "cdl"}, f) : null; }
+function apFixAsk(a, k0){
+  if(!a) return;
+  const q=apDq(a), L=apDqItems().filter(i=>!apIsBgForm(i.name) && q[i.k] && q[i.k].got && (apDqDoc(a, i.k) || q[i.k].gone));
+  if(!L.length){ toast("There’s no photo of "+a.name+"’s to ask for again yet."); return; }
+  const flagged=L.find(i=>q[i.k].flag), fx=apFixOpen(a);
+  const S0={k:(L.find(i=>i.k===k0)||flagged||(fx && L.find(i=>i.k===fx.k))||L[0]).k, why:"", said:"", txt:false, text:null, err:""};
+  const first=String(a.name||"").trim().split(/\s+/)[0]||"them", total=apDqItems().filter(i=>!apIsBgForm(i.name)).length;
+  const whyFor=k=>{ const x=q[k]||{}, ws=apFixWhys((L.find(i=>i.k===k)||{}).name); return x.flag && ws.indexOf(x.flag.why)>=0 ? x.flag.why : fx && fx.k===k && ws.indexOf(fx.why)>=0 ? fx.why : ws[0]; };
+  S0.why=whyFor(S0.k); S0.said=(q[S0.k].flag && q[S0.k].flag.said) || "";
+  let closed=false;
+  const draw=()=>{
+    const box=$("#swFix"); if(!box) return;
+    const it=L.find(i=>i.k===S0.k), name=apDocTitle(it.name), way=apSendWay(a), icon=/\bcdl\b/i.test(it.name) ? "idcard" : /medical/i.test(it.name) ? "medcard" : /selfie/i.test(it.name) ? "selfie" : "doc";
+    const m=apInvText(a, "[Personal correction link]", way==="text" || way==="copy", AP_FIX_MSG, {short:true}), shown=S0.text!=null ? S0.text : m.body.replace(/\n*\[Personal correction link\][\s\S]*$/, "").trim();
+    let h='<h3 class="sw-q">What needs replacing?</h3>'
+      +'<label class="sw-card sw-pick"><span class="sw-tile warn">'+swIc(icon)+'</span><span class="sw-pt"><b>'+esc(name)+'</b><small>'+esc("1 of "+total+" photos selected")+'</small></span>'+swIc("down")
+      +'<select id="sw_doc" aria-label="What needs replacing">'+L.map(i=>'<option value="'+esc(i.k)+'"'+(i.k===S0.k ? ' selected' : '')+'>'+esc(apDocTitle(i.name))+'</option>').join("")+'</select></label>'
+      +'<label class="sw-lbl" for="sw_why">Reason shown in the application</label><span class="sw-selbox"><select id="sw_why" class="sw-sel">'+apFixWhys(it.name).map(w=>'<option value="'+w+'"'+(w===S0.why ? ' selected' : '')+'>'+esc(AP_FIX_WHY[w])+'</option>').join("")+'</select>'+swIc("down")+'</span>'
+      +(S0.why==="other" ? '<label class="fld sw-said" for="sw_said"><span class="fl">What to tell them</span><input id="sw_said" class="inp" maxlength="140" value="'+esc(S0.said)+'" placeholder="e.g. The photo is upside down"></label>' : '')
+      +'<div class="sw-sh"><h3>Text preview</h3><button type="button" class="sw-lk" data-sw="txt" aria-expanded="'+S0.txt+'">'+(S0.txt ? "Done" : "Edit")+'</button></div>'
+      +(S0.txt ? '<div class="sw-bubble sw-edt"><label class="sr" for="sw_text">The text</label><textarea id="sw_text" class="inp" rows="5">'+esc(shown)+'</textarea><p class="sw-url">[Personal correction link]</p></div>'
+        : '<div class="sw-bubble"><p>'+esc(shown).replace(/\n/g, "<br>")+'</p><p class="sw-url">[Personal correction link]</p>'+(way==="text" || way==="copy" ? '<p class="sw-tap">'+esc(AP_TAP_NOTE)+'</p>' : '')+'</div>')
+      +'<div class="sw-ntc">'+swIc("shield")+'<div><b>The rest stays in place</b><p>Only the flagged photo reopens. The original submission stays in the review history.</p></div></div>'
+      +(fx ? '<p class="sw-warn">'+swIc("alert")+'<span>'+esc("A request for the "+apDocTitle(fx.name||fx.k)+" is open already (sent "+apWhen(fx.at)+"). Sending this one turns that link off.")+'</span></p>' : '');
+    box.innerHTML=h;
+    const ft=$("#swFoot");
+    ft.innerHTML=(S0.err ? '<p class="sw-err" role="alert">'+esc(S0.err)+'</p>' : '')+'<button type="button" class="sw-btn" data-sw="send"'+(way && apLinksOn() ? '' : ' disabled')+'>'+swIc(way==="copy" ? "doc" : "send")+'<span>'+esc(way==="copy" ? "Copy request for "+first : way==="email" ? "Email request to "+first : "Send request to "+first)+'</span></button>'
+      +(!apLinksOn() ? '<p class="sw-err">The photo’s own link needs you signed in and online.</p>' : !way ? '<p class="sw-err">Add their phone number or email first.</p>' : '')
+      +'<div class="sw-links"><button type="button" class="sw-lk" data-sw="back">Go back without sending</button></div>';
+  };
+  dialog({title:"Request a new photo", kind:"ap-fix", cls:"sw-dlg", noFoot:true, head:swHead("Request a new photo", a.name||"", true),
+    body:'<div class="sw-body" id="swFix"></div><div class="sw-foot" id="swFoot"></div>', first:"#sw_doc",
+    onClose:()=>setTimeout(()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); }, 0),
+    init:(f, close)=>{
+      draw();
+      f.addEventListener("change", ev=>{ const t=ev.target; if(t.id==="sw_doc"){ S0.k=t.value; S0.why=whyFor(S0.k); S0.said=""; S0.text=null; draw(); const x=$("#sw_doc"); if(x) x.focus(); }
+        else if(t.id==="sw_why"){ S0.why=t.value; S0.text=null; draw(); const x=$(S0.why==="other" ? "#sw_said" : "#sw_why"); if(x) x.focus(); } });
+      f.addEventListener("input", ev=>{ if(ev.target.id==="sw_said") S0.said=ev.target.value; });
+      f.addEventListener("click", ev=>{
+        const b=ev.target.closest("[data-sw]"); if(!b) return; const k=b.dataset.sw; S0.err="";
+        if(k==="back"){ close(); return; }
+        if(k==="txt"){ if(S0.txt){ const t=$("#sw_text"); if(t) S0.text=t.value; } S0.txt=!S0.txt; draw(); const x=$(S0.txt ? "#sw_text" : '[data-sw="txt"]'); if(x) x.focus(); return; }
+        if(k==="send"){
+          if(S0.txt){ const t=$("#sw_text"); if(t) S0.text=t.value; }
+          if(S0.why==="other" && !String(S0.said).trim()){ S0.err="Say what’s wrong: their page shows it."; draw(); const x=$("#sw_said"); if(x) x.focus(); return; }
+          if(!apMe().first){ S0.err="Add your name first (Change, in the invite), so the text says who it’s from."; draw(); return; }
+          const how=apSendWay(a); if(!how) return;
+          if(apFixSend(a, S0.k, S0.why, S0.said, how, S0.text, b)){ close(); toast(how==="text" ? "Messages opened with the photo request for "+first+"." : how==="copy" ? "Photo request copied. Paste it in a text to "+first+"." : "Your email app opened with the photo request.", {long:true}); }
+        }
+      });
+    }});
+}
+/* sent: a link for that one photo (7 days, the reason, when the paperwork came in and when this was asked), an older request's link turned
+   off, and the text from the owner's phone; kept in What happened */
+function apFixSend(a, k, why, said, how, body, btn){
+  if(!a || !apLinksOn()) return false;
+  const it=apDqItems().find(i=>i.k===k); if(!it) return false;
+  const q=apDq(a), now=Date.now(), t=apToken(), brand=ownAccount() ? "solidwave" : "", L=apDqItems();
+  const sent=(a.log||[]).filter(l=>l.type==="docs" && /^Sent online: /.test(String(l.text||""))).pop(), got=sent ? +sent.t : +(q[k] && q[k].got) || 0;
+  const others=L.filter(i=>i.k!==k && !apIsBgForm(i.name) && q[i.k] && q[i.k].got).length, signed=L.some(i=>apIsBgForm(i.name) && q[i.k] && q[i.k].got);
+  const first=String(a.name||"").trim().split(/\s+/)[0]||"", ph=phoneDigits(a.phone), more=apLinkMore(a), off=a.fix && a.fix.t ? a.fix.t : "";
+  const url=apFormUrl()+"?t="+t, sms=how!=="email";
+  const m=body!=null ? {subject:"One new photo", body:String(body).trim()+"\n\n"+url+(sms ? "\n\n"+AP_TAP_NOTE : "")+"\n"} : apInvText(a, url, sms, AP_FIX_MSG, {short:true});
+  try{
+    const b=FB.writeBatch(CL.db);
+    b.set(FB.doc(CL.db, "links", t), Object.assign({uid:CL.user.uid, ap:a.id, first:first, phone:ph.length===10 ? ph : "", company:coName(), brand:brand, items:[it.name], form:"", exp:now+7*864e5}, more,
+      {fix:{k:k, name:it.name, why:why, said:why==="other" ? String(said||"").trim().slice(0, 140) : "", got:got, asked:now, others:others, signed:signed}}));
+    if(off) b.set(FB.doc(CL.db, "links", off), {uid:CL.user.uid, gone:"new", exp:0, company:coName(), brand:brand});
+    const aid=a.id; b.commit().then(()=>oopsOk("link|fix|"+aid), err=>oops("link|fix|"+aid, (a.name||"An applicant")+"’s photo link didn’t save online, so it won’t open for them yet.", err));
+  }catch(err){ oops("link|fix|"+a.id, (a.name||"An applicant")+"’s photo link couldn’t be made.", err); return false; }
+  if(off) a.fixOld=[off].concat(Array.isArray(a.fixOld) ? a.fixOld : []).filter((x, i, l)=>x && l.indexOf(x)===i).slice(0, 5);
+  a.fix={t:t, k:k, name:it.name, why:why, said:why==="other" ? String(said||"").trim().slice(0, 140) : "", at:now, exp:now+7*864e5, how:how};
+  a.log.push({id:uid("l"), t:now, type:"docs", text:"One photo asked for again: "+apDocTitle(it.name), fix:1, k:k, why:why, said:a.fix.said, how:how, msg:m.body});
+  touch(a); save();
+  if(how==="text") location.href="sms:"+apTel(a)+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?")+"body="+encodeURIComponent(m.body);
+  else if(how==="copy") copyText(m.body, "request", btn||null, "Photo request copied: paste it in a text to "+(first||"them"));
+  else mailtoGo("mailto:"+encodeURIComponent(a.email)+"?subject="+encodeURIComponent(m.subject)+"&body="+encodeURIComponent(m.body), {title:"Ask "+a.name+" for one new photo"});
+  setTimeout(()=>{ render(); }, 60);
+  return true;
+}
+/* a photo flagged: what's wrong with it, said to them only when the photo is asked for again */
+function apFlagAsk(a, k){
+  const it=apDqItems().find(i=>i.k===k); if(!a || !it) return;
+  const ws=apFixWhys(it.name), name=apDocTitle(it.name);
+  dialog({title:"What’s wrong with the "+name+" photo?", kind:"ap-flag", ok:"Flag it",
+    onClose:()=>setTimeout(()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); }, 0),
+    body:'<label class="fld" for="fl_why"><span class="fl">Reason</span><select id="fl_why" class="inp">'+ws.map(w=>'<option value="'+w+'">'+esc(AP_FIX_WHY[w])+'</option>').join("")+'</select></label>'
+      +'<label class="fld" for="fl_said"><span class="fl">In your words (for Something else)</span><input id="fl_said" class="inp" maxlength="140" autocomplete="off"></label>'
+      +'<p class="fhelp">It shows on their page as what needs fixing once you ask them for a new photo. Nothing is sent now.</p>',
+    onOk:f=>{ const why=$("#fl_why", f).value, said=$("#fl_said", f).value.trim(); if(why==="other" && !said){ $("#fl_said", f).focus(); return "Say what’s wrong with it."; }
+      const x=apDq(a)[k]; if(!x || !x.got) return null; const t=Date.now();
+      x.flag={why:why, said:why==="other" ? said.slice(0, 140) : "", t:t};
+      a.log.push({id:uid("l"), t:t, type:"docs", text:"Photo flagged: "+name, flag:1, k:k, why:why, what:name, doc:x.doc||""}); touch(a); save(); render();
+      return ()=>toast(name+" flagged. Request one new photo to ask "+(String(a.name||"").split(/\s+/)[0]||"them")+" for it.", {long:true}); }});
+}
+/* the texts sent to them (the invite, reminders, a photo request), as they went */
+function apTexts(a){
+  const L=(a.log||[]).filter(l=>l.type==="docs" && l.msg).sort((x, y)=>y.t-x.t);
+  dialog({title:"Texts to "+(a.name||"them"), kind:"ap-texts", cancel:"Close", noCancel:false, ok:"Done",
+    onClose:()=>setTimeout(()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); }, 0),
+    body:L.length ? L.map(l=>'<div class="sw-sent"><p class="sw-when">'+esc((l.fix ? "Photo request" : l.rem ? "Reminder" : "Invitation")+" · "+apAt(l.t)+(l.how==="copy" ? " · copied to send" : l.how==="email" ? " · by email" : " · from your phone"))+'</p><div class="sw-bubble"><p>'+esc(String(l.msg).trim()).replace(/\n/g, "<br>")+'</p></div></div>').join("")
+      : '<p>No texts were kept for '+esc(a.name||"them")+' yet.</p>',
+    onOk:()=>null});
+}
+/* (10 → 13) the new photo in: kept with them, in the old one's place (the old one stays, named as replaced, in What happened and in
+   Documents), its flag off, the link used up */
+async function apFixTake(a, ds, x, chunks, ps){
+  const t=ds.id, uidv=CL.user.uid, at=+x.at||Date.now(), L=apDqItems(), dt=x.data||{};
+  const k=String(dt.fix||((x.files||[])[0]||{}).k||""), it=apDqItemOf(L, k) || L.find(i=>i.k===k), kk=it ? it.k : k, q=apDq(a), cur=q[kk]=q[kk]||{};
+  const f=(Array.isArray(x.files) ? x.files : [])[0]; const b64=f ? (chunks[f.k+"|"+f.i]||[]).join("") : ""; if(!b64) throw new Error("no photo");
+  const name=(it ? apDocTitle(it.name) : "Photo")+" – "+a.name, before=cur.doc ? docById(cur.doc) : null;
+  const d=await apDqStore(a, kk, b64Bytes(b64), {id:t+"-"+slugOf(kk)+"-0", name:name, ext:"jpg", mime:"image/jpeg", kind:"image", at:at});
+  if(before && d && before.id!==d.id){ before.name=String(before.name||name)+" (replaced "+fmtDay(isoOf(new Date(at)), {month:"short", day:"numeric"})+")"; before.replacedBy=d.id; touch(before); }
+  if(d){ cur.was=(Array.isArray(cur.was) ? cur.was : []).concat(before ? [{doc:before.id, got:+cur.got||0, at:at}] : []).slice(-5); cur.doc=d.id; cur.got=at; }
+  const fx=a.fix && a.fix.t===t ? a.fix : null; delete cur.flag;
+  if(parseISO(dt.medExp) && /medical/i.test(kk)) a.medExp=dt.medExp; if(parseISO(dt.cdlExp) && /\bcdl\b/i.test(kk)) a.cdlExp=dt.cdlExp; if(/^[ABC]$/.test(String(dt.cdlCls||""))) a.cdlCls=dt.cdlCls;
+  const lid="lf"+t; if(!a.log.some(l=>l.id===lid)) a.log.push({id:lid, t:at, type:"docs", text:"Replacement received: "+(it ? apDocTitle(it.name) : "a photo"), fixin:1, k:kk, what:it ? apDocTitle(it.name) : "The photo", doc:d ? d.id : ""});
+  if(fx){ a.fixes=(Array.isArray(a.fixes) ? a.fixes : []).concat([{t:t, k:kk, why:fx.why, at:fx.at, got:at}]).slice(-10); delete a.fix; }
+  if(Array.isArray(a.fixOld)){ a.fixOld=a.fixOld.filter(y=>y!==t); if(!a.fixOld.length) delete a.fixOld; }
+  touch(a); save(); render(); apDqRedraw(a);
+  const b=FB.writeBatch(CL.db); ps.forEach(p=>b.delete(p.ref)); b.delete(FB.doc(CL.db, "users", uidv, "intake", t));
+  b.set(FB.doc(CL.db, "links", t), {uid:uidv, used:at, exp:0, fix:true, company:coName(), brand:ownAccount() ? "solidwave" : ""}); await b.commit(); oopsOk("intake|"+t);
+  toast(a.name+" sent a new "+(it ? apDocTitle(it.name) : "photo")+" photo", {long:true});
 }
 /* ---------- (1.53) THE DRIVERS' MORNING CHECK-IN (the owner, 2026-12-06: "Every morning I request from the drivers their starting mileage
    and how many routes and stops total. They also ask me for diesel. They send me pictures of their hud with the mileage. They text me how
@@ -18425,7 +19097,7 @@ function txRoster(){
     const tk=ckTruckOf(d), mine={};
     days.forEach(day=>{ const x=rows.get(day).find(y=>{ const o=opsDriver(y); return o && o.id===d.id; }); if(x) mine[day]={works:x.st!=="off" && x.st!=="pre", route:x.f.route, marked:!!(x.rd && x.rd.st)}; });
     const last=S.checkins.filter(c=>c.kind!=="fuel" && c.driverId===d.id && (c.truckId || c.truckNum)).sort((a, b)=>b.at-a.at)[0];
-    /* the example truck number in their texts: another driver's (the owner: "use Gerard's truck # for example") */
+    /* the example truck number in their texts: another driver's (the owner asked for a real one as the example) */
     const ex=fixed.find(t=>!tk || t.id!==tk.id) || trucks.find(t=>!tk || t.id!==tk.id);
     return {id:d.id, name:d.name, first:nbFirst(d.name), phone:txE164(d.phone), on:d.ckAuto==="1", at:ckAtOf(d), tz:ckTzOf(d), ask:d.ckAsk==="1", truck:tk ? {id:tk.id, unit:unitOf(tk)} : null,
       lastTruck:last ? (last.truckId ? unitOf(byId("truck", last.truckId)) : String(last.truckNum||"")) : "", example:ex ? unitOf(ex) : "", days:mine};
@@ -18434,7 +19106,45 @@ function txRoster(){
     trucks:trucks.map(t=>{ const r=ckReadings(t.id), l=r.length ? r[r.length-1].c : null; return {id:t.id, unit:unitOf(t), odo:l ? num(l.odo) : 0}; }),
     hookUrl:"https://us-central1-"+FIREBASE_CONFIG.projectId+".cloudfunctions.net/textIn"};
 }
-function txSoon(){ if(!txOk() || !setting("texting")) return; clearTimeout(txTimer); txTimer=setTimeout(txPublish, 4000); }
+function txSoon(){ dirSoon(); if(!txOk() || !setting("texting")) return; clearTimeout(txTimer); txTimer=setTimeout(txPublish, 4000); }
+/* ---------- SolidWave Dispatch's dispatchers: a copy of the drivers, stores and trucks with no money in it ---------- */
+/* A dispatcher can't read the records (they hold pay, rates and costs), so Dispatch reads this instead: each hired driver's name, phone,
+   stage, store and truck; each store's retailer, number, city and state; each truck's number and configuration; the company's name, and
+   how many texts a day drivers agreed to. Nothing else. Written only when one of those changes */
+var dirTimer=null;
+function dirOk(){ return !SANDBOX && CLOUD && !!CL.user && !!CL.ready; }
+function dirSoon(){ if(!dirOk()) return; clearTimeout(dirTimer); dirTimer=setTimeout(dirPublish, 4000); }
+/* what was last written, kept on this device (where it can't be kept, it's written again next time: the same copy) */
+function dirKept(key, j){ try{ if(j==null) return localStorage.getItem(key)||""; localStorage.setItem(key, j); return j; }catch(err){ return ""; } }
+function dirCopy(){
+  const s=v=>String(v==null ? "" : v).trim(), lim=/up to (\d+) msgs?\/day/i.exec(String((txCfg().msgs||{}).join||""));
+  return {company:coName(), textLimit:lim ? +lim[1] : 10,
+    drivers:all("driver").filter(d=>d && d.id && !isClosed(d) && isHiredish(d)).map(d=>({id:d.id, name:s(d.name), phone:s(d.phone), stage:s(d.stage), storeId:s(d.storeId), truckId:s(d.truckId)})),
+    stores:all("store").filter(x=>x && x.id && !isClosed(x)).map(x=>({id:x.id, retailer:s(x.retailer), num:s(x.num), city:s(x.city), state:s(x.state)})),
+    trucks:all("truck").filter(t=>t && t.id && !isClosed(t)).map(t=>({id:t.id, unit:s(t.unit), config:s(t.config), configNote:s(t.configNote)}))};
+}
+async function dirPublish(){
+  if(!dirOk()) return;
+  let R, RD; try{ R=dirCopy(); RD=dirReadings(); }catch(err){ oops("dispatch-dir", "Dispatch couldn’t get the latest drivers, stores and trucks.", err); return; }
+  const j=JSON.stringify(R), key="ptDispatchDir:"+CL.user.uid, jr=JSON.stringify(RD), keyR="ptDispatchOdo:"+CL.user.uid;
+  const main=dirKept(key)!==j, odo=dirKept(keyR)!==jr;
+  if(!main && !odo) return;
+  try{ const b=FB.writeBatch(CL.db);
+    if(main) b.set(FB.doc(CL.db, "users", CL.user.uid, "dispatchDirectory", "main"), Object.assign({}, R, {updatedAt:FB.serverTimestamp()}));
+    if(odo) b.set(FB.doc(CL.db, "users", CL.user.uid, "dispatchDirectory", "readings"), Object.assign({}, RD, {updatedAt:FB.serverTimestamp()}));
+    await b.commit();
+    if(main) dirKept(key, j); if(odo) dirKept(keyR, jr); oopsOk("dispatch-dir"); }
+  catch(err){ oops("dispatch-dir", "Dispatch couldn’t be given the latest drivers, stores and trucks. It tries again with your next change.", err, ()=>dirPublish()); }
+}
+/* the trucks' dashboard readings of the last 8 days (truck, day, reading, time, driver; no amounts), for approvers who aren't the
+   owner: a trip's miles are the truck's next reading minus that day's. Its own document, so the copy above stays small */
+function dirReadings(){
+  const from=addDays(todayISO(), -8), s=v=>String(v==null ? "" : v).trim();
+  return {readings:(S.checkins||[]).filter(c=>c && c.kind!=="fuel" && c.truckId && num(c.odo)>0 && String(c.day||"")>=from)
+    .map(c=>({truckId:s(c.truckId), day:s(c.day), odo:Math.round(num(c.odo)), at:+c.at||0, driverId:s(c.driverId), via:c.via==="dispatch" ? "dispatch" : ""}))};
+}
+/* once the records are in after opening, so dispatchers have the copy before the first change */
+(function dirKick(n){ setTimeout(()=>{ if(dirOk()) dirSoon(); else if(n<60) dirKick(n+1); }, 5000); })(0);
 async function txPublish(){
   if(!txOk() || !CL.ready || !setting("texting")) return;
   let R; try{ R=txRoster(); }catch(err){ oops("tx-roster", "Driver texts couldn’t work out who works which day.", err); return; }
@@ -18850,10 +19560,11 @@ function dopCk(x, day, d){
   /* not checked in: said only once the company uses check-ins (a link made, or one in) */
   if(!c) return day===todayISO() && CLOUD && !ckNoLink() && (S.checkins.length || all("driver").some(e=>e.ck && e.ck.t)) ? '<div class="dop-ck none"><span>'+ic("clock")+'Not checked in yet</span>'+ckSendBtn(d, "hlink")+'</div>' : "";
   const tk=byId("truck", c.truckId), p=ckPrev(c), mi=p ? c.odo-p.odo : null, n=tripsOf(x.rd), ds=dayStops(x.rd), sv=ckStops(c);
-  const same=n===Math.min(MAX_TRIPS, c.trips) && (!stopJob(x) || sv.every((s, i)=>ds[i]===s)), fuel=fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0), sent=c.diesel && fuel>0 && fuel>=num(c.amt||0);
+  /* (batch 7) a truck's reading from Dispatch is a reading only: the day itself comes from Dispatch whole, so it's never offered to copy */
+  const same=c.via==="dispatch" || (n===Math.min(MAX_TRIPS, c.trips) && (!stopJob(x) || sv.every((s, i)=>ds[i]===s))), fuel=fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0), sent=c.diesel && fuel>0 && fuel>=num(c.amt||0);
   const at=' data-v="'+c.id+'" data-r="'+x.f.route+'" data-d="'+day+'"', full=d.name;
   return '<div class="dop-ck"><p class="dop-ckl">'+ic("checkCircle")+'<span><b>Checked in '+esc(ckTime(c.at))+'</b> · '+esc([ckTruckSaid(c), fmtMiles(c.odo)+" mi"].filter(Boolean).join(" "))
-    +(mi==null ? "" : mi<0 ? ' <em class="bad">'+esc("lower than "+fmtMiles(p.odo))+'</em>' : esc(" (+"+fmtMiles(mi)+")"))+' · '+esc(ckRS(c))+'</span>'
+    +(mi==null ? "" : mi<0 ? ' <em class="bad">'+esc("lower than "+fmtMiles(p.odo))+'</em>' : esc(" (+"+fmtMiles(mi)+")"))+' · '+esc(c.via==="dispatch" ? "from Dispatch" : ckRS(c))+'</span>'
     +(c.file ? '<button type="button" class="dop-ckp" data-act="ck-photo" data-v="'+c.id+'" aria-label="'+esc("Dashboard photo "+full+" sent")+'" title="Dashboard photo">'+ic("camera")+'</button>' : '')
     /* (1.67) the photo of the truck number, when they were asked which truck */
     +(c.tfile ? '<button type="button" class="dop-ckp" data-act="ck-photo" data-k="truck" data-v="'+c.id+'" aria-label="'+esc("Truck number photo "+full+" sent")+'" title="Truck number photo">'+ic("truck")+'</button>' : '')+'</p>'
@@ -18862,7 +19573,7 @@ function dopCk(x, day, d){
     +(rs.length ? dopRcpt(x, day, d, rs) : '')
     +(c.diesel && !rs.length ? '<p class="dop-ckd'+(sent ? ' done' : '')+'">'+ic(sent ? "checkCircle" : "bang")+'<span>'+esc(sent ? "Diesel: "+fuelAmt(fuel)+" in fuel" : "Needs diesel"+(num(c.amt)>0 ? ": about "+fuelAmt(c.amt) : ""))+'</span>'
       +(!sent && num(c.amt)>0 ? '<button type="button" class="hlink" data-act="ck-fuel"'+at+'>'+ic("plus")+esc("Add "+fuelAmt(c.amt)+" fuel")+'</button>' : '')+'</p>' : '')
-    +(c.note ? '<p class="dop-ckn">'+esc("“"+c.note+"”")+'</p>' : '')+'</div>';
+    +(c.note && c.via!=="dispatch" ? '<p class="dop-ckn">'+esc("“"+c.note+"”")+'</p>' : '')+'</div>';
 }
 /* (1.67, the owner: "how do we account for trucks not on the fleet?") a truck number a driver gave that isn't in Fleet: kept as they gave it,
    said so, and added to Fleet with one tap (every check-in and receipt with that number goes on it) */
@@ -18990,23 +19701,22 @@ function apShow(id){
   if(a.st==="lead"){ if(d) b.push('<button type="button" class="cp-b" data-act="ap-driver" data-v="'+a.id+'">Driver page'+ic("chevR")+'</button>'); }
   else if(a.st==="no") b.push('<button type="button" class="cp-b" data-act="ap-reopen" data-v="'+a.id+'">Back to Recruitment</button>');
   else b.push('<button type="button" class="cp-b" data-act="ap-lead" data-v="'+a.id+'">Move to lead'+ic("chevR")+'</button>');
-  const sub=[apTown(a), apIsOpen(a) && parseISO(a.back) && !apDue(a) ? "Call back "+fmtDay(a.back, {month:"short", day:"numeric"}) : ""].filter(Boolean).join(" · ");
+  const sub=[apTown(a), apIsOpen(a) && parseISO(a.back) && !apDue(a) ? "Call back "+fmtDay(a.back, {month:"short", day:"numeric"}) : ""].filter(Boolean).map(x=>'<span class="nw">'+esc(x)+'</span>').join(" · ");
   const head='<div class="cp-hd"><div class="cp-top"><span class="cp-lbl">Candidate profile</span><span class="cp-tools">'
       +'<span class="pm"><button type="button" class="cp-ib" data-act="pm" data-v="ap:'+a.id+'" aria-haspopup="menu" aria-expanded="false" aria-label="'+esc("More for "+(a.name||"this applicant"))+'">'+ic("dots")+'</button></span>'
       +'<button type="button" class="cp-ib" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button></span></div>'
-    +'<div class="cp-who"><span class="cp-av" aria-hidden="true">'+esc(initials(a.name))+'</span><span class="cp-id"><h2 class="cp-nm" id="dlgT">'+esc(a.name||"Applicant")+'</h2>'
-      +(sub ? '<span class="cp-town">'+esc(sub)+'</span>' : '')+'</span><span class="cp-pill '+st.c+'">'+esc(st.t)+'</span></div>'
+    +'<div class="cp-who"><h2 class="cp-nm" id="dlgT">'+esc(a.name||"Applicant")+'</h2>'+(sub ? '<span class="cp-town">'+sub+'</span>' : '')+'</div>'
     +(b.length ? '<div class="cp-acts" style="--n:'+b.length+'">'+b.join("")+'</div>' : '')+'</div>';
   const opt=(v, l)=>'<option value="'+v+'"'+(it===v ? ' selected' : '')+'>'+esc(l)+'</option>', told=vApTold(a);
   dialog({title:a.name||"Applicant", head:head, noFoot:true, first:'[data-dlg="cancel"]', kind:"ap-ap", wide:true, cls:"ap-dlg cp-dlg",
-    body:(stores.length ? '<label class="cp-loc" for="ap_st"><span class="fl">Assigned location</span><select id="ap_st" class="inp"><option value="">No store yet</option>'
+    body:'<section class="cp-sec sw-pw" id="apPw">'+vApPaper(a)+'</section>'+(stores.length ? '<label class="cp-loc" for="ap_st"><span class="fl">Assigned location</span><select id="ap_st" class="inp"><option value="">No store yet</option>'
         +stores.map(s=>'<option value="'+s.id+'"'+(s.id===a.storeId ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'</select></label>' : '')
       +'<label class="cp-int" for="ap_int"><span class="fl">Interest level</span><select id="ap_int" class="inp">'+opt("yes", "Interested")+opt("maybe", "Maybe")+opt("no", "Not interested")+opt("", "Not marked")+'</select></label>'
       +'<section class="cp-sec" id="apDq">'+vApDocs(a)+'</section>'
       +(apIvRows(a).length ? '<section class="cp-sec" id="cpIv">'+vApIv(a)+'</section>' : '')
       +'<section class="cp-sec" id="cpCt">'+vApContact(a)+'</section>'
       +(told ? '<section class="cp-sec">'+told+'</section>' : '')
-      +'<section class="cp-sec" id="cpAc">'+vApActivity(a)+'</section>',
+      +'<section class="cp-sec" id="cpAc">'+vApActivity(a)+'</section>'+vApNext(a),
     init:f=>{ f.addEventListener("change", ev=>{
       const t=ev.target; if(!t) return;
       if(t.id==="ap_st" && t.value!==a.storeId){ a.storeId=t.value; touch(a); save(); render(); }
@@ -19247,6 +19957,16 @@ function apAct(a, el, ev){
     case "ap-dqset": { if(ap && !keepForm()) break; const id=ap ? ap.id : ""; if(dialog.active) dialog.active.close(); save(); render(); apDqSettings(id ? ()=>setTimeout(()=>apShow(id), 0) : null); break; }
     case "ap-add": apAddDialog(); break;
     case "ap-open": apShow(v); break;
+    /* (2026-12-19) the invite (08), a reminder from the bell, one new photo (10), a photo flagged, the texts sent, the practice copy */
+    case "ap-invite": if(ap && keepForm()){ if(dialog.active) dialog.active.close(); save(); render(); apInvite(ap); } break;
+    case "ap-remind": { if(!ap) break; if(typeof nbClose==="function") nbClose(); const how=apSendWay(ap); if(how) apInvSend(ap, how, {rem:true, btn:el}); else apShow(ap.id); break; }
+    case "ap-fix": if(ap && keepForm()){ if(dialog.active) dialog.active.close(); save(); render(); apFixAsk(ap, el.dataset.k||""); } break;
+    case "ap-flag": if(ap && el.dataset.k && keepForm()){ if(dialog.active) dialog.active.close(); save(); render(); apFlagAsk(ap, el.dataset.k); } break;
+    case "ap-flagoff": { if(!ap || !el.dataset.k) break; const x=apDq(ap)[el.dataset.k]; if(!x || !x.flag) break; const before=snap(); delete x.flag; touch(ap); save(); render(); apDqRedraw(ap); toast("Flag taken off", {undo:()=>{ restore(before); const y=apById(v); if(y) apDqRedraw(y); }}); break; }
+    case "ap-texts": if(ap){ if(dialog.active) dialog.active.close(); apTexts(ap); } break;
+    case "ap-preview": if(ap) apPreview(ap, el.dataset.k||""); break;
+    case "ap-docview": { const d=el.dataset.d ? docById(el.dataset.d) : null; if(!d || !ap || !keepForm()) break; const id=ap.id; if(dialog.active) dialog.active.close(); save(); render(); openViewer(d);
+      VW.after=()=>setTimeout(()=>{ if(dialog.active || !apById(id)) return; apShow(id); }, 0); break; }
     case "ap-call": if(ev) ev.preventDefault(); apCall(v); break;
     case "ap-natext": apNaSend(apById(v), "sms"); break;
     case "ap-text": if(ev) ev.preventDefault(); if(!keepForm()) break; apSms(v); if(inDlg()){ dialog.active.close(); render(); } break;
@@ -19698,7 +20418,7 @@ function bankChecks(mon, ls, M){
    ============================================================ */
 function OU(){
   const u=S.ui.ops=S.ui.ops && typeof S.ui.ops==="object" ? S.ui.ops : {};
-  ["tab","day","week","store","payer","tag","setup","sv","sid","did","sq","sf","sper","stk","sdrv","sst","xw","pd","wg","wd","att"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  ["tab","day","week","store","payer","tag","setup","sv","sid","did","sq","sf","sper","stk","sdrv","sst","xw","pd","wg","wd","att","pday"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
   if(["today","week","pay","tolls","settle"].indexOf(u.tab)<0) u.tab="today";
   if(u.store && !storeById(u.store)) u.store="";
   return u;
@@ -19715,6 +20435,7 @@ function opsWeek(){ const w=OU().week; return mondayOf(parseISO(w) ? w : todayIS
 /* Operations opened on a tab at a day (from Financials, a heads-up, a reminder) */
 function opsShow(tab, iso){
   const u=OU(); u.tab=tab==="week" || tab==="settle" || tab==="tolls" || tab==="pay" ? tab : "today";
+  if(u.tab==="pay") u.pday="";   /* (batch 7) Driver pay opened at a payday, not at a day's pay left from before */
   if(iso){ if(u.tab==="week" || u.tab==="tolls") u.week=mondayOf(iso); else if(u.tab==="pay") u.pd=payPlan() && iso===nextPayday(todayISO()) ? "" : iso; else u.day=iso; }
   save();
   if(VIEW==="ops"){ renderPage(); renderTop(); window.scrollTo(0, 0); } else go("ops");
@@ -20268,7 +20989,7 @@ function vOpsToday(){
   rows.forEach(x=>{ const k=x.f.store||""; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
   let h='<div class="'+(ph ? "dtp-sum" : "dop-kp")+'" id="dopTs">'+dopTiles(rows)+'</div>';
   /* (2026-12-18, the owner's pictures) a phone: the drivers as a table */
-  if(ph) return page(h+dopPhone(rows, day, groups), false);
+  if(ph) return o7Today(day, rows, groups, today);   /* (batch 7) screen 37 */
   /* (2026-12-17, the owner's picture) one store on the page, and the Store box names it: "Active Drivers (n)" where its name was */
   const one=groups.size===1 && (!!u.store || S.stores.length<2);
   [...groups.keys()].sort((a, b)=>(!a)-(!b) || cmpStores(storeById(a), storeById(b))).forEach(k=>{
@@ -20384,7 +21105,7 @@ function dopCostsDialog(day){
   const st=OU().store, s=st ? storeById(st) : null, M=dopMoney(day, s ? st : ""); if(!M) return;
   dialog({title:"Expenses, "+fmtDay(day, {weekday:"long", month:"long", day:"numeric"}), ok:"Close", noCancel:true, kind:"dop-costs",
     body:(M.C.length ? '<ul class="wv-cl">'+M.C.map(p=>'<li'+(p.k==="estc" ? ' class="est"' : '')+'><span>'+esc(p.l)+'</span><b>'+usd(p.v)+'</b></li>').join("")+'<li class="tot"><span>Expenses</span><b>'+usd(M.spent)+'</b></li></ul>' : '<p>No expenses for this day.</p>')
-      +'<p class="fhelp">'+esc("Revenue "+usd(M.rev)+", less "+usd(M.spent)+" in expenses: "+usd(M.prof)+(s ? ", at "+(s.retailer || "Store")+" #"+s.num : "")+". A weekly rent or insurance counts a share each day.")+'</p>'});
+      +'<p class="fhelp">'+esc("Est. profit "+usd(M.prof)+": revenue "+usd(M.rev)+", less "+usd(M.spent)+" in expenses"+(s ? ", at "+(s.retailer || "Store")+" #"+s.num : "")+". A weekly rent or insurance counts a share each day.")+'</p>'});
 }
 /* what's still missing for the day, under the cards: fuel for a driver who ran, who missed and what that costs, who isn't marked */
 function dopFlags(rows, day){
@@ -20646,13 +21367,13 @@ function dopCkPart(x, day, d, c, D, T){
   const tz=ckTzOf(d), tk=byId("truck", c.truckId), p=ckPrev(c), mi=p ? c.odo-p.odo : null, shots=c.shots||[], look=c.review||[], u=tk ? String(tk.unit||"").trim() : "", pics=dopCkPics(c);
   const truck=tk ? "Truck "+(/^\d/.test(u) ? "#" : "")+(u || "") : c.truckNum ? "Truck "+c.truckNum+" (not in Fleet)" : "";
   const line=[c.odo ? '<b>'+esc(fmtMiles(c.odo)+" miles")+'</b>'+(mi!=null && mi<0 ? ' <em class="bad">'+esc("lower than "+fmtMiles(p.odo))+'</em>' : '') : "", truck ? esc(truck) : "", shots.length ? esc(plural(shots.length, "route screenshot")) : "", look.length ? esc(plural(look.length, "picture")+" to look at") : ""].filter(Boolean);
-  const cs=ckStops(c).slice(0, Math.max(1, c.trips||1)), differs=!dopTxWait(D) && (stopJob(x) ? cs.some(v=>v>0) && (cs.map(v=>v ? String(v) : "").join(",")!==T.stops.join(",") || T.miss) : Math.min(MAX_TRIPS, Math.max(1, c.trips||1))!==T.n || T.miss);
-  return '<section class="dps-ck"><div class="dps-ckh"><b>Check-in</b><span>'+esc((c.via==="text" ? "Texted " : "Checked in ")+dopClock(c.at, tz))+'</span></div>'
+  const cs=ckStops(c).slice(0, Math.max(1, c.trips||1)), differs=c.via!=="dispatch" && !dopTxWait(D) && (stopJob(x) ? cs.some(v=>v>0) && (cs.map(v=>v ? String(v) : "").join(",")!==T.stops.join(",") || T.miss) : Math.min(MAX_TRIPS, Math.max(1, c.trips||1))!==T.n || T.miss);
+  return '<section class="dps-ck"><div class="dps-ckh"><b>Check-in</b><span>'+esc((c.via==="text" ? "Texted " : "Checked in ")+dopClock(c.at, tz)+(c.via==="dispatch" ? " · from Dispatch" : ""))+'</span></div>'
     +(pics.length ? '<div class="dps-pics'+(pics.length>3 ? " n4" : "")+'">'+pics.map((q, i)=>'<button type="button" class="dps-th" data-dps-pic="'+i+'" aria-label="'+esc("Open the picture: "+q.what)+'"><span class="dps-ph'+(q.what==="Mileage" ? " odo" : "")+'" id="dpsPh'+i+'">'+(q.what==="Mileage" && c.odo ? '<b>'+esc(fmtMiles(c.odo))+'</b>' : ic(q.what==="Route list" ? "route" : q.what==="Truck number" ? "truck" : "image"))+'</span><span class="dps-cap">'+esc(q.what)+'</span></button>').join("")+'</div>'
       +'<div class="dps-view" id="dpsView" hidden><img id="dpsImg" alt=""><button type="button" class="btn sm" id="dpsBack">'+ic("back")+'Back</button></div>' : '')
     +(line.length ? '<p class="dps-ckl">'+line.join(" · ")+'</p>' : '')
     +(differs ? '<p class="dps-use"><button type="button" class="hlink" data-dps="use">'+ic("check")+esc("Use "+(stopJob(x) ? ckRS(c) : plural(Math.min(MAX_TRIPS, Math.max(1, c.trips||1)), "route"))+" from the check-in")+'</button></p>' : '')
-    +ckAddTruckBtn(c)+(c.note ? '<p class="dps-ckn">'+esc("“"+c.note+"”")+'</p>' : '')+'</section>';
+    +ckAddTruckBtn(c)+(c.note && c.via!=="dispatch" ? '<p class="dps-ckn">'+esc("“"+c.note+"”")+'</p>' : '')+'</section>';
 }
 /* a check-in's pictures: the dashboard (its mileage), the truck number, the route screenshots, the ones to look at */
 function dopCkPics(c){ return !c ? [] : [].concat(c.file ? [{c:c, what:"Mileage"}] : [], c.tfile ? [{c:c, which:"truck", what:"Truck number"}] : [], (c.shots||[]).map(fid=>({fid:fid, what:"Route list"})), (c.review||[]).map(fid=>({fid:fid, what:"To look at"}))); }
@@ -20666,59 +21387,6 @@ function dopPicsWire(f, urls, list){
     if(th && v && img){ const i=+th.dataset.dpsPic; if(!urls[i]){ toast(navigator.onLine ? "The picture is still coming. Try again in a moment." : "The pictures need the internet."); return; } img.src=urls[i]; img.alt=th.getAttribute("aria-label").replace(/^Open the picture: /, ""); v.hidden=false; v.scrollIntoView({block:"nearest"}); }
     if(back && v) v.hidden=true;
   });
-}
-/* (2026-12-18, the owner's picture) a driver's fuel for the day: each entry with when it came and from where (Edit changes it or deletes it), a
-   box for a new receipt (Read a photo fills it in), No fuel today ($0), the total after saving; the button says what it adds */
-function dopFuelDialog(rid, day){
-  const x=opsRows(day).find(y=>y.f.route===rid); if(!x) return;
-  const d=opsDriver(x), full=d ? d.name : "the driver", first=d ? nbFirst(d.name) : "the driver", xs=fuelList(x.rd||{}), tot=xs.reduce((n, e)=>n+num(e.a), 0);
-  const rs=d ? ckFuels(d.id, day).filter(r=>num(r.amt)>0) : [], c=d ? ckOf(d.id, day) : null, near=(a, b)=>Math.abs(num(a)-num(b))<0.005;
-  const from=e=>{ const r=rs.find(r=>near(r.amt, e.a) && e.at && Math.abs((+r.at||0)-e.at)<6e4) || rs.find(r=>near(r.amt, e.a)); return r ? (r.via==="text" ? "Texted by " : "Sent by ")+first : ""; };
-  const pills=rs.filter(r=>!xs.some(e=>near(e.a, r.amt))).map(r=>'<button type="button" class="dfs-pill" data-dfs="fill" data-a="'+esc(String(num(r.amt)))+'">'+esc((r.via==="text" ? "Texted receipt " : "Receipt ")+money2(num(r.amt)))+'</button>')
-    .concat(c && c.diesel && num(c.amt)>0 && !xs.length && !rs.length ? ['<button type="button" class="dfs-pill" data-dfs="fill" data-a="'+esc(String(num(c.amt)))+'">'+esc("Asked for about "+fuelAmt(c.amt))+'</button>'] : []).join("");
-  const body=(xs.length ? '<ul class="dfs-l">'+xs.map((e, i)=>{ const s=from(e); return '<li data-i="'+i+'">'+ic("receipt", "dfs-ic")+'<span class="dfs-w"><span>'+esc(e.at ? ckTime(e.at) : "Fuel")+'</span>'+(s ? '<small>'+esc(" · "+s)+'</small>' : '')+'</span>'
-      +'<b>'+esc(money2(num(e.a)))+'</b><button type="button" class="dfs-e" data-dfs="edit" data-i="'+i+'" aria-label="'+esc("Change the "+money2(num(e.a))+" fuel")+'">Edit</button></li>'; }).join("")+'</ul>' : '')
-    +'<div class="dfs-nh"><label for="dfsA" id="dfsL">New receipt amount</label>'+(docReadOn() ? '<label class="dfs-rp">'+ic("camera")+'<span>Read a photo</span><input type="file" accept="image/*" id="dfsP" class="sr"></label>' : '')+'</div>'
-    +'<div class="dfs-in"><span aria-hidden="true">$</span><input id="dfsA" class="inp" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0.00"></div>'
-    +'<div class="dfs-q">'+(xs.length ? '' : '<button type="button" class="dfs-pill" data-dfs="zero">No fuel today ($0)</button>')+pills+'</div>'
-    +'<p class="dfs-del" hidden><button type="button" class="hlink" data-dfs="del">'+ic("trash")+'Delete this receipt</button></p>'
-    +'<div class="dfs-tot"><span>Total after saving</span><b id="dfsT">'+esc(money2(tot))+'</b></div>';
-  let mode=-1;
-  const amt=v=>{ const s=String(v||"").replace(/[$,\s]/g, ""); return /^\d*\.?\d{0,2}$/.test(s) && /\d/.test(s) ? Math.round(num(s)*100)/100 : null; };
-  dialog({title:"Fuel for "+full, kind:"dop-fuel", cls:"dps dfs", noCancel:true, ok:"Add fuel", first:"#dfsA",
-    head:dopSheetHead("Fuel for "+full, dopTruckLine(x.f, x.rd||{}), '<button type="button" class="dps-x" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button>'), body:body,
-    init:(f, close)=>{
-      const A=$("#dfsA", f), Tt=$("#dfsT", f), L=$("#dfsL", f), del=$(".dfs-del", f), ok=$('button[type="submit"]', f), P=$("#dfsP", f), err=$("#dlgErr");
-      const upd=()=>{ const v=amt(A.value), t=mode<0 ? tot+(v||0) : tot-num(xs[mode].a)+(v==null ? num(xs[mode].a) : v);
-        Tt.textContent=money2(Math.round(t*100)/100); ok.textContent=v==null ? (mode<0 ? "Add fuel" : "Save") : (mode<0 ? "Add " : "Save ")+money2(v); if(err) err.textContent=""; };
-      const to=i=>{ mode=i; $$(".dfs-l li", f).forEach(li=>li.classList.toggle("on", +li.dataset.i===i)); $$('[data-dfs="edit"]', f).forEach(b=>{ b.textContent=+b.dataset.i===i ? "Cancel" : "Edit"; });
-        L.textContent=i<0 ? "New receipt amount" : "Change the "+(xs[i].at ? ckTime(xs[i].at)+" " : "")+"receipt"; del.hidden=i<0; A.value=i<0 ? "" : String(num(xs[i].a)); upd(); A.focus(); };
-      A.addEventListener("input", upd); upd();
-      f.addEventListener("click", ev=>{
-        const b=ev.target.closest("[data-dfs]"); if(!b) return; const k=b.dataset.dfs;
-        if(k==="edit"){ const i=+b.dataset.i; to(mode===i ? -1 : i); return; }
-        if(k==="fill"){ A.value=b.dataset.a; upd(); A.focus(); return; }
-        if(k==="zero"){ close(); fuelSet(rid, day, [{a:"0", at:Date.now()}], "No fuel ($0) put in for "+full+" on "+fmtDay(day)); return; }
-        if(k==="del" && mode>=0){ const a=xs[mode].a, ys=xs.filter((e, i)=>i!==mode); close(); fuelSet(rid, day, ys, "Fuel "+money2(num(a))+" deleted for "+full); return; }
-      });
-      if(P) P.addEventListener("change", async ()=>{
-        const file=P.files && P.files[0], lab=P.closest(".dfs-rp"), sp=lab && $("span", lab); P.value=""; if(!file) return;
-        if(sp) sp.textContent="Reading…"; if(lab) lab.classList.add("busy"); if(err) err.textContent="";
-        const b64=await blobB64(file, false), j=b64 ? await docReadCall("rcpt", b64, false) : null, r=j && j.text ? RD.rcpt(j.text) : null;
-        if(!document.contains(P)) return;
-        if(sp) sp.textContent="Read a photo"; if(lab) lab.classList.remove("busy");
-        if(r && num(r.total)>0){ A.value=String(Math.round(num(r.total)*100)/100); upd(); A.focus(); }
-        else if(err && !DOCREAD_DOWN) err.textContent=b64 ? "The total couldn’t be read from that photo. Type it in." : "That file isn’t a photo the app can read. Type the total in.";
-      });
-    },
-    onOk:f=>{
-      const raw=$("#dfsA", f).value, v=amt(raw);
-      if(String(raw).trim()==="") return mode<0 ? "Type the receipt’s amount"+(xs.length ? "." : ", or tap No fuel today.") : "Type the amount, or tap Delete this receipt.";
-      if(v==null) return "Type an amount like 43.60.";
-      if(mode<0) return ()=>fuelSet(rid, day, xs.concat([{a:String(v), at:Date.now()}]), "Fuel "+money2(v)+" added for "+full+": "+money2(Math.round((tot+v)*100)/100)+" on "+fmtDay(day));
-      const was=num(xs[mode].a); if(Math.abs(was-v)<0.005) return null;
-      const ys=xs.map((e, i)=>i===mode ? {a:String(v), at:e.at} : e); return ()=>fuelSet(rid, day, ys, "Fuel "+money2(was)+" changed to "+money2(v)+" for "+full);
-    }});
 }
 /* (1.41) the card's fuel: the day's total among its figures; under them each entry (a tap changes it, × deletes it) and a box that adds one,
    with the number keyboard */
@@ -21156,6 +21824,12 @@ function vOpsWeek(){
         +(early ? '<span class="wk-ivr">'+ic("calendar")+esc("Ready "+fmtDay(end, {weekday:"short", month:"short", day:"numeric"}))+'</span>'
           : '<button type="button" class="btn'+(x.rec ? "" : " primary")+' wv-ivb" data-act="ops-invoice" data-v="'+esc(x.p)+'" data-w="'+mon+'">'+(x.rec ? "Open invoice" : "Create invoice")+'</button>')+'</div>' : '')
       +(cells.length ? '<div class="wv-pays">'+cells.map(wvPayCell).join("")+'</div>' : '')+'</section>'; };
+  /* (batch 7) a phone: screen 57's numbers and days, then each company's invoice (its settlement and payroll) and the drivers */
+  if(PHONE.matches) return o7Week(mon, W, today, pk, wE, wC, C0, (invs.length ? invs.map(card).join("") : card(null, 0)),
+    '<section class="wk-dr" aria-labelledby="wkDrT"><div class="wk-drh"><h3 id="wkDrT">'+esc("Drivers ("+W.rows.length+")")+'</h3><span class="wk-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
+    +'<button type="button" class="hlink" data-act="ops-who" data-v="'+mon+'">Swap driver</button></span></div>'
+    +'<div class="wk-s">'+ic("search")+'<input id="wkq" class="inp" type="search" value="'+esc(u.wq||"")+'" placeholder="'+esc("Search "+plural(W.rows.length, "driver")+", trucks…")+'" aria-label="Find a driver or a truck" autocomplete="off"></div>'
+    +'<div id="wkTb">'+vWkTable(mon, W, today)+'</div></section>');
   h+=(invs.length ? invs.map(card).join("") : card(null, 0));
   /* the drivers: the search stays while typing (only the table under it is drawn again) */
   h+='<section class="wk-dr" aria-labelledby="wkDrT"><div class="wk-drh"><h3 id="wkDrT">'+esc("Drivers ("+W.rows.length+")")+'</h3><span class="wk-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
@@ -21238,7 +21912,7 @@ function wvCostsDialog(mon){
   const pk=opsPayer(mon), fl=pk ? {payer:pk} : {}, L=ledger(mon), T=tally(L, fl, null, todayISO()), E=weekEarned(L, T, fl), C=weekCosts(T, E.pks), rev=Math.round(E.rev), spent=C.reduce((n, p)=>n+p.v, 0);
   dialog({title:"Expenses, week of "+weekRange(mon), ok:"Close", noCancel:true, kind:"wv-costs",
     body:(C.length ? '<ul class="wv-cl">'+C.map(p=>'<li'+(p.k==="estc" ? ' class="est"' : '')+'><span>'+esc(p.l)+'</span><b>'+usd(p.v)+'</b></li>').join("")+'<li class="tot"><span>Expenses</span><b>'+usd(spent)+'</b></li></ul>' : '<p>No expenses put in for this week yet.</p>')
-      +'<p class="fhelp">'+esc("Revenue "+usd(rev)+", less "+usd(spent)+" in expenses: "+usd(rev-spent)+". The same as Financials › Week.")+'</p>'});
+      +'<p class="fhelp">'+esc("Est. profit "+usd(rev-spent)+": revenue "+usd(rev)+", less "+usd(spent)+" in expenses. The same as Financials › Week.")+'</p>'});
 }
 /* under the week: what its drivers are paid, and on which payday (Driver pay has the rest) */
 function opsPayLine(mon){
@@ -21255,6 +21929,9 @@ function opsPayLine(mon){
    period it falls in */
 function dpPer(){ const P=payPlan(); if(!P) return null; const pd=OU().pd; return payPeriodOf(periodOfPay(parseISO(pd) ? pd : nextPayday(todayISO())).from); }
 function vOpsDriverPay(){
+  /* (batch 7) a phone: a day's pay when opened for a day, else the payday, in the owner's picture's look (38) */
+  if(PHONE.matches && parseISO(OU().pday)) return o7PayDay(OU().pday);
+  if(payPlan() && PHONE.matches) return o7Pay();
   if(!payPlan()) return '<div class="dop-w"><section class="dop dp" aria-labelledby="dpT"><div class="dop-h"><h2 id="dpT">Driver pay</h2></div>'
     +'<p class="wk-say">Say how often you pay your drivers and when your next payday is, and each driver’s pay adds up here from the days marked, week by week.</p>'
     +'<p class="wk-say"><button type="button" class="btn" data-act="ops-paysched">'+ic("calendar")+'Set your payday</button></p></section></div>';
@@ -21278,8 +21955,504 @@ function vOpsDriverPay(){
   if(per.pay===up){ const pv=payPeriodOf(addDays(per.from, -1)), pr=payRows(pv.from, pv.to), pd=pr.reduce((a, x)=>a+payDue(x), 0), who=pr.filter(x=>payDue(x)>0.005).length;
     if(pd>0.5) h+='<p class="op-warn">'+ic("alert")+'<span>'+esc("Payday "+fmtDay(pv.pay, {weekday:"long", month:"short", day:"numeric"})+": "+usd(pd)+" still to pay to "+plural(who, "driver")+".")+' <button type="button" class="hlink" data-act="dp-pay" data-v="-1">See it</button></span></p>'; }
   if(!rows.length) return h+'<p class="wk-say">Nobody has a day marked for '+esc(periodLabel(per))+' yet.</p></section></div>';
-  h+='<ul class="dp-l">';
-  rows.forEach(x=>{
+  h+='<ul class="dp-l">'+rows.map(x=>dpRowHtml(x, weeks, today, per)).join("");
+  return h+'</ul></section></div>';
+}
+
+/* ============================================================
+   (batch 7, Dec 19) DISPATCH: THE APPROVED DAY COMES IN
+   SolidWave Dispatch checks each day's trips (who drove which truck at which store, their stops and fuel, the trucks' dashboard
+   readings) and the owner approves the day there. Dispatch writes users/{uid}/dispatchHandoffs/{group}_{day}, with no pay or billing
+   amounts. The tracker puts it in with its own functions, the way it takes in a change made on another device, and says what it did
+   in users/{uid}/dispatchSynced/{group}_{day}:
+   - each trip marked done on its route (a backup who covered is the one who drove it, "by"), with its stops and Dispatch's own fuel
+     entry (the owner's other fuel entries stay); the trucks' readings as check-ins when the tracker has none for that truck and day;
+     the standby records as extra pay, at the group's standby pay set in Dispatch (dispatchPay);
+   - a locked week is never changed: the day is refused, and both apps say why;
+   - a day marked here by hand stays as it is, unless the reviewer chose Dispatch's version in Dispatch ("keep");
+   - the same day approved again changes the same records (their ids come from the group, the day and the trip), so nothing is ever
+     doubled; a part that failed is tried again on its own.
+   The run day keeps what Dispatch put on it (dsp), so a mark changed here since is told apart from Dispatch's own.
+   ============================================================ */
+const DSP_URL="https://mofomomoney.github.io/solidwave-tracker/dispatch/";
+var DSP={groups:new Map(), pay:new Map(), hand:new Map(), synced:new Map(), seen:new Map(), got:new Set()};
+function dspOk(){ return !SANDBOX && CLOUD && !!CL.user && CL.ready; }
+/* the account uses Dispatch: it has a Dispatch group, or a day came from it (Dispatch isn't online yet: its links show only then) */
+function dspUsed(){ return DSP.groups.size>0 || DSP.hand.size>0 || DSP.synced.size>0; }
+function dspListen(at){
+  [["dispatchGroups","groups"], ["dispatchPay","pay"], ["dispatchHandoffs","hand"], ["dispatchSynced","synced"]].forEach(([coll, k])=>
+    CL.unsub.push(FB.onSnapshot(FB.collection(CL.db, ...at(coll)), dspSnap(k), cloudReadFail("dispatch"))));
+}
+function dspReset(){ ["groups","pay","hand","synced","seen"].forEach(k=>DSP[k].clear()); DSP.got.clear(); }
+function dspSnap(k){
+  return snap=>{
+    const m=DSP[k];
+    snap.docChanges().forEach(ch=>{ if(ch.type==="removed") m.delete(ch.doc.id); else m.set(ch.doc.id, Object.assign({}, ch.doc.data()||{}, {id:ch.doc.id})); });
+    DSP.got.add(k); oopsOk("sync-dispatch");
+    if(k==="hand" || k==="pay" || DSP.got.size===4) dspApplyAll(false);
+    dspRedraw();
+  };
+}
+function dspRedraw(){ if(!CL.ready || dialog.active || isTyping(document.activeElement)) return; if(VIEW==="ops"){ MNC=null; renderPage(); } }
+function dspGroupName(H){ const g=DSP.groups.get(H.gid); return String((g && g.name) || H.group || "Dispatch").trim() || "Dispatch"; }
+function dspDayName(H){ return fmtDay(H.day, {weekday:"long", month:"short", day:"numeric"})+" ("+dspGroupName(H)+")"; }
+/* what's still to do on a day it put in: something failed, waited for a choice, or was refused */
+function dspLeft(S0){ return !!S0 && !!(S0.refused || (S0.failed||[]).length || (S0.conflicts||[]).length || ((S0.standby||{}).failed||[]).length); }
+/* a handoff to put in: a new or changed version; or what was left of one, when Dispatch asks again (retry) or here (force) */
+function dspDue(H, force){
+  const S0=DSP.synced.get(H.id), seen=DSP.seen.get(H.id), v=H.v|0, r=H.retry|0;
+  if(seen && seen.v===v && seen.retry===r && !force) return false;   /* put in on this device already: its note may still be on its way */
+  if(!S0 || (S0.v|0)<v) return true;
+  return dspLeft(S0) && (force || (S0.retry|0)<r);
+}
+function dspApplyAll(force, only){
+  if(!dspOk() || DSP.got.size<4) return;
+  const due=[...DSP.hand.values()].filter(H=>H && H.gid && parseISO(H.day) && (!only || H.id===only) && dspDue(H, force)).sort((a, b)=>a.day<b.day ? -1 : a.day>b.day ? 1 : 0);
+  if(!due.length) return;
+  let n=0;
+  due.forEach(H=>{
+    let R;
+    try{ R=dspApply(H, DSP.synced.get(H.id)||null); oopsOk("dsp|"+H.id); }
+    catch(err){ oops("dsp|"+H.id, dspDayName(H)+" from Dispatch couldn’t go into the tracker. It tries again with your next change.", err, ()=>dspApplyAll(true, H.id)); return; }
+    DSP.seen.set(H.id, {v:H.v|0, retry:H.retry|0}); n++;
+    dspWrite(H, R);
+  });
+  if(n){ save(); render(); }
+}
+function dspRetry(id){ DSP.seen.delete(id); dspApplyAll(true, id); }
+/* one approved day in. again: the same version tried again, so only what was left of it */
+function dspApply(H, S0){
+  const day=H.day, mon=mondayOf(day), w=weekRec(mon), R={done:[], kept:[], conflicts:[], failed:[], standby:{done:[], failed:[], unset:false, kept:[]}, refused:"", lockedWeek:""};
+  if(w && w.locked){ R.refused="locked"; R.lockedWeek=mon; return R; }
+  const again=!!S0 && (S0.v|0)===(H.v|0) && !S0.refused, left=new Set(again ? (S0.failed||[]).concat(S0.conflicts||[]).map(x=>x.key) : []);
+  const trips=(Array.isArray(H.trips) ? H.trips : []).filter(T=>T && T.key), used=new Map();
+  trips.forEach(T=>{
+    if(again && !left.has(T.key)){ ((S0.kept||[]).indexOf(T.key)>=0 ? R.kept : R.done).push(T.key); return; }
+    try{ const rid=dspTrip(H, T, R); if(rid) used.set(T.key, rid); }
+    catch(err){ R.failed.push({key:T.key, why:"Couldn’t go in: "+String((err && err.message)||err).slice(0, 120)}); }
+  });
+  /* a trip gone from this version, or now on another route: Dispatch's own mark comes off (one changed here since stays) */
+  if(!again) S.runs.slice().forEach(x=>{
+    const d=x.mon===mon && x.days ? x.days[day] : null; if(!d || !d.dsp || d.dsp.h!==H.id) return;
+    if(used.get(d.dsp.k)===x.route || (trips.some(T=>T.key===d.dsp.k) && !used.has(d.dsp.k))) return;
+    if(!dspStill(d, d.dsp)) return;
+    const fa=+d.dsp.fa, others=fuelList(d).filter(e=>+e.at!==fa); delete d.dsp;
+    setRunDay(x.route, day, {st:"", trips:"", stops:"", by:""}); fuelSave(x.route, day, others);
+  });
+  dspStandby(H, R, again, S0);
+  return R;
+}
+/* the day still holds what Dispatch put on it: the mark, the stops, who drove, and Dispatch's fuel entry */
+function dspStill(rd, P){
+  if(!rd || !P) return false;
+  return (rd.st||"")===(P.st||"") && String(rd.stops||"")===String(P.stops||"") && (rd.by||"")===(P.by||"")
+    && (P.fuel==="" || P.fuel==null || fuelList(rd).some(e=>+e.at===+P.fa && Math.abs(num(e.a)-num(P.fuel))<0.005));
+}
+/* the tracker's route a trip ran on: the planned driver's route at the store, else the store's route with that truck that day, else the
+   route of whoever drove it there */
+function dspRoute(T, day){
+  const sid=T.storeId; if(!storeById(sid)) return null;
+  const run=runKey(), on=r=>r.storeId===sid && (r.stage===run || parseISO(r.end)) && routeFrom(r)<=day && (!parseISO(r.end) || day<=r.end);
+  return (T.planned && routeOn(T.planned, sid, day)) || (T.truckId && S.routes.find(r=>on(r) && truckOn(r, day)===T.truckId)) || (T.driverId && routeOn(T.driverId, sid, day)) || null;
+}
+function dspNoRoute(T){
+  const s=storeById(T.storeId), t=byId("truck", T.truckId), where=s ? (s.retailer || "Store")+" #"+s.num+(s.city ? " ("+s.city+")" : "") : "a store that isn’t in the tracker";
+  return "No route at "+where+(t ? " for truck "+String(t.unit||"").trim() : T.truckId ? " for that truck" : "")+" in the tracker";
+}
+function dspTrip(H, T, R){
+  const day=H.day, r=dspRoute(T, day);
+  if(!r){ R.failed.push({key:T.key, why:dspNoRoute(T)}); return ""; }
+  const rd=runDay(r.id, day)||{}, P=rd.dsp||null, mine=!!P && P.h===H.id && P.k===T.key, ours=mine && dspStill(rd, P);
+  const marked=!!(rd.st || String(rd.stops||"").trim() || fuelList(rd).length);
+  if(marked && !ours){
+    if(T.keep==="tracker"){ R.kept.push(T.key); return r.id; }
+    if(T.keep!=="dispatch"){ R.conflicts.push({key:T.key, tracker:{st:rd.st||"", trips:tripsOf(rd), stops:String(rd.stops||""), gas:rd.gas==null ? "" : String(rd.gas), by:rd.by||""}, why:"Marked by hand in the tracker"}); return r.id; }
+  }
+  const fuel=T.fuel==null || T.fuel==="" || !isFinite(+T.fuel) ? "" : String(Math.round(num(T.fuel)*100)/100);
+  const fa=+T.fuelAt>0 ? +T.fuelAt : new Date(+day.slice(0, 4), +day.slice(5, 7)-1, +day.slice(8, 10), 23, 59).getTime();
+  const stops=T.stops==null || T.stops==="" ? "" : String(Math.max(0, Math.round(num(T.stops))));
+  const by=T.driverId && T.driverId!==r.driverId ? T.driverId : "";
+  /* the fuel: Dispatch's own entry; the owner's other entries stay. The reviewer chose Dispatch's version over a hand mark: all of the day is Dispatch's */
+  const keepOthers=!marked || ours, xs=keepOthers ? fuelList(rd).filter(e=>!(P && mine && +e.at===+P.fa) && +e.at!==fa) : [];
+  const list=xs.concat(fuel!=="" ? [{a:fuel, at:fa}] : []).sort((a, b)=>(+a.at||0)-(+b.at||0));
+  const dsp={h:H.id, k:T.key, v:H.v|0, st:"done", stops:stops, by:by, fa:fa, fuel:fuel, mi:T.miles==null || T.miles==="" || !isFinite(+T.miles) ? null : Math.round(+T.miles), pics:Math.max(0, +T.pics||0)};
+  /* nothing to change: nothing is written (the same day approved twice changes nothing) */
+  const same=(rd.st||"")==="done" && rd.trips==null && String(rd.stops||"")===stops && (rd.by||"")===by && JSON.stringify(rd.dsp||null)===JSON.stringify(dsp)
+    && JSON.stringify(fuelList(rd))===JSON.stringify(list.map(e=>({a:String(num(e.a)), at:e.at})));
+  if(!same){ setRunDay(r.id, day, {st:"done", trips:"", stops:stops, by:by, dsp:dsp}); fuelSave(r.id, day, list); }
+  dspReadings(T);
+  R.done.push(T.key);
+  return r.id;
+}
+/* the truck's dashboard readings, as check-ins, when the tracker has none for that truck that day (its mileage history stays whole) */
+function dspReadings(T){
+  const tk=byId("truck", T.truckId); if(!tk) return;
+  [T.odo && T.odo.start, T.odo && T.odo.next].forEach(o=>{
+    if(!o || !(num(o.v)>0) || !parseISO(o.day)) return;
+    const id="dsp_odo_"+tk.id+"_"+o.day, had=ckById(id), v=Math.round(num(o.v)), who=o.driverId || T.driverId || "";
+    if(!who) return;
+    if(!had && S.checkins.some(c=>c.kind!=="fuel" && c.truckId===tk.id && c.day===o.day && c.odo>0)) return;
+    const at=+o.at>0 ? +o.at : new Date(+o.day.slice(0, 4), +o.day.slice(5, 7)-1, +o.day.slice(8, 10), 6, 0).getTime();
+    const want={driverId:who, day:o.day, at:at, kind:"in", truckId:tk.id, truckNum:"", odo:v, trips:1, stops:"", diesel:false, amt:"", gal:"", note:"Reading from Dispatch", file:"", parts:0, via:"dispatch"};
+    if(had && Object.keys(want).every(k=>String(had[k])===String(want[k]))) return;
+    const c=had || {id:id, created:Date.now()}; Object.assign(c, want, {updated:Date.now()}); if(!had) S.checkins.push(c);
+  });
+}
+/* the standby records as extra pay: the group's standby pay each, from Dispatch; nobody for "out", nor an activated backup when the
+   group's backups don't keep it. One paid, or changed here, stays as it is; one put in here by hand is never doubled */
+function dspStandby(H, R, again, S0){
+  const P=DSP.pay.get(H.gid)||null, amt=P && P.standby!=null && P.standby!=="" && isFinite(+P.standby) && +P.standby>0 ? Math.round(+P.standby*100)/100 : null, keep=!P || P.keep!==false;
+  const list=(Array.isArray(H.standby) ? H.standby : []).filter(b=>b && b.driverId), pre="dsp_sb_"+H.gid+"_"+H.day+"_", ids=new Set();
+  if(amt==null && list.some(b=>b.state!=="out")) R.standby.unset=true;
+  list.forEach(b=>{
+    const id=pre+b.driverId; ids.add(id);
+    if(again && ((S0.standby||{}).done||[]).indexOf(b.driverId)>=0){ R.standby.done.push(b.driverId); return; }
+    try{
+      const d=driverRec(b.driverId); if(!d){ R.standby.failed.push({driverId:b.driverId, why:"Not a driver in the tracker"}); return; }
+      const x=S.money.find(m=>m.id===id)||null, owed=amt!=null && b.state!=="out" && !(b.state==="activated" && !keep);
+      if(x && (x.paidOn || !x.dsp || Math.abs(num(x.amount)-num(x.dsp.a))>=0.005)){ R.standby.done.push(b.driverId); return; }
+      const byHand=S.money.find(m=>m.id!==id && m.kind==="cost" && m.type==="extra" && m.driverId===b.driverId && m.date===H.day && /standby/i.test(String(m.note||"")));
+      if(byHand){ if(x) S.money=S.money.filter(m=>m!==x); R.standby.kept.push(b.driverId); R.standby.done.push(b.driverId); return; }
+      if(!owed){ if(x) S.money=S.money.filter(m=>m!==x); R.standby.done.push(b.driverId); return; }
+      const want={kind:"cost", type:"extra", amount:String(amt), date:H.day, week:"", routeId:"", truckId:"", trailerId:"", driverId:b.driverId, storeId:"", paidTo:String(d.name||""),
+        paidWith:"With their pay", note:"Standby · "+dspGroupName(H), docId:"", period:"", paidOn:""};
+      if(!(x && x.dsp && x.dsp.h===H.id && Object.keys(want).every(k=>String(x[k]==null ? "" : x[k])===String(want[k])))){
+        const now=Date.now(), y=x || {id:id, created:now}; Object.assign(y, want, {dsp:{h:H.id, v:H.v|0, a:String(amt)}, updated:now}); if(!x) S.money.push(y); }
+      R.standby.done.push(b.driverId);
+    }catch(err){ R.standby.failed.push({driverId:b.driverId, why:"Couldn’t go in: "+String((err && err.message)||err).slice(0, 120)}); }
+  });
+  /* a standby record gone from a later version: its pay comes off, unless it was paid or changed here */
+  if(!again) S.money=S.money.filter(m=>!(String(m.id).indexOf(pre)===0 && !ids.has(m.id) && m.dsp && !m.paidOn && Math.abs(num(m.amount)-num(m.dsp.a))<0.005));
+}
+/* Dispatch is told what went in (it shows "Synced to the tracker" from this); here at once too, before the note comes back */
+function dspWrite(H, R){
+  if(!dspOk()) return;
+  const doc=Object.assign({gid:H.gid, day:H.day, by:"tracker", v:H.v|0, retry:H.retry|0, at:Date.now()}, R);
+  DSP.synced.set(H.id, Object.assign({id:H.id}, doc));
+  try{
+    const b=FB.writeBatch(CL.db); b.set(FB.doc(CL.db, "users", CL.user.uid, "dispatchSynced", H.id), doc);
+    b.commit().then(()=>oopsOk("dsp-note|"+H.id), err=>oops("dsp-note|"+H.id, dspDayName(H)+" went into the tracker, but Dispatch couldn’t be told yet. It tries again.", err, ()=>dspWrite(H, R)));
+  }catch(err){ oops("dsp-note|"+H.id, dspDayName(H)+" went into the tracker, but Dispatch couldn’t be told yet. It tries again.", err, ()=>dspWrite(H, R)); }
+}
+/* the approved days of a day (one a group), and how each stands here */
+function dspOn(day){ return [...DSP.hand.values()].filter(H=>H && H.day===day && H.gid).sort((a, b)=>dspGroupName(a).localeCompare(dspGroupName(b))); }
+function dspStand(H){
+  const S0=DSP.synced.get(H.id)||null, n=(H.trips||[]).length;
+  if(!S0 || (S0.v|0)<(H.v|0)) return {k:"wait", S0:S0, n:n, done:0, kept:0};
+  if(S0.refused) return {k:"locked", S0:S0, n:n, done:0, kept:0};
+  const bad=(S0.failed||[]).length+(S0.conflicts||[]).length+((S0.standby||{}).failed||[]).length;
+  return {k:bad ? "part" : "in", S0:S0, n:n, done:(S0.done||[]).length, kept:(S0.kept||[]).length};
+}
+/* the run day is Dispatch's own, as it put it */
+function dspDayOurs(rd){ return !!(rd && rd.dsp) && dspStill(rd, rd.dsp); }
+function dspHref(H, page){ return DSP_URL+(page==="morning" ? "#/morning?day="+H.day : "#/more/review?g="+encodeURIComponent(H.gid)+"&day="+H.day); }
+function dspWhen(ms){ const d=isoOf(new Date(ms)), t=todayISO(); return (d===t ? "at " : d===addDays(t, -1) ? "yesterday at " : "on "+fmtDay(d, {month:"short", day:"numeric"})+" at ")+ckTime(ms); }
+
+/* ============================================================
+   (batch 7, Dec 19) OPERATIONS ON A PHONE, FROM THE OWNER'S PICTURES (screens 37 Today, 38 Driver pay, 57 Week, 58 Add fuel)
+   The owner: "Rebuild today driver pay and week." White cards on the page, three figures in one card, a row a thing, the one blue
+   button just above the bottom bar. The top navy bar (with the tabs) and the bottom bar are the tracker's own and stay as they are.
+   Everything Today did stays a tap away: the day and the store, marking routes (the drivers' list under the cards), swap drivers,
+   check-ins and their review, each driver's fuel. The day's estimated profit is a tap on Revenue (and in Financials). A computer keeps
+   its own layout. Words: Revenue (a day's routes are invoiced with the week). Stops count money only where the tracker's own pricing
+   says so: a store paid by the stop (its day rate the minimum a route), a driver paid by the stop, or a driver's own "stops over" pay.
+   ============================================================ */
+const O7_NUM=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
+function o7Num(n){ return n>=0 && n<=10 ? O7_NUM[n] : String(n); }
+/* the same person keeps the same tint everywhere (as Dispatch draws them) */
+const O7_TONE=[["#EAF1FF","#1250D3"],["#F0EBFF","#694AB4"],["#E0F6EC","#087854"],["#FFF1D7","#96500B"],["#FBE5EE","#A33A64"],["#DFF2FC","#11688B"],["#E7ECFF","#4D62A0"]];
+function o7Tone(id){ let h=5381; String(id||"").split("").forEach(c=>{ h=((h<<5)+h+c.charCodeAt(0))|0; }); return Math.abs(h)%O7_TONE.length; }
+function o7Av(id, name){ const t=O7_TONE[o7Tone(id)]; return '<span class="o7-av" style="background:'+t[0]+';color:'+t[1]+'" aria-hidden="true">'+esc(initials(name||""))+'</span>'; }
+function o7Big(v, cls){ const t=String(v).replace(/<[^>]*>/g, ""); return '<b class="'+[cls||"", t.length>7 ? "sm" : ""].filter(Boolean).join(" ")+'">'+v+'</b>'; }
+function o7Cell(v, lbl, cls, act){ return act ? '<button type="button" class="o7-c" '+act+'>'+o7Big(v, cls)+'<span>'+lbl+'</span></button>' : '<div class="o7-c">'+o7Big(v, cls)+'<span>'+lbl+'</span></div>'; }
+function o7Truck(f){ const u=String((f && f.unit)||"").trim(); return u ? "Truck "+u : "No truck yet"; }
+/* a route's miles that day: from Dispatch's approved day, else the truck's readings (the next one less that day's, as Fleet counts them) */
+function o7Miles(x){
+  const P=x.rd && x.rd.dsp; if(P && P.mi!=null && isFinite(+P.mi) && dspStill(x.rd, P)) return +P.mi;
+  const tk=x.f.truck; if(!tk) return null;
+  const xs=ckReadings(tk).map(r=>r.c), on=xs.filter(c=>c.day===x.iso).pop(), nx=on ? xs.find(c=>c.day>x.iso) : null;
+  return on && nx && nx.odo>=on.odo ? nx.odo-on.odo : null;
+}
+/* the pictures behind a route's day: Dispatch's, the check-in's, the fuel receipts' */
+function o7Pics(x){
+  const d=opsDriver(x), c=d ? ckOf(d.id, x.iso) : null, P=x.rd && x.rd.dsp;
+  return (P && dspStill(x.rd, P) ? +P.pics||0 : 0)+(c ? (c.file ? 1 : 0)+(c.tfile ? 1 : 0)+(c.shots||[]).length+(c.review||[]).length : 0)+(d ? ckFuels(d.id, x.iso).filter(r=>r.file).length : 0);
+}
+/* the day's revenue, line by line, the tracker's own way: a route at its day rate; by the stop, its stops at the stop rate (never less
+   than the day rate); what statements changed, apart */
+function o7RevLines(live, rev){
+  const by=new Map(), add=(k, words, n, sum)=>{ const x=by.get(k)||{words:words, n:0, sum:0}; x.n+=n; x.sum+=sum; by.set(k, x); };
+  let none=0, all=0;
+  live.forEach(x=>{
+    const n=tripsOf(x.rd); if(!n) return;
+    const rd=x.rd, f=x.f, rate=rd && rd.rr!=null && String(rd.rr)!=="" && num(rd.rr)>0 ? num(rd.rr) : f.rate, sr=rd && rd.rs!=null && String(rd.rs)!=="" && (num(rd.rs)>0 || num(rd.rr)>0) ? num(rd.rs) : f.stopRate, st=sr>0 ? dayStops(rd) : [];
+    tripPays(f, rd).forEach((p, i)=>{ all+=p;
+      if(sr>0 && st[i]!=null && st[i]*sr>rate) add("s|"+sr, sr, st[i], Math.round(st[i]*sr*100)/100);
+      else if(rate>0) add("r|"+rate, rate, 1, rate); else none++; });
+  });
+  const out=[...by.entries()].sort((a, b)=>a[0]<b[0] ? -1 : 1).map(([k, x])=>({l:plural(x.n, k[0]==="s" ? "stop" : "route")+" × "+stopText(x.words), v:x.sum}));
+  if(none) out.push({l:plural(none, "route")+" with no day rate yet", v:0, warn:true});
+  if(rev!=null && Math.abs(rev-all)>=1) out.push({l:rev>all ? "More from statements" : "Less on statements", v:Math.abs(rev-all), neg:rev<all});
+  return out;
+}
+/* the money of a day the Financials way (the day's expenses and est. profit are a tap on Revenue) */
+function o7DayMoney(day, store){
+  const M=dopMoney(day, store); if(!M) return null;
+  return {rev:M.rev, pay:Math.round(((M.C||[]).find(p=>p.k==="driver")||{v:0}).v||0), M:M};
+}
+function o7Today(day, rows, groups, today){
+  const u=OU(), live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), ran=live.filter(x=>tripsOf(x.rd)>0), M=o7DayMoney(day, u.store);
+  const fuel=live.reduce((n, x)=>n+fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0), 0), routes=ran.reduce((n, x)=>n+tripsOf(x.rd), 0);
+  const miles=ran.map(o7Miles), known=miles.filter(m=>m!=null), mi=known.reduce((a, b)=>a+b, 0), wait=miles.length-known.length;
+  const stops=ran.reduce((n, x)=>n+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((a, v)=>a+(v||0), 0), 0), pics=live.reduce((n, x)=>n+o7Pics(x), 0);
+  const sb=S.money.filter(m=>m.kind==="cost" && m.type==="extra" && m.date===day && String(m.id).indexOf("dsp_sb_")===0 && num(m.amount)>0).length;
+  const used=dspUsed(), H0=dspOn(day)[0];
+  let h='<div class="o7 o7-today">'+gsLine()+dopPhoneBar(day, today)+o7Banner(day);
+  h+='<div class="o7-sec"><h3>'+esc(day===today ? "Today’s routes" : longDay(day)+"’s routes")+'</h3>'
+    +(used ? '<a class="o7-lk" href="'+esc(DSP_URL+"#/morning?day="+day)+'" target="_blank" rel="noopener" aria-label="'+esc("Open Morning in Dispatch for "+fmtDay(day, {weekday:"long", month:"short", day:"numeric"}))+'">Open Morning</a>' : '')+'</div>';
+  h+='<div class="o7-strip">'+o7Cell(M ? usd(M.rev) : "–", M ? 'Revenue'+ic("chevR", "o7-ci") : "Revenue", M ? "ok" : "dim", M ? 'data-act="dop-costs" data-v="'+day+'" aria-label="'+esc("Revenue "+usd(M.rev)+": see the expenses and est. profit")+'"' : "")
+    +o7Cell(fuelAmt(fuel), "Fuel")+o7Cell(M ? usd(M.pay) : "–", "Driver pay", M ? "" : "dim")+'</div>';
+  const lines=o7RevLines(live, M ? M.rev : null);
+  h+='<div class="o7-sec"><h3>Route revenue</h3></div><div class="o7-card o7-lines">'+(lines.length ? lines.map(l=>'<div class="o7-ln'+(l.warn ? " warn" : "")+'"><span>'+esc(l.l)+'</span>'+(l.warn ? '' : '<b'+(l.neg ? ' class="neg"' : '')+'>'+esc((l.neg ? "−" : "")+usd(l.v))+'</b>')+'</div>').join("")
+    : '<div class="o7-ln"><span>'+esc(day>today ? "Nothing to count yet: the day hasn’t come" : "No routes marked yet")+'</span></div>')+'</div>';
+  const trips=[mi||!wait ? fmtMiles(mi)+" miles" : "", wait ? (known.length ? "+ "+wait+" waiting" : "Miles waiting") : "", plural(stops, "stop"), plural(pics, "attachment")].filter(Boolean).join(" · ");
+  h+='<div class="o7-card o7-rows"><button type="button" class="o7-row" data-act="o7-trips" data-v="'+day+'"><span class="o7-tile blue">'+ic("docs")+'</span><span class="o7-rt"><b>'+esc(plural(routes, "trip record"))+'</b><span>'+esc(trips)+'</span></span>'+ic("chevR", "o7-go")+'</button>'
+    +'<button type="button" class="o7-row" data-act="o7-pday" data-v="'+day+'"><span class="o7-tile vio">'+ic("driver")+'</span><span class="o7-rt"><b>Driver pay</b><span>'+esc(sb ? o7Num(sb)+" standby day"+(sb>1 ? "s" : "")+" included" : ran.length ? plural(ran.length, "driver")+" paid for routes" : "Nothing marked yet")+'</span></span>'+ic("chevR", "o7-go")+'</button></div>';
+  /* the drivers, a row each, to mark the day (as before) */
+  h+='<div class="o7-mark">'+dopPhone(rows, day, groups)+'</div>';
+  if(live.length) h+='<div class="o7-act"><button type="button" class="btn primary" data-act="o7-fuel" data-v="'+day+'">'+ic("plus")+'Add fuel</button></div>';
+  return h+'</div>';
+}
+/* the banner: an approved day from Dispatch, and how it went in */
+function o7Banner(day){
+  if(!dspUsed()) return "";
+  return dspOn(day).map(H=>{
+    const st=dspStand(H), g=dspGroupName(H), S0=st.S0, nm=id=>{ const d=driverRec(id); return d ? d.name : "A driver"; };
+    const who=k=>{ const T=(H.trips||[]).find(t=>t.key===k); return T ? nm(T.driverId) : "A route"; };
+    if(st.k==="in"){
+      const line=g+" · "+(st.kept ? plural(st.done, "route")+" from Dispatch · "+plural(st.kept, "route")+" kept as marked here" : st.n>1 ? "All "+st.n+" routes approved" : st.n===1 ? "1 route approved" : "No routes");
+      return '<a class="o7-ban ok" href="'+esc(dspHref(H))+'" target="_blank" rel="noopener" aria-label="'+esc("Synced from Dispatch "+dspWhen(S0.at)+". "+line+". Open the day in Dispatch")+'">'+ic("checkCircle")+'<span class="o7-bt"><b>'+esc("Synced from Dispatch "+dspWhen(S0.at))+'</b><span>'+esc(line)+'</span></span>'+ic("chevR", "o7-go")+'</a>';
+    }
+    if(st.k==="wait") return '<div class="o7-ban wait" role="status">'+ic("clock")+'<span class="o7-bt"><b>'+esc("Approved in Dispatch "+dspWhen(+H.approvedAt||Date.now()))+'</b><span>'+esc(g+" · going into the tracker now")+'</span></span></div>';
+    if(st.k==="locked") return '<div class="o7-ban bad" role="alert">'+ic("lock")+'<span class="o7-bt"><b>'+esc("Dispatch’s "+longDay(day)+" didn’t go in")+'</b><span>'+esc("The week of "+weekRange(S0.lockedWeek || mondayOf(day))+" is locked here, so nothing was changed. Unlock it in Financials › Week, then try again.")+'</span>'
+      +'<span class="o7-ba"><button type="button" class="hlink" data-act="dsp-retry" data-v="'+esc(H.id)+'">Try again</button></span></span></div>';
+    const lines=(S0.conflicts||[]).map(c=>who(c.key)+": marked here by hand. Choose in Dispatch which to keep.").concat((S0.failed||[]).map(f=>who(f.key)+": "+f.why+"."), ((S0.standby||{}).failed||[]).map(f=>nm(f.driverId)+"’s standby: "+f.why+"."));
+    return '<div class="o7-ban warn" role="alert">'+ic("alert")+'<span class="o7-bt"><b>'+esc(st.done+" of "+plural(st.n, "route")+" in from Dispatch")+'</b>'+lines.map(l=>'<span>'+esc(l)+'</span>').join("")
+      +'<span class="o7-ba"><button type="button" class="hlink" data-act="dsp-retry" data-v="'+esc(H.id)+'">Try again</button><a class="hlink" href="'+esc(dspHref(H))+'" target="_blank" rel="noopener">Open in Dispatch</a></span></span></div>';
+  }).join("");
+}
+/* the day's trip records: each route's miles, stops, fuel and where they came from; a tap opens the driver's day */
+function o7TripsDialog(day){
+  const u=OU(), rows=opsRows(day).filter(x=>(!u.store || x.f.store===u.store) && x.st!=="off" && x.st!=="pre");
+  const row=x=>{ const d=opsDriver(x), n=tripsOf(x.rd), mi=o7Miles(x), s=dayStops(x.rd).slice(0, n).reduce((a, v)=>a+(v||0), 0), f=fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0), st=storeById(x.f.store);
+    const line=[st ? st.city || "#"+st.num : "", x.f.unit ? x.f.unit : "", n ? (mi!=null ? fmtMiles(mi)+" mi" : "miles waiting") : x.st==="miss" ? "Missed" : "Not marked"].filter(Boolean).join(" · ");
+    return '<button type="button" class="o7-pr" data-act="dtp-day" data-r="'+x.f.route+'" data-d="'+day+'">'+o7Av(d ? d.id : x.f.route, d ? d.name : "")+'<span class="o7-pn"><b>'+esc(d ? d.name : "No driver")+'</b><span>'+esc(line)+'</span>'
+      +(n ? '<span class="o7-src">'+esc(dspDayOurs(x.rd) ? "From Dispatch" : "Marked here")+'</span>' : '')+'</span><span class="o7-pa"><b>'+esc(n ? plural(s, "stop") : "–")+'</b><small class="dim">'+esc(n || f ? fuelAmt(f)+" fuel" : "")+'</small></span>'+ic("chevR", "o7-go")+'</button>'; };
+  dialog({title:"Trip records", kind:"o7-trips", cls:"dps o7f o7t", noCancel:true, ok:"Close", head:dopSheetHead("Trip records", fmtDay(day, {weekday:"long", month:"short", day:"numeric"}), '<button type="button" class="dps-x" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button>'),
+    body:rows.length ? '<div class="o7-card o7-list">'+rows.map(row).join("")+'</div><p class="o7-fn">Miles come from each truck’s readings: the next one less that day’s.</p>' : '<p>No drivers work this day.</p>'});
+}
+/* ---------- Week (57): its numbers, then each day: its routes and how it stands ---------- */
+function o7Week(mon, W, today, pk, wE, wC, C0, invH, drvH){
+  const u=OU(), cur=mondayOf(today), rev=Math.round(wE.rev), pay=Math.round((wC.find(p=>p.k==="driver")||{v:0}).v||0), sun=addDays(mon, 6);
+  const end=fmtDay(W.days[W.days.length-1], {day:"numeric"}), head=fmtDay(mon, {month:"short", day:"numeric"})+"–"+(mon.slice(5, 7)===W.days[W.days.length-1].slice(5, 7) ? end : fmtDay(W.days[W.days.length-1], {month:"short", day:"numeric"}));
+  let h='<div class="o7 o7-week"><div class="o7-sec o7-wk"><h3>'+esc(head)+'</h3><span class="o7-wa">'+(mon!==cur ? '<button type="button" class="hlink" data-act="ops-week" data-v="0">This week</button>' : '')
+    +'<button type="button" class="o7-ar" data-act="ops-week" data-v="-1" aria-label="Week before">'+ic("chevL")+'</button><button type="button" class="o7-ar" data-act="ops-week" data-v="1" aria-label="Next week">'+ic("chevR")+'</button></span></div>'
+    +(opsPayerPicker(mon) ? '<div class="o7-wp">'+opsPayerPicker(mon)+'</div>' : '');
+  h+='<div class="o7-strip">'+o7Cell(C0.s.routes+" / "+C0.plan, "Routes")+o7Cell(usd(rev), 'Revenue'+ic("chevR", "o7-ci"), "ok", 'data-act="wv-costs" data-v="'+mon+'" aria-label="'+esc("Revenue "+usd(rev)+": see the week’s expenses and est. profit")+'"')+o7Cell(usd(pay), "Driver pay")+'</div>';
+  h+='<div class="o7-sec"><h3>Daily records</h3>'+(dspUsed() ? '<a class="o7-lk" href="'+esc(DSP_URL+"#/schedule")+'" target="_blank" rel="noopener" aria-label="Open the schedule in Dispatch">Open schedule</a>' : '')+'</div>';
+  let left=0;
+  h+='<div class="o7-card o7-list">'+W.days.map(iso=>{
+    const xs=W.all.filter(x=>x.iso===iso), live=xs.filter(x=>x.st!=="off" && x.st!=="pre"), C=wvCount(xs, today), s=C.s;
+    const marked=live.filter(x=>x.st==="done" || x.st==="two"), fromD=marked.length && marked.every(x=>dspDayOurs(x.rd));
+    let pill, txt;
+    if(!live.length){ pill=["off", "Off"]; txt="No routes"; }
+    else if(iso>today || (iso===today && !s.routes && !s.miss)){ pill=["plan", "Planned"]; txt=plural(C.plan, "route"); left++; }
+    else if(C.todo>0){ pill=iso===today ? ["prog", "In progress"] : ["todo", "Not marked"]; txt=[plural(s.routes, "route"), s.miss ? s.miss+" missed" : "", C.todo+" not marked"].filter(Boolean).join(" · "); left++; }
+    else { pill=fromD ? ["sync", "Synced"] : ["mark", "Marked"]; txt=[plural(s.routes, "route"), s.miss ? s.miss+" missed" : ""].filter(Boolean).join(" · "); }
+    const said=fmtDay(iso, {weekday:"long", month:"short", day:"numeric"})+": "+txt+", "+pill[1]+". Open it on Today";
+    return '<button type="button" class="o7-dr'+(iso===today ? " today" : "")+'" data-act="ops-goday" data-v="'+iso+'" aria-label="'+esc(said)+'"><b>'+esc(fmtDay(iso, {weekday:"short", month:"short", day:"numeric"}))+'</b><span class="o7-dn">'+esc(txt)+'</span><span class="o7-pl '+pill[0]+'">'+esc(pill[1])+'</span>'+ic("chevR", "o7-go")+'</button>';
+  }).join("")+'</div>';
+  /* (a company without Dispatch marks its days here: "marked") */
+  if(left) h+='<p class="o7-fn">'+(dspUsed() ? "Totals include approved days only." : "Totals include marked days only.")+'</p>';
+  return h+'<div class="o7-more">'+invH+drvH+'</div></div>';
+}
+/* ---------- Driver pay (38): the payday, its total and where it stands; a row a driver (their pay period at a glance, a tap for the
+   weeks, Mark paid and Extra pay); the parts it adds up from. Opened for a day: that day's pay, the same way ---------- */
+/* what a driver's days in a period come to, apart: the routes, the stops (only where stops change pay), standby, extra pay, taken out */
+function o7PayParts(from, to){
+  const m=new Map(), get=id=>{ if(!m.has(id)) m.set(id, {days:0, trucks:new Set(), xs:0, stops:0, routes:0, sb:0, sbN:0, ex:0, rr:[]}); return m.get(id); };
+  for(let mon=mondayOf(from); mon<=to; mon=addDays(mon, 7)) ledger(mon).rows.forEach(r=>Object.keys(r.days).forEach(iso=>{
+    if(iso<from || iso>to) return; const c=r.days[iso], rd=runDay(r.f.route, iso); if(c.why && c.why!=="unmarked") return; if(!rd || !rd.st || rd.st==="miss") return;
+    const id=dayDriverId(r.f, rd); if(!id) return; const x=get(id), d=driverRec(id), p=(d && d.pay)||{}, pay=c.est.driver;
+    const ov=overPay(d, rd), st=dayStops(rd).slice(0, Math.max(1, tripsOf(rd))).map(v=>v||0), inc=Math.max(0, num(p.over));
+    const sp=p.basis==="stop" ? pay : ov; x.days++; if(r.f.unit) x.trucks.add(r.f.unit); x.stops+=sp; x.routes+=pay-sp; x.rr.push({iso:iso, f:r.f, rd:rd, pay:pay});
+    if(ov>0) x.xs+=st.reduce((n, v)=>n+Math.max(0, v-inc), 0);
+  }));
+  S.money.forEach(e=>{ if(e.kind!=="cost" || e.type!=="extra" || !e.driverId || !(e.period ? e.period>=from && e.period<=to : e.date>=from && e.date<=to)) return;
+    const x=get(e.driverId); if(String(e.id).indexOf("dsp_sb_")===0){ x.sb+=num(e.amount); x.sbN++; } else x.ex+=num(e.amount); });
+  return m;
+}
+function o7Caption(P, take, one){
+  if(!P) return take ? usd(take)+" taken out of pay" : "Nothing this payday";
+  const parts=[];
+  if(P.days) parts.push((P.trucks.size===1 ? "Route "+[...P.trucks][0] : P.trucks.size ? plural(P.trucks.size, "route") : "No truck")+(one ? "" : " · "+plural(P.days, "day")));
+  if(P.xs) parts.push(plural(P.xs, "extra stop"));
+  else if(P.stops>0.005 && !P.routes) parts.push("by the stop");
+  if(P.sbN) parts.push(P.sbN>1 ? P.sbN+" standbys" : "standby");
+  if(P.ex>0.005) parts.push("extra pay");
+  const s=!P.days && P.sbN && !P.ex ? "Standby only" : parts.join(" + ");
+  return s+(take>0.005 ? ", less "+usd(take)+" taken out" : "");
+}
+function o7Formula(list){
+  const t=list.reduce((o, P)=>{ o.r+=P.routes; o.s+=P.stops; o.b+=P.sb; o.e+=P.ex; o.k+=P.take||0; return o; }, {r:0, s:0, b:0, e:0, k:0});
+  const p=[t.r>0.005 ? usd(t.r)+" routes" : "", t.s>0.005 ? usd(t.s)+" stops" : "", t.b>0.005 ? usd(t.b)+" standby" : "", t.e>0.005 ? usd(t.e)+" extra pay" : ""].filter(Boolean);
+  return p.length ? p.join("  +  ")+(t.k>0.005 ? ", less "+usd(t.k)+" taken out of pay" : "") : "";
+}
+function o7Pay(){
+  const today=todayISO(), P=payPlan(), per=dpPer(), up=nextPayday(today), rows=payRows(per.from, per.to), n=dayDiff(today, per.pay), hol=holidayOf(per.pay);
+  const tot=rows.reduce((a, x)=>a+payOwed(x), 0), due=rows.reduce((a, x)=>a+payDue(x), 0), parts=o7PayParts(per.from, per.to);
+  const when=n===0 ? "payday today" : n===1 ? "payday tomorrow" : n>1 ? "payday in "+n+" days" : n===-1 ? "payday was yesterday" : "payday was "+(-n)+" days ago";
+  const st=!rows.length ? null : due<0.5 ? ["ok", "Paid"] : due<tot-0.5 ? ["warn", "Part paid"] : ["warn", "Not paid"];
+  let h='<div class="o7 o7-pay"><div class="o7-sec o7-pd"><span class="o7-wa"><button type="button" class="o7-ar" data-act="dp-pay" data-v="-1" aria-label="Payday before">'+ic("chevL")+'</button>'
+    +'<h3>'+esc("Payday "+fmtDay(per.pay, {weekday:"short", month:"short", day:"numeric"}))+'</h3><button type="button" class="o7-ar" data-act="dp-pay" data-v="1" aria-label="Payday after">'+ic("chevR")+'</button></span>'
+    +'<button type="button" class="o7-lk o7-sch" data-act="ops-paysched" aria-label="'+(P.every===1 ? "Paid every week" : "Paid every two weeks")+': change paydays">'+(P.every===1 ? "Every week" : "Every 2 weeks")+ic("chevD")+'</button></div>'
+    +(per.pay!==up ? '<p class="o7-nx"><button type="button" class="hlink" data-act="dp-pay" data-v="0">Next payday</button></p>' : '');
+  if(per.pay===up){ const pv=payPeriodOf(addDays(per.from, -1)), pr=payRows(pv.from, pv.to), pd=pr.reduce((a, x)=>a+payDue(x), 0), who=pr.filter(x=>payDue(x)>0.005).length;
+    if(pd>0.5) h+='<p class="op-warn o7-pw">'+ic("alert")+'<span>'+esc("Payday "+fmtDay(pv.pay, {weekday:"long", month:"short", day:"numeric"})+": "+usd(pd)+" still to pay to "+plural(who, "driver")+".")+' <button type="button" class="hlink" data-act="dp-pay" data-v="-1">See it</button></span></p>'; }
+  h+='<div class="o7-tot"><p class="o7-tl">'+esc(periodLabel(per)+" · Payday total")+'</p><b class="o7-big">'+esc(money2(tot))+'</b>'+(st ? '<span class="o7-pill '+st[0]+'">'+esc(st[1])+'</span>' : '')
+    +'<p class="o7-ts">'+esc((rows.length ? "Paid "+usd(Math.max(0, tot-due))+" · Outstanding "+usd(due)+" · " : "")+when+(hol ? " · "+hol : ""))+'</p></div>';
+  h+='<div class="o7-sec"><h3>Pay breakdown</h3><span class="o7-cnt">'+esc(plural(rows.length, "driver"))+'</span></div>';
+  if(!rows.length) return h+'<div class="o7-card o7-list"><p class="o7-none">'+esc("Nobody has a day marked for "+periodLabel(per)+" yet.")+'</p></div></div>';
+  const list=[];
+  h+='<div class="o7-card o7-list">'+rows.map(x=>{ const Pp=parts.get(x.d.id)||null, take=x.take.reduce((a, e)=>a+num(e.amount), 0), dx=payDue(x);
+    if(Pp){ Pp.take=take; list.push(Pp); } else list.push({routes:0, stops:0, sb:0, ex:0, take:take});
+    const state=x.paidN ? (dx>0.005 ? ["warn", usd(dx)+" to pay"] : ["ok", "Paid "+fmtDay(x.paidOn, {month:"short", day:"numeric"})]) : dx>0.005 ? ["warn", "Not paid"] : ["", ""];
+    return '<button type="button" class="o7-pr" data-act="o7-drv" data-v="'+esc(x.d.id)+'" data-w="'+per.from+'" aria-label="'+esc(x.d.name+", "+usd(payOwed(x))+", "+(state[1] || "")+". Their weeks, Mark paid and Extra pay")+'">'+o7Av(x.d.id, x.d.name)
+      +'<span class="o7-pn"><b>'+esc(x.d.name)+'</b><span>'+esc(o7Caption(Pp, take, false))+'</span></span><span class="o7-pa"><b>'+esc(usd(payOwed(x)))+'</b>'+(state[1] ? '<small class="'+state[0]+'">'+esc(state[1])+'</small>' : '')+'</span></button>'; }).join("")+'</div>';
+  const fm=o7Formula(list);
+  return h+(fm ? '<p class="o7-fm">'+esc(fm)+'</p>' : '')+'</div>';
+}
+/* a driver's pay period, from their row: the weeks, extra pay, what's taken out, Mark paid and Extra pay (as the tab had them) */
+function o7DrvDialog(did, from){
+  if(!payPlan()) return;
+  const today=todayISO(), per=payPeriodOf(parseISO(from) ? from : dpPer().from), x=payRows(per.from, per.to).find(y=>y.d.id===did); if(!x) return;
+  const weeks=[]; for(let m=per.from; m<=per.to; m=addDays(m, 7)) weeks.push(m);
+  dialog({title:x.d.name, kind:"o7-drv", cls:"dps o7f o7d", noCancel:true, ok:"Close", head:dopSheetHead(x.d.name, "Payday "+fmtDay(per.pay, {weekday:"short", month:"short", day:"numeric"})+" · "+periodLabel(per), '<button type="button" class="dps-x" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button>'),
+    body:'<ul class="dp-l">'+dpRowHtml(x, weeks, today, per)+'</ul>'});
+}
+/* a day's pay (from Today, the Week or Dispatch): each driver's route that day, its extra stops where they pay, standby; reviewed in
+   Dispatch or marked here, which is never paid until it's marked paid */
+function o7PayDay(day){
+  const u=OU(), today=todayISO(), rows=opsRows(day).filter(x=>(!u.store || x.f.store===u.store) && x.st!=="off" && x.st!=="pre"), ran=rows.filter(x=>tripsOf(x.rd)>0);
+  const by=new Map(), get=(id, name)=>{ if(!by.has(id)) by.set(id, {id:id, name:name, routes:0, stops:0, sb:0, sbN:0, ex:0, xs:0, trucks:new Set(), days:0, take:0, act:"", r:"", m:""}); return by.get(id); };
+  ran.forEach(x=>{ const d=opsDriver(x), id=d ? d.id : "r:"+x.f.route, P=get(id, d ? d.name : "No driver"), p=(d && d.pay)||{}, pay=x.c.est.driver, ov=overPay(d, x.rd), inc=Math.max(0, num(p.over));
+    const sp=p.basis==="stop" ? pay : ov; P.days++; if(x.f.unit) P.trucks.add(x.f.unit); P.stops+=sp; P.routes+=pay-sp; if(!P.r) P.r=x.f.route;
+    if(ov>0) P.xs+=dayStops(x.rd).slice(0, Math.max(1, tripsOf(x.rd))).reduce((n, v)=>n+Math.max(0, (v||0)-inc), 0); });
+  if(!u.store) S.money.forEach(e=>{ if(e.kind!=="cost" || e.type!=="extra" || !e.driverId || e.date!==day) return; const d=driverRec(e.driverId), P=get(e.driverId, d ? d.name : "A driver");
+    if(String(e.id).indexOf("dsp_sb_")===0){ P.sb+=num(e.amount); P.sbN++; } else P.ex+=num(e.amount); if(!P.m) P.m=e.id; });
+  /* in the day's route order (as Today lists them), then the ones with standby or extra pay only */
+  const order=ran.slice().sort((a, b)=>cmpStores(storeById(a.f.store), storeById(b.f.store)) || ran.indexOf(a)-ran.indexOf(b));
+  const at=id=>{ const i=order.findIndex(x=>{ const d=opsDriver(x); return (d ? d.id : "r:"+x.f.route)===id; }); return i<0 ? 1e4 : i; };
+  const list=[...by.values()].filter(P=>P.routes+P.stops+P.sb+P.ex>0.005 || P.days).sort((a, b)=>at(a.id)-at(b.id) || natural(a.name, b.name));
+  const tot=list.reduce((n, P)=>n+P.routes+P.stops+P.sb+P.ex, 0), Hs=dspOn(day), live=rows.length, marked=rows.filter(x=>x.st).length;
+  const fromD=ran.length && ran.every(x=>dspDayOurs(x.rd)) && Hs.some(H=>dspStand(H).k==="in");
+  const pill=!live ? null : marked<live ? (day>today ? ["plan", "Planned"] : day===today ? ["prog", "In progress"] : ["warn", "Not marked"]) : fromD ? ["ok", "Reviewed"] : ["mark", "Marked"];
+  const where=Hs.length===1 && fromD ? dspGroupName(Hs[0]) : u.store && storeById(u.store) ? (storeById(u.store).retailer || "Store")+" #"+storeById(u.store).num : "All stores";
+  /* paid: only when a payment covers the day (Reviewed is never Paid) */
+  let paidN=0, owedN=0, payday="";
+  if(payPlan() && list.length){ const per=payPeriodOf(day), pr=payRows(per.from, per.to); payday=per.pay;
+    list.forEach(P=>{ const x=pr.find(y=>y.d.id===P.id); if(x && x.paidN && payCovers(x, day)) paidN++; else owedN++; }); }
+  const paidSaid=!list.length ? "" : !payday ? "Not paid yet" : !owedN ? "Paid" : paidN ? paidN+" of "+plural(list.length, "driver")+" paid" : "Not paid yet · payday "+fmtDay(payday, {weekday:"short", month:"short", day:"numeric"});
+  let h='<div class="o7 o7-pay o7-pay1"><div class="o7-sec o7-pd"><button type="button" class="hlink o7-bk" data-act="o7-pday" data-v="">'+ic("chevL")+esc(payday ? "Payday "+fmtDay(payday, {weekday:"short", month:"short", day:"numeric"}) : "Driver pay")+'</button>'
+    +'<span class="o7-wa"><button type="button" class="o7-ar" data-act="o7-pday" data-v="'+addDays(day, -1)+'" aria-label="Day before">'+ic("chevL")+'</button><h3>'+esc(fmtDay(day, {weekday:"short", month:"short", day:"numeric"}))+'</h3><button type="button" class="o7-ar" data-act="o7-pday" data-v="'+addDays(day, 1)+'" aria-label="Next day">'+ic("chevR")+'</button></span></div>';
+  h+='<div class="o7-tot"><p class="o7-tl">'+esc(where+" · Daily total")+'</p><b class="o7-big">'+esc(money2(tot))+'</b>'+(pill ? '<span class="o7-pill '+pill[0]+'">'+esc(pill[1])+'</span>' : '')
+    +(paidSaid ? '<p class="o7-ts">'+esc(paidSaid)+'</p>' : '')+'</div>';
+  h+='<div class="o7-sec"><h3>Pay breakdown</h3><span class="o7-cnt">'+esc(plural(list.length, "driver"))+'</span></div>';
+  if(!list.length) return h+'<div class="o7-card o7-list"><p class="o7-none">'+esc(day>today ? "This day hasn’t come yet." : "Nobody has pay for this day yet.")+'</p></div></div>';
+  h+='<div class="o7-card o7-list">'+list.map(P=>{ const amt=P.routes+P.stops+P.sb+P.ex, act=P.r ? 'data-act="dtp-day" data-r="'+P.r+'" data-d="'+day+'"' : P.m ? 'data-act="ops-extra-e" data-v="'+esc(P.m)+'"' : "";
+    return '<'+(act ? 'button type="button" '+act : 'div')+' class="o7-pr">'+o7Av(P.id, P.name)+'<span class="o7-pn"><b>'+esc(P.name)+'</b><span>'+esc(o7Caption(P, 0, true))+'</span></span><span class="o7-pa"><b>'+esc(usd(amt))+'</b></span></'+(act ? 'button' : 'div')+'>'; }).join("")+'</div>';
+  const fm=o7Formula(list);
+  return h+(fm ? '<p class="o7-fm">'+esc(fm)+'</p>' : '')+'</div>';
+}
+function opsPayDay(day){
+  const u=OU(); u.tab="pay"; u.pday=parseISO(day) ? day : ""; save();
+  if(VIEW==="ops"){ renderPage(); renderTop(); window.scrollTo(0, 0); } else go("ops");
+}
+/* ---------- Add fuel (58): a driver and their truck together (picked from the day's), the new purchase, what's already recorded
+   that day; Add purchase only once there's an amount. The receipts they sent, Read a photo and No fuel today stay; an entry is changed
+   or deleted from its line. One save, and the amount stays in its box if it couldn't save ---------- */
+function dopFuelDialog(rid, day){
+  const u=OU(), live=opsRows(day).filter(y=>y.st!=="off" && y.st!=="pre" && (!u.store || y.f.store===u.store || y.f.route===rid));
+  if(!live.length) return;
+  const pick=live.find(y=>y.f.route===rid) || live.find(y=>tripsOf(y.rd)>0 && !fuelList(y.rd).length) || live[0];
+  let cur=pick.f.route, mode=-1, saving=false;
+  const xOf=()=>opsRows(day).find(y=>y.f.route===cur) || pick, nameOf=y=>{ const d=opsDriver(y); return d ? d.name : "No driver"; };
+  const near=(a, b)=>Math.abs(num(a)-num(b))<0.005, amt=v=>{ const s=String(v||"").replace(/[$,\s]/g, ""); return /^\d*\.?\d{0,2}$/.test(s) && /\d/.test(s) ? Math.round(num(s)*100)/100 : null; };
+  const said=day===todayISO() ? "Already recorded today" : "Already recorded "+fmtDay(day, {weekday:"short", month:"short", day:"numeric"});
+  const part=()=>{ const x=xOf(), d=opsDriver(x), first=d ? nbFirst(d.name) : "the driver", xs=fuelList(x.rd||{}), tot=xs.reduce((n, e)=>n+num(e.a), 0);
+    const rs=d ? ckFuels(d.id, day).filter(r=>num(r.amt)>0) : [], c=d ? ckOf(d.id, day) : null;
+    const from=e=>{ const r=rs.find(r=>near(r.amt, e.a) && e.at && Math.abs((+r.at||0)-e.at)<6e4) || rs.find(r=>near(r.amt, e.a)); return r ? (r.via==="text" ? "Texted by " : "Sent by ")+first : dspDayOurs(x.rd) && +e.at===+x.rd.dsp.fa ? "From Dispatch" : ""; };
+    const pills=rs.filter(r=>!xs.some(e=>near(e.a, r.amt))).map(r=>'<button type="button" class="dfs-pill" data-dfs="fill" data-a="'+esc(String(num(r.amt)))+'">'+esc((r.via==="text" ? "Texted receipt " : "Receipt ")+money2(num(r.amt)))+'</button>')
+      .concat(c && c.diesel && num(c.amt)>0 && !xs.length && !rs.length ? ['<button type="button" class="dfs-pill" data-dfs="fill" data-a="'+esc(String(num(c.amt)))+'">'+esc("Asked for about "+fuelAmt(c.amt))+'</button>'] : []).join("");
+    return '<div class="o7f-rec"><span>'+esc(said)+'</span><b id="o7fR" data-t="'+tot+'">'+esc(money2(tot))+'</b></div>'
+      +(xs.length ? '<ul class="o7f-es">'+xs.map((e, i)=>{ const s=from(e); return '<li data-i="'+i+'"><span>'+esc([e.at ? ckTime(e.at) : "Fuel", s].filter(Boolean).join(" · "))+'</span><b>'+esc(money2(num(e.a)))+'</b><button type="button" class="hlink" data-dfs="edit" data-i="'+i+'" aria-label="'+esc("Change the "+money2(num(e.a))+" fuel")+'">Edit</button></li>'; }).join("")+'</ul>' : '')
+      +'<div class="dfs-q">'+(xs.length ? '' : '<button type="button" class="dfs-pill" data-dfs="zero">No fuel today ($0)</button>')+pills+'</div>'
+      +'<p class="dfs-del" hidden><button type="button" class="hlink" data-dfs="del">'+ic("trash")+'Delete this receipt</button></p>'; };
+  const opts=live.map(y=>'<option value="'+esc(y.f.route)+'"'+(y.f.route===cur ? ' selected' : '')+'>'+esc(nameOf(y)+" · "+o7Truck(y.f))+'</option>').join("");
+  const body='<label class="o7f-l" for="o7fW"><span class="fl">Driver and truck</span></label><span class="o7f-sel"><select id="o7fW" class="inp">'+opts+'</select></span>'
+    +'<div class="o7f-nh"><label for="dfsA" id="dfsL">New purchase</label>'+(docReadOn() ? '<label class="dfs-rp">'+ic("camera")+'<span>Read a photo</span><input type="file" accept="image/*" id="dfsP" class="sr"></label>' : '')+'</div>'
+    +'<div class="o7f-in"><span aria-hidden="true">$</span><input id="dfsA" class="inp" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0.00" aria-describedby="o7fR"></div>'
+    +'<div id="o7fV">'+part()+'</div>';
+  dialog({title:"Add fuel", kind:"dop-fuel", cls:"dps dfs o7f", ok:"Add purchase", cancel:"Cancel", first:"#dfsA",
+    head:dopSheetHead("Add fuel", "", '<button type="button" class="dps-x" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button>'), body:body,
+    init:(f, close)=>{
+      const A=$("#dfsA", f), W=$("#o7fW", f), V=$("#o7fV", f), L=$("#dfsL", f), ok=$('button[type="submit"]', f), P=$("#dfsP", f), err=$("#dlgErr");
+      $$('[data-dlg="cancel"]', f.closest(".dlg")).slice(1).forEach(b=>b.addEventListener("click", close));
+      const xs=()=>fuelList(xOf().rd||{}), tot=()=>xs().reduce((n, e)=>n+num(e.a), 0);
+      const upd=()=>{ const v=amt(A.value), E=xs();
+        if(mode<0){ ok.disabled=!(v>0); ok.textContent=v>0 ? "Add purchase" : "Add purchase"; }
+        else { ok.disabled=v==null || near(v, E[mode] ? E[mode].a : -1); ok.textContent=v==null ? "Save" : "Save "+money2(v); }
+        if(err) err.textContent=""; };
+      const to=i=>{ mode=i; $$(".o7f-es li", f).forEach(li=>li.classList.toggle("on", +li.dataset.i===i)); $$('[data-dfs="edit"]', f).forEach(b=>{ b.textContent=+b.dataset.i===i ? "Cancel" : "Edit"; });
+        const E=xs(); L.textContent=i<0 ? "New purchase" : "Change the "+(E[i] && E[i].at ? ckTime(E[i].at)+" " : "")+"receipt"; const del=$(".dfs-del", f); if(del) del.hidden=i<0; A.value=i<0 ? "" : String(num(E[i].a)); upd(); A.focus(); };
+      W.addEventListener("change", ()=>{ cur=W.value; mode=-1; L.textContent="New purchase"; V.innerHTML=part(); upd(); });
+      A.addEventListener("input", upd); upd();
+      f.addEventListener("click", ev=>{
+        const b=ev.target.closest("[data-dfs]"); if(!b) return; const k=b.dataset.dfs, x=xOf(), full=nameOf(x);
+        if(k==="edit"){ const i=+b.dataset.i; to(mode===i ? -1 : i); return; }
+        if(k==="fill"){ A.value=b.dataset.a; upd(); A.focus(); return; }
+        if(k==="zero"){ close(); fuelSet(cur, day, [{a:"0", at:Date.now()}], "No fuel ($0) put in for "+full+" on "+fmtDay(day)); return; }
+        if(k==="del" && mode>=0){ const E=xs(), a=E[mode].a, ys=E.filter((e, i)=>i!==mode); close(); fuelSet(cur, day, ys, "Fuel "+money2(num(a))+" deleted for "+full); return; }
+      });
+      if(P) P.addEventListener("change", async ()=>{
+        const file=P.files && P.files[0], lab=P.closest(".dfs-rp"), sp=lab && $("span", lab); P.value=""; if(!file) return;
+        if(sp) sp.textContent="Reading…"; if(lab) lab.classList.add("busy"); if(err) err.textContent="";
+        const b64=await blobB64(file, false), j=b64 ? await docReadCall("rcpt", b64, false) : null, r=j && j.text ? RD.rcpt(j.text) : null;
+        if(!document.contains(P)) return;
+        if(sp) sp.textContent="Read a photo"; if(lab) lab.classList.remove("busy");
+        if(r && num(r.total)>0){ A.value=String(Math.round(num(r.total)*100)/100); upd(); A.focus(); }
+        else if(err && !DOCREAD_DOWN) err.textContent=b64 ? "The total couldn’t be read from that photo. Type it in." : "That file isn’t a photo the app can read. Type the total in.";
+      });
+    },
+    onOk:f=>{
+      if(saving) return "Saving…";
+      const raw=$("#dfsA", f).value, v=amt(raw), x=xOf(), full=nameOf(x), E=fuelList(x.rd||{}), t=E.reduce((n, e)=>n+num(e.a), 0);
+      if(String(raw).trim()==="") return mode<0 ? "Type the purchase’s amount"+(E.length ? "." : ", or tap No fuel today.") : "Type the amount, or tap Delete this receipt.";
+      if(v==null) return "Type an amount like 43.60.";
+      if(mode<0 && !(v>0)) return "Type an amount more than $0, or tap No fuel today.";
+      if(mode>=0 && E[mode] && near(E[mode].a, v)) return null;
+      saving=true;
+      try{
+        if(mode<0) fuelSet(cur, day, E.concat([{a:String(v), at:Date.now()}]), "Fuel "+money2(v)+" added for "+full+": "+money2(Math.round((t+v)*100)/100)+" on "+fmtDay(day));
+        else { const was=num(E[mode].a); fuelSet(cur, day, E.map((e, i)=>i===mode ? {a:String(v), at:e.at} : e), "Fuel "+money2(was)+" changed to "+money2(v)+" for "+full); }
+      }catch(err){ saving=false; oops("fuel-save", "The fuel couldn’t be saved. It’s still in its box: try again.", err); return "Couldn’t save. The amount is still here: try again."; }
+      return null;
+    }});
+}
+
+/* a driver's row on Driver pay: their pay rule and whether they're paid, each week of the pay period, extra pay, what's taken out,
+   Mark paid and Extra pay (a phone shows it in the window a driver's row opens) */
+function dpRowHtml(x, weeks, today, per){
     const take=x.take.reduce((a, e)=>a+num(e.amount), 0), dx=payDue(x), part=x.paidN && (x.rest||0)>0.005, late=x.paidN && dx>0, ov=take-x.pay-payExtra(x);
     /* each week of the pay period on a thin line: its days, trips, missed and not marked, and its pay; a week not started yet on one line */
     const wl=weeks.map(m=>{
@@ -21292,17 +22465,14 @@ function vOpsDriverPay(){
       +x.extra.map(e=>'<li><span><button type="button" class="hlink" data-act="ops-extra-e" data-v="'+esc(e.id)+'" title="Change or delete this extra pay">'+esc("Extra pay"+(String(e.note||"").trim() ? ": "+String(e.note).trim() : ""))+'</button></span><b>'+usd(num(e.amount))+'</b></li>').join("")
       +x.take.map(e=>'<li class="tk"><span>'+esc("Taken out of pay: "+(e.carry ? "left from the payday before" : lowFirst(costLabel(e.type))))+'</span><b>'+usd(num(e.amount))+'</b></li>').join("");
     /* their name and what they're owed; how they're paid and whether they're paid; the weeks; then Mark paid and Extra pay, small */
-    h+='<li class="dp-r"><div class="dp-h"><button type="button" class="dp-nm" data-open="driver:'+x.d.id+'">'+esc(x.d.name)+'</button><b class="dp-amt">'+usd(payOwed(x))+'</b></div>'
+    return '<li class="dp-r"><div class="dp-h"><button type="button" class="dp-nm" data-open="driver:'+x.d.id+'">'+esc(x.d.name)+'</button><b class="dp-amt">'+usd(payOwed(x))+'</b></div>'
       +'<div class="dp-rl"><span class="dp-x">'+esc(payRule(x.d)+(ov>0.005 ? " · "+usd(ov)+" more taken out than their pay: it comes out of the next payday" : ""))+'</span>'
       +(x.paidN ? '<span class="op-paid">'+ic("checkCircle")+'Paid '+esc((part ? usd(x.paid)+" " : "")+fmtDay(x.paidOn, {month:"short", day:"numeric"}))+'</span>' : dx>0.005 ? '<span class="dp-st">Not paid</span>' : '')+'</div>'
       +'<ul class="dp-w">'+wl+'</ul>'
       +'<div class="dp-f">'+(late ? '<span class="op-tag">'+ic("clock")+esc(usd(dx)+(part ? " still to pay" : " extra still to pay"))+'</span>' : '')
       +(!x.paidN || late ? '<button type="button" class="btn sm dp-mp'+(per.pay<=today ? " primary" : "")+'" data-act="ops-paid" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("check")+(part ? 'Pay the rest' : 'Mark paid')+'</button>' : '')
       +'<button type="button" class="hlink dp-xp" data-act="ops-extra" data-v="'+x.d.id+'" data-w="'+per.from+'">'+ic("plus")+'Extra pay</button></div></li>';
-  });
-  return h+'</ul></section></div>';
 }
-
 /* ---------- the drivers' pay ---------- */
 function setting(id){ return S.settings.find(x=>x.id===id) || null; }
 function settingOf(id){ let x=setting(id); if(!x){ x={id:id, created:Date.now(), updated:Date.now()}; S.settings.push(x); } return x; }
@@ -21719,13 +22889,21 @@ function nbItems(){
   /* applicants asked for documents who haven't sent them, after the days set */
   const aw=nbCfg("apwait");
   if(aw.on==="1") S.applicants.forEach(a=>{
-    if(!apIsOpen(a) || apDqState(a)!=="wait") return;
+    if(!apIsOpen(a) || apDqState(a)!=="wait" || (a.inv && +a.inv.t>0)) return;
     const q=apDq(a), last=Math.max(0, ...apDqItems().map(i=>+((q[i.k]||{}).req)||0)); if(!last) return;
     const due=last+Math.max(1, +aw.n||2)*864e5; if(now<due) return;
     const c=apDqCount(a);
     add({id:"apwait|"+a.id+"|"+last, k:"apwait", g:"app", tone:"a", icon:"clock", at:due, due:1, who:a.name, got:c.got, of:c.n, title:a.name+" hasn’t sent their documents",
       detail:"Asked "+fmtDay(isoOf(new Date(last)), {month:"short", day:"numeric"})+" · "+c.got+" of "+c.n+" received",
       acts:[{label:"Open "+nbFirst(a.name), attrs:'data-act="ap-open" data-v="'+esc(a.id)+'"', primary:1}]});
+  });
+  if(aw.on==="1") S.applicants.forEach(a=>{
+    const v=a.inv; if(!apIsOpen(a) || !v || !(+v.t>0) || v.rem || apDqState(a)!=="wait") return;
+    const due=+v.t+864e5; if(now<due) return;
+    const c=apDqCount(a);
+    add({id:"apinv|"+a.id+"|"+v.t, k:"apinv", g:"app", tone:"a", icon:"clock", at:due, due:1, title:a.name+" hasn’t sent the paperwork",
+      detail:"Invited "+fmtDay(isoOf(new Date(+v.t)), {month:"short", day:"numeric"})+" · "+c.got+" of "+c.n+" received",
+      acts:[{label:"Send a reminder", attrs:'data-act="ap-remind" data-v="'+esc(a.id)+'"', primary:1}, {label:"Open "+nbFirst(a.name), attrs:'data-act="ap-open" data-v="'+esc(a.id)+'"'}]});
   });
   /* (1.66) drivers: their time come and today's check-in link not sent (the drivers working today, not checked in): one line, made again
      as each later time comes. One driver: Text them (Copy on a computer) right from it; more: the Check-in links list */
@@ -31057,7 +32235,12 @@ function onAct(el, ev){
       if(a==="ops-fadd"){ const b=$('[data-dopu="'+v+'"] [data-ops-fuel]'); if(b) b.focus(); } else refocus('[data-act="ops-fx"][data-v="'+v+'"]'); break; }
     /* (1.45.9) the week's daily breakdown and its grid of days, opened or closed (kept for the next time) */
     case "wv-tog": if(v==="wd" || v==="wg"){ OU()[v]=OU()[v] ? "" : "1"; save(); renderPage(); refocus('[data-act="wv-tog"][data-v="'+v+'"]'); } break;
-    case "ops-tab": OU().tab=v==="week" || v==="settle" || v==="tolls" || v==="pay" ? v : "today"; lpClose(false); save(); renderPage(); renderTop(); refocus('[data-act="ops-tab"][data-v="'+OU().tab+'"]'); break;
+    case "o7-fuel": if(parseISO(v)) dopFuelDialog(el.dataset.r||"", v); break;
+    case "o7-trips": if(parseISO(v)) o7TripsDialog(v); break;
+    case "o7-pday": opsPayDay(v); break;
+    case "o7-drv": o7DrvDialog(v, el.dataset.w); break;
+    case "dsp-retry": if(v) dspRetry(v); break;
+    case "ops-tab": if(v==="pay") OU().pday=""; OU().tab=v==="week" || v==="settle" || v==="tolls" || v==="pay" ? v : "today"; lpClose(false); save(); renderPage(); renderTop(); refocus('[data-act="ops-tab"][data-v="'+OU().tab+'"]'); break;
     case "ops-day": OU().day=+v ? addDays(opsDay(), +v) : ""; save(); renderPage(); renderTop(); refocus('[data-act="ops-day"][data-v="'+(+v ? v : "1")+'"]'); break;
     case "ops-week": OU().week=+v ? addDays(opsWeek(), 7*(+v)) : ""; save(); renderPage(); renderTop(); refocus('[data-act="ops-week"][data-v="'+(+v ? v : "1")+'"]'); break;
     case "ops-set": { const r=el.dataset.r, d=el.dataset.d, rd=runDay(r, d)||{}; opsMark(r, d, rd.st===v ? "" : v, '[data-act="ops-set"][data-r="'+r+'"][data-d="'+d+'"][data-v="'+v+'"]'); break; }
@@ -31976,6 +33159,21 @@ function updChanged(s){
   /* an old link to a page that's gone (Home's #home) opens Operations, and says so in the address */
   if(h && h!==VIEW) history.replaceState(null, "", "#"+VIEW);
   render();
+  /* (2026-12-19) Dispatch's Texting setup sends the owner here to add the texting number: ?open=texts#settings opens Settings at
+     Driver texts once the account has loaded and the section is drawn; then that extra part comes off the address */
+  /* (batch 7) SolidWave Dispatch opens Operations at a tab and day: ?ops=today|week|pay&day=YYYY-MM-DD (pay with a day: that day's pay);
+     then those parts come off the address */
+  { const P=new URLSearchParams(location.search), t=P.get("ops"); if(t){ const d=parseISO(P.get("day")) ? P.get("day") : ""; P.delete("ops"); P.delete("day");
+      history.replaceState(null, "", location.pathname+(String(P) ? "?"+P : "")+"#ops"); VIEW="ops"; if(t==="pay" && d) opsPayDay(d); else opsShow(t==="week" || t==="pay" ? t : "today", d); } }
+  if(new URLSearchParams(location.search).get("open")==="texts"){
+    history.replaceState(null, "", location.pathname+location.hash);
+    const t0=Date.now();
+    (function find(){
+      const el=document.getElementById("setTx");
+      if(el && VIEW==="settings"){ el.scrollIntoView({block:"start"}); const n=document.getElementById("txNum"); if(n && !n.value) n.focus({preventScroll:true}); return; }
+      if(VIEW==="settings" && Date.now()-t0<90000) setTimeout(find, 400);
+    })();
+  }
 })();
 </script>
 <div class="preview-tag" role="note">TEST COPY · sign in with any email and password · nothing real</div><style>.preview-tag{position:fixed;right:14px;bottom:14px;z-index:115;padding:7px 13px;border-radius:999px;background:var(--purple);color:var(--on-tone);font:700 12px var(--sans);box-shadow:var(--shadow-lift);pointer-events:none}.preview-strip{display:none}@media (max-width:760px){.preview-tag{display:none;right:auto;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap}body:has(#gate:not([hidden])) .preview-tag{display:block}.preview-strip{display:block;padding:calc(4px + env(safe-area-inset-top)) 12px 4px;background:var(--purple);color:var(--on-tone);font:700 12px var(--sans);text-align:center}.preview-strip + .top{padding-top:10px}}</style>

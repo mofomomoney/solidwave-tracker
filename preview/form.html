@@ -5,104 +5,280 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Background authorization and documents</title>
-<!-- (1.51) the page an applicant opens from the link in the documents request (the owner, 2026-12-06: "on the website can they like
-     fill it out in a user friendly matter than when it submits it adds it on the form automatically. Should also be a place to sign
-     as well"). Their answers, signature and photos go straight to the company's own account in SolidWave Tracker, through their
-     personal link; the app fills in the company's background check form with them. Nothing is kept on this page or this phone. -->
+<meta name="theme-color" content="#0A1A33">
+<title>Your driver application</title>
+<!-- (1.51) the page an applicant opens from the personal link in the invitation the company texts after a first call. (2026-12-19) Redone
+     from the owner's design, "After the first call: a phone walkthrough for drivers and recruiters" (the owner: "I want to revamp that
+     documents and background link"): the invitation (01), each photo checked while the card is still in hand (02), the photos in any order
+     (03), coming back later (04), the details to confirm (05), the background authorization to read and sign (06), the receipt (07); a
+     correction link that opens one photo (11 to 13); help and privacy (14). What's added stays on this phone until it's sent (the owner said
+     yes to that: no texted codes until texting is approved), and then it goes to the company's own account in SolidWave Tracker through the
+     personal link. Once it's sent, nothing of it is kept on this phone. -->
 <style>
-:root{--navy:#001334;--accent:#0069EC;--accent-strong:#0046C2;--accent-soft:#E3EEFF;--text:#0B1730;--dim:#25344F;--muted:#4F607A;--line:#C9D4E2;--soft:#DFE6EF;--bg:#F4F6F9;--danger:#B91C1C;--green:#1F6B43;--green-soft:#E2F1E8;
-  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+/* the owner's design (Dec 19): navy #0A1A33 at the top, the page #F3F6FA, white cards with thin #DFE6F0 lines, one blue action at the
+   bottom. Sizes as drawn at 390 wide (in rem, so a phone's larger text makes them bigger) */
+:root{--navy:#0A1A33;--navy-2:#193152;--navy-3:#203858;--on-navy:#B9C9E3;--step-on:#609BFF;--step-off:#36506F;--step-done:#56D8A3;
+  --bg:#F3F6FA;--card:#FFFFFF;--line:#DFE6F0;--line-2:#C9D4E2;--ink:#10213D;--muted:#526681;
+  --blue:#1F5EF5;--link:#1250D3;--tint:#EAF1FF;--ok:#087854;--ok-t:#E0F6EC;--warn:#96500B;--warn-t:#FFF1D7;--bad:#BC2C38;--bad-t:#FFE9EA;
+  --av:#E7ECFF;--av-ink:#3C51A6;--illus:#E9EFF8;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);--bar-h:calc(8.125rem + var(--safe-b))}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans)}
-.hd{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 26px}
-.hd-in,.main{max-width:640px;margin:0 auto}
-.co{margin:0 0 6px;font-size:14px;font-weight:600;letter-spacing:.02em;color:#B4C4DC;text-transform:uppercase}
-h1{margin:0;font-size:24px;line-height:1.25}
-.sub{margin:8px 0 0;font-size:15px;color:#DCE6F5}
-.logo{display:block;height:38px;width:auto;max-width:70%;margin:0 0 16px}
-.sub2{margin:6px 0 0;font-size:17px;font-weight:600;color:#DCE6F5}
-.main{padding:0 16px 40px}
-.sheet{background:#fff;margin-top:-12px;border-radius:16px 16px 0 0;padding:6px 18px 24px;box-shadow:0 1px 2px rgba(0,19,52,.06)}
-section{padding:18px 0 6px;border-bottom:1px solid var(--soft)}
-section:last-of-type{border-bottom:0}
-h2{margin:0 0 4px;font-size:19px;line-height:1.3}
-.note{margin:0 0 14px;font-size:14.5px;color:var(--muted)}
-.f{display:block;margin:0 0 14px}
-.f > span{display:block;margin:0 0 6px;font-size:14.5px;font-weight:600;color:var(--dim)}
-.f > span b{color:var(--danger);font-weight:600}
-input[type=text],input[type=tel],input[type=email],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font:16px var(--sans);appearance:none;-webkit-appearance:none}
-select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
-input:focus,select:focus,button:focus-visible,a:focus-visible,canvas:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.three{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 12px}
-@media (max-width:420px){ .three{grid-template-columns:1fr 1fr} .three .f:first-child{grid-column:1 / -1} }
-.err{display:block;margin-top:6px;font-size:14px;color:var(--danger)}
-.bad input,.bad select{border-color:var(--danger)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0 0 14px;padding:0}
-.chips legend{padding:0;margin:0 0 8px;font-size:14.5px;font-weight:600;color:var(--dim)}
-.chip{position:relative;display:inline-flex}
-.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:22px;background:#fff;font-size:16px}
-.chip input:checked + span{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
-.chip input:focus-visible + span{box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
-.read{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;color:var(--accent-strong);font-weight:600;text-decoration:none}
-.agree{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;font-size:15.5px}
-.agree input{width:22px;height:22px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--accent-strong)}
-.pad{position:relative;border:1.5px solid var(--line);border-radius:12px;background:#fff;touch-action:none}
-.pad canvas{display:block;width:100%;height:190px;border-radius:12px;cursor:crosshair}
-.pad .hint{position:absolute;left:16px;right:16px;bottom:44px;border-top:1.5px solid var(--line);padding-top:6px;font-size:13.5px;color:var(--muted);pointer-events:none}
-.pad.signed .hint span{visibility:hidden}
-.padb{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px;font-size:14px;color:var(--muted)}
-.lnk{min-height:40px;padding:0 6px;border:0;background:none;color:var(--accent-strong);font:600 15px var(--sans);cursor:pointer}
-.docs{list-style:none;margin:0 0 6px;padding:0}
-.doc{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-top:1px solid var(--soft)}
-.doc:first-child{border-top:0}
-.doc .nm{flex:1 1 auto;min-width:0}
-.doc .nm small{display:block;color:var(--muted);font-size:13.5px}
-.thumb{width:52px;height:52px;flex:0 0 auto;border-radius:8px;object-fit:cover;background:var(--soft)}
-.add{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font:600 15px var(--sans);cursor:pointer;white-space:nowrap}
-.add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.add:focus-within{box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
-.send{width:100%;min-height:54px;margin:18px 0 8px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:700 17px var(--sans);cursor:pointer}
-.send[disabled]{opacity:.6;cursor:default}
-.fine{margin:0;font-size:13.5px;color:var(--muted);text-align:center}
-.box{margin:18px 0 0;padding:16px;border-radius:12px;background:#fff;font-size:16px}
-.box.ok{border:1.5px solid var(--green);background:var(--green-soft);color:var(--green)}
-.box.no{border:1.5px solid var(--danger);background:#FBE8E8;color:var(--danger)}
-.top-err{margin:12px 0 0}
-.doc.bad .nm small{color:var(--danger);font-weight:600}
-.doc.bad .add{border-color:var(--danger)}
-.cnt{margin:16px 0 0;font-size:15px;font-weight:600;color:var(--muted);text-align:center}
-.cnt.ok{color:var(--green)}
-/* (1.56) the window to check what was read from a card */
-.cf-scrim{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,19,52,.5)}
-.cf-scrim[hidden]{display:none}
-.cf{width:100%;max-width:560px;max-height:calc(100dvh - 20px - env(safe-area-inset-top));overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:#fff;box-shadow:0 -12px 34px rgba(0,19,52,.28)}
-.cf h2{margin:0 0 4px;font-size:21px} .cf h2:focus{outline:none}
-.cf .send{margin-top:6px} .cf-again{display:block;width:100%;min-height:48px;margin-top:4px}
-body.cf-on{overflow:hidden}
-@media (min-width:700px){ .cf-scrim{align-items:center} .cf{border-radius:16px} }
-.sheet.fin{display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;box-shadow:none;padding:20px 0 32px}
-.fin-box{width:100%;max-width:540px;margin:0 auto;padding:26px 24px;border-radius:16px;font-size:19px;line-height:1.55;text-align:center}
-.fin-box p{margin:0}
-.fin-box p + p{margin-top:14px}
-@media (min-width:700px){ .fin-box{font-size:20px;padding:32px 36px} }
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 0.875rem/1.25rem var(--sans);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* (2026-12-07) after a SolidWave applicant sends everything: a ring that runs down for 10 seconds with the seconds in the middle, then the
-   website's driver page */
-.go{width:100%;max-width:540px;margin:20px auto 0;padding:26px 20px;border-radius:16px;background:#fff;text-align:center;box-shadow:0 1px 2px rgba(0,19,52,.06),0 14px 30px -18px rgba(0,19,52,.35)}
-.go-ring{position:relative;width:120px;height:120px;margin:0 auto}
-.go-ring svg{width:120px;height:120px;transform:rotate(-90deg)}
-.go-ring circle{fill:none;stroke-width:10}
-.go-ring .trk{stroke:#DCE6F5}
-.go-ring .arc{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:289.03;stroke-dashoffset:0;animation:go-run 10s linear forwards}
-.go-n{position:absolute;inset:0;display:grid;place-items:center;font:700 44px/1 var(--sans);color:var(--text)}
-.go-n.tick{animation:go-tick .5s ease-out}
-@keyframes go-run{to{stroke-dashoffset:289.03}}
-@keyframes go-tick{0%{transform:scale(1.28);opacity:.35}100%{transform:scale(1);opacity:1}}
-@media (min-width:700px){ .hd{padding:34px 20px 40px} h1{font-size:30px} .logo{height:46px} .sheet{padding:10px 32px 28px;margin-top:-18px} }
+svg.ic{display:block;flex:0 0 auto;width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px}
+.tnum{font-variant-numeric:tabular-nums}
+/* the navy top: Back, the company's mark, Help or what the page is; the steps */
+.hd{background:var(--navy);color:#fff;padding:calc(0.9375rem + env(safe-area-inset-top,0px)) 1rem 0}
+.hd-in,.main-in,.bar-in{max-width:40rem;margin:0 auto}
+.hd-row{display:flex;align-items:center;min-height:2.375rem}
+.hd-back{display:grid;place-items:center;flex:0 0 auto;width:2.75rem;height:2.75rem;margin:-0.1875rem -0.0625rem -0.1875rem -0.875rem;padding:0;border:0;border-radius:0.75rem;background:none;color:#fff}
+.hd-back svg.ic{width:1.5rem;height:1.5rem;stroke-width:2.2}
+.brand{display:flex;align-items:center;gap:0.4375rem;min-width:0;flex:1 1 auto}
+.brand svg.wave{flex:0 0 auto;width:2.5rem;height:1rem;position:relative;top:-0.3125rem}
+.brand b{font-weight:700;font-size:1.0625rem;line-height:1.25rem;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd.full .brand{gap:0.5625rem} .hd.full .brand svg.wave{width:2.75rem;height:1.125rem} .hd.full .brand b{font-size:1rem}
+.hd-help{display:inline-flex;align-items:center;gap:0.5625rem;flex:0 0 auto;height:2.375rem;margin-left:0.5rem;padding:0 0.9375rem 0 0.8125rem;border:0;border-radius:0.75rem;background:var(--navy-3);color:#fff;font-weight:700;font-size:0.8125rem}
+.hd-help svg.ic{width:1.25rem;height:1.25rem}
+.hd-lbl{flex:0 0 auto;margin-left:0.5rem;margin-right:0.3125rem;font-weight:700;font-size:0.78125rem;color:var(--on-navy)}
+.hd.plain{padding-bottom:0.9375rem}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 0.5rem;margin:1.4375rem 0 0;padding:0 0 1.375rem;list-style:none}
+.steps li{min-width:0}
+.steps i{display:block;height:0.25rem;border-radius:0.125rem;background:var(--step-off)}
+.steps .on i{background:var(--step-on)} .steps .done i{background:var(--step-done)}
+.steps span{display:flex;align-items:center;gap:0.3125rem;margin-top:0.8rem;padding-left:0.3125rem;font-weight:700;font-size:0.8125rem;line-height:1rem;color:var(--on-navy)}
+.steps .on span,.steps .done span{color:#fff}
+.steps span b{display:inline-block;align-self:flex-start;min-width:0.75rem;font-weight:700;font-variant-numeric:tabular-nums}
+.steps .done svg.ic{width:0.875rem;height:0.875rem;margin:0 0.125rem 0 -0.125rem;color:var(--step-done);stroke-width:2.6}
+/* 01: the greeting under the mark */
+.hero{padding:0.9375rem 0.125rem 3rem}
+.hero h1{margin:0;font-size:1.578125rem;line-height:2rem;font-weight:700}
+.hero .ctx{margin:0.6875rem 0 0;font-weight:700;font-size:0.828125rem;line-height:1.125rem;color:var(--on-navy)}
+.hero .who{margin:0.125rem 0 0;font-size:0.796875rem;line-height:1.125rem;color:var(--on-navy)}
+.lift{margin-top:-1.9375rem}
+/* the page under the top */
+.main{padding:0 1rem calc(var(--bar-h) + 1.25rem)}
+.main.nobar{padding-bottom:calc(2rem + var(--safe-b))}
+.ttl{margin:1.25rem 0 0;padding:0 0.125rem;font-size:1.5rem;line-height:1.75rem;font-weight:700;letter-spacing:-0.012em}
+.ttl:focus{outline:none}
+.plain + .main .main-in > .ttl{margin-top:1.8125rem}
+.sub{margin:0.4375rem 0 0;padding:0 0.75rem 0 0.125rem;font-size:0.875rem;line-height:1.25rem;color:var(--muted)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:0.75rem;margin:1.6875rem 0 0.625rem;padding:0 0.1875rem 0 0.125rem}
+.sec h2{margin:0;font-size:1rem;line-height:1.25rem;font-weight:700}
+.sec .aside{font-weight:700;font-size:0.796875rem;color:var(--link);white-space:nowrap}
+.sec .aside.ok{color:var(--ok)}
+.sec .lk{min-height:2.75rem;margin:-0.75rem -0.5rem -0.75rem 0;padding:0 0.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem}
+.card.cpad{padding:1rem 1.0625rem}
+.rows{list-style:none;margin:0;padding:0 0.9375rem}
+.rows > li{display:flex;align-items:center;gap:0.75rem;min-height:4rem;padding:0.6875rem 0;border-top:1px solid var(--line)}
+.rows > li:first-child{border-top:0}
+.rows.tall > li{min-height:4.5rem}
+.tile{display:grid;place-items:center;flex:0 0 auto;width:2.1875rem;height:2.1875rem;border-radius:0.6875rem;background:var(--tint);color:var(--link)}
+.tile svg.ic{width:1.5rem;height:1.5rem}
+.tile.ok{background:var(--ok-t);color:var(--ok)} .tile.warn{background:var(--warn-t);color:var(--warn)}
+.tile.lg{width:2.3125rem;height:2.3125rem;border-radius:0.75rem}
+.rt{flex:1 1 auto;min-width:0}
+.rt b{display:block;font-size:0.90625rem;line-height:1.1875rem;font-weight:700}
+.rt small{display:block;margin-top:0.1875rem;font-size:0.765625rem;line-height:1rem;color:var(--muted)}
+.rt small.ok{color:var(--ok)} .rt small.warn{color:var(--warn)}
+.lk{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;min-height:2.75rem;padding:0 0.5rem;border:0;border-radius:0.625rem;background:none;color:var(--link);font-weight:700;font-size:0.828125rem;text-decoration:none;text-align:center}
+.lk[aria-disabled="true"]{color:var(--muted);cursor:default}
+.lk.quiet{color:var(--muted)}
+.chip{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:3.8125rem;height:2.5rem;padding:0 1rem;border:0;border-radius:0.75rem;background:var(--tint);color:var(--link);font-weight:700;font-size:0.796875rem}
+.view{display:inline-flex;align-items:center;gap:0.875rem;flex:0 0 auto;min-height:2.75rem;padding:0 0.1875rem 0 0.25rem;border:0;background:none;color:var(--link);font-weight:700;font-size:0.765625rem}
+.view svg.ic{color:var(--ok);width:1.125rem;height:1.125rem}
+.note{display:flex;gap:0.3125rem;margin:1.3625rem 0 0;padding:0 0.375rem;color:var(--muted);font-size:0.875rem;line-height:1.125rem}
+.note svg.ic{margin:-0.125rem 0 0 -0.25rem;color:var(--link);width:1.625rem;height:1.625rem}
+.note.ok svg.ic{color:var(--ok)}
+/* a notice: an icon, a line in its color, what to do */
+.ntc{display:flex;gap:0.5625rem;margin:1.0625rem 0 0;padding:0.6875rem 1.75rem 1.125rem 0.9375rem;border-radius:1rem;background:var(--tint);color:var(--ink);font-size:0.796875rem;line-height:1.0625rem}
+.ntc svg.ic{margin-top:0.125rem;color:var(--link);width:1.125rem;height:1.125rem}
+.ntc b{display:block;margin-bottom:0.25rem;font-weight:700;font-size:0.875rem;line-height:1.125rem;color:var(--link)}
+.ntc p{margin:0}
+.ntc .by{display:block;margin-top:0.25rem;font-size:0.75rem;line-height:1rem;color:var(--muted)}
+.ntc.warn{background:var(--warn-t)} .ntc.warn svg.ic,.ntc.warn b{color:var(--warn)}
+.ntc.ok{background:var(--ok-t)} .ntc.ok svg.ic,.ntc.ok b{color:var(--ok)}
+.ntc.bad{background:var(--bad-t)} .ntc.bad svg.ic,.ntc.bad b{color:var(--bad)}
+/* buttons: the blue one at the bottom, a quieter outlined one, text links */
+.btn{display:flex;align-items:center;justify-content:center;gap:0.625rem;width:100%;min-height:3.2rem;padding:0.5rem 1rem;border:0;border-radius:0.875rem;background:var(--blue);color:#fff;font-weight:700;font-size:0.9375rem;line-height:1.25rem;text-align:center;text-decoration:none}
+.btn svg.ic{width:1.375rem;height:1.375rem}
+.btn[disabled]{background:#7E9CEB;cursor:default}
+.btn.out{min-height:3rem;margin-top:1.3125rem;border:1px solid var(--line-2);background:var(--card);color:var(--link)}
+.btn.out svg.ic{width:1.125rem;height:1.125rem}
+.btn.busy{cursor:progress}
+.after{display:flex;justify-content:center;margin-top:0.875rem}
+/* the white bar at the bottom: the one next step, and a quieter one under it */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:0.875rem 1rem calc(1.125rem + var(--safe-b))}
+.bar .lk{display:flex;width:100%;margin-top:0.0625rem}
+.bar .said{display:flex;align-items:center;justify-content:center;min-height:2.75rem;margin:0.0625rem 0 0;font-weight:700;font-size:0.828125rem;color:var(--muted);text-align:center}
+.bar .err{margin:0 0 0.625rem}
+.err{display:block;color:var(--bad);font-size:0.8125rem;line-height:1.125rem;font-weight:700;font-style:normal}
+.err[hidden]{display:none}
+/* 01 */
+.next{position:relative;padding:0.6875rem 1.0625rem 1.1875rem}
+.next .k{margin:0;font-weight:700;font-size:0.796875rem;line-height:1rem;color:var(--link)}
+.next h2{margin:0.0625rem 0 0;font-size:1.140625rem;line-height:1.25rem;font-weight:700}
+.next p{display:flex;align-items:center;gap:0.4375rem;margin:0.9375rem 0 0;font-size:0.8125rem;line-height:1.125rem;color:var(--muted)}
+.next p svg.ic{width:1rem;height:1rem;color:var(--muted)}
+/* 02, 12: the photo in a dark frame */
+.frame{display:grid;place-items:center;margin-top:1.1875rem;padding:1.5rem 1.25rem 0.75rem;border-radius:1rem;background:var(--navy-2);color:var(--on-navy)}
+.frame img,.frame canvas{display:block;max-width:100%;max-height:9.25rem;border-radius:0.625rem;object-fit:contain}
+.frame .cap{margin-top:0.875rem;font-size:0.8125rem;line-height:1.125rem}
+.frame .wait{display:flex;align-items:center;gap:0.625rem;margin:0.875rem 0 0;font-size:0.8125rem;line-height:1.125rem;color:#fff}
+.spin{width:1rem;height:1rem;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .spin{animation-duration:3s} }
+/* 03: the photos, saved and still needed */
+.prog{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 0.5625rem;margin:0.125rem 0.0625rem 0}
+.prog i{display:block;height:0.375rem;border-radius:0.1875rem;background:var(--line)}
+.prog i.on{background:var(--ok)}
+.ph{margin-top:1.2375rem}
+.ph .rows{padding:0 1rem 0 1rem}
+.ph .rows > li{min-height:4.375rem;padding:0.5rem 0}
+.ph .rt b{font-size:0.90625rem}
+.ph .rt b{line-height:1.1875rem} .ph .rt small{font-size:0.78125rem;margin-top:0.25rem}
+/* 04, 07, 13: the circle at the top */
+.disc{display:grid;place-items:center;width:4.875rem;height:4.875rem;margin:2.6875rem auto 0;border-radius:50%;background:var(--ok-t)}
+.disc span{display:grid;place-items:center;width:3.125rem;height:3.125rem;border-radius:50%;background:var(--ok);color:#fff}
+.disc span svg.ic{width:1.625rem;height:1.625rem;stroke-width:2.5}
+.disc.warn{background:var(--warn-t)} .disc.warn span{background:var(--warn)}
+.disc.info{background:var(--tint)} .disc.info span{background:var(--blue)}
+.mid{text-align:center}
+.mid .ttl{margin-top:1.125rem;font-size:1.5rem;line-height:1.875rem}
+.mid .sub{margin-top:0.625rem;font-size:0.8125rem;line-height:1.125rem}
+.mid.big .ttl{font-size:1.5625rem}
+.mid.big .sub{margin-top:0.6875rem;font-size:0.859375rem;line-height:1.25rem}
+.saved{margin-top:2.25rem}
+/* 05: the label at the left, the value at the right */
+.kv{list-style:none;margin:0;padding:0.625rem 1.0625rem 0.5625rem}
+.kv > li{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.25rem 0.75rem;padding:0.4375rem 0;line-height:1.25rem}
+.kv.tight > li{padding:0.1875rem 0}
+.kv > li.sep{margin-top:0;padding-top:0.875rem;border-top:1px solid var(--line)}
+.kv .k{flex:0 0 auto;font-size:0.828125rem;line-height:1.25rem;color:var(--muted)}
+.kv .v{flex:1 1 9rem;min-width:0;text-align:right;font-weight:700;font-size:0.84375rem;line-height:1.25rem;overflow-wrap:break-word}
+.kv .v small{display:block;font-weight:400;font-size:inherit;color:var(--muted)}
+.kv .v .chk{display:block;margin-top:0.125rem;font-weight:700;font-size:0.75rem;line-height:1rem;color:var(--warn)}
+.kv .v.miss{color:var(--warn)}
+.ed{padding:0.75rem 1rem 0.25rem}
+.fld{display:block;margin:0 0 0.875rem}
+.fld > span{display:block;margin:0 0 0.375rem;font-weight:700;font-size:0.8125rem;color:var(--ink)}
+.fld .chk,.fld .err{display:block;margin-top:0.25rem;font-size:0.75rem;font-weight:700;color:var(--warn);font-style:normal}
+.fld .err{color:var(--bad)}
+.inp{display:block;width:100%;min-height:2.875rem;padding:0.625rem 0.75rem;border:1px solid var(--line-2);border-radius:0.625rem;background:#fff;font-size:1rem;line-height:1.375rem;appearance:none;-webkit-appearance:none}
+select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 1.125rem) 1.25rem,calc(100% - 0.8125rem) 1.25rem;background-size:0.3125rem 0.3125rem;background-repeat:no-repeat;padding-right:2.125rem}
+.inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--tint)}
+.bad .inp{border-color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 0.75rem}
+.three{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr);gap:0 0.625rem}
+@media (max-width:23.75rem){ .three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .three .fld:first-child{grid-column:1 / -1} .two.st{grid-template-columns:minmax(0,1fr)} }
+.ssn{position:relative;display:flex;align-items:center;min-height:3rem;border:1px solid var(--line-2);border-radius:1rem;background:#fff}
+.ssn input{flex:1 1 auto;min-width:0;height:2.875rem;padding:0 0 0 1rem;border:0;border-radius:1rem;background:none;font-weight:700;font-size:1rem;letter-spacing:0.06em}
+.ssn input.mask{-webkit-text-security:disc;letter-spacing:0.18em}
+.ssn-dots{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-weight:700;font-size:1.0625rem;letter-spacing:0.06em;color:var(--ink);pointer-events:none;display:none}
+.ssn.masked .ssn-dots{display:block}
+.ssn.masked input.mask:not(:focus){color:transparent;-webkit-text-security:none}
+.ssn.masked input.mask:not(:focus)::placeholder{color:transparent}
+.ssn.masked:focus-within .ssn-dots{display:none}
+.ssn input:focus{outline:none}
+.ssn:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--tint)}
+.ssn.bad{border-color:var(--bad)}
+.ssn .eye{display:grid;place-items:center;flex:0 0 auto;width:3.25rem;height:2.875rem;padding:0;border:0;border-radius:1rem;background:none;color:var(--muted)}
+.ssn .eye svg.ic{width:1.25rem;height:1.25rem}
+.why{margin:0.5rem 0.125rem 0;font-size:0.8125rem;line-height:1.125rem;color:var(--muted)}
+/* 06 */
+.doc .top{display:flex;align-items:center;gap:0.75rem;padding:1.0625rem 1rem 0.8125rem}
+.doc .top .tile{width:2.5rem;height:2.5rem;border-radius:0.8125rem}
+.doc .top b{display:block;font-size:0.9375rem;line-height:1.25rem;font-weight:700}
+.doc .top small{display:block;margin-top:0.3125rem;font-size:0.8125rem;line-height:1.125rem;color:var(--muted)}
+.doc .acts{display:flex;justify-content:space-between;gap:0.5rem;margin:0 1rem;padding:0.1875rem 0 0.25rem;border-top:1px solid var(--line)}
+.doc .acts .lk{margin:0 -0.5rem}
+.agree{display:flex;align-items:center;gap:0.75rem;min-height:2.75rem;margin:1.02rem 0 -0.66rem;padding:0 0.125rem;font-size:0.875rem;line-height:1.25rem;cursor:pointer}
+.agree input{flex:0 0 auto;width:1.4375rem;height:1.4375rem;margin:0;accent-color:var(--blue)}
+.pad{position:relative;height:7.875rem;border:1px solid var(--line-2);border-radius:1rem;background:#fff;touch-action:none}
+.pad canvas{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:1rem;cursor:crosshair}
+.pad .line{position:absolute;left:1.375rem;right:1.375rem;top:5.25rem;border-top:1.5px solid var(--line-2);pointer-events:none}
+.pad .hint{position:absolute;left:0;right:0;top:5.625rem;text-align:center;font-size:0.75rem;line-height:1rem;color:var(--muted);pointer-events:none}
+.pad.bad{border-color:var(--bad)}
+.fine{margin:1.125rem 0 0;padding:0 0.75rem 0 0.125rem;font-size:0.8125rem;line-height:1.1875rem;color:var(--muted)}
+/* 07: what came in */
+.rc .top{display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;padding:1.0625rem 1.0625rem 0.875rem}
+.rc .top b{display:block;font-size:1.015625rem;line-height:1.375rem;font-weight:700}
+.rc .top small{display:block;margin-top:0.25rem;font-size:0.8125rem;line-height:1.125rem;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:0.4375rem;flex:0 0 auto;height:1.5rem;padding:0 0.6875rem 0 0.625rem;border-radius:999px;background:var(--ok-t);color:var(--ok);font-weight:700;font-size:0.703125rem;white-space:nowrap}
+.pill::before{content:"";width:0.375rem;height:0.375rem;border-radius:50%;background:currentColor}
+.ticks{list-style:none;margin:0 1rem;padding:0.84rem 0 0.625rem;border-top:1px solid var(--line)}
+.ticks li{display:flex;align-items:center;gap:0.625rem;padding:0.15625rem 0;font-weight:700;font-size:0.84375rem;line-height:1.25rem}
+.ticks li svg.ic{color:var(--ok);width:1.125rem;height:1.125rem}
+.c-note{margin:1.5rem 0 0;text-align:center;font-size:0.796875rem;line-height:1.125rem;color:var(--muted)}
+/* What happened: the time, a line with circles, the event and one plain line */
+.tl{list-style:none;margin:0;padding:1.1875rem 1rem 0.625rem 0.875rem}
+.tl li{position:relative;display:grid;grid-template-columns:2.75rem 1.75rem minmax(0,1fr);column-gap:0.75rem;align-items:start;min-height:4.375rem;padding:0 0 0.75rem}
+.tl li::before{content:"";position:absolute;left:calc(2.75rem + 0.75rem + 0.875rem - 1px);top:1.75rem;bottom:-0.125rem;width:2px;background:#D5E0F0}
+.tl li:last-child{min-height:0;padding-bottom:0.25rem}
+.tl li:last-child::before{display:none}
+.tl time{padding-top:0.375rem;font-weight:700;font-size:0.71875rem;line-height:1rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl .dot{display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--tint);color:var(--link)}
+.tl .dot svg.ic{width:0.9375rem;height:0.9375rem;stroke-width:2.25}
+.tl .dot.ok{background:var(--ok-t);color:var(--ok)} .tl .dot.warn{background:var(--warn-t);color:var(--warn)}
+.tl b{display:block;font-size:0.875rem;line-height:1.25rem;font-weight:700}
+.tl small{display:block;margin-top:0.0625rem;font-size:0.765625rem;line-height:1.0625rem;color:var(--muted)}
+/* 11: what was wrong, next to what's wanted */
+.fix .head{display:flex;align-items:center;gap:0.8125rem;margin:0 1rem;padding:1.0625rem 0 0.875rem;border-bottom:1px solid var(--line)}
+.fix .head .tile{width:2.4375rem;height:2.4375rem;border-radius:0.75rem}
+.fix .head b{display:block;font-size:0.9375rem;line-height:1.25rem;font-weight:700}
+.fix .head small{display:block;margin-top:0.3125rem;font-size:0.796875rem;line-height:1.125rem;color:var(--muted)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 1.375rem;padding:1.1875rem 1.1875rem 1.5rem}
+.pair figure{margin:0;text-align:center}
+.pair .ill{position:relative;height:6.75rem;border-radius:0.875rem;background:var(--illus)}
+.pair svg.fig{position:absolute;inset:0;width:100%;height:100%}
+.pair .badge{position:absolute;top:0.1875rem;right:0.6875rem;display:grid;place-items:center;width:1.375rem;height:1.375rem;border-radius:50%;background:var(--warn);color:#fff}
+.pair .badge svg.ic{width:0.875rem;height:0.875rem;stroke-width:2.75}
+.pair .badge.ok{background:var(--ok)}
+.pair figcaption{margin-top:0.9375rem;font-weight:700;font-size:0.8125rem;line-height:1.125rem;color:var(--warn)}
+.pair figure + figure figcaption{color:var(--ok)}
+.checks{margin-top:1.375rem}
+.checks .rows > li{min-height:3.875rem;padding:0.5rem 0}
+.checks .rt b{font-size:0.875rem}
+.checks .rt small{font-size:0.75rem}
+.ck{display:grid;place-items:center;width:1.375rem;height:1.375rem;flex:0 0 auto;margin:0 0.125rem 0 0.125rem;color:var(--ok)}
+.ck svg.ic{width:1.375rem;height:1.375rem}
+.ck.self{color:var(--muted)} .ck.warn{color:var(--warn)}
+/* 14 */
+.who-card{display:flex;align-items:center;gap:0.75rem;padding:1.1875rem 1.25rem 1.1875rem 1.125rem}
+.av{display:grid;place-items:center;flex:0 0 auto;width:2.625rem;height:2.625rem;border-radius:50%;background:var(--av);color:var(--av-ink);font-weight:700;font-size:0.9375rem;letter-spacing:0.01em}
+.who-card .rt b{font-size:0.921875rem}
+.who-card .rt small{margin-top:0.3125rem;font-size:0.78125rem}
+.tel{display:grid;place-items:center;flex:0 0 auto;width:2.375rem;height:2.375rem;border-radius:0.75rem;background:var(--tint);color:var(--link);text-decoration:none}
+.tel svg.ic{width:1.25rem;height:1.25rem}
+.qa{list-style:none;margin:0;padding:0.175rem 1rem 0}
+.qa li{padding:1.0625rem 0 1.375rem;border-top:1px solid var(--line)}
+.qa li:first-child{border-top:0}
+.qa b{display:block;font-size:0.875rem;line-height:1.25rem;font-weight:700}
+.qa p{margin:0.3125rem 0 0;padding-right:1rem;font-size:0.828125rem;line-height:1.1875rem;color:var(--muted)}
+.qa li.go{padding-top:1.3125rem;padding-bottom:1rem}
+.qa button{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;width:100%;padding:0;border:0;background:none;text-align:left}
+.qa button b{color:var(--link)}
+.qa button svg.ic{color:var(--link);width:1.125rem;height:1.125rem}
+.priv{list-style:none;margin:0;padding:0 1rem}
+.priv li{padding:0.9375rem 0 1rem;border-top:1px solid var(--line)}
+.priv li:first-child{border-top:0}
+.priv b{display:block;font-size:0.875rem;line-height:1.25rem;font-weight:700}
+.priv p{margin:0.3125rem 0 0;font-size:0.828125rem;line-height:1.1875rem;color:var(--ink)}
+/* the authorization, read in full on the phone */
+.reader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg)}
+.reader[hidden]{display:none}
+.reader .hd{flex:0 0 auto}
+.reader .body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:1rem 1rem calc(1.5rem + var(--safe-b))}
+.reader canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:0.5rem;background:#fff}
+.reader .say{margin:0 0 0.75rem;font-size:0.875rem;line-height:1.25rem;color:var(--muted)}
+.reader .acts{display:flex;gap:0.75rem;margin-top:1rem}
+body.locked{overflow:hidden}
 /* (1.68) the CDL's camera: the picture fills the screen, dark around a box the card's shape */
 .snap{position:fixed;inset:0;z-index:60;overflow:hidden;background:#000;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
 .snap[hidden]{display:none}
@@ -123,7 +299,7 @@ body.cf-on{overflow:hidden}
 .snap-say{position:absolute;left:16px;right:16px;margin:0;text-align:center;font:700 19px/1.35 var(--sans);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 .snap-err{position:absolute;left:24px;right:24px;top:38%;margin:0;text-align:center;font-size:18px;line-height:1.5;color:#fff}
 .snap-bot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:calc(130px + env(safe-area-inset-bottom));padding:0 20px calc(16px + env(safe-area-inset-bottom))}
-.snap-now,.snap-file.big{min-height:54px;padding:0 30px;border:0;border-radius:27px;background:#fff;color:var(--text);font:700 17px var(--sans);text-decoration:none;cursor:pointer}
+.snap-now,.snap-file.big{min-height:54px;padding:0 30px;border:0;border-radius:27px;background:#fff;color:var(--ink);font:700 17px var(--sans);text-decoration:none;cursor:pointer}
 .snap-file{min-height:48px;padding:0 12px;border:0;background:none;color:#fff;font:600 16px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .snap-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .snap-flash.go{animation:snap-flash .45s ease-out}
@@ -131,16 +307,26 @@ body.cf-on{overflow:hidden}
 @media (prefers-reduced-motion:reduce){ .snap-flash.go{animation:none} }
 @media (max-height:500px){ .snap-hd p{display:none} .snap-bot{flex-direction:row;min-height:calc(66px + env(safe-area-inset-bottom))} }
 /* (1.68.1) the practice copy's camera test numbers */
-.snap-test{margin:4px 0 14px;padding-top:12px;border-top:1px solid var(--soft)}
+.snap-test{margin:1.25rem 0 0;padding:1rem;border-radius:1rem;background:#fff;border:1px solid var(--line)}
 .snap-test h3{margin:0 0 2px;font-size:17px}
-.snap-test pre{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--bg);color:var(--text);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
-.snap-test-ok{display:block;margin-top:6px;font-size:14px;color:var(--green)}
+.snap-test .note{margin:0 0 10px;padding:0}
+.snap-test pre{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.snap-test .add{min-height:44px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;font-weight:700}
+.snap-test-ok{display:block;margin-top:6px;font-size:14px;color:var(--ok)}
+/* the photos picked, kept off the screen (a phone opens its camera or its pictures from them) */
+.files{position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden}
+.files input{width:2.75rem;height:2.75rem}
+@media (min-width:44rem){ .main{padding-left:1.5rem;padding-right:1.5rem} .hd{padding-left:1.5rem;padding-right:1.5rem} }
 </style>
 </head>
 <body>
-<header class="hd"><div class="hd-in"><img class="logo" id="logo" src="../brand/logo-dark.png" alt="SolidWave Logistics" hidden><p class="co" id="co"></p>
-<h1 id="h1">Glad you’re here</h1><p class="sub2">Background authorization and documents</p><p class="sub" id="hi">Opening…</p></div></header>
-<main class="main"><div class="sheet" id="main" aria-live="polite"></div></main>
+<header class="hd" id="hd"></header>
+<main class="main" id="main"><div class="main-in" id="mainIn" aria-live="polite"></div></main>
+<div class="bar" id="bar" hidden><div class="bar-in" id="barIn"></div></div>
+<div class="files" id="files" aria-hidden="true"></div>
+<!-- the company's logo stays here for the website's copy of this page (its tools/sync-hiring.js points it at the website's own logo); the
+     page draws SolidWave's wave mark itself, as the owner's design does, so this picture is never loaded -->
+<img class="logo" id="logo" src="../brand/logo-dark.png" alt="" hidden loading="lazy">
 <script src="vendor/firebase.js"></script>
 <script>
 "use strict";
@@ -150,6 +336,7 @@ const esc=s=>String(s==null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;", "<":
 const P=new URLSearchParams(location.search), T=(P.get("t")||"").replace(/[^A-Za-z0-9]/g, "").slice(0, 40), DEMO=!!window.__formDemo || P.get("demo")==="1", SNAPTEST=DEMO && P.get("test")==="1";   /* (1.68.2) the camera's test numbers: only on ?demo=1&test=1, so the practice copy is just what applicants see */
 const STATES="AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
 let LK=null, db=null;
+
 /* (1.56) Google reads a photo through the account's reader (Firebase, functions/index.js): only with this page's live link, and nothing is
    kept. It answers the photo's text, or nothing (no signal, a link that's done): then the boxes are typed as before. (1.68.2, the owner: "I
    need it to mimicking exactly what the applicant sees") the practice copy (?demo=1) is read too, on the company's own pages, a few a day */
@@ -255,59 +442,1150 @@ const RD=(()=>{
   }
   return {odo:odo, rcpt:rcpt, cdl:cdl, med:med};
 })();
-/* (1.56) the cards read from their photos (the owner: "reads images such as the ... CDL and puts it into text and fills the fields";
-   "add the medical card"; then "we need to start with it asking for the CDL first ... Also need a verification popup after its read the data
-   off the image so the applicant can confirm the #s are correct"; "on failure notify that the image cannot be read and the user needs to
-   reupload the photo in question"). The CDL and the medical card come first on the form. Each is read as it's added, then a window shows
-   what was read for them to check and fix: the CDL's number, the state that issued it, the date of birth, when it expires and its class;
-   the medical card's expiry. What they confirm fills the form (never the name: typing it is part of checking who they are) and goes with
-   it. A photo that can't be read is taken off for them to take again; the second time it stays and they type the details. When the
-   reader can't be reached at all (no signal), nothing is asked */
-let CDLX={}, MEDX={}, RSEQ={}, TRIES={};
-const cardKind=k=>/\bcdl\b/.test(String(k||"")) ? "cdl" : /medical/.test(String(k||"")) ? "med" : "";
-function cardReset(id, inp, msg){
-  delete PH[id]; const t=$("#t-"+id), b=$("#b-"+id), s=$("#s-"+id), li=inp && inp.closest(".doc");
-  if(t){ t.hidden=true; t.removeAttribute("src"); } if(b) b.textContent="Add photo"; if(s) s.textContent=msg; if(li) li.classList.add("bad"); cnt();
+
+/* the company's background form filled in on the phone, the same way the tracker fills it in (its pdfFillForm, as it is there) */
+const PDF_HELV=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function pdfTextW(s, size){ let w=0; for(const ch of String(s)){ const c=ch.charCodeAt(0); w+=(c>=32 && c<=126 ? PDF_HELV[c-32] : 556); } return w*size/1000; }
+function pdfStr(s){ return "("+String(s).replace(/[^\x20-\x7e]/g, "?").replace(/([()\\])/g, "\\$1")+")"; }
+/* what a box is for, from its name */
+function pdfFieldKey(name){
+  const n=String(name||"").toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+  if(/sign/.test(n)) return "sign";
+  if(/birth|\bdob\b/.test(n)) return "dob";
+  if(/social|\bssn\b/.test(n)) return "ssn";
+  if(/issuing/.test(n)) return "dlState";
+  if(/licen[cs]e|\bdl\b|id number/.test(n)) return "dl";
+  if(/e ?mail/.test(n)) return "email";
+  if(/phone|cell|mobile/.test(n)) return "phone";
+  if(/^(full )?name$|applicant name|^name /.test(n)) return "name";
+  if(/address|street/.test(n)) return "address";
+  if(/^city/.test(n)) return "city";
+  if(/^state$/.test(n)) return "state";
+  if(/zip|postal/.test(n)) return "zip";
+  if(/^date$|date signed|signature date|^today/.test(n)) return "date";
+  if(/^(owner|driver|helper)$/.test(n)) return "role:"+n;
+  return "";
 }
-async function cardRead(inp, id){
-  const kind=cardKind(inp.dataset.k), s=$("#s-"+id), seq=RSEQ[id]=(RSEQ[id]||0)+1;
-  if(s) s.textContent="Photo added · reading it…";
-  const j=await readPhoto(kind, PH[id].b64); if(RSEQ[id]!==seq || !PH[id]) return;
-  if(!j){ if(s) s.textContent="Photo added"; return; }
-  const r=kind==="cdl" ? RD.cdl(j.text) : RD.med(j.text), got=kind==="cdl" ? !!(r.num || r.dob || r.exp) : !!r.exp;
-  if(!got){
-    TRIES[id]=(TRIES[id]||0)+1;
-    if(TRIES[id]<2){ cardReset(id, inp, "This photo can’t be read. Take it again: the whole card, flat, in good light, without glare."); return; }
-    if(s) s.textContent="This photo still can’t be read. It will be sent as it is"+(kind==="cdl" && LK.form ? ": type your license details in below." : ".");
-    return;
-  }
-  cardCheck(kind, r, inp, id);
-}
-/* the window to check what was read: they fix anything that's wrong, then These are right (or take the photo again) */
-function cardCheck(kind, r, inp, id){
-  const cdl=kind==="cdl", bg=!!LK.form, w=$("#cf"), fld=(label, html)=>'<label class="f"><span>'+esc(label)+'</span>'+html+'</label>';
-  w.querySelector(".cf").innerHTML='<h2 id="cfT" tabindex="-1">'+(cdl ? "Check your CDL" : "Check your medical card")+'</h2><p class="note">'+(cdl ? "We read these from your photo. Fix anything that’s wrong." : "We read this from your photo. Fix it if it’s wrong.")+'</p>'
-    /* (1.57.1, the owner: "this didnt fill out in the driver details") the number and the state on every CDL (they go on the driver page);
-       the date of birth only for the background form */
-    +(cdl ? fld("License number", '<input type="text" id="cfNum" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(r.num||"")+'">')
-      +'<div class="two">'+fld("State that issued it", stateSel("cfSt"))+(bg ? fld("Date of birth", '<input type="date" id="cfDob" value="'+esc(r.dob||"")+'">') : '')+'</div>' : '')
-    +'<div class="two">'+fld("Expires", '<input type="date" id="cfExp" value="'+esc(r.exp||"")+'">')
-    +(cdl ? fld("Class", '<select id="cfCls"><option value="">Pick</option><option>A</option><option>B</option><option>C</option></select>') : '')+'</div>'
-    +'<button type="button" class="send" id="cfOk">'+(cdl ? "These are right" : "This is right")+'</button><button type="button" class="lnk cf-again" id="cfAgain">Take the photo again</button>';
-  const st=$("#cfSt"); if(st) st.value=r.st||""; const cl=$("#cfCls"); if(cl) cl.value=r.cls||"";
-  w.hidden=false; document.body.classList.add("cf-on"); setTimeout(()=>{ const t=$("#cfT"); if(t) t.focus(); }, 30);
-  const shut=()=>{ w.hidden=true; document.body.classList.remove("cf-on"); };
-  $("#cfOk").addEventListener("click", ()=>{
-    const v=x=>{ const e=$("#"+x); return e ? e.value.trim() : ""; }, s=$("#s-"+id);
-    if(cdl){
-      if(bg){ const put=(fid, val)=>{ const e=$("#"+fid); if(e && val){ e.value=val; bad(fid, ""); } }; put("dl", v("cfNum").toUpperCase()); put("dlState", v("cfSt")); put("dob", v("cfDob")); }
-      CDLX={cdlExp:v("cfExp"), cdlCls:v("cfCls"), cdlNum:v("cfNum").toUpperCase(), cdlSt:v("cfSt")};
-    } else MEDX={medExp:v("cfExp")};
-    if(s) s.textContent="Photo added · "+(cdl ? "details checked" : "expiry checked")+" ✓";
-    shut(); inp.focus();
+/* bytes in, bytes out. vals: name, email, phone, address, city, state, zip, dob, ssn, dl, dlState, date, role ("driver"…);
+   sig: {jpg: the signature as JPEG bytes, w, h} or null */
+function pdfFillForm(bytes, vals, sig){
+  const L=bytes.length; let s=""; for(let i=0; i<L; i+=32768) s+=String.fromCharCode.apply(null, bytes.subarray(i, Math.min(L, i+32768)));
+  const objs={}, re=/(\d+)\s+0\s+obj\b([\s\S]*?)\bendobj/g; let m;
+  while((m=re.exec(s))) objs[m[1]]=m[2];   /* the last of each number is the one in use */
+  const sx=s.lastIndexOf("startxref"), prev=+((s.slice(sx).match(/startxref\s+(\d+)/)||[])[1]);
+  const tr=s.lastIndexOf("trailer"), trailer=tr>=0 ? s.slice(tr, sx) : "";
+  const size=+((trailer.match(/\/Size\s+(\d+)/)||[])[1]), root=(trailer.match(/\/Root\s+(\d+)\s+0\s+R/)||[])[1], id=(trailer.match(/\/ID\s*\[[^\]]*\]/)||[""])[0];
+  if(!prev || !size || !root || !objs[root]) throw new Error("This PDF can’t be filled in here.");
+  const dictOf=t=>t.replace(/\bstream[\s\S]*$/, "");
+  const pageNum=Object.keys(objs).find(n=>/\/Type\s*\/Page(?![a-z])/.test(dictOf(objs[n])));
+  if(!pageNum) throw new Error("No page in this PDF.");
+  const page=dictOf(objs[pageNum]);
+  /* the boxes on the page */
+  const annRefs=((page.match(/\/Annots\s*\[([^\]]*)\]/)||[])[1]||"").match(/\d+\s+0\s+R/g)||[];
+  const fields=annRefs.map(r=>{ const n=r.split(/\s+/)[0], t=dictOf(objs[n]||""); const nm=(t.match(/\/T\s*\(((?:[^()\\]|\\.)*)\)/)||[])[1];
+    const rect=((t.match(/\/Rect\s*\[([^\]]*)\]/)||[])[1]||"").trim().split(/\s+/).map(Number);
+    return {n:n, t:t, name:nm||"", key:pdfFieldKey(nm), ft:(t.match(/\/FT\s*\/(\w+)/)||[])[1]||"", rect:rect, v:(t.match(/\/V\s*\(((?:[^()\\]|\\.)*)\)/)||[])[1]||""}; });
+  const MB=((page.match(/\/MediaBox\s*\[([^\]]*)\]/)||[])[1]||"0 0 612 792").trim().split(/\s+/).map(Number), W=MB[2]||612, H=MB[3]||792;
+  /* the text: each box we have an answer for, and no answer of its own already */
+  let draw="", gone=new Set(), objsOut=[], next=size;
+  fields.forEach(f=>{
+    if(f.ft!=="Tx" || !f.key || f.key==="sign" || f.v || f.rect.length<4) return;
+    const val=String(vals[f.key]||"").trim(); if(!val) return;
+    const x1=Math.min(f.rect[0], f.rect[2]), y1=Math.min(f.rect[1], f.rect[3]), w=Math.abs(f.rect[2]-f.rect[0]), h=Math.abs(f.rect[3]-f.rect[1]);
+    let size=Math.min(10, Math.max(6, h-3)); while(size>6 && pdfTextW(val, size)>w-4) size-=0.5;
+    draw+="BT /F1 "+size+" Tf 0 g "+(x1+2).toFixed(2)+" "+(y1+Math.max(2, (h-size*0.72)/2)).toFixed(2)+" Td "+pdfStr(val)+" Tj ET\n";
+    gone.add(f.n);
   });
-  $("#cfAgain").addEventListener("click", ()=>{ shut(); if(cdl) CDLX={}; else MEDX={}; cardReset(id, inp, "Take the photo again."); inp.click(); });
+  /* the signature: on a signature box if there is one, else on the line left of Date, from the page's margin */
+  /* the signature, drawn as the strokes made with a finger (sig: {w, h, s:[[x, y, x, y…]…]} in the signing box's own size), so it's
+     sharp and has no background to cover the words around it */
+  if(sig && sig.w && sig.h && Array.isArray(sig.s) && sig.s.length){
+    const sb=fields.find(f=>f.key==="sign" && f.rect.length===4), df=fields.find(f=>f.key==="date" && f.rect.length===4);
+    let bx;
+    if(sb) bx=[Math.min(sb.rect[0], sb.rect[2]), Math.min(sb.rect[1], sb.rect[3]), Math.abs(sb.rect[2]-sb.rect[0]), Math.max(18, Math.abs(sb.rect[3]-sb.rect[1]))];
+    else if(df){
+      const R=fields.filter(f=>f.rect.length===4), right=Math.max(...R.map(f=>Math.max(f.rect[0], f.rect[2]))), left=Math.max(24, W-right), y=Math.min(df.rect[1], df.rect[3]);
+      /* up to the row above, never over its words */
+      const above=R.map(f=>Math.min(f.rect[1], f.rect[3])).filter(v=>v>Math.max(df.rect[1], df.rect[3])), room=above.length ? Math.min(...above)-y-4 : 30;
+      bx=[left+4, y+1, Math.max(60, Math.min(df.rect[0], df.rect[2])-left-18), Math.max(14, Math.min(30, room))];
+    }
+    if(bx){
+      const k=Math.min(bx[2]/sig.w, bx[3]/sig.h), px=v=>(bx[0]+v*k).toFixed(2), py=v=>(bx[1]+(sig.h-v)*k).toFixed(2);
+      draw+="q 0.07 0.13 0.27 RG "+Math.max(0.8, Math.min(1.6, 3*k)).toFixed(2)+" w 1 J 1 j\n";
+      sig.s.forEach(st=>{ if(!Array.isArray(st) || st.length<2) return; let p=px(st[0])+" "+py(st[1])+" m";
+        if(st.length<4) p+=" "+px(st[0]+0.5)+" "+py(st[1])+" l"; for(let i=2; i+1<st.length; i+=2) p+=" "+px(st[i])+" "+py(st[i+1])+" l"; draw+=p+" S\n"; });
+      draw+="Q\n";
+      if(sb) gone.add(sb.n);
+    }
+  }
+  /* the tick boxes: the one picked on, the others off */
+  const role=String(vals.role||"").toLowerCase();
+  const boxes=fields.filter(f=>f.ft==="Btn" && /^role:/.test(f.key));
+  const parts=[], add=x=>parts.push(typeof x==="string" ? Uint8Array.from(x, c=>c.charCodeAt(0)&255) : x);
+  let pos=L+1; const at={}, put=(n, body)=>{ at[n]=pos; const head=n+" 0 obj\n"; add(head); pos+=head.length; if(typeof body==="string"){ add(body); pos+=body.length; } else body.forEach(b=>{ add(b); pos+=(typeof b==="string" ? b.length : b.length); }); add("\nendobj\n"); pos+=8; };
+  add("\n");
+  if(role && boxes.length) boxes.forEach(f=>{
+    const on=(f.t.match(/\/AP\s*<<\s*\/N\s*<<([^>]*)>>/)||[])[1]||"", onName=((on.match(/\/(\w+)\s+\d+\s+0\s+R/g)||[]).map(x=>x.match(/\/(\w+)/)[1]).find(x=>x!=="Off"))||"Yes", pick=f.key==="role:"+role;
+    let t=f.t.replace(/\/AS\s*\/\w+/, "/AS/"+(pick ? onName : "Off")).replace(/\/V\s*\/\w+/, "/V/"+(pick ? onName : "Off"));
+    if(!/\/AS\s*\//.test(t)) t=t.replace(/>>\s*$/, "/AS/"+(pick ? onName : "Off")+">>");
+    put(f.n, t.trim());
+  });
+  if(draw){
+    const xo=next++, cs=next++, q0=next++, resNum=(page.match(/\/Resources\s+(\d+)\s+0\s+R/)||[])[1];
+    const body="q\n"+draw+"Q\n";
+    put(xo, "<</Type/XObject/Subtype/Form/BBox[0 0 "+W+" "+H+"]/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>>>>>/Length "+body.length+">>\nstream\n"+body+"endstream");
+    const c1="Q\nq /FillSig Do Q\n"; put(cs, "<</Length "+c1.length+">>\nstream\n"+c1+"endstream");
+    put(q0, "<</Length 2>>\nstream\nq\nendstream");
+    /* the page's own resources get the overlay (a reference: that object; written in the page: there) */
+    const addXo=d=>/\/XObject\s*<</.test(d) ? d.replace(/\/XObject\s*<</, "/XObject<</FillSig "+xo+" 0 R ") : d.replace(/^\s*<</, "<</XObject<</FillSig "+xo+" 0 R>>");
+    let pg=page.trim();
+    if(resNum && objs[resNum] && !/\bstream\b/.test(objs[resNum])) put(resNum, addXo(dictOf(objs[resNum]).trim()));
+    else if(/\/Resources\s*<</.test(pg)) pg=pg.replace(/\/Resources\s*<</, "/Resources<</XObject<</FillSig "+xo+" 0 R>>");
+    else pg=pg.replace(/>>\s*$/, "/Resources<</XObject<</FillSig "+xo+" 0 R>>>>");
+    const cont=(pg.match(/\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/)||[])[1]||"";
+    const list=(cont.match(/\d+\s+0\s+R/g)||[]);
+    pg=pg.replace(/\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/, "/Contents["+[q0+" 0 R"].concat(list, [cs+" 0 R"]).join(" ")+"]");
+    if(gone.size) pg=pg.replace(/\/Annots\s*\[([^\]]*)\]/, (x, a)=>"/Annots["+(a.match(/\d+\s+0\s+R/g)||[]).filter(r=>!gone.has(r.split(/\s+/)[0])).join(" ")+"]");
+    put(pageNum, pg);
+    /* and the form's list of boxes without the ones filled in */
+    if(gone.size){ const cat=dictOf(objs[root]).trim(); if(/\/Fields\s*\[/.test(cat)) put(root, cat.replace(/\/Fields\s*\[([^\]]*)\]/, (x, a)=>"/Fields["+(a.match(/\d+\s+0\s+R/g)||[]).filter(r=>!gone.has(r.split(/\s+/)[0])).join(" ")+"]")); }
+  }
+  const nums=Object.keys(at).map(Number).sort((a, b)=>a-b);
+  if(!nums.length) return bytes;
+  let xr="xref\n"; nums.forEach(n=>{ xr+=n+" 1\n"+String(at[n]).padStart(10, "0")+" 00000 n \n"; });
+  const xpos=pos;
+  xr+="trailer\n<</Size "+Math.max(size, next)+"/Root "+root+" 0 R"+(id ? id : "")+"/Prev "+prev+">>\nstartxref\n"+xpos+"\n%%EOF\n";
+  add(xr);
+  const total=L+parts.reduce((n, p)=>n+p.length, 0), out=new Uint8Array(total); out.set(bytes, 0); let o=L; parts.forEach(p=>{ out.set(p, o); o+=p.length; });
+  return out;
 }
+
+/* ---------- (2026-12-19) the page, redone from the owner's design ---------- */
+/* small words and numbers */
+const NUMW=["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const words=n=>NUMW[n]||String(n), Words=n=>{ const w=words(n); return w.charAt(0).toUpperCase()+w.slice(1); };
+const plural=(n, one, many)=>n+" "+(n===1 ? one : (many||one+"s"));
+const firstOf=s=>String(s||"").trim().split(/\s+/)[0]||"";
+const initials=s=>{ const w=String(s||"").trim().split(/\s+/).filter(Boolean); return ((w[0]||"")[0]||"").toUpperCase()+((w.length>1 ? w[w.length-1][0] : "")||"").toUpperCase(); };
+const digits=s=>String(s||"").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+const phoneSay=s=>{ const d=digits(s); return d.length===10 ? "("+d.slice(0, 3)+") "+d.slice(3, 6)+"-"+d.slice(6) : String(s||""); };
+const pad2=n=>String(n).padStart(2, "0");
+const todayISO=()=>{ const d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); };
+const isoOk=s=>/^\d{4}-\d\d-\d\d$/.test(String(s||""));
+const daySay=iso=>{ if(!isoOk(iso)) return ""; const d=new Date(iso+"T12:00:00"); return d.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); };
+const mdy=iso=>isoOk(iso) ? iso.slice(5, 7)+"/"+iso.slice(8, 10)+"/"+iso.slice(0, 4) : "";
+/* "Sat, Dec 19 · 10:14 AM CT": the phone's own time, with its zone said short */
+function zoneOf(d){
+  let z=""; try{ z=(new Intl.DateTimeFormat("en-US", {timeZoneName:"short"}).formatToParts(d).find(p=>p.type==="timeZoneName")||{}).value||""; }catch(e){ z=""; }
+  return ({EST:"ET", EDT:"ET", CST:"CT", CDT:"CT", MST:"MT", MDT:"MT", PST:"PT", PDT:"PT", AKST:"AKT", AKDT:"AKT", HST:"HT"})[z] || z;
+}
+const timeSay=t=>new Date(t).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"});
+const whenSay=t=>{ const d=new Date(t), z=zoneOf(d); return d.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"})+" · "+timeSay(t)+(z ? " "+z : ""); };
+const daySayT=t=>new Date(t).toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
+const sameDay=(a, b)=>new Date(a).toDateString()===new Date(b).toDateString();
+/* a time in What happened: "10:14" on the day it shows, the day put first when it's another one */
+const tlTime=(t, ref)=>{ const s=timeSay(t).replace(/\s?[AP]M$/, ""); return sameDay(t, ref) ? s : new Date(t).toLocaleDateString("en-US", {month:"short", day:"numeric"})+", "+s; };
+function keyOf(n){ return String(n||"").trim().toLowerCase().replace(/\s+/g, " "); }
+function slug(s){ return keyOf(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "doc"; }
+
+/* the company and the recruiter, from the link (the account's own settings in the tracker; nothing here names them) */
+const CO=()=>(LK && String(LK.company||"").trim()) || "the company";
+/* said short where the owner's design does ("SolidWave"), in full in sentences ("SolidWave Logistics") */
+function coShort(n){
+  let s=String(n||"").trim().replace(/[,\s]+(LLC|L\.L\.C\.|Inc\.?|Incorporated|Corp\.?|Corporation|Co\.?|Ltd\.?)$/i, "").trim();
+  const w=s.replace(/\s+Logistics$/i, "").trim(); return w || s || "the company";
+}
+const CS=()=>coShort(CO());
+const ME=()=>firstOf(LK && LK.me);
+const MEFULL=()=>String((LK && LK.me)||"").trim();
+const TEL=()=>{ const d=digits(LK && LK.tel); return d.length===10 ? "+1"+d : ""; };
+/* "Sam will review…", or the company when the link names no one */
+const WHO=()=>ME() || CS();
+
+/* the outline icons the design draws (a 24 grid, rounded, 2 wide) */
+const IC={
+  back:'<path d="M15 18l-6-6 6-6"/>', chev:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>',
+  chat:'<path d="M20 15.5a2 2 0 0 1-2 2H8.2a2 2 0 0 0-1.3.5L4 20.4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
+  camera:'<path d="M3 8.5a2 2 0 0 1 2-2h2.3l1.6-2.2h6.2l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.4"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2.2"/><circle cx="8.8" cy="9.6" r="1.8"/><path d="M21 15.5l-4.6-4.6L7 20"/>',
+  idcard:'<rect x="3" y="5" width="18" height="14" rx="2.2"/><circle cx="8.6" cy="10.6" r="1.9"/><path d="M5.8 15.6c.5-1.3 1.6-1.9 2.8-1.9s2.3.6 2.8 1.9M14 10h4M14 14h4"/>',
+  medcard:'<rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M8.5 9v6M5.5 12h6M14 10.2h4M14 13.8h4"/>',
+  doc:'<path d="M14 3H7.2A2.2 2.2 0 0 0 5 5.2v13.6A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 2.2-2.2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  selfie:'<path d="M4 8.5V6.2A2.2 2.2 0 0 1 6.2 4h2.3M15.5 4h2.3A2.2 2.2 0 0 1 20 6.2v2.3M20 15.5v2.3a2.2 2.2 0 0 1-2.2 2.2h-2.3M8.5 20H6.2A2.2 2.2 0 0 1 4 17.8v-2.3"/><path d="M9 14.2a4 4 0 0 0 6 0M9.5 9.5v.6M14.5 9.5v.6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+  shield:'<path d="M12 3l7 2.8v5.6c0 4.4-2.9 7.9-7 9.6-4.1-1.7-7-5.2-7-9.6V5.8z"/><path d="M9 12.2l2.1 2.1 4-4.1"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9M12 14.4v2.4"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.2M12 7.6v.2"/>',
+  alert:'<path d="M10.3 4.3L2.8 17.4A2 2 0 0 0 4.5 20.4h15a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.2v4.4M12 17v.2"/>',
+  check:'<path d="M5 12.6l4.4 4.4L19 7.4"/>', checkc:'<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/>',
+  ring:'<circle cx="12" cy="12" r="9"/>', x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.9"/>',
+  eyeoff:'<path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.9 3.7M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5a9.2 9.2 0 0 0 4.4-1.1M9.9 9.9a2.9 2.9 0 0 0 4.2 4.2"/>',
+  phone:'<path d="M21 16.4v2.8a1.9 1.9 0 0 1-2 1.9 18.6 18.6 0 0 1-8.1-2.9 18.3 18.3 0 0 1-5.6-5.6A18.6 18.6 0 0 1 2.4 4.5 1.9 1.9 0 0 1 4.3 2.5h2.8a1.9 1.9 0 0 1 1.9 1.6c.1.9.4 1.8.7 2.6a1.9 1.9 0 0 1-.4 2L8 10a15 15 0 0 0 5.6 5.6l1.3-1.3a1.9 1.9 0 0 1 2-.4c.8.3 1.7.6 2.6.7a1.9 1.9 0 0 1 1.5 1.8z"/>',
+  send:'<path d="M4.2 4.4l16.3 7.2a.5.5 0 0 1 0 .8L4.2 19.6a.5.5 0 0 1-.7-.6L6 12 3.5 5a.5.5 0 0 1 .7-.6z"/><path d="M6 12h7"/>',
+  upload:'<path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M4 15v3.2A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8V15"/>',
+};
+const ic=(n, cls)=>'<svg class="ic'+(cls ? " "+cls : "")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(IC[n]||"")+'</svg>';
+/* SolidWave's wave mark, as the design draws it (the same as SolidWave Dispatch's) */
+const WAVE='<svg class="wave" viewBox="0 0 64 26" aria-hidden="true" focusable="false"><path d="M0 20Q19 -7 41 13Q21 1 0 20" fill="#398AFF"/><path d="M0 24Q18 8 33 15Q49 23 64 14Q49 30 30 21Q19 16 0 24" fill="#FFFFFF"/><path d="M5 15Q24 -10 39 10Q21 0 5 15" fill="#27C4FF"/></svg>';
+
+/* ---------- the photos the link asks for ---------- */
+/* the background form is filled in and signed here, not a photo; (1.52.1) a document "front and back" asks for both sides, but not
+   SolidWave's CDL (the owner: "we don't need the back"); (1.56) the cards whose photos are read come first: the CDL, then the medical card */
+const KINDS={
+  cdl:{big:"Commercial driver’s license", short:"CDL", hint:"We’ll fill in your license details.", retake:"CDL", icon:"idcard", the:"CDL"},
+  med:{big:"DOT medical card", short:"DOT medical card", hint:"Include the expiration date.", retake:"medical card", icon:"medcard", the:"DOT medical card"},
+  ssn:{big:"Social Security card", short:"Social Security card", hint:"Show all four corners.", retake:"Social Security card", icon:"doc", the:"Social Security card"},
+  selfie:{big:"A selfie", short:"Selfie", hint:"Use a plain, solid-colored background.", retake:"selfie", icon:"selfie", the:"selfie"},
+};
+const isBgForm=n=>/background\s*(check|form)|authori[sz]/i.test(String(n||""));
+function slotsOf(items){
+  const sides=n=>/front and back/i.test(n) && LK.brand!=="solidwave", short=n=>n.replace(/,?\s*front and back/i, "");
+  const rank=n=>/\bcdl\b/i.test(n) ? 0 : /medical/i.test(n) ? 1 : 2;
+  return (items||[]).map(n=>String(n||"").trim()).filter(n=>n && !isBgForm(n)).sort((a, b)=>rank(a)-rank(b))
+    .flatMap(n=>sides(n) ? [[n, 0, ": front"], [n, 1, ": back"]] : [[n, 0, ""]]).map(([n, i, side])=>{
+      const kind=/\bcdl\b/i.test(n) ? "cdl" : /medical/i.test(n) ? "med" : /social|\bssn\b/i.test(n) ? "ssn" : /selfie/i.test(n) ? "selfie" : "other";
+      const base=short(n), K=KINDS[kind]||{big:base, short:base, hint:"Take a clear photo.", retake:base.toLowerCase(), icon:"doc", the:base};
+      return {id:"p-"+slug(n)+"-"+i, k:keyOf(n), i:i, name:base+side, kind:kind, big:K.big+side, short:K.short+side, hint:K.hint, retake:K.retake+(side ? side.replace(": ", " ") : ""), icon:K.icon, the:K.the};
+    });
+}
+const cardKind=k=>/\bcdl\b/.test(String(k||"")) ? "cdl" : /medical/.test(String(k||"")) ? "med" : "";
+let SLOTS=[], BG=false;
+const slotById=id=>SLOTS.find(s=>s.id===id)||null;
+const PH={};   /* the photos added, by slot: kept on this phone until they're sent */
+const saved=s=>!!(PH[s.id] && PH[s.id].b64 && !PH[s.id].prob);
+const left=()=>SLOTS.filter(s=>!saved(s));
+
+/* ---------- what they type, and how sure each value is ---------- */
+const D={name:"", phone:"", email:"", address:"", city:"", state:"", zip:"", dob:"", dl:"", dlState:"", cdlExp:"", cdlCls:"", medExp:"", ssn:""};
+/* where a value came from: "link" (the tracker had it), "read" (read off a photo by its label), "guess" (read, but not by a label: check
+   it), "typed" (they typed it: a photo read later never writes over it) */
+const SURE={};
+function put(f, v, sure){ if(!v) return; if(SURE[f]==="typed" && D[f]) return; D[f]=v; SURE[f]=sure; }
+const FIELDS={name:"Full name", dob:"Date of birth", dl:"License number", dlState:"State that issued it", cdlCls:"Class", cdlExp:"License expires",
+  address:"Street address", city:"City", state:"State", zip:"ZIP", phone:"Phone", email:"Email", medExp:"Medical card expires", ssn:"Social Security number"};
+
+/* (1.56) what was read off a CDL, and which values were found beside their label (the rest are guesses to check); its address too
+   (a license's address is the street on one line and the city, state and ZIP on the next) */
+function cdlMore(text, r){
+  const U=String(text||"").toUpperCase(), lines=U.split(/\r?\n/).map(s=>s.trim()).filter(Boolean), how={};
+  const near=(re, v)=>{ if(!v) return false; const m=re.exec(U); if(!m) return false; const d=U.slice(m.index, m.index+60).match(/\b(0?[1-9]|1[0-2])[\/\-.](0?[1-9]|[12]\d|3[01])[\/\-.]((?:19|20)\d{2})\b/); return !!d && d[3]+"-"+pad2(d[1])+"-"+pad2(d[2])===v; };
+  how.dob=near(/\bDOB\b|\bDATE OF BIRTH\b|\bBIRTH\s*DATE\b/, r.dob) ? "read" : "guess";
+  how.exp=near(/\bEXP(?:IRES|IRATION|\.)?\b/, r.exp) ? "read" : "guess";
+  how.num=r.num && [/\b4D\s*(?:DLN|DL|LIC(?:ENSE)?\s*(?:NO\.?|#)?|NO\.?)?\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{4,24})/, /\bDLN\b/, /\bDL\s*(?:NO\.?|#|NUMBER)\b/, /\bLIC(?:ENSE)?\s*(?:NO\.?|#|NUMBER)\b/].some(re=>re.test(U)) ? "read" : "guess";
+  let addr=null;
+  const title=s=>s.toLowerCase().replace(/\b([a-z])/g, c=>c.toUpperCase()).replace(/\b(Ne|Nw|Se|Sw|Po)\b/g, c=>c.toUpperCase());
+  for(let i=0; i<lines.length-1 && !addr; i++){
+    const lab=/^8\s+/.test(lines[i]), st=lines[i].replace(/^8\s+/, ""), nx=lines[i+1].replace(/^8\s+/, "");
+    if(!/^\d{1,6}\s+[A-Z0-9][A-Z0-9 .'#-]{2,40}$/.test(st) || /\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/.test(st)) continue;
+    const m=/^([A-Z][A-Z .'-]{1,30}?),?\s+([A-Z]{2})\s+(\d{5})(?:-\d{4})?$/.exec(nx); if(!m || STATES.indexOf(m[2])<0) continue;
+    addr={street:title(st), city:title(m[1].trim()), st:m[2], zip:m[3], sure:lab ? "read" : "guess"};   /* beside the license's own address label (8), else a guess to check */
+  }
+  return {how:how, addr:addr};
+}
+/* a card's read: its values into the details, each with how sure it is */
+function readApply(kind, r, more){
+  if(kind==="cdl"){
+    put("dl", r.num, more.how.num); put("dlState", r.st, "read"); put("dob", r.dob, more.how.dob); put("cdlExp", r.exp, more.how.exp); put("cdlCls", r.cls, "read");
+    if(more.addr){ const s=more.addr.sure||"guess"; put("address", more.addr.street, s); put("city", more.addr.city, s); put("state", more.addr.st, s); put("zip", more.addr.zip, s); }
+  } else if(kind==="med") put("medExp", r.exp, more && more.how && more.how.exp || "guess");
+}
+
+/* ---------- kept on this phone until it's sent (the owner said yes: no texted codes until texting is approved, so nothing is saved online
+   before they press send). The browser's own storage, photos too, under the applicant (a newer link for them carries on), never the Social
+   Security number. Cleared once it's sent, or on Start over ---------- */
+const DB_NAME="sw-hiring", DB_STORE="drafts";
+let IDB=null, SAVE_OK=true, SAVE_T=0;
+function idb(){
+  if(IDB) return IDB;
+  IDB=new Promise((ok, no)=>{ let q; try{ q=indexedDB.open(DB_NAME, 1); }catch(e){ no(e); return; }
+    q.onupgradeneeded=()=>{ q.result.createObjectStore(DB_STORE); }; q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error||new Error("storage")); q.onblocked=()=>no(new Error("blocked")); });
+  IDB.catch(()=>{ IDB=null; });
+  return IDB;
+}
+async function kvGet(k){ const d=await idb(); return new Promise((ok, no)=>{ const q=d.transaction(DB_STORE).objectStore(DB_STORE).get(k); q.onsuccess=()=>ok(q.result==null ? null : q.result); q.onerror=()=>no(q.error); }); }
+async function kvPut(k, v){ const d=await idb(); return new Promise((ok, no)=>{ const tx=d.transaction(DB_STORE, "readwrite"); tx.objectStore(DB_STORE).put(v, k); tx.oncomplete=()=>ok(); tx.onerror=()=>no(tx.error); tx.onabort=()=>no(tx.error||new Error("abort")); }); }
+async function kvDel(k){ const d=await idb(); return new Promise((ok, no)=>{ const tx=d.transaction(DB_STORE, "readwrite"); tx.objectStore(DB_STORE).delete(k); tx.oncomplete=()=>ok(); tx.onerror=()=>no(tx.error); }); }
+/* whose draft: the applicant's (so a new link for them carries on), else the link's own */
+const draftKey=()=>DEMO ? "demo"+(LK && LK.fix ? ":fix" : "") : LK && LK.uid && LK.ap ? LK.uid+":"+LK.ap+(LK.fix ? ":fix:"+T : "") : "t:"+T;
+const sentKey=()=>"sent:"+(DEMO ? "demo"+(LK && LK.fix ? ":fix" : "") : T);
+function draftOut(){
+  const ph={}; Object.keys(PH).forEach(id=>{ const p=PH[id]; if(p && p.b64 && !p.prob) ph[id]={k:p.k, i:p.i, name:p.name, b64:p.b64, at:p.at, read:p.read||null, card:p.card||null, src:p.src||""}; });
+  const d=Object.assign({}, D); delete d.ssn;
+  return {v:1, at:Date.now(), ph:ph, d:d, sure:Object.assign({}, SURE)};
+}
+function draftIn(x){
+  if(!x || x.v!==1) return false;
+  Object.keys(x.ph||{}).forEach(id=>{ const s=slotById(id), p=x.ph[id]; if(s && p && p.b64) PH[id]=Object.assign({}, p, {rs:"done"}); });
+  Object.keys(x.d||{}).forEach(k=>{ if(k in D && k!=="ssn" && x.d[k]) D[k]=String(x.d[k]); });
+  Object.assign(SURE, x.sure||{});
+  return true;
+}
+function draftHas(x){ return !!x && x.v===1 && (Object.keys(x.ph||{}).length>0 || ["name", "dob", "dl", "address", "email"].some(k=>x.d && x.d[k] && !(x.sure && x.sure[k]==="link"))); }
+function saveSoon(){ clearTimeout(SAVE_T); SAVE_T=setTimeout(saveNow, 250); }
+async function saveNow(){
+  clearTimeout(SAVE_T);
+  if(ST.sent) return;
+  try{ await kvPut(draftKey(), draftOut()); if(!SAVE_OK){ SAVE_OK=true; draw(); } }
+  catch(e){ console.warn("draft", e); if(SAVE_OK){ SAVE_OK=false; draw(); } }
+}
+async function draftClear(){ clearTimeout(SAVE_T); try{ await kvDel(draftKey()); }catch(e){ console.warn("draft clear", e); } }
+/* what this phone sent (only when, how many photos and what it was for): opened again, the receipt shows, not the form */
+function sentGet(){ try{ const x=JSON.parse(localStorage.getItem(sentKey())||"null"); return x && +x.at ? x : null; }catch(e){ return null; } }
+function sentPut(x){ try{ localStorage.setItem(sentKey(), JSON.stringify(x)); }catch(e){ console.warn("sent", e); } }
+function sentPrune(){ try{ for(let i=localStorage.length-1; i>=0; i--){ const k=localStorage.key(i); if(!/^sent:/.test(k||"")) continue; const x=JSON.parse(localStorage.getItem(k)||"null"); if(!x || Date.now()-(+x.at||0)>45*864e5) localStorage.removeItem(k); } }catch(e){ console.warn("sent prune", e); } }
+
+/* ---------- where they are: one screen at a time, Back goes to the one before (the phone's own Back too) ---------- */
+const ST={view:"", stack:[], peek:null, check:null, edit:{}, err:{}, sending:false, sent:null, why:false, reveal:false, agree:false, fix:null, note:""};
+function go(v, o){
+  o=o||{};
+  if(ST.view && !o.replace && ST.view!==v){ ST.stack.push(ST.view); try{ history.pushState({sw:ST.stack.length}, ""); }catch(e){} }
+  ST.view=v; ST.err={}; if(o.check!==undefined) ST.check=o.check;
+  draw(); window.scrollTo(0, 0);
+  const h=$("#main .ttl"); if(h && o.focus!==false){ h.setAttribute("tabindex", "-1"); h.focus({preventScroll:true}); }
+}
+function back(){
+  if(!ST.stack.length) return;
+  try{ history.back(); }catch(e){ backNow(); }
+}
+function backNow(){ const v=ST.stack.pop(); if(!v) return; ST.view=v; ST.err={}; draw(); window.scrollTo(0, 0); }
+addEventListener("popstate", ()=>{
+  if(SNAP.open) return;                                   /* the camera's own Back closes it */
+  if(SNAP.backing){ SNAP.backing=false; const f=SNAP.after; SNAP.after=null; if(f) f(); return; }   /* the camera (or the document) closing itself */
+  if(READ.open){ readerClose(false); return; }
+  if(ST.stack.length) backNow();
+});
+
+/* the navy top: Back, the company's mark, Help or what the page is; the three steps on the paperwork's pages */
+function hdr(o){
+  const mark=LK && LK.brand==="solidwave" ? WAVE : "", nm=LK && LK.company ? (o.full ? CO() : CS()) : "";
+  let h='<div class="hd-in"><div class="hd-row">'
+    +(o.back ? '<button type="button" class="hd-back" data-go="back" aria-label="Back">'+ic("back")+'</button>' : '')
+    +'<span class="brand">'+mark+'<b>'+esc(nm)+'</b></span>'
+    +(o.lbl ? '<span class="hd-lbl">'+esc(o.lbl)+'</span>' : o.help===false ? '' : '<button type="button" class="hd-help" data-go="help">'+ic("chat")+'Help</button>')+'</div>';
+  if(o.steps){
+    const L=[["Photos"], ["Your details"], ["Read & sign"]], n=o.steps;
+    h+='<ol class="steps" aria-label="Steps">'+L.map((x, i)=>{ const st=i+1<n ? "done" : i+1===n ? "on" : "";
+      return '<li class="'+st+'"'+(st==="on" ? ' aria-current="step"' : '')+'><i></i><span>'+(st==="done" ? ic("check") : '<b>'+(i+1)+'</b>')+esc(x[0])+(st==="done" ? '<em class="sr">, done</em>' : '')+'</span></li>'; }).join("")+'</ol>';
+  }
+  if(o.hero) h+=o.hero;
+  return h+'</div>';
+}
+/* the white bar at the bottom: the one next step and a quieter one under it */
+function bar(main, low){ return {main:main, low:low||""}; }
+function btn(act, label, icon, attrs){ return '<button type="button" class="btn" data-go="'+act+'"'+(attrs||"")+'>'+(icon ? ic(icon) : '')+'<span>'+esc(label)+'</span></button>'; }
+function lnk(act, label, attrs){ return '<button type="button" class="lk" data-go="'+act+'"'+(attrs||"")+'>'+esc(label)+'</button>'; }
+function said(t){ return '<p class="said">'+esc(t)+'</p>'; }
+
+function draw(){
+  const v=VIEWS[ST.view] || VIEWS.stop, r=v();
+  $("#hd").className="hd"+(r.plain ? " plain" : "")+(r.full ? " full" : "");
+  $("#hd").innerHTML=r.hd;
+  $("#mainIn").innerHTML=r.main;
+  $("#main").className="main"+(r.bar ? "" : " nobar");
+  const b=$("#bar"); b.hidden=!r.bar; $("#barIn").innerHTML=r.bar ? r.bar.main+r.bar.low : "";
+  document.title=r.title || "Your driver application";
+  if(r.after) r.after();
+}
+
+/* ---------- 01 the invitation: all the photos before any is asked for; the role and the recruiter from the call ---------- */
+function vInvite(){
+  const n=SLOTS.length, f=LK.first || firstOf(LK.name), ctx=[LK.role, LK.area].map(s=>String(s||"").trim()).filter(Boolean).join(" · ");
+  const hero='<div class="hero"><h1 class="ttl-h" id="t1">'+(f ? "Hi "+esc(f)+",<br>" : "Hi,<br>")+'thanks for the call.</h1>'
+    +(ctx ? '<p class="ctx">'+esc(ctx)+'</p>' : '')+(MEFULL() ? '<p class="who">Your recruiter is '+esc(MEFULL())+'.</p>' : '')+'</div>';
+  const mins=n>=3 ? 5 : n ? 3 : 2;
+  let m='<div class="card next lift"><p class="k">Your next step</p><h2>'+(BG ? "Background check paperwork" : "Your documents")+'</h2><p>'+ic("clock")+esc("About "+mins+" min with your documents ready")+'</p></div>';
+  if(n) m+='<div class="sec" style="margin-top:1.375rem;margin-bottom:0.75rem"><h2>What you’ll need</h2><span class="aside">'+esc(plural(n, "photo"))+'</span></div>'
+    +'<div class="card"><ul class="rows">'+SLOTS.map(s=>'<li><span class="tile">'+ic(s.icon)+'</span><span class="rt"><b>'+esc(s.big)+'</b><small>'+esc(s.hint)+'</small></span></li>').join("")+'</ul></div>';
+  m+='<p class="note">'+ic("shield")+'<span>Add documents here. Please don’t text photos or your Social Security number.</span></p>';
+  const s0=SLOTS[0];
+  return {title:"Your driver application", full:true, hd:hdr({full:true, hero:hero}), main:m,
+    bar:bar(s0 ? btn("add:"+s0.id, "Start with my "+(s0.kind==="selfie" ? "selfie" : s0.short), "camera") : btn("details", "Start", ""), lnk("privacy-help", "How my information is used"))};
+}
+function viewOf(){ return ST.view; }
+
+/* ---------- 02 check the photo: the specific problem while the card is still in hand; this photo again without starting over ---------- */
+function vCheck(){
+  const c=ST.check||{}, s=slotById(c.id), p=PH[c.id]; if(!s) return vPhotos();
+  const prob=p && p.prob, reading=p && p.rs==="wait" && !prob, img=p && p.b64 ? '<img src="data:image/jpeg;base64,'+p.b64+'" alt="'+esc("Your "+s.short+" photo")+'">' : '';
+  let m='<h1 class="ttl">'+esc("Check your "+s.short+" photo")+'</h1><p class="sub">'+esc(s.kind==="selfie" ? "Make sure your face is clear and the background is plain." : "Make sure every corner is visible and the text is easy to read.")+'</p>'
+    +'<div class="frame">'+img+(reading ? '<p class="wait" role="status"><span class="spin" aria-hidden="true"></span>'+esc(s.kind==="cdl" ? "Reading your license…" : "Reading your card…")+'</p>' : '<p class="cap">Your photo</p>')+'</div>';
+  if(prob) m+='<div class="ntc warn" role="alert">'+ic("alert")+'<div><b>'+esc(prob.title)+'</b><p>'+esc(prob.text)+'</p>'+(prob.by ? '<small class="by">'+esc(prob.by)+'</small>' : '')+'</div></div>';
+  else if(p && p.rs==="done" && p.read && p.read.got) m+='<div class="ntc ok" role="status">'+ic("checkc")+'<div><b>'+esc(s.kind==="cdl" ? "We read your license details" : "We found the expiration date")+'</b><p>'+esc(BG && s.kind==="cdl" ? "You’ll check them on the next step." : "Check it on the next step.")+'</p></div></div>';
+  else if(p && p.rs==="none" && (s.kind==="cdl" || s.kind==="med")) m+='<div class="ntc">'+ic("info")+'<div><b>Photo saved</b><p>It couldn’t be read right now. You’ll type the details on the next step.</p></div></div>';
+  m+='<button type="button" class="btn out" data-go="pick:'+s.id+'">'+ic("image")+'<span>Choose a different photo</span></button>';
+  if(prob) m+='<div class="after">'+lnk("later:"+s.id, "I’ll add this later")+'</div>';
+  if(prob && prob.anyway) m+='<div class="after" style="margin-top:0">'+lnk("anyway:"+s.id, "Use this photo anyway")+'</div>';
+  const main=prob || reading ? btn("retake:"+s.id, "Retake "+s.retake+" photo", "camera") : btn("photos", "Looks good", "");
+  return {title:"Check your photo", hd:hdr({back:true, steps:BG ? 1 : 0}), main:m, bar:bar(main, prob || reading ? lnk("read-help", "How the photo is read") : lnk("retake:"+s.id, "Retake "+s.retake+" photo"))};
+}
+
+/* ---------- 03 the photos, in any order: which one is missing and which are saved ---------- */
+function vPhotos(){
+  const L=left(), k=SLOTS.length-L.length, n=SLOTS.length, nx=L[0];
+  const title=!L.length ? "All photos saved" : L.length===1 ? "One photo left" : !k ? "Add your photos" : Words(L.length)+" photos left";
+  const sub=!L.length ? (BG ? "Next, check the details we filled in." : "Send them when you’re ready.") : L.length===1 && k ? "You can finish later if you don’t have your "+L[0].the+" with you." : "Add them in any order. You can finish later.";
+  let m='<h1 class="ttl">'+esc(title)+'</h1><p class="sub">'+esc(sub)+'</p>'
+    +'<div class="sec ph-h"><h2>Your photos</h2><span class="aside'+(k ? ' ok' : '')+'">'+esc(k+" of "+n+" saved")+'</span></div>'
+    +'<div class="prog" aria-hidden="true">'+SLOTS.map((s, i)=>'<i'+(i<k ? ' class="on"' : '')+'></i>').join("")+'</div>'
+    +'<div class="card ph"><ul class="rows">'+SLOTS.map(s=>{ const p=PH[s.id], ok=saved(s), wait=p && p.rs==="wait" && !p.prob;
+      const st=ok ? (wait ? "Photo saved · reading it" : "Photo saved") : p && p.prob ? "Check this photo" : "Still needed";
+      return '<li><span class="tile lg '+(ok ? "ok" : "warn")+'">'+ic(s.icon)+'</span><span class="rt"><b>'+esc(s.short)+'</b><small class="'+(ok ? "ok" : "warn")+'">'+esc(st)+'</small></span>'
+        +(ok ? '<button type="button" class="view" data-go="view:'+s.id+'" aria-label="'+esc("View your "+s.short+" photo")+'">View'+ic("check")+'</button>'
+          : p && p.prob ? '<button type="button" class="chip" data-go="view:'+s.id+'" aria-label="'+esc("Check your "+s.short+" photo")+'">Check</button>'
+          : '<button type="button" class="chip" data-go="add:'+s.id+'" aria-label="'+esc("Add your "+s.short)+'">Add</button>')+'</li>'; }).join("")+'</ul></div>';
+  m+=SAVE_OK ? '<div class="ntc" style="margin-top:1.3rem">'+ic("lock")+'<div><b>Your progress is saved</b><p>It stays on this phone until you send it. Reopen your invitation on this phone to continue.</p></div></div>'
+    : '<div class="ntc bad" role="alert">'+ic("alert")+'<div><b>This phone couldn’t save your progress</b><p>Finish now if you can, or you’ll need to add your photos again.</p></div></div>';
+  if(SNAPTEST) m+='<div id="snapTestBox"></div>';
+  const main=nx ? btn("add:"+nx.id, "Add "+nx.short.replace(/^Selfie$/, "your selfie").replace(/^CDL$/, "your CDL"), "camera") : BG ? btn("details", "Continue to your details", "") : btn("send", "Send to "+CS(), "send", ' id="sendBtn"');
+  return {title:"Your photos", hd:hdr({back:ST.stack.length>0, steps:BG ? 1 : 0}), main:m, bar:bar(main, nx ? lnk("later", "Finish later") : BG ? said(plural(k, "photo")+" saved") : '<span class="err" id="sendErr" role="alert" hidden></span>'),
+    after:()=>{ if(SNAPTEST && SNAP.tests && SNAP.tests.length) snapTestAdd(null); }};
+}
+
+/* ---------- 04 back again on the same phone: little detail before going on (no texted code until texting is approved) ---------- */
+function vBack(){
+  const pk=ST.peek||{n:0, det:false}, k=pk.n, n=SLOTS.length, det=pk.det;
+  let m='<div class="mid big"><div class="disc">'+'<span>'+ic("lock")+'</span></div><h1 class="ttl">Welcome back</h1><p class="sub">Pick up where you left off.</p></div>'
+    +'<div class="card saved cpad" style="margin-top:2.36rem"><h2 style="margin:0;font-size:1.125rem;line-height:1.5rem">Saved on this phone</h2>'
+    +'<p class="sub" style="margin-top:0.375rem;padding:0">'+esc("Only what you added here. Nothing has been sent yet.")+'</p><ul class="kv tight" style="padding:0.5rem 0 0">'
+    +(n ? '<li><span class="k">Photos</span><span class="v">'+esc(k+" of "+n+" saved")+'</span></li>' : '')
+    +(BG ? '<li><span class="k">Your details</span><span class="v">'+esc(det ? "Started" : "Not started")+'</span></li><li><span class="k">Signature</span><span class="v">Not signed yet</span></li>' : '')+'</ul></div>'
+    +(ST.confirm ? '<div class="ntc warn" role="alert">'+ic("alert")+'<div><b>Start over?</b><p>This deletes what’s saved on this phone: '+esc(plural(k, "photo"))+(det ? " and your details" : "")+'.</p>'
+      +'<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">'+lnk("restart-yes", "Delete and start over")+lnk("restart-no", "Keep them")+'</div></div></div>' : '<div class="after" style="margin-top:1rem">'+lnk("restart", "Start over")+'</div>')
+    +'<div class="ntc" style="margin-top:1.775rem">'+ic("info")+'<div><b>Using a different phone?</b><p>Your progress is saved only on this phone. On another phone, you’d start over.</p></div></div>';
+  return {title:"Welcome back", plain:true, hd:hdr({lbl:"Driver application"}), main:m, bar:bar(btn("resume", "Continue where I left off", "lock"), lnk("help", "Get help"))};
+}
+/* Finish later: what's kept, and until when the link works */
+function vLater(){
+  const k=SLOTS.filter(saved).length, n=SLOTS.length, until=+LK.exp>Date.now() ? new Date(+LK.exp).toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"}) : "";
+  let m='<div class="mid"><div class="disc'+(SAVE_OK ? '' : ' warn')+'"><span>'+ic(SAVE_OK ? "lock" : "alert")+'</span></div><h1 class="ttl">'+(SAVE_OK ? "Saved on this phone" : "Not saved on this phone")+'</h1>'
+    +'<p class="sub">'+esc(SAVE_OK ? "Reopen your invitation on this phone to pick up where you left off." : "This phone couldn’t keep your progress. Finish now if you can.")+'</p></div>'
+    +'<div class="card saved cpad"><ul class="kv" style="padding:0">'+(n ? '<li><span class="k">Photos</span><span class="v">'+esc(k+" of "+n+" saved")+'</span></li>' : '')
+    +(until ? '<li><span class="k">Your link works until</span><span class="v">'+esc(until)+'</span></li>' : '')+'</ul></div>'
+    +'<p class="c-note">Nothing is sent until you sign and send it. You can close this page.</p>';
+  return {title:"Saved on this phone", plain:true, hd:hdr({}), main:m, bar:bar(btn("photos", "Keep going", ""), lnk("help", "Get help"))};
+}
+
+/* ---------- 05 the details: filled in from the call and the CDL, the unsure ones marked, the numbers hidden, every one can change ---------- */
+function vDetails(){
+  if(!BG) return vLite();
+  const cdl=SLOTS.some(s=>s.kind==="cdl"), med=SLOTS.some(s=>s.kind==="med"), E=ST.edit, er=ST.err;
+  const chk=f=>SURE[f]==="guess" && D[f] ? '<span class="chk">Check this: read from your photo</span>' : '';
+  const v=(f, shown)=>D[f] ? '<span class="v">'+shown+chk(f)+'</span>' : '<span class="v miss">Not filled in</span>';
+  const lic=D.dl ? esc((D.dlState ? D.dlState+" " : "")+"•••• "+D.dl.replace(/[\s-]/g, "").slice(-4)) : "";
+  const licChk=["dl", "dlState", "cdlCls", "cdlExp", "medExp"].some(f=>SURE[f]==="guess" && D[f]) ? '<span class="chk">Check this in Edit: read from your photo</span>' : '';
+  const addr=D.address ? esc(D.address)+'<small>'+esc([D.city, [D.state, D.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "))+'</small>' : "";
+  const fld=(f, html, cls)=>'<label class="fld'+(er[f] ? " bad" : "")+(cls ? " "+cls : "")+'"><span>'+esc(FIELDS[f])+'</span>'+html+(er[f] ? '<em class="err">'+esc(er[f])+'</em>' : SURE[f]==="guess" && D[f] ? '<em class="chk">Check this: read from your photo</em>' : '')+'</label>';
+  const inp=(f, type, at)=>'<input class="inp" id="d-'+f+'" data-f="'+f+'" type="'+type+'" value="'+esc(D[f])+'" '+(at||"")+'>';
+  const sel=(f, opts)=>'<select class="inp" id="d-'+f+'" data-f="'+f+'"><option value="">Pick</option>'+opts.map(o=>'<option'+(o===D[f] ? ' selected' : '')+'>'+o+'</option>').join("")+'</select>';
+  const head=(id, t, st)=>'<div class="sec"'+(st ? ' style="'+st+'"' : '')+'><h2>'+esc(t)+'</h2><button type="button" class="lk aside" data-go="edit:'+id+'" aria-expanded="'+!!E[id]+'">'+(E[id] ? "Done" : "Edit")+'</button></div>';
+  let m='<h1 class="ttl">Check your details</h1><p class="sub">'+esc(cdl ? "We filled in what we could. Correct anything that doesn’t match your license." : "Fill in your details as they are on your driver’s license.")+'</p>'
+    +head("cdl", cdl ? "From your CDL" : "About you", "margin-top:1.25rem")+'<div class="card">'
+    +(E.cdl ? '<div class="ed">'+fld("name", inp("name", "text", 'autocomplete="name" autocapitalize="words"'))+fld("dob", inp("dob", "date", 'autocomplete="bday" max="'+todayISO()+'"'))
+        +'<div class="two st">'+fld("dl", inp("dl", "text", 'autocomplete="off" autocapitalize="characters" spellcheck="false"'))+fld("dlState", sel("dlState", STATES))+'</div>'
+        +(cdl ? '<div class="two">'+fld("cdlCls", sel("cdlCls", ["A", "B", "C"]))+fld("cdlExp", inp("cdlExp", "date", ''))+'</div>' : '')+(med ? fld("medExp", inp("medExp", "date", '')) : '')
+        +fld("address", inp("address", "text", 'autocomplete="street-address"'))+'<div class="three">'+fld("city", inp("city", "text", 'autocomplete="address-level2"'))+fld("state", sel("state", STATES))+fld("zip", inp("zip", "text", 'inputmode="numeric" autocomplete="postal-code" maxlength="10"'))+'</div></div>'
+      : '<ul class="kv"><li><span class="k">Full name</span>'+v("name", esc(D.name))+'</li><li><span class="k">Date of birth</span>'+v("dob", "•• / •• / ••••")+'</li>'
+        +'<li><span class="k">License</span>'+(D.dl ? '<span class="v">'+lic+licChk+'</span>' : '<span class="v miss">Not filled in</span>')+'</li><li class="sep"><span class="k">Home address</span>'+v("address", addr)+'</li></ul>')+'</div>';
+  m+=head("contact", "Contact information", "margin-top:1.25rem")+'<div class="card">'
+    +(E.contact ? '<div class="ed">'+fld("phone", inp("phone", "tel", 'autocomplete="tel" inputmode="tel"'))+fld("email", inp("email", "email", 'autocomplete="email" autocapitalize="off" spellcheck="false"'))+'</div>'
+      : '<ul class="kv"><li><span class="k">Phone</span>'+v("phone", esc(phoneSay(D.phone)))+'</li><li><span class="k">Email</span>'+v("email", esc(D.email))+'</li></ul>')+'</div>';
+  m+='<div class="sec" style="margin-top:1.3625rem;margin-bottom:0.4rem"><h2><label for="d-ssn">Social Security number</label></h2><button type="button" class="lk aside" data-go="why" aria-expanded="'+ST.why+'">Why we ask</button></div>'
+    +'<div class="ssn'+(er.ssn ? " bad" : "")+(ST.reveal ? "" : " masked")+'"><span class="ssn-dots" aria-hidden="true">'+esc(ssnDots(D.ssn))+'</span><input id="d-ssn" data-f="ssn" class="'+(ST.reveal ? "" : "mask")+'" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="11" value="'+esc(ssnSay(D.ssn))+'" placeholder="000-00-0000" aria-describedby="ssnWhy">'
+    +'<button type="button" class="eye" data-go="reveal" aria-pressed="'+ST.reveal+'" aria-label="'+(ST.reveal ? "Hide the number" : "Show the number")+'">'+ic(ST.reveal ? "eyeoff" : "eye")+'</button></div>'
+    +(er.ssn ? '<em class="err" style="margin-top:0.375rem">'+esc(er.ssn)+'</em>' : '')
+    +'<p class="why" id="ssnWhy"'+(ST.why ? '' : ' hidden')+'>'+esc("The background check needs it to find your records. It goes only to "+CO()+" with your paperwork, and it isn’t kept on this phone.")+'</p>';
+  const k=SLOTS.filter(saved).length;
+  return {title:"Check your details", hd:hdr({back:true, steps:2}), main:m,
+    bar:bar((er._any ? '<span class="err" role="alert">Fix what’s marked in red.</span>' : '')+btn("sign", "Review authorization", "doc"), said(SLOTS.length ? plural(k, "photo")+" saved" : ""))};
+}
+/* a link that asks for photos only (no background form): just what was read off the license and the medical card, then Send */
+function vLite(){
+  const cdl=SLOTS.some(s=>s.kind==="cdl"), med=SLOTS.some(s=>s.kind==="med"), E=ST.edit;
+  const chk=f=>SURE[f]==="guess" && D[f] ? '<span class="chk">Check this: read from your photo</span>' : '';
+  const v=(f, shown)=>D[f] ? '<span class="v">'+shown+chk(f)+'</span>' : '<span class="v miss">Not filled in</span>';
+  const inp=(f, type)=>'<input class="inp" id="d-'+f+'" data-f="'+f+'" type="'+type+'" value="'+esc(D[f])+'" autocomplete="off">';
+  const sel=(f, opts)=>'<select class="inp" id="d-'+f+'" data-f="'+f+'"><option value="">Pick</option>'+opts.map(o=>'<option'+(o===D[f] ? ' selected' : '')+'>'+o+'</option>').join("")+'</select>';
+  const fld=(f, html)=>'<label class="fld"><span>'+esc(FIELDS[f])+'</span>'+html+'</label>';
+  const head=(id, t)=>'<div class="sec"><h2>'+esc(t)+'</h2><button type="button" class="lk aside" data-go="edit:'+id+'" aria-expanded="'+!!E[id]+'">'+(E[id] ? "Done" : "Edit")+'</button></div>';
+  let m='<h1 class="ttl">Check your license details</h1><p class="sub">We read these from your photos. Correct anything that’s wrong.</p>';
+  if(cdl) m+=head("cdl", "From your CDL")+'<div class="card">'+(E.cdl ? '<div class="ed"><div class="two st">'+fld("dl", inp("dl", "text"))+fld("dlState", sel("dlState", STATES))+'</div><div class="two">'+fld("cdlCls", sel("cdlCls", ["A", "B", "C"]))+fld("cdlExp", inp("cdlExp", "date"))+'</div></div>'
+    : '<ul class="kv"><li><span class="k">License</span>'+v("dl", esc((D.dlState ? D.dlState+" " : "")+"•••• "+String(D.dl||"").replace(/[\s-]/g, "").slice(-4)))+'</li><li><span class="k">Class</span>'+v("cdlCls", esc(D.cdlCls))+'</li><li><span class="k">Expires</span>'+v("cdlExp", esc(daySay(D.cdlExp)))+'</li></ul>')+'</div>';
+  if(med) m+=head("med", "From your medical card")+'<div class="card">'+(E.med ? '<div class="ed">'+fld("medExp", inp("medExp", "date"))+'</div>' : '<ul class="kv"><li><span class="k">Expires</span>'+v("medExp", esc(daySay(D.medExp)))+'</li></ul>')+'</div>';
+  const busy=ST.sending;
+  return {title:"Check your license details", hd:hdr({back:true}), main:m,
+    bar:bar((ST.err.send ? '<span class="err" id="sendErr" role="alert">'+esc(ST.err.send)+'</span>' : '')+'<button type="button" class="btn'+(busy ? " busy" : "")+'" data-go="send" id="sendBtn"'+(busy ? ' disabled aria-busy="true"' : '')+'>'+ic("send")+'<span>'+esc(busy ? "Sending…" : "Send to "+CS())+'</span></button>', said(plural(SLOTS.filter(saved).length, "photo")+" saved"))};
+}
+const ssnDots=s=>{ const n=String(s||"").replace(/\D/g, "").length; return n ? ["•••", "••", "••••"].map((g, i)=>g.slice(0, Math.max(0, Math.min(g.length, n-[0, 3, 5][i])))).filter(Boolean).join(" ") : ""; };
+const ssnSay=s=>{ const d=String(s||"").replace(/\D/g, "").slice(0, 9); return d.length>5 ? d.slice(0, 3)+"-"+d.slice(3, 5)+"-"+d.slice(5) : d.length>3 ? d.slice(0, 3)+"-"+d.slice(3) : d; };
+/* what's still missing or wrong, by field */
+function detailsBad(){
+  if(!BG) return {};
+  const e={}, ph=digits(D.phone), dob=D.dob, ssn=String(D.ssn||"").replace(/\D/g, "");
+  if(!String(D.name).trim()) e.name="Your full name, as on your license.";
+  if(!(isoOk(dob) && dob<todayISO())) e.dob="Your date of birth.";
+  if(!String(D.dl).trim()) e.dl="Your license number.";
+  if(!D.dlState) e.dlState="Pick the state.";
+  if(!String(D.address).trim()) e.address="Your street address.";
+  if(!String(D.city).trim()) e.city="Your city.";
+  if(!D.state) e.state="Pick your state.";
+  if(!/^\d{5}(-?\d{4})?$/.test(String(D.zip).trim())) e.zip="A ZIP has 5 digits.";
+  if(ph.length!==10) e.phone="A phone number has 10 digits.";
+  if(!String(D.email).trim()) e.email="Your email, please."; else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(D.email).trim())) e.email="That email doesn’t look right.";
+  if(ssn.length!==9) e.ssn="A Social Security number has 9 digits.";
+  return e;
+}
+const SEC_OF={name:"cdl", dob:"cdl", dl:"cdl", dlState:"cdl", cdlCls:"cdl", cdlExp:"cdl", address:"cdl", city:"cdl", state:"cdl", zip:"cdl", medExp:"cdl", phone:"contact", email:"contact", ssn:""};
+
+/* ---------- 06 read and sign: the real form, in full on the phone; the box unticked and the signature blank to start ---------- */
+const SIG={w:0, h:0, s:[]};   /* the signature's strokes, in the signing box's own size */
+function vSign(){
+  const er=ST.err;
+  let m='<h1 class="ttl">Review and sign</h1><p class="sub">Read the authorization for the background and driving record checks before you sign.</p>'
+    +'<div class="card doc" style="margin-top:1.4375rem"><div class="top"><span class="tile">'+ic("doc")+'</span><span class="rt"><b>Background authorization</b><small>'+esc(CO())+'</small></span></div>'
+    +'<div class="acts">'+lnk("read", "Read full document")+lnk("pdf", "Download PDF")+'</div></div>'
+    +(ST.note ? '<p class="why" role="status">'+esc(ST.note)+'</p>' : '')
+    +'<label class="agree'+(er.agree ? " bad" : "")+'"><input type="checkbox" id="agree"'+(ST.agree ? ' checked' : '')+' aria-describedby="e-agree"><span>I’ve read the authorization and agree to it.</span></label>'
+    +(er.agree ? '<em class="err" id="e-agree" style="margin:0.375rem 0 0 2.3rem">'+esc(er.agree)+'</em>' : '')
+    +'<div class="sec" style="margin-top:2.7rem"><h2 id="sigT">Your signature</h2><button type="button" class="lk aside" data-go="clear">Clear</button></div>'
+    +'<div class="pad'+(er.sig ? " bad" : "")+'" id="pad"><canvas id="sig" role="img" aria-labelledby="sigT" aria-describedby="sigHint"></canvas><div class="line"></div><div class="hint" id="sigHint">Sign above the line with your finger</div></div>'
+    +(er.sig ? '<em class="err" style="margin-top:0.375rem">'+esc(er.sig)+'</em>' : '')
+    +'<p class="fine">'+esc("Sending applies your electronic signature and submits your paperwork to "+CO()+".")+'</p>';
+  const busy=ST.sending;
+  return {title:"Review and sign", hd:hdr({back:true, steps:3}), main:m,
+    bar:bar((er.send ? '<span class="err" id="sendErr" role="alert">'+esc(er.send)+'</span>' : '')+'<button type="button" class="btn'+(busy ? " busy" : "")+'" data-go="send" id="sendBtn"'+(busy ? ' disabled aria-busy="true"' : '')+'><span>'+esc(busy ? "Sending…" : "Sign and send to "+CS())+'</span></button>',
+      lnk("details", "Review my details")), after:padWire};
+}
+/* the signing box: each stroke of the finger (or mouse), kept as points in the box's own size */
+let PADC=null;
+function padWire(){
+  const c=$("#sig"), pad=$("#pad"); if(!c) return; const x=c.getContext("2d"); PADC=c;
+  const draw=()=>{ x.clearRect(0, 0, c.width, c.height); x.strokeStyle="#10213D"; x.lineWidth=2.6; x.lineCap="round"; x.lineJoin="round";
+    SIG.s.forEach(st=>{ x.beginPath(); x.moveTo(st[0], st[1]); if(st.length<4) x.lineTo(st[0]+0.5, st[1]); for(let i=2; i+1<st.length; i+=2) x.lineTo(st[i], st[i+1]); x.stroke(); });
+  };
+  c.__draw=draw; padFit(); let cur=null;
+  const at=ev=>{ const r=c.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(r.width, ev.clientX-r.left))), Math.round(Math.max(0, Math.min(r.height, ev.clientY-r.top)))]; };
+  c.addEventListener("pointerdown", ev=>{ ev.preventDefault(); try{ c.setPointerCapture(ev.pointerId); }catch(e){} cur=at(ev); SIG.s.push(cur); draw(); });
+  c.addEventListener("pointermove", ev=>{ if(!cur) return; ev.preventDefault(); const p=at(ev), n=cur.length; if(Math.abs(p[0]-cur[n-2])+Math.abs(p[1]-cur[n-1])<2) return; cur.push(p[0], p[1]); draw(); });
+  const end=()=>{ if(!cur) return; cur=null; if(ST.err.sig){ delete ST.err.sig; pad.classList.remove("bad"); } };
+  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+}
+function padFit(){
+  const c=PADC; if(!c || !document.contains(c)) return; const r=c.getBoundingClientRect(), k=window.devicePixelRatio||1; if(!r.width) return;
+  const w0=SIG.w; c.width=Math.round(r.width*k); c.height=Math.round(r.height*k); c.getContext("2d").setTransform(k, 0, 0, k, 0, 0); SIG.w=Math.round(r.width); SIG.h=Math.round(r.height);
+  if(w0 && SIG.w!==w0 && SIG.s.length){ const q=SIG.w/w0; SIG.s=SIG.s.map(st=>st.map((v, i)=>i%2 ? v : Math.round(v*q))); }
+  if(c.__draw) c.__draw();
+}
+addEventListener("resize", ()=>padFit());
+
+/* ---------- 07 the receipt: received is not cleared; who reviews it and whether anything else is needed ---------- */
+function vDone(){
+  const x=ST.sent||sentGet()||{}, at=+x.at||Date.now(), nm=x.name || D.name || LK.name || "", ctx=[x.area || LK.area, nm].filter(Boolean).join(" · ");
+  let m='<div class="mid"><div class="disc"><span>'+ic("check")+'</span></div><h1 class="ttl">We got your paperwork</h1><p class="sub">'+esc(whenSay(at))+'</p></div>'
+    +'<div class="card rc" style="margin-top:1.85rem"><div class="top"><span><b>'+esc(x.role || LK.role || "Your application")+'</b>'+(ctx ? '<small>'+esc(ctx)+'</small>' : '')+'</span><span class="pill">Received</span></div>'
+    +'<ul class="ticks">'+(x.n ? '<li>'+ic("checkc")+esc(plural(x.n, "photo")+" received")+'</li>' : '')+(x.signed ? '<li>'+ic("checkc")+'Signed authorization received</li>' : '')+'</ul></div>'
+    +'<div class="sec" style="margin-top:1.5125rem"><h2>What happens next</h2></div><div class="card"><ul class="rows tall">'
+    +'<li><span class="tile lg">'+ic("eye")+'</span><span class="rt"><b>'+esc(WHO()+" will review your paperwork")+'</b><small>We’ll text if a photo needs replacing.</small></span></li>'
+    +'<li><span class="tile lg">'+ic("chat")+'</span><span class="rt"><b>'+esc("Watch for a text from "+CS())+'</b><small>No need to send anything else now.</small></span></li></ul></div>'
+    +'<p class="c-note">This confirms receipt. Review is still pending.</p>';
+  return {title:"We got your paperwork", plain:true, hd:hdr({}), main:m, bar:bar(contactBtn(), said("You can close this page."))};
+}
+/* Contact: a text to the recruiter's number from the link (the practice copy texts no one) */
+function contactBtn(low){
+  const who=ME() ? "Contact "+ME() : "Contact "+CS(), tel=TEL();
+  if(low) return tel && !DEMO ? '<a class="lk" href="sms:'+esc(tel)+'">'+esc(low===true ? who : low)+'</a>' : lnk("contact", low===true ? who : low);
+  return tel && !DEMO ? '<a class="btn" href="sms:'+esc(tel)+'">'+ic("chat")+'<span>'+esc(who)+'</span></a>' : btn("contact", who, "chat");
+}
+
+/* ---------- 14 help and privacy: a person to ask, and what happens to what they send ---------- */
+function vHelp(){
+  const nm=MEFULL(), tel=TEL();
+  let m='<h1 class="ttl" style="margin-top:2.125rem">Questions before you start?</h1><p class="sub">'+esc(WHO()+" can help you with the application or explain why a document is requested.")+'</p>'
+    +'<div class="card who-card" style="margin-top:1.525rem"><span class="av" aria-hidden="true">'+esc(initials(nm||CS()))+'</span><span class="rt"><b>'+esc(nm||CO())+'</b><small>'+esc(CO()+" · Recruiting")+'</small></span>'
+    +(tel && !DEMO ? '<a class="tel" href="tel:'+esc(tel)+'" aria-label="'+esc("Call "+(ME()||CS()))+'">'+ic("phone")+'</a>' : tel ? '<button type="button" class="tel" data-go="contact" aria-label="'+esc("Call "+(ME()||CS()))+'">'+ic("phone")+'</button>' : '')+'</div>'
+    +(ST.note ? '<p class="why" role="status">'+esc(ST.note)+'</p>' : '')
+    +'<div class="sec" style="margin-top:1.525rem"><h2>About your information</h2></div><div class="card"><ul class="qa">'
+    +'<li id="qa-why"><b>Why do you ask for these details?</b><p>Your paperwork is for the background and driving record checks we discussed.</p></li>'
+    +'<li id="qa-read"><b>How is my license read?</b><p>Photo recognition helps fill in your details. You can review and correct every field before signing.</p></li>'
+    +'<li class="go"><button type="button" data-go="privacy"><span><b>Who sees my information?</b><p>Photo processing, recipients and retention</p></span>'+ic("chev")+'</button></li></ul></div>'
+    +'<p class="note ok" style="margin-top:1.2rem">'+ic("shield")+'<span>Use your application link for documents. Never text a Social Security number or card photo.</span></p>';
+  return {title:"Help", plain:true, hd:hdr({back:true, lbl:"Driver support"}), main:m, bar:bar(ST.stack.length ? btn("back", "Return to application", "back") : btn("home", "Go to your application", ""), contactBtn(true).replace('class="lk"', 'class="lk quiet"'))};
+}
+/* DRAFT for the owner to check before release: each sentence says only what the app really does; the company's name and how long its
+   papers are kept come from the account (the tracker's Settings › Security), never from here */
+function vPrivacy(){
+  const pv=(LK && LK.privacy)||{}, ssnD=pv.ssn==null ? 30 : +pv.ssn||0, bgD=+pv.bg||0, co=CO();
+  const days=d=>d===365 ? "a year" : plural(d, "day");
+  const rows=[
+    ["Who gets your documents", co+" and the contractor it delivers for use your documents for the background and driving record checks."],
+    ["How your photos are read", "Google’s photo reader reads the text on your license and DOT medical card photos to fill in your details. You check, and can correct, every field before you sign. Your Social Security card and selfie aren’t read."],
+    ["What stays on this phone", "Until you send it, your progress stays only on this phone. Once it’s sent, it’s cleared from this phone."],
+    ["How long it’s kept", (ssnD ? co+" deletes your Social Security card photo "+days(ssnD)+" after you’re hired, turned down or leave." : co+" keeps your Social Security card photo with your records.")
+      +" "+(bgD ? "Your signed authorization is deleted "+days(bgD)+" after you’re hired, turned down or leave." : "Your signed authorization is kept as proof that you agreed to the checks.")]];
+  let m='<h1 class="ttl" style="margin-top:2.125rem">Who sees my information</h1><p class="sub">Photo processing, recipients and retention.</p>'
+    +'<div class="card" style="margin-top:1.6rem"><ul class="priv">'+rows.map(r=>'<li><b>'+esc(r[0])+'</b><p>'+esc(r[1])+'</p></li>').join("")+'</ul></div>'
+    +'<p class="note ok" style="margin-top:1.75rem">'+ic("shield")+'<span>'+esc("Questions about your information? "+(ME() ? "Ask "+ME()+"." : "Ask "+CS()+"."))+'</span></p>';
+  return {title:"Who sees my information", plain:true, hd:hdr({back:true, lbl:"Driver support"}), main:m, bar:bar(btn("back", "Back", "back"), contactBtn(true))};
+}
+
+/* ---------- a link that can't be used: why, and what to do ---------- */
+function vStop(){
+  const s=ST.stopWhy||{k:"none"}, co=LK && LK.company ? LK.company : "the company", day=t=>new Date(+t).toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"});
+  const S={
+    incomplete:["warn", "alert", "This link isn’t complete", "Open the whole link from the message you got."],
+    none:["warn", "alert", "This link isn’t working", "It may have been used already, or it isn’t ready yet. Try again in a few minutes, or ask for a new one."],
+    offline:["warn", "alert", "This page couldn’t open", "Check your signal, then try again."],
+    gone:["info", "info", "This link was replaced", "A newer link was sent to you, so this one is turned off. Open the newest link in your messages."],
+    expired:["warn", "clock", "This link has expired", "It worked until "+(s.exp ? day(s.exp) : "a few days ago")+". Ask "+(ME() || co)+" for a new one."+(s.kept ? " What you added is still saved on this phone." : "")],
+    used:["ok", "check", s.fix ? "We got your new photo" : "We got your paperwork", "You sent it "+(s.used ? "on "+day(s.used) : "already")+". "+co+" will contact you if anything else is needed."],
+  }[s.k] || ["warn", "alert", "This link isn’t working", "Ask for a new one."];
+  const m='<div class="mid"><div class="disc '+S[0]+'"><span>'+ic(S[1])+'</span></div><h1 class="ttl">'+esc(S[2])+'</h1><p class="sub">'+esc(S[3])+'</p></div>';
+  const low=s.k==="used" ? said("You can close this page.") : "";
+  return {title:S[2], plain:true, hd:hdr({lbl:s.k==="used" ? "Application status" : "Driver application"}), main:m,
+    bar:s.k==="offline" ? bar(btn("reload", "Try again", ""), "") : TEL() && s.k!=="gone" ? bar(contactBtn(), low) : low ? bar("", low) : null};
+}
+
+const VIEWS={invite:vInvite, check:vCheck, photos:vPhotos, back:vBack, later:vLater, details:vDetails, sign:vSign, done:vDone, help:vHelp, privacy:vPrivacy, stop:vStop,
+  fix:()=>vFix(), fixcheck:()=>vFixCheck(), fixdone:()=>vFixDone()};
+
+/* ---------- adding a photo: the CDL's own camera on a phone, else the phone's camera or its pictures ---------- */
+function filesWire(){
+  const box=$("#files"), at=s=>' data-id="'+s.id+'" data-k="'+esc(s.k)+'" data-i="'+s.i+'" data-n="'+esc(s.name)+'" tabindex="-1"';
+  box.innerHTML=SLOTS.map(s=>'<input type="file" accept="image/*" id="pk-'+s.id+'"'+at(s)+' aria-label="'+esc("Choose a photo: "+s.short)+'">'
+    +'<input type="file" accept="image/*" capture="'+(s.kind==="selfie" ? "user" : "environment")+'" id="cam-'+s.id+'"'+at(s)+' aria-label="'+esc("Take a photo: "+s.short)+'">').join("");
+  $$("#files input").forEach(x=>x.addEventListener("change", ()=>pick(x)));
+}
+/* how: "add" (the CDL's camera, or the phone's own choice of camera or pictures), "retake" (the camera), "pick" (the phone's pictures) */
+function addPhoto(id, how){
+  const s=slotById(id); if(!s) return;
+  const pk=document.getElementById("pk-"+id), cam=document.getElementById("cam-"+id); if(!pk || !cam) return;
+  if(s.kind==="cdl" && s.i===0 && how!=="pick" && snapCan()){ snapOpen(pk); return; }
+  (how==="retake" ? cam : pk).click();
+}
+/* a photo picked: made smaller (a long side of 1600) and kept on this phone until it's sent */
+async function pick(inp){
+  const f=inp.files && inp.files[0], id=inp.dataset.id; if(!f) return;
+  try{
+    const url=URL.createObjectURL(f), img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
+    const k=Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    photoIn(id, c.toDataURL("image/jpeg", 0.82), {src:"file", canvas:c});
+  }catch(e){
+    console.warn("photo", e);
+    PH[id]={prob:{k:"open", title:"That picture couldn’t be opened", text:"Try another photo, or take a new one."}, rs:"none"};
+    go(FIXMODE ? "fix" : "check", {check:{id:id}, replace:ST.view==="check"});
+  }
+  inp.value="";
+}
+/* the CDL's camera hands its photo over here (the same name the camera has always called) */
+function photoSet(inp, data){
+  const run=()=>photoIn(inp.dataset.id, data, {src:"camera", how:SNAP.how||"auto", glare:+SNAP.g||0});
+  if(SNAP.backing){ SNAP.after=run; setTimeout(()=>{ if(SNAP.after===run){ SNAP.after=null; SNAP.backing=false; run(); } }, 500); } else run();
+}
+const RSEQ={}, TRIES={};
+const canRead=()=>(DEMO || !!T) && typeof FIREBASE_CONFIG!=="undefined" && !!(FIREBASE_CONFIG && FIREBASE_CONFIG.projectId);
+/* what can honestly be said about a photo: the camera's glare and the card's edges (CDL only: a license is a known shape and isn't white
+   paper), and what Google's reader found on the CDL and the medical card. Anything else is theirs to check */
+const PROB={
+  glare:{title:"Glare covers part of the card", text:"Turn off the flash or tilt your phone slightly. Keep the card flat.", by:"Found by the camera check."},
+  unreadCdl:{title:"We couldn’t read your license", text:"Retake it: the whole card, flat, in good light, without glare.", by:"Found by the photo reader."},
+  unreadMed:{title:"We couldn’t read your medical card", text:"Retake it: the whole card, flat, in good light.", by:"Found by the photo reader."},
+  noDate:{title:"We can’t find the expiration date", text:"Make sure the bottom of the card, with the expiration date, is in the photo and in focus.", by:"Found by the photo reader."},
+};
+function photoIn(id, data, o){
+  const s=slotById(id); if(!s) return;
+  const seq=RSEQ[id]=(RSEQ[id]||0)+1, p=PH[id]={k:s.k, i:s.i, name:s.name, b64:String(data).split(",")[1], at:Date.now(), src:o.src, rs:"", prob:null, read:null, card:null};
+  if(s.kind==="cdl" && s.i===0){
+    if(o.src==="camera") p.card={found:o.how!=="box", glare:o.glare, by:"camera"};
+    else if(o.canvas) p.card=stillCard(o.canvas);
+    if(p.card && p.card.glare>0.1) p.prob=Object.assign({k:"glare"}, PROB.glare);
+  }
+  const reads=(s.kind==="cdl" || s.kind==="med") && s.i===0 && canRead();
+  if(p.prob){ TRIES[id]=(TRIES[id]||0)+1; if(TRIES[id]>=2) p.prob.anyway=true; }
+  else if(reads){ p.rs="wait"; readIt(id, seq); }
+  else p.rs="none";
+  saveSoon();
+  if(FIXMODE) go("fixcheck", {replace:ST.view==="fixcheck"});
+  else if(p.prob || reads) go("check", {check:{id:id}, replace:ST.view==="check"});
+  else go("photos", {replace:ST.view==="check" || ST.view==="photos"});
+}
+/* a picked CDL photo: its edges looked for the way the camera looks (the card filling most of the picture), and the glare on it */
+function stillCard(c){
+  try{
+    const W=c.width, H=c.height, w=Math.min(W*0.9, H*0.9*CARD_R), h=w/CARD_R, G={x:(W-w)/2, y:(H-h)/2, w:w, h:h};
+    const f=snapLook(c, W, H, G); if(!f) return {found:false, glare:null, by:"still"};
+    const o=snapWarp(c, f.q, SNAP_W, SNAP_H); return {found:true, glare:snapGlare(o.d), by:"still"};
+  }catch(e){ console.warn("card", e); return null; }
+}
+/* (1.56) a card's front read by Google: its details checked on the next page; nothing read is a problem to say while the card is in hand */
+async function readIt(id, seq){
+  const s=slotById(id), p=PH[id]; if(!s || !p) return;
+  const j=await readPhoto(s.kind, p.b64);
+  if(RSEQ[id]!==seq || PH[id]!==p) return;
+  if(!j) p.rs="none";
+  else{
+    const text=String(j.text||""), r=s.kind==="cdl" ? RD.cdl(text) : RD.med(text), more=s.kind==="cdl" ? cdlMore(text, r) : {how:{exp:/EXPIRATION\s*DATE|EXPIRES/i.test(text) ? "read" : "guess"}};
+    const got=s.kind==="cdl" ? !!(r.num || r.dob || r.exp) : !!r.exp;
+    p.read={got:got, r:r, how:more.how, n:text.trim().length}; p.rs="done";
+    if(got){ if(!FIXMODE) readApply(s.kind, r, more); TRIES[id]=0; }
+    else if(!FIXMODE){ TRIES[id]=(TRIES[id]||0)+1; p.prob=Object.assign({k:"read"}, s.kind==="cdl" ? PROB.unreadCdl : text.trim().length>20 ? PROB.noDate : PROB.unreadMed); if(TRIES[id]>=2) p.prob.anyway=true; }
+  }
+  saveSoon();
+  if(ST.view==="check" && ST.check && ST.check.id===id){ if(p.prob) draw(); else go("photos", {replace:true}); }
+  else if(ST.view==="photos" || ST.view==="fixcheck") draw();
+}
+
+/* ---------- taps ---------- */
+document.addEventListener("click", ev=>{
+  const b=ev.target.closest("[data-go]"); if(!b || b.getAttribute("aria-disabled")==="true" || b.disabled) return;
+  const g=b.getAttribute("data-go"), i=g.indexOf(":"), a=i<0 ? g : g.slice(0, i), arg=i<0 ? "" : g.slice(i+1);
+  ST.note="";
+  switch(a){
+    case "back": back(); break;
+    case "home": ST.stack=[]; go(FIXMODE ? "fix" : "invite", {replace:true}); break;
+    case "help": go("help"); break;
+    case "privacy": go("privacy"); break;
+    case "privacy-help": go("help"); break;
+    case "read-help": go("help", {focus:false}); { const q=$("#qa-read"); if(q) q.scrollIntoView({block:"center"}); } break;
+    case "add": addPhoto(arg, "add"); break;
+    case "retake": addPhoto(arg, "retake"); break;
+    case "pick": addPhoto(arg, "pick"); break;
+    case "view": go("check", {check:{id:arg}}); break;
+    case "later": if(arg){ delete PH[arg]; TRIES[arg]=0; saveSoon(); go("photos", {replace:true}); } else { saveNow(); go("later"); } break;
+    case "anyway": { const p=PH[arg]; if(p){ p.prob=null; p.rs="done"; saveSoon(); } go("photos", {replace:true}); break; }
+    case "photos": go("photos", {replace:ST.view==="check" || ST.view==="later"}); break;
+    case "details": if(SLOTS.length && left().length){ go("photos"); break; } go("details"); break;
+    case "edit": { ST.edit[arg]=!ST.edit[arg]; draw(); if(ST.edit[arg]){ const x=$("[data-go='edit:"+arg+"']"), c=x && x.closest(".sec").nextElementSibling, f=c && c.querySelector("input,select"); if(f) f.focus(); } break; }
+    case "why": ST.why=!ST.why; { const w=$("#ssnWhy"); if(w) w.hidden=!ST.why; b.setAttribute("aria-expanded", String(ST.why)); } break;
+    case "reveal": { ST.reveal=!ST.reveal; const x=$("#d-ssn"); if(x){ x.classList.toggle("mask", !ST.reveal); x.parentNode.classList.toggle("masked", !ST.reveal); } b.setAttribute("aria-pressed", String(ST.reveal)); b.setAttribute("aria-label", ST.reveal ? "Hide the number" : "Show the number"); b.innerHTML=ic(ST.reveal ? "eyeoff" : "eye"); break; }
+    case "sign": toSign(); break;
+    case "read": readerOpen(); break;
+    case "pdf": pdfDownload(); break;
+    case "clear": SIG.s.length=0; if(PADC && PADC.__draw) PADC.__draw(); break;
+    case "send": BG ? send() : (ST.view==="details" || !SLOTS.some(s=>s.kind==="cdl" || s.kind==="med") ? send() : go("details")); break;
+    case "resume": resume(); break;
+    case "restart": ST.confirm=true; draw(); { const y=$("[data-go='restart-yes']"); if(y) y.focus(); } break;
+    case "restart-no": ST.confirm=false; draw(); break;
+    case "restart-yes": restart(); break;
+    case "contact": ST.note=DEMO ? "In the practice copy, this would text "+WHO()+". Nothing is sent." : "Reply to the text "+WHO()+" sent you."; draw(); break;
+    case "reload": location.reload(); break;
+    case "fixreview": go("fixcheck"); break;
+    case "fixsend": fixSend(); break;
+  }
+});
+document.addEventListener("input", ev=>{
+  const x=ev.target; if(!x || !x.dataset || !x.dataset.f) return;
+  const f=x.dataset.f;
+  if(f==="ssn"){ const d=x.value.replace(/\D/g, "").slice(0, 9), s=ssnSay(d); if(x.value!==s) x.value=s; D.ssn=d; const g=x.parentNode.querySelector(".ssn-dots"); if(g) g.textContent=ssnDots(d); }
+  else{ D[f]=x.value.trim(); SURE[f]="typed"; saveSoon(); }
+  if(ST.err[f]){ delete ST.err[f]; const l=x.closest(".bad"); if(l) l.classList.remove("bad"); }
+});
+document.addEventListener("change", ev=>{
+  const x=ev.target; if(!x) return;
+  if(x.id==="agree"){ ST.agree=x.checked; if(ST.err.agree){ delete ST.err.agree; draw(); } return; }
+  if(x.dataset && x.dataset.f && x.tagName==="SELECT"){ D[x.dataset.f]=x.value; SURE[x.dataset.f]="typed"; saveSoon(); }
+});
+function toSign(){
+  const e=detailsBad();
+  if(Object.keys(e).length){ ST.err=Object.assign({_any:true}, e); Object.keys(e).forEach(f=>{ if(SEC_OF[f]) ST.edit[SEC_OF[f]]=true; }); draw();
+    const first=Object.keys(e)[0], el=document.getElementById("d-"+first); if(el){ el.focus({preventScroll:true}); el.scrollIntoView({block:"center"}); } return; }
+  saveNow(); go("sign");
+}
+function resume(){
+  const x=ST.draft; ST.draft=null; if(x) draftIn(x);
+  ST.stack=["invite"];
+  if(SLOTS.length && left().length) go("photos", {replace:true});
+  else if(BG && Object.keys(detailsBad()).filter(k=>k!=="ssn").length) go("details", {replace:true});
+  else go(BG ? "details" : "photos", {replace:true});
+}
+async function restart(){
+  ST.confirm=false; Object.keys(PH).forEach(k=>delete PH[k]); Object.keys(SURE).forEach(k=>{ if(SURE[k]!=="link") { delete SURE[k]; D[k]=""; } });
+  ST.draft=null; ST.edit={}; SIG.s.length=0; ST.agree=false; await draftClear(); ST.stack=[]; go("invite", {replace:true});
+}
+
+/* ---------- the authorization in full on the phone: the company's own PDF, filled in with what they typed (as the tracker fills it in
+   when it comes), drawn here; and Download PDF, the same file ---------- */
+let PDFB=null;
+async function pdfBytes(){
+  if(PDFB) return PDFB;
+  if(!LK.form || LK.form==="#") throw Object.assign(new Error("no form"), {code:"none"});
+  const r=await fetch(LK.form, {cache:"no-cache"}); if(!r.ok) throw new Error("form "+r.status);
+  PDFB=new Uint8Array(await r.arrayBuffer()); return PDFB;
+}
+/* the boxes' answers, put the way the tracker puts them (its apIntakeVals) */
+function pdfVals(){
+  const ph=digits(D.phone), ssn=String(D.ssn||"").replace(/\D/g, ""), now=new Date();
+  return {name:String(D.name||"").trim(), email:String(D.email||"").trim(), phone:ph.length===10 ? "("+ph.slice(0, 3)+") "+ph.slice(3, 6)+"-"+ph.slice(6) : String(D.phone||""), address:String(D.address||"").trim(),
+    city:String(D.city||"").trim(), state:D.state||"", zip:String(D.zip||"").trim(), dob:mdy(D.dob), ssn:ssn.length===9 ? ssn.slice(0, 3)+"-"+ssn.slice(3, 5)+"-"+ssn.slice(5) : "",
+    dl:String(D.dl||"").trim().toUpperCase(), dlState:D.dlState||"", date:pad2(now.getMonth()+1)+"/"+pad2(now.getDate())+"/"+now.getFullYear(), role:roleOf()};
+}
+const roleOf=()=>/helper/i.test(LK.role||"") ? "helper" : /owner/i.test(LK.role||"") ? "owner" : "driver";
+const sigNow=()=>SIG.s.length ? {w:SIG.w, h:SIG.h, s:SIG.s} : null;
+async function pdfDownload(){
+  const say=t=>{ ST.note=t; const n=$("#main .why[role=status]"); if(n) n.textContent=t; else draw(); };
+  say("Getting the PDF ready…");
+  try{
+    const out=pdfFillForm(await pdfBytes(), pdfVals(), sigNow()), url=URL.createObjectURL(new Blob([out], {type:"application/pdf"}));
+    const a=document.createElement("a"); a.href=url; a.download="Background authorization.pdf"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    say(SIG.s.length ? "The PDF has your details and signature." : "The PDF has your details. It’s signed when you sign here.");
+  }catch(e){ console.warn("pdf", e); say(e && e.code==="none" ? "There’s no PDF for this link. Ask "+WHO()+" for it." : "The PDF couldn’t be downloaded. Check your signal and try again."); }
+}
+const READ={open:false};
+async function readerOpen(){
+  let el=$("#reader");
+  if(!el){ el=document.createElement("div"); el.id="reader"; el.className="reader"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "rdT"); document.body.appendChild(el);
+    el.addEventListener("click", ev=>{ const b=ev.target.closest("[data-rd]"); if(!b) return; if(b.dataset.rd==="close") readerClose(); else if(b.dataset.rd==="pdf") pdfDownload(); });
+    el.addEventListener("keydown", ev=>{ if(ev.key==="Escape"){ ev.preventDefault(); readerClose(); } }); }
+  el.innerHTML='<header class="hd plain"><div class="hd-in"><div class="hd-row"><button type="button" class="hd-back" data-rd="close" aria-label="Close the document">'+ic("x")+'</button>'
+    +'<span class="brand"><b id="rdT">Background authorization</b></span></div></div></header>'
+    +'<div class="body"><p class="say" id="rdSay" role="status">Opening the document…</p><div id="rdPages"></div>'
+    +'<div class="acts"><button type="button" class="btn out" data-rd="pdf" style="margin-top:0">'+ic("doc")+'<span>Download PDF</span></button></div></div>';
+  el.hidden=false; READ.open=true; document.body.classList.add("locked"); [".hd", ".main", ".bar"].forEach(s=>{ const e=$(s); if(e) e.inert=true; });
+  try{ history.pushState({rd:1}, ""); READ.pushed=true; }catch(e){ READ.pushed=false; }
+  setTimeout(()=>{ const c=el.querySelector("[data-rd=close]"); if(c) c.focus(); }, 30);
+  try{
+    const bytes=await pdfBytes(); if(!READ.open) return;
+    const pages=await pdfDraw(bytes, pdfVals(), sigNow(), Math.min(2400, Math.round(Math.max(320, el.clientWidth-32)*(window.devicePixelRatio||1)*1.6)));
+    const box=$("#rdPages"); if(!box) return; pages.forEach((c, i)=>{ c.setAttribute("role", "img"); c.setAttribute("aria-label", "Background authorization, page "+(i+1)+" of "+pages.length); if(i) c.style.marginTop="12px"; box.appendChild(c); });
+    $("#rdSay").textContent=SIG.s.length ? "Filled in with your details and your signature." : "Filled in with your details. You sign it on the page before this one.";
+  }catch(e){
+    console.warn("reader", e); const s=$("#rdSay"); if(!s) return;
+    if(e && e.code==="draw" && LK.form) s.innerHTML=esc("This document can’t be drawn here. ")+'<a href="'+esc(LK.form)+'" target="_blank" rel="noopener">Open it in your phone’s viewer</a>.';
+    else s.textContent=e && e.code==="none" ? "There’s no document for this link. Ask "+WHO()+" for it." : "The document couldn’t open. Check your signal and try again.";
+  }
+}
+function readerClose(back){
+  const el=$("#reader"); if(!el || !READ.open) return;
+  READ.open=false; el.hidden=true; el.innerHTML=""; document.body.classList.remove("locked"); [".hd", ".main", ".bar"].forEach(s=>{ const e=$(s); if(e) e.inert=false; });
+  if(READ.pushed){ READ.pushed=false; if(back!==false){ SNAP.backing=true; history.back(); } }
+  const b=$("[data-go=read]"); if(b) b.focus();
+}
+/* a PDF's pages drawn on canvases: its shapes (the company's form is all filled shapes: no text or pictures to read), then the boxes' answers,
+   the tick and the signature where pdfFillForm puts them. A PDF with text or pictures in it isn't drawn: it's opened in the phone's viewer */
+async function pdfDraw(bytes, vals, sig, px){
+  const L=bytes.length; let s=""; for(let i=0; i<L; i+=32768) s+=String.fromCharCode.apply(null, bytes.subarray(i, Math.min(L, i+32768)));
+  const at={}, re=/(\d+)\s+0\s+obj\b/g; let m; while((m=re.exec(s))) at[m[1]]=m.index;
+  const obj=n=>{ const i=at[n]; if(i==null) return ""; const e=s.indexOf("endobj", i); return s.slice(i, e<0 ? s.length : e); };
+  const dict=n=>obj(n).replace(/\bstream[\s\S]*$/, "");
+  const ref=(t, key)=>{ const x=new RegExp("\\/"+key+"\\s+(\\d+)\\s+0\\s+R").exec(t); return x ? x[1] : ""; };
+  const num=(t, key)=>{ const x=new RegExp("\\/"+key+"\\s+(\\d+)(?!\\s+\\d+\\s+R)").exec(t); if(x) return +x[1]; const r=ref(t, key); return r ? +((/(\d+)/.exec(dict(r).replace(/^\s*\d+\s+0\s+obj/, ""))||[])[1]||0) : 0; };
+  async function stream(n){
+    const t=obj(n), k=t.search(/\bstream\r?\n/); if(k<0) return "";
+    const st=at[n]+k+(t.slice(k).match(/^stream\r?\n/)[0].length), len=num(t.slice(0, k), "Length"); let u=bytes.subarray(st, st+len);
+    if(/\/FlateDecode/.test(t.slice(0, k))){ if(typeof DecompressionStream==="undefined") throw Object.assign(new Error("no inflate"), {code:"draw"}); u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()); }
+    else if(/\/Filter/.test(t.slice(0, k))) throw Object.assign(new Error("filter"), {code:"draw"});
+    let x=""; for(let i=0; i<u.length; i+=32768) x+=String.fromCharCode.apply(null, u.subarray(i, Math.min(u.length, i+32768))); return x;
+  }
+  /* the pages in order: the root's page tree */
+  const root=ref(s.slice(s.lastIndexOf("trailer")), "Root") || (Object.keys(at).find(n=>/\/Type\s*\/Catalog/.test(dict(n)))||"");
+  const pages=[], walk=n=>{ const d=dict(n); if(/\/Type\s*\/Page(?![a-z])/.test(d)) pages.push(n); else ((/\/Kids\s*\[([^\]]*)\]/.exec(d)||[])[1]||"").replace(/(\d+)\s+0\s+R/g, (x, k)=>{ walk(k); return x; }); };
+  walk(ref(dict(root), "Pages")); if(!pages.length) throw Object.assign(new Error("no pages"), {code:"draw"});
+  const out=[];
+  for(const pn of pages){
+    const pd=dict(pn), mb=((/\/MediaBox\s*\[([^\]]*)\]/.exec(pd)||[])[1]||"0 0 612 792").trim().split(/\s+/).map(Number), W=(mb[2]-mb[0])||612, H=(mb[3]-mb[1])||792;
+    const cs=((/\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/.exec(pd)||[])[1]||"").match(/\d+(?=\s+0\s+R)/g)||[];
+    let code=""; for(const c of cs) code+=(await stream(c))+"\n";
+    const sc=px/W, cv=document.createElement("canvas"); cv.width=Math.round(W*sc); cv.height=Math.round(H*sc);
+    const x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0, 0, cv.width, cv.height);
+    x.setTransform(sc, 0, 0, -sc, -mb[0]*sc, (H+mb[1])*sc); x.fillStyle="#000"; x.strokeStyle="#000"; x.lineWidth=1;
+    pdfPaint(x, code);
+    /* the boxes: their own values, then the answers, the tick and the signature */
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    const D2=(px0, py0)=>[(px0-mb[0])*sc, (H-(py0-mb[1]))*sc], strOf=v=>String(v||"").replace(/\\([nrtbf()\\])/g, (z, c)=>({n:"\n", r:"", t:" ", b:"", f:"", "(":"(", ")":")", "\\":"\\"})[c]).replace(/\\(\d{1,3})/g, (z, o)=>String.fromCharCode(parseInt(o, 8)));
+    const annots=((/\/Annots\s*\[([^\]]*)\]/.exec(pd)||[])[1]||"").match(/\d+(?=\s+0\s+R)/g)||[];
+    const fields=annots.map(n=>{ const t=dict(n), nm=(/\/T\s*\(((?:[^()\\]|\\.)*)\)/.exec(t)||[])[1]||"", rect=((/\/Rect\s*\[([^\]]*)\]/.exec(t)||[])[1]||"").trim().split(/\s+/).map(Number);
+      return {name:strOf(nm), key:pdfFieldKey(strOf(nm)), ft:(/\/FT\s*\/(\w+)/.exec(t)||[])[1]||"", rect:rect, v:strOf((/\/V\s*\(((?:[^()\\]|\\.)*)\)/.exec(t)||[])[1]||"")}; }).filter(f=>f.rect.length===4);
+    fields.forEach(f=>{
+      const x1=Math.min(f.rect[0], f.rect[2]), y1=Math.min(f.rect[1], f.rect[3]), w=Math.abs(f.rect[2]-f.rect[0]), h=Math.abs(f.rect[3]-f.rect[1]);
+      if(f.ft==="Tx" && f.key!=="sign"){
+        const val=f.v || String(vals[f.key]||"").trim(); if(!val) return;
+        let size=Math.min(10, Math.max(6, h-3)); while(size>6 && pdfTextW(val, size)>w-4) size-=0.5;
+        const p=D2(x1+2, y1+Math.max(2, (h-size*0.72)/2)); x.fillStyle="#000"; x.font=(size*sc)+"px Helvetica, Arial, sans-serif"; x.textBaseline="alphabetic"; x.fillText(val, p[0], p[1]);
+      } else if(f.ft==="Btn" && /^role:/.test(f.key) && f.key==="role:"+String(vals.role||"")){
+        const p=D2(x1+w/2, y1+h/2); x.fillStyle="#000"; x.font="700 "+(h*0.9*sc)+"px Helvetica, Arial, sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("✓", p[0], p[1]); x.textAlign="start";
+      }
+    });
+    if(sig && sig.w && sig.h && sig.s.length){
+      const sb=fields.find(f=>f.key==="sign"), df=fields.find(f=>f.key==="date"); let bx=null;
+      if(sb) bx=[Math.min(sb.rect[0], sb.rect[2]), Math.min(sb.rect[1], sb.rect[3]), Math.abs(sb.rect[2]-sb.rect[0]), Math.max(18, Math.abs(sb.rect[3]-sb.rect[1]))];
+      else if(df){ const right=Math.max(...fields.map(f=>Math.max(f.rect[0], f.rect[2]))), lft=Math.max(24, W-right), y=Math.min(df.rect[1], df.rect[3]);
+        const above=fields.map(f=>Math.min(f.rect[1], f.rect[3])).filter(v=>v>Math.max(df.rect[1], df.rect[3])), room=above.length ? Math.min(...above)-y-4 : 30;
+        bx=[lft+4, y+1, Math.max(60, Math.min(df.rect[0], df.rect[2])-lft-18), Math.max(14, Math.min(30, room))]; }
+      if(bx){ const k=Math.min(bx[2]/sig.w, bx[3]/sig.h); x.strokeStyle="#122244"; x.lineWidth=Math.max(0.8, Math.min(1.6, 3*k))*sc; x.lineCap="round"; x.lineJoin="round";
+        sig.s.forEach(st=>{ if(!Array.isArray(st) || st.length<2) return; x.beginPath(); let p=D2(bx[0]+st[0]*k, bx[1]+(sig.h-st[1])*k); x.moveTo(p[0], p[1]); if(st.length<4) x.lineTo(p[0]+0.5, p[1]);
+          for(let i=2; i+1<st.length; i+=2){ p=D2(bx[0]+st[i]*k, bx[1]+(sig.h-st[i+1])*k); x.lineTo(p[0], p[1]); } x.stroke(); }); }
+    }
+    out.push(cv);
+  }
+  return out;
+}
+/* the shapes of a page: paths, filled or stroked, in gray or color, moved and scaled; anything else (text, pictures) isn't drawn here */
+function pdfPaint(x, code){
+  const n=code.length, st=[]; let i=0, started=false;
+  const OK=new Set(["q", "Q", "cm", "m", "l", "c", "v", "y", "h", "re", "f", "F", "f*", "S", "s", "B", "B*", "b", "b*", "n", "W", "W*", "g", "G", "rg", "RG", "w", "J", "j", "M", "i", "ri"]);
+  let cx=0, cy=0, clip=0;
+  while(i<n){
+    let ch=code.charCodeAt(i);
+    if(ch<=32){ i++; continue; }
+    if(ch===37){ while(i<n && code.charCodeAt(i)!==10 && code.charCodeAt(i)!==13) i++; continue; }   /* a comment */
+    if((ch>=48 && ch<=57) || ch===45 || ch===43 || ch===46){ let j=i+1; while(j<n){ const c=code.charCodeAt(j); if((c>=48 && c<=57) || c===46) j++; else break; } st.push(+code.slice(i, j)); i=j; continue; }
+    if(ch===47 || ch===40 || ch===60 || ch===91) throw Object.assign(new Error("op"), {code:"draw"});   /* a name, a string, an array: text or more than shapes */
+    let j=i+1; while(j<n){ const c=code.charCodeAt(j); if(c<=32 || c===47 || c===40 || c===60 || c===91 || c===37 || (c>=48 && c<=57 && false)) break; j++; }
+    const op=code.slice(i, j); i=j;
+    if(!OK.has(op)) throw Object.assign(new Error("op "+op), {code:"draw"});
+    const a=st.splice(0, st.length);
+    switch(op){
+      case "q": x.save(); break;
+      case "Q": x.restore(); break;
+      case "cm": x.transform(a[0], a[1], a[2], a[3], a[4], a[5]); break;
+      case "m": if(!started){ x.beginPath(); started=true; } x.moveTo(a[0], a[1]); cx=a[0]; cy=a[1]; break;
+      case "l": x.lineTo(a[0], a[1]); cx=a[0]; cy=a[1]; break;
+      case "c": x.bezierCurveTo(a[0], a[1], a[2], a[3], a[4], a[5]); cx=a[4]; cy=a[5]; break;
+      case "v": x.bezierCurveTo(cx, cy, a[0], a[1], a[2], a[3]); cx=a[2]; cy=a[3]; break;
+      case "y": x.bezierCurveTo(a[0], a[1], a[2], a[3], a[2], a[3]); cx=a[2]; cy=a[3]; break;
+      case "h": x.closePath(); break;
+      case "re": if(!started){ x.beginPath(); started=true; } x.rect(a[0], a[1], a[2], a[3]); break;
+      case "f": case "F": x.fill("nonzero"); started=false; if(clip){ x.clip(clip===2 ? "evenodd" : "nonzero"); clip=0; } break;
+      case "f*": x.fill("evenodd"); started=false; if(clip){ x.clip(clip===2 ? "evenodd" : "nonzero"); clip=0; } break;
+      case "S": x.stroke(); started=false; break;
+      case "s": x.closePath(); x.stroke(); started=false; break;
+      case "B": case "b": if(op==="b") x.closePath(); x.fill("nonzero"); x.stroke(); started=false; break;
+      case "B*": case "b*": if(op==="b*") x.closePath(); x.fill("evenodd"); x.stroke(); started=false; break;
+      case "n": if(clip){ x.clip(clip===2 ? "evenodd" : "nonzero"); clip=0; } started=false; x.beginPath(); break;
+      case "W": clip=1; break;
+      case "W*": clip=2; break;
+      case "g": { const v=Math.round(a[0]*255); x.fillStyle="rgb("+v+","+v+","+v+")"; break; }
+      case "G": { const v=Math.round(a[0]*255); x.strokeStyle="rgb("+v+","+v+","+v+")"; break; }
+      case "rg": x.fillStyle="rgb("+a.slice(0, 3).map(v=>Math.round(v*255)).join(",")+")"; break;
+      case "RG": x.strokeStyle="rgb("+a.slice(0, 3).map(v=>Math.round(v*255)).join(",")+")"; break;
+      case "w": x.lineWidth=a[0]||1; break;
+      case "J": x.lineCap=["butt", "round", "square"][a[0]|0]||"butt"; break;
+      case "j": x.lineJoin=["miter", "round", "bevel"][a[0]|0]||"miter"; break;
+      case "M": x.miterLimit=a[0]||10; break;
+    }
+  }
+}
+
+/* ---------- sending: once (a second tap while it goes does nothing), and on a failure everything stays as it was ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r, ms));
+async function send(){
+  if(ST.sending || ST.sent) return;
+  if(SLOTS.length && left().length){ go("photos"); return; }   /* (1.52.1) the owner: "Block them from sending until all documents are uploaded" */
+  if(BG){
+    const e=detailsBad(); if(Object.keys(e).length){ go("details"); ST.err=Object.assign({_any:true}, e); Object.keys(e).forEach(f=>{ if(SEC_OF[f]) ST.edit[SEC_OF[f]]=true; }); draw(); return; }
+    const er={}; if(!ST.agree) er.agree="Tick this to agree to the authorization."; if(!SIG.s.length) er.sig="Sign in the box with your finger.";
+    if(Object.keys(er).length){ ST.err=er; draw(); const f=er.agree ? $("#agree") : $("#sig"); if(f){ f.focus({preventScroll:true}); f.scrollIntoView({block:"center"}); } return; }
+  }
+  ST.sending=true; ST.err={}; draw();
+  const now=new Date(), n=SLOTS.filter(saved).length;
+  const data=BG ? {role:roleOf(), name:D.name.trim(), phone:phoneSay(D.phone), email:D.email.trim(), address:D.address.trim(), city:D.city.trim(), state:D.state, zip:String(D.zip).trim(),
+    dob:mdy(D.dob), ssn:ssnSay(D.ssn), dl:D.dl.trim().toUpperCase(), dlState:D.dlState, date:pad2(now.getMonth()+1)+"/"+pad2(now.getDate())+"/"+now.getFullYear()} : {};
+  /* (1.56) the CDL's number, state, expiry and class, and the medical card's expiry, as they checked them */
+  if(D.cdlExp || D.cdlCls || D.dl || D.dlState){ if(isoOk(D.cdlExp)) data.cdlExp=D.cdlExp; if(/^[ABC]$/.test(D.cdlCls)) data.cdlCls=D.cdlCls; if(D.dl) data.cdlNum=D.dl.trim().toUpperCase(); if(D.dlState) data.cdlSt=D.dlState; }
+  if(isoOk(D.medExp)) data.medExp=D.medExp;
+  try{
+    if(DEMO) await wait(600);
+    else{
+      const b=FB.writeBatch(db), files=[];
+      SLOTS.forEach(s=>{ const p=PH[s.id]; if(!p || !p.b64 || p.prob) return; const parts=[]; for(let i=0; i<p.b64.length; i+=900000) parts.push(p.b64.slice(i, i+900000));
+        parts.forEach((d, k)=>b.set(FB.doc(db, "users", LK.uid, "intake", T, "parts", slug(p.k)+"-"+p.i+"-"+k), {k:p.k, i:p.i, n:k, d:d}));
+        files.push({k:p.k, i:p.i, c:parts.length, name:p.name}); });
+      b.set(FB.doc(db, "users", LK.uid, "intake", T), {at:Date.now(), data:data, sig:BG ? JSON.stringify(SIG) : "", files:files});
+      await b.commit();
+    }
+    ST.sent={at:Date.now(), n:n, signed:BG, role:LK.role||"", area:LK.area||"", name:BG ? D.name.trim() : "", link:linkKeep()}; sentPut(ST.sent);
+    ST.sending=false; await draftClear(); Object.keys(PH).forEach(k=>delete PH[k]); D.ssn=""; ST.stack=[];
+    go("done", {replace:true});
+  }catch(e){
+    console.warn("send", e); ST.sending=false;
+    let msg="It didn’t go through. Check your signal and tap "+(BG ? "Sign and send" : "Send")+" again.";
+    /* (1.57) refused: why, from the link as it is now (a newer one sent, past its days); still good, it may have gone through already */
+    if(/permission/i.test(String(e && (e.code || e.message)))){ let l=null; try{ l=await linkRead(); }catch(err){ console.warn("link", err); }
+      msg=linkWhy(l) || "This couldn’t be sent through this link. It may have gone through already: ask "+WHO()+" if it came in, or for a new link."; }
+    ST.err={send:msg}; draw();
+  }
+}
+/* what the receipt shows again on this phone after the link is used up: who to contact and what it was for (never what they typed) */
+function linkKeep(){ const k={}; ["company", "brand", "me", "tel", "role", "area", "first", "items", "fix", "form"].forEach(x=>{ if(LK[x]!=null) k[x]=LK[x]; }); return k; }
+/* (1.57) a link that can't be used, said in a sentence (for a send refused on the way) */
+function linkWhy(l){
+  const day=t=>new Date(+t).toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"}), co=l && l.company ? l.company : CO();
+  if(!l) return "This link isn’t working. It may have been used already, or it isn’t ready yet: try again in a few minutes, or ask for a new one.";
+  if(l.used) return "You already sent this on "+day(l.used)+". If anything else is needed, "+co+" will send you a new link.";
+  if(l.gone) return "A newer link was sent to you, so this one is turned off. Open the newest link in your messages.";
+  if(!(+l.exp>Date.now())) return "This link expired on "+day(l.exp)+". Ask "+co+" for a new one.";
+  return "";
+}
+/* (1.57) the link as the server has it: what the phone has saved (nothing, the first time) isn't the answer, so a weak signal is said as
+   that, not as a link that isn't good anymore */
+function linkRead(){
+  return new Promise((ok, no)=>{ let un=null; const tm=setTimeout(()=>{ if(un) un(); no(new Error("slow")); }, 20000);
+    un=FB.onSnapshot(FB.doc(db, "links", T), {includeMetadataChanges:true}, s=>{ if(s.metadata && s.metadata.fromCache) return; clearTimeout(tm); if(un) un(); ok(s.exists() ? s.data() : null); }, e=>{ clearTimeout(tm); no(e); }); });
+}
+
+/* ---------- 11 to 13: a correction link opens only the one photo, says what was wrong, and keeps what's already in ---------- */
+let FIXMODE=false;
+const WHYS={
+  date:{say:d=>"The bottom of your "+d+" is cut off. We need to see the expiration date.", q:()=>"Can you read the date?", bad:"Date cut off", good:"Date visible", was:"The expiration date was cut off.", checks:["date", "corners"]},
+  glare:{say:d=>"Glare covers part of your "+d+". Turn off the flash or tilt your phone a little.", q:()=>"Is the glare gone?", bad:"Glare on it", good:"No glare", was:"Glare covered part of the card.", checks:["glare", "corners"]},
+  corner:{say:d=>"Part of your "+d+" is cut off. We need to see all four corners.", q:()=>"Can you see all four corners?", bad:"Corner cut off", good:"All four corners", was:"A corner was cut off.", checks:["corners", "text"]},
+  blur:{say:d=>"Your "+d+" photo is blurry. Hold your phone still and tap the card to focus.", q:()=>"Is it sharp?", bad:"Blurry", good:"Sharp", was:"The photo was blurry.", checks:["text", "corners"]},
+  wrong:{say:d=>"That photo isn’t your "+d+". Please add a photo of your "+d+".", q:d=>"Is this your "+d+"?", bad:"Another card", good:"The right card", was:"It wasn’t the right document.", checks:["self", "corners"]},
+  bg:{say:()=>"Your selfie needs a plain, solid-colored background behind you.", q:()=>"Is the background plain?", bad:"Busy background", good:"Plain background", was:"The background wasn’t plain.", checks:["plain", "face"]},
+  face:{say:()=>"We can’t see your face clearly in your selfie. Face the camera in good light.", q:()=>"Is your face clear?", bad:"Face hard to see", good:"Face clear", was:"Your face wasn’t clear.", checks:["face", "plain"]},
+  other:{say:d=>"We need a clearer photo of your "+d+".", q:()=>"Is the new photo clear?", bad:"Hard to read", good:"Clear", was:"It needed a clearer photo.", checks:["text", "corners"]},
+};
+const whyOf=()=>WHYS[(LK.fix||{}).why] || WHYS.other;
+function elseSaved(f){
+  const n=Math.max(0, +f.others||0), ph=n===1 ? "Your other photo" : n ? "Your other "+words(n)+" photos" : "";
+  return f.signed ? (ph ? ph+", details and signature are already on file." : "Your details and signature are already on file.") : (ph ? ph+(n===1 ? " is" : " are")+" already on file." : "Everything else you sent is already on file.");
+}
+/* what was wrong, beside what's wanted: a small drawing of the card (never a real one) */
+function pairFig(s, good){
+  const W=whyOf(), k=(LK.fix||{}).why || "other", self=s.kind==="selfie", ink="#526681", line="#C9D4E2";
+  const icon=s.kind==="cdl" ? '<rect x="0" y="0" width="22" height="16" rx="2.5" fill="none" stroke="'+ink+'" stroke-width="2"/><circle cx="7" cy="6.6" r="2.2" fill="none" stroke="'+ink+'" stroke-width="1.8"/><path d="M3.4 12.6c.7-1.5 2-2 3.6-2s2.9.5 3.6 2M14 6h4.6M14 10h4.6" fill="none" stroke="'+ink+'" stroke-width="1.8" stroke-linecap="round"/>'
+    : '<rect x="0" y="0" width="22" height="16" rx="2.5" fill="none" stroke="'+ink+'" stroke-width="2"/><path d="M7 4.4v7.2M3.4 8h7.2M14 6h4.6M14 10h4.6" fill="none" stroke="'+ink+'" stroke-width="2" stroke-linecap="round"/>';
+  const lines='<path d="M54 30h54M54 38h48M54 46h40" stroke="#DCE3EE" stroke-width="5" stroke-linecap="round"/>';
+  let card;
+  if(self){
+    const busy=!good && k==="bg", dim=!good && k==="face";
+    card=(busy ? '<path d="M10 8l30 92M34 8l30 92M58 8l30 92M82 8l30 92M106 8l30 92" stroke="#C9D4E2" stroke-width="7"/>' : '')
+      +'<circle cx="74" cy="46" r="20" fill="'+(dim ? "#7A889C" : "#fff")+'" stroke="'+line+'" stroke-width="2"/><path d="M44 100c4-18 16-26 30-26s26 8 30 26" fill="'+(dim ? "#7A889C" : "#fff")+'" stroke="'+line+'" stroke-width="2"/>'
+      +(dim ? '' : '<path d="M66 50a10 10 0 0 0 16 0M67 41v2M81 41v2" fill="none" stroke="'+ink+'" stroke-width="2" stroke-linecap="round"/>');
+  } else if(!good && k==="date"){
+    card='<path d="M12 70V20a6 6 0 0 1 6-6h112a6 6 0 0 1 6 6v50" fill="#fff" stroke="'+line+'" stroke-width="2"/><g transform="translate(26 26)">'+icon+'</g>'+lines.replace(/M54 46h40/, "")+'<path d="M5 71h138" stroke="#96500B" stroke-width="2.6" stroke-linecap="round"/>';
+  } else if(!good && k==="corner"){
+    card='<g transform="translate(34 22)"><rect x="0" y="0" width="122" height="72" rx="6" fill="#fff" stroke="'+line+'" stroke-width="2"/><g transform="translate(14 14)">'+icon+'</g><path d="M44 18h52M44 28h44M44 38h36" stroke="#DCE3EE" stroke-width="5" stroke-linecap="round"/></g>';
+  } else {
+    const exp=good && k==="date";
+    card='<rect x="22" y="12" width="104" height'+'="'+(exp ? 80 : 74)+'" rx="6" fill="#fff" stroke="'+line+'" stroke-width="2"/><g transform="translate(34 24)">'+icon+'</g>'+lines.replace(/M54 46h40/, exp ? "" : "M54 46h40")
+      +(exp ? '<rect x="34" y="66" width="80" height="15" rx="4" fill="#E0F6EC"/><text x="74" y="77.5" text-anchor="middle" font-family="Inter,-apple-system,Segoe UI,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#087854">EXP •• / •• / ••••</text>' : '')
+      +(!good && k==="glare" ? '<path d="M70 12h26L74 86H48z" fill="#fff" opacity=".85"/><path d="M70 12h26L74 86H48z" fill="url(#gl'+(good ? 1 : 0)+')"/>' : '')
+      +(!good && k==="blur" ? '' : '')
+      +(!good && k==="wrong" ? '<text x="74" y="70" text-anchor="middle" font-family="Inter,-apple-system,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#96500B">?</text>' : '');
+  }
+  const blur=!good && k==="blur" ? ' style="filter:blur(1.6px)"' : '';
+  return '<figure><div class="ill"><svg class="fig" viewBox="0 0 148 108" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"'+blur+'><defs><linearGradient id="gl0" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#EAF1FF"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+card+'</svg>'
+    +'<span class="badge'+(good ? " ok" : "")+'">'+ic(good ? "check" : "x")+'</span></div><figcaption>'+esc(good ? W.good : W.bad)+'</figcaption></figure>';
+}
+function vFix(){
+  const s=SLOTS[0], f=LK.fix||{}, W=whyOf(), p=s && PH[s.id], have=!!(p && p.b64);
+  if(!s) return vStop();
+  let m='<h1 class="ttl" style="margin-top:1.95rem">'+esc("One quick fix"+(LK.first ? ", "+LK.first : ""))+'</h1><p class="sub">'+esc(String(f.said||"").trim() || W.say(s.the))+'</p>'
+    +(p && p.prob ? '<div class="ntc warn" role="alert">'+ic("alert")+'<div><b>'+esc(p.prob.title)+'</b><p>'+esc(p.prob.text)+'</p></div></div>' : '')
+    +'<div class="card fix" style="margin-top:1.75rem"><div class="head"><span class="tile lg">'+ic(s.icon)+'</span><span class="rt"><b>'+esc(s.short)+'</b><small>Retake this photo only</small></span></div>'
+    +'<div class="pair">'+pairFig(s, false)+pairFig(s, true)+'</div></div>'
+    +'<div class="ntc ok" style="margin-top:1.7rem">'+ic("check")+'<div><b>Everything else is saved</b><p>'+esc(elseSaved(f))+'</p></div></div>'
+    +'<button type="button" class="btn out" data-go="pick:'+s.id+'" style="margin-top:1.6875rem">'+ic("image")+'<span>Choose from photos</span></button>'
+    +'<div class="after" style="margin-top:0.875rem">'+contactBtn("Need help? Contact "+WHO())+'</div>'+(ST.note ? '<p class="why" role="status" style="text-align:center">'+esc(ST.note)+'</p>' : '');
+  return {title:"One quick fix", plain:true, hd:hdr({lbl:"Photo update"}), main:m,
+    bar:bar(btn("retake:"+s.id, "Retake "+s.retake+" photo", "camera"), '<button type="button" class="lk'+(have ? '' : ' quiet')+'" data-go="fixreview"'+(have ? '' : ' aria-disabled="true"')+'>Review before sending</button>')};
+}
+/* each check on the new photo, with what it's based on; what can't be told is theirs to look at */
+function fixRow(c, s, p){
+  const r=p.read, wait=p.rs==="wait", li=(st, b, sm)=>'<li><span class="ck '+st+'">'+ic(st==="ok" ? "checkc" : st==="warn" ? "alert" : "ring")+'</span><span class="rt"><b>'+esc(b)+'</b>'+(sm ? '<small>'+esc(sm)+'</small>' : '')+'</span></li>';
+  if(c==="date"){
+    if(wait) return li("self", "Checking the expiration date…", "The photo reader is looking at it");
+    if(r && r.r && r.r.exp) return li("ok", "The expiration date is in the frame", "Found by the photo reader");
+    if(r && r.n>20) return li("warn", "We couldn’t find the expiration date", "The photo reader read the card but found no date");
+    return li("self", "Check that you can read the expiration date", "Look at your new photo");
+  }
+  if(c==="corners"){ if(p.card && p.card.found) return li("ok", "All four corners are visible", "Found by the camera check"); return li("self", "Check that all four corners are visible", "Look at your new photo"); }
+  if(c==="glare"){ if(p.card && p.card.found && p.card.glare!=null) return p.card.glare>0.1 ? li("warn", "Glare still covers part of the card", "Found by the camera check") : li("ok", "No glare on the card", "Checked by the camera check"); return li("self", "Check that there’s no glare on the card", "Look at your new photo"); }
+  if(c==="text"){ if(wait) return li("self", "Checking the text…", "The photo reader is looking at it"); if(r && r.got) return li("ok", "The text is easy to read", "Read by the photo reader"); return li("self", "Check that the text is easy to read", "Look at your new photo"); }
+  if(c==="self") return li("self", "Check that this is your "+s.the, "Look at your new photo");
+  if(c==="plain") return li("self", "Check that the background behind you is plain", "Look at your new photo");
+  return li("self", "Check that your face is clear and well lit", "Look at your new photo");
+}
+function vFixCheck(){
+  const s=SLOTS[0], p=s && PH[s.id], W=whyOf(); if(!p || !p.b64) return vFix();
+  let m='<h1 class="ttl" style="margin-top:1.925rem">'+esc(W.q(s.the))+'</h1><p class="sub">'+esc("Check the new photo before sending it to "+WHO()+".")+'</p>'
+    +'<div class="frame" style="margin-top:2.75rem;padding:2.5rem 2.25rem 1.1rem"><img src="data:image/jpeg;base64,'+p.b64+'" alt="'+esc("Your new "+s.short+" photo")+'"><p class="cap" style="margin-top:1.1rem">Your new photo</p></div>'
+    +'<div class="card checks"><ul class="rows">'+W.checks.map(c=>fixRow(c, s, p)).join("")+'</ul></div>'
+    +'<p class="fine" style="margin-top:2.6rem;padding:0 1.25rem 0 0.375rem">'+esc("Only your "+s.the+" photo will change. The rest of your paperwork stays the same.")+'</p>';
+  const busy=ST.sending;
+  return {title:"Check the new photo", plain:true, hd:hdr({back:true, lbl:"Photo update"}), main:m,
+    bar:bar((ST.err.send ? '<span class="err" id="sendErr" role="alert">'+esc(ST.err.send)+'</span>' : '')+'<button type="button" class="btn'+(busy ? " busy" : "")+'" data-go="fixsend" id="sendBtn"'+(busy ? ' disabled aria-busy="true"' : '')+'>'+ic("upload")+'<span>'+esc(busy ? "Sending…" : "Send replacement photo")+'</span></button>',
+      lnk("retake:"+s.id, "Retake photo"))};
+}
+async function fixSend(){
+  if(ST.sending || ST.sent) return;
+  const s=SLOTS[0], p=s && PH[s.id]; if(!p || !p.b64){ go("fix"); return; }
+  ST.sending=true; ST.err={}; draw();
+  try{
+    if(DEMO) await wait(600);
+    else{
+      const b=FB.writeBatch(db), parts=[]; for(let i=0; i<p.b64.length; i+=900000) parts.push(p.b64.slice(i, i+900000));
+      parts.forEach((d, k)=>b.set(FB.doc(db, "users", LK.uid, "intake", T, "parts", slug(p.k)+"-"+p.i+"-"+k), {k:p.k, i:p.i, n:k, d:d}));
+      const data={fix:LK.fix.k}, r=p.read && p.read.got ? p.read.r : null;
+      if(r && s.kind==="med" && isoOk(r.exp)) data.medExp=r.exp;
+      if(r && s.kind==="cdl"){ if(isoOk(r.exp)) data.cdlExp=r.exp; if(/^[ABC]$/.test(r.cls||"")) data.cdlCls=r.cls; }
+      b.set(FB.doc(db, "users", LK.uid, "intake", T), {at:Date.now(), data:data, sig:"", files:[{k:p.k, i:p.i, c:parts.length, name:p.name}]});
+      await b.commit();
+    }
+    ST.sent={at:Date.now(), n:1, fix:1, link:linkKeep()}; sentPut(ST.sent); ST.sending=false; await draftClear(); delete PH[s.id]; ST.stack=[];
+    go("fixdone", {replace:true});
+  }catch(e){
+    console.warn("send", e); ST.sending=false;
+    let msg="It didn’t go through. Check your signal and tap Send replacement photo again.";
+    if(/permission/i.test(String(e && (e.code || e.message)))){ let l=null; try{ l=await linkRead(); }catch(err){ console.warn("link", err); } msg=linkWhy(l) || "This couldn’t be sent through this link. Ask "+WHO()+" if it came in."; }
+    ST.err={send:msg}; draw();
+  }
+}
+function vFixDone(){
+  const s=SLOTS[0], f=LK.fix||{}, x=ST.sent||sentGet()||{}, at=+x.at||Date.now(), W=whyOf(), n=(+f.others||0)+1;
+  const ev=[[+f.got, "check", "ok", "Paperwork received", f.signed ? (n>1 ? "All "+words(n)+" photos and your signature." : "Your photo and your signature.") : (n>1 ? "All "+words(n)+" photos." : "Your photo.")],
+    [+f.asked, "camera", "warn", "One photo requested", String(f.said||"").trim() || W.was], [at, "image", "ok", "Replacement received", "Waiting for "+WHO()+" to review it."]].filter(e=>e[0]>0);
+  let m='<div class="mid"><div class="disc"><span>'+ic("check")+'</span></div><h1 class="ttl">New photo received</h1><p class="sub">'+esc(whenSay(at))+'</p></div>'
+    +'<div class="ntc ok" style="margin-top:2rem">'+ic(s ? s.icon : "doc")+'<div><b>'+esc("Your "+(s ? s.retake : "photo")+" photo was updated")+'</b><p>'+esc(WHO()+" will review the replacement. You have nothing else to send right now.")+'</p></div></div>'
+    +'<div class="sec" style="margin-top:2.075rem"><h2>What happened</h2></div><div class="card"><ol class="tl">'
+    +ev.map(e=>'<li><time datetime="'+new Date(e[0]).toISOString()+'">'+esc(tlTime(e[0], at))+'</time><span class="dot '+e[2]+'">'+ic(e[1])+'</span><span><b>'+esc(e[3])+'</b><small>'+esc(e[4])+'</small></span></li>').join("")+'</ol></div>'
+    +'<p class="c-note">You can close this page.</p>';
+  return {title:"New photo received", plain:true, hd:hdr({lbl:"Application status"}), main:m, bar:bar(contactBtn(), said("Application received · Review pending"))};
+}
+
+/* ---------- opening the page: the link, then what this phone has kept ---------- */
+function demoLink(){
+  const items=["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", "Selfie against a plain, solid-colored background"];
+  const own=!P.has("co") || P.get("brand")==="solidwave";
+  const L={uid:"demo", ap:"demo", first:"Jordan", name:"Jordan King", phone:"4175550148", email:"jordan@example.com", company:P.get("co")||"SolidWave Logistics", brand:own ? "solidwave" : "",
+    role:P.get("role")||"", area:P.get("area")||"", me:P.get("me")||"", tel:"", form:P.has("form") ? P.get("form") : "https://solidwavelogistics.com/forms/background-check-authorization.pdf",
+    exp:Date.now()+7*864e5, items:items, privacy:{ssn:P.has("ssn") ? +P.get("ssn") : 30, bg:P.has("bgdays") ? +P.get("bgdays") : 0}};
+  const fx=P.get("fix");
+  if(fx){ const it=items.find(n=>fx==="med" ? /medical/i.test(n) : fx==="ssn" ? /social/i.test(n) : fx==="selfie" ? /selfie/i.test(n) : /\bcdl\b/i.test(n)) || items[2];
+    L.items=[it]; L.form=""; L.fix={k:keyOf(it), name:it, why:WHYS[P.get("why")] ? P.get("why") : "date", said:"", got:Date.now()-13*6e4, asked:Date.now()-8*6e4, others:3, signed:true}; }
+  return L;
+}
+async function start(){
+  sentPrune();
+  if(DEMO){ LK=demoLink(); if(P.get("view")==="status" && !LK.fix){ SLOTS=slotsOf(LK.items); BG=!!LK.form; ST.sent={at:Date.now(), n:SLOTS.length, signed:BG, role:LK.role, area:LK.area, name:LK.name}; go("done", {replace:true}); return; } return openLink(); }
+  if(!T){ ST.stopWhy={k:"incomplete"}; return go("stop"); }
+  try{ const app=FB.initializeApp(FIREBASE_CONFIG, "form"); db=FB.initializeFirestore(app, {}); LK=await linkRead(); }
+  catch(e){ console.warn("link", e); ST.stopWhy={k:"offline"}; return go("stop"); }
+  if(!LK){ ST.stopWhy={k:"none"}; return go("stop"); }
+  const sent=sentGet();
+  if(sent && !LK.gone){ if(LK.used){ LK=Object.assign({}, LK, sent.link||{}); } return openLink(); }
+  if(LK.used){ ST.stopWhy={k:"used", used:LK.used, fix:!!LK.fix}; return go("stop"); }
+  if(LK.gone){ ST.stopWhy={k:"gone"}; return go("stop"); }
+  if(!(+LK.exp>Date.now())){ let kept=false; try{ kept=draftHas(await kvGet(draftKey())); }catch(e){ console.warn("draft", e); } ST.stopWhy={k:"expired", exp:LK.exp, kept:kept}; return go("stop"); }
+  openLink();
+}
+function openLink(){
+  FIXMODE=!!LK.fix; SLOTS=slotsOf(LK.items); BG=!FIXMODE && !!LK.form;
+  filesWire();
+  /* what the call already gave: their name, the number this was texted to (the owner: "the phone would be nice to be prefilled"), their email */
+  if(!FIXMODE){ put("name", String(LK.name||"").trim(), "link"); const ph=digits(LK.phone); if(ph.length===10) put("phone", phoneSay(ph), "link"); put("email", String(LK.email||"").trim(), "link"); }
+  const sent=sentGet();
+  if(sent){ ST.sent=sent; ST.stack=[]; return go(FIXMODE ? "fixdone" : "done", {replace:true}); }
+  kvGet(draftKey()).then(x=>{
+    if(draftHas(x)){ if(FIXMODE){ draftIn(x); go("fix", {replace:true}); } else { ST.draft=x; draftPeek(x); go("back", {replace:true}); } }
+    else go(FIXMODE ? "fix" : "invite", {replace:true});
+  }, e=>{ console.warn("draft", e); SAVE_OK=false; go(FIXMODE ? "fix" : "invite", {replace:true}); });
+}
+/* Welcome back says only how much is saved: the photos counted, nothing shown, until they go on */
+function draftPeek(x){ ST.peek={n:Object.keys(x.ph||{}).filter(id=>slotById(id) && x.ph[id] && x.ph[id].b64).length, det:["name", "dob", "dl", "address", "email"].some(k=>x.d && x.d[k] && !(x.sure && x.sure[k]==="link"))}; }
+
 /* (1.68) the CDL's photo, on a phone (the owner: "Auto-snap, like banking apps: it takes the photo by itself once the card is lined up,
    and flattens a tilted shot. only build for CDL"). Add photo opens the camera with a box the card's shape on it. Once the card's four
    edges are found in the box and it's held still, the sharpest of the next few frames is taken, and what's inside the card's edges is
@@ -349,7 +1627,7 @@ async function snapOpen(inp){
   if(SNAP.cvs.length!==2) SNAP.cvs=[document.createElement("canvas"), document.createElement("canvas")];
   $("#snapT").textContent=+inp.dataset.i===1 ? "Back of your CDL" : "Front of your CDL";
   $("#snapErr").hidden=true; $("#snapBox").hidden=false; $("#snapBox").classList.remove("on"); $("#snapNow").hidden=true; $("#snapFile").classList.remove("big");
-  el.hidden=false; document.body.classList.add("cf-on"); [".hd", ".main"].forEach(s=>{ const e=$(s); if(e) e.inert=true; });
+  el.hidden=false; document.body.classList.add("cf-on"); [".hd", ".main", ".bar"].forEach(s=>{ const e=$(s); if(e) e.inert=true; });
   try{ history.pushState({snap:1}, ""); SNAP.pushed=true; }catch(e){ SNAP.pushed=false; }
   snapLay(); snapDraw(null); snapSay("Opening the camera…"); setTimeout(()=>{ if(SNAP.open) $("#snapX").focus(); }, 30);
   let st;
@@ -596,7 +1874,7 @@ function snapGlare(d){
   return k ? n/k : 0;
 }
 function snapTake(shot, hand, boxOnly){
-  const o=snapWarp(shot.c, shot.q, SNAP_W, SNAP_H), g=snapGlare(o.d);
+  const o=snapWarp(shot.c, shot.q, SNAP_W, SNAP_H), g=snapGlare(o.d); SNAP.g=g; SNAP.how=hand ? (boxOnly ? "box" : "hand") : "auto";
   if(!hand && g>0.1){ SNAP.stat.glare++; SNAP.best=null; SNAP.n=0; SNAP.hist.length=0; SNAP.waitT=performance.now()+2000; snapSay("Too much glare. Tilt the card a little away from the light."); return; }
   SNAP.taking=true; SNAP.took=true; clearTimeout(SNAP.tm);
   const note=SNAPTEST ? snapNote(hand ? (boxOnly ? "box" : "hand") : "auto", shot, g) : null;
@@ -630,9 +1908,9 @@ function snapClose(back){
   if(SNAP.stream){ SNAP.stream.getTracks().forEach(t=>t.stop()); SNAP.stream=null; }
   const v=$("#snapV"); v.pause(); v.srcObject=null;
   SNAP.cvs.forEach(c=>{ c.width=0; c.height=0; }); SNAP.best=null; SNAP.hist=[];   /* the phone's memory back */
-  $("#snap").hidden=true; [".hd", ".main"].forEach(s=>{ const e=$(s); if(e) e.inert=false; });
+  $("#snap").hidden=true; [".hd", ".main", ".bar"].forEach(s=>{ const e=$(s); if(e) e.inert=false; });
   const cf=$("#cf"); if(!cf || cf.hidden) document.body.classList.remove("cf-on");
-  if(SNAP.pushed){ SNAP.pushed=false; if(back!==false) history.back(); }
+  if(SNAP.pushed){ SNAP.pushed=false; if(back!==false){ SNAP.backing=true; history.back(); } }
 }
 /* (1.68.1, the owner: "use that demo as a test where the data will be fed back to you so you can double check") on the practice copy
    (?demo=1&test=1) only: after each try, what the camera did, in numbers, never a picture: how long it took, how often it found the card, its
@@ -645,10 +1923,10 @@ function snapNote(how, shot, glare){
     held:how==="auto" ? SNAP.stillMs/1000 : null};
 }
 function snapTestAdd(z){
-  (SNAP.tests=SNAP.tests||[]).push(z);
+  SNAP.tests=SNAP.tests||[]; if(z) SNAP.tests.push(z);
   let p=$("#snapTest");
   if(!p){
-    const i=$("input[data-k=cdl]"), sec=i && i.closest("section"); if(!sec) return;
+    const sec=$("#snapTestBox"); if(!sec) return;
     p=document.createElement("div"); p.className="snap-test"; p.id="snapTest";
     p.innerHTML='<h3>Camera test results</h3><p class="note">Only on this practice copy: numbers, no picture.</p><pre id="snapTestT" tabindex="0"></pre>'
       +'<button type="button" class="add" id="snapTestCopy">Copy the results</button><span class="snap-test-ok" id="snapTestOk" role="status"></span>';
@@ -674,209 +1952,6 @@ async function snapTestCopy(){
   const ok=$("#snapTestOk"), txt=snapTestText();
   try{ await navigator.clipboard.writeText(txt); ok.textContent="Copied. Paste it where you want to send it."; }
   catch(e){ const r=document.createRange(); r.selectNodeContents($("#snapTestT")); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); ok.textContent="Your phone didn’t let the page copy. The results are selected: tap Copy."; }
-}
-const SIG={w:0, h:0, s:[]}, PH={};   /* the signature's strokes; the photos picked, by document */
-function keyOf(n){ return String(n||"").trim().toLowerCase().replace(/\s+/g, " "); }
-function slug(s){ return keyOf(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "doc"; }
-function stop(msg){ $("#hi").textContent=""; $("#main").innerHTML='<div class="box no" role="alert">'+esc(msg)+'</div>'; }
-async function start(){
-  if(DEMO){ LK={uid:"demo", first:"Pat", phone:"2015550190", company:"SolidWave Logistics", brand:"solidwave", form:"https://solidwavelogistics.com/forms/background-check-authorization.pdf", exp:Date.now()+864e5,   /* as SolidWave's own links */
-    items:["Social Security card", "CDL", "DOT medical card", "Background check authorization, filled in and signed", "Selfie against a plain, solid-colored background"]}; return show(); }
-  if(!T) return stop("This link isn’t complete. Open the whole link from the message you got.");
-  try{
-    const app=FB.initializeApp(FIREBASE_CONFIG, "form"); db=FB.initializeFirestore(app, {});
-    LK=await linkRead();
-  }catch(e){ return stop("This page couldn’t open. Check your signal, then open the link again."); }
-  const why=linkWhy(LK); if(why) return stop(why);
-  show();
-}
-/* (1.57) the link as the server has it: what the phone has saved (nothing, the first time) isn't the answer, so a weak signal is said as
-   that, not as a link that isn't good anymore */
-function linkRead(){
-  return new Promise((ok, no)=>{ let un=null; const tm=setTimeout(()=>{ if(un) un(); no(new Error("slow")); }, 20000);
-    un=FB.onSnapshot(FB.doc(db, "links", T), {includeMetadataChanges:true}, s=>{ if(s.metadata && s.metadata.fromCache) return; clearTimeout(tm); if(un) un(); ok(s.exists() ? s.data() : null); }, e=>{ clearTimeout(tm); no(e); }); });
-}
-/* (1.57, the owner: "What would also trigger link does no longer valid") what the page says when a link can't be used: sent through
-   already, a newer one sent, past its 7 days, or not there at all (not saved online yet, or used before the page could say so) */
-function linkWhy(l){
-  const day=t=>new Date(+t).toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"}), co=l && l.company ? l.company : "the company";
-  if(!l) return "This link isn’t working. It may have been used already, or it isn’t ready yet: try again in a few minutes, or ask for a new one.";
-  if(l.used) return "You already sent this on "+day(l.used)+". Thank you! If anything else is needed, "+co+" will send you a new link.";
-  if(l.gone) return "A newer link was sent to you, so this one is turned off. Open the newest link in your messages.";
-  if(!(+l.exp>Date.now())) return "This link expired on "+day(l.exp)+". Ask "+co+" for a new one.";
-  return "";
-}
-function field(id, label, html, req, extra){ return '<label class="f'+(extra||"")+'" id="f-'+id+'"><span>'+esc(label)+(req ? ' <b aria-hidden="true">*</b>' : '')+'</span>'+html+'<span class="err" id="e-'+id+'" hidden></span></label>'; }
-function inp(id, type, attrs){ return '<input id="'+id+'" name="'+id+'" type="'+type+'" '+(attrs||"")+' aria-describedby="e-'+id+'">'; }
-function stateSel(id){ return '<select id="'+id+'" name="'+id+'" aria-describedby="e-'+id+'"><option value="">Pick</option>'+STATES.map(s=>'<option>'+s+'</option>').join("")+'</select>'; }
-function show(){
-  const co=LK.company||"the company", items=(LK.items||[]).filter(n=>!/background\s*(check|form)|authori[sz]/i.test(n)), bg=!!LK.form;   /* (1.51.2) the background form is filled in above, not a photo; the selfie "with a solid background" is a photo (the app's apIsBgForm) */
-  /* (the owner: "At the top in the form I need the header to be Glad you're here {first name}. Sub header: background authorization and
-     documents. Solidwave logo somewhere") the company's logo when the link comes from SolidWave's own account, else its name */
-  if(LK.brand==="solidwave") $("#logo").hidden=false; else $("#co").textContent=LK.company||"";
-  $("#h1").textContent="Glad you’re here"+(LK.first ? ", "+LK.first : "");
-  $("#hi").textContent="It takes about 5 minutes. What you send goes straight to "+co+" over a secure connection.";
-  /* (1.52.1) a document "front and back" asks for both sides, but not SolidWave's CDL (the owner: "we don't need the back") */
-  const sides=n=>/front and back/i.test(n) && LK.brand!=="solidwave", short=n=>n.replace(/,?\s*front and back/i, "");
-  const slots=list=>list.flatMap(n=>sides(n) ? [[n, 0, short(n)+": front"], [n, 1, short(n)+": back"]] : [[n, 0, short(n)]]).map(([n, i, label])=>{ const id="p-"+slug(n)+"-"+i;
-    return '<li class="doc"><img class="thumb" id="t-'+id+'" alt="" hidden><span class="nm">'+esc(label)+'<small id="s-'+id+'">No photo yet</small></span>'
-      +'<label class="add"><span id="b-'+id+'">Add photo</span><input type="file" accept="image/*" data-k="'+esc(keyOf(n))+'" data-i="'+i+'" data-n="'+esc(label)+'" data-id="'+id+'" aria-label="'+esc("Add a photo: "+label)+'"></label></li>'; }).join("");
-  /* (1.56, the owner: "we need to start with it asking for the CDL first") the cards whose photos fill in the form come first */
-  const isCard=n=>/\bcdl\b|medical/i.test(n), cards=items.filter(isCard), rest=items.filter(n=>!isCard(n)), reads=bg && cards.some(n=>/\bcdl\b/i.test(n));
-  let h='<form id="F" novalidate>';
-  if(cards.length) h+='<section><h2>Start with your '+(cards.length>1 ? "cards" : "card")+'</h2><p class="note">Take a clear photo of each: the whole card, flat, in good light. '
-    +(reads ? "We read your license details and fill them in below, and you check them." : cards.some(n=>/\bcdl\b/i.test(n)) ? "We read your license details from "+(cards.length>1 ? "them" : "it")+", and you check them." : "We read its expiration date, and you check it.")+' (Google reads the photos; they aren’t kept.)</p><ul class="docs">'+slots(cards)+'</ul></section>';
-  if(bg) h+='<section><h2>About you</h2><p class="note">As on your driver’s license.</p>'
-    +'<fieldset class="chips"><legend>I’m applying as</legend>'+["Driver", "Helper", "Owner"].map((r, i)=>'<label class="chip"><input type="radio" name="role" value="'+r.toLowerCase()+'"'+(i===0 ? ' checked' : '')+'><span>'+r+'</span></label>').join("")+'</fieldset>'
-    +field("name", "Full name", inp("name", "text", 'autocomplete="name" autocapitalize="words"'), true)
-    +'<div class="two">'+field("phone", "Phone", inp("phone", "tel", 'autocomplete="tel" inputmode="tel"'), true)+field("email", "Email", inp("email", "email", 'autocomplete="email" autocapitalize="off" spellcheck="false"'), true)+'</div></section>'
-    +'<section><h2>Your address</h2>'+field("address", "Street address", inp("address", "text", 'autocomplete="street-address"'), true)
-    +'<div class="three">'+field("city", "City", inp("city", "text", 'autocomplete="address-level2"'), true)+field("state", "State", stateSel("state"), true)+field("zip", "ZIP", inp("zip", "text", 'inputmode="numeric" autocomplete="postal-code" maxlength="10"'), true)+'</div></section>'
-    +'<section><h2>For the background check</h2><p class="note">Only '+esc(co)+' sees these.</p>'
-    +'<div class="two">'+field("dob", "Date of birth", inp("dob", "date", 'autocomplete="bday" max="'+new Date().toISOString().slice(0, 10)+'"'), true)+field("ssn", "Social Security number", inp("ssn", "text", 'inputmode="numeric" autocomplete="off" maxlength="11" placeholder="###-##-####"'), true)+'</div>'
-    +'<div class="two">'+field("dl", "Driver’s license number", inp("dl", "text", 'autocomplete="off" autocapitalize="characters" spellcheck="false"'), true)+field("dlState", "State that issued it", stateSel("dlState"), true)+'</div></section>'
-    +'<section><h2>Read and sign</h2><p class="note">'+esc(co)+' and its customer will run a background check and a driving record check. Read the authorization before you sign.</p>'
-    +(LK.form && LK.form!=="#" ? '<a class="read" href="'+esc(LK.form)+'" target="_blank" rel="noopener">Read the authorization (PDF)</a>' : '<span class="read">Read the authorization (PDF)</span>')
-    +'<label class="agree" id="f-agree"><input type="checkbox" id="agree" aria-describedby="e-agree"><span>I’ve read the authorization, and I agree to it.</span></label><span class="err" id="e-agree" hidden></span>'
-    +'<div class="pad" id="pad"><canvas id="sig" aria-label="Sign here with your finger" role="img"></canvas><div class="hint"><span>Sign above the line with your finger</span></div></div>'
-    +'<div class="padb"><span id="today"></span><button type="button" class="lnk" id="clear">Clear the signature</button></div><span class="err" id="e-sig" hidden></span></section>';
-  if(rest.length) h+='<section><h2>'+(cards.length ? "Your other documents" : "Your documents")+'</h2><p class="note">Take a clear photo of each one, or pick one you have. All of them are needed before you can send.</p><ul class="docs">'+slots(rest)+'</ul></section>';
-  h+=(items.length ? '<p class="cnt" id="cnt"></p>' : '')+'<div class="err top-err" id="e-all" role="alert" hidden></div><button type="submit" class="send" id="send">Send to '+esc(co)+'</button>'
-    +'<p class="fine">'+(bg ? "By sending, your typed answers and your signature are your electronic signature on the authorization." : "Your photos go only to "+esc(co)+".")+'</p></form>'
-    +'<div class="cf-scrim" id="cf" hidden role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="cf"></div></div>';
-  $("#main").innerHTML=h;
-  /* (1.55.1, the owner: "since I send it to their phone number ... the phone would be nice to be prefilled") the number the link was
-     sent to is filled in, and can be changed; the name isn't (typing it is part of checking who they are) */
-  const ph=$("#phone"), lp=String(LK.phone||"").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-  if(ph && lp.length===10) ph.value="("+lp.slice(0, 3)+") "+lp.slice(3, 6)+"-"+lp.slice(6);
-  if(bg){ padStart(); $("#today").textContent="Signed today, "+new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); }
-  $("#F").addEventListener("submit", ev=>{ ev.preventDefault(); send(); });
-  $$('input[type=file]').forEach(x=>{ x.addEventListener("change", ()=>pick(x)); if(snapFor(x)) x.addEventListener("click", ev=>snapClick(ev, x)); }); cnt();
-  const ssn=$("#ssn"); if(ssn) ssn.addEventListener("input", ()=>{ const d=ssn.value.replace(/\D/g, "").slice(0, 9); ssn.value=d.length>5 ? d.slice(0, 3)+"-"+d.slice(3, 5)+"-"+d.slice(5) : d.length>3 ? d.slice(0, 3)+"-"+d.slice(3) : d; });
-}
-/* the signing box: each stroke of the finger (or mouse), kept as points in the box's own size */
-function padStart(){
-  const c=$("#sig"), pad=$("#pad"), x=c.getContext("2d");
-  const fit=()=>{ const r=c.getBoundingClientRect(), k=window.devicePixelRatio||1; c.width=Math.round(r.width*k); c.height=Math.round(r.height*k); x.setTransform(k, 0, 0, k, 0, 0); SIG.w=Math.round(r.width); SIG.h=Math.round(r.height); redraw(); };
-  const redraw=()=>{ x.clearRect(0, 0, c.width, c.height); x.strokeStyle="#122244"; x.lineWidth=2.6; x.lineCap="round"; x.lineJoin="round";
-    SIG.s.forEach(st=>{ x.beginPath(); x.moveTo(st[0], st[1]); if(st.length<4) x.lineTo(st[0]+0.5, st[1]); for(let i=2; i+1<st.length; i+=2) x.lineTo(st[i], st[i+1]); x.stroke(); }); pad.classList.toggle("signed", SIG.s.length>0); };
-  let cur=null;
-  const at=ev=>{ const r=c.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(r.width, ev.clientX-r.left))), Math.round(Math.max(0, Math.min(r.height, ev.clientY-r.top)))]; };
-  c.addEventListener("pointerdown", ev=>{ ev.preventDefault(); c.setPointerCapture(ev.pointerId); cur=at(ev); SIG.s.push(cur); redraw(); });
-  c.addEventListener("pointermove", ev=>{ if(!cur) return; ev.preventDefault(); const p=at(ev), n=cur.length; if(Math.abs(p[0]-cur[n-2])+Math.abs(p[1]-cur[n-1])<2) return; cur.push(p[0], p[1]); redraw(); });
-  const end=()=>{ cur=null; const e=$("#e-sig"); if(SIG.s.length && e) e.hidden=true; };
-  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
-  $("#clear").addEventListener("click", ()=>{ SIG.s.length=0; redraw(); });
-  addEventListener("resize", ()=>{ const w=SIG.w; fit(); if(w && SIG.w!==w && SIG.s.length){ const k=SIG.w/w; SIG.s=SIG.s.map(st=>st.map((v, i)=>i%2 ? v : Math.round(v*k))); redraw(); } });
-  fit();
-}
-/* (1.52.1) how many of the photos are in, over the Send button */
-function cnt(){ const n=$$('input[type=file]').length, k=$$('input[type=file]').filter(x=>PH[x.dataset.id]).length, c=$("#cnt"); if(!c) return; c.textContent=k+" of "+n+" photos added"; c.classList.toggle("ok", n>0 && k===n); }
-/* a photo picked: made smaller (a long side of 1600) and kept here until it's sent */
-async function pick(inp){
-  const f=inp.files && inp.files[0], id=inp.dataset.id; if(!f) return;
-  const s=$("#s-"+id);
-  s.textContent="Getting it ready…";
-  try{
-    const url=URL.createObjectURL(f), img=await new Promise((ok, no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
-    const k=Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-    photoSet(inp, c.toDataURL("image/jpeg", 0.82));
-  }catch(e){ s.textContent="That picture couldn’t be read. Try another."; }
-  inp.value="";
-}
-/* a photo in (picked, or taken by the CDL's camera): kept here until it's sent, shown in its row, and a card's front is read */
-function photoSet(inp, data){
-  const id=inp.dataset.id, s=$("#s-"+id), t=$("#t-"+id), b=$("#b-"+id);
-  PH[id]={k:inp.dataset.k, i:+inp.dataset.i, name:inp.dataset.n, b64:data.split(",")[1]};
-  t.src=data; t.hidden=false; s.textContent="Photo added"; b.textContent="Change"; const li=inp.closest(".doc"); if(li) li.classList.remove("bad"); cnt();
-  if(cardKind(inp.dataset.k) && +inp.dataset.i===0) cardRead(inp, id);
-}
-function bad(id, msg){ const f=$("#f-"+id), e=$("#e-"+id); if(f) f.classList.toggle("bad", !!msg); if(e){ e.textContent=msg||""; e.hidden=!msg; } return msg ? id : ""; }
-async function send(){
-  const v=id=>{ const x=$("#"+id); return x ? x.value.trim() : ""; }, bg=!!LK.form, firstBad=[];
-  if(bg){
-    const ph=v("phone").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""), ssn=v("ssn").replace(/\D/g, ""), dob=v("dob");
-    firstBad.push(bad("name", v("name") ? "" : "Your full name, please."), bad("phone", ph.length===10 ? "" : "A phone number has 10 digits."),
-      /* (the owner: "Email is a required field") */
-      bad("email", !v("email") ? "Your email, please." : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email")) ? "" : "That email doesn’t look right."),
-      bad("address", v("address") ? "" : "Your street address, please."), bad("city", v("city") ? "" : "Your city."), bad("state", v("state") ? "" : "Pick your state."),
-      bad("zip", /^\d{5}(-?\d{4})?$/.test(v("zip")) ? "" : "A ZIP has 5 digits."), bad("dob", /^\d{4}-\d\d-\d\d$/.test(dob) && dob<new Date().toISOString().slice(0, 10) ? "" : "Your date of birth, please."),
-      bad("ssn", ssn.length===9 ? "" : "A Social Security number has 9 digits."), bad("dl", v("dl") ? "" : "Your driver’s license number, please."), bad("dlState", v("dlState") ? "" : "Pick the state that issued it."),
-      bad("agree", $("#agree").checked ? "" : "Tick this to agree to the authorization."));
-    const se=$("#e-sig"); if(!SIG.s.length){ se.textContent="Sign in the box with your finger."; se.hidden=false; firstBad.push("sig"); } else se.hidden=true;
-  }
-  /* (1.52.1) every photo asked for, before it can go (the owner: "Block them from sending until all documents are uploaded") */
-  const slots=$$('input[type=file]'), miss=slots.filter(x=>!PH[x.dataset.id]);
-  slots.forEach(x=>{ const li=x.closest(".doc"), s=$("#s-"+x.dataset.id), m=!PH[x.dataset.id]; if(li) li.classList.toggle("bad", m); if(m && s) s.textContent="Add this photo"; });
-  const fields=firstBad.filter(Boolean).length, all=$("#e-all");
-  if(fields || miss.length){
-    all.textContent=fields ? "Fix what’s marked in red, then send again." : miss.length===1 ? "Add the last photo, then send." : "Add the "+miss.length+" photos still missing, then send.";
-    all.hidden=false;
-    const first=firstBad.find(Boolean), el=first ? $("#"+(first==="sig" ? "sig" : first)) : miss[0];
-    if(el){ el.focus({preventScroll:true}); (el.closest(".doc")||el).scrollIntoView({block:"center", behavior:"smooth"}); }
-    return;
-  }
-  all.hidden=true;
-  const now=new Date(), pad2=n=>String(n).padStart(2, "0"), d=v("dob");
-  const data=bg ? {role:($('input[name="role"]:checked')||{}).value||"driver", name:v("name"), phone:v("phone"), email:v("email"), address:v("address"), city:v("city"), state:v("state"), zip:v("zip"),
-    dob:d ? d.slice(5, 7)+"/"+d.slice(8, 10)+"/"+d.slice(0, 4) : "", ssn:v("ssn"), dl:v("dl").toUpperCase(), dlState:v("dlState"), date:pad2(now.getMonth()+1)+"/"+pad2(now.getDate())+"/"+now.getFullYear()} : {};
-  /* (1.56) the CDL's expiry and class, read from its photo */
-  if(CDLX.cdlExp || CDLX.cdlCls || CDLX.cdlNum || CDLX.cdlSt) Object.assign(data, {cdlExp:CDLX.cdlExp||"", cdlCls:CDLX.cdlCls||"", cdlNum:CDLX.cdlNum||"", cdlSt:CDLX.cdlSt||""});
-  if(MEDX.medExp) data.medExp=MEDX.medExp;
-  const btn=$("#send"); btn.disabled=true; btn.textContent="Sending…";
-  try{
-    if(DEMO){ await new Promise(r=>setTimeout(r, 600)); return done(); }
-    const b=FB.writeBatch(db), files=[];
-    Object.keys(PH).forEach(id=>{ const p=PH[id], parts=[]; for(let i=0; i<p.b64.length; i+=900000) parts.push(p.b64.slice(i, i+900000));
-      parts.forEach((d, n)=>b.set(FB.doc(db, "users", LK.uid, "intake", T, "parts", slug(p.k)+"-"+p.i+"-"+n), {k:p.k, i:p.i, n:n, d:d}));
-      files.push({k:p.k, i:p.i, c:parts.length, name:p.name}); });
-    b.set(FB.doc(db, "users", LK.uid, "intake", T), {at:Date.now(), data:data, sig:bg ? JSON.stringify(SIG) : "", files:files});
-    await b.commit();
-    done();
-  }catch(e){
-    btn.disabled=false; btn.textContent="Send to "+(LK.company||"the company");
-    let msg="It didn’t go through. Check your signal and tap Send again.";
-    /* (1.57) refused: why, from the link as it is now (a newer one sent, past its days); still good, it may have gone through already */
-    if(/permission/i.test(String(e && (e.code || e.message)))){ let l=null; try{ l=await linkRead(); }catch(err){}
-      msg=linkWhy(l) || "This couldn’t be sent through this link. It may have gone through already: ask "+(LK.company||"the company")+" if they got it, or for a new link."; }
-    all.textContent=msg; all.hidden=false;
-  }
-}
-/* sent: (1.52.1) SolidWave's in the owner's words, what happens next ("Center that green box and make the text bigger. The green box should
-   now say: ..."); another company's says it will be in touch */
-function done(){
-  $("#h1").textContent="Thank you"+(LK.first ? ", "+LK.first : "")+"!";
-  $("#hi").textContent="";
-  const said=LK.brand==="solidwave"
-    ? '<p><b>We’ve received all your documents.</b> Within the next 1–2 days, please check your inbox and spam folders for an email from Home Depot/First Advantage to complete your background check.</p><p>Once completed, expect a follow-up email within a few days confirming your results.</p>'
-    : '<p><b>We’ve received everything you sent.</b> '+esc(LK.company||"We")+' will be in contact with you shortly regarding the status of your hiring.</p>';
-  const m=$("#main"); m.classList.add("fin"); m.innerHTML='<div class="box ok fin-box" role="status">'+said+'</div>';
-  /* in the middle of what's left of the screen under the dark top */
-  const fit=()=>{ m.style.minHeight=Math.max(240, innerHeight-$(".hd").offsetHeight+12)+"px"; }; fit(); addEventListener("resize", fit);
-  window.scrollTo(0, 0);
-  if(LK.brand==="solidwave") goDrive(m);
-}
-/* (the owner, 2026-12-07: "Give a 10 second timer when the driver finishes his forms and reroute to the driver page of our website. Make
-   sure that timer is animated and visible") SolidWave's applicants: under the thank-you, a ring that runs down over 10 seconds with the
-   seconds counting down in the middle, then the website's driver page, always ("I dont need any of this shit down here just send them
-   no matter what": no words or buttons under the ring) */
-const DRIVE_PAGE="https://solidwavelogistics.com/drive.html", GO_SECS=10;
-function goDrive(m){
-  const box=document.createElement("div"); box.className="go";
-  box.innerHTML='<div class="go-ring" role="timer" aria-label="Seconds until the driver page opens"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="46"/><circle class="arc" cx="60" cy="60" r="46"/></svg><b class="go-n">'+GO_SECS+'</b></div>'
-    +'<p class="sr" role="status">Taking you to the SolidWave driver page in '+GO_SECS+' seconds.</p>';
-  m.appendChild(box);
-  const n=box.querySelector(".go-n"), t0=performance.now();
-  let left=GO_SECS, gone=false;
-  const tick=()=>{
-    if(gone) return;
-    const ms=performance.now()-t0, l=Math.max(0, GO_SECS-Math.floor(ms/1000));
-    if(l!==left){ left=l; n.textContent=l; n.classList.remove("tick"); void n.offsetWidth; n.classList.add("tick"); }
-    if(ms>=GO_SECS*1000){ gone=true; location.assign(DRIVE_PAGE); return; }
-    setTimeout(tick, 100);
-  };
-  setTimeout(tick, 100);
 }
 start();
 </script>
