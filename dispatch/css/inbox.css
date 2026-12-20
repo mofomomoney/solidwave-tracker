@@ -1,0 +1,284 @@
+/* SolidWave Dispatch, batch 5: Inbox and group texts (screens 11–15, 55, 56, 64, 66). Its own styles, so the three places built
+   side by side never edit the same file. Sizes are the guide's logical pixels, measured from the numbered screens' SVGs
+   (a line's baseline sits half its line height plus 0.363 of the type size below its top, in Inter). */
+
+/* the group and the count in the navy subtitle ("Joplin / 7 conversations", the group a button that opens the list of groups) */
+.top .sub .ibx-sub .gpick .ga::before { content: "/"; margin: 0 3.6px; }
+
+/* ================= Screen 11: the inbox ================= */
+.ibx-search { position: relative; display: block; height: 45px; margin-top: 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ibx-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.ibx-search > .ic { position: absolute; left: 14px; top: 12px; width: 18px; height: 18px; color: var(--ink-3); pointer-events: none; }
+/* (typed at 16 underneath so a phone doesn't zoom in, drawn at the design's 14) */
+.ibx-search .in { position: absolute; left: 0; top: 0; width: 114.286%; height: 114.286%; transform: scale(0.875); transform-origin: 0 0; margin: 0; border: 0; border-radius: 0;
+  background: transparent; padding: 0 16px 0 49.14px; font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none; outline: none; }
+.ibx-search .in::placeholder { color: var(--ink-3); }
+.ibx-search .in::-webkit-search-decoration, .ibx-search .in::-webkit-search-cancel-button { -webkit-appearance: none; }
+.ibx-seg { margin-top: 14px; }
+#ibxWrap { margin-top: 15px; }
+.body > .ibx-sim { margin-top: 15px; border-radius: 12px; }
+.ibx-sim + .ibx-search { margin-top: 12px; }
+
+.ibx-list { overflow: hidden; }
+.ibx-row { position: relative; display: flex; align-items: flex-start; min-height: 62px; padding: 10.55px 16px 6px; color: inherit; }
+.ibx-row:first-child { min-height: 61px; padding-top: 9.55px; }
+.ibx-row + .ibx-row::before { content: ""; position: absolute; top: -0.5px; left: 15px; right: 16px; height: 1px; background: var(--line); }
+.ibx-row .av { width: 38px; height: 38px; margin-top: 1.45px; font-size: 12.92px; }
+.ibx-row .rt { flex: 1 1 auto; min-width: 0; margin-left: 15px; }
+.ibx-row .nm { display: block; font-size: 15px; line-height: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.ibx-row .ex { display: block; margin-top: 1.73px; font-size: 13px; line-height: 18px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ibx-row.unread .ex { color: var(--ink); font-weight: 700; }
+.ibx-row .rs { flex: none; display: flex; flex-direction: column; align-items: flex-end; margin-left: 10px; }
+.ibx-row .tm { margin-top: 2.09px; font-size: 12px; line-height: 16px; color: var(--ink-2); white-space: nowrap; }
+.ibx-row.unread .tm { color: var(--link); }
+.ibx-row .fl { display: flex; align-items: center; gap: 8px; height: 24px; margin-top: 3.36px; }
+.ibx-row .udot { width: 9.6px; height: 9.6px; border-radius: 50%; background: var(--primary); }
+.ipill { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; margin-right: 1px; border-radius: 12px; font-size: 10.8px; line-height: 1; font-weight: 700; white-space: nowrap; }
+.ipill.green { background: var(--success-tint); color: var(--success); }
+/* texting sign-ups: signed up (green), not signed up (amber), opted out (red) */
+.ipill.amber { background: var(--attention-tint); color: var(--attention); }
+.ipill.red { background: var(--critical-tint); color: var(--critical); }
+.cs.green { color: var(--success); } .cs.amber { color: var(--attention); } .cs.red { color: var(--critical); }
+.ibx-left { margin: 9px 2px 0; font-size: 12.5px; line-height: 17px; color: var(--ink-2); }
+.ibx-left .cs { font-weight: 700; }
+.ibx-left + .sec { margin-top: 20px; }
+.ibx-wl .lrow .t2.amber { color: var(--attention); font-weight: 700; }
+.ibx-wl .lrow .t2.red { color: var(--critical); font-weight: 700; }
+.ibx-pick .rsub .cs { font-weight: 700; }
+.ibx-row:focus-visible { outline-offset: -3px; border-radius: 14px; }
+
+/* an empty list, a search with no match */
+.ibx-none { padding: 24px 20px 26px; text-align: center; }
+.ibx-none h2 { font-size: 16px; line-height: 21px; font-weight: 700; }
+.ibx-none p { margin-top: 6px; font-size: 13px; line-height: 19px; color: var(--ink-2); }
+.ibx-none.flat { margin-top: 24px; }
+
+/* the practice label: it stays on screen while practice runs, in the list and inside a conversation */
+.ibx-sim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 16px 10px; background: var(--standby-tint); color: var(--standby); font-size: 12.5px; line-height: 17px; font-weight: 700; }
+.ibx-sim .pill { background: var(--surface); font-size: 11.5px; padding: 0 11px 0 8px; }
+
+/* ================= Screens 12, 13 and 64: a conversation ================= */
+/* On a phone the texts scroll in their own pane between the header and the box you type in, so the person, the truck and the
+   question stay in view; the newest text sits by the box */
+@media (max-width: 1023.98px) {
+  .ibx-thread { position: fixed; z-index: 5; left: 0; right: 0; top: var(--ibx-head, 113px); bottom: calc(var(--tabbar) + var(--safe-bottom) + var(--ibx-bar, 77px));
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 var(--gutter) 16px; }
+  .kb-open .ibx-thread { bottom: calc(var(--kb) + var(--ibx-bar, 77px)); }
+  .ibx-thread.c-compose { padding-bottom: 3px; }
+  .ibx-thread.c-rep { padding-bottom: 23.7px; }
+  .ibx-thread .ibx-pin { position: sticky; top: 0; z-index: 3; }
+}
+@media (min-width: 1024px) { .ibx-pin { position: sticky; top: var(--bar); z-index: 13; } }
+.ibx-pin { margin: 0 calc(-1 * var(--gutter)); }
+.ibx-strip { display: flex; align-items: center; min-height: 48px; padding: 0 20px 0 19px; background: var(--surface); }
+.ibx-strip .sd { flex: none; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: currentColor; }
+.ibx-strip .sl { flex: 1 1 auto; min-width: 0; padding: 6px 12px 6px 0; font-size: 13px; line-height: 18px; font-weight: 700; }
+.ibx-strip .link, .ibx-see .link, .ibx-ask .link, .ibx-m .pt .link { flex: none; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--link); white-space: nowrap; padding: 13px 8px; margin: -13px -8px; border-radius: 10px; }
+.ibx-pin .ibx-sim + .ibx-strip { box-shadow: inset 0 1px 0 var(--line); }
+
+.ibx-msgs { list-style: none; margin: 0; padding: 0; }
+.ibx-day { margin-top: 16.64px; text-align: center; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.ibx-msgs.nopin > .ibx-day:first-child { margin-top: 25.64px; }
+.ibx-msgs > li + li { margin-top: 16.5px; }
+.ibx-msgs > .ibx-day + li { margin-top: 14.86px; }
+.ibx-msgs > li + .ibx-day { margin-top: 26px; }
+.ibx-msgs > li + .ibx-sys { margin-top: 31.64px; }
+.ibx-msgs > .ibx-sys + li { margin-top: 37px; }
+.ibx-msgs > li + li.fo { margin-top: 20.64px; }
+
+/* bubbles: ours blue on the right, the driver's white on the left; the time and Auto or Manual under each */
+.ibx-m .bub { width: fit-content; max-width: min(286px, 80%); padding: 8.41px 14px 17px; border-radius: 16px; font-size: 14px; line-height: 19px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ibx-m.out .bub { margin-left: auto; margin-right: 1px; background: var(--primary); color: #FFFFFF; }
+.ibx-m.in .bub { margin-left: 1px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.ibx-m .meta { margin: 5.36px 6px 0 0; font-size: 11.4px; line-height: 15px; color: var(--ink-2); }
+.ibx-m.out .meta { text-align: right; }
+.ibx-m .meta.bad { color: var(--critical); font-weight: 700; }
+.ibx-m .meta.warn { color: var(--attention); font-weight: 700; }
+.ibx-m.in .ibx-mrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 5.36px 0 0 8px; }
+.ibx-m.in .ibx-mrow .meta { margin: 0; }
+.ibx-done { flex: none; font-size: 12.5px; line-height: 15px; font-weight: 700; color: var(--link); padding: 12px 8px; margin: -12px -2px -12px 0; border-radius: 10px; white-space: nowrap; }
+.ibx-done.busy { opacity: 0.5; pointer-events: none; }
+.ibx-m.hl .bub { outline: 3px solid rgba(31, 94, 245, 0.35); outline-offset: 2px; }
+.ibx-m.pend .bub { opacity: 0.75; }
+.ibx-m.pend.failed .bub, .ibx-m.pend.stale .bub { opacity: 1; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--critical); }
+.ibx-m.pend.stale .bub { box-shadow: inset 0 0 0 1.5px var(--attention); }
+.ibx-m .pt { display: flex; justify-content: flex-end; gap: 26px; margin: 8px 6px 0 0; }
+
+/* the app's own notes between the texts (not texts to the driver) */
+.ibx-sys { margin: 0 19px; padding: 13.92px 16px 13.08px; border-radius: 12px; text-align: center; font-size: 12.6px; line-height: 17px; font-weight: 700; }
+.ibx-sys.green { background: var(--success-tint); color: var(--success); }
+.ibx-sys.gray { background: var(--neutral-tint); color: var(--ink-2); }
+
+/* a picture that came with a text (opens the original) */
+.ibx-file { display: flex; align-items: center; width: min(264px, 82%); min-height: 83px; padding: 0 12.5px 0 11px; text-align: left; color: inherit; border-radius: 15px; }
+.ibx-file.out { margin-left: auto; }
+.ibx-file + .ibx-file, .ibx-m .bub + .ibx-file { margin-top: 8px; }
+.ibx-file .itile { flex: none; width: 42px; height: 42px; border-radius: 12.18px; display: grid; place-items: center; }
+.ibx-file .itile .ic { width: 23px; height: 23px; }
+.ibx-file .tx { flex: 1 1 auto; min-width: 0; margin-left: 11px; position: relative; top: -0.62px; }
+.ibx-file .t1 { display: block; font-size: 14.5px; line-height: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.ibx-file .t2 { display: block; margin-top: 3.3px; font-size: 12.3px; line-height: 17px; color: var(--ink-2); }
+.ibx-file .go { flex: none; width: 15px; height: 15px; margin-left: 8px; color: var(--ink-2); }
+
+/* the way to the driver's own view, at the end of the texts */
+.ibx-see { margin-top: 8px; text-align: center; font-size: 13px; line-height: 18px; }
+/* the unanswered question, repeated by the box when later texts pushed it up */
+.ibx-ask { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 11px 18px 12px 15px; }
+.ibx-ask .ak { flex: 1 1 auto; min-width: 0; }
+.ibx-ask .k { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.ibx-ask .q { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; font-weight: 700; overflow-wrap: anywhere; }
+.ibx-late { margin-top: 6.64px; }
+
+/* Pause automatic replies: what stops and what keeps going */
+.ibx-pause { display: flex; align-items: center; min-height: 43px; margin-top: 5.64px; padding: 8.5px 15px 9px 15.5px; border-radius: 12px; background: var(--blue-tint); }
+.ibx-pause .pi { flex: none; width: 17px; height: 17px; margin-right: 9.5px; color: var(--link); }
+.ibx-pause .pi .ic { width: 16.8px; height: 16.8px; }
+.ibx-pause .tx { flex: 1 1 auto; min-width: 0; padding-right: 12px; }
+.ibx-pause .t1 { font-size: 13px; line-height: 17px; font-weight: 700; color: var(--link); }
+.ibx-pause .t2 { margin-top: 1px; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.ibx-pause .switch-hit { margin: -10px -10px -10px 0; }
+.ibx-pause .switch[aria-busy="true"] { opacity: 0.6; }
+
+/* the composer: the driver it goes to is fixed while typing; a failed text stays in place with Retry */
+.actionbar:has(.ibx-compose) { padding-bottom: 19px; }
+.ibx-compose { display: block; width: 100%; min-height: 53px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); text-align: left; color: inherit; }
+.ibx-compose:focus-within { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.ibx-compose .cr, .ibx-compose.off { display: flex; align-items: flex-end; }
+.ibx-compose .plus { flex: none; width: 44px; height: 51px; margin-left: 2px; display: grid; place-items: center; color: var(--ink-2); border-radius: 12px; }
+.ibx-compose .plus .ic { width: 20px; height: 20px; }
+.ibx-compose .fw { position: relative; flex: 1 1 auto; min-width: 0; height: 19px; margin: 16.41px 8px 15.59px 0; }
+.ibx-compose .fw.nopl { margin-left: 15px; }
+.ibx-compose textarea { position: absolute; left: 0; top: 0; width: 114.286%; height: 21.714px; transform: scale(0.875); transform-origin: 0 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+  resize: none; background: transparent; font-size: 16px; line-height: 21.714px; color: var(--ink); outline: none; overflow-y: auto; }
+.ibx-compose textarea::placeholder { color: var(--ink-3); }
+.ibx-compose .send { flex: none; width: 36px; height: 36px; margin: 0 9.5px 7px 0; border-radius: 50%; background: var(--primary); color: #FFFFFF; display: grid; place-items: center; position: relative; }
+.ibx-compose .send::before { content: ""; position: absolute; inset: -5px; }
+.ibx-compose .send .ic { width: 19px; height: 19px; stroke-width: 1.9; }
+.ibx-compose .send.busy { color: transparent; pointer-events: none; }
+.ibx-compose .send.busy::after { content: ""; position: absolute; left: 9px; top: 9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid; border-color: #FFF #FFF rgba(255,255,255,.3) rgba(255,255,255,.3); animation: spin 0.8s linear infinite; }
+/* while texting isn't live the box says so in place, and a tap says what can be done instead */
+.ibx-compose.off { cursor: pointer; }
+.ibx-compose.off .ph { flex: 1 1 auto; min-width: 0; margin: 0 8px 15.59px 0; font-size: 14px; line-height: 19px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ibx-compose.off .plus { color: #A9B6C8; }
+.ibx-compose.off.amber .ph { color: var(--attention); font-weight: 700; }
+.ibx-compose.off.red .ph { color: var(--critical); font-weight: 700; }
+.ibx-compose.off .send { background: #E1E7EF; color: var(--ink-2); }
+.ibx-compose .chip { display: flex; align-items: center; gap: 10px; margin: 8px 9px 0; padding: 6px 8px; border-radius: 10px; background: var(--canvas); font-size: 12.5px; }
+.ibx-compose .chip img { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; }
+.ibx-compose .chip .cn { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ibx-compose .chip .link { font-weight: 700; color: var(--link); padding: 10px 6px; margin: -10px -4px; }
+
+/* Screen 13: what came by text, as a draft; unknowns stand out */
+.c-rep .sec { margin-top: 14px; }
+.ibx-figs { margin-top: 13.31px; }
+.ibx-figs .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 19.78px; text-align: center; }
+.ibx-figs .v { font-size: 24px; line-height: 29px; font-weight: 700; white-space: nowrap; }
+.ibx-figs .l { margin-top: 2.29px; font-size: 12.2px; line-height: 17px; color: var(--ink-2); }
+.ibx-figs .unknown .v { font-size: 15px; color: var(--attention); }
+.ibx-figs .unknown .l { color: var(--attention); font-weight: 700; }
+.ibx-figs .ap { margin: 9.93px 17px 0; padding: 10.64px 0 10.36px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--attention); }
+.ibx-xs { margin-top: 41.28px; font-size: 13px; line-height: 18px; }
+
+/* the review sheet: the driver's words and picture beside the values */
+.ibx-rev h3 { margin: 18px 2px 8px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--ink-2); }
+.ibx-rev h3:first-child { margin-top: 0; }
+.ibx-rev .qt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--canvas); }
+.ibx-rev .qt + .qt { margin-top: 8px; }
+.ibx-rev .qw { font-size: 14px; line-height: 19px; overflow-wrap: anywhere; }
+.ibx-rev .qm { flex: none; font-size: 12px; color: var(--ink-2); }
+.ibx-rev .ibx-file { width: 100%; }
+.ibx-rev .fvs .fv { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 0 16px; font-size: 14px; }
+.ibx-rev .fvs .fv + .fv::before { content: ""; position: absolute; top: -0.5px; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.ibx-rev .fvs .fn { font-weight: 700; }
+.ibx-rev .fvs .unknown .fn { color: var(--attention); }
+.ibx-pic { margin: 0; }
+.ibx-pic img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--canvas); }
+
+/* ================= Screens 55, 56 and 66: the driver's own phone, read only ================= */
+/* a framed copy of the driver's texting app: their texts only, no dispatch details and nothing to type or send */
+.ibx-phone { display: flex; flex-direction: column; margin: 16px 0 0; border: 1px solid var(--line); border-radius: 22px; background: #FFFFFF; overflow: hidden; }
+@media (max-width: 1023.98px) {
+  .ibx-phone { position: fixed; z-index: 5; left: var(--gutter); right: var(--gutter); top: calc(var(--ibx-head, 113px) + 16px); bottom: calc(var(--tabbar) + var(--safe-bottom) + 16px); margin: 0; }
+  .ibx-phone .ph-msgs { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+}
+.ibx-phone > .ibx-sim { flex: none; }
+.ibx-phone .ph-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 10px 16px 11px; background: #F6F7FB; border-bottom: 1px solid var(--line); }
+.ibx-phone .ph-logo { width: 52px; height: 52px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; overflow: hidden; }
+.ibx-phone .ph-wave { width: 41.6px; height: 16.9px; margin: 1px 1px 0 0; }
+.ibx-phone .ph-in { color: #FFFFFF; font-size: 17px; font-weight: 700; }
+.ibx-phone .ph-name { margin-top: 10px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--ink); text-align: center; }
+.ibx-phone .ph-num { margin-top: 1px; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.ibx-phone .ph-msgs { list-style: none; margin: 0; padding: 2px 15px 20px; }
+.ibx-phone .ph-t { margin-top: 22px; text-align: center; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.ibx-phone .ph-m { width: fit-content; max-width: min(288px, 88%); margin-top: 14px; padding: 9.87px 17px 15px; border-radius: 20px; font-size: 15.5px; line-height: 21px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ibx-phone .ph-m.them { background: #EEF0F4; color: var(--ink); }
+.ibx-phone .ph-m.me { margin-left: auto; background: #138455; color: #FFFFFF; }
+.ibx-phone .ph-t + li { margin-top: 20.4px; }
+.ibx-phone .ph-f { display: flex; align-items: center; width: min(229px, 78%); min-height: 87px; margin-top: 16px; padding: 0 14px 0 13.5px; border-radius: 15px; background: #EDF2F8; }
+.ibx-phone .ph-f.me { margin-left: auto; }
+.ibx-phone .ph-f .itile { flex: none; width: 37px; height: 37px; border-radius: 10.72px; display: grid; place-items: center; }
+.ibx-phone .ph-f .itile .ic { width: 20px; height: 20px; }
+.ibx-phone .ph-f .tx { min-width: 0; margin-left: 9.5px; }
+.ibx-phone .ph-f .t1 { display: block; font-size: 14px; line-height: 19px; font-weight: 700; overflow-wrap: anywhere; }
+.ibx-phone .ph-f .t2 { display: block; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+.ibx-phone .ph-none { flex: 1 1 auto; padding: 26px 18px 30px; text-align: center; font-size: 13px; color: var(--ink-2); }
+.ibx-phone .ph-foot { flex: none; padding: 9px 16px 10px; border-top: 1px solid var(--line); background: #F6F7FB; text-align: center; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+
+/* ================= Screen 14: a group text ================= */
+.ibx-f1 { margin-top: 24.96px; }
+.body .fld.ibx-f2 { margin-top: 14.96px; }
+.ibx-f2 + .fnote { margin-top: 8px; }
+.ibx-f2 + .sec, .ibx-f2 + .fnote + .sec { margin-top: 25.69px; }
+.ibx-who { display: flex; align-items: center; min-height: 74px; padding: 8px 16px 8px 13.5px; }
+.ibx-who.none { padding-left: 16px; }
+.ibx-stack { flex: none; display: flex; margin-right: 10.5px; }
+.ibx-stack .av { width: 37px; height: 37px; font-size: 12.58px; }
+.ibx-stack .av + .av { margin-left: -5px; }
+.ibx-who .tx { min-width: 0; position: relative; top: 0.68px; }
+.ibx-who .tx > .t1 { display: block; font-size: 14px; line-height: 19px; font-weight: 700; overflow-wrap: anywhere; }
+.ibx-who .tx > .t2 { display: block; margin-top: 2.55px; font-size: 12.5px; line-height: 17px; color: var(--ink-2); }
+/* (a face's color class is t0–t6, so a row's own .t1 text rule must not reach it) */
+.rrow > .av { font-size: 11.56px; line-height: 1; font-weight: 700; overflow-wrap: normal; }
+.lrow > .av.a36 { font-size: 12.24px; }
+.sec + .ibx-who { margin-top: 10.31px; }
+.ibx-who + .sec { margin-top: 22.69px; }
+.ibx-body { display: block; margin-top: 13.31px; padding: 12.91px 16px 29.09px; }
+.ibx-body .bw { display: block; position: relative; height: 60px; }
+.ibx-body textarea { position: absolute; left: 0; top: 0; width: 114.286%; height: 68.57px; transform: scale(0.875); transform-origin: 0 0; margin: 0; padding: 0; border: 0; resize: none;
+  background: transparent; font-size: 16px; line-height: 22.857px; color: var(--ink); outline: none; overflow: hidden; }
+.ibx-body textarea::placeholder { color: var(--ink-3); }
+.ibx-body:focus-within { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.ibx-close { display: flex; align-items: flex-start; gap: 14px; margin-top: 23.73px; padding: 0 4px; }
+.ibx-close .tx { flex: 1 1 auto; min-width: 0; }
+.ibx-close .t1 { font-size: 14.5px; line-height: 20px; font-weight: 700; }
+.ibx-close .t2 { margin-top: 6.55px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.ibx-close .switch-hit { margin: -10.73px -10px -10px; }
+.ibx-close > .link { font-size: 13px; font-weight: 700; color: var(--link); padding: 13px 8px; margin: -11px -8px; }
+/* the reason a send can't go, right above the button it explains */
+.actionbar .ibx-why { margin: 0 4px 10px; text-align: center; font-size: 12.5px; line-height: 17px; color: var(--ink-2); }
+.main:has(.actionbar .ibx-why) > .page.has-action { padding-bottom: calc(var(--tabbar) + var(--safe-bottom) + 15px + 50px + 12px + 24px + 44px); }
+.ibx-wl .lrow .t2.warn { color: var(--critical); font-weight: 700; }
+.ibx-tp .tn { display: block; }
+.ibx-tp .rsub { max-width: 270px; }
+.radios .rrow.ibx-tp:has(.rsub) { min-height: 64px; padding-top: 9px; padding-bottom: 9px; }
+
+/* ================= Screen 15: closing a store for a day ================= */
+.ibx-cstrip { margin-top: 19px; }
+.strip .big.red { color: var(--critical); }
+.ibx-cstrip + .sec { margin-top: 23.69px; }
+.ibx-wc { margin-top: 13.31px; }
+.ibx-wc .lrow { min-height: 70px; }
+.ibx-wc .lrow:first-child { min-height: 69px; }
+.ibx-wc .lrow .txt { padding: 5px 0 5px; }
+.ibx-wc .lrow .state { position: relative; top: -0.3px; }
+.av.a36 { width: 36px; height: 36px; font-size: 12.24px; }
+.ibx-reo { margin-top: 24px; }
+.ibx-priv { margin-top: 33.78px; font-size: 13px; }
+
+/* sheets: one driver to text, the recipients, a message to start from */
+.ibx-pick .rrow { justify-content: flex-start; gap: 12px; min-height: 60px; text-align: left; }
+.ibx-pick .pk { flex: 1 1 auto; min-width: 0; }
+.ibx-pick .pn { display: block; font-size: 14.5px; line-height: 19px; overflow-wrap: anywhere; }
+.ibx-pick .rsub { margin-top: 1px; }
+.ibx-pick .go { width: 15px; height: 15px; color: var(--ink-3); }
+.ibx-wl .lrow { gap: 11px; }

@@ -1,0 +1,193 @@
+/* SolidWave Dispatch, batch 6: Schedule (screens 16–20). Its own styles, so the three places built side by side never edit the same file.
+   Sizes are the guide's logical pixels, measured from screens 16–20. Layouts flow and wrap; nothing is placed at fixed coordinates. */
+
+/* the state of the week beside "Weekly rotation": a draft in blue, published in green, the tracker's plan in gray */
+.sec .ver.published { color: var(--success); }
+.sec .ver.tracker { color: var(--ink-2); }
+.sec .ver.partly { color: var(--attention); }
+
+/* ---------- Screen 16: one row a person, one column a working day ---------- */
+.card.wk { padding: 0 9px 0 12px; }
+.wk .wr { display: grid; grid-template-columns: minmax(68px, 1fr) repeat(var(--n, 6), minmax(0, 42.5px)); align-items: center; min-height: 45.5px; position: relative; }
+.wk .wr.wh { min-height: 45px; }
+.wk .wr:last-child { min-height: 45px; }
+.wk .wr + .wr::before { content: ""; position: absolute; top: -0.4px; left: -2px; right: 0; height: 0.8px; background: var(--line); }
+.wk .wn { min-width: 0; padding-right: 6px; font-size: 12.2px; line-height: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; top: -0.43px; }
+.wk .wh .wn { font-size: 12px; color: var(--ink-2); top: -0.6px; padding-left: 2px; }
+.wk .wr.wopen .wn { color: var(--critical); }
+.wk .wx { min-width: 0; }
+/* a day: its letter over its date; the chosen day in blue */
+.wk .wd { display: flex; flex-direction: column; align-items: center; width: 100%; height: 45px; padding-top: 7.4px; color: var(--ink); border-radius: 8px; }
+.wk .wd .l { font-size: 10.6px; line-height: 14px; font-weight: 700; color: var(--ink-2); }
+.wk .wd .n { font-size: 12px; line-height: 19px; font-weight: 700; }
+.wk .wd.on .l, .wk .wd.on .n { color: var(--link); }
+/* a cell: the whole column and row height is the tap target; the tinted box inside is what's drawn (a button centers it) */
+.wk .wc { display: block; width: 100%; height: 45.5px; padding: 0 3px; color: inherit; }
+.wk a.wc { display: flex; flex-direction: column; justify-content: center; }
+.wk .wr:last-child .wc { height: 45px; }
+.wk .wc:focus-visible { outline-offset: -2px; }
+.wp { position: relative; display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 7px; font-size: 11.2px; line-height: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: clip; padding-top: 0.15px; }
+.wp .ic { width: 14px; height: 14px; }
+.wp.t { background: var(--blue-tint); color: var(--link); }
+.wp.sb { background: var(--standby-tint); color: var(--standby); }
+.wp.off { background: transparent; color: var(--ink-3); font-weight: 400; box-shadow: inset 0 0 0 1px var(--line); }
+.wp.aw { background: var(--attention-tint); color: var(--attention); }
+.wp.x { background: var(--critical-tint); color: var(--critical); }
+.wp.none { background: transparent; }
+/* a time-off request still pending (amber), or a change since it was published (blue) */
+.wp .dot { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; }
+.wp .dot.pd { background: #E08A1E; }
+.wp .dot.ch { background: var(--primary); }
+
+/* the legend, the list option on a narrow phone, and the week's total */
+.lgd { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 8px; margin-top: 16.14px; padding-left: 4px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--ink-2); }
+.lgd .li { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+.lgd .li:first-child { width: 134px; }
+.lgd .ld { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; position: relative; top: -0.36px; }
+.lgd .li + .li .ld { margin-right: 7px; }
+.lgd .ld.t { background: var(--link); }
+.lgd .ld.sb { background: var(--standby); }
+.lgd .li .ld.pd, .lgd .li .ld.ch { width: 6px; height: 6px; margin: 0 6px 0 0; }
+.lgd .li + .li + .li { margin-left: -4px; }
+.lgd .ld.pd { background: #E08A1E; }
+.lgd .ld.ch { background: var(--primary); }
+.lgd .lt { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: -14px; margin-bottom: -14px; margin-right: -8px; padding: 0 8px; font-size: 12.5px; font-weight: 700; color: var(--link); white-space: nowrap; border-radius: 10px; }
+.lgd .lt .ic { width: 15px; height: 15px; }
+.lgd.above { margin: 14px 0 2px; }
+.tot { margin-top: 26.64px; text-align: center; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.tot .bad { color: var(--critical); font-weight: 700; }
+
+/* the week as a list, one card a day (for a phone too narrow for the cells) */
+.dl + .dl { margin-top: 12px; }
+.dl .dlh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; padding: 13px 15px 9px; text-align: left; color: inherit; }
+.dl .dlh .dn { font-size: 14px; line-height: 19px; font-weight: 700; }
+.dl .dlh.on .dn { color: var(--link); }
+.dl .dlh .ds { font-size: 12.2px; line-height: 17px; color: var(--ink-2); white-space: nowrap; }
+.dl .dlr { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 15px; text-align: left; color: inherit; }
+.dl .dlr::before { content: ""; position: absolute; top: -0.5px; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.dl .dlr .nm { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.dl .dlr .wp { flex: none; min-width: 46px; padding: 0 8px; }
+
+/* ---------- Screens 17, 18 and 19: a person with their store, time and truck ---------- */
+.av.a36 { width: 36px; height: 36px; font-size: 12.24px; }
+.av.open { background: var(--critical-tint); color: var(--critical); }
+.av.ph { background: var(--blue-tint); color: var(--link); }
+.av.ph .ic { width: 16px; height: 16px; }
+.arow { position: relative; display: flex; align-items: center; width: 100%; min-height: 62px; padding: 0 10px 0 14px; text-align: left; color: inherit; }
+.arow:first-child, .arow:last-child { min-height: 61.5px; }
+.arow + .arow::before { content: ""; position: absolute; top: -0.5px; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.arow .av { margin-right: 11px; }
+.arow .tx { flex: 1 1 auto; min-width: 0; padding: 7.46px 0 6px; }
+/* (the text classes are scoped to the text: an avatar's own color class is also called t1–t6) */
+.arow .tx > .t1 { display: block; font-size: 14.5px; line-height: 20px; font-weight: 700; overflow-wrap: break-word; }
+.arow .tx > .t1.bad { color: var(--critical); }
+.arow .tx > .t2 { display: block; margin-top: 0.77px; font-size: 12.4px; line-height: 18px; color: var(--ink-2); overflow-wrap: break-word; }
+.arow .tx > .t3 { display: block; margin-top: 2px; font-size: 12.2px; line-height: 17px; font-weight: 700; overflow-wrap: break-word; }
+.st3.green { color: var(--success); } .st3.violet { color: var(--standby); } .st3.red { color: var(--critical); }
+.st3.amber { color: var(--attention); } .st3.blue { color: var(--link); } .st3.slate { color: var(--ink-2); }
+.arow .tm { flex: none; margin-left: 10px; font-size: 12.5px; line-height: 17px; font-weight: 700; color: var(--ink-2); white-space: nowrap; position: relative; top: -0.94px; }
+.arow .rt { flex: none; margin-left: 10px; font-size: 12.5px; line-height: 17px; font-weight: 700; color: var(--ink-2); white-space: nowrap; position: relative; top: -0.82px; }
+.arow .rt.violet { color: var(--standby); } .arow .rt.amber { color: var(--attention); } .arow .rt.green { color: var(--success); } .arow .rt.red { color: var(--critical); }
+.arow .go { flex: none; width: 16px; height: 16px; margin-left: 10px; color: var(--ink-3); }
+.arow.r74, .arow.r74:first-child, .arow.r74:last-child { min-height: 73px; }
+.arow.ph .tx > .t1 { color: var(--link); }
+a.arow, button.arow { cursor: pointer; }
+
+/* Screen 17: the day's shared standby, side by side */
+.card.sbp { display: grid; grid-template-columns: minmax(0, 159fr) minmax(0, 173fr); row-gap: 8px; padding: 22px 12px; }
+.sbp .sbm:nth-child(even) { gap: 7px; }
+.sbp .sbm { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 36px; color: inherit; }
+.sbp .sbm .nm { min-width: 0; font-size: 13.3px; line-height: 18px; font-weight: 700; overflow-wrap: break-word; position: relative; top: 0.17px; }
+.sbp .none { grid-column: 1 / -1; font-size: 13px; line-height: 19px; color: var(--ink-2); }
+.offl { margin-top: 14px; text-align: left; padding: 0 3px; }
+.simtag { display: flex; margin-top: 16px; }
+
+/* Screen 18: the two people, paired by the swap mark, before and after */
+.card.pair { position: relative; }
+.pair .arow, .pair .arow:first-child, .pair .arow:last-child { min-height: 0; }
+.pair.now .arow:first-child { padding-top: 13.77px; padding-bottom: 16.5px; }
+.pair.now .arow:last-child { padding-top: 17.27px; padding-bottom: 14px; }
+.pair.now .arow + .arow::before { display: none; }
+.pair.now .av { position: relative; top: -0.5px; }
+.pair .pdiv { position: relative; height: 0; }
+.pair .pdiv::before { content: ""; position: absolute; top: -0.5px; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.pair .sw { position: absolute; left: 50%; top: -17px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--blue-tint); color: var(--link); display: grid; place-items: center; z-index: 1; }
+.pair .sw .ic { width: 18px; height: 18px; }
+.pair.after .arow, .pair.after .arow:first-child, .pair.after .arow:last-child { min-height: 68.5px; }
+.pair .arow .rt { margin-right: 4px; }
+.notice.tall { min-height: 92px; padding-right: 20px; }
+.notice.tall.go-r { padding-right: 24px; }
+/* (tabular numbers widen Inter's hyphen; these lines have "time-off" and no figures to line up) */
+.pn { font-variant-numeric: normal; }
+.notice.slim { min-height: 0; }
+
+/* Screen 19: a warning with an arrow, and the coverage on one scale */
+.notice.go-r { position: relative; padding-right: 24px; }
+.notice.go-r > .go { position: absolute; right: 13px; top: 14px; }
+.card.cov { padding: 33.5px 16px 16.86px 14px; }
+.cov .cols { display: grid; grid-template-columns: repeat(var(--n, 6), 36px); justify-content: space-between; }
+.cov .col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.cov .cstk { display: flex; flex-direction: column-reverse; gap: 3px; width: 36px; height: var(--h, 88px); }
+.cov .cstk span { flex: none; height: var(--u, 10px); border-radius: 3px; background: var(--line); }
+.cov .cstk span.r { background: #6798FC; }
+.cov .cstk span.b { background: #9674DD; }
+.cov .cstk.prop { gap: 0; border-radius: 3px; overflow: hidden; }
+.cov .cstk.prop span { border-radius: 0; height: auto; }
+.cov .dlab { margin-top: 16.69px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.cov .dlab.short { color: var(--attention); }
+.lg2 { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 14px; margin-top: 12.14px; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+.card .emptyrow { padding: 18px 16px; font-size: 13px; line-height: 19px; color: var(--ink-2); }
+
+/* a time-off request, and the sheets that add or decide one */
+.sform .fld + .fld { margin-top: 14px; }
+.sform .fgrid { margin-top: 14px; }
+.sform .fgrid > .fld + .fld { margin-top: 0; }
+.sform .fgrid + .fld { margin-top: 14px; }
+.shrows .lrow { min-height: 56px; }
+.shnote { margin: 12px 7px 0; font-size: 12.5px; line-height: 18px; color: var(--ink-2); }
+.shnote.warn { color: var(--attention); font-weight: 700; }
+.sh .sha .btn-row { flex: 1 1 100%; }
+
+/* the replacement choices: a person with a round choice */
+.card.cands .crow { position: relative; display: flex; align-items: center; min-height: 58px; padding: 0 16px 0 14px; cursor: pointer; }
+.cands .crow + .crow::before { content: ""; position: absolute; top: -0.5px; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.cands .crow .av { margin-right: 11px; }
+.cands .crow .tx { flex: 1 1 auto; min-width: 0; padding: 9px 0; }
+.cands .crow .tx > .t1 { display: block; font-size: 14.2px; line-height: 19px; font-weight: 700; overflow-wrap: break-word; }
+.cands .crow .tx > .t2 { display: block; margin-top: 1px; font-size: 12.2px; line-height: 17px; color: var(--ink-2); overflow-wrap: break-word; }
+.cands .crow .tx > .t2.warn { color: var(--attention); font-weight: 700; }
+.cands .crow .radio { flex: none; width: 20px; height: 20px; margin-left: 10px; border-radius: 50%; border: 2px solid #BDCADE; background: var(--surface); }
+.cands .crow.on { background: var(--blue-sel); }
+.cands .crow.on .radio { border: 0; background: radial-gradient(circle, #FFFFFF 0 4px, var(--primary) 4.5px); }
+.cands .crow .ckin:focus-visible ~ .radio { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cands .crow.dis { cursor: default; }
+.cands .crow.dis .tx > .t1 { color: var(--ink-3); }
+.cands .crow.dis .radio { background: var(--canvas); }
+.cands .crow:first-child { border-radius: 15px 15px 0 0; }
+.cands .crow:last-child { border-radius: 0 0 15px 15px; }
+.cands .crow:only-child { border-radius: 15px; }
+
+/* ---------- Screen 20: each person's shifts in equal units, routes then standby ---------- */
+.card.dist { padding: 3.5px 17px 15.5px 15px; }
+.dist .drow { display: grid; grid-template-columns: minmax(0, 1fr) var(--bw, 158px) 48px; align-items: center; min-height: 27px; }
+.dist .dnm { min-width: 0; padding-right: 8px; font-size: 12.3px; line-height: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dist .bars { display: flex; gap: 4px; }
+.dist .bars span { flex: none; width: var(--u, 23px); height: 11px; border-radius: 3px; }
+.dist .bars .r { background: var(--primary); }
+.dist .bars .b { background: #A18AE2; }
+.dist .split { justify-self: end; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.strip .big.red { color: var(--critical); }
+.helper.dlg { margin-top: 9.14px; font-size: 12px; }
+.lrow.l655 { min-height: 66px; padding-bottom: 1px; }
+.lrow.l655 .state { margin-right: -0.8px; }
+
+/* a problem in a notice that opens where it's fixed */
+.notice .blink { display: block; margin-top: 2px; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* the week picker: the chosen week tinted, the chosen day filled, today marked */
+.cd.wkon { color: var(--link); }
+.cd.wkon::before { background: var(--blue-tint); }
+.cd.now::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+
+/* the loading and empty pages keep the place's frame */
+.schempty { padding-top: 32px; }

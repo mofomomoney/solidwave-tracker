@@ -1,0 +1,252 @@
+/* SolidWave Dispatch, batch 3: Morning. Its own styles, so the three places built side by side never edit the same file.
+   Sizes are the guide's logical pixels, measured from screens 01–10, 54 and 65. Everything flows: rows grow with their words. */
+
+/* ---------- shared bits ---------- */
+/* words use Inter's ordinary figures and hyphen, as the guide draws them; times, counts and amounts that line up or tick keep
+   even-width figures (CORE.md: tabular figures for money, times and counts) */
+.app:has(.mp) { font-variant-numeric: normal; }
+.mp .mrow .mt, .mp .mstrip .big, .mp .tlr .tt, .mp .mcnt, .mprac .mp-clk, .mp .mn3 b, .mp .lrow .state.amt, #sheet .lrow .state.amt { font-variant-numeric: tabular-nums; }
+/* the board's group picker: one space each side of the dot and the caret just after, as screens 01, 05 and 08 draw it */
+.app:has(.mstrip) .top .sub .gpick { gap: 0; }
+.app:has(.mstrip) .top .sub .gpick .ga::before { margin: 0 3.49px; }
+.app:has(.mstrip) .top .sub .gpick .gc { width: 13px; height: 13px; margin-left: 8.27px; stroke-width: 1.9; }
+.av.a36 { width: 36px; height: 36px; font-size: 12.24px; }
+.av.a40 { width: 40px; height: 40px; font-size: 13.6px; }
+.av.a42 { width: 42px; height: 42px; font-size: 14.28px; }
+.av.a46 { width: 46px; height: 46px; font-size: 15.64px; }
+.av.a48 { width: 48px; height: 48px; font-size: 16.32px; }
+.av.none { background: var(--neutral-tint); color: var(--ink-2); }
+.pill.gray .dot, .pill.slate .dot { background: currentColor; }
+.lrow .state.violet { color: var(--standby); }
+.lrow .state.red { color: var(--critical); }
+.lrow .state.amt { color: var(--ink-2); }
+.lrow .state.blue { color: var(--link); }
+.radios .rrow.dis { opacity: 0.55; cursor: default; }
+.lrow.r67 { min-height: 67px; }
+.lrow.r69 { min-height: 69px; }
+.lrow.r71 { min-height: 70px; }
+/* (two rows in one card: the guide draws each row's middle a point toward the card's middle) */
+.m2rows > .lrow:first-child:not(:last-child) { padding-bottom: 1px; }
+.m2rows > .lrow:last-child:not(:first-child) { padding-top: 1px; }
+.m2rows > .lrow.r71:first-child:not(:last-child) { padding-bottom: 1px; }
+.helper.warn { color: var(--standby); }
+.fnote.mshp { margin: 0 7px; font-size: 13.5px; line-height: 20px; }
+.fnote.mhow { margin: 14px 7px 8px; font-weight: 700; color: var(--ink); }
+
+/* the timeline (SW.tlRow) at each screen's own row height: the first row starts at the card's edge, the last ends at it */
+.tl.t63 .tlr { min-height: 63px; } .tl.t63 .tlr:last-child { min-height: 61px; padding-bottom: 0; } .tl.t63 .tlr:not(:last-child)::after { top: 30.5px; }
+.tl.t69 .tlr { min-height: 69px; } .tl.t69 .tlr:last-child { min-height: 67px; padding-bottom: 0; } .tl.t69 .tlr:not(:last-child)::after { top: 33.5px; }
+.tl.t70 .tlr { min-height: 70px; } .tl.t70 .tlr:last-child { min-height: 68px; padding-bottom: 0; } .tl.t70 .tlr:not(:last-child)::after { top: 34px; }
+.tl.t74 .tlr { min-height: 74px; } .tl.t74 .tlr:last-child { min-height: 72px; padding-bottom: 0; } .tl.t74 .tlr:not(:last-child)::after { top: 36px; }
+button.tlr { width: 100%; text-align: left; }
+.tlmore { display: block; width: 100%; min-height: 44px; padding: 0 16px; font-size: 13px; font-weight: 700; color: var(--link); text-align: left; border-bottom: 1px solid var(--line); }
+
+/* ---------- Screens 01, 05 and 08: the board ---------- */
+/* the navy summary under the top (Covered, Checked in, Backups free), then the light page with its rounded edge */
+.mstrip { margin: 0 calc(-1 * var(--gutter)); background: var(--navy); color: #FFFFFF; }
+.mstrip .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8.69px 4.5px 0; }
+.mstrip .cell { position: relative; min-width: 0; text-align: center; }
+.mstrip .cell + .cell::before { content: ""; position: absolute; left: 0; top: 2.31px; width: 1px; height: 45px; background: var(--navy-line); }
+.mstrip .big { font-size: 27px; line-height: 33px; font-weight: 700; white-space: nowrap; }
+.mstrip .lb { margin-top: 2.38px; padding: 0 4px; font-size: 12.2px; line-height: 17px; color: var(--on-navy); }
+.mstrip::after { content: ""; display: block; height: 15px; margin-top: 10.93px; background: var(--canvas); border-radius: 15px 15px 0 0; }
+.mgap { margin-top: 1px; }
+
+/* the priority alert: the first problem, in its color, opening its truck */
+.malert { display: flex; align-items: flex-start; gap: 10px; min-height: 74px; padding: 10.55px 12px 10px; border-radius: 14px; color: var(--ink); background: var(--neutral-tint); }
+.malert .mic { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-top: 1.45px; border-radius: 50%; background: var(--neutral); color: #FFFFFF; }
+.malert .mic .ic { width: 16px; height: 16px; stroke-width: 2.2; transform: translateY(-1px); }
+.malert .mtx { flex: 1 1 auto; min-width: 0; padding-right: 8px; }
+.malert .m1 { display: block; font-size: 15px; line-height: 20px; font-weight: 700; overflow-wrap: break-word; }
+.malert .m2 { display: block; margin-top: 5.41px; font-size: 12.5px; line-height: 17px; overflow-wrap: break-word; }
+.malert .go { flex: none; width: 18px; height: 18px; margin-top: 17.45px; }
+.malert.red { background: var(--critical-tint); } .malert.red .mic { background: var(--critical); } .malert.red .m1, .malert.red .go { color: var(--critical); }
+.malert.amber { background: var(--attention-tint); } .malert.amber .mic { background: var(--attention); } .malert.amber .m1, .malert.amber .go { color: var(--attention); }
+.malert.green { background: var(--success-tint); } .malert.green .mic { background: var(--success); } .malert.green .m1, .malert.green .go { color: var(--success); }
+.malert.violet { background: var(--standby-tint); } .malert.violet .mic { background: var(--standby); } .malert.violet .m1 { color: var(--standby); }
+.malert.gray .m1 { color: var(--ink); } .malert.gray .go { color: var(--ink-3); }
+
+/* the store list: time, store, driver · truck, the state, a chevron; problems first, then start time */
+.mlist { position: relative; background: var(--surface); border-radius: 15px; box-shadow: inset 0 0 0 1px var(--line); }
+.mrow { position: relative; display: grid; grid-template-columns: 61px minmax(0, 1fr) auto 14px; align-items: start; min-height: 64.4px; padding: 0 8px 0 14px; color: inherit; }
+.mrow + .mrow::before { content: ""; position: absolute; top: -0.5px; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.mrow.edge::after { content: ""; position: absolute; left: 0; top: 13px; width: 4px; height: 39px; border-radius: 2px; background: var(--attention); }
+.mrow.edge.red::after { background: var(--critical); }
+.mrow:first-child { border-radius: 15px 15px 0 0; } .mrow:last-child { border-radius: 0 0 15px 15px; }
+.mrow:active { background: var(--blue-sel); }
+.mrow .mt { padding-top: 15.41px; }
+.mrow .mh { display: block; font-size: 14px; line-height: 17px; font-weight: 700; white-space: nowrap; }
+.mrow .mh.need { color: var(--attention); }
+.mrow .ma { display: block; margin-top: 3.27px; font-size: 10.5px; line-height: 13px; font-weight: 700; color: var(--ink-3); }
+.mrow .ms { min-width: 0; padding: 12.73px 8px 12px 0; }
+.mrow .mn { display: block; font-size: 14.5px; line-height: 18px; font-weight: 700; overflow-wrap: break-word; }
+.mrow .md { display: block; margin-top: 2.23px; font-size: 12.5px; line-height: 17px; color: var(--ink-2); overflow-wrap: break-word; }
+.mrow .pill { margin: 20px 8px 0 0; padding: 0 9px 0 8px; font-size: 11.5px; }
+.mrow .go { width: 14px; height: 14px; margin-top: 25px; color: var(--ink-3); }
+.helper.mfree { margin-top: 15.96px; }
+.seg.mseg { margin-top: 12px; }
+/* the board's one action sits a little higher, as the guide draws it */
+.actionbar:has(.mact) { padding-bottom: 22px; }
+.main:has(.actionbar .mact) .page.has-action { padding-bottom: calc(var(--tabbar) + var(--safe-bottom) + 22px + 50px + 12px + 24px); }
+
+/* ---------- Screen 02: one truck ---------- */
+.card.mtruck { margin-top: 17px; }
+.mtruck .mth { display: flex; align-items: flex-start; min-height: 73px; padding: 14px 15px 0 14px; }
+.mtruck .mti { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12.76px; background: var(--blue-tint); color: var(--link); }
+.mtruck .mti .ic { width: 24.2px; height: 24.2px; }
+.mtruck .mtx { flex: 1 1 auto; min-width: 0; margin-left: 13px; }
+.mtruck .mth .mtx { padding-top: 0.82px; }
+.mtruck .m1 { display: block; font-size: 17px; line-height: 22px; font-weight: 700; overflow-wrap: break-word; }
+.mtruck .m2 { display: block; margin-top: 1.46px; font-size: 13px; line-height: 18px; color: var(--ink-2); overflow-wrap: break-word; }
+.mtruck .mth .pill { margin: 5px 0 0 10px; padding: 0 9.5px 0 8px; font-size: 11.5px; }
+.mtruck .mtp { position: relative; display: flex; align-items: flex-start; min-height: 84px; padding: 22px 14px 12px 15px; }
+.mtruck .mtp::before { content: ""; position: absolute; top: 0; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.mtruck .mtp .mtx { margin-top: -0.45px; }
+.mtruck .mtp .m1 { font-size: 15px; line-height: 20px; }
+.mtruck .mtp .m2 { margin-top: 2.73px; font-size: 13px; line-height: 18px; }
+.mtruck .m2.red { color: var(--critical); } .mtruck .m2.green { color: var(--success); } .mtruck .m2.violet { color: var(--standby); } .mtruck .m2.blue { color: var(--link); }
+.mchat { flex: none; padding: 11.5px; margin: -3px 0 0 4px; color: var(--link); border-radius: 12px; }
+.mchat .ic { width: 21px; height: 21px; }
+.mnote { margin-top: 16.4px; }
+.mnote .notice { min-height: 70px; }
+.notice.blue .ic { color: var(--link); }
+.card.mfail { padding: 18px 16px 16px; }
+.card.mfail .m1, .card.mnone .m1 { font-size: 14px; line-height: 19px; font-weight: 700; color: var(--ink); }
+.card.mfail p + p, .card.mnone .m1 + p { margin-top: 4px; font-size: 13px; line-height: 19px; color: var(--ink-2); }
+.card.mfail .btn { margin-top: 14px; width: auto; padding: 0 24px; }
+
+/* ---------- Screen 06: no reply ---------- */
+.card.mperson { display: flex; align-items: flex-start; min-height: 106px; margin-top: 17px; padding: 28px 15px 20px; }
+.mperson .mtx { flex: 1 1 auto; min-width: 0; margin: -3.04px 0 0 12px; }
+.mperson .m1 { display: block; font-size: 18px; line-height: 23px; font-weight: 700; overflow-wrap: break-word; }
+.mperson .m2 { display: block; margin-top: 4.32px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.mperson .pill { margin: -4px 0 0 10px; padding: 0 9.5px 0 8px; font-size: 11.5px; }
+.notice.mcall { margin-top: 21px; min-height: 99px; color: var(--ink); }
+.notice.mcall .n1, .notice.mcall .n2 { display: block; }
+.helper.mnxt { margin-top: 20.28px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--ink); }
+
+/* ---------- Screen 65: a text that didn't go through ---------- */
+.mn10 { margin-top: 19px; }
+.mn10 .notice { min-height: 92px; }
+.card.mperson.sm { align-items: center; min-height: 74px; margin-top: 18px; padding: 0 10px 0 14px; }
+.mperson.sm .mtx { margin: 0 0 0 11px; }
+.mperson.sm .m1 { font-size: 14.5px; line-height: 23px; }
+.mperson.sm .m2 { margin-top: -0.4px; font-size: 12.4px; line-height: 16.5px; }
+.mperson.sm .go { flex: none; width: 16px; height: 16px; margin-left: 8px; color: var(--ink-3); }
+.helper.mbold { margin-top: 38.41px; font-size: 12.9px; line-height: 17px; font-weight: 700; }
+
+/* ---------- Screen 03: choose a backup ---------- */
+.sec .mlab { font-size: 13px; line-height: 18px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.mcands { margin-top: 12.31px; }
+.mcand { display: block; width: 100%; min-height: 140px; padding: 16px 0 0; text-align: left; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; }
+.mcand + .mcand { margin-top: 14px; }
+.mcand.on { background: var(--blue-sel); border-color: var(--primary); box-shadow: 0 0 0 0.8px var(--primary); }
+.mcand .mch { display: flex; align-items: flex-start; min-height: 60px; padding: 0 20px 0 16px; }
+.mcand .mtx { flex: 1 1 auto; min-width: 0; margin: 1.69px 0 0 10px; }
+.mcand .m1 { display: block; font-size: 16px; line-height: 21px; font-weight: 700; overflow-wrap: break-word; }
+.mcand .m2 { display: block; margin-top: 2.27px; font-size: 12.5px; line-height: 17px; font-weight: 700; color: var(--ink-2); }
+.mcand .m2.blue { color: var(--link); }
+.mcand .m2.warn { color: var(--attention); }
+.mcand .radio { flex: none; width: 22px; height: 22px; margin: 8px 0 0 10px; border-radius: 50%; border: 2px solid #D1DBE9; background: var(--surface); }
+.mcand.on .radio { border: 0; background: radial-gradient(circle, #FFFFFF 0 4px, var(--primary) 4.5px); }
+.mcand .mcf { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 62px; padding: 0 13px 0 16px; }
+.mcand .mcf::before { content: ""; position: absolute; top: 0; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.mcand .mcf .ic { width: 17px; height: 17px; color: var(--ink-2); margin-left: 0.5px; }
+.mcand .mv { flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 19px; font-weight: 700; }
+.mcand .mcf .pill { font-size: 11px; padding: 0 9px; }
+.card.mprev { margin-top: 9.31px; min-height: 122px; padding: 13.64px 18px 18px 16px; }
+.mprev .mfrom { display: block; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--link); }
+.mprev .mbody { display: block; margin-top: 5.77px; font-size: 14px; line-height: 21px; overflow-wrap: break-word; }
+.mprev .medited { display: block; margin-top: 8px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--standby); }
+.helper.moth { margin-top: 18.85px; font-size: 12.8px; }
+
+/* ---------- Screen 04: waiting for a reply ---------- */
+.card.mwait { display: flex; flex-direction: column; align-items: center; min-height: 286px; margin-top: 17px; padding: 23px 16px 23px; text-align: center; }
+.mring { position: relative; width: 134px; height: 134px; flex: none; }
+.mring svg { display: block; width: 134px; height: 134px; }
+.mring .rt, .mring .rp { fill: none; stroke-width: 7; }
+.mring .rt { stroke: #E4EBF6; }
+.mring .rp { stroke: var(--primary); stroke-linecap: round; }
+.mring .mcnt { position: absolute; left: 0; right: 0; top: 55.46px; font-size: 18px; line-height: 22px; font-weight: 700; }
+.mw1 { margin-top: 11.23px; font-size: 20px; line-height: 25px; font-weight: 700; overflow-wrap: break-word; }
+.mw2 { margin-top: 8.05px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.mwait .pill { margin-top: 17.72px; padding: 0 9.5px 0 8px; font-size: 11.5px; }
+.helper.m04h { margin-top: 26.28px; font-size: 13px; line-height: 18px; }
+
+/* ---------- Screen 54: the second offer ---------- */
+.mn54 { margin-top: 17px; }
+.mn54 .notice { min-height: 91px; }
+.card.mc54 { margin-top: 11.31px; }
+.mc54 .mnh { display: flex; align-items: flex-start; min-height: 82px; padding: 18px 15px 0 16px; }
+.mc54 .mtx { flex: 1 1 auto; min-width: 0; margin: 1.82px 0 0 14px; }
+.mc54 .m1 { display: block; font-size: 17px; line-height: 22px; font-weight: 700; overflow-wrap: break-word; }
+.mc54 .m2 { display: block; margin-top: 5.46px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.mc54 .pill { margin: 6px 0 0 10px; padding: 0 9.5px 0 8px; font-size: 11.5px; }
+.mc54 .mn3 { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 18.78px 2px 18px 0; text-align: center; }
+.mc54 .mn3::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--line); }
+.mc54 .mn3 span { display: block; min-width: 0; font-size: 12.2px; line-height: 17px; color: var(--ink-2); }
+.mc54 .mn3 b { display: block; margin-bottom: 2.29px; font-size: 24px; line-height: 29px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.bubble.out.mbub { max-width: 305px; min-height: 88px; margin-top: 13.31px; margin-right: 1px; }
+.bmeta.bad { color: var(--critical); font-weight: 700; }
+.helper.m54 { margin-top: 33.92px; font-size: 13px; line-height: 18px; }
+
+/* ---------- Screen 07: no backup available ---------- */
+.card.mopen { margin-top: 16px; }
+.mopen .mth { display: flex; align-items: flex-start; min-height: 74px; padding: 15px 15px 0; }
+.mopen .mwarn { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12.18px; background: var(--critical-tint); color: var(--critical); }
+.mopen .mwarn .ic { width: 23.1px; height: 23.1px; }
+.mopen .mtx { flex: 1 1 auto; min-width: 0; margin: 1.82px 0 0 13px; }
+.mopen .m1 { display: block; font-size: 17px; line-height: 22px; font-weight: 700; color: var(--critical); overflow-wrap: break-word; }
+.mopen .m2 { display: block; margin-top: 2.46px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.mopen .mow { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 48px; padding: 15.41px 18px 10px 15px; }
+.mopen .mow::before { content: ""; position: absolute; top: 0; left: 15px; right: 15px; height: 1px; background: var(--line); }
+.mopen .mow .n { min-width: 0; font-size: 14px; line-height: 19px; font-weight: 700; overflow-wrap: break-word; }
+.mopen .mow .o { flex: none; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--attention); text-align: right; }
+.helper.m07h { margin-top: 16.36px; }
+.m2rows .lrow .state + .go { margin-left: -1px; }
+
+/* ---------- Screen 09: release standby ---------- */
+.card.mrel { display: flex; flex-direction: column; align-items: center; min-height: 186px; margin-top: 19px; padding: 23px 16px 18px; text-align: center; }
+.mrel .mbig { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--success-tint); color: var(--success); }
+.mrel .mbig.amber { background: var(--attention-tint); color: var(--attention); }
+.mrel .mbig .ic { width: 29px; height: 29px; stroke-width: 2.4; }
+.mrel .mr1 { margin-top: 10.37px; font-size: 21px; line-height: 26px; font-weight: 700; }
+.mrel .mr2 { font-size: 13px; line-height: 21px; color: var(--ink-2); }
+.mrel .mr1 + .mr2 { margin-top: 8.41px; }
+.card.mtext { min-height: 95px; padding: 12.41px 18px 17px 16px; font-size: 14px; line-height: 21px; overflow-wrap: break-word; }
+.card.mtext.m10 { min-height: 114px; padding-top: 15.91px; line-height: 22px; }
+.card.mtext.mlead { min-height: 0; padding: 14px 16px; }
+.helper.mwhy { margin-top: 14px; font-size: 12.8px; color: var(--ink-2); }
+
+/* ---------- the practice strip: on every Morning page while a practice morning runs, above the bottom places ---------- */
+.mprac { position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar) + var(--safe-bottom)); z-index: 16; display: flex; align-items: center; gap: 6px; min-height: 46px;
+  padding: 0 10px 0 12px; background: var(--standby-tint); border-top: 1px solid #DCD2F6; }
+.mprac .mp-lab { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; color: var(--ink); border-radius: 10px; }
+.mprac .mp-lab .pill { flex: none; }
+.mprac .mp-clk { font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; }
+.mprac .mp-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--standby); }
+.mprac .mp-ic .ic { width: 20px; height: 20px; }
+.mprac .mp-next { flex: none; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 10px; background: var(--standby); color: #FFFFFF; font-size: 13px; font-weight: 700; }
+.mprac .mp-next .ic { width: 15px; height: 15px; }
+.app:has(.mprac) .actionbar { bottom: calc(var(--tabbar) + var(--safe-bottom) + 46px); }
+.app:has(.mprac) .page { padding-bottom: calc(var(--tabbar) + var(--safe-bottom) + 46px + 24px); }
+.app:has(.mprac) .page.has-action { padding-bottom: calc(var(--tabbar) + var(--safe-bottom) + 46px + 15px + 50px + 12px + 24px); }
+body:has(.mprac) .toast { bottom: calc(var(--tabbar) + var(--safe-bottom) + 46px + 12px); }
+body:has(.mprac):has(.actionbar) .toast { bottom: calc(var(--tabbar) + var(--safe-bottom) + 46px + 89px); }
+.kb-open .mprac { display: none; }
+
+/* ---------- sheets ---------- */
+.mrelief .mmini { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 12px; color: var(--link); }
+.mrelief .mmini .ic { width: 19px; height: 19px; }
+.mrelief .mmini.word { padding: 0 10px; font-size: 13px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--line-2); height: 36px; }
+#sheet .tbox textarea { min-height: 105px; }
+
+/* a computer shows the same one column for now (the wide Morning, screen 46, comes later) */
+@media (min-width: 1024px) {
+  .mstrip { margin: 16px 0 0; border-radius: 15px; }
+  .mstrip::after { display: none; }
+  .mstrip .cells { padding-bottom: 14px; }
+  .mgap { margin-top: 16px; }
+  .mprac { left: var(--rail); bottom: 0; }
+  .app:has(.mprac) .actionbar { bottom: 46px; }
+}
