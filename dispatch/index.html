@@ -2,52 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- (Dec 21, 2026) The owner moved the texts back into SolidWave Tracker. This address, and a home-screen icon made from it, opens the
+     tracker. Put online with: node tools/publish.js --retire (app/ comes back with: node tools/publish.js) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://project-tractor.firebaseapp.com; object-src 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0A1A33">
-<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Dispatch">
-<meta name="referrer" content="no-referrer">
-<title>SolidWave Dispatch</title>
+<title>SolidWave Tracker</title>
 <link rel="icon" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="css/app.css?v=ac883e0354">
-<link rel="stylesheet" href="css/morning.css?v=cbbf6503dd">
-<link rel="stylesheet" href="css/inbox.css?v=7681e66882">
-<link rel="stylesheet" href="css/schedule.css?v=e874413f2d">
-<link rel="stylesheet" href="css/review.css?v=c127b1f409">
-<link rel="stylesheet" href="css/people.css?v=1d3a435f39">
-<link rel="stylesheet" href="css/kit.css?v=2d521018b9">
-<link rel="stylesheet" href="css/more.css?v=c88f2dede5">
+<meta http-equiv="refresh" content="0; url=../">
+<style>
+  html, body { margin: 0; background: #0A1A33; color: #FFFFFF; font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  main { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 24px; max-width: 420px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 700; }
+  a { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px; background: #1F5EF5; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; }
+</style>
 </head>
 <body>
-<div id="app"></div>
-<div id="live" class="sr-only" aria-live="polite"></div>
-<script src="vendor/firebase.js?v=539d9c1279"></script>
-<script src="js/core.js?v=7be0f53d04"></script>
-<script src="js/model.js?v=e4da179eb6"></script>
-<script src="js/tmodel.js?v=932718e6d0"></script>
-<script src="js/day.js?v=c6c43af0c2"></script>
-<script src="js/data.js?v=e110fc7a5f"></script>
-<script src="js/texting.js?v=e9d584370d"></script>
-<script src="js/actions.js?v=63dff29923"></script>
-<script src="js/shell.js?v=f4650d0b6b"></script>
-<script src="js/kit.js?v=a0be7e3bba"></script>
-<script src="js/pages-base.js?v=03418e266c"></script>
-<script src="js/groups.js?v=2fe92e9b5c"></script>
-<script src="js/templates.js?v=5af4f51f0c"></script>
-<script src="js/dates.js?v=f8e24308f4"></script>
-<script src="js/practice.js?v=274320e759"></script>
-<script src="js/morning.js?v=c34920cd2e"></script>
-<script src="js/inbox.js?v=ddaae372d8"></script>
-<script src="js/schedule.js?v=b6fd92d7cc"></script>
-<script src="js/drivers.js?v=b3fff95ce3"></script>
-<script src="js/review.js?v=dae288663e"></script>
-<script src="js/people.js?v=1c56d2c3ce"></script>
-<script src="js/more.js?v=ca842192fb"></script>
-<script src="js/endday.js?v=958ee75ff2"></script>
-<script src="js/main.js?v=e9ef42d7a1"></script>
+<main><h1>Everything is in the Tracker now</h1><a href="../">Open the Tracker</a></main>
+<script>location.replace("../");</script>
 </body>
 </html>
