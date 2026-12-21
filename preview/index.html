@@ -4179,6 +4179,11 @@ button.wk-r:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
   .wk-nm em{min-height:18px;padding:0 5px;font-size:10.5px}
   .wk-pf{padding:10px 12px 12px;font-size:13px}
 }
+/* a very narrow phone: Today's card and Week's figures a size smaller, the ring smaller, so each day's bar stays wide enough to tap */
+@media (max-width:360px){
+  .dtp-mo{padding:0 8px} .dtp-pv{font-size:26px} .dtp-mr{gap:4px} .dtp-mr span{font-size:13px} .dtp-mr b{font-size:15px}
+  .wk-k{padding:2px 5px} .wk-kv b{font-size:14px} .wk-chb{grid-template-columns:92px minmax(0,1fr);gap:8px} .wk-rv b{font-size:16px} .wk-rv small{font-size:11px} .wk-plot{gap:0}
+}
 /* ---------- (1.46) Financials › Overview as the owner's approved mockup (2026-12-06): the cash in a navy band, its buttons beside it;
    a white sheet under it with what needs attention, receivables and operating profit side by side (a dotted amber line under a figure
    that still includes estimated deductions, and how much in amber), and the 14-day cash outlook: the lowest projected balance, then
@@ -5348,6 +5353,7 @@ html .tx-i > svg.i{color:inherit}
 .o7 a,.o7f a{text-decoration:none}
 .o7 .dtp-bar{margin:6px 0 0}
 .o7 .dtp-back{margin:8px 0 -4px}
+.o7 .dtp-sum{margin-top:12px}
 .o7 .gs-left{margin:6px 0 0}
 .o7-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 3px 0 2px}
 .o7-sec h3{margin:0;font:700 16px/21px var(--sans);color:var(--o7-ink)}
@@ -5357,15 +5363,6 @@ a.o7-lk,button.o7-lk{display:inline-flex;align-items:center;gap:4px;padding:13px
 .o7-cnt{color:var(--o7-ink2)}
 .o7-card{margin-top:12px;background:var(--o7-card);border:1px solid var(--o7-line);border-radius:15px;overflow:hidden}
 /* three figures in one card, each over its name */
-.o7-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;background:var(--o7-card);border:1px solid var(--o7-line);border-radius:15px}
-.o7-c{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:16px 4px 19px;text-align:center;color:inherit;border-radius:15px;font:inherit}
-.o7-c + .o7-c::before{content:"";position:absolute;left:0;top:19px;height:50px;width:1px;background:var(--o7-line)}
-.o7-c b{display:block;max-width:100%;font:700 24px/29px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--o7-ink)}
-.o7-c b.sm{font-size:20px}
-.o7-c b.ok{color:var(--o7-ok)} .o7-c b.dim{color:var(--o7-ink3)}
-.o7-c > span{display:inline-flex;align-items:center;gap:2px;margin-top:2px;font:400 12.2px/17px var(--sans);color:var(--o7-ink2)}
-.o7-ci{width:12px;height:12px;stroke-width:2.4}
-button.o7-c{cursor:pointer}
 /* the approved day from Dispatch */
 .o7-ban{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:13px 14px 15px 14px;border-radius:13px;background:var(--o7-okT);color:var(--o7-ink);text-align:left}
 .o7-ban > svg.i:first-child{flex:0 0 auto;width:20px;height:20px;margin-top:0;color:var(--o7-ok)}
@@ -5379,11 +5376,6 @@ button.o7-c{cursor:pointer}
 .o7-ba{display:flex;flex-wrap:wrap;gap:0 18px;margin:4px 0 -10px}
 .o7-ba .hlink{min-height:40px;font-size:14px}
 /* lines with an amount at the right */
-.o7-ln{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:2px 17px 0 16px}
-.o7-ln + .o7-ln::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--o7-line)}
-.o7-ln span{min-width:0;font:400 13.3px/18px var(--sans);color:var(--o7-ink2)}
-.o7-ln b{flex:0 0 auto;font:700 14.2px/19px var(--sans);font-variant-numeric:tabular-nums;color:var(--o7-ink);white-space:nowrap}
-.o7-ln b.neg{color:var(--o7-bad)} .o7-ln.warn span{color:var(--o7-warn);font-weight:700}
 /* a row a thing: a tile, its name and one line, a chevron */
 .o7-row{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:61px;padding:1px 14px 0 15px;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .o7-row + .o7-row::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--o7-line)}
@@ -5406,24 +5398,11 @@ button.o7-c{cursor:pointer}
 .o7-act .btn{pointer-events:auto;display:flex;width:100%;max-width:600px;min-height:50px;margin:0 auto;justify-content:center;gap:8px;border-radius:12px;font:700 15px var(--sans);background:var(--o7-blue);border-color:var(--o7-blue);color:var(--o7-onblue)}
 .o7-act .btn svg.i{width:18px;height:18px;stroke-width:2.3}
 body:has(.o7-act) .toast{bottom:calc(146px + env(safe-area-inset-bottom))}
-/* Week: the days, each with its routes and how it stands */
-.o7-wk{margin-top:14px;align-items:center}
 .o7-wa{display:inline-flex;align-items:center;gap:6px}
 .o7-wa .hlink{min-height:40px;font-size:14px;margin-right:4px}
 .o7-ar{display:grid;place-items:center;width:40px;height:40px;margin:-10px 0;border-radius:10px;color:var(--o7-ink2);cursor:pointer}
 .o7-ar svg.i{width:19px;height:19px}
-.o7-wp{margin-top:10px}
-.o7-dr{position:relative;display:grid;grid-template-columns:minmax(92px,119px) minmax(0,1fr) auto 16px;align-items:center;column-gap:8px;width:100%;min-height:54px;padding:0 11px 0 16px;text-align:left;color:inherit;font:inherit;cursor:pointer}
-.o7-dr + .o7-dr::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--o7-line)}
-.o7-dr > b{font:700 13.7px/18px var(--sans);color:var(--o7-ink);white-space:nowrap}
-.o7-dn{min-width:0;font:400 12.5px/17px var(--sans);color:var(--o7-ink2)}
-/* a narrow phone: the date column only as wide as a date, so a day's routes stay on one line, lined up */
-@media (max-width:360px){ .o7-dr{grid-template-columns:92px minmax(0,1fr) auto 16px;column-gap:7px;padding-right:9px} }
-.o7-pl{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px 0 8px;border-radius:12px;font:700 11px var(--sans);white-space:nowrap;background:var(--o7-grayT);color:var(--o7-ink2)}
-.o7-pl::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.o7-pl.sync{background:var(--o7-okT);color:var(--o7-ok)} .o7-pl.mark,.o7-pl.prog{background:var(--o7-blueT);color:var(--o7-link)} .o7-pl.todo{background:var(--o7-warnT);color:var(--o7-warn)}
 .o7-fn{margin:24px 0 0;text-align:center;font:400 12.7px/17px var(--sans);color:var(--o7-ink2)}
-.o7-more{margin-top:26px;display:flex;flex-direction:column;gap:12px}
 /* Driver pay: the total and where it stands, a row a driver, what it adds up from */
 .o7-pd{margin-top:14px;align-items:center;flex-wrap:wrap;row-gap:4px}
 .o7-pd h3{white-space:nowrap}
@@ -5534,6 +5513,13 @@ button.o7-pr{cursor:pointer}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.88.1",
+    "date": "2026-12-21",
+    "notes": [
+      "Operations on a phone: the wheel is back on Today, with the day’s est. profit, revenue and expenses beside it, and so are Week’s figures and wheel"
+    ]
+  },
   {
     "version": "1.88.0",
     "date": "2026-12-21",
@@ -21006,9 +20992,9 @@ function vOpsToday(){
   if(!rows.length) return page('<p class="op-none">No drivers work '+(u.store && storeById(u.store) ? 'at '+esc(storeName(storeById(u.store)))+' ' : '')+'on '+esc(fmtDay(day, {weekday:"long", month:"long", day:"numeric"}))+'.</p>');
   const names=dopNames(rows), groups=new Map();
   rows.forEach(x=>{ const k=x.f.store||""; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
-  let h='<div class="'+(ph ? "dtp-sum" : "dop-kp")+'" id="dopTs">'+dopTiles(rows)+'</div>';
   /* (2026-12-18, the owner's pictures) a phone: the drivers as a table */
   if(ph) return o7Today(day, rows, groups, today);   /* (batch 7) screen 37 */
+  let h='<div class="dop-kp" id="dopTs">'+dopTiles(rows)+'</div>';
   /* (2026-12-17, the owner's picture) one store on the page, and the Store box names it: "Active Drivers (n)" where its name was */
   const one=groups.size===1 && (!!u.store || S.stores.length<2);
   [...groups.keys()].sort((a, b)=>(!a)-(!b) || cmpStores(storeById(a), storeById(b))).forEach(k=>{
@@ -21843,12 +21829,7 @@ function vOpsWeek(){
         +(early ? '<span class="wk-ivr">'+ic("calendar")+esc("Ready "+fmtDay(end, {weekday:"short", month:"short", day:"numeric"}))+'</span>'
           : '<button type="button" class="btn'+(x.rec ? "" : " primary")+' wv-ivb" data-act="ops-invoice" data-v="'+esc(x.p)+'" data-w="'+mon+'">'+(x.rec ? "Open invoice" : "Create invoice")+'</button>')+'</div>' : '')
       +(cells.length ? '<div class="wv-pays">'+cells.map(wvPayCell).join("")+'</div>' : '')+'</section>'; };
-  /* (batch 7) a phone: screen 57's numbers and days, then each company's invoice (its settlement and payroll) and the drivers */
-  if(PHONE.matches) return o7Week(mon, W, today, pk, wE, wC, C0, (invs.length ? invs.map(card).join("") : card(null, 0)),
-    '<section class="wk-dr" aria-labelledby="wkDrT"><div class="wk-drh"><h3 id="wkDrT">'+esc("Drivers ("+W.rows.length+")")+'</h3><span class="wk-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
-    +'<button type="button" class="hlink" data-act="ops-who" data-v="'+mon+'">Swap driver</button></span></div>'
-    +'<div class="wk-s">'+ic("search")+'<input id="wkq" class="inp" type="search" value="'+esc(u.wq||"")+'" placeholder="'+esc("Search "+plural(W.rows.length, "driver")+", trucks…")+'" aria-label="Find a driver or a truck" autocomplete="off"></div>'
-    +'<div id="wkTb">'+vWkTable(mon, W, today)+'</div></section>');
+  /* (Dec 21, 2026, the owner: "Bring back the previous stats and wheel") a phone has these too: 1.86 had three figures and a list of days */
   h+=(invs.length ? invs.map(card).join("") : card(null, 0));
   /* the drivers: the search stays while typing (only the table under it is drawn again) */
   h+='<section class="wk-dr" aria-labelledby="wkDrT"><div class="wk-drh"><h3 id="wkDrT">'+esc("Drivers ("+W.rows.length+")")+'</h3><span class="wk-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
@@ -22187,8 +22168,6 @@ function o7Num(n){ return n>=0 && n<=10 ? O7_NUM[n] : String(n); }
 const O7_TONE=[["#EAF1FF","#1250D3"],["#F0EBFF","#694AB4"],["#E0F6EC","#087854"],["#FFF1D7","#96500B"],["#FBE5EE","#A33A64"],["#DFF2FC","#11688B"],["#E7ECFF","#4D62A0"]];
 function o7Tone(id){ let h=5381; String(id||"").split("").forEach(c=>{ h=((h<<5)+h+c.charCodeAt(0))|0; }); return Math.abs(h)%O7_TONE.length; }
 function o7Av(id, name){ const t=O7_TONE[o7Tone(id)]; return '<span class="o7-av" style="background:'+t[0]+';color:'+t[1]+'" aria-hidden="true">'+esc(initials(name||""))+'</span>'; }
-function o7Big(v, cls){ const t=String(v).replace(/<[^>]*>/g, ""); return '<b class="'+[cls||"", t.length>7 ? "sm" : ""].filter(Boolean).join(" ")+'">'+v+'</b>'; }
-function o7Cell(v, lbl, cls, act){ return act ? '<button type="button" class="o7-c" '+act+'>'+o7Big(v, cls)+'<span>'+lbl+'</span></button>' : '<div class="o7-c">'+o7Big(v, cls)+'<span>'+lbl+'</span></div>'; }
 function o7Truck(f){ const u=String((f && f.unit)||"").trim(); return u ? "Truck "+u : "No truck yet"; }
 /* a route's miles that day: from Dispatch's approved day, else the truck's readings (the next one less that day's, as Fleet counts them) */
 function o7Miles(x){
@@ -22202,46 +22181,19 @@ function o7Pics(x){
   const d=opsDriver(x), c=d ? ckOf(d.id, x.iso) : null, P=x.rd && x.rd.dsp;
   return (P && dspStill(x.rd, P) ? +P.pics||0 : 0)+(c ? (c.file ? 1 : 0)+(c.tfile ? 1 : 0)+(c.shots||[]).length+(c.review||[]).length : 0)+(d ? ckFuels(d.id, x.iso).filter(r=>r.file).length : 0);
 }
-/* the day's revenue, line by line, the tracker's own way: a route at its day rate; by the stop, its stops at the stop rate (never less
-   than the day rate); what statements changed, apart */
-function o7RevLines(live, rev){
-  const by=new Map(), add=(k, words, n, sum)=>{ const x=by.get(k)||{words:words, n:0, sum:0}; x.n+=n; x.sum+=sum; by.set(k, x); };
-  let none=0, all=0;
-  live.forEach(x=>{
-    const n=tripsOf(x.rd); if(!n) return;
-    const rd=x.rd, f=x.f, rate=rd && rd.rr!=null && String(rd.rr)!=="" && num(rd.rr)>0 ? num(rd.rr) : f.rate, sr=rd && rd.rs!=null && String(rd.rs)!=="" && (num(rd.rs)>0 || num(rd.rr)>0) ? num(rd.rs) : f.stopRate, st=sr>0 ? dayStops(rd) : [];
-    tripPays(f, rd).forEach((p, i)=>{ all+=p;
-      if(sr>0 && st[i]!=null && st[i]*sr>rate) add("s|"+sr, sr, st[i], Math.round(st[i]*sr*100)/100);
-      else if(rate>0) add("r|"+rate, rate, 1, rate); else none++; });
-  });
-  const out=[...by.entries()].sort((a, b)=>a[0]<b[0] ? -1 : 1).map(([k, x])=>({l:plural(x.n, k[0]==="s" ? "stop" : "route")+" × "+stopText(x.words), v:x.sum}));
-  if(none) out.push({l:plural(none, "route")+" with no day rate yet", v:0, warn:true});
-  if(rev!=null && Math.abs(rev-all)>=1) out.push({l:rev>all ? "More from statements" : "Less on statements", v:Math.abs(rev-all), neg:rev<all});
-  return out;
-}
-/* the money of a day the Financials way (the day's expenses and est. profit are a tap on Revenue) */
-function o7DayMoney(day, store){
-  const M=dopMoney(day, store); if(!M) return null;
-  return {rev:M.rev, pay:Math.round(((M.C||[]).find(p=>p.k==="driver")||{v:0}).v||0), M:M};
-}
 function o7Today(day, rows, groups, today){
-  const u=OU(), live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), ran=live.filter(x=>tripsOf(x.rd)>0), M=o7DayMoney(day, u.store);
-  const fuel=live.reduce((n, x)=>n+fuelList(x.rd).reduce((a, e)=>a+num(e.a), 0), 0), routes=ran.reduce((n, x)=>n+tripsOf(x.rd), 0);
+  const u=OU(), live=rows.filter(x=>x.st!=="off" && x.st!=="pre"), ran=live.filter(x=>tripsOf(x.rd)>0), M=dopMoney(day, u.store), pay=Math.round((((M && M.C)||[]).find(p=>p.k==="driver")||{v:0}).v||0);
+  const routes=ran.reduce((n, x)=>n+tripsOf(x.rd), 0);
   const miles=ran.map(o7Miles), known=miles.filter(m=>m!=null), mi=known.reduce((a, b)=>a+b, 0), wait=miles.length-known.length;
   const stops=ran.reduce((n, x)=>n+dayStops(x.rd).slice(0, tripsOf(x.rd)).reduce((a, v)=>a+(v||0), 0), 0), pics=live.reduce((n, x)=>n+o7Pics(x), 0);
   const sb=S.money.filter(m=>m.kind==="cost" && m.type==="extra" && m.date===day && String(m.id).indexOf("dsp_sb_")===0 && num(m.amount)>0).length;
-  const used=dspUsed(), H0=dspOn(day)[0];
   let h='<div class="o7 o7-today">'+gsLine()+dopPhoneBar(day, today)+o7Banner(day);
-  h+='<div class="o7-sec"><h3>'+esc(day===today ? "Today’s routes" : longDay(day)+"’s routes")+'</h3>'
-    +(used ? '<a class="o7-lk" href="'+esc(DSP_URL+"#/morning?day="+day)+'" target="_blank" rel="noopener" aria-label="'+esc("Open Morning in Dispatch for "+fmtDay(day, {weekday:"long", month:"short", day:"numeric"}))+'">Open Morning</a>' : '')+'</div>';
-  h+='<div class="o7-strip">'+o7Cell(M ? usd(M.rev) : "–", M ? 'Revenue'+ic("chevR", "o7-ci") : "Revenue", M ? "ok" : "dim", M ? 'data-act="dop-costs" data-v="'+day+'" aria-label="'+esc("Revenue "+usd(M.rev)+": see the expenses and est. profit")+'"' : "")
-    +o7Cell(fuelAmt(fuel), "Fuel")+o7Cell(M ? usd(M.pay) : "–", "Driver pay", M ? "" : "dim")+'</div>';
-  const lines=o7RevLines(live, M ? M.rev : null);
-  h+='<div class="o7-sec"><h3>Route revenue</h3></div><div class="o7-card o7-lines">'+(lines.length ? lines.map(l=>'<div class="o7-ln'+(l.warn ? " warn" : "")+'"><span>'+esc(l.l)+'</span>'+(l.warn ? '' : '<b'+(l.neg ? ' class="neg"' : '')+'>'+esc((l.neg ? "−" : "")+usd(l.v))+'</b>')+'</div>').join("")
-    : '<div class="o7-ln"><span>'+esc(day>today ? "Nothing to count yet: the day hasn’t come" : "No routes marked yet")+'</span></div>')+'</div>';
+  /* (Dec 21, 2026, the owner, of Revenue, Fuel and Driver pay in a row: "Bring back the previous stats and wheel") the card from their Dec 18
+     picture: the drivers done of the ones scheduled in a ring, beside the day's est. profit, revenue and expenses (a tap lists them) */
+  h+='<div class="dtp-sum" id="dopTs">'+dopSum(rows)+'</div>';
   const trips=[mi||!wait ? fmtMiles(mi)+" miles" : "", wait ? (known.length ? "+ "+wait+" waiting" : "Miles waiting") : "", plural(stops, "stop"), plural(pics, "attachment")].filter(Boolean).join(" · ");
   h+='<div class="o7-card o7-rows"><button type="button" class="o7-row" data-act="o7-trips" data-v="'+day+'"><span class="o7-tile blue">'+ic("docs")+'</span><span class="o7-rt"><b>'+esc(plural(routes, "trip record"))+'</b><span>'+esc(trips)+'</span></span>'+ic("chevR", "o7-go")+'</button>'
-    +'<button type="button" class="o7-row" data-act="o7-pday" data-v="'+day+'"><span class="o7-tile vio">'+ic("driver")+'</span><span class="o7-rt"><b>Driver pay</b><span>'+esc(sb ? o7Num(sb)+" standby day"+(sb>1 ? "s" : "")+" included" : ran.length ? plural(ran.length, "driver")+" paid for routes" : "Nothing marked yet")+'</span></span>'+ic("chevR", "o7-go")+'</button></div>';
+    +'<button type="button" class="o7-row" data-act="o7-pday" data-v="'+day+'"><span class="o7-tile vio">'+ic("driver")+'</span><span class="o7-rt"><b>Driver pay</b><span>'+esc(sb ? o7Num(sb)+" standby day"+(sb>1 ? "s" : "")+" included" : ran.length ? (pay>0 ? usd(pay)+" · " : "")+plural(ran.length, "driver")+" paid for routes" : "Nothing marked yet")+'</span></span>'+ic("chevR", "o7-go")+'</button></div>';
   /* the drivers, a row each, to mark the day (as before) */
   h+='<div class="o7-mark">'+dopPhone(rows, day, groups)+'</div>';
   if(live.length) h+='<div class="o7-act"><button type="button" class="btn primary" data-act="o7-fuel" data-v="'+day+'">'+ic("plus")+'Add fuel</button></div>';
@@ -22274,31 +22226,6 @@ function o7TripsDialog(day){
       +(n ? '<span class="o7-src">'+esc(dspDayOurs(x.rd) ? "From Dispatch" : "Marked here")+'</span>' : '')+'</span><span class="o7-pa"><b>'+esc(n ? plural(s, "stop") : "–")+'</b><small class="dim">'+esc(n || f ? fuelAmt(f)+" fuel" : "")+'</small></span>'+ic("chevR", "o7-go")+'</button>'; };
   dialog({title:"Trip records", kind:"o7-trips", cls:"dps o7f o7t", noCancel:true, ok:"Close", head:dopSheetHead("Trip records", fmtDay(day, {weekday:"long", month:"short", day:"numeric"}), '<button type="button" class="dps-x" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button>'),
     body:rows.length ? '<div class="o7-card o7-list">'+rows.map(row).join("")+'</div><p class="o7-fn">Miles come from each truck’s readings: the next one less that day’s.</p>' : '<p>No drivers work this day.</p>'});
-}
-/* ---------- Week (57): its numbers, then each day: its routes and how it stands ---------- */
-function o7Week(mon, W, today, pk, wE, wC, C0, invH, drvH){
-  const u=OU(), cur=mondayOf(today), rev=Math.round(wE.rev), pay=Math.round((wC.find(p=>p.k==="driver")||{v:0}).v||0), sun=addDays(mon, 6);
-  const end=fmtDay(W.days[W.days.length-1], {day:"numeric"}), head=fmtDay(mon, {month:"short", day:"numeric"})+"–"+(mon.slice(5, 7)===W.days[W.days.length-1].slice(5, 7) ? end : fmtDay(W.days[W.days.length-1], {month:"short", day:"numeric"}));
-  let h='<div class="o7 o7-week"><div class="o7-sec o7-wk"><h3>'+esc(head)+'</h3><span class="o7-wa">'+(mon!==cur ? '<button type="button" class="hlink" data-act="ops-week" data-v="0">This week</button>' : '')
-    +'<button type="button" class="o7-ar" data-act="ops-week" data-v="-1" aria-label="Week before">'+ic("chevL")+'</button><button type="button" class="o7-ar" data-act="ops-week" data-v="1" aria-label="Next week">'+ic("chevR")+'</button></span></div>'
-    +(opsPayerPicker(mon) ? '<div class="o7-wp">'+opsPayerPicker(mon)+'</div>' : '');
-  h+='<div class="o7-strip">'+o7Cell(C0.s.routes+" / "+C0.plan, "Routes")+o7Cell(usd(rev), 'Revenue'+ic("chevR", "o7-ci"), "ok", 'data-act="wv-costs" data-v="'+mon+'" aria-label="'+esc("Revenue "+usd(rev)+": see the week’s expenses and est. profit")+'"')+o7Cell(usd(pay), "Driver pay")+'</div>';
-  h+='<div class="o7-sec"><h3>Daily records</h3>'+(dspUsed() ? '<a class="o7-lk" href="'+esc(DSP_URL+"#/schedule")+'" target="_blank" rel="noopener" aria-label="Open the schedule in Dispatch">Open schedule</a>' : '')+'</div>';
-  let left=0;
-  h+='<div class="o7-card o7-list">'+W.days.map(iso=>{
-    const xs=W.all.filter(x=>x.iso===iso), live=xs.filter(x=>x.st!=="off" && x.st!=="pre"), C=wvCount(xs, today), s=C.s;
-    const marked=live.filter(x=>x.st==="done" || x.st==="two"), fromD=marked.length && marked.every(x=>dspDayOurs(x.rd));
-    let pill, txt;
-    if(!live.length){ pill=["off", "Off"]; txt="No routes"; }
-    else if(iso>today || (iso===today && !s.routes && !s.miss)){ pill=["plan", "Planned"]; txt=plural(C.plan, "route"); left++; }
-    else if(C.todo>0){ pill=iso===today ? ["prog", "In progress"] : ["todo", "Not marked"]; txt=[plural(s.routes, "route"), s.miss ? s.miss+" missed" : "", C.todo+" not marked"].filter(Boolean).join(" · "); left++; }
-    else { pill=fromD ? ["sync", "Synced"] : ["mark", "Marked"]; txt=[plural(s.routes, "route"), s.miss ? s.miss+" missed" : ""].filter(Boolean).join(" · "); }
-    const said=fmtDay(iso, {weekday:"long", month:"short", day:"numeric"})+": "+txt+", "+pill[1]+". Open it on Today";
-    return '<button type="button" class="o7-dr'+(iso===today ? " today" : "")+'" data-act="ops-goday" data-v="'+iso+'" aria-label="'+esc(said)+'"><b>'+esc(fmtDay(iso, {weekday:"short", month:"short", day:"numeric"}))+'</b><span class="o7-dn">'+esc(txt)+'</span><span class="o7-pl '+pill[0]+'">'+esc(pill[1])+'</span>'+ic("chevR", "o7-go")+'</button>';
-  }).join("")+'</div>';
-  /* (a company without Dispatch marks its days here: "marked") */
-  if(left) h+='<p class="o7-fn">'+(dspUsed() ? "Totals include approved days only." : "Totals include marked days only.")+'</p>';
-  return h+'<div class="o7-more">'+invH+drvH+'</div></div>';
 }
 /* ---------- Driver pay (38): the payday, its total and where it stands; a row a driver (their pay period at a glance, a tap for the
    weeks, Mark paid and Extra pay); the parts it adds up from. Opened for a day: that day's pay, the same way ---------- */
