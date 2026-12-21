@@ -5165,112 +5165,12 @@ html .tx-i > svg.i{color:inherit}
 }
 /* (1.52) the applicant's window as the owner's picture: a dark band, then plain sections with thin lines; the documents still
    outstanding in a soft orange box */
-.dlg.cp-dlg{width:min(600px,100%)}
-.cp-dlg .dlg-b{padding:2px 20px 22px;gap:0}
-.cp-hd{--cp-hd:#0B1A30;background:var(--cp-hd);color:#fff;padding:10px 14px 16px 18px}
-:root[data-theme="night"] .cp-hd{--cp-hd:#050D1C}
-.cp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
-.cp-lbl{font:500 13px var(--sans);color:rgba(255,255,255,.74)}
-.cp-tools{display:flex;align-items:center;gap:2px}
-.cp-tools .pm{position:relative;display:inline-flex}
-.cp-ib{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:8px;background:none;color:#fff;cursor:pointer}
-.cp-ib svg.i{width:20px;height:20px}
-.cp-ib:focus-visible,.cp-b:focus-visible{outline:none;box-shadow:0 0 0 2px var(--cp-hd),0 0 0 4px #fff}
-.cp-who{display:flex;align-items:center;gap:12px;margin:6px 4px 14px 0}
-.cp-av{flex:0 0 auto;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#2B3B57;color:#fff;font:700 16px var(--sans);letter-spacing:.02em}
-.cp-id{flex:1 1 auto;min-width:0;display:grid;gap:2px}
-.cp-nm{margin:0;font:700 19px/1.25 var(--sans);color:#fff;overflow-wrap:anywhere}
-.cp-town{font-size:13.5px;color:rgba(255,255,255,.76)}
-.cp-pill{flex:0 0 auto;padding:3px 9px;border-radius:6px;font:600 12.5px var(--sans);white-space:nowrap}
-.cp-pill.new{background:rgba(234,88,12,.28);color:#FDBA74}
-.cp-pill.due{background:rgba(217,119,6,.28);color:#FCD34D}
-.cp-pill.on{background:rgba(61,139,255,.28);color:#C7DCFF}
-.cp-pill.ok{background:rgba(34,197,94,.24);color:#A7EBC0}
-.cp-pill.off{background:rgba(255,255,255,.14);color:rgba(255,255,255,.82)}
-.cp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-right:4px}
-.cp-b{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:max-content;min-height:44px;padding:0 8px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.11);color:#fff;font:600 15px var(--sans);text-decoration:none;white-space:nowrap;cursor:pointer}
-.cp-b svg.i{flex:0 0 auto;width:16px;height:16px}
-.cp-b.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 @media (hover:hover){ .cp-ib:hover,.cp-b:hover{background:rgba(255,255,255,.18)} .cp-b.pri:hover{background:var(--accent-strong);border-color:var(--accent-strong)} }
-.cp-loc{display:grid;gap:2px;padding:14px 0 4px}
-.cp-loc .fl{font:500 13px var(--sans);color:var(--text-muted)}
-.cp-loc .fp-btn{height:auto;min-height:40px;padding:0 2px 0 0;border:0;border-radius:6px;background:none;font:700 16px var(--sans);color:var(--text);box-shadow:none}
-.cp-loc .fp-btn .fp-ic{width:18px;height:18px}
-.cp-int{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 16px}
-.cp-int .fl{font:500 14.5px var(--sans);color:var(--text)}
-.cp-int .fp-btn{width:auto;height:34px;gap:4px;padding:0 8px 0 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font:600 13.5px var(--sans)}
-.cp-int .fp-btn .fp-ic{width:14px;height:14px}
-.cp-sec{padding:18px 0 6px;border-top:1px solid var(--border-soft)}
-.cp-sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
-.cp-sh h3{margin:0;font:700 18px var(--sans);color:var(--text)}
-.cp-cnt{font:600 14.5px var(--sans);color:var(--text-muted);white-space:nowrap}
-.cp-cnt.got{color:var(--green)}
-.cp-bar{display:flex;gap:4px;margin:0 0 14px}
-.cp-bar i{flex:1 1 0;height:5px;border-radius:3px;background:var(--surface-3)}
-.cp-bar i.on{background:var(--green)}
-.cp-out{--o:#9A4508;--o-bg:#FFF3E5;background:var(--o-bg);border-radius:10px;padding:12px 14px 6px;margin:0 0 8px}
-:root[data-theme="night"] .cp-out{--o:#F7BF8A;--o-bg:#2F2217}
-.cp-out.new{--o:var(--accent-strong);--o-bg:var(--accent-soft)}
-.cp-dlg .cp-oh{display:flex;align-items:center;gap:6px;margin:0 0 6px;font:600 13.5px var(--sans);color:var(--o)}
-.cp-oh svg.i{width:16px;height:16px}
-.cp-od{display:grid;gap:2px;padding:6px 0 4px}
-.cp-od + .cp-od{border-top:1px solid rgba(0,0,0,.08)}
-:root[data-theme="night"] .cp-od + .cp-od{border-top-color:rgba(255,255,255,.1)}
-.cp-od b{font:700 15.5px var(--sans);color:var(--text)}
-.cp-od small{font-size:13.5px;color:var(--text-muted)}
-.cp-oa{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin-top:2px}
-.cp-oar{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;margin-left:auto}
-.cp-oall{padding:2px 0 4px;border-top:1px solid rgba(0,0,0,.08)}
 /* (1.57) their form link: until when it works, and New link right beside it */
-.cp-lkr{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;padding:2px 0 4px;border-top:1px solid rgba(0,0,0,.08);font-size:13.5px;color:var(--text-muted)}
-:root[data-theme="night"] .cp-lkr{border-top-color:rgba(255,255,255,.1)}
-.cp-lkr .cp-lk[disabled]{color:var(--text-muted);cursor:default;text-decoration:none}
-.cp-dlg .cp-ow{margin:4px 0 8px;font-size:13.5px;color:var(--o)}
 .cp-lk{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--accent-strong);font:600 14px var(--sans);white-space:nowrap;cursor:pointer}
 .cp-lk svg.i{flex:0 0 auto;width:15px;height:15px}
 .cp-lk:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 @media (hover:hover){ .cp-lk:hover{text-decoration:underline;text-underline-offset:3px} }
-.cp-sh .pm,.cp-oa .pm{position:relative;display:inline-flex}
-.cp-oa .pm-menu{left:0;right:auto}
-.cp-got{list-style:none;margin:0;padding:0}
-.cp-ready{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:9px 12px;border-radius:10px;background:var(--green-soft);color:var(--green);font:600 14.5px var(--sans)}
-.cp-ready svg.i{flex:0 0 auto;width:17px;height:17px}
-.cp-got li{display:flex;align-items:center;gap:10px;min-height:62px;padding:4px 0;border-bottom:1px solid var(--border-soft)}
-.cp-ck{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;margin-left:-8px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
-.cp-ck > span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--green);color:var(--surface)}
-.cp-ck svg.i{width:13px;height:13px;stroke-width:3}
-.cp-ck:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.cp-gx{flex:1 1 auto;min-width:0;display:grid;gap:2px}
-.cp-gx > span{font:500 15px var(--sans);color:var(--text);overflow-wrap:anywhere}
-.cp-gx small{font-size:13.5px;color:var(--text-muted)}
-.cp-man{margin-top:8px}
-.cp-ct{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:12px}
-.cp-ct li{display:flex;align-items:center;gap:12px;min-height:24px;font-size:15px;color:var(--text);overflow-wrap:anywhere}
-.cp-ct li.none{color:var(--text-muted)}
-.cp-ct svg.i{flex:0 0 auto;width:17px;height:17px;color:var(--text-muted)}
-.cp-dlg .ap-dl{margin-bottom:8px}
-.cp-nb{display:grid;gap:8px;margin:0 0 16px}
-.cp-nb[hidden]{display:none}
-.cp-nba{display:flex;justify-content:flex-end;gap:8px}
-.cp-tl{list-style:none;margin:4px 0 0;padding:0}
-.cp-tl li{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:12px;padding:0 0 16px}
-.cp-tl li::before{content:"";position:absolute;left:10.5px;top:25px;bottom:3px;width:1.5px;background:var(--border)}
-.cp-tl li:last-child::before{display:none}
-.cp-tl .ti{display:grid;place-items:center;width:22px;height:22px;color:var(--text-muted)}
-.cp-tl .ti svg.i{width:18px;height:18px}
-.cp-tl .ti.in{color:var(--green)}
-.cp-tl .ti i{display:block;width:12px;height:12px;border:1.5px solid var(--text-muted);border-radius:50%}
-.cp-tl b{display:block;font:700 15px/1.35 var(--sans);color:var(--text)}
-.cp-tl p{margin:2px 0 0;font-size:14.5px;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
-.cp-tl p.nt{margin:0}
-.cp-tl time{display:block;margin-top:3px;font-size:13px;color:var(--text-muted)}
-.cp-fold details{min-width:0}
-.cp-fold summary{display:inline-flex;align-items:center;min-height:24px;list-style:none;color:var(--accent-strong);font:600 14px var(--sans);cursor:pointer}
-.cp-fold summary::-webkit-details-marker{display:none}
-.cp-fold summary:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:6px}
-.cp-fold details[open] summary{margin-bottom:12px}
-.cp-fold .cp-tl{margin:0}
-.cp-dlg .cp-none{margin:0 0 8px;font-size:14px;color:var(--text-muted)}
 /* (2026-12-19) the invite (08), the applicant's paperwork (09) and one new photo (10), as the owner's design draws them: navy at the top,
    white cards on the light page, one blue action at the bottom */
 .sw-dlg,.cp-dlg{--sw-navy:#0A1A33;--sw-bg:#F3F6FA;--sw-card:#FFFFFF;--sw-line:#DFE6F0;--sw-ink:#10213D;--sw-muted:#526681;--sw-on:#B9C9E3;--sw-blue:#1F5EF5;--sw-link:#1250D3;--sw-tint:#EAF1FF;
@@ -5354,56 +5254,168 @@ html .tx-i > svg.i{color:inherit}
 .sw-sent{margin:0 0 14px}
 .sw-when{margin:0 0 6px;font:700 13px var(--sans);color:var(--sw-muted)}
 /* What happened: the time, a line with circles, the event and one plain line */
-.sw-tl{list-style:none;margin:0;padding:17px 16px 9px 14px}
-.sw-tl li{position:relative;display:grid;grid-template-columns:44px 28px minmax(0,1fr);column-gap:12px;align-items:start;min-height:63px;padding:0 0 6px}
-.sw-tl li::before{content:"";position:absolute;left:69px;top:30px;bottom:-1px;width:2px;background:#D5E0F0}
-.sw-tl li:last-child{min-height:0}
-.sw-tl li:last-child::before{display:none}
-.sw-tl time{padding-top:5px;font:700 12px/1.25 var(--sans);color:var(--sw-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.sw-tl time span{display:block;font-weight:400}
-.sw-dot{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sw-tint);color:var(--sw-link)}
-.sw-dot .sw-ic{width:15px;height:15px;stroke-width:2.25}
 .sw-dot.ok{background:var(--sw-ok-t);color:var(--sw-ok)} .sw-dot.warn{background:var(--sw-warn-t);color:var(--sw-warn)}
-.sw-ev{display:block;min-width:0}
-.sw-ev b{display:block;font:700 14px/1.3 var(--sans);color:var(--sw-ink)}
-.sw-ev small{display:block;margin-top:3px;font-size:12.25px;line-height:1.35;color:var(--sw-muted)}
-.sw-evb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:-6px 0 0;padding:6px 0;border:0;background:none;text-align:left;cursor:pointer}
-.sw-evb > .sw-ev{flex:1 1 auto}
-.sw-evb > .sw-ic{color:var(--sw-muted);width:18px;height:18px;margin-right:-6px}
-.sw-evb:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:8px}
 /* the applicant's window: the paperwork first, on the light page, and its one next step kept in reach at the bottom */
-.cp-sec.sw-pw{margin:0 -20px;padding:16px 16px 18px;border-top:0;background:var(--sw-bg)}
-.sw-pw .sw-who{padding:19px 16px}
 /* a narrow phone: the pill goes under the name and number (the picture's row at 390), so neither breaks */
 @media (max-width:374px){.sw-who{flex-wrap:wrap;row-gap:10px}.sw-who .sw-pt{flex:1 1 calc(100% - 57px)}.sw-who .sw-pill{margin-left:57px}}
-.sw-pw .sw-ntc{margin-top:20px}
-.sw-pw .sw-sh{margin-top:31px}
 .sw-selbox + .sw-sh{margin-top:31px}
-.sw-pw .cp-none{margin:0 2px}
-.sw-next{position:sticky;bottom:-22px;z-index:2;margin:0 -20px -22px;padding:15px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--sw-card);border-top:1px solid var(--sw-line);display:grid;justify-items:center;gap:4px}
-.sw-next .sw-btn{width:100%}
-.cp-flag{min-width:40px;justify-content:center}
-.cp-flag.on{color:var(--sw-warn)}
-.cp-flag.on svg{fill:currentColor}
-.cp-gx small.flg{color:var(--sw-warn)}
 @media (max-width:760px){
   .dlg.cp-dlg,.dlg.sw-dlg{height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);border-radius:0}
-  .cp-hd{padding-top:calc(8px + env(safe-area-inset-top,0px))}
-  .cp-sec.sw-pw{margin:0 -16px}
-  .sw-next{margin:0 -16px calc(-22px - env(safe-area-inset-bottom,0px));bottom:calc(-22px - env(safe-area-inset-bottom,0px))}
   .dlg.sw-dlg,.dlg.cp-dlg{border:0}
 }
 /* the band as drawn: their name, their town at the right, then what to do */
-.cp-who{align-items:baseline;justify-content:space-between;gap:12px;margin:14px 4px 16px 0}
-.cp-nm{font-size:22.75px;line-height:28px}
-.cp-who .cp-town .nw{white-space:nowrap}
-.cp-who .cp-town{flex:0 0 auto;max-width:45%;font-weight:700;font-size:12.5px;line-height:1.3;color:var(--sw-on);text-align:right}
 
 @media (max-width:760px){
-  .cp-dlg .dlg-b{padding:2px 16px calc(22px + env(safe-area-inset-bottom))}
-  .cp-hd{padding:8px 10px 14px 16px}
-  .cp-b{font-size:14.5px;padding:0 6px}
 }
+/* (Dec 21, 2026) An applicant's page, drawn again (the owner's picture had their name behind the phone's clock; "Can we make buttons available at the top
+   depending on the last trigger that happened. Let's just redesign the whole thing", then of the mockups "Looks good run it"): solid navy on top, a card with
+   what happened last and its buttons, then boxes that fold. The check page (one photo at a time) is the same page */
+.dlg.apx{--apx-navy:#001334;position:relative;width:min(620px,100%);height:min(900px,calc(100vh - 32px));background:var(--bg)}
+.apx > form{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg)}
+.dlg.apx .dlg-b{flex:0 0 auto;overflow:visible;padding:14px 12px calc(26px + env(safe-area-inset-bottom,0px));gap:12px;background:var(--bg)}
+.apx-r1{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px 5px 4px;background:var(--apx-navy);color:#fff}
+.apx-bk{display:inline-flex;align-items:center;gap:1px;min-width:44px;min-height:44px;margin:0;padding:0 10px 0 4px;border:0;border-radius:10px;background:none;color:#fff;font:600 17px var(--sans);cursor:pointer;touch-action:manipulation}
+.apx-bk svg.i{width:26px;height:26px;stroke-width:2.6}
+.apx-mid{flex:1 1 auto;min-width:0;font:700 18px/1.25 var(--sans);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
+.apx-r1.on .apx-mid{opacity:1}
+.apx-r1 .pm{position:relative;display:inline-flex}
+.apx-dt{display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer;touch-action:manipulation}
+.apx-dt svg.i{width:26px;height:26px;stroke-width:3}
+.apx-r1 .pm-menu{min-width:250px;max-height:min(620px,72vh);overflow-y:auto;border-radius:13px;padding:6px}
+.apx-r1 .pm-i{min-height:46px;font-size:16px;color:var(--text)}
+.apx-r1 .pm-i.danger{color:var(--danger)}
+.apx-r1 .pm-i svg.i{width:18px;height:18px}
+.apx-hd{padding:0 16px 18px;background:var(--apx-navy);color:#fff}
+.apx-r2{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:9px 12px}
+.apx-nm{flex:1 1 auto;min-width:0;margin:0;padding-top:4px;font:700 27px/1.2 var(--sans);color:#fff;overflow-wrap:anywhere}
+.apx .ix-mk.nv{flex:0 0 auto;border-color:rgba(255,255,255,.36);background:none}
+.apx .ix-mk.nv button{color:#fff}
+.apx .ix-mk.nv button + button{border-left-color:rgba(255,255,255,.26)}
+.apx .ix-mk.nv .yes[aria-pressed="true"]{background:#1B8551;color:#fff}
+.apx .ix-mk.nv .maybe[aria-pressed="true"]{background:#8F5A06;color:#fff}
+.apx .ix-mk.nv .no[aria-pressed="true"]{background:#B3282D;color:#fff}
+.dlg .apx-sub{margin:4px 0 0;font:500 16px/1.4 var(--sans);color:#D6E0F2}
+.apx-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.apx-tags span{padding:5px 12px;border-radius:15px;background:#26375A;color:#fff;font:700 15px/1.3 var(--sans)}
+.apx-tags .yes{background:#D9F2E4;color:#14613A}
+.apx-tags .maybe,.apx-tags .miss{background:#FBE7C2;color:#704403}
+.apx-tags .no{background:#FBE3E3;color:#8E1A1E}
+.apx-c{flex:0 0 auto;border:2px solid var(--border-soft);border-radius:18px;background:var(--surface);color:var(--text)}
+/* what happened last, whose turn it is, and the buttons for it */
+.apx-now{padding:15px}
+.apx-now.ok{border-color:var(--green);background:var(--green-soft)}
+.dlg .apx-turn{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:14px;background:var(--surface-3);color:var(--text);font:700 15px/1.3 var(--sans)}
+.dlg .apx-turn.you{background:var(--amber-soft);color:var(--amber)}
+.dlg .ok .apx-turn.you{background:var(--surface);color:var(--green)}
+.apx-ev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 12px;align-items:center;margin:0 0 15px}
+.apx-ev > i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong)}
+.apx-ev > i svg.i{width:23px;height:23px;stroke-width:2.2}
+.apx-ev > i.am{background:var(--amber-soft);color:var(--amber)}
+.apx-ev > i.g2{background:var(--green-soft);color:var(--green)}
+.apx-ev > i.ok{background:var(--surface);color:var(--green)}
+.apx-ev > i.off{background:var(--surface-3);color:var(--text)}
+.apx-ev h3{margin:0;font:700 21px/1.25 var(--sans);color:var(--text);overflow-wrap:anywhere}
+.dlg .apx-ev p{margin:2px 0 0;font:500 16px/1.4 var(--sans);color:var(--text-dim)}
+.apx-big,.apx-sm{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-width:0;margin:0;padding:6px 10px;border-radius:14px;font:700 18px/1.2 var(--sans);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.apx-big svg.i,.apx-sm svg.i{flex:0 0 auto;width:21px;height:21px;stroke-width:2.2}
+.apx-big{min-height:53px;border:1px solid var(--accent-strong);background:var(--accent-strong);color:var(--on-accent)}
+.apx-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.apx-two.one{grid-template-columns:minmax(0,1fr)}
+.apx-sm{min-height:48px;border:1px solid var(--border);background:var(--surface);color:var(--accent-strong);font-size:16.5px}
+/* the boxes: a title, how many, and which way it's folded; folded, one line on what's in it */
+.apx-t{margin:0;font:inherit}
+.apx-tb{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:6px 13px 6px 16px;border:0;border-radius:16px;background:none;color:var(--text);font:700 19px/1.25 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.apx-tb em{padding:3px 11px;border-radius:13px;background:var(--surface-3);font:700 15px/1.3 var(--sans);white-space:nowrap}
+.apx-tb svg.i{flex:0 0 auto;width:22px;height:22px;margin-left:auto;stroke-width:2.8}
+.dlg .apx-s{margin:-7px 0 0;padding:0 16px 15px;font:600 16px/1.4 var(--sans);color:var(--text-dim);overflow-wrap:anywhere}
+.apx-d{display:flex;align-items:center;gap:10px;width:100%;min-height:53px;margin:0;padding:7px 11px 7px 16px;border:0;border-top:1px solid var(--border-soft);background:none;color:var(--text);font:600 17px/1.3 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.apx-d > span:first-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.apx-d > .st{flex:0 0 auto;max-width:48%;font:700 15.5px/1.3 var(--sans);color:var(--text-dim);text-align:right}
+.apx-d > .st.am{color:var(--amber)} .apx-d > .st.in{color:var(--green)}
+.apx-d > svg.i{flex:0 0 auto;width:20px;height:20px;stroke-width:2.6}
+.apx-c > .apx-d:last-child{border-radius:0 0 16px 16px}
+.dlg .apx-nt{margin:0;padding:11px 16px;border-top:1px solid var(--border-soft);font:500 15.5px/1.4 var(--sans);color:var(--amber)}
+.apx-in{padding:0 14px 14px}
+.apx-in > .apx-sm + .apx-sm{margin-top:9px}
+.apx-qa{margin:0;padding:0 16px 14px}
+.apx-qa div{padding:10px 0;border-top:1px solid var(--border-soft)}
+.apx-qa dt{font:500 15.5px/1.4 var(--sans);color:var(--text-dim)}
+.apx-qa dd{margin:2px 0 0;font:700 17px/1.4 var(--sans);color:var(--text);overflow-wrap:anywhere}
+.apx-dl{margin:0;padding:0}
+.apx-dl > div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px;padding:7px 16px;border-top:1px solid var(--border-soft)}
+.apx-dl dt{flex:0 0 auto;max-width:45%;font:500 16px/1.35 var(--sans);color:var(--text-dim)}
+.apx-dl dd{flex:0 1 auto;min-width:0;margin:0;font:600 16px/1.35 var(--sans);color:var(--text);text-align:right;overflow-wrap:anywhere}
+.apx-dl a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-strong);font-weight:700;text-decoration:none}
+.apx-st{position:relative;display:inline-flex;align-items:center;max-width:100%}
+.apx-st select{-webkit-appearance:none;appearance:none;max-width:100%;min-height:44px;margin:0;padding:0 25px 0 0;border:0;border-radius:8px;background:none;color:var(--accent-strong);font:700 16px var(--sans);text-align:right;text-align-last:right;text-overflow:ellipsis;cursor:pointer}
+.apx-st select option{color:var(--text);background:var(--surface)}
+.apx-st svg.i{position:absolute;right:1px;top:50%;width:18px;height:18px;margin-top:-9px;stroke-width:2.8;color:var(--accent-strong);pointer-events:none}
+/* What happened: the time, a line with circles, the event and one line on it */
+.apx-tl{list-style:none;margin:0;padding:2px 12px 12px 16px}
+.apx-tl li{position:relative;display:grid;grid-template-columns:56px 32px minmax(0,1fr);gap:0 11px;min-height:64px;padding-bottom:12px}
+.apx-tl li:last-child{min-height:0;padding-bottom:0}
+.apx-tl li:not(:last-child)::before{content:"";position:absolute;left:82px;top:32px;bottom:0;width:2px;background:var(--border)}
+.apx-tl time{padding-top:6px;font:700 15px/1.3 var(--sans);color:var(--text-dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.apx-tl time span{display:block}
+.apx-tl li > i{z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong)}
+.apx-tl li > i.am{background:var(--amber-soft);color:var(--amber)} .apx-tl li > i.g2{background:var(--green-soft);color:var(--green)}
+.apx-tl li > i svg.i{width:17px;height:17px;stroke-width:2.2}
+.apx-x{display:block;min-width:0;padding-top:4px}
+.apx-x b{display:block;font:700 17px/1.3 var(--sans);color:var(--text);overflow-wrap:anywhere}
+.apx-x small{display:block;font:500 15.5px/1.4 var(--sans);color:var(--text-dim);white-space:pre-line;overflow-wrap:anywhere}
+.apx-xb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;color:var(--text);text-align:left;cursor:pointer;touch-action:manipulation}
+.apx-xb .apx-x{flex:1 1 auto}
+.apx-xb > svg.i{flex:0 0 auto;width:20px;height:20px;stroke-width:2.6}
+.apx-er{display:block;min-height:44px;margin:-4px 0 6px;padding:0 16px;border:0;background:none;color:var(--accent-strong);font:700 16px var(--sans);cursor:pointer}
+.apx-nb{margin:0 14px 14px}
+.apx-nb[hidden]{display:none}
+.apx-nb .apx-two{margin-top:9px}
+.apx-nb textarea{font-size:17px}
+/* a small window over the page */
+.apx-ov{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(var(--shade),.5)}
+.apx-sh{width:100%;max-height:86%;overflow-y:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;background:var(--surface);color:var(--text)}
+.apx-sb{padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+.dlg .apx-sb .fld{margin-bottom:0}
+@media (prefers-reduced-motion:no-preference){ .apx-ov{animation:apxDim .2s ease} .apx-sh{animation:apxUp .3s cubic-bezier(.22,.8,.26,1)} }
+.dlg .apx-ov.bye{animation:none;pointer-events:none;background:transparent!important;transition:background .22s} .dlg .bye .apx-sh{animation:none;transform:translateY(100%);transition:transform .22s ease-in}
+@keyframes apxDim{from{background:transparent}}
+@keyframes apxUp{from{transform:translateY(60%)}to{transform:none}}
+/* the check page: one photo at a time, its two buttons kept in reach */
+.apx-pr{display:flex;gap:6px}
+.apx-pr i{flex:1 1 0;height:7px;border-radius:4px;background:var(--surface-3)}
+.apx-pr i.on{background:var(--green)} .apx-pr i.at{background:var(--accent-strong)}
+.apx-ck > form{display:flex}
+.dlg.apx-ck .dlg-b{flex:1 0 auto}
+.apx-ph{display:grid;place-items:center;width:100%;min-height:270px;margin:0;padding:10px;border:0;border-radius:16px;background:var(--surface-3);color:var(--text);font:600 17px/1.4 var(--sans);text-align:center;cursor:pointer;overflow:hidden}
+.apx-ph img{display:block;max-width:100%;max-height:min(46vh,440px);border-radius:8px;object-fit:contain}
+.apx-ph img[hidden]{display:none}
+.apx-ph svg.i{display:block;width:48px;height:48px;margin:0 auto 9px;stroke-width:1.8}
+.apx-ph span[hidden]{display:none}
+.apx-ft{position:sticky;bottom:0;z-index:6;display:flex;flex-direction:column;gap:9px;margin:auto -12px calc(-26px - env(safe-area-inset-bottom,0px));padding:13px 14px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border-soft);background:var(--surface)}
+.apx-bk:focus-visible,.apx-dt:focus-visible,.apx .ix-mk.nv button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px #fff}
+.apx-big:focus-visible,.apx-sm:focus-visible,.apx-tb:focus-visible,.apx-xb:focus-visible,.apx-er:focus-visible,.apx-dl a:focus-visible,.apx-st select:focus-visible,.apx-ph:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.apx-d:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
+@media (hover:none){ html:not(.kb) .apx{--focus-ring:0 0 0 0 transparent} html:not(.kb) .apx .apx-bk:focus-visible,html:not(.kb) .apx .apx-dt:focus-visible,html:not(.kb) .apx .ix-mk.nv button:focus-visible{box-shadow:none} }
+@media (hover:hover){ .apx-sm:hover,.apx-tb:hover,.apx-d:hover{background:var(--surface-2)} }
+/* a message at the bottom stays clear of the check page's two buttons, and the bell's list a message opens comes over the page */
+body:has(.dlg.apx) .toast{width:max-content}
+body:has(.dlg.apx-ck) .toast{bottom:calc(max(16px, 50vh - 450px) + 154px)}
+body:has(.dlg.apx) .nb-panel{z-index:125}
+/* a phone: the whole screen, its top clear of the clock. Opened from an iPhone's home screen, the phone lays its own blurred band over the top, a little below
+   the clock and tinted from the page behind: so what's behind is navy once the page is in, and the top row starts lower (.ios-app; no web page can turn that
+   band off: WebKit bugs 301994 and 313800). The page slides in from the right over the list, and back out */
+@media (max-width:760px){
+  .dlg.apx{width:100%;height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);border:0;border-radius:0;box-shadow:none;animation:none}
+  .dlg.apx.in{animation:apxIn .34s cubic-bezier(.22,.8,.26,1)}
+  .dlg.apx.out{transform:translateX(100%);transition:transform .23s ease-in}
+  .apx-r1{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  .ios-app .apx-r1{padding-top:calc(26px + env(safe-area-inset-top,0px))}
+  html.apx-on,html.apx-on body,html.apx-on .dlg-scrim{background:#001334}
+  body:has(.dlg.apx) .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  body:has(.dlg.apx-ck) .toast{bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+}
+@keyframes apxIn{from{transform:translateX(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){ .dlg.apx.in{animation:none} .dlg.apx.out{transition:none} }
 /* (batch 7, Dec 19) Operations on a phone, from the owner's pictures (screens 37 Today, 38 Driver pay, 57 Week, 58 Add fuel): the
    design guide's white cards with thin lines, three figures in one card, a row a thing, the one blue button above the bottom bar.
    The top navy bar with its tabs and the bottom bar are the tracker's own. Night look: the same parts in the night colors */
@@ -5577,6 +5589,14 @@ button.o7-pr{cursor:pointer}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.90.0",
+    "date": "2026-12-21",
+    "notes": [
+      "An applicant's page is new: the buttons at the top follow what happened last, from the first call to Move to Lead",
+      "Check their documents one photo at a time, and ask for a new photo right there"
+    ]
+  },
   {
     "version": "1.89.0",
     "date": "2026-12-21",
@@ -12331,16 +12351,13 @@ function pmItems(v){
   if(p[0]==="apc"){ const a=apById(p[1]); return a ? vApCardMenu(a) : ""; }
   if(p[0]==="nav") return (oaAny() ? pmItem("nav-go", "assistant", "sparkle", "Ops Assistant") : "")+pmItem("nav-go", "routes", "store", "Stores")+pmItem("nav-go", "docs", "docs", "Documents")
     +pmItem("nav-go", "settings", "settings", "Settings")+pmItem("tutorial", "", "cap", TUT.on ? "Stop the tutorial" : "Tutorial");
-  /* (1.52) an opened applicant's ⋯: what isn't on its band; and Send reminder's two ways (a phone with their number and email) */
-  if(p[0]==="ap"){
-    const a=apById(p[1]); if(!a) return "";
-    return pmItem("ap-edit", a.id, "edit", "Edit contact details")+(apTel(a) && matchMedia("(max-width:760px)").matches ? pmItem("ap-text", a.id, "chat", "Send a text") : "")
-      +(apLinkOpen(a) ? pmItem("ap-lkcopy", a.id, "link", "Copy their form link") : "")+(a.st ? "" : pmItem("ap-no", a.id, "xCircle", "Not hired"))
-      +pmItem("ap-del", a.id, "trash", "Delete applicant", true);
-  }
-  if(p[0]==="apask"){
-    const a=apById(p[1]); if(!a) return "";
-    return pmItem("ap-dqsms", a.id, "chat", "By text")+pmItem("ap-dqmail", a.id, "mail", "By email");
+  /* (Dec 21) an applicant's page's ⋯, and the one of a document being checked */
+  if(p[0]==="ap"){ const a=apById(p[1]); return a ? vApPageMenu(a) : ""; }
+  if(p[0]==="apk"){
+    const a=apById(p[1]), k=p.slice(2).join(":"), i=a && apDqItems().find(y=>y.k===k), x=i && apDq(a)[k]; if(!x) return "";
+    const it=(at, icon, label)=>'<button type="button" role="menuitem" class="pm-i" '+at+' data-v="'+a.id+'" data-k="'+esc(k)+'" tabindex="-1">'+ic(icon)+esc(label)+'</button>';
+    return it('data-chk="open"', "eye", "Open it full size")+(apIsOpen(a) && !apIsBgForm(i.name) ? (x.flag ? it('data-act="ap-flagoff"', "flag", "Take the flag off") : it('data-act="ap-flag"', "flag", "Flag a problem for later")) : "")
+      +it('data-act="ap-dqadd"', "upload", "Upload another one")+it('data-act="ap-dqtick"', "xCircle", "Mark it as not in");
   }
   if(p[0]==="doc"){
     const d=docById(p[1]); if(!d) return "";
@@ -17492,9 +17509,10 @@ let CALLW=null;   /* the call just made, until the app is back: {id, n, t, away}
 function apLogCall(a){ a.calls.push({t:Date.now(), res:"", note:""}); touch(a); save(); return a.calls.length; }
 function apCall(id){
   const a=apById(id); if(!a || !apTel(a)) return;
+  const pg=!!dialog.active && dialog.active.kind==="ap-ap";
   if(dialog.active){ const f=$("#dlgF"); if(dialog.active.kind==="ap-ap" && f){ const r=apSaveForm(f, a); if(typeof r==="string"){ $("#dlgErr").textContent=r; return; } } dialog.active.close(); }
   const n=apLogCall(a), t=Date.now();
-  CALLW={id:a.id, n:n, t:t, away:false};
+  CALLW={id:a.id, n:n, t:t, away:false, pg:pg};
   try{ localStorage.setItem("ptCall", JSON.stringify(CALLW)); }catch(err){}
   setTimeout(()=>{ renderTop(); if(hiringOn()) apRedraw(); }, 60);
   location.href="tel:"+apTel(a);
@@ -17505,7 +17523,7 @@ function apAskNow(){
   const w=CALLW; CALLW=null; try{ localStorage.removeItem("ptCall"); }catch(err){}
   const a=w && apById(w.id); if(!a || !a.calls[w.n-1]) return;
   if(dialog.active){ if(dialog.active.kind==="ap-call") return; dialog.active.close(); }
-  apAsk(a, w.n);
+  apAsk(a, w.n, !!w.pg);
 }
 document.addEventListener("visibilitychange", ()=>{ if(!CALLW) return; if(document.visibilityState==="hidden") CALLW.away=true; else if(CALLW.away) setTimeout(apAskNow, 300); });
 addEventListener("blur", ()=>{ if(CALLW && Date.now()-CALLW.t<120000) CALLW.away=true; });
@@ -17726,12 +17744,13 @@ function apNaSend(a, how, btn){
   a.naText=t; a.log.push({id:uid("l"), t:t, type:"text", text:"Texted to ask if they’re still interested"}); touch(a); save();
   if(how==="copy") copyText(body, "text", btn);
   else location.href="sms:"+apTel(a)+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?")+"body="+encodeURIComponent(body);
-  setTimeout(()=>{ if(hiringOn()) apRedraw(); }, 60);
+  setTimeout(()=>{ if(hiringOn()) apRedraw(); apDqRedraw(a); }, 60);
   return true;
 }
 /* the sender's first name, asked once (from a row: in a window of its own) */
 function apNaAskMe(a, how){
-  dialog({title:"Your first name for the text", ok:how==="copy" ? "Copy the text" : "Text them",
+  const pg=!!dialog.active && dialog.active.kind==="ap-ap"; if(dialog.active) dialog.active.close();
+  dialog({title:"Your first name for the text", ok:how==="copy" ? "Copy the text" : "Text them", onClose:pg ? ()=>apxBack(a.id) : null,
     body:'<p>It goes at the start: “this is <b>your name</b> with '+esc(coName()||"your company")+'.” You can change it later in Documents and messages.</p>'
       +'<label class="fld" for="na_me"><span class="fl">Your first name</span><input id="na_me" class="inp" autocomplete="given-name" maxlength="40"></label>',
     onOk:f=>{ const v=$("#na_me", f).value.trim(); if(!v){ $("#na_me", f).focus(); return "Type your first name."; } apNaMe(v); return ()=>apNaSend(a, how); }});
@@ -17819,50 +17838,9 @@ function apDqTick(a, k){
 }
 /* the list in an applicant's window: a round tick each, when it was asked for and came in, its file; asking by email or text */
 /* (1.52) a document's name said short: "Background check authorization" (what follows a comma left off), "CDL — front and back" */
-function apDocTitle(n){ const s=String(n||"").trim(), m=/^([^,]+),\s*(.+)$/.exec(s); return !m ? s : /^front and back$/i.test(m[2]) ? m[1]+" — "+m[2] : m[1]; }
+function apDocTitle(n){ const s=String(n||"").trim(); if(/^selfie\b/i.test(s)) return "Selfie"; const m=/^([^,]+),\s*(.+)$/.exec(s); return !m ? s : /^front and back$/i.test(m[2]) ? m[1]+" — "+m[2] : m[1]; }
 /* the ways to ask on this device: a text from a phone with their number, an email with their address */
 function apWays(a){ return (apTel(a) && matchMedia("(max-width:760px)").matches ? ["text"] : []).concat(String(a.email||"").trim() ? ["email"] : []); }
-/* their documents: a bar a document, filled from the left as they come in; what's outstanding in its own box (Send reminder, Upload);
-   what's received, with View (its green tick, tapped, says it isn't, with Undo) */
-function vApDocs(a){
-  const q=apDq(a), L=apDqItems(), c=apDqCount(a), day=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"});
-  const cf=apDqCfg(), noForm=!cf.form && L.some(i=>apIsBgForm(i.name)), got=L.filter(i=>q[i.k] && q[i.k].got), out=L.filter(i=>!(q[i.k] && q[i.k].got));
-  const ways=apWays(a), said=c.asked ? "Send reminder" : "Request documents";
-  const ask=!c.asked && ways.length ? '<button type="button" class="cp-lk" data-act="ap-invite" data-v="'+a.id+'">'+ic("chat")+said+'</button>' : !ways.length ? '' : ways.length===2 ? '<span class="pm"><button type="button" class="cp-lk" data-act="pm" data-v="apask:'+a.id+'" aria-haspopup="menu" aria-expanded="false">'+ic("mail")+said+'</button></span>'
-    : '<button type="button" class="cp-lk" data-act="'+(ways[0]==="text" ? "ap-dqsms" : "ap-dqmail")+'" data-v="'+a.id+'">'+ic(ways[0]==="text" ? "chat" : "mail")+said+'</button>';
-  const right=i=>'<span class="cp-oar"><button type="button" class="cp-lk" data-act="ap-dqadd" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Upload "+apDocTitle(i.name))+'">'+ic("upload")+'Upload</button></span>';
-  let s='<div class="cp-sh"><h3>Documents</h3><span class="cp-cnt'+(c.got ? ' got' : '')+'">'+esc(c.asked || c.got ? c.got+" of "+c.n+" received" : "Not requested yet")+'</span></div>'
-    +'<div class="cp-bar" aria-hidden="true">'+L.map((i, n)=>'<i'+(n<c.got ? ' class="on"' : '')+'></i>').join("")+'</div>';
-  if(out.length){
-    s+='<div class="cp-out'+(c.asked ? '' : ' new')+'"><p class="cp-oh">'+ic(c.asked ? "bang" : "info")+esc(plural(out.length, "document")+(c.asked ? " outstanding" : " to request"))+'</p>'
-      +out.map(i=>{ const x=q[i.k]||{};
-        return '<div class="cp-od"><b>'+esc(apDocTitle(i.name))+'</b><small>'+esc((apIsBgForm(i.name) ? "Signed form" : "Photo")+(x.req ? " · Requested "+day(x.req) : ""))+'</small>'
-          +'<div class="cp-oa">'+(out.length===1 ? ask : '')+right(i)+'</div></div>'; }).join("")
-      +(out.length>1 && ask ? '<div class="cp-oa cp-oall">'+ask+'</div>' : '')
-      /* (1.57) their link: until when it works (or since when it hasn't), New link beside it */
-      +(apLinksOn() && a.lk && a.lk.t ? '<div class="cp-lkr"><span>'+esc(+a.lk.exp>Date.now() ? "Form link works until "+fmtDay(isoOf(new Date(+a.lk.exp)), {weekday:"short", month:"short", day:"numeric"}) : "Form link expired "+day(+a.lk.exp))+'</span>'
-        +'<button type="button" class="cp-lk" data-act="ap-lknew" data-v="'+a.id+'">'+ic("refresh")+'New link</button></div>' : '')
-      +(noForm ? '<p class="cp-ow">'+esc("The background form isn’t linked yet, so their link only asks for photos. Add the form’s link in Manage document requirements.")+'</p>' : '')
-      +'</div>';
-  }
-  /* (1.58) every one in, still in Recruitment: check them, then Move to Lead */
-  if(!out.length && got.length && apIsOpen(a)) s+='<p class="cp-ready">'+ic("checkCircle")+'<span>All in. Check each one, then Move to Lead.</span></p>';
-  if(got.length) s+='<ul class="cp-got">'+got.map(i=>{ const x=q[i.k], d=apDqDoc(a, i.k), nm=apDocTitle(i.name);
-    return '<li><button type="button" class="cp-ck" data-act="ap-dqtick" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc(nm+": received. Tap if it isn’t")+'"><span>'+ic("check")+'</span></button>'
-      +'<span class="cp-gx"><span>'+esc(nm)+'</span><small'+(x.flag ? ' class="flg"' : '')+'>'+esc((x.flag ? "Flagged: "+(AP_FIX_WHY[x.flag.why]||"needs a new photo")+" · " : "")+(Array.isArray(x.was) && x.was.length ? "New photo " : "Received ")+day(x.got)+(x.gone ? " · Deleted "+day(x.gone)+" for privacy" : "")+(/\bcdl\b/i.test(i.name) && parseISO(a.cdlExp) ? " · Expires "+fmtDay(a.cdlExp, {month:"short", day:"numeric", year:"numeric"}) : /medical/i.test(i.name) && parseISO(a.medExp) ? " · Expires "+fmtDay(a.medExp, {month:"short", day:"numeric", year:"numeric"}) : ""))+'</small></span>'
-      /* a flagged photo keeps its flag here, pressed: tap it to take the flag off */
-      +(d && apIsOpen(a) && !apIsBgForm(i.name) ? (x.flag ? '<button type="button" class="cp-lk cp-flag on" data-act="ap-flagoff" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-pressed="true" aria-label="'+esc("Take the flag off the "+nm)+'" title="Take the flag off">'+ic("flag")+'</button>'
-        : '<button type="button" class="cp-lk cp-flag" data-act="ap-flag" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Flag a problem with the "+nm)+'" title="Flag a problem">'+ic("flag")+'</button>') : '')
-      +(d ? '<button type="button" class="cp-lk" data-act="ap-dqview" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("View "+nm)+'">View'+ic("chevR")+'</button>'
-        : x.gone ? '' : '<button type="button" class="cp-lk" data-act="ap-dqadd" data-v="'+a.id+'" data-k="'+esc(i.k)+'" aria-label="'+esc("Add the file for "+nm)+'">'+ic("upload")+'Add file</button>')+'</li>'; }).join("")+'</ul>';
-  return s+'<button type="button" class="cp-lk cp-man" data-act="ap-dqset" data-v="'+a.id+'">Manage document requirements</button>';
-}
-function apDqRedraw(a){
-  const el=$("#apDq"); if(!el || !a || !dialog.active || dialog.active.kind!=="ap-ap") return;
-  el.innerHTML=vApDocs(a);
-  const pw=$("#apPw"); if(pw) pw.innerHTML=vApPaper(a);
-  const ac=$("#cpAc"), nb=$("#cpNb"); if(ac && (!nb || nb.hidden)) ac.innerHTML=vApActivity(a);   /* (1.52) a request or an email is in what happened */
-}
 /* their folder in Documents: Recruitment › their name, made with their first file */
 function apFolder(a){
   let top=linkedFolder("recruit:"); if(!top){ top=makeFolder("Recruitment", ""); top.of="recruit:"; top.auto=true; }
@@ -17890,7 +17868,7 @@ async function apDqUpload(a, k, file){
     if(drv){ setDocOwner(d, "driver:"+drv.id); d.folderId=(ownFolder("driver:"+drv.id, true)||{}).id||""; } else d.folderId=apFolder(a).id;
     docCache.set(fileId, new Blob([bytes], {type:d.mime||"application/octet-stream"}));
     S.docs.push(d);
-    const x=apDq(a)[k]=apDq(a)[k]||{}; x.got=Date.now(); x.doc=d.id; touch(a);
+    const x=apDq(a)[k]=apDq(a)[k]||{}; x.got=x.ok=Date.now(); x.doc=d.id; touch(a);
     save(); render(); apDqRedraw(a);
     if(drv && /selfie/i.test(k)) apDqPhoto(drv, d);
     toast("“"+name+"” added"+(drv ? " to "+drv.name+"’s page" : ""));
@@ -18138,7 +18116,7 @@ async function apLinkNew(a, el){
   let saved=false; try{ await Promise.race([APLK_SAVED, new Promise((ok, no)=>setTimeout(()=>no(new Error("slow")), 12000))]); saved=true; }catch(err){}
   apDqRedraw(a);
   const until=fmtDay(isoOf(new Date(+a.lk.exp)), {weekday:"short", month:"short", day:"numeric"}), ways=apWays(a);
-  toast(saved ? "New link ready for "+a.name+". It works until "+until+", and the old one is turned off. "+(ways.length ? (apDqCount(a).asked ? "Tap Send reminder to send it." : "Tap Request documents to send it.") : "Copy it from ⋯ to send it.")
+  toast(saved ? "New link ready for "+a.name+". It works until "+until+", and the old one is turned off. "+(ways.length ? "Send it with a reminder." : "Copy it from ⋯ to send it.")
     : "The new link isn’t saved online yet: no signal. It saves by itself once you’re back online. Send it after that.", {long:true});
 }
 
@@ -18312,63 +18290,6 @@ function apPwState(a){
   if(c.got) return {t:"Awaiting documents", c:"due"};
   if(c.asked) return {t:"Invited", c:"on"};
   const p=apPill(a); return p;
-}
-/* What happened: what really happened and was kept, oldest first; never what they answered */
-function apPwEvents(a){
-  const ev=[], q=apDq(a), me=apMe().first, who=me || "You", ans=(a.iv && a.iv.ans) || {}, nIv=Object.keys(ans).filter(k=>apIvHas(ans[k])).length;
-  if(nIv && +(a.iv && a.iv.at)>0) ev.push({t:+a.iv.at, k:"call", title:"Interview completed", sub:plural(nIv, "question")+" answered."});
-  else { const c=a.calls.filter(x=>x.res==="answered").pop(); if(c) ev.push({t:c.t, k:"call", title:"Call complete", sub:"Call "+(a.calls.indexOf(c)+1)+"."}); }
-  (a.log||[]).forEach(l=>{
-    const s=String(l.text||""); let m;
-    if(l.type==="docs" && (m=/^Documents asked for by (text|email)$/.exec(s))){
-      const how=l.how || m[1], rem=!!l.rem;
-      ev.push({t:l.t, k:"send", title:(rem ? "Reminder " : l.inv ? "Invitation " : "Documents requested ")+(how==="copy" ? "copied to send by text" : how==="email" ? "sent by email" : "sent from your phone"), sub:l.inv || rem ? "Personal link"+(how==="email" ? " by email." : " by text.") : "By "+m[1]+".", msg:l.msg ? l.id : ""});
-    } else if(l.type==="docs" && /^Sent online: /.test(s)){
-      const form=/background check form/.test(s), n=+((/(\d+) photos?/.exec(s)||[])[1]||0);
-      ev.push({t:l.t, k:"in", title:"Paperwork received", sub:[n ? plural(n, "photo") : "", form ? "authorization" : ""].filter(Boolean).join(" and ").replace(/^./, c=>c.toUpperCase())+"."});
-    } else if(l.type==="docs" && l.flag){
-      ev.push({t:l.t, k:"flag", title:who+" reviewed the photos", sub:String(l.what||"A photo")+" flagged.", doc:l.doc||""});
-    } else if(l.type==="docs" && l.fix){
-      ev.push({t:l.t, k:"ask", title:"One photo requested", sub:apFixWas(l.why, l.said), msg:l.msg ? l.id : ""});
-    } else if(l.type==="docs" && l.fixin){
-      ev.push({t:l.t, k:"new", title:"Replacement received", sub:String(l.what||"The photo")+". Waiting for your review.", doc:l.doc||""});
-    }
-  });
-  return ev.sort((x, y)=>x.t-y.t);
-}
-/* the paperwork at the top of their window (09): where it stands, a photo that needs attention, What happened, and the next step */
-function vApPaper(a){
-  const pk=apPk(a), st=apPwState(a), me=apMe(), q=apDq(a), L=apDqItems(), ev=apPwEvents(a), inv=a.inv && +a.inv.t ? a.inv.t : 0, nb=x=>String(x).replace(/ /g, "\u00a0");
-  const sub=[me.full || "", inv ? nb(fmtDay(isoOf(new Date(inv)), {weekday:"short", month:"short", day:"numeric"})) : a.calls.length ? "Call "+a.calls.length+" · "+nb(apWhen(apLast(a).t)) : parseISO(a.applied) ? nb("Applied "+fmtDay(a.applied, {month:"short", day:"numeric"})) : ""].filter(Boolean).join(" · ");
-  const flagged=L.filter(i=>q[i.k] && q[i.k].got && q[i.k].flag);
-  let s='<div class="sw-card sw-who"><span class="cp-av sw-av" aria-hidden="true">'+esc(initials(a.name))+'</span><span class="sw-pt"><b>'+esc(pk.role)+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span><span class="cp-pill sw-pill '+st.c+'">'+esc(st.t)+'</span></div>';
-  if(flagged.length){
-    const one=flagged[0], f=q[one.k].flag;
-    s+='<div class="sw-ntc warn" role="status">'+swIc("alert")+'<div><b>'+esc(flagged.length===1 ? "One photo needs attention" : plural(flagged.length, "photo")+" need attention")+'</b>'
-      +'<p>'+esc(flagged.length===1 ? apFixIs(f.why, f.said, apDocTitle(one.name))+(L.filter(i=>q[i.k] && q[i.k].got && !apIsBgForm(i.name)).length>1 ? " No other photo is flagged." : "") : flagged.map(i=>apDocTitle(i.name)).join(", ")+".")+'</p></div></div>';
-  }
-  const texts=ev.some(e=>e.msg);
-  s+='<div class="cp-sh sw-sh"><h3>What happened</h3>'+(texts ? '<button type="button" class="cp-lk" data-act="ap-texts" data-v="'+a.id+'">View text</button>' : '')+'</div>';
-  if(ev.length){
-    const day0=isoOf(new Date());
-    s+='<div class="sw-card"><ol class="sw-tl">'+ev.map((e, i)=>{ const d=isoOf(new Date(e.t)), prev=i ? isoOf(new Date(ev[i-1].t)) : day0, hm=ckTime(e.t).replace(/\s?[AP]M$/, "");
-      const when=(d!==prev || d!==day0 ? '<span>'+esc(fmtDay(d, {month:"short", day:"numeric"}))+'</span>' : '')+esc(hm);
-      const dot={call:"phone", send:"send", in:"check", flag:"eye", ask:"camera", new:"image"}[e.k]||"doc", cls={in:"ok", flag:"warn", ask:"warn", new:"ok"}[e.k]||"";
-      const body='<span class="sw-ev"><b>'+esc(e.title)+'</b><small>'+esc(e.sub)+'</small></span>';
-      return '<li><time datetime="'+new Date(e.t).toISOString()+'">'+when+'</time><span class="sw-dot '+cls+'">'+swIc(dot)+'</span>'
-        +(e.doc && docById(e.doc) ? '<button type="button" class="sw-evb" data-act="ap-docview" data-v="'+a.id+'" data-d="'+esc(e.doc)+'" aria-label="'+esc(e.title+": view the photo")+'">'+body+swIc("chev")+'</button>' : body)+'</li>'; }).join("")+'</ol></div>';
-  } else s+='<p class="cp-none">No updates yet. The interview, the invite and what they send show here.</p>';
-  return s;
-}
-/* the one next step for their paperwork, at the bottom of their window */
-function vApNext(a){
-  if(!apIsOpen(a)) return "";
-  const c=apDqCount(a), first=String(a.name||"").trim().split(/\s+/)[0]||"them", photos=apDqItems().some(i=>!apIsBgForm(i.name) && apDq(a)[i.k] && apDq(a)[i.k].got && apDqDoc(a, i.k));
-  if(photos) return '<div class="sw-next"><button type="button" class="sw-btn" data-act="ap-fix" data-v="'+a.id+'">'+swIc("camera")+'<span>Request one new photo</span></button>'
-    +'<button type="button" class="sw-lk" data-act="ap-preview" data-v="'+a.id+'" data-k="status">Preview application status</button></div>';
-  if(!c.asked && (apTel(a) || a.email)) return '<div class="sw-next"><button type="button" class="sw-btn" data-act="ap-invite" data-v="'+a.id+'">'+swIc("send")+'<span>'+esc("Invite "+first)+'</span></button>'
-    +'<button type="button" class="sw-lk" data-act="ap-preview" data-v="'+a.id+'">Preview driver page</button></div>';
-  return "";
 }
 /* the practice copy of their page (what they'd see), with the packet and the sender: nothing is sent from it */
 function apPreview(a, k){
@@ -19722,10 +19643,7 @@ function ckFuelList(fs){
 }
 function slugOf(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "doc"; }
 
-/* ---- one applicant, opened (1.52, the owner's picture: "change the driver recruitmente tab to look like this"): a dark band with who
-   they are, where they stand and Call, Email, Move to lead (the rest under ⋯); the store and their interest, their documents, contact
-   details, what they told Indeed and what happened. What's changed keeps as it's made ---- */
-/* where they stand, as the band's tag */
+/* ---- where an applicant stands, in a word (the invite's window says it; their page says more, in apNow) ---- */
 function apPill(a){
   if(a.st==="lead") return {t:"Moved to lead", c:"ok"};
   if(a.st==="no") return {t:"Not hired", c:"off"};
@@ -19739,87 +19657,293 @@ function apAt(t){
   const d=new Date(t), iso=isoOf(d), hr=d.getHours();
   return (iso===todayISO() ? "Today" : iso===addDays(todayISO(), -1) ? "Yesterday" : fmtDay(iso, {month:"short", day:"numeric"}))+" · "+((hr%12)||12)+":"+pad(d.getMinutes())+" "+(hr<12 ? "AM" : "PM");
 }
-/* what happened, newest first: each call by its number with how it went, the requests, what came in, the notes */
-function apLogItem(l){
-  const s=String(l.text||""); let m;
-  if(l.type==="docs" && (m=/^Documents asked for by (text|email)$/.exec(s))) return {t:l.t, k:m[1]==="text" ? "ask" : "askm", g:"ask", title:"Documents requested by "+m[1]};
-  if(l.type==="docs" && /^Sent online: /.test(s)){ const form=/background check form/.test(s), n=+((/(\d+) photos?/.exec(s)||[])[1]||0);
-    return {t:l.t, k:"in", title:(form ? "Signed background form" : "")+(form && n ? " and " : "")+(n ? plural(n, "photo") : "")+(form || n ? " submitted" : "Documents submitted")}; }
-  return {t:l.t, k:l.type==="email" ? "mail" : l.type==="text" ? "text" : l.type==="st" ? "st" : l.type==="note" ? "note" : "other", title:s};
-}
-function apActs(a){
-  return a.calls.map((c, i)=>({t:c.t, k:"call", title:"Call "+(i+1)+(c.res ? " · "+AP_RES[c.res] : ""), note:c.note||""})).concat(a.log.map(apLogItem)).sort((x, y)=>y.t-x.t);
-}
-function vApActivity(a){
-  const L=apActs(a), icon={call:"phone", ask:"chat", askm:"mail", in:"fileCheck", note:"note", mail:"mail", text:"chat", st:"flag", other:"note"};
-  const li=x=>'<li><span class="ti'+(x.k==="in" ? ' in' : '')+'" aria-hidden="true">'+ic(icon[x.k]||"note")+'</span><div>'
-    +(x.k==="note" || x.k==="other" ? '<p class="nt">'+esc(x.title)+'</p>' : '<b>'+esc(x.title)+'</b>'+(x.note ? '<p>'+esc(x.note)+'</p>' : ''))+'<time>'+esc(apAt(x.t))+'</time></div></li>';
-  /* the same request again and again: its newest, the rest folded under "3 earlier document requests" */
-  let s='', i=0;
-  while(i<L.length){
-    let j=i+1; if(L[i].g) while(j<L.length && L[j].g===L[i].g) j++;
-    s+=li(L[i]);
-    if(j-i>1) s+='<li class="cp-fold"><span class="ti" aria-hidden="true"><i></i></span><details><summary>'+esc(plural(j-i-1, "earlier document request"))+'</summary><ol class="cp-tl">'+L.slice(i+1, j).map(li).join("")+'</ol></details></li>';
-    i=j;
+/* ---------- (Dec 21, 2026) AN APPLICANT'S PAGE, drawn again. The owner, with a picture of it: "Can we make buttons available at the top depending on the last
+   trigger that happened. Let's just redesign the whole thing. Give me mockups", then "Looks good run it". On top their name, the interest mark and their
+   years; then one card: whose turn it is, what happened last, and the buttons for it, one big and two small. Under it, boxes that fold: Documents (a line
+   each), Interview, What happened (every call, text, paper and note) and Details. The papers are checked one at a time ---------- */
+/* the page open: whose, how far down it was, every event shown; the check page's own redraw */
+let APX={id:"", y:0, all:false, ck:null};
+if(navigator.standalone===true) document.documentElement.classList.add("ios-app");
+/* the phone's own back (an iPhone's swipe in from the left edge, Android's back) does what Back on the page does, instead of changing the page behind it: their page, the check
+   page and a small window each take one step in the phone's history. Closed by hand, the step stays, and the next back passes over it. A window being typed in stays */
+let APXH={n:+((history.state||{}).apx)||0, at:location.hash};
+function apxStep(n){ if(!PHONE.matches || APXH.n>=n) return; try{ history.pushState({apx:APXH.n+1}, ""); APXH={n:APXH.n+1, at:location.hash}; }catch(err){} }
+addEventListener("popstate", ev=>{
+  const from=APXH.n, at=APXH.at, v=$("#viewer"); APXH={n:+((ev.state||{}).apx)||0, at:location.hash};
+  if(APXH.n>=from || at!==location.hash) return;   /* forward, or to another page (hashchange) */
+  if($("#apOv")) apxShut(); else if(v && !v.hidden) closeViewer(); else if(apxOn()){ if(dialog.active.kind==="ap-ap") apxLeave(); else dialog.active.close(); }
+  else if(dialog.active) return; else if(sheet.open) closeSheet(); else history.go(-(APXH.n+1));
+});
+addEventListener("hashchange", ()=>{ APXH={n:+((history.state||{}).apx)||0, at:location.hash}; apxLeave(); });
+function apAtSay(t){ const d=isoOf(new Date(t)); return (d===todayISO() ? "today" : d===addDays(todayISO(), -1) ? "yesterday" : fmtDay(d, {month:"short", day:"numeric"}))+" at "+ckTime(t); }
+/* looked at and good; one with no photo to look at (ticked in by hand, or deleted for privacy) counts as checked */
+function apChecked(a, k){ const x=apDq(a)[k]; return !!(x && x.got && (+x.ok>=+x.got || !docById(x.doc))); }
+/* what happened last with them, whose turn it is, and the buttons for it: the first is the big one, then two more. Only what this device can do: no texting
+   from a computer, no call without a number */
+function apNow(a){
+  const n=nbFirst(a.name), L=apDqItems(), q=apDq(a), last=apLast(a), now=Date.now(), DAY=864e5, tel=!!apTel(a), em=!!String(a.email||"").trim(), ph=PHONE.matches, way=apSendWay(a), nm=i=>apDocTitle(i.name);
+  const got=L.filter(i=>q[i.k] && q[i.k].got), out=L.filter(i=>!(q[i.k] && q[i.k].got)), un=got.filter(i=>!apChecked(a, i.k)), file=got.find(i=>docById(q[i.k].doc)), max=(xs, f)=>Math.max(0, ...xs.map(f));
+  const asked=max(L, i=>+(q[i.k]||{}).req||0), inAt=max(got, i=>+q[i.k].got||0), la=(a.log||[]).filter(l=>l.type==="docs" && /^Documents asked for by /.test(String(l.text||""))).pop(), how=la ? la.how || (/email$/.test(la.text) ? "email" : "text") : "";
+  const fx=apFixOpen(a), bad=got.find(i=>q[i.k].flag && !(fx && fx.k===i.k)), due=apDue(a), nQ=apIvQs().length, nA=apIvCount(a), sent={text:"Texted ", copy:"Copied to text ", email:"Emailed "};
+  const B=(act, icon, t, k)=>({act:act, icon:icon, t:t, k:k||""}), call=t=>tel ? B("ap-call", "phone", t||"Call") : null, text=()=>tel && ph ? B("ap-text", "chat", "Text") : em ? B("ap-email", "mail", "Email") : null, no=()=>B("ap-no", "xCircle", "Not hired");
+  const later=()=>B("ap-backset", "calendar", parseISO(a.back) ? "Change the day" : "Call back later"), link=()=>way ? B("ap-invite", "link", "Send the documents link") : null, lead=()=>B("ap-lead", "arrowR", "Move to Lead");
+  const remind=t=>way ? B("ap-remind", way==="email" ? "mail" : "chat", t || {text:"Send a reminder", copy:"Copy a reminder", email:"Email a reminder"}[way]) : null, look=(t, i)=>i ? B("ap-doc", "eye", t, i.k) : null;
+  const other=()=>how==="email" ? (tel ? B("ap-send", "chat", ph ? "Text the link" : "Copy the link text", ph ? "text" : "copy") : null) : em ? B("ap-send", "mail", "Email the link", "email") : null;
+  /* no way to reach them: the big button adds a phone number (never Not hired) */
+  const R=(turn, tone, icon, t, s, bs)=>{ const b=bs.filter(Boolean); if(!b.length || b[0].act==="ap-no") b.unshift(B("ap-edit", "edit", tel ? "Edit contact details" : "Add their phone number")); return {turn:turn, tone:tone, icon:icon, t:t, s:s.filter(Boolean), big:b[0]||null, two:b.slice(1, 3).map(x=>x.act==="ap-invite" ? B(x.act, x.icon, "Send the link") : x)}; };
+  const st=t=>{ const l=(a.log||[]).filter(x=>x.type==="st" && x.text===t).pop(); return l ? capFirst(apAtSay(l.t)) : ""; };
+  /* moved on */
+  if(a.st==="lead") return R("", "ok", "checkCircle", "Moved to Lead", [st("Moved to Lead"), "On the Drivers list now"], [byId("driver", a.driverId) ? B("ap-driver", "arrowR", "Open their driver page") : null, call(), text()]);
+  if(a.st==="no") return R("", "off", "xCircle", "Not hired", [st("Not hired")], [B("ap-reopen", "undo", "Back to Recruitment"), call(), text()]);
+  /* a photo the owner flagged and hasn't asked for again */
+  if(bad){ const f=q[bad.k].flag; return R("you", "am", "alert", nm(bad)+" needs a new photo", [f.why==="other" && f.said ? f.said : AP_FIX_WHY[f.why]||""], [B("ap-fix", "camera", "Ask for a new photo", bad.k), look("Look at it", docById(q[bad.k].doc) ? bad : null), call()]); }
+  if(fx && !due) return R(now-fx.at>DAY ? "you" : "them", "", "camera", "New "+apDocTitle(fx.name||fx.k)+" photo asked for", [capFirst((sent[fx.how]||"Asked ")+apAtSay(fx.at))], [B("ap-fix", "camera", "Ask again", fx.k), call(), look("Look at the old one", L.find(i=>i.k===fx.k && q[i.k] && docById(q[i.k].doc)))]);
+  /* every document in: to check, then Move to Lead */
+  if(!out.length && got.length && !fx){
+    const okAt=max(got, i=>+q[i.k].ok||0), one=un.length===1 ? un[0] : null, fresh=one && Array.isArray(q[one.k].was) && q[one.k].was.length ? one : null, all=got.length===1 ? "The document is" : "All "+got.length+" documents are";
+    if(!un.length) return R("you", "ok", "checkCircle", got.length===1 ? "The document is checked" : "All "+got.length+" documents checked", [okAt ? capFirst(apAtSay(okAt)) : ""], [lead(), look("Look again", file), call()]);
+    return R("you", "ok", "checkCircle", fresh ? "New "+nm(fresh)+" photo is in" : all+" in", [(fresh || got.length===1 ? "Sent " : "Last one ")+apAtSay(inAt)], [look(fresh ? "Check the photo" : got.length===1 ? "Check it" : un.length===got.length ? "Check the documents" : one ? "Check the last one" : "Check the last "+un.length, un[0]), lead(), call()]);
   }
-  /* (1.59, the owner: "i should be able to get to this popup outside of just hitting that call button just in case they call me back")
-     Log a call: the call's window with the interview, without calling */
-  return '<div class="cp-sh"><h3>Activity</h3>'+(a.st!=="lead" ? '<button type="button" class="cp-lk" data-act="ap-logcall" data-v="'+a.id+'">'+ic("phone")+'Log a call</button>' : '')
-    +'<button type="button" class="cp-lk" data-act="ap-note" data-v="'+a.id+'">'+ic("plus")+'Add note</button></div>'
-    +'<div class="cp-nb" id="cpNb" hidden><label class="fld" for="ap_nt"><span class="fl">Note</span><textarea id="ap_nt" class="inp" rows="3"></textarea></label>'
-    +'<div class="cp-nba"><button type="button" class="btn" data-act="ap-notecancel" data-v="'+a.id+'">Cancel</button><button type="button" class="btn primary" data-act="ap-notesave" data-v="'+a.id+'">Save note</button></div></div>'
-    +(L.length ? '<ol class="cp-tl">'+s+'</ol>' : '<p class="cp-none">No calls or notes yet.</p>');
+  /* the last call, when nothing came after it */
+  const lastIsCall=!!last && last.t>Math.max(la ? la.t : 0, inAt, fx ? fx.at : 0), miss=!!last && (last.res==="noanswer" || last.res==="voicemail"), dn=got.length+" of "+L.length+" documents in";
+  if(lastIsCall && !last.res) return R("you", "am", "phone", "You called "+n, [capFirst(apAtSay(last.t))], [B("ap-asklast", "edit", "Say how the call went"), call("Call again"), no()]);
+  if(due) return R("you", "am", "calendar", a.back===todayISO() ? "Call back today" : "Call back was due "+fmtDay(a.back, {month:"short", day:"numeric"}), [asked ? dn : last ? "Last call: "+lowFirst(AP_RES[last.res]||"no result")+", "+apAtSay(last.t) : ""], [call("Call "+n), asked ? remind() : nQ && nA*2>=nQ ? link() : text(), later(), no()]);
+  if(lastIsCall && last.res==="wrong") return R("you", "am", "bang", "Wrong number", [[fmtPhone(a.phone), "called "+apAtSay(last.t)].filter(Boolean).join(" · ")], [em ? B("ap-email", "mail", "Email them") : B("ap-edit", "edit", "Fix the number"), em ? B("ap-edit", "edit", "Fix the number") : null, no()]);
+  if(asked || got.length){
+    if(lastIsCall) return R(miss ? "you" : "them", miss ? "am" : "g2", "phone", miss ? (last.res==="voicemail" ? "You left a voicemail" : "No answer") : n+" answered", ["Called "+apAtSay(last.t), dn], [remind(got.length ? "Ask for the "+(out.length===1 ? "missing one" : out.length+" missing") : ""), call(miss ? "Call again" : "Call"), later()]);
+    if(got.length) return R(now-Math.max(asked, inAt)>DAY ? "you" : "them", "", "docs", dn, ["Last one "+apAtSay(inAt), "Missing: "+out.map(nm).join(", ")], [asked ? remind("Ask for the "+(out.length===1 ? "missing one" : out.length+" missing")) : link(), look(un.length ? "Check the "+(un.length===1 ? "one in" : un.length) : "Look at "+(got.length===1 ? "it" : "the "+got.length), un[0]||file), call()]);
+    const t=la ? la.t : asked, stale=now-t>DAY, lk=!!la && (!!la.inv || !!la.rem || /https?:\/\//.test(String(la.msg||"")));
+    return R(stale ? "you" : "them", "", "link", la && la.rem ? "Reminder sent" : lk ? "Documents link sent" : "Documents asked for", [(sent[how]||"Asked ")+apAtSay(t)+" · 0 of "+L.length+" in", stale ? "Nothing in after 24 hours" : parseISO(a.back) ? "Call back is set for "+fmtDay(a.back) : ""], [remind(), call(), other()]);
+  }
+  /* before any documents: the calls */
+  if(!last){
+    const m=(a.log||[]).filter(l=>l.type==="text" || l.type==="email").pop(), day=parseISO(a.applied) ? (a.applied===todayISO() ? "Today" : fmtDay(a.applied, {month:"short", day:"numeric"})) : "";
+    if(m) return R("you", "", m.type==="email" ? "mail" : "chat", "You "+(m.type==="email" ? "emailed " : "texted ")+n, [capFirst(apAtSay(m.t))+" · Not called yet"], [call("Call "+n), text(), no()]);
+    return R("you", "", "driver", /indeed/i.test(a.source||"") ? "Applied on Indeed" : parseISO(a.applied) ? "Applied" : "Added by hand", [[day, "Not called yet"].filter(Boolean).join(" · ")], [call("Call "+n), text(), no()]);
+  }
+  if(parseISO(a.back)) return R("day", "", "calendar", "Call back "+(a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back)), ["Last call: "+lowFirst(AP_RES[last.res]||"no result")+", "+apAtSay(last.t)], [call("Call now"), nQ && nA*2>=nQ ? link() : null, later(), no()]);
+  if(miss){
+    let tries=0; for(let i=a.calls.length-1; i>=0 && (a.calls[i].res==="noanswer" || a.calls[i].res==="voicemail"); i--) tries++;
+    if(+a.naText>last.t) return R(now-a.naText>DAY ? "you" : "them", "", "chat", "Texted: still interested?", [capFirst(apAtSay(+a.naText))+" · "+(tries===1 ? "1 call" : tries+" calls")+" with no answer"], [call("Call again"), later(), no()]);
+    return R("you", "am", "phone", last.res==="voicemail" ? "You left a voicemail" : "No answer", ["Called "+apAtSay(last.t)+" · "+(tries===1 ? "1 try" : tries+" tries")], [tel ? B("ap-natext", "chat", ph ? "Text: still interested?" : "Copy a text: still interested?") : null, call("Call again"), later()]);
+  }
+  if(last.res==="wrong") return R("you", "am", "bang", "Wrong number", [fmtPhone(a.phone)], [em ? B("ap-email", "mail", "Email them") : B("ap-edit", "edit", "Fix the number"), em ? B("ap-edit", "edit", "Fix the number") : null, no()]);
+  /* they answered: the interview, then the link. Half the questions answered or more is an interview done (one is often skipped) */
+  if(!nA) return R("you", "g2", "phone", n+" answered", [capFirst(apAtSay(last.t))+" · Interview not started"], [nQ ? B("ap-ivedit", "edit", "Start the interview") : link(), call(), nQ ? link() : null, no()]);
+  if(nA*2<nQ) return R("you", "g2", "note", "Interview started", [nA+" of "+nQ+" answered"], [B("ap-ivedit", "edit", "Finish the interview"), call(), link(), no()]);
+  return R("you", "g2", "check", "Interview done", [capFirst(apAtSay((a.iv && +a.iv.at) || last.t))+" · "+nA+" of "+nQ+" answered"], [link(), call(), no()]);
 }
-function vApContact(a){
-  const day=iso=>fmtDay(iso, {month:"long", day:"numeric", year:"numeric"}), when=parseISO(a.applied) ? "Applied "+day(a.applied) : "Added "+day(isoOf(new Date(a.created||Date.now())));
-  const row=(icon, text, none)=>'<li'+(none ? ' class="none"' : '')+'>'+ic(icon)+'<span>'+esc(text)+'</span></li>';
-  return '<div class="cp-sh"><h3>Contact details</h3><button type="button" class="cp-lk" data-act="ap-edit" data-v="'+a.id+'">Edit</button></div><ul class="cp-ct">'
-    +row("phone", a.phone ? fmtPhone(a.phone) : "No phone number", !a.phone)+row("mail", a.email || "No email", !a.email)+row("calendar", when+(a.source ? " · "+a.source : ""))+'</ul>';
+function vApNow(a){
+  const x=apNow(a), n=nbFirst(a.name), turn={you:"Your turn", them:"Waiting on "+n, day:"Waiting until "+(parseISO(a.back) ? fmtDay(a.back) : "")}[x.turn]||"";
+  const bt=(o, c)=>{ const at=' class="'+c+'" data-act="'+o.act+'" data-v="'+a.id+'"'+(o.k ? ' data-k="'+esc(o.k)+'"' : '')+'>'+ic(o.icon)+'<span>'+esc(o.t)+'</span>'; return o.act==="ap-call" ? '<a href="tel:'+esc(apTel(a))+'"'+at+'</a>' : '<button type="button"'+at+'</button>'; };
+  return '<section class="apx-c apx-now'+(x.tone==="ok" ? " ok" : "")+'" aria-labelledby="apNowT">'+(turn ? '<p class="apx-turn'+(x.turn==="you" ? " you" : "")+'">'+esc(turn)+'</p>' : '')
+    +'<div class="apx-ev"><i class="'+x.tone+'" aria-hidden="true">'+ic(x.icon)+'</i><div><h3 id="apNowT">'+esc(x.t)+'</h3>'+x.s.map(s=>'<p>'+esc(s)+'</p>').join("")+'</div></div>'
+    +(x.big ? bt(x.big, "apx-big") : '')+(x.two.length ? '<div class="apx-two'+(x.two.length===1 ? " one" : "")+'">'+x.two.map(o=>bt(o, "apx-sm")).join("")+'</div>' : '')+'</section>';
 }
-/* (1.59) what they said in the interview, with Edit (the call's window, the interview open) */
-function vApIv(a){
-  const r=apIvRows(a), n=apIvQs().length;
-  return '<div class="cp-sh"><h3>Interview</h3><span class="cp-cnt">'+esc(apIvCount(a)+" of "+n+" answered")+'</span><button type="button" class="cp-lk" data-act="ap-ivedit" data-v="'+a.id+'">'+ic("edit")+'Edit</button></div>'
-    +'<dl class="ap-dl">'+r.map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(apIvSay(x[1]))+'</dd></div>').join("")+'</dl>';
+/* a box: folded the way this device left it (the documents' starts folded until they're asked for). Folded, one line still says what's in it */
+const APX_OPEN={docs:1, iv:0, hist:1, det:1};
+function apxOpen(k){ const f=S.ui.apx && typeof S.ui.apx==="object" ? S.ui.apx : (S.ui.apx={}), a=apById(APX.id); return f[k]===1 || f[k]===0 ? f[k]===1 : k==="docs" ? !!a && apDqCount(a).asked : APX_OPEN[k]===1; }
+function vApxBox(k, t, n, say, body){
+  const open=apxOpen(k);
+  return '<section class="apx-c" id="apX_'+k+'"><h3 class="apx-t"><button type="button" class="apx-tb" data-act="ap-foldx" data-v="'+APX.id+'" data-k="'+k+'" aria-expanded="'+open+'"><span>'+esc(t)+'</span>'+(n ? '<em>'+esc(n)+'</em>' : '')+ic(open ? "chevD" : "chevR")+'</button></h3>'
+    +(open ? body : say ? '<p class="apx-s">'+esc(say)+'</p>' : '')+'</section>';
 }
-/* what they told Indeed: the job, their answers (a miss of Indeed's requirement said) */
-function vApTold(a){
-  /* (2026-12-17) the job kept for it by its name, the city as Indeed writes it, and where else they applied */
-  const j=apJob(a), loc=jobLocSay(jobLocOf(a.jobLoc)) || a.jobLoc, also=apAlsoSay(a);
-  const rows=[["Job", (j ? j.name : a.job||"")+((j || a.job) && loc ? " ("+loc+")" : "")], also || ["", ""], ["Indeed status", a.indeed], ["Experience", a.exp], ["Education", a.edu]].filter(r=>r[1])
-    .concat(a.qa.map(q=>[q[0], (q[1]||"–")+(apYN(q[2])==="no" ? " (doesn’t meet the requirement on Indeed)" : "")]));
-  return rows.length ? '<div class="cp-sh"><h3>What they told us</h3></div><dl class="ap-dl">'+rows.map(r=>'<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join("")+'</dl>' : "";
+/* the documents, a line each with where it stands; a tap opens it: to check, or to ask for it, upload it or mark it in */
+function vApDocsBox(a){
+  const L=apDqItems(), q=apDq(a), c=apDqCount(a), fx=apFixOpen(a), cf=apDqCfg(), day=t=>{ const d=isoOf(new Date(t)); return d===todayISO() ? "today" : fmtDay(d, {month:"short", day:"numeric"}); }, out=L.filter(i=>!(q[i.k] && q[i.k].got)).map(i=>apDocTitle(i.name));
+  const st=i=>{ const x=q[i.k]||{}; return !x.got ? (c.asked ? ["Not in yet", "am"] : ["Not asked for", ""]) : fx && fx.k===i.k ? ["New one asked for", "am"] : x.flag ? ["Needs a new photo", "am"] : x.gone ? ["Deleted for privacy", ""] : +x.ok>=+x.got ? ["Checked", "in"] : ["In "+day(x.got), "in"]; };
+  return vApxBox("docs", "Documents", c.asked ? c.got+" of "+c.n+" in" : "", c.asked ? (out.length ? "Missing: "+out.join(", ") : "All in") : "Not asked for yet",
+    L.map(i=>{ const s=st(i); return '<button type="button" class="apx-d" data-act="ap-doc" data-v="'+a.id+'" data-k="'+esc(i.k)+'"><span>'+esc(apDocTitle(i.name))+'</span><span class="st '+s[1]+'">'+esc(s[0])+'</span>'+ic("chevR")+'</button>'; }).join("")
+    +(!cf.form && L.some(i=>apIsBgForm(i.name)) && apIsOpen(a) ? '<p class="apx-nt">The background form isn’t linked yet, so their link only asks for photos.</p><div class="apx-in"><button type="button" class="apx-sm" data-act="ap-dqset" data-v="'+a.id+'">Add the form’s link</button></div>' : ''));
 }
+function vApIvBox(a){
+  const r=apIvRows(a); if(!r.length) return ""; const s=r.find(x=>apIvISO(x[1].d));
+  return vApxBox("iv", "Interview", apIvCount(a)+" of "+apIvQs().length+" answered", s ? "Can start "+fmtDay(apIvISO(s[1].d)) : r[0][0]+" "+apIvSay(r[0][1]),
+    '<dl class="apx-qa">'+r.map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(apIvSay(x[1]))+'</dd></div>').join("")+'</dl><div class="apx-in"><button type="button" class="apx-sm" data-act="ap-ivedit" data-v="'+a.id+'">'+ic("edit")+'<span>Change the answers</span></button></div>');
+}
+/* everything that happened, oldest first: they applied, each call and how it went, the interview, what was asked for and what came in, texts, emails, notes */
+function apStory(a){
+  const n=nbFirst(a.name), ev=[], nQ=apIvQs().length, nA=apIvCount(a), L=apDqItems(), what=l=>l.what || (L.find(i=>i.k===l.k) ? apDocTitle(L.find(i=>i.k===l.k).name) : "photo"), by={text:"By text.", email:"By email.", copy:"Copied to send by text."}, indeed=/indeed/i.test(a.source||""), asks=(a.log||[]).filter(l=>l.type==="docs" && /^Documents asked for by /.test(String(l.text||"")));
+  ev.push(parseISO(a.applied) ? {t:+parseISO(a.applied), day:1, i:"driver", b:indeed ? "Applied on Indeed" : "Applied", s:[a.job || apJob(a) ? "For "+apPk(a).role+"." : "", a.source && !indeed ? "From: "+a.source+"." : ""].filter(Boolean).join(" ")} : {t:+a.created||0, i:"driver", b:"Added by hand", s:a.source||""});
+  a.calls.forEach((c, i)=>ev.push({t:c.t, i:"phone", c:c.res && c.res!=="answered" ? "am" : "", b:c.res && c.res!=="answered" ? AP_RES[c.res] : "You called", s:[c.res==="answered" ? n+" answered." : c.res ? "Call "+(i+1)+"." : "How it went isn’t noted.", String(c.note||"").trim()].filter(Boolean).join(" ")}));
+  if(nA && a.iv && +a.iv.at>0) ev.push({t:+a.iv.at, i:"check", c:"g2", b:nA*2>=nQ ? "Interview done" : "Interview started", s:nA+" of "+nQ+" answered."});
+  (a.log||[]).forEach(l=>{
+    const s=String(l.text||""); let m;
+    if(l.type==="docs" && (m=/^Documents asked for by (text|email)$/.exec(s))){ const lk=l.inv || l.rem || /https?:\/\//.test(String(l.msg||"")), now=l===asks[asks.length-1] && apLinkOpen(a);
+      ev.push({t:l.t, i:lk ? "link" : "chat", b:l.rem ? "Reminder sent" : lk ? "Documents link sent" : "Documents asked for", s:(by[l.how||m[1]]||"")+(lk && now ? " The link works until "+fmtDay(isoOf(new Date(+a.lk.exp)), {month:"short", day:"numeric"})+"." : ""), act:l.msg ? "ap-texts" : ""}); }
+    else if(l.type==="docs" && /^Sent online: /.test(s)){ const f=/background check form/.test(s), p=+((/(\d+) photos?/.exec(s)||[])[1]||0); ev.push({t:l.t, i:"docs", c:"g2", b:"Documents came in", s:capFirst([p ? plural(p, "photo") : "", f ? "the signed background form" : ""].filter(Boolean).join(" and ")||"sent online")+"."}); }
+    else if(l.type==="docs" && l.flag) ev.push({t:l.t, i:"flag", c:"am", b:"You flagged the "+what(l), s:apFixWas(l.why, l.said), act:docById(l.doc) ? "ap-docview" : "", d:l.doc});
+    else if(l.type==="docs" && l.fix) ev.push({t:l.t, i:"camera", c:"am", b:"New "+what(l)+" photo asked for", s:apFixWas(l.why, l.said), act:l.msg ? "ap-texts" : ""});
+    else if(l.type==="docs" && l.fixin) ev.push({t:l.t, i:"image", c:"g2", b:"New "+what(l)+" photo came in", s:apChecked(a, l.k) ? "Checked." : "Waiting for you to check it.", act:docById(l.doc) ? "ap-docview" : "", d:l.doc});
+    else if(l.type==="docs" && l.chk) ev.push({t:l.t, i:"checkCircle", c:"g2", b:"Documents checked", s:"They all look good."});
+    else if(l.type==="text") ev.push({t:l.t, i:"chat", b:/still interested/i.test(s) ? "You texted: still interested?" : "You texted "+n, s:""});
+    else if(l.type==="email") ev.push({t:l.t, i:"mail", b:"You emailed "+n, s:""});
+    else if(l.type==="note") ev.push({t:l.t, i:"note", b:"Your note", s:s});
+    else ev.push({t:l.t, i:l.type==="st" ? (s==="Not hired" ? "xCircle" : s==="Moved to Lead" ? "checkCircle" : "undo") : "note", c:s==="Moved to Lead" ? "g2" : "", b:s, s:""});
+  });
+  return ev.map((e, i)=>[e, i]).sort((x, y)=>x[0].t-y[0].t || x[1]-y[1]).map(x=>x[0]);
+}
+function vApHist(a){
+  const E=apStory(a), L=APX.all || E.length<=8 ? E : E.slice(-7), more=E.length-L.length, l=E[E.length-1]; let prev="";
+  const rows=L.map((e, i)=>{ const d=isoOf(new Date(e.t)), now=d===todayISO(), top=d!==prev && (!now || i>0 || !!e.day); prev=d;
+    const x='<span class="apx-x"><b>'+esc(e.b)+'</b>'+(e.s ? '<small>'+esc(e.s)+'</small>' : '')+'</span>';
+    return '<li><time datetime="'+(e.day ? d : new Date(e.t).toISOString())+'">'+(top ? '<span>'+esc(now ? "Today" : fmtDay(d, {month:"short", day:"numeric"}))+'</span>' : '')+(e.day ? '' : esc(ckTime(e.t).replace(/\s?[AP]M$/, "")))+'</time><i class="'+(e.c||"")+'" aria-hidden="true">'+ic(e.i)+'</i>'
+      +(e.act ? '<button type="button" class="apx-xb" data-act="'+e.act+'" data-v="'+a.id+'"'+(e.d ? ' data-d="'+esc(e.d)+'"' : '')+'>'+x+ic("chevR")+'</button>' : x)+'</li>'; }).join("");
+  return vApxBox("hist", "What happened", "", "Last: "+lowFirst(l.b)+", "+(l.day ? fmtDay(isoOf(new Date(l.t)), {month:"short", day:"numeric"}) : apAtSay(l.t)),
+    (more>0 ? '<button type="button" class="apx-er" data-act="ap-earlier" data-v="'+a.id+'">Show '+more+' earlier</button>' : '')+'<ol class="apx-tl">'+rows+'</ol>'
+    +'<div class="apx-nb" id="cpNb" hidden><label class="fld" for="ap_nt"><span class="fl">Your note</span><textarea id="ap_nt" class="inp" rows="3"></textarea></label><div class="apx-two"><button type="button" class="apx-sm" data-act="ap-notecancel" data-v="'+a.id+'">Cancel</button><button type="button" class="apx-sm" data-act="ap-notesave" data-v="'+a.id+'">Save the note</button></div></div>'
+    +'<div class="apx-in" id="cpNa"><div class="apx-two'+(a.st==="lead" ? " one" : "")+'" style="margin-top:0">'+(a.st==="lead" ? '' : '<button type="button" class="apx-sm" data-act="ap-logcall" data-v="'+a.id+'">'+ic("phone")+'<span>Log a call</span></button>')
+    +'<button type="button" class="apx-sm" data-act="ap-note" data-v="'+a.id+'">'+ic("plus")+'<span>Add a note</span></button></div></div>');
+}
+function vApDet(a){
+  const row=(l, v)=>'<div><dt>'+esc(l)+'</dt><dd>'+v+'</dd></div>', t=(l, v)=>v ? row(l, esc(v)) : "", tel=apTel(a), em=String(a.email||"").trim(), j=apJob(a), loc=jobLocSay(jobLocOf(a.jobLoc)) || a.jobLoc, also=apAlsoSay(a), stores=S.stores.slice().sort(cmpStores);
+  return vApxBox("det", "Details", "", [a.phone ? fmtPhone(a.phone) : "", em].filter(Boolean).join(" · ") || "No phone or email yet", '<dl class="apx-dl">'
+    +row("Phone", tel ? '<a href="tel:'+esc(tel)+'" data-act="ap-call" data-v="'+a.id+'">'+esc(fmtPhone(a.phone))+'</a>' : esc(a.phone ? fmtPhone(a.phone) : "None yet"))+row("Email", em ? '<a href="mailto:'+esc(em)+'" data-act="ap-email" data-v="'+a.id+'">'+esc(em)+'</a>' : "None yet")
+    +t("Job", (j ? j.name : a.job||"")+((j || a.job) && loc ? ", "+loc : ""))+(also ? t(also[0], also[1]) : "")+t("Last job", a.exp)+t("Education", a.edu)
+    +a.qa.map(x=>t(apQShort(x[0]), (/years?/i.test(x[0]) && /^\d+(\.\d+)?$/.test(String(x[1]).trim()) ? x[1]+(+x[1]===1 ? " year" : " years") : x[1]||"No answer")+(apYN(x[2])==="no" ? " (misses what the job asks)" : ""))).join("")
+    +(stores.length ? row("Store", '<span class="apx-st"><select id="ap_st" aria-label="Their store"><option value="">No store yet</option>'+stores.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===a.storeId ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'</select>'+ic("chevD")+'</span>') : "")
+    +t("From", [a.source, parseISO(a.applied) ? "applied "+fmtDay(a.applied, {month:"short", day:"numeric", year:"numeric"}) : "added "+fmtDay(isoOf(new Date(a.created||Date.now())), {month:"short", day:"numeric", year:"numeric"})].filter(Boolean).join(", "))+t("On Indeed", a.indeed)
+    +'</dl><div class="apx-in" style="padding-top:6px"><button type="button" class="apx-sm" data-act="ap-edit" data-v="'+a.id+'">'+ic("edit")+'<span>Edit contact details</span></button></div>');
+}
+/* their name, the interest mark (as on their card in the list), their town, when they applied, their years */
+function vApHead(a){
+  const it=apInt(a), miss=apMissed(a), tags=apQs().filter(q=>q.kind==="num").slice(0, 2).map(q=>{ const x=apAns(a, q.key), n=x ? apNum(x[1]) : null; return n==null ? "" : '<span>'+esc(apQName(q)+" "+n+(q.years ? (n===1 ? " yr" : " yrs") : ""))+'</span>'; }).join("");
+  const sub=[apTown(a), parseISO(a.applied) ? "Applied "+(a.applied===todayISO() ? "today" : fmtDay(a.applied, {month:"short", day:"numeric"})) : ""].filter(Boolean).join(" · "), T=(it ? '<span class="'+it+'">'+esc(AP_INT[it])+'</span>' : '')+tags+(miss.length ? '<span class="miss">'+esc("Misses: "+miss.join(", "))+'</span>' : '');
+  return '<div class="apx-r2"><h2 class="apx-nm" id="dlgT">'+esc(a.name||"Applicant")+'</h2><span class="ix-mk nv" role="group" aria-label="'+esc("Interested in "+a.name+"?")+'">'+AP_MK.map(m=>'<button type="button" class="'+m[0]+'" data-act="ap-mark" data-v="'+a.id+'" data-k="'+m[0]+'" aria-pressed="'+(it===m[0])+'" aria-label="'+esc(AP_INT[m[0]])+'" title="'+AP_INT[m[0]]+'">'+(m[1] ? ic(m[1]) : '<b aria-hidden="true">?</b>')+'</button>').join("")+'</span></div>'
+    +(sub ? '<p class="apx-sub">'+esc(sub)+'</p>' : '')+(T ? '<div class="apx-tags">'+T+'</div>' : '');
+}
+function vApBoxes(a){ return vApNow(a)+vApDocsBox(a)+vApIvBox(a)+vApHist(a)+vApDet(a); }
+/* a page's ⋯: what isn't one of the buttons on top */
+function vApPageMenu(a){
+  const x=apNow(a), on=[x.big].concat(x.two).filter(Boolean).map(b=>b.act), open=apIsOpen(a), it=(act, icon, t, danger)=>on.indexOf(act)>=0 ? "" : pmItem(act, a.id, icon, t, danger);
+  return (open ? it("ap-lead", "arrowR", "Move to Lead") : "")+(apTel(a) && PHONE.matches ? it("ap-text", "chat", "Send a text") : "")+(a.email ? it("ap-email", "mail", "Send an email") : "")+(open ? it("ap-backset", "calendar", parseISO(a.back) ? "Change the call back day" : "Call back later") : "")
+    +(open && apLinksOn() && apDqCount(a).asked ? it("ap-lknew", "refresh", "Make a new link") : "")+(apLinkOpen(a) ? it("ap-lkcopy", "link", "Copy their link") : "")+(open ? it("ap-preview", "external", "See the page they get") : "")+it("ap-dqset", "docs", "Change what’s asked for")+it("ap-edit", "edit", "Edit contact details")
+    +pmItem("ap-foldxall", "0", "chevR", "Collapse all")+pmItem("ap-foldxall", "1", "chevD", "Expand all")+(open ? it("ap-no", "xCircle", "Not hired") : "")+it("ap-del", "trash", "Delete applicant", true);
+}
+/* a small window follows a finger pulling it down. Past a third of the way, or a flick, it closes; let go sooner and it springs back */
+function apxPull(o, sh){
+  let g=null;
+  sh.addEventListener("touchstart", ev=>{ const t=ev.touches[0]; g=ev.touches.length===1 && sh.scrollTop<=0 && !ev.target.closest("input,select,textarea") ? {x:t.clientX, y:t.clientY, at:performance.now(), d:0, on:false} : null; }, {passive:true});
+  sh.addEventListener("touchmove", ev=>{
+    if(!g) return; const t=ev.touches[0], dx=t.clientX-g.x, dy=t.clientY-g.y;
+    if(!g.on){ if(Math.abs(dx)<8 && Math.abs(dy)<8) return; if(dy<=0 || Math.abs(dx)>dy){ g=null; return; } g.on=true; sh.style.animation=sh.style.transition="none"; }
+    if(ev.cancelable) ev.preventDefault(); g.d=Math.max(0, dy); sh.style.transform="translateY("+g.d+"px)"; o.style.background="rgba(var(--shade),"+(.5*(1-Math.min(1, g.d/(sh.offsetHeight||1)))).toFixed(2)+")";
+  }, {passive:false});
+  const end=no=>{
+    const h=g; g=null; if(!h || !h.on) return; sh.style.transition="";
+    if(!no && (h.d>sh.offsetHeight/3 || (h.d>40 && h.d/Math.max(1, performance.now()-h.at)>.5))){ apxShut(); sh.style.transform=""; return; }
+    sh.style.transition="transform .24s cubic-bezier(.22,.8,.26,1)"; sh.style.transform=""; o.style.background=""; setTimeout(()=>{ sh.style.transition=""; }, 250);
+  };
+  sh.addEventListener("touchend", ev=>{ if(g && g.on && ev.cancelable) ev.preventDefault(); end(false); }); sh.addEventListener("touchcancel", ()=>end(true));
+}
+/* a page over the whole screen on a phone: in from the right the first time, back out the same way; what's behind it navy once it's in (see .apx) */
+function apxWire(f, close, slide){
+  const d=f.closest(".dlg"), root=document.documentElement, calm=slide==null || !PHONE.matches || matchMedia("(prefers-reduced-motion:reduce)").matches;
+  /* the phone's keyboard opens: the page gets shorter (--vvh), and the box being typed in stays in sight, its buttons under it */
+  if(window.visualViewport){ const vv=window.visualViewport, fit=()=>{ if(!document.contains(f)){ vv.removeEventListener("resize", fit); return; } const t=document.activeElement; if(t && f.contains(t) && (t.tagName==="TEXTAREA" || t.tagName==="INPUT")) t.scrollIntoView({block:"center"}); }; vv.addEventListener("resize", fit); }
+  /* its ⋯ open: the arrow keys go through it, and Esc or Tab closes only it */
+  d.addEventListener("keydown", ev=>{
+    if(!PMB || !d.contains(PMB)) return; const L=[...d.querySelectorAll(".pm-menu .pm-i")], i=L.indexOf(document.activeElement), n=L.length, to=ev.key==="ArrowDown" ? (i+1)%n : ev.key==="ArrowUp" ? (i-1+n)%n : ev.key==="Home" ? 0 : ev.key==="End" ? n-1 : -1;
+    if(ev.key==="Escape" || ev.key==="Tab"){ ev.preventDefault(); ev.stopPropagation(); pmClose(true); } else if(to>=0 && L[to]){ ev.preventDefault(); ev.stopPropagation(); L[to].focus(); }
+  });
+  if(slide && !calm){ d.classList.add("in"); setTimeout(()=>{ if(document.contains(d)) root.classList.add("apx-on"); }, 360); } else root.classList.add("apx-on");
+  f.addEventListener("click", ev=>{ if(!ev.target.closest('[data-apx="back"]')) return; if(calm){ close(); return; } root.classList.remove("apx-on"); d.classList.add("out"); setTimeout(()=>{ if(document.contains(d)) close(); }, 230); });
+}
+function apxTop(back, mid, menu, on){
+  return '<div class="apx-r1'+(on ? " on" : "")+'" id="apR1"><button type="button" class="apx-bk" data-apx="back">'+ic("chevL")+'<span>'+esc(back)+'</span></button><b class="apx-mid" id="apMid">'+esc(mid)+'</b><span class="pm"><button type="button" class="apx-dt" id="apDots" data-act="pm" data-v="'+esc(menu)+'" aria-haspopup="menu" aria-expanded="false" aria-label="More">'+ic("dots")+'</button></span></div>';
+}
+/* a note typed and not saved yet is kept when their page closes, whatever closed it (the phone's back, a call, another window) */
+function apxNote(){ const x=APX.nt, a=x && apById(x.id); APX.nt=null; if(!a) return; a.log.push({id:uid("l"), t:Date.now(), type:"note", text:x.v}); touch(a); save(); render(); toast("Your note was saved"); }
 function apShow(id){
-  const a=apById(id); if(!a) return;
-  const tel=apTel(a), em=String(a.email||"").trim(), d=a.st==="lead" ? byId("driver", a.driverId) : null, stores=S.stores.slice().sort(cmpStores), st=apPill(a), it=apInt(a), b=[];
-  if(tel && a.st!=="lead") b.push('<a class="cp-b pri" href="tel:'+esc(tel)+'" data-act="ap-call" data-v="'+a.id+'">'+ic("phone")+'Call</a>');
-  if(em) b.push('<a class="cp-b" href="mailto:'+esc(em)+'" data-act="ap-email" data-v="'+a.id+'">'+ic("mail")+'Email</a>');
-  if(a.st==="lead"){ if(d) b.push('<button type="button" class="cp-b" data-act="ap-driver" data-v="'+a.id+'">Driver page'+ic("chevR")+'</button>'); }
-  else if(a.st==="no") b.push('<button type="button" class="cp-b" data-act="ap-reopen" data-v="'+a.id+'">Back to Recruitment</button>');
-  else b.push('<button type="button" class="cp-b" data-act="ap-lead" data-v="'+a.id+'">Move to lead'+ic("chevR")+'</button>');
-  const sub=[apTown(a), apIsOpen(a) && parseISO(a.back) && !apDue(a) ? "Call back "+fmtDay(a.back, {month:"short", day:"numeric"}) : ""].filter(Boolean).map(x=>'<span class="nw">'+esc(x)+'</span>').join(" · ");
-  const head='<div class="cp-hd"><div class="cp-top"><span class="cp-lbl">Candidate profile</span><span class="cp-tools">'
-      +'<span class="pm"><button type="button" class="cp-ib" data-act="pm" data-v="ap:'+a.id+'" aria-haspopup="menu" aria-expanded="false" aria-label="'+esc("More for "+(a.name||"this applicant"))+'">'+ic("dots")+'</button></span>'
-      +'<button type="button" class="cp-ib" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button></span></div>'
-    +'<div class="cp-who"><h2 class="cp-nm" id="dlgT">'+esc(a.name||"Applicant")+'</h2>'+(sub ? '<span class="cp-town">'+sub+'</span>' : '')+'</div>'
-    +(b.length ? '<div class="cp-acts" style="--n:'+b.length+'">'+b.join("")+'</div>' : '')+'</div>';
-  const opt=(v, l)=>'<option value="'+v+'"'+(it===v ? ' selected' : '')+'>'+esc(l)+'</option>', told=vApTold(a);
-  dialog({title:a.name||"Applicant", head:head, noFoot:true, first:'[data-dlg="cancel"]', kind:"ap-ap", wide:true, cls:"ap-dlg cp-dlg",
-    body:'<section class="cp-sec sw-pw" id="apPw">'+vApPaper(a)+'</section>'+(stores.length ? '<label class="cp-loc" for="ap_st"><span class="fl">Assigned location</span><select id="ap_st" class="inp"><option value="">No store yet</option>'
-        +stores.map(s=>'<option value="'+s.id+'"'+(s.id===a.storeId ? ' selected' : '')+'>'+esc(storeName(s))+'</option>').join("")+'</select></label>' : '')
-      +'<label class="cp-int" for="ap_int"><span class="fl">Interest level</span><select id="ap_int" class="inp">'+opt("yes", "Interested")+opt("maybe", "Maybe")+opt("no", "Not interested")+opt("", "Not marked")+'</select></label>'
-      +'<section class="cp-sec" id="apDq">'+vApDocs(a)+'</section>'
-      +(apIvRows(a).length ? '<section class="cp-sec" id="cpIv">'+vApIv(a)+'</section>' : '')
-      +'<section class="cp-sec" id="cpCt">'+vApContact(a)+'</section>'
-      +(told ? '<section class="cp-sec">'+told+'</section>' : '')
-      +'<section class="cp-sec" id="cpAc">'+vApActivity(a)+'</section>'+vApNext(a),
-    init:f=>{ f.addEventListener("change", ev=>{
-      const t=ev.target; if(!t) return;
-      if(t.id==="ap_st" && t.value!==a.storeId){ a.storeId=t.value; touch(a); save(); render(); }
-      /* the interest mark kept in Indeed's own words (Yes, Maybe, Reject), so a file brought in again reads the same */
-      else if(t.id==="ap_int" && t.value!==apInt(a)){ a.interest=t.value ? {yes:"Yes", maybe:"Maybe", no:"Reject"}[t.value] : ""; touch(a); save(); render(); }
-    }); }});
+  const a=apById(id); if(!a) return; apxNote(); apxStep(1); const again=APX.id===id; if(!again) APX={id:id, y:0, all:false, ck:null}; APX.ck=null;
+  dialog({title:a.name||"Applicant", kind:"ap-ap", cls:"ap-dlg apx", noFoot:true, first:'[data-apx="back"]', head:apxTop(hiringOn() ? "Recruitment" : "Back", a.name||"Applicant", "ap:"+a.id)+'<div class="apx-hd" id="apHd">'+vApHead(a)+'</div>', body:vApBoxes(a),
+    onClose:()=>{ document.documentElement.classList.remove("apx-on"); apxNote(); },
+    init:(f, close)=>{
+      $("#dlg .dlg-b").id="apPg"; f.addEventListener("input", ev=>{ if(ev.target.id==="ap_nt"){ const v=ev.target.value.trim(); APX.nt=v ? {id:id, v:v} : null; } }); apxWire(f, ()=>{ APX.id=""; close(); }, !again);
+      f.addEventListener("scroll", ()=>{ if(!document.contains(f)) return; APX.y=f.scrollTop; $("#apR1").classList.toggle("on", f.scrollTop>52); }, {passive:true}); if(again && APX.y) f.scrollTop=APX.y;
+      f.addEventListener("change", ev=>{ const t=ev.target, x=apById(id); if(!t || !x || t.id!=="ap_st" || t.value===x.storeId) return; x.storeId=t.value; touch(x); save(); render(); });
+    }});
+}
+/* their page drawn again where it is (a call saved, a paper in, a mark): how far down it was and a note being typed stay */
+function apDqRedraw(a){
+  const x=a && apById(a.id), k=dialog.active && dialog.active.kind; if(!x || APX.id!==x.id) return;
+  if(k==="ap-chk"){ if(APX.ck) APX.ck(); return; } if(k!=="ap-ap") return;
+  const pg=$("#apPg"), nb=$("#cpNb"), t=$("#ap_nt"), typed=nb && !nb.hidden && t ? {v:t.value, at:document.activeElement===t ? t.selectionStart : -1} : null, y=$("#dlgF").scrollTop; if(!pg) return;
+  $("#apHd").innerHTML=vApHead(x); $("#apMid").textContent=x.name||"Applicant"; pg.innerHTML=vApBoxes(x);
+  if(typed && $("#cpNb")){ apNoteOpen(true); const u=$("#ap_nt"); u.value=typed.v; if(typed.at>=0){ u.focus({preventScroll:true}); u.setSelectionRange(typed.at, typed.at); } }
+  $("#dlgF").scrollTop=y;
+}
+function apNoteOpen(on){ const nb=$("#cpNb"), na=$("#cpNa"); if(nb) nb.hidden=!on; if(na) na.hidden=on; }
+/* back to their page after a window opened from it; apxLeave: off it for good (a line of the bell's list tapped over it) */
+function apxBack(id){ setTimeout(()=>{ if(!dialog.active && APX.id===id && apById(id)) apShow(id); }, 0); }
+function apxOn(){ return !!dialog.active && /^ap-(ap|chk)$/.test(dialog.active.kind); }
+function apxLeave(){ if(apxOn()){ APX.id=""; dialog.active.close(); } }
+/* a small window over their page, which stays in sight behind it: what a document can do, a call back day. A tap on the dimmed page, the x or Esc closes it, and so
+   does anything picked in it; on a phone, a swipe down too */
+function apxShut(){
+  const o=$("#apOv"), f=$("#dlgF"); if(!o) return; const back=o._back; o.removeAttribute("id"); if(f) f.inert=false; if(back) refocus(back);
+  if(PHONE.matches && !matchMedia("(prefers-reduced-motion:reduce)").matches){ o.setAttribute("aria-hidden", "true"); o.classList.add("bye"); setTimeout(()=>o.remove(), 230); } else o.remove();
+}
+function apxSheet(title, sub, body, back, init){
+  apxShut(); const d=$("#dlg .dlg.apx"), f=$("#dlgF"); if(!d) return; apxStep(2); const o=document.createElement("div"); o.className="apx-ov"; o.id="apOv"; o._back=back||"";
+  o.innerHTML='<div class="apx-sh" role="dialog" aria-modal="true" aria-labelledby="apOvT"><header class="dps-h"><span class="dps-hd" aria-hidden="true"></span><div class="dps-who"><h2 id="apOvT">'+esc(title)+'</h2>'+(sub ? '<p>'+esc(sub)+'</p>' : '')+'</div><button type="button" class="dps-x" data-apx="shut" aria-label="Close">'+ic("x")+'</button></header><div class="apx-sb">'+body+'</div></div>';
+  d.appendChild(o); f.inert=true;
+  o.addEventListener("click", ev=>{ if(ev.target===o || ev.target.closest('[data-apx="shut"]')) apxShut(); else if(ev.target.closest("[data-act]")) setTimeout(apxShut, 0); });
+  o.addEventListener("keydown", ev=>{ if(ev.key==="Escape"){ ev.preventDefault(); ev.stopPropagation(); apxShut(); } });
+  if(PHONE.matches) apxPull(o, $(".apx-sh", o));
+  if(init) init(o); const b=$(".apx-sb button", o); if(b) b.focus({preventScroll:true});
+}
+/* a document that isn't in (or was ticked in with no photo): what can be done about it */
+function apDocSheet(a, k){
+  const it=apDqItems().find(i=>i.k===k); if(!it) return; const x=apDq(a)[k]||{}, nm=apDocTitle(it.name), form=apIsBgForm(it.name), day=t=>fmtDay(isoOf(new Date(t)), {month:"short", day:"numeric"}), asked=apDqCount(a).asked;
+  const row=(act, b, s)=>'<button type="button" class="ix-a" data-act="'+act+'" data-v="'+a.id+'" data-k="'+esc(k)+'"><b>'+esc(b)+'</b>'+(s ? '<span>'+esc(s)+'</span>' : '')+'</button>';
+  apxSheet(nm, x.got ? (x.gone ? "Was in "+day(x.got)+", deleted "+day(x.gone)+" for privacy" : "In "+day(x.got)+", with no photo kept") : x.req ? "Not in yet, asked for "+day(x.req) : "Not asked for yet",
+    '<div class="ix-as">'+(x.got || !apIsOpen(a) || !apSendWay(a) ? "" : asked ? row("ap-remind", "Send a reminder", "It lists everything that’s still missing") : row("ap-invite", "Send the documents link", "It asks for every document at once"))
+      +(x.gone ? "" : row("ap-dqadd", form ? "Upload the signed form" : "Upload a photo of it", "If you have it on this device"))+row("ap-dqtick", x.got ? "Mark it as not in" : "Mark it as in", x.got ? "" : "If you already have it on paper")+'</div>', '#dlg [data-act="ap-doc"][data-k="'+CSS.escape(k)+'"]');
+}
+/* the papers checked, one at a time: Looks good, or a new photo asked for. Once every one is good, their page says Move to Lead */
+function apCheck(id, k0){
+  const list=()=>{ const a=apById(id); return a ? apDqItems().filter(i=>{ const x=apDq(a)[i.k]; return x && x.got && docById(x.doc); }) : []; };
+  const L0=list(); if(!L0.length) return; apxStep(2); let k=L0.some(i=>i.k===k0) ? k0 : L0[0].k, url="", quiet=false; const again=L0.every(i=>apChecked(apById(id), i.k));   /* again: all checked, looking once more */
+  const next=()=>{ const a=apById(id), L=list(), at=L.findIndex(i=>i.k===k); return again ? L[at+1] : L.slice(at+1).concat(L.slice(0, at)).find(i=>!apChecked(a, i.k)); };
+  const free=()=>{ if(url){ URL.revokeObjectURL(url); url=""; } };
+  dialog({title:"Check the documents", kind:"ap-chk", cls:"ap-dlg apx apx-ck", noFoot:true, first:'[data-chk="ok"]', head:apxTop("Back", "", "", true)+'<h2 class="sr" id="dlgT">Check the documents</h2>', body:'', onClose:()=>{ free(); APX.ck=null; document.documentElement.classList.remove("apx-on"); if(!quiet) apxBack(id); },
+    init:(f, close)=>{
+      const pg=$("#dlg .dlg-b"); pg.id="ckPg"; apxWire(f, close, null);
+      const draw=()=>{
+        const a=apById(id), L=list(), at=L.findIndex(i=>i.k===k); if(!a || at<0){ close(); return; }
+        const it=L[at], x=apDq(a)[k], d=docById(x.doc), nm=apDocTitle(it.name), img=d.kind==="image", form=apIsBgForm(it.name), done=apChecked(a, k), nx=next(), row=(l, v, c)=>v ? '<div><dt>'+esc(l)+'</dt><dd'+(c ? ' style="color:var(--danger)"' : '')+'>'+esc(v)+'</dd></div>' : "", day=v=>fmtDay(v, {month:"short", day:"numeric", year:"numeric"});
+        const exp=/\bcdl\b/i.test(it.name) ? a.cdlExp : /medical/i.test(it.name) ? a.medExp : "", old=parseISO(exp) && exp<todayISO();
+        $("#apMid").textContent=L.length>1 ? "Check "+(at+1)+" of "+L.length : "Check it"; $("#apDots").dataset.v="apk:"+id+":"+k;
+        pg.innerHTML=(L.length>1 ? '<div class="apx-pr" aria-hidden="true">'+L.map((i, n)=>'<i class="'+(n===at ? "at" : apChecked(a, i.k) ? "on" : "")+'"></i>').join("")+'</div>' : '')
+          +'<button type="button" class="apx-ph" data-chk="open" aria-label="'+esc("Open the "+nm+" full size")+'"><img id="ckI" alt="'+esc(nm+" from "+a.name)+'" hidden><span id="ckW">'+(img ? "Getting the photo…" : ic("docs")+(form ? "Signed form" : "File"))+'</span></button>'
+          +'<section class="apx-c"><h3 class="apx-t"><span class="apx-tb" style="cursor:default">'+esc(nm)+(done ? '<em>Checked</em>' : '')+'</span></h3><dl class="apx-dl">'+row("Sent", capFirst(apAtSay(x.got)))+(/\bcdl\b/i.test(it.name) ? row("Class", a.cdlCls) : "")+(parseISO(exp) ? row(old ? "Expired" : "Expires", day(exp), old) : "")+(x.flag ? row("Flagged", x.flag.why==="other" ? x.flag.said : AP_FIX_WHY[x.flag.why]||"Needs a new photo", 1) : "")+'</dl></section>'
+          +'<div class="apx-ft"><button type="button" class="apx-big" data-chk="ok">'+(done ? '' : ic("check"))+'<span>'+(done ? (nx ? "Next" : "Done") : "Looks good")+'</span></button>'
+          +(form || !img ? '<button type="button" class="apx-sm" data-chk="open">'+ic("docs")+'<span>Open the '+(form ? "form" : "file")+'</span></button>' : apIsOpen(a) ? '<button type="button" class="apx-sm" data-chk="new">'+ic("camera")+'<span>Ask for a new photo</span></button>' : '')+'</div>';
+        free(); if(img){ const was=k; docBlob(d).then(b=>{ const im=$("#ckI"), w=$("#ckW"); if(was!==k || !im || !document.contains(f)) return; if(!b){ w.textContent="The photo couldn’t be opened. Tap to try again."; return; } url=URL.createObjectURL(b); im.onerror=()=>{ im.hidden=true; w.hidden=false; w.textContent="Tap to open the photo"; }; im.src=url; im.hidden=false; w.hidden=true; }); }
+      };
+      APX.ck=draw; draw();
+      f.addEventListener("click", ev=>{
+        const b=ev.target.closest("[data-chk]"), a=apById(id); if(!b || !a) return; const x=apDq(a)[k], d=docById(x.doc);
+        if(b.dataset.chk==="open"){ quiet=true; close(); openViewer(d); VW.after=()=>setTimeout(()=>{ if(!dialog.active && apById(id)) apCheck(id, k); }, 0); }
+        else if(b.dataset.chk==="new"){ close(); apFixAsk(a, k); }
+        else{
+          if(!apChecked(a, k)){ x.ok=Date.now(); delete x.flag; if(apDqItems().every(i=>apChecked(a, i.k))) a.log.push({id:uid("l"), t:x.ok, type:"docs", text:"Documents checked", chk:1}); touch(a); save(); render(); }
+          const nx=next(); if(nx){ k=nx.k; draw(); f.scrollTop=0; const o=$('[data-chk="ok"]', f); if(o) o.focus({preventScroll:true}); } else close();
+        }
+      });
+    }});
+}
+/* when to call them back */
+function apBackSheet(a){
+  const on=parseISO(a.back);
+  apxSheet("Call "+nbFirst(a.name)+" back", on ? "Set for "+fmtDay(a.back) : "", '<div class="ix-cs">'+[["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"]].concat(on ? [["x", "No call back"]] : []).map(o=>'<button type="button" class="ix-cb" data-act="ap-setback" data-v="'+a.id+'" data-k="'+o[0]+'">'+o[1]+'</button>').join("")+'</div>'
+      +'<label class="fld" for="apBd" style="margin-top:16px"><span class="fl">Or pick a day</span><input id="apBd" class="inp" type="date" min="'+todayISO()+'" value="'+(on && a.back>=todayISO() ? a.back : "")+'"></label>', '#dlg [data-act="ap-backset"]',
+    o=>o.addEventListener("change", ev=>{ if(ev.target.id==="apBd" && parseISO(ev.target.value)) apBackSet(apById(a.id), ev.target.value); }));
+}
+function apBackSet(a, iso){
+  if(!a) return; const before=snap(), id=a.id; a.back=iso; touch(a); save(); render(); apxShut(); apDqRedraw(a);
+  toast(iso ? "Call back set for "+(iso===todayISO() ? "later today" : iso===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(iso)) : "No call back set", {undo:()=>{ restore(before); apDqRedraw(apById(id)); }});
 }
 /* their name, phone, email and town, changed in a window of their own; then back to them */
 function apEditDialog(a){
@@ -20013,7 +20137,7 @@ function apAct(a, el, ev){
     case "ap-bint": apBulk("int", v); break;
     case "ap-export": apExport(); break;
     /* ✓ ? ✕ on a card: the mark, or off again; the card stays where it is, whatever the order */
-    case "ap-mark": { if(!ap) break; const k=el.dataset.k; ap.interest=apInt(ap)===k ? "" : {yes:"Yes", maybe:"Maybe", no:"Reject"}[k]||""; touch(ap); save(); apCardRedraw(ap); refocus('[data-act="ap-mark"][data-v="'+ap.id+'"][data-k="'+k+'"]'); break; }
+    case "ap-mark": { if(!ap) break; const k=el.dataset.k; ap.interest=apInt(ap)===k ? "" : {yes:"Yes", maybe:"Maybe", no:"Reject"}[k]||""; touch(ap); save(); apCardRedraw(ap); apDqRedraw(ap); refocus((dialog.active ? "#dlg " : "")+'[data-act="ap-mark"][data-v="'+ap.id+'"][data-k="'+k+'"]'); break; }
     case "ap-clear": apNoFilters(); save(); renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); break;
     case "ap-jobs": apJobsDialog(); break;
     case "ap-more": { const n=APN; APN+=20; apRedraw(); const b=$$("#apBody .ix-m")[n]; if(b) b.focus({preventScroll:true}); break; }
@@ -20037,31 +20161,34 @@ function apAct(a, el, ev){
       toast((it ? apDocTitle(it.name) : "It")+(was ? " marked not received" : " marked received"), {undo:()=>{ restore(before); const x=apById(v); if(x) apDqRedraw(x); }});
       break; }
     case "ap-edit": if(ap){ if(dialog.active) dialog.active.close(); apEditDialog(ap); } break;
-    case "ap-note": { const nb=$("#cpNb"); if(nb){ nb.hidden=false; const t=$("#ap_nt"); if(t) t.focus(); } break; }
+    case "ap-note": { apNoteOpen(true); const t=$("#ap_nt"); if(t) t.focus(); break; }
     /* (1.59) the call's window without calling (they called back), or to go on with their interview: back to them after */
     case "ap-logcall": { if(!ap || !keepForm()) break; if(dialog.active) dialog.active.close(); const n=apLogCall(ap); render(); apAsk(ap, n, true); break; }
     case "ap-ivedit": { if(!ap || !keepForm()) break; if(dialog.active) dialog.active.close(); const n=ap.calls.length || apLogCall(ap); apAsk(ap, n, true, true); break; }
-    case "ap-notecancel": { const nb=$("#cpNb"), t=$("#ap_nt"); if(t) t.value=""; if(nb) nb.hidden=true; refocus('[data-act="ap-note"]'); break; }
+    case "ap-notecancel": { const t=$("#ap_nt"); if(t) t.value=""; APX.nt=null; apNoteOpen(false); refocus('[data-act="ap-note"]'); break; }
     case "ap-notesave": {
       const t=$("#ap_nt"), s=t ? t.value.trim() : ""; if(!ap) break;
       if(!s){ if(t) t.focus(); break; }
       ap.log.push({id:uid("l"), t:Date.now(), type:"note", text:s}); touch(ap); save(); render();
-      const sec=$("#cpAc"); if(sec) sec.innerHTML=vApActivity(ap); toast("Note added"); refocus('[data-act="ap-note"]'); break; }
+      APX.nt=null; apNoteOpen(false); apDqRedraw(ap); toast("Note added"); refocus('[data-act="ap-note"]'); break; }
     case "ap-dqadd": if(ap && el.dataset.k && keepForm()) apDqPick(ap, el.dataset.k); break;
-    case "ap-dqview": { const d=ap ? apDqDoc(ap, el.dataset.k) : null; if(!d || !keepForm()) break; const id=ap.id, k=el.dataset.k;
-      if(dialog.active) dialog.active.close(); save(); render(); openViewer(d);
-      /* (1.55.3, the owner: "every time i hit the view for the images, i click close, and it closes out of this page") closing the
-         picture opens their window again, at the same document */
-      VW.after=()=>setTimeout(()=>{ if(dialog.active || !apById(id)) return; apShow(id);
-        setTimeout(()=>{ const b=$('#dlg [data-act="ap-dqview"][data-k="'+CSS.escape(k)+'"]'); if(b){ b.scrollIntoView({block:"center"}); b.focus({preventScroll:true}); } }, 40); }, 0);
-      break; }
     case "ap-dqmail": case "ap-dqsms": if(ap && keepForm()) apDqSend(ap, a==="ap-dqmail" ? "email" : "text"); break;
     case "ap-dqset": { if(ap && !keepForm()) break; const id=ap ? ap.id : ""; if(dialog.active) dialog.active.close(); save(); render(); apDqSettings(id ? ()=>setTimeout(()=>apShow(id), 0) : null); break; }
     case "ap-add": apAddDialog(); break;
-    case "ap-open": apShow(v); break;
+    case "ap-open": APX.id=""; apShow(v); break;
+    /* (Dec 21) the page's own: a document opened (to check, or what can be done about it), the call back day, how the last call went, the link by the other way,
+       a box folded, every event shown */
+    case "ap-doc": { const k=el.dataset.k, x=ap && k ? apDq(ap)[k] : null; if(!ap || !k) break; if(x && x.got && docById(x.doc)){ if(dialog.active) dialog.active.close(); apCheck(ap.id, k); } else apDocSheet(ap, k); break; }
+    case "ap-backset": if(ap) apBackSheet(ap); break;
+    case "ap-setback": if(ap) apBackSet(ap, el.dataset.k==="x" ? "" : addDays(todayISO(), +el.dataset.k||0)); break;
+    case "ap-asklast": if(ap && ap.calls.length){ if(dialog.active) dialog.active.close(); apAsk(ap, ap.calls.length, true); } break;
+    case "ap-send": if(ap) apInvSend(ap, el.dataset.k, {btn:el, back:inDlg() ? ()=>apxBack(ap.id) : null}); break;
+    case "ap-foldx": { const k=el.dataset.k, on=!apxOpen(k); S.ui.apx[k]=on ? 1 : 0; saveView(); if(ap) apDqRedraw(ap); refocus('#dlg [data-act="ap-foldx"][data-k="'+k+'"]'); break; }
+    case "ap-foldxall": Object.keys(APX_OPEN).forEach(k=>{ apxOpen(k); S.ui.apx[k]=+el.dataset.v ? 1 : 0; }); saveView(); apDqRedraw(apById(APX.id)); break;
+    case "ap-earlier": APX.all=true; if(ap) apDqRedraw(ap); break;
     /* (2026-12-19) the invite (08), a reminder from the bell, one new photo (10), a photo flagged, the texts sent, the practice copy */
     case "ap-invite": if(ap && keepForm()){ if(dialog.active) dialog.active.close(); save(); render(); apInvite(ap); } break;
-    case "ap-remind": { if(!ap) break; if(typeof nbClose==="function") nbClose(); const how=apSendWay(ap); if(how) apInvSend(ap, how, {rem:true, btn:el}); else apShow(ap.id); break; }
+    case "ap-remind": { if(!ap) break; if(typeof nbClose==="function") nbClose(); const how=apSendWay(ap), pg=!!inDlg(); if(how) apInvSend(ap, how, {rem:true, btn:el, back:pg ? ()=>apxBack(ap.id) : null}); else apShow(ap.id); break; }
     case "ap-fix": if(ap && keepForm()){ if(dialog.active) dialog.active.close(); save(); render(); apFixAsk(ap, el.dataset.k||""); } break;
     case "ap-flag": if(ap && el.dataset.k && keepForm()){ if(dialog.active) dialog.active.close(); save(); render(); apFlagAsk(ap, el.dataset.k); } break;
     case "ap-flagoff": { if(!ap || !el.dataset.k) break; const x=apDq(ap)[el.dataset.k]; if(!x || !x.flag) break; const before=snap(); delete x.flag; touch(ap); save(); render(); apDqRedraw(ap); toast("Flag taken off", {undo:()=>{ restore(before); const y=apById(v); if(y) apDqRedraw(y); }}); break; }
@@ -20070,8 +20197,8 @@ function apAct(a, el, ev){
     case "ap-docview": { const d=el.dataset.d ? docById(el.dataset.d) : null; if(!d || !ap || !keepForm()) break; const id=ap.id; if(dialog.active) dialog.active.close(); save(); render(); openViewer(d);
       VW.after=()=>setTimeout(()=>{ if(dialog.active || !apById(id)) return; apShow(id); }, 0); break; }
     case "ap-call": if(ev) ev.preventDefault(); apCall(v); break;
-    case "ap-natext": apNaSend(apById(v), "sms"); break;
-    case "ap-text": if(ev) ev.preventDefault(); if(!keepForm()) break; apSms(v); if(inDlg()){ dialog.active.close(); render(); } break;
+    case "ap-natext": apNaSend(ap, PHONE.matches ? "sms" : "copy", el); break;
+    case "ap-text": if(ev) ev.preventDefault(); if(!keepForm()) break; apSms(v); render(); apDqRedraw(ap); break;
     case "ap-email": if(ev) ev.preventDefault(); if(!keepForm()) break; apEmail(v); if(ap) apDqRedraw(ap); break;
     case "ap-driver": { if(!ap) break; if(!keepForm()) break; if(dialog.active) dialog.active.close(); const d=byId("driver", ap.driverId); save(); render(); if(d) openSheet("driver", d.id); break; }
     case "ap-lead": case "ap-no": case "ap-reopen": {
@@ -23131,7 +23258,7 @@ function nbDraw(){
     p=document.createElement("div"); p.id="nbPanel"; p.className="nb-panel"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Notifications"); document.body.appendChild(p);
     /* a line's button marks it read and closes the list (what it does happens as usual); a tap on the line marks it read */
     p.addEventListener("click", ev=>{
-      const b=ev.target.closest("[data-nb]"); if(b){ nbMark([b.dataset.nb], "read", Date.now()); setTimeout(()=>{ nbClose(); nbRefresh(); }, 0); return; }
+      const b=ev.target.closest("[data-nb]"); if(b){ apxLeave(); nbMark([b.dataset.nb], "read", Date.now()); setTimeout(()=>{ nbClose(); nbRefresh(); }, 0); return; }
       const li=ev.target.closest(".nb-item"); if(li && !ev.target.closest("button,a") && li.classList.contains("new")){ nbMark([li.dataset.id], "read", Date.now()); nbRefresh(); }
     });
   }
@@ -23173,9 +23300,11 @@ function nbCheck(){
   if(SANDBOX || !S) return;
   const L=nbList(true), now=Date.now(), pop=S.ui.nbPop=S.ui.nbPop||{};
   nbBadge(); if(NB.open) nbDraw();
-  const fresh=L.filter(o=>o.unread && o.pop && !pop[o.id] && (o.due || now-o.at<2*3600e3)); if(!fresh.length) return;
+  const fresh=L.filter(o=>o.unread && o.pop && !pop[o.id] && (o.due || now-o.at<2*3600e3)); if(!fresh.length || (toast.undo && $("#toast").classList.contains("on"))) return;   /* (Dec 21) an Undo still showing stays: these wait for the next check */
   fresh.forEach(o=>{ pop[o.id]=now; }); Object.keys(pop).forEach(k=>{ if(now-pop[k]>31*864e5) delete pop[k]; }); saveView();
-  toast(fresh.length===1 ? fresh[0].title : fresh[0].title+" (and "+(fresh.length-1)+" more)", {long:true, action:{label:"Open", fn:()=>nbOpen()}});
+  /* (Dec 21) what the person whose page is open just sent is on that page already */
+  const say=fresh.filter(o=>!(apxOn() && o.id.indexOf("app|"+APX.id+"|")===0));
+  if(say.length) toast(say.length===1 ? say[0].title : say[0].title+" (and "+(say.length-1)+" more)", {long:true, action:{label:"Open", fn:()=>nbOpen()}});
   if(window.Notification && Notification.permission==="granted") fresh.slice(0, 3).forEach(o=>{
     const head=(NB_GROUPS.find(g=>g[0]===o.g)||["", "Reminder"])[1];
     if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(r=>r.showNotification(LOCK.on ? "SolidWave Tracker" : head, {body:LOCK.on ? LOCKED_NOTE : o.title, tag:o.id})).catch(()=>{}); return; }
@@ -23184,7 +23313,7 @@ function nbCheck(){
 }
 /* closed by a tap outside it, Escape, or a new page; kept under the bell when the window changes size */
 document.addEventListener("click", ev=>{ if(!NB.open) return; const t=ev.target; if(t.closest && (t.closest("#nbPanel") || t.closest("#nbBell"))) return; nbClose(); });
-document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && NB.open){ nbClose(); const b=$("#nbBell"); if(b) b.focus(); } });
+document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && NB.open){ if(apxOn()) ev.stopImmediatePropagation(); nbClose(); const b=$("#nbBell"); if(b) b.focus(); } });
 window.addEventListener("resize", ()=>{ if(NB.open) nbDraw(); });
 
 /* Settings › Notifications: every kind, its switch, when, and whether it pops up; your own reminders under them */
@@ -25276,7 +25405,7 @@ function oaOpenRef(ref){
   else if(r.t==="trailer") trailerDialog(r.e);
   else if(r.t==="doc") openViewer(r.e);
   /* (Phase 1) an applicant's profile, a dispute or a statement on Settlements, a week in Financials, a day in Operations, a cost */
-  else if(r.t==="applicant") apShow(r.e.id);
+  else if(r.t==="applicant"){ APX.id=""; apShow(r.e.id); }
   else if(r.t==="dispute") rxOpenDp(r.e.id);
   else if(r.t==="statement") rxOpenUnit(rcUnitOf(r.e).key);
   else if(r.t==="week"){ const u=MU(), mon=mondayOf(r.e.iso); u.tab="week"; u.week=mon===mondayOf(todayISO()) ? "" : mon; u.store=""; u.payer=""; save(); if(VIEW==="money"){ render(); window.scrollTo(0, 0); } else go("money"); }
@@ -31418,7 +31547,7 @@ function closeResults(){
 function pickResult(i){
   const r=results[i]; if(!r) return;
   $("#q").value=""; closeResults(); $("#q").blur(); qShut();
-  if(r.type==="applicant"){ S.ui.driverTab="hiring"; save(); const id=r.e.id; if(VIEW==="drivers"){ render(); apShow(id); } else { addEventListener("hashchange", ()=>setTimeout(()=>apShow(id), 0), {once:true}); go("drivers"); } }
+  if(r.type==="applicant"){ S.ui.driverTab="hiring"; save(); const id=r.e.id; APX.id=""; if(VIEW==="drivers"){ render(); apShow(id); } else { addEventListener("hashchange", ()=>setTimeout(()=>apShow(id), 0), {once:true}); go("drivers"); } }
   else if(r.type==="doc") openViewer(r.e); else if(r.type==="task") taskDialog(r.e, {day:r.day}); else if(r.type==="trailer") trailerDialog(r.e); else openSheet(r.type, r.e.id);
 }
 function searchKey(ev){
@@ -31762,7 +31891,7 @@ function tutStart(){
   /* the practice runs on the stages the app came with, so its steps (and the tutorial's words) match */
   S=blank(); useFlows(S.flows);
   VIEW="ops";
-  if(location.hash!=="#ops") history.replaceState(null, "", "#ops");
+  if(location.hash!=="#ops"){ history.replaceState(null, "", "#ops"); APXH={n:0, at:"#ops"}; }
   window.scrollTo(0,0);
   render();
   tutGo(0);
