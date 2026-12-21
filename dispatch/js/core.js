@@ -1,6 +1,17 @@
 /* SolidWave Dispatch: small shared helpers (escaping, icons, the app's state, moving between pages, short messages). */
 "use strict";
 window.SW = window.SW || {};
+/* (Dec 20, the owner's iPhone) what app.css needs to know about the phone, kept on <html>:
+   ios-app   opened from an iPhone's home screen: the title stays clear of the phone's own blurred top
+   no-ring   a touch screen: no keyboard outline around things the app focuses by itself, until Tab or an arrow key is really pressed */
+(function () {
+  const html = document.documentElement;
+  const touch = () => { try { return matchMedia("(hover: none) and (pointer: coarse)").matches; } catch (e) { return false; } };
+  html.classList.toggle("ios-app", navigator.standalone === true);
+  html.classList.toggle("no-ring", touch());
+  addEventListener("keydown", e => { if (/^(Tab|Arrow(Up|Down|Left|Right))$/.test(e.key)) html.classList.remove("no-ring"); }, true);
+  addEventListener("pointerdown", () => { html.classList.toggle("no-ring", touch()); }, true);
+})();
 (function (SW) {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   SW.esc = esc;

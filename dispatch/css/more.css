@@ -234,6 +234,7 @@ a.mo-t1.mo-nlink:active { color: var(--k-blue); }
   font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mo-segb.on { border: 2.5px solid var(--k-blue); background: #EEF3FE; font-weight: 700; }
 .mo-segb:focus-visible { outline: 3px solid var(--k-blue); outline-offset: 2px; }
+.no-ring .mo-segb:focus-visible { outline-color: transparent; }
 .mo-seg + .mo-tlink { padding-top: 10px; }
 .sh .mo-sb .mo-fact:first-child + .mo-fld { margin-top: 16px; }
 .sh .mo-sb .mo-fld:first-child { margin-top: 0; }

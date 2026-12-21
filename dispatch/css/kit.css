@@ -152,6 +152,7 @@ a.k-sbar:active { filter: brightness(.95); }
 
 /* ================= Pages sliding in and out ================= */
 .k-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: var(--canvas); }
+.ios-app .k-layer { background: none; }   /* the page in it brings its own; a light layer would tint the phone's top band */
 .k-layer.k-under { z-index: 12; }
 .k-layer.k-over { z-index: 14; box-shadow: -10px 0 30px rgba(10, 26, 51, .18); }
 .k-layer > .app { position: absolute; left: 0; right: 0; top: 0; }
@@ -168,6 +169,7 @@ a.k-sbar:active { filter: brightness(.95); }
 .k-fab .k-badge { position: absolute; top: -4px; right: -4px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; border: 2px solid #FFFFFF;
   background: var(--k-red); color: #FFFFFF; font-size: 13px; line-height: 22px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
 .k-fab:focus-visible { outline: 3px solid var(--k-navy); outline-offset: 3px; border-radius: 50%; }
+.no-ring .k-fab:focus-visible { outline-color: transparent; }
 body:has(.actionbar) .k-fab { bottom: calc(var(--tabbar) + var(--safe-bottom) + 89px); }
 body:has(.k-fab) .toast { right: 92px; }
 /* room to scroll the last row up past the bubble, so it never sits over something to tap */
