@@ -4775,59 +4775,16 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .ap-int.yes{background:var(--green-soft);color:var(--green)}
 .ap-int.maybe{background:var(--amber-soft);color:var(--amber)}
 .ap-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:11px;background:var(--surface-2);color:var(--text-dim);font:600 12.5px var(--sans);white-space:nowrap}
-.ap-tag.miss{background:var(--amber-soft);color:var(--amber)}
-.ap-iq{margin-top:16px}
 @media (max-width:760px){
   /* (2026-12-17) a job's city: its name, then its store across the row, then its buttons */
   .jb-cn{flex:1 0 100%}
   .jb-cs{flex:1 1 100%}
   .jb-addc .fld{flex:1 1 auto}
 }
-.ap-st{margin:0 0 10px;font-size:15px;color:var(--text-dim)}
-.ap-acts2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.ap-sec{margin-top:18px;padding-top:14px;border-top:1px solid var(--border-soft)}
-.ap-sec h3{margin:0 0 10px;font:600 17px var(--sans);color:var(--text)}
-.ap-dl{margin:0;display:grid;gap:8px}
-.ap-dl div{display:grid;grid-template-columns:minmax(130px,38%) minmax(0,1fr);gap:12px}
-.ap-dl dt{font-size:14px;color:var(--text-muted)}
-.ap-dl dd{margin:0;font-size:14.5px;color:var(--text);overflow-wrap:anywhere}
-.ap-h{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}
-.ap-h li{display:grid;grid-template-columns:136px minmax(0,1fr);gap:12px;font-size:14.5px;color:var(--text)}
-.ap-ht{color:var(--text-muted);font-variant-numeric:tabular-nums}
-.ap-none{margin:0 0 12px;font-size:14px;color:var(--text-muted)}
-.ap-who{margin:0 0 14px;font-size:15px;color:var(--text-dim)}
-.ap-q{border:0;margin:0 0 14px;padding:0;min-width:0}
-/* (1.59) the interview in the call's window: behind Start interview, a question a row with its answer under it */
 .iv{margin:0 0 16px}
-.iv-go{width:100%;justify-content:center;min-height:48px;font-size:15.5px}
-.iv-hd{margin:2px 0 6px;font:700 17px var(--sans);color:var(--text)}
-.iv-l{list-style:none;margin:0;padding:0}
-.iv-q{padding:10px 0;border-top:1px solid var(--border-soft)}
-.iv-q:first-child{border-top:0;padding-top:4px}
-.iv-h{display:flex;align-items:flex-start;gap:8px}
-.iv-t{flex:1;min-width:0;padding-top:9px;font:600 15px var(--sans);line-height:1.35;color:var(--text)}
-.iv-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-right:-8px;border:0;border-radius:8px;background:none;color:var(--text-muted);cursor:pointer}
-.iv-x svg.i{width:16px;height:16px}
-.iv-x:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-@media (hover:hover){ .iv-x:hover{background:var(--surface-2);color:var(--danger)} }
-.iv-yn{margin:6px 0 2px}
-.iv-n{width:100%;margin-top:8px}
-.iv-d{display:block;width:100%;max-width:260px;margin-top:8px}
-.iv-add{display:flex;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--border-soft)}
-.iv-add .inp{flex:1;min-width:0}
-.iv-add .btn{flex:0 0 auto}
-.ap-q legend{padding:0;margin:0 0 8px;font:600 15px var(--sans);color:var(--text)}
-.ap-q .fhelp{margin-top:6px}
-.ap-chips{display:flex;flex-wrap:wrap;gap:8px}
-.ap-chip{position:relative;display:inline-flex}
-.ap-chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.ap-chip span{display:inline-flex;align-items:center;min-height:42px;padding:0 15px;border-radius:21px;border:1.5px solid var(--border);background:var(--surface);font:500 15px var(--sans);color:var(--text)}
-.ap-chip input:checked + span{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
-.ap-chip input:focus-visible + span{box-shadow:var(--focus-ring)}
 .ap-del{margin-right:auto;color:var(--danger)}
 .ap-nocall{margin-right:auto}
 .ind-st{margin:0 0 12px}
-@media (max-width:560px){ .ap-dl div,.ap-h li{grid-template-columns:minmax(0,1fr);gap:2px} }
 /* (1.49) Add from Indeed: what the file holds, then what adding it does */
 .ind-j{margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--text-dim)}
 .ind-l{margin:0 0 12px;padding:0 0 0 18px;font-size:15px;line-height:1.5;color:var(--text)}
@@ -4835,25 +4792,8 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .ind-c{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;color:var(--text)}
 .ind-c input{width:18px;height:18px}
 /* (1.50) an applicant's documents: a round tick each, when asked for and in, its file; asking for them */
-.ap-dqn{margin-left:8px;font:500 14px var(--sans);color:var(--text-muted)}
-.ap-dq{list-style:none;margin:0 0 12px;padding:0;border-top:1px solid var(--border-soft)}
-.ap-dqi{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 0;border-bottom:1px solid var(--border-soft)}
-.ap-dqt{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:transparent;cursor:pointer}
-.ap-dqt svg.i{width:17px;height:17px}
-.ap-dqt:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.ap-dqi.got .ap-dqt{background:var(--green);border-color:var(--green);color:#fff}
-.ap-dqx{flex:1 1 auto;min-width:0;display:grid;gap:1px}
-.ap-dqnm{font-size:15px;color:var(--text)}
-.ap-dqx small{font-size:13px;color:var(--text-muted)}
-.ap-dqb{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ap-tag.in{background:var(--green-soft);color:var(--green)}
-.ap-dqq .fhelp{margin-top:6px}
-@media (hover:hover){ .ap-dqt:hover{border-color:var(--green)} }
 /* (1.51) an applicant's online form link */
-.ap-lk{margin:10px 0 0;font-size:14px;color:var(--text-muted)}
 /* (1.51.1) what a tick means, and a form not linked */
-.ap-dqh{margin:0 0 10px;font-size:14px;color:var(--text-muted)}
-.ap-dqw{margin:0 0 10px;padding:8px 12px;border-radius:9px;background:var(--amber-soft);color:var(--amber);font-size:14px}
 /* (1.53) a driver's morning check-in on their card, the links, the dashboard photo, a truck's Mileage */
 .dop-ck{display:grid;gap:4px;margin:10px 0 0;padding:8px 10px;border-radius:9px;background:var(--surface-2);font-size:13.5px;line-height:1.4;color:var(--text-dim)}
 .dop-ck p{margin:0}
@@ -5416,6 +5356,46 @@ body:has(.dlg.apx) .nb-panel{z-index:125}
 }
 @keyframes apxIn{from{transform:translateX(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){ .dlg.apx.in{animation:none} .dlg.apx.out{transition:none} }
+/* (Dec 21, 2026) After a call: one question with four answers (a small window over the list, or their page's top card), then what fits the answer; the interview's page */
+.cq-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cq-b{display:flex;align-items:center;gap:10px;min-width:0;min-height:72px;margin:0;padding:9px 10px;border:1.5px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);font:700 17px/1.22 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.cq-b i,.cq-i{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--amber-soft);color:var(--amber)}
+.cq-b i.g2,.cq-i.g2{background:var(--green-soft);color:var(--green)}
+.cq-b i svg.i{width:21px;height:21px;stroke-width:2.2}
+.cq-b span{min-width:0;overflow-wrap:anywhere}
+.cq-b[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--accent-soft)}
+.cq-l{display:block;min-height:44px;margin:9px auto 0;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--accent-strong);font:700 16.5px var(--sans);cursor:pointer;touch-action:manipulation}
+.apx-now > .cq-l{margin-bottom:-8px}
+.cq-h{align-items:center;border-bottom:0;padding-bottom:0}
+.cq-h .dps-x{align-self:flex-start}
+.cq-i{width:48px;height:48px}
+.cq-i svg.i{width:24px;height:24px;stroke-width:2.2}
+.dlg.cq .dlg-b{padding:17px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.cq textarea.inp{width:100%;font-size:17px}
+.cq .apx-two > :last-child:nth-child(odd){grid-column:1/-1}
+.dlg.cq.cq-out{transform:translateY(100%);transition:transform .2s ease-in}
+.cq-b:focus-visible,.cq-l:focus-visible,.iv-b:focus-visible,.iv-m:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+@media (hover:hover){ .cq-b:hover,.cq-l:hover,.iv-b:hover,.iv-m:hover{background:var(--surface-2)} .cq-b[aria-pressed="true"]:hover,.iv-b[aria-pressed="true"]:hover{background:var(--accent-soft)} }
+/* a narrower phone: a little smaller, then the picture over the words, so "Answered" and "voicemail" stay whole */
+@media (max-width:412px){ .cq-b{gap:8px;padding:9px 8px;font-size:16px} .cq-b i{width:36px;height:36px} }
+@media (max-width:385px){ .cq-b{flex-direction:column;justify-content:center;gap:7px;min-height:96px;padding:10px 6px;font-size:16px;text-align:center} }
+/* the interview: a box a question */
+.iv-q{padding:14px 15px 15px}
+.dlg .iv-q h3{margin:0 0 11px;font:700 18px/1.35 var(--sans);color:var(--text);overflow-wrap:anywhere}
+.iv-yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.iv-b{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:49px;margin:0;padding:6px 10px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font:700 17px/1.2 var(--sans);cursor:pointer;touch-action:manipulation}
+.iv-b svg.i{display:none;flex:0 0 auto;width:20px;height:20px;stroke-width:2.6}
+.iv-b[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong)}
+.iv-b[aria-pressed="true"] svg.i{display:block}
+.iv-m{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:4px 0 -10px -8px;padding:0 10px 0 8px;border:0;border-radius:10px;background:none;color:var(--accent-strong);font:700 16px var(--sans);cursor:pointer;touch-action:manipulation}
+.iv-m svg.i{width:18px;height:18px;stroke-width:2.6}
+.iv-q .inp{display:block;width:100%;min-height:49px;font-size:17px}
+.iv-yn + .inp,.iv-q .inp + .apx-sm{margin-top:10px}
+.iv-ed{display:flex;align-items:center;gap:12px;padding:11px 12px 11px 15px}
+.dlg .iv-ed h3{flex:1 1 auto;min-width:0;margin:0;font-size:17px}
+.iv-ed .iv-del{flex:0 0 auto;width:auto;padding:6px 13px;font-size:16px;color:var(--danger)}
+.iv-ed .iv-del svg.i{width:17px;height:17px;stroke-width:2.6}
+.dlg .iv-say{margin:0;padding:12px 16px;border-radius:14px;background:var(--amber-soft);font:700 16px/1.4 var(--sans);color:var(--amber)}
 /* (batch 7, Dec 19) Operations on a phone, from the owner's pictures (screens 37 Today, 38 Driver pay, 57 Week, 58 Add fuel): the
    design guide's white cards with thin lines, three figures in one card, a row a thing, the one blue button above the bottom bar.
    The top navy bar with its tabs and the bottom bar are the tracker's own. Night look: the same parts in the night colors */
@@ -5543,6 +5523,121 @@ button.o7-pr{cursor:pointer}
 .o7f.o7t .dlg-b,.o7f.o7d .dlg-b{padding:4px 16px 8px}
 .o7f.o7t .o7-fn{margin:14px 0 4px}
 .o7f .o7-list{margin-top:4px}
+/* ---------- (2026-12-21) Operations › Settlements › Reconcile: the sheet and the payment, day by day. Boxes like an applicant's page; on a wide
+   screen the lists on the left and the day picked beside them ---------- */
+.rk{display:flex;flex-direction:column;gap:12px;max-width:760px;color:var(--text)}
+.rk *{box-sizing:border-box}
+.rk-c{border:2px solid var(--border-soft);border-radius:18px;background:var(--surface);color:var(--text)}
+.rk-in{padding:16px 16px 10px}
+.rk-hd{display:flex;align-items:center;gap:10px}
+.rk-hd h2{margin:0;font:700 22px/1.25 var(--sans);color:var(--text)}
+.rk-p{margin:6px 0 14px;font:500 16px/1.45 var(--sans);color:var(--text-dim)}
+.rk-in .fhelp{margin:10px 0 4px;font-size:14.5px;color:var(--text-dim)}
+.rk-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.rk-slot{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:76px;margin:0;padding:12px 14px;border:2px dashed var(--border);border-radius:16px;background:var(--surface-2);color:var(--text);text-align:left;cursor:pointer;touch-action:manipulation}
+.rk-slot > i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--accent-strong)}
+.rk-slot > i svg.i{width:22px;height:22px;stroke-width:2.2}
+.rk-slot b{display:block;font:700 17px/1.3 var(--sans);overflow-wrap:anywhere}
+.rk-slot small{display:block;margin-top:2px;font:500 15px/1.4 var(--sans);color:var(--text-dim)}
+.rk-slot em{font:700 15.5px/1.2 var(--sans);font-style:normal;color:var(--accent-strong);white-space:nowrap}
+.rk-slot.in{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.rk-slot.in > i{color:var(--green)}
+#page.st-drop .rk-slot:not(.in){border-color:var(--accent-strong);background:var(--accent-soft)}
+.rk-busy{display:flex;align-items:center;gap:9px;margin:12px 0 0;font:600 15px/1.4 var(--sans);color:var(--accent-strong)}
+.rk-busy i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:rkp 1s ease-in-out infinite}
+@keyframes rkp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){ .rk-busy i{animation:none} }
+/* the files in, on one card */
+.rk-files{padding:4px 14px}
+.rk-fl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;min-height:58px;padding:6px 0}
+.rk-fl + .rk-fl{border-top:1px solid var(--border-soft)}
+.rk-fl > span{display:flex;align-items:center;gap:11px;flex:1 1 190px;min-width:0}
+.rk-fl > span > i{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green-soft);color:var(--green)}
+.rk-fl > span > i svg.i{width:17px;height:17px;stroke-width:2.8}
+.rk-fl b{display:block;font:700 16px/1.3 var(--sans);overflow-wrap:break-word}
+.rk-fl small{display:block;font:500 14.5px/1.35 var(--sans);color:var(--text-dim)}
+.rk-fl .hlink{flex:0 0 auto;min-height:44px;margin-left:auto;font-size:15px;white-space:nowrap}
+.rk-more{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--text);cursor:pointer}
+.rk-more svg.i{width:22px;height:22px}
+.rk-fl .pm{flex:0 0 auto;position:relative}
+.rk-fl .pm-menu{right:0;left:auto;min-width:230px}
+/* what was found: short (amber) or all paid (green), with the email */
+.rk-now{padding:15px}
+.rk-now.am{border-color:color-mix(in srgb, var(--amber) 45%, transparent);background:var(--amber-soft)}
+.rk-now.ok{border-color:var(--green);background:var(--green-soft)}
+.rk-ev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 12px;align-items:center}
+.rk-ev > i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--amber-soft);color:var(--amber)}
+.rk-now.ok .rk-ev > i{background:var(--surface);color:var(--green)}
+.rk-ev > i svg.i{width:23px;height:23px;stroke-width:2.2}
+.rk-ev h3{margin:0;font:700 21px/1.25 var(--sans);color:var(--text)}
+.rk-ev p{margin:2px 0 0;font:500 16px/1.4 var(--sans);color:var(--text-dim)}
+.rk-big,.rk-sm{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:0;padding:6px 12px;border-radius:14px;font:700 17.5px/1.2 var(--sans);text-align:center;cursor:pointer;touch-action:manipulation}
+.rk-big svg.i,.rk-sm svg.i{flex:0 0 auto;width:21px;height:21px;stroke-width:2.2}
+.rk-big{min-height:53px;margin-top:15px;border:1px solid var(--accent-strong);background:var(--accent-strong);color:var(--on-accent)}
+.rk-sm{min-height:48px;border:1px solid var(--border);background:var(--surface);color:var(--accent-strong);font-size:16.5px}
+.rk-nx{margin:12px 0 0;padding-top:11px;border-top:1px solid color-mix(in srgb, var(--amber) 25%, transparent);font:600 15px/1.4 var(--sans);color:var(--text-dim)}
+/* a box that folds, as on an applicant's page: › folded, ⌄ open */
+.rk-ft{margin:0;font:inherit}
+.rk-fb{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:6px 13px 6px 16px;border:0;border-radius:16px;background:none;color:var(--text);font:700 19px/1.25 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.rk-fb em{padding:3px 11px;border-radius:13px;background:var(--surface-3);font:700 15px/1.3 var(--sans);font-style:normal;white-space:nowrap}
+.rk-fb strong{margin-left:auto;font:700 17px/1.3 var(--sans);white-space:nowrap}
+.rk-fb svg.i{flex:0 0 auto;width:22px;height:22px;margin-left:2px;stroke-width:2.8}
+.rk-fb > span{min-width:0}
+.rk-fb > em + svg.i,.rk-fb > span + svg.i{margin-left:auto}
+.rk-s{margin:-7px 0 0;padding:0 16px 15px;font:600 16px/1.4 var(--sans);color:var(--text-dim);overflow-wrap:anywhere}
+.rk-fh{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px}
+.rk-fh h3{margin:0;font:700 19px/1.25 var(--sans)}
+.rk-fh em{padding:3px 11px;border-radius:13px;background:var(--surface-3);font:700 15px/1.3 var(--sans);font-style:normal}
+.rk-all{padding:0 16px 12px}
+.rk-all p{margin:0 0 4px;font:500 15.5px/1.45 var(--sans);color:var(--text-dim)}
+.rk-all p.b{font:700 16.5px/1.4 var(--sans);color:var(--text)}
+.rk-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 10px;width:100%;min-height:64px;margin:0;padding:9px 12px 9px 16px;border:0;border-top:1px solid var(--border-soft);background:none;color:var(--text);text-align:left;cursor:pointer;touch-action:manipulation}
+.rk-row.nb{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.rk-row b{display:block;font:700 16.5px/1.3 var(--sans);overflow-wrap:anywhere}
+.rk-row small{display:block;margin-top:1px;font:500 15px/1.35 var(--sans);color:var(--text-dim)}
+.rk-row strong{font:700 17px/1.3 var(--sans);white-space:nowrap}
+.rk-row strong.bad{color:var(--amber)} .rk-row strong.ok{color:var(--green)}
+.rk-row > svg.i{width:19px;height:19px;stroke-width:2.6}
+.rk-c > .rk-row:last-child,.rk-c > .rk-in2:last-child{border-radius:0 0 16px 16px}
+.rk-row.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent-strong)}
+@media (hover:hover){ button.rk-row:hover{background:var(--surface-2)} button.rk-row.on:hover{background:var(--accent-soft)} .rk-slot:hover{border-color:var(--accent-strong)} }
+.rk-ul{margin:0;padding:2px 16px 12px 34px;font:500 15.5px/1.45 var(--sans);color:var(--text)}
+.rk-ul li{padding:7px 0;overflow-wrap:anywhere}
+.rk-ul li small{display:block;margin-top:4px;font-size:14.5px;color:var(--text-dim)}
+.rk-fx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.rk-fx code{padding:6px 9px;border-radius:8px;background:var(--surface-2);font:600 14.5px/1.3 var(--mono);color:var(--text);overflow-wrap:anywhere}
+.rk-nt{margin:0;padding:10px 16px;font:500 15px/1.4 var(--sans);color:var(--text-dim)}
+.rk-in2{padding:4px 16px 12px}
+.rk-ln{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font:500 16px/1.4 var(--sans)}
+.rk-ln b{font-weight:600;white-space:nowrap}
+.rk-ln.t{margin-top:4px;padding-top:9px;border-top:1.5px solid var(--border);font:700 17.5px/1.3 var(--sans)}
+.rk-ln.t b{font-weight:700}
+.rk-ln.dim{color:var(--text-dim)}
+/* a day beside the payment */
+.rk-day{padding:14px 14px 15px}
+.rk-dh h3{margin:2px 2px 10px;font:700 20px/1.3 var(--sans)}
+.rk-band{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--surface-2)}
+.rk-band b{font:700 18px/1.3 var(--sans)} .rk-band span{font:500 15.5px/1.4 var(--sans);color:var(--text-dim)}
+.rk-band.am{background:var(--amber-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--amber) 45%, transparent)} .rk-band.am b{color:var(--amber)}
+.rk-band.ok{background:var(--green-soft)} .rk-band.ok b{color:var(--green)}
+.rk-box{margin:0 0 10px;padding:10px 14px 8px;border:1.5px solid var(--border-soft);border-radius:14px}
+.rk-box h4{margin:0 0 4px;font:700 16.5px/1.35 var(--sans)}
+.rk-box .rk-nt{padding:6px 0 2px}
+.rk-box .rk-ln span{overflow-wrap:anywhere}
+.rk-acts{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.rk-acts .rk-big{margin-top:0}
+.rk-back{align-self:flex-start;min-height:44px;font-size:16px}
+/* a wide screen: the lists, and the day picked beside them */
+.rk-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.rk-c1{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rk-c2{position:sticky;top:calc(var(--top-h, 64px) + 12px);min-width:0}
+@media (min-width:761px){ .rk-slots{grid-template-columns:repeat(2,minmax(0,1fr))} .rk-slot{grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto} .rk-slot em{grid-column:2} }
+@media (min-width:1240px){ .rk.rk-res{max-width:1180px} .rk-files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px} .rk-fl + .rk-fl{border-top:0} }
+@media (max-width:760px){
+  .rk{gap:10px}
+  .rk-in{padding:14px 14px 8px}
+  .rk-hd h2{font-size:21px}
+}
 </style>
 </head>
 <body>
@@ -5591,6 +5686,16 @@ button.o7-pr{cursor:pointer}
 <script>(function () {
   "use strict";
   var log = [
+  {
+    "version": "1.91.0",
+    "date": "2026-12-21",
+    "notes": [
+      "After you call an applicant: one question, how did it go? One tap saves it, then you only see the buttons that fit",
+      "The interview has its own page, with big Yes and No buttons",
+      "Settlements has a new tab, Reconcile: drop your Excel sheet and the payment PDFs, one or many, and see every day that doesn't match, with an email about it",
+      "Ops Assistant can read an Excel sheet, and add the drivers in it on one card"
+    ]
+  },
   {
     "version": "1.90.0",
     "date": "2026-12-21",
@@ -6956,7 +7061,7 @@ button.o7-pr{cursor:pointer}
     backupsFolder: function () { return "the desktop app's backups folder"; },
     openBackups: function () { if (window.toast) toast("Backups are made by the desktop app."); },
     oldData: function () { return null; }, oldDataMoved: function () {},
-    about: function () { return { version: "1.90.0", changelog: log, update: { state: "idle" }, packaged: true }; },
+    about: function () { return { version: "1.91.0", changelog: log, update: { state: "idle" }, packaged: true }; },
     justUpdated: function () { return null; },
     onUpdate: function () {}, checkUpdates: function () {}, installUpdate: function () {}
   };
@@ -6996,6 +7101,7 @@ const ICON = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   minus:'<path d="M5 12h14"/>',
   bang:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4h.01"/>',
+  vmail:'<circle cx="6.2" cy="11.5" r="3.7"/><circle cx="17.8" cy="11.5" r="3.7"/><path d="M6.2 15.2h11.6"/>',
   chevR:'<path d="m9 6 6 6-6 6"/>',
   chevL:'<path d="m15 6-6 6 6 6"/>',
   chevD:'<path d="m6 9 6 6 6-6"/>',
@@ -9105,7 +9211,7 @@ function renderTop(){
   let h1="", sub="", acts="";
   if(VIEW==="ops"){
     h1="Operations"; sub=opsTop();
-    if(OU().tab==="settle") acts='<button type="button" class="btn primary" data-act="st-add">'+ic("upload")+'Add a statement</button>';
+    if(OU().tab==="settle" && !(rxView()==="rec" && !OU().sid && !OU().did && !OU().xw)) acts='<button type="button" class="btn primary" data-act="st-add">'+ic("upload")+'Add a statement</button>';
     else if(OU().tab==="tolls") acts='<button type="button" class="btn" data-act="zp-add">'+ic("upload")+'Add tolls</button>';
   }else if(TAB_TYPE[VIEW]){
     const t=TAB_TYPE[VIEW], f=FLOWS[t], L=live(t), last=f.stages[f.stages.length-1];
@@ -12120,6 +12226,8 @@ function pmItems(v){
   }
   /* (1.41) Financials is on the phone's bottom bar now; Stores is here */
   if(p[0]==="oac") return oaChatById(p[1]) ? pmItem("oa-del", p[1], "trash", "Delete conversation", true) : "";
+  /* (2026-12-21) a payment's check: its boxes, another one, or this one deleted */
+  if(p[0]==="rk") return pmItem("rk-foldall", "0", "chevR", "Collapse all")+pmItem("rk-foldall", "1", "chevD", "Expand all")+pmItem("rk-new", "", "plus", "Check another payment")+pmItem("rk-del", p.slice(1).join(":"), "trash", "Delete this check", true);
   /* (2026-12-18, the owner: "Put that stupid swap driver in an ellipses") Today's ⋯ on a phone: Swap drivers and Mark the rest completed, and
      another company's Check-in links. Several stores showing: each store's ⋯ beside its name ("dops:day:store"), the top one for the day */
   if(p[0]==="dops"){
@@ -12136,6 +12244,7 @@ function pmItems(v){
     +pmItem("nav-go", "settings", "settings", "Settings")+pmItem("tutorial", "", "cap", TUT.on ? "Stop the tutorial" : "Tutorial");
   /* (Dec 21) an applicant's page's ⋯, and the one of a document being checked */
   if(p[0]==="ap"){ const a=apById(p[1]); return a ? vApPageMenu(a) : ""; }
+  if(p[0]==="api") return '<button type="button" role="menuitem" class="pm-i" data-iv="edit" tabindex="-1">'+ic("edit")+'Change the questions</button>';
   if(p[0]==="apk"){
     const a=apById(p[1]), k=p.slice(2).join(":"), i=a && apDqItems().find(y=>y.k===k), x=i && apDq(a)[k]; if(!x) return "";
     const it=(at, icon, label)=>'<button type="button" role="menuitem" class="pm-i" '+at+' data-v="'+a.id+'" data-k="'+esc(k)+'" tabindex="-1">'+ic(icon)+esc(label)+'</button>';
@@ -17292,22 +17401,25 @@ let CALLW=null;   /* the call just made, until the app is back: {id, n, t, away}
 function apLogCall(a){ a.calls.push({t:Date.now(), res:"", note:""}); touch(a); save(); return a.calls.length; }
 function apCall(id){
   const a=apById(id); if(!a || !apTel(a)) return;
-  const pg=!!dialog.active && dialog.active.kind==="ap-ap";
-  if(dialog.active){ const f=$("#dlgF"); if(dialog.active.kind==="ap-ap" && f){ const r=apSaveForm(f, a); if(typeof r==="string"){ $("#dlgErr").textContent=r; return; } } dialog.active.close(); }
+  const pg=!!dialog.active && dialog.active.kind==="ap-ap"; if(dialog.active && !pg) dialog.active.close(); if(!pg) apxStep(1);
   const n=apLogCall(a), t=Date.now();
   CALLW={id:a.id, n:n, t:t, away:false, pg:pg};
   try{ localStorage.setItem("ptCall", JSON.stringify(CALLW)); }catch(err){}
-  setTimeout(()=>{ renderTop(); if(hiringOn()) apRedraw(); }, 60);
+  setTimeout(()=>{ renderTop(); if(hiringOn()) apRedraw(); if(pg) apCardAsks(a); }, 60);
   location.href="tel:"+apTel(a);
   /* the desktop app has no phone of its own: if nothing took the call over, it asks right away */
   if(DESK) setTimeout(()=>{ if(CALLW && CALLW.t===t && !CALLW.away) apAskNow(); }, 2500);
 }
 function apAskNow(){
   const w=CALLW; CALLW=null; try{ localStorage.removeItem("ptCall"); }catch(err){}
-  const a=w && apById(w.id); if(!a || !a.calls[w.n-1]) return;
+  const a=w && apById(w.id), c=a && a.calls[w.n-1]; if(!c || c.res) return;
+  /* (Dec 21) called from their page: its top card asks (their page opened again when the phone closed the app during the call) */
+  if(w.pg){ if(!dialog.active) apShow(a.id); else apCardAsks(a); return; }
   if(dialog.active){ if(dialog.active.kind==="ap-call") return; dialog.active.close(); }
-  apAsk(a, w.n, !!w.pg);
+  apAsk(a, w.n);
 }
+/* their page, open, asking how the call went: drawn again, its top card in sight */
+function apCardAsks(a){ if(!dialog.active || dialog.active.kind!=="ap-ap" || APX.id!==a.id) return; apDqRedraw(a); const f=$("#dlgF"); if(f) f.scrollTop=0; }
 document.addEventListener("visibilitychange", ()=>{ if(!CALLW) return; if(document.visibilityState==="hidden") CALLW.away=true; else if(CALLW.away) setTimeout(apAskNow, 300); });
 addEventListener("blur", ()=>{ if(CALLW && Date.now()-CALLW.t<120000) CALLW.away=true; });
 addEventListener("focus", ()=>{ if(CALLW && CALLW.away) setTimeout(apAskNow, 300); });
@@ -17357,98 +17469,108 @@ function apIvRows(a){
   return qs.map(q=>[q.q, ans[q.id]]).concat(Object.keys(ans).filter(k=>!ids.has(k)).map(k=>[String(ans[k].q||""), ans[k]])).filter(r=>r[0] && apIvHas(r[1]));
 }
 function apIvCount(a){ const ans=(a.iv && a.iv.ans) || {}; return apIvQs().filter(q=>apIvHas(ans[q.id])).length; }
-/* the interview in the call's window: behind Start interview, its questions, and + Add question */
-function apIvHTML(a, open){
-  const qs=apIvQs(), ans=apIv(a).ans, n=apIvCount(a);
-  const row=q=>{ const x=ans[q.id]||{}, dt=q.k==="date", yn=!dt && apIvYN(q.q), nm="iv_"+q.id;
-    return '<li class="iv-q"><div class="iv-h"><span class="iv-t" id="ivt_'+esc(q.id)+'">'+esc(q.q)+'</span><button type="button" class="iv-x" data-iv-del="'+esc(q.id)+'" aria-label="'+esc("Take the question off: "+q.q)+'" title="Take the question off">'+ic("x")+'</button></div>'
-      +(dt ? '<input type="date" class="inp iv-d" data-iv-d="'+esc(q.id)+'" value="'+esc(apIvISO(x.d))+'" aria-labelledby="ivt_'+esc(q.id)+'"></li>' :
-      (yn ? '<div class="ap-chips iv-yn" role="radiogroup" aria-labelledby="ivt_'+esc(q.id)+'">'+[["yes", "Yes"], ["no", "No"]].map(o=>'<label class="ap-chip"><input type="radio" name="'+nm+'" value="'+o[0]+'" data-iv-v="'+esc(q.id)+'"'+(x.v===o[0] ? ' checked' : '')+'><span>'+o[1]+'</span></label>').join("")+'</div>' : '')
-      +'<input class="inp iv-n" data-iv-n="'+esc(q.id)+'" value="'+esc(x.note||"")+'" placeholder="'+(yn ? "Details, if any" : "Their answer")+'" aria-label="'+esc((yn ? "Details: " : "Their answer: ")+q.q)+'" autocomplete="off"></li>'); };
-  return '<div class="iv" id="apIv">'
-    +(open ? '' : '<button type="button" class="btn primary iv-go" data-iv-go>'+ic("chat")+esc(n ? "Continue the interview ("+n+" of "+qs.length+" answered)" : "Start interview")+'</button>')
-    +'<div class="iv-b"'+(open ? '' : ' hidden')+'><h3 class="iv-hd">Interview</h3><ol class="iv-l">'+qs.map(row).join("")+'</ol>'
-    +'<div class="iv-add"><input class="inp" id="apIvNew" maxlength="160" placeholder="Another question to ask everyone" aria-label="Another question to ask everyone" autocomplete="off">'
-    +'<button type="button" class="btn" data-iv-add>'+ic("plus")+'Add question</button></div></div></div>';
-}
-/* the interview's answers and buttons, worked in the call's window (f) */
-function apIvWire(f, a){
-  const redraw=()=>{ const el=$("#apIv", f); if(el) el.outerHTML=apIvHTML(a, true); };
-  const keep=(id, patch)=>{ const q=apIvQs().find(x=>x.id===id), iv=apIv(a), x=iv.ans[id]=Object.assign(iv.ans[id]||{}, patch, {q:q ? q.q : (iv.ans[id]||{}).q||"", t:Date.now()}); iv.at=Date.now(); touch(a); save(); return x; };
-  f.addEventListener("change", ev=>{ const t=ev.target; if(t && t.dataset && t.dataset.ivV) keep(t.dataset.ivV, {v:t.value}); else if(t && t.dataset && t.dataset.ivD) keep(t.dataset.ivD, {d:apIvISO(t.value)}); });
-  f.addEventListener("input", ev=>{ const t=ev.target; if(t && t.dataset && t.dataset.ivN) keep(t.dataset.ivN, {note:t.value}); });
-  f.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target && ev.target.id==="apIvNew"){ ev.preventDefault(); const b=$("[data-iv-add]", f); if(b) b.click(); } });
-  f.addEventListener("click", ev=>{
-    const go=ev.target.closest("[data-iv-go]"), add=ev.target.closest("[data-iv-add]"), del=ev.target.closest("[data-iv-del]");
-    if(go){ redraw(); const i=$(".iv-q input", f); if(i) i.focus(); return; }
-    if(add){ const inp=$("#apIvNew", f), q=inp ? inp.value.trim() : ""; if(!q){ if(inp) inp.focus(); return; }
-      apIvSetQs(apIvQs().concat({id:uid("iq"), q:q})); save(); redraw(); const n=$("#apIvNew", f); if(n) n.focus();
-      toast("Added: everyone’s interview asks it now"); return; }
-    if(del){ const id=del.dataset.ivDel, before=apIvQs(), q=before.find(x=>x.id===id); if(!q) return;
-      apIvSetQs(before.filter(x=>x.id!==id)); save(); redraw();
-      toast("“"+q.q+"” taken off the interview", {undo:()=>{ apIvSetQs(before); save(); if(document.contains(f)) redraw(); }}); }
-  });
-}
 /* what they said, as one note (it goes with them to the Drivers list) */
 function apIvNote(a){ const r=apIvRows(a); return r.length ? "Interview: "+r.map(x=>x[0]+" "+apIvSay(x[1])+".").join(" ") : ""; }
-/* back: the window to open again after (the applicant's, when it was opened from there) */
-function apAsk(a, n, back, ivOpen){
-  const c=a.calls[n-1]; if(!c) return;
-  const chip=(name, v, label, on, cls)=>'<label class="ap-chip'+(cls||"")+'"><input type="radio" name="'+name+'" value="'+v+'"'+(on ? ' checked' : '')+'><span>'+esc(label)+'</span></label>';
-  dialog({title:"How did the call go?", kind:"ap-call", cls:"ap-ask", ok:"Save", cancel:"Skip",
-    onClose:back ? ()=>setTimeout(()=>{ if(!dialog.active && apById(a.id)) apShow(a.id); }, 0) : null,
-    init:f=>{
-      f.addEventListener("change", ev=>{
-        const t=ev.target; if(t && t.name==="res"){ const na=$(".ap-naq", f); if(na) na.hidden=!(t.value==="noanswer" || t.value==="voicemail"); }
-        if(!t || t.name!=="res" || t.value!=="answered") return;
-        const m=f.querySelector('input[name="dqmail"]'); if(m && !m.dataset.touched) m.checked=true;
-      });
-      /* (2026-12-09) the text after no answer: what it says follows the name as it's typed */
-      f.addEventListener("input", ev=>{ if(ev.target && ev.target.id==="ap_me"){ const p=$("#apNaSay", f); if(p) p.textContent=apNaText(a, ev.target.value); } });
+/* ---------- (Dec 21, 2026) AFTER A CALL. The owner, with a picture of the long window that used to open: "Can we make this better? Draw some mockups", then
+   "Build". One question, one tap: how the call went. Called from the list, a small window asks, keeps the answer and then shows only what fits it. Called from
+   their page nothing opens: the page's top card asks (apNow). The interview has a page of its own ---------- */
+const AP_ASK=[["answered", "check", "g2"], ["noanswer", "phone", "am"], ["voicemail", "vmail", "am"], ["wrong", "bang", "am"]];
+let CQ=null;   /* the small window's own redraw, while it's open: what to show in it */
+/* the four answers; cur: the one kept now, when it's being changed */
+function vApAsk(a, n, cur){
+  return '<div class="cq-g" role="group" aria-label="How did the call go?">'+AP_ASK.map(x=>'<button type="button" class="cq-b" data-act="ap-res" data-v="'+a.id+'" data-n="'+n+'" data-k="'+x[0]+'"'+(cur ? ' aria-pressed="'+(cur===x[0])+'"' : '')+'><i class="'+x[2]+'" aria-hidden="true">'+ic(x[1])+'</i><span>'+AP_RES[x[0]]+'</span></button>').join("")+'</div>'
+    +'<button type="button" class="cq-l" data-act="ap-nocall" data-v="'+a.id+'" data-n="'+n+'">I didn’t call</button>';
+}
+/* the answer kept. A call back that was due is made now, so its day comes off the first time the call is answered for; a later one stays, and so does one set after */
+function apCallSet(a, n, res){ const c=a.calls[n-1], first=!!c && !c.res; if(!c || !AP_RES[res]) return; c.res=res; if(first && n===a.calls.length && parseISO(a.back) && a.back<=todayISO()) a.back=""; touch(a); save(); render(); }
+/* how many calls in a row weren't answered */
+function apTries(a){ let n=0; for(let i=a.calls.length-1; i>=0 && (a.calls[i].res==="noanswer" || a.calls[i].res==="voicemail"); i--) n++; return n; }
+/* what fits the answer: their page's own buttons (apNow). After a talk, Call goes, and a call back, a note and Not hired are in reach */
+function apCallNext(a, c){
+  const x=apNow(a), open=apIsOpen(a), talk=c.res==="answered", B=(act, icon, t)=>({act:act, icon:icon, t:t, k:""}), all=[x.big].concat(x.two).filter(Boolean), no=all.find(b=>b.act==="ap-no"), L=all.filter(b=>b!==no && !(talk && b.act==="ap-call"));
+  const add=(on, b)=>{ if(on && L.length<4 && !L.some(y=>y.act===b.act)) L.push(b); };
+  if(talk){ add(open, B("ap-backset", "calendar", parseISO(a.back) ? "Change the day" : "Call back later")); add(true, B("cq-note", c.note ? "edit" : "plus", c.note ? "Change the note" : "Add a note")); add(open && apIvQs().length>0, B("ap-ivedit", "note", "Open the interview")); }
+  if(no || (talk && open)) L.push(no || B("ap-no", "xCircle", "Not hired"));
+  return {big:L[0]||null, small:L.slice(1)};
+}
+/* the small window over the list: the question, then what fits; a day to call back and a note are in the same window */
+function apAsk(a, n){
+  const id=a.id, call=()=>{ const x=apById(id); return x ? x.calls[n-1] : null; }; let view=call() && call().res ? "next" : "ask", nt=null; apxStep(1);
+  const head=(h, p, i)=>'<header class="dps-h cq-h"><span class="dps-hd" aria-hidden="true"></span>'+(i ? '<i class="cq-i '+i[2]+'" aria-hidden="true">'+ic(i[1])+'</i>' : '')+'<div class="dps-who"><h2 id="dlgT">'+esc(h)+'</h2>'+(p ? '<p>'+esc(p)+'</p>' : '')+'</div><button type="button" class="dps-x" data-cq="x" aria-label="Close">'+ic("x")+'</button></header>';
+  const keepNote=()=>{ const c=call(), v=nt==null ? null : nt.trim(); nt=null; if(!c || v==null || v===String(c.note||"")) return false; c.note=v; touch(apById(id)); save(); render(); return true; };
+  const draw=()=>{
+    const x=apById(id), c=call(), H=$("#cqH"), B=$("#cqB"); if(!H || !B) return; if(!c){ if(dialog.active) dialog.active.close(); return; }
+    const first=nbFirst(x.name), day=isoOf(new Date(c.t))===todayISO(), miss=c.res==="noanswer" || c.res==="voicemail", t=apTries(x);
+    if(view==="back"){ const on=parseISO(x.back); H.innerHTML=head("Call "+first+" back", on ? "Set for "+fmtDay(x.back) : ""); B.innerHTML=vApBackPick(x, "cqBd")+'<button type="button" class="cq-l" data-cq="next">Back</button>'; }
+    else if(view==="note"){ H.innerHTML=head(c.note ? "Change the note" : "Add a note", x.name+" · Kept with this call"); B.innerHTML='<label class="sr" for="cqNt">The note</label><textarea id="cqNt" class="inp" rows="4" placeholder="What they said, when they can start…">'+esc(c.note||"")+'</textarea><div class="apx-two"><button type="button" class="apx-sm" data-cq="nonote">Cancel</button><button type="button" class="apx-sm" data-cq="savenote">Save the note</button></div>'; }
+    else if(view==="ask" || !c.res){ view="ask"; H.innerHTML=head("How did the call go?", x.name+" · Called "+(day ? "at "+ckTime(c.t) : apAtSay(c.t))); B.innerHTML=vApAsk(x, n, c.res); }
+    else{
+      const L=apCallNext(x, c); H.innerHTML=head(c.res==="answered" ? first+" answered" : c.res==="voicemail" ? "You left a voicemail" : AP_RES[c.res], (c.res==="answered" ? "" : x.name+" · ")+"Saved"+(miss && t ? " · "+(t===1 ? "1 try" : t+" tries") : ""), AP_ASK.find(k=>k[0]===c.res));
+      B.innerHTML=(L.big ? apBtn(x, L.big, "apx-big") : '')+(L.small.length ? '<div class="apx-two">'+L.small.map(o=>apBtn(x, o, "apx-sm")).join("")+'</div>' : '')+'<button type="button" class="cq-l" data-cq="ask">Change the answer</button>';
+    }
+    const b=view==="note" ? $("#cqNt") : view==="ask" ? $('.cq-b[aria-pressed="true"]', B) || $(".cq-b", B) : $("button,a", B); if(b) b.focus({preventScroll:true});
+  };
+  dialog({title:"How did the call go?", kind:"ap-call", cls:"dps ix-sh cq", noFoot:true, first:".cq-b,.apx-big", head:'<div id="cqH"></div>', body:'<div id="cqB"></div>',
+    onClose:()=>{ CQ=null; $("#dlg").style.background=""; if(keepNote()) toast("Your note was saved"); },
+    init:(f, close)=>{
+      CQ=v=>{ view=v; draw(); }; draw();
+      f.addEventListener("input", ev=>{ if(ev.target.id==="cqNt") nt=ev.target.value; });
+      f.addEventListener("change", ev=>{ const v=ev.target.id==="cqBd" ? ev.target.value : ""; if(parseISO(v)){ close(); apBackSet(apById(id), v); } });
+      /* its own taps; anything else is done as if from the list, so the window goes first */
       f.addEventListener("click", ev=>{
-        const m=ev.target.closest('input[name="dqmail"]'); if(m) m.dataset.touched="1";
-        /* (1.59, the owner: "from that same popup there should be a button where I can text them the form link and document request") */
-        /* (2026-12-19, the owner's design: "After the interview") the invite: the call is saved, then its window opens with the packet and the text */
-        const inv=ev.target.closest("[data-dq-inv]"); if(inv){ f.dataset.inv="1"; if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", {cancelable:true})); }
-        const nas=ev.target.closest("[data-na-sms]"), nac=ev.target.closest("[data-na-copy]");
-        if(nas || nac){
-          const me=$("#ap_me", f); if(me){ if(!me.value.trim()){ me.focus(); const p=$("#apNaSay", f); if(p) p.textContent="Type your first name first: it goes at the start of the text."; return; } apNaMe(me.value); }
-          if(apNaSend(a, nas ? "sms" : "copy", nac)){ const p=$("#apNaSay", f); if(p) p.textContent=nas ? "Texted just now. It’s in their history." : "Copied: paste it in a text to them."; if(nas) nas.lastChild.textContent="Text it again"; }
-        }
+        const q=ev.target.closest("[data-cq]"), t=ev.target.closest("[data-act]"), k=q ? q.dataset.cq : "";
+        if(k==="x") close(); else if(k==="nonote"){ nt=null; CQ("next"); } else if(k==="savenote"){ const said=keepNote(); CQ("next"); if(said) toast("Note saved"); } else if(k) CQ(k); else if(t && t.dataset.act!=="ap-res") close();
       });
-      apIvWire(f, a);
-    },
-    extra:'<button type="button" class="btn ghost ap-nocall" data-act="ap-nocall" data-v="'+a.id+'" data-n="'+n+'">Didn’t call</button>',
-    body:'<p class="ap-who"><b>'+esc(a.name)+'</b> · Call '+n+' · '+esc(apWhen(c.t))+'</p>'
-      +'<fieldset class="ap-q"><legend>Did they answer?</legend><div class="ap-chips">'+Object.keys(AP_RES).map(k=>chip("res", k, AP_RES[k], c.res===k)).join("")+'</div></fieldset>'
-      +apIvHTML(a, !!ivOpen)
-      +'<fieldset class="ap-q"><legend>What next?</legend><div class="ap-chips">'+chip("next", "", "Keep in Recruitment", true)+chip("next", "lead", "Move to Lead", false)+chip("next", "no", "Not hired", false)+'</div>'
-      +'<p class="fhelp">Move to Lead puts them on the Drivers list, with these calls and notes.</p></fieldset>'
-      +(apTel(a) ? '<fieldset class="ap-q ap-naq"'+(c.res==="noanswer" || c.res==="voicemail" ? '' : ' hidden')+'><legend>Text them: still interested?</legend>'
-        +(apNaCfg().me ? '' : '<label class="fld" for="ap_me"><span class="fl">Your first name, for the text</span><input id="ap_me" class="inp" autocomplete="given-name" maxlength="40"></label>')
-        +'<div class="ap-chips iv-sms"><button type="button" class="btn phone-only" data-na-sms>'+ic("chat")+'<span>Text them</span></button>'
-        +'<button type="button" class="btn wide-only" data-na-copy>'+ic("copy")+'Copy the text</button></div>'
-        +'<p class="fhelp ap-nasay" id="apNaSay">'+esc(apNaText(a))+'</p></fieldset>' : '')
-      +(apDqState(a)!=="in" && (apTel(a) || a.email) ? '<fieldset class="ap-q ap-dqq"><legend>Form link and documents</legend><div class="ap-chips iv-sms">'
-        +'<button type="button" class="btn primary" data-dq-inv>'+ic("chat")+'<span>Save and invite them</span></button>'
-        +(a.email ? '<label class="ap-chip"><input type="checkbox" name="dqmail" value="1"><span>Email it to them when I save</span></label>' : '')+'</div>'
-        +'<p class="fhelp" id="apDqSaid">'+esc("The invite: their packet, the text and their own link, to send from your phone.")+'</p></fieldset>' : '')
-      +'<div class="two"><label class="fld" for="ap_back"><span class="fl">Call back</span><select id="ap_back" name="back" class="inp">'
-      +[["", "No"], ["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"]].map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select></label>'
-      +(a.email ? '<div class="fld"><span class="fl">Email</span><span><a class="btn" href="mailto:'+esc(a.email)+'" data-act="ap-email" data-v="'+a.id+'">'+ic("mail")+'Email them</a></span></div>'
-        : '<label class="fld" for="ap_em"><span class="fl">Their email</span><input id="ap_em" name="email" class="inp" type="email" autocomplete="off" placeholder="If they gave you one"></label>')+'</div>'
-      +'<label class="fld" for="ap_note"><span class="fl">Notes</span><textarea id="ap_note" name="note" class="inp" rows="3" placeholder="What they said, when they can start, their CDL…">'+esc(c.note||"")+'</textarea></label>',
-    onOk:f=>{
-      const E=f.elements, pick=k=>{ const x=f.querySelector('input[name="'+k+'"]:checked'); return x ? x.value : ""; }, res=pick("res"), next=pick("next"), dqh=f.querySelector('input[name="dqmail"]:checked') ? "email" : "", em=E.email ? E.email.value.trim() : "";
-      if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ E.email.focus(); return "That email doesn’t look right. Check it, or leave it empty."; }
-      const before=snap(); c.res=AP_RES[res] ? res : ""; c.note=E.note.value.trim(); if(em) a.email=em;
-      a.back=next || E.back.value==="" ? "" : addDays(todayISO(), +E.back.value);
-      let d=null; if(next==="lead") d=apToLead(a); else if(next==="no") apSetSt(a, "no"); touch(a);
-      save(); render();
-      const msg=d ? a.name+" moved to Lead: on the Drivers list now" : next==="no" ? a.name+" marked Not hired"
-        : "Call "+n+" with "+a.name+" saved"+(a.back ? ", call back "+(a.back===todayISO() ? "later today" : a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back)) : "");
-      const inv=f.dataset.inv==="1";
-      return ()=>{ toast(msg, {undo:()=>restore(before)}); if(dqh) apDqSend(a, dqh); if(inv && apById(a.id) && !d && next!=="no") apInvite(a); };
+      if(PHONE.matches){ const d=f.closest(".dlg"); apxPull($("#dlg"), d, ()=>{ d.classList.add("cq-out"); setTimeout(()=>{ if(document.contains(d)) close(); }, 200); }); }
+    }});
+}
+/* the days to call back: the small window's and their page's */
+function vApBackPick(a, box){
+  const on=parseISO(a.back);
+  return '<div class="ix-cs">'+[["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"]].concat(on ? [["x", "No call back"]] : []).map(o=>'<button type="button" class="ix-cb" data-act="ap-setback" data-v="'+a.id+'" data-k="'+o[0]+'">'+o[1]+'</button>').join("")+'</div>'
+    +'<label class="fld" for="'+box+'" style="margin-top:16px"><span class="fl">Or pick a day</span><input id="'+box+'" class="inp" type="date" min="'+todayISO()+'" value="'+(on && a.back>=todayISO() ? a.back : "")+'"></label>';
+}
+/* ---- the interview, a page of its own: a box a question. Yes and No are a tap (the same one again takes it back), the rest is typed; every answer is kept as it's
+   given. Its ⋯ changes the questions, which are everyone's, so nothing here can take one off by mistake. edit: changing them; more: the questions with their details open ---- */
+function apIvHTML(a, edit, more){
+  const qs=apIvQs(), ans=apIv(a).ans;
+  return (edit ? '<section class="apx-c iv-q"><h3><label for="apIvNew">Another question to ask everyone</label></h3><input class="inp" id="apIvNew" maxlength="160" autocomplete="off"><button type="button" class="apx-sm" data-iv-add>'+ic("plus")+'<span>Add it</span></button></section>' : '')
+    +qs.map(q=>{
+    const x=ans[q.id]||{}, i=esc(q.id), dt=q.k==="date", yn=!dt && apIvYN(q.q), hd='<h3 id="ivt_'+i+'">'+esc(q.q)+'</h3>', at=' aria-labelledby="ivt_'+i+'"';
+    if(edit) return '<section class="apx-c iv-q iv-ed">'+hd+'<button type="button" class="apx-sm iv-del" data-iv-del="'+i+'" aria-label="'+esc("Take it off: "+q.q)+'">'+ic("x")+'<span>Take it off</span></button></section>';
+    const note='<input class="inp" data-iv-n="'+i+'" value="'+esc(x.note||"")+'" placeholder="'+(yn ? "Details" : "Their answer")+'"'+(yn ? ' aria-label="'+esc("Details: "+q.q)+'"' : at)+' autocomplete="off">';
+    return '<section class="apx-c iv-q" data-iv-q="'+i+'">'+hd+(dt ? '<input type="date" class="inp" data-iv-d="'+i+'" value="'+esc(apIvISO(x.d))+'"'+at+'>' : !yn ? note
+      : '<div class="iv-yn" role="group"'+at+'>'+[["yes", "Yes"], ["no", "No"]].map(o=>'<button type="button" class="iv-b" data-iv-v="'+i+'" data-k="'+o[0]+'" aria-pressed="'+(x.v===o[0])+'">'+ic("check")+'<span>'+o[1]+'</span></button>').join("")+'</div>'
+        +(String(x.note||"").trim() || (more && more.has(q.id)) ? note : '<button type="button" class="iv-m" data-iv-more="'+i+'">'+ic("plus")+'<span>Add details</span></button>'))+'</section>'; }).join("");
+}
+/* its answers and buttons (f), o: draw it all again, or just the count */
+function apIvWire(f, a, o){
+  const A=()=>apById(a.id)||a, O=Object.assign({draw:()=>{}, tick:()=>{}, more:new Set()}, o||{});
+  const keep=(id, patch)=>{ const p=A(), q=apIvQs().find(x=>x.id===id), iv=apIv(p), x=iv.ans[id]=Object.assign(iv.ans[id]||{}, patch, {q:q ? q.q : (iv.ans[id]||{}).q||"", t:Date.now()}); iv.at=Date.now(); touch(p); save(); O.tick(); return x; };
+  const addQ=()=>{ const inp=$("#apIvNew", f), q=inp ? inp.value.trim() : ""; if(!q){ if(inp) inp.focus(); return; } apIvSetQs(apIvQs().concat({id:uid("iq"), q:q})); save(); O.draw(); const n=$("#apIvNew", f); if(n) n.focus(); toast("Added: everyone’s interview asks it now"); };
+  f.addEventListener("change", ev=>{ const d=ev.target.dataset||{}; if(d.ivD) keep(d.ivD, {d:apIvISO(ev.target.value)}); });
+  f.addEventListener("input", ev=>{ const d=ev.target.dataset||{}; if(d.ivN) keep(d.ivN, {note:ev.target.value}); });
+  f.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target && ev.target.id==="apIvNew"){ ev.preventDefault(); addQ(); } });
+  f.addEventListener("click", ev=>{
+    const b=ev.target.closest("[data-iv-v],[data-iv-more],[data-iv-del],[data-iv-add]"); if(!b) return; const d=b.dataset;
+    if(d.ivV){ const on=b.getAttribute("aria-pressed")!=="true"; keep(d.ivV, {v:on ? d.k : ""}); f.querySelectorAll('[data-iv-v="'+CSS.escape(d.ivV)+'"]').forEach(x=>x.setAttribute("aria-pressed", String(on && x===b))); }
+    else if(d.ivMore){ O.more.add(d.ivMore); O.draw(); const i=f.querySelector('[data-iv-n="'+CSS.escape(d.ivMore)+'"]'); if(i) i.focus(); }
+    else if(d.ivDel){ const before=apIvQs(), q=before.find(x=>x.id===d.ivDel); if(!q) return; apIvSetQs(before.filter(x=>x.id!==q.id)); save(); O.draw(); toast("“"+q.q+"” taken off the interview", {undo:()=>{ apIvSetQs(before); save(); if(document.contains(f)) O.draw(); }}); }
+    else addQ();
+  });
+}
+function apInterview(id){
+  const a0=apById(id); if(!a0) return; if(!a0.calls.length) apLogCall(a0); if(APX.id!==id) APX={id:id, y:0, all:false, ck:null}; apxStep(2);
+  const who=nbFirst(a0.name)+"’s interview", more=new Set(); let edit=false;
+  dialog({title:who, kind:"ap-iv", cls:"ap-dlg apx apx-ck apx-iv", noFoot:true, first:'[data-apx="back"]', head:apxTop("Back", who, "api:"+id, true)+'<h2 class="sr" id="dlgT">'+esc(who)+'</h2>', body:'',
+    /* back on their page; answers given with nothing said about the call yet: they answered it */
+    onClose:()=>{ document.documentElement.classList.remove("apx-on"); const a=apById(id), l=a && apLast(a); if(l && !l.res && a.iv && +a.iv.at>=l.t && apIvCount(a)) apCallSet(a, a.calls.length, "answered"); else render(); apxBack(id); },
+    init:(f, close)=>{
+      const pg=$("#dlg .dlg-b"); pg.id="ivPg"; apxWire(f, close, null);
+      const tick=()=>{ const a=apById(id); if(!a) return; const qs=apIvQs(), ans=apIv(a).ans, n=apIvCount(a), next=qs.findIndex(q=>!apIvHas(ans[q.id])), P=$("#ivPr"), D=$("#ivDone"); if(P) P.innerHTML=qs.map((q, i)=>'<i class="'+(apIvHas(ans[q.id]) ? "on" : i===next ? "at" : "")+'"></i>').join(""); if(D) D.textContent=edit ? "Done changing" : "Done · "+n+" of "+qs.length+" answered"; };
+      const draw=()=>{ const a=apById(id); if(!a){ close(); return; } pg.innerHTML=(edit ? '<p class="iv-say">These questions are for every applicant.</p>' : '<div class="apx-pr" id="ivPr" aria-hidden="true"></div>')+apIvHTML(a, edit, more)+'<div class="apx-ft"><button type="button" class="apx-big" data-iv="done">'+ic("check")+'<span id="ivDone"></span></button></div>'; tick(); };
+      draw(); apIvWire(f, a0, {draw:draw, tick:tick, more:more});
+      f.addEventListener("click", ev=>{ const b=ev.target.closest("[data-iv]"); if(!b) return; if(b.dataset.iv==="edit"){ pmClose(false); edit=true; draw(); f.scrollTop=0; } else if(edit){ edit=false; draw(); f.scrollTop=0; } else close(); });
     }});
 }
 function apSms(id){
@@ -19448,16 +19570,16 @@ function apAt(t){
 let APX={id:"", y:0, all:false, ck:null};
 if(navigator.standalone===true) document.documentElement.classList.add("ios-app");
 /* the phone's own back (an iPhone's swipe in from the left edge, Android's back) does what Back on the page does, instead of changing the page behind it: their page, the check
-   page and a small window each take one step in the phone's history. Closed by hand, the step stays, and the next back passes over it. A window being typed in stays */
+   page, the interview and a small window each take one step in the phone's history. Closed by hand, the step stays, and the next back passes over it. A window being typed in stays */
 let APXH={n:+((history.state||{}).apx)||0, at:location.hash};
-function apxStep(n){ if(!PHONE.matches || APXH.n>=n) return; try{ history.pushState({apx:APXH.n+1}, ""); APXH={n:APXH.n+1, at:location.hash}; }catch(err){} }
+function apxStep(n){ if(!PHONE.matches) return; try{ while(APXH.n<n){ history.pushState({apx:APXH.n+1}, ""); APXH={n:APXH.n+1, at:location.hash}; } }catch(err){} }
 addEventListener("popstate", ev=>{
   const from=APXH.n, at=APXH.at, v=$("#viewer"); APXH={n:+((ev.state||{}).apx)||0, at:location.hash};
   if(APXH.n>=from || at!==location.hash) return;   /* forward, or to another page (hashchange) */
   if($("#apOv")) apxShut(); else if(v && !v.hidden) closeViewer(); else if(apxOn()){ if(dialog.active.kind==="ap-ap") apxLeave(); else dialog.active.close(); }
-  else if(dialog.active) return; else if(sheet.open) closeSheet(); else history.go(-(APXH.n+1));
+  else if(dialog.active){ if(dialog.active.kind==="ap-call") dialog.active.close(); } else if(sheet.open) closeSheet(); else history.go(-(APXH.n+1));
 });
-addEventListener("hashchange", ()=>{ APXH={n:+((history.state||{}).apx)||0, at:location.hash}; apxLeave(); });
+addEventListener("hashchange", ()=>{ APXH={n:+((history.state||{}).apx)||0, at:location.hash}; apxLeave(); if(dialog.active && dialog.active.kind==="ap-call") dialog.active.close(); });
 function apAtSay(t){ const d=isoOf(new Date(t)); return (d===todayISO() ? "today" : d===addDays(todayISO(), -1) ? "yesterday" : fmtDay(d, {month:"short", day:"numeric"}))+" at "+ckTime(t); }
 /* looked at and good; one with no photo to look at (ticked in by hand, or deleted for privacy) counts as checked */
 function apChecked(a, k){ const x=apDq(a)[k]; return !!(x && x.got && (+x.ok>=+x.got || !docById(x.doc))); }
@@ -19475,6 +19597,9 @@ function apNow(a){
   /* no way to reach them: the big button adds a phone number (never Not hired) */
   const R=(turn, tone, icon, t, s, bs)=>{ const b=bs.filter(Boolean); if(!b.length || b[0].act==="ap-no") b.unshift(B("ap-edit", "edit", tel ? "Edit contact details" : "Add their phone number")); return {turn:turn, tone:tone, icon:icon, t:t, s:s.filter(Boolean), big:b[0]||null, two:b.slice(1, 3).map(x=>x.act==="ap-invite" ? B(x.act, x.icon, "Send the link") : x)}; };
   const st=t=>{ const l=(a.log||[]).filter(x=>x.type==="st" && x.text===t).pop(); return l ? capFirst(apAtSay(l.t)) : ""; };
+  /* a call with nothing said about it yet: the card asks how it went, one tap (vApAsk) */
+  if(last && !last.res && last.t>Math.max(la ? la.t : 0, inAt, fx ? fx.at : 0) && (apIsOpen(a) || last.t>max((a.log||[]).filter(l=>l.type==="st"), l=>+l.t||0)))
+    return {turn:"you", tone:"am", icon:"phone", t:"How did the call go?", s:["You called "+apAtSay(last.t)], big:null, two:[], ask:a.calls.length};
   /* moved on */
   if(a.st==="lead") return R("", "ok", "checkCircle", "Moved to Lead", [st("Moved to Lead"), "On the Drivers list now"], [byId("driver", a.driverId) ? B("ap-driver", "arrowR", "Open their driver page") : null, call(), text()]);
   if(a.st==="no") return R("", "off", "xCircle", "Not hired", [st("Not hired")], [B("ap-reopen", "undo", "Back to Recruitment"), call(), text()]);
@@ -19488,10 +19613,9 @@ function apNow(a){
     return R("you", "ok", "checkCircle", fresh ? "New "+nm(fresh)+" photo is in" : all+" in", [(fresh || got.length===1 ? "Sent " : "Last one ")+apAtSay(inAt)], [look(fresh ? "Check the photo" : got.length===1 ? "Check it" : un.length===got.length ? "Check the documents" : one ? "Check the last one" : "Check the last "+un.length, un[0]), lead(), call()]);
   }
   /* the last call, when nothing came after it */
-  const lastIsCall=!!last && last.t>Math.max(la ? la.t : 0, inAt, fx ? fx.at : 0), miss=!!last && (last.res==="noanswer" || last.res==="voicemail"), dn=got.length+" of "+L.length+" documents in";
-  if(lastIsCall && !last.res) return R("you", "am", "phone", "You called "+n, [capFirst(apAtSay(last.t))], [B("ap-asklast", "edit", "Say how the call went"), call("Call again"), no()]);
+  const lastIsCall=!!last && !!last.res && last.t>Math.max(la ? la.t : 0, inAt, fx ? fx.at : 0), miss=!!last && (last.res==="noanswer" || last.res==="voicemail"), dn=got.length+" of "+L.length+" documents in";
   if(due) return R("you", "am", "calendar", a.back===todayISO() ? "Call back today" : "Call back was due "+fmtDay(a.back, {month:"short", day:"numeric"}), [asked ? dn : last ? "Last call: "+lowFirst(AP_RES[last.res]||"no result")+", "+apAtSay(last.t) : ""], [call("Call "+n), asked ? remind() : nQ && nA*2>=nQ ? link() : text(), later(), no()]);
-  if(lastIsCall && last.res==="wrong") return R("you", "am", "bang", "Wrong number", [[fmtPhone(a.phone), "called "+apAtSay(last.t)].filter(Boolean).join(" · ")], [em ? B("ap-email", "mail", "Email them") : B("ap-edit", "edit", "Fix the number"), em ? B("ap-edit", "edit", "Fix the number") : null, no()]);
+  if(lastIsCall && last.res==="wrong") return R("you", "am", "bang", "Wrong number", [[fmtPhone(a.phone), "called "+apAtSay(last.t)].filter(Boolean).join(" · ")], [B("ap-edit", "edit", "Fix the number"), em ? B("ap-email", "mail", "Email them") : null, no()]);
   if(asked || got.length){
     if(lastIsCall) return R(miss ? "you" : "them", miss ? "am" : "g2", "phone", miss ? (last.res==="voicemail" ? "You left a voicemail" : "No answer") : n+" answered", ["Called "+apAtSay(last.t), dn], [remind(got.length ? "Ask for the "+(out.length===1 ? "missing one" : out.length+" missing") : ""), call(miss ? "Call again" : "Call"), later()]);
     if(got.length) return R(now-Math.max(asked, inAt)>DAY ? "you" : "them", "", "docs", dn, ["Last one "+apAtSay(inAt), "Missing: "+out.map(nm).join(", ")], [asked ? remind("Ask for the "+(out.length===1 ? "missing one" : out.length+" missing")) : link(), look(un.length ? "Check the "+(un.length===1 ? "one in" : un.length) : "Look at "+(got.length===1 ? "it" : "the "+got.length), un[0]||file), call()]);
@@ -19506,22 +19630,26 @@ function apNow(a){
   }
   if(parseISO(a.back)) return R("day", "", "calendar", "Call back "+(a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back)), ["Last call: "+lowFirst(AP_RES[last.res]||"no result")+", "+apAtSay(last.t)], [call("Call now"), nQ && nA*2>=nQ ? link() : null, later(), no()]);
   if(miss){
-    let tries=0; for(let i=a.calls.length-1; i>=0 && (a.calls[i].res==="noanswer" || a.calls[i].res==="voicemail"); i--) tries++;
+    const tries=apTries(a);
     if(+a.naText>last.t) return R(now-a.naText>DAY ? "you" : "them", "", "chat", "Texted: still interested?", [capFirst(apAtSay(+a.naText))+" · "+(tries===1 ? "1 call" : tries+" calls")+" with no answer"], [call("Call again"), later(), no()]);
     return R("you", "am", "phone", last.res==="voicemail" ? "You left a voicemail" : "No answer", ["Called "+apAtSay(last.t)+" · "+(tries===1 ? "1 try" : tries+" tries")], [tel ? B("ap-natext", "chat", ph ? "Text: still interested?" : "Copy a text: still interested?") : null, call("Call again"), later()]);
   }
-  if(last.res==="wrong") return R("you", "am", "bang", "Wrong number", [fmtPhone(a.phone)], [em ? B("ap-email", "mail", "Email them") : B("ap-edit", "edit", "Fix the number"), em ? B("ap-edit", "edit", "Fix the number") : null, no()]);
+  if(last.res==="wrong") return R("you", "am", "bang", "Wrong number", [fmtPhone(a.phone)], [B("ap-edit", "edit", "Fix the number"), em ? B("ap-email", "mail", "Email them") : null, no()]);
   /* they answered: the interview, then the link. Half the questions answered or more is an interview done (one is often skipped) */
   if(!nA) return R("you", "g2", "phone", n+" answered", [capFirst(apAtSay(last.t))+" · Interview not started"], [nQ ? B("ap-ivedit", "edit", "Start the interview") : link(), call(), nQ ? link() : null, no()]);
   if(nA*2<nQ) return R("you", "g2", "note", "Interview started", [nA+" of "+nQ+" answered"], [B("ap-ivedit", "edit", "Finish the interview"), call(), link(), no()]);
   return R("you", "g2", "check", "Interview done", [capFirst(apAtSay((a.iv && +a.iv.at) || last.t))+" · "+nA+" of "+nQ+" answered"], [link(), call(), no()]);
 }
+/* one of those buttons: c its size. In the small window after a call, a note and a day to call back are in the window itself (data-cq) */
+function apBtn(a, o, c){
+  const cq=o.act==="cq-note" ? "note" : CQ && o.act==="ap-backset" ? "back" : "", at=' class="'+c+'"'+(cq ? ' data-cq="'+cq+'"' : ' data-act="'+o.act+'" data-v="'+a.id+'"'+(o.k ? ' data-k="'+esc(o.k)+'"' : ''))+'>'+ic(o.icon)+'<span>'+esc(o.t)+'</span>';
+  return o.act==="ap-call" ? '<a href="tel:'+esc(apTel(a))+'"'+at+'</a>' : '<button type="button"'+at+'</button>';
+}
 function vApNow(a){
   const x=apNow(a), n=nbFirst(a.name), turn={you:"Your turn", them:"Waiting on "+n, day:"Waiting until "+(parseISO(a.back) ? fmtDay(a.back) : "")}[x.turn]||"";
-  const bt=(o, c)=>{ const at=' class="'+c+'" data-act="'+o.act+'" data-v="'+a.id+'"'+(o.k ? ' data-k="'+esc(o.k)+'"' : '')+'>'+ic(o.icon)+'<span>'+esc(o.t)+'</span>'; return o.act==="ap-call" ? '<a href="tel:'+esc(apTel(a))+'"'+at+'</a>' : '<button type="button"'+at+'</button>'; };
   return '<section class="apx-c apx-now'+(x.tone==="ok" ? " ok" : "")+'" aria-labelledby="apNowT">'+(turn ? '<p class="apx-turn'+(x.turn==="you" ? " you" : "")+'">'+esc(turn)+'</p>' : '')
     +'<div class="apx-ev"><i class="'+x.tone+'" aria-hidden="true">'+ic(x.icon)+'</i><div><h3 id="apNowT">'+esc(x.t)+'</h3>'+x.s.map(s=>'<p>'+esc(s)+'</p>').join("")+'</div></div>'
-    +(x.big ? bt(x.big, "apx-big") : '')+(x.two.length ? '<div class="apx-two'+(x.two.length===1 ? " one" : "")+'">'+x.two.map(o=>bt(o, "apx-sm")).join("")+'</div>' : '')+'</section>';
+    +(x.ask ? vApAsk(a, x.ask) : '')+(x.big ? apBtn(a, x.big, "apx-big") : '')+(x.two.length ? '<div class="apx-two'+(x.two.length===1 ? " one" : "")+'">'+x.two.map(o=>apBtn(a, o, "apx-sm")).join("")+'</div>' : '')+'</section>';
 }
 /* a box: folded the way this device left it (the documents' starts folded until they're asked for). Folded, one line still says what's in it */
 const APX_OPEN={docs:1, iv:0, hist:1, det:1};
@@ -19548,7 +19676,7 @@ function vApIvBox(a){
 function apStory(a){
   const n=nbFirst(a.name), ev=[], nQ=apIvQs().length, nA=apIvCount(a), L=apDqItems(), what=l=>l.what || (L.find(i=>i.k===l.k) ? apDocTitle(L.find(i=>i.k===l.k).name) : "photo"), by={text:"By text.", email:"By email.", copy:"Copied to send by text."}, indeed=/indeed/i.test(a.source||""), asks=(a.log||[]).filter(l=>l.type==="docs" && /^Documents asked for by /.test(String(l.text||"")));
   ev.push(parseISO(a.applied) ? {t:+parseISO(a.applied), day:1, i:"driver", b:indeed ? "Applied on Indeed" : "Applied", s:[a.job || apJob(a) ? "For "+apPk(a).role+"." : "", a.source && !indeed ? "From: "+a.source+"." : ""].filter(Boolean).join(" ")} : {t:+a.created||0, i:"driver", b:"Added by hand", s:a.source||""});
-  a.calls.forEach((c, i)=>ev.push({t:c.t, i:"phone", c:c.res && c.res!=="answered" ? "am" : "", b:c.res && c.res!=="answered" ? AP_RES[c.res] : "You called", s:[c.res==="answered" ? n+" answered." : c.res ? "Call "+(i+1)+"." : "How it went isn’t noted.", String(c.note||"").trim()].filter(Boolean).join(" ")}));
+  a.calls.forEach((c, i)=>ev.push({t:c.t, i:"phone", c:c.res && c.res!=="answered" ? "am" : "", b:c.res && c.res!=="answered" ? AP_RES[c.res] : "You called", s:[c.res==="answered" ? n+" answered." : c.res ? "Call "+(i+1)+"." : "How it went isn’t noted.", String(c.note||"").trim()].filter(Boolean).join(" "), act:"ap-callset", n:i+1}));
   if(nA && a.iv && +a.iv.at>0) ev.push({t:+a.iv.at, i:"check", c:"g2", b:nA*2>=nQ ? "Interview done" : "Interview started", s:nA+" of "+nQ+" answered."});
   (a.log||[]).forEach(l=>{
     const s=String(l.text||""); let m;
@@ -19571,7 +19699,7 @@ function vApHist(a){
   const rows=L.map((e, i)=>{ const d=isoOf(new Date(e.t)), now=d===todayISO(), top=d!==prev && (!now || i>0 || !!e.day); prev=d;
     const x='<span class="apx-x"><b>'+esc(e.b)+'</b>'+(e.s ? '<small>'+esc(e.s)+'</small>' : '')+'</span>';
     return '<li><time datetime="'+(e.day ? d : new Date(e.t).toISOString())+'">'+(top ? '<span>'+esc(now ? "Today" : fmtDay(d, {month:"short", day:"numeric"}))+'</span>' : '')+(e.day ? '' : esc(ckTime(e.t).replace(/\s?[AP]M$/, "")))+'</time><i class="'+(e.c||"")+'" aria-hidden="true">'+ic(e.i)+'</i>'
-      +(e.act ? '<button type="button" class="apx-xb" data-act="'+e.act+'" data-v="'+a.id+'"'+(e.d ? ' data-d="'+esc(e.d)+'"' : '')+'>'+x+ic("chevR")+'</button>' : x)+'</li>'; }).join("");
+      +(e.act ? '<button type="button" class="apx-xb" data-act="'+e.act+'" data-v="'+a.id+'"'+(e.d ? ' data-d="'+esc(e.d)+'"' : '')+(e.n ? ' data-n="'+e.n+'"' : '')+'>'+x+ic("chevR")+'</button>' : x)+'</li>'; }).join("");
   return vApxBox("hist", "What happened", "", "Last: "+lowFirst(l.b)+", "+(l.day ? fmtDay(isoOf(new Date(l.t)), {month:"short", day:"numeric"}) : apAtSay(l.t)),
     (more>0 ? '<button type="button" class="apx-er" data-act="ap-earlier" data-v="'+a.id+'">Show '+more+' earlier</button>' : '')+'<ol class="apx-tl">'+rows+'</ol>'
     +'<div class="apx-nb" id="cpNb" hidden><label class="fld" for="ap_nt"><span class="fl">Your note</span><textarea id="ap_nt" class="inp" rows="3"></textarea></label><div class="apx-two"><button type="button" class="apx-sm" data-act="ap-notecancel" data-v="'+a.id+'">Cancel</button><button type="button" class="apx-sm" data-act="ap-notesave" data-v="'+a.id+'">Save the note</button></div></div>'
@@ -19604,7 +19732,7 @@ function vApPageMenu(a){
     +pmItem("ap-foldxall", "0", "chevR", "Collapse all")+pmItem("ap-foldxall", "1", "chevD", "Expand all")+(open ? it("ap-no", "xCircle", "Not hired") : "")+it("ap-del", "trash", "Delete applicant", true);
 }
 /* a small window follows a finger pulling it down. Past a third of the way, or a flick, it closes; let go sooner and it springs back */
-function apxPull(o, sh){
+function apxPull(o, sh, done){
   let g=null;
   sh.addEventListener("touchstart", ev=>{ const t=ev.touches[0]; g=ev.touches.length===1 && sh.scrollTop<=0 && !ev.target.closest("input,select,textarea") ? {x:t.clientX, y:t.clientY, at:performance.now(), d:0, on:false} : null; }, {passive:true});
   sh.addEventListener("touchmove", ev=>{
@@ -19614,7 +19742,7 @@ function apxPull(o, sh){
   }, {passive:false});
   const end=no=>{
     const h=g; g=null; if(!h || !h.on) return; sh.style.transition="";
-    if(!no && (h.d>sh.offsetHeight/3 || (h.d>40 && h.d/Math.max(1, performance.now()-h.at)>.5))){ apxShut(); sh.style.transform=""; return; }
+    if(!no && (h.d>sh.offsetHeight/3 || (h.d>40 && h.d/Math.max(1, performance.now()-h.at)>.5))){ if(done) done(); else apxShut(); sh.style.transform=""; return; }
     sh.style.transition="transform .24s cubic-bezier(.22,.8,.26,1)"; sh.style.transform=""; o.style.background=""; setTimeout(()=>{ sh.style.transition=""; }, 250);
   };
   sh.addEventListener("touchend", ev=>{ if(g && g.on && ev.cancelable) ev.preventDefault(); end(false); }); sh.addEventListener("touchcancel", ()=>end(true));
@@ -19659,7 +19787,7 @@ function apDqRedraw(a){
 function apNoteOpen(on){ const nb=$("#cpNb"), na=$("#cpNa"); if(nb) nb.hidden=!on; if(na) na.hidden=on; }
 /* back to their page after a window opened from it; apxLeave: off it for good (a line of the bell's list tapped over it) */
 function apxBack(id){ setTimeout(()=>{ if(!dialog.active && APX.id===id && apById(id)) apShow(id); }, 0); }
-function apxOn(){ return !!dialog.active && /^ap-(ap|chk)$/.test(dialog.active.kind); }
+function apxOn(){ return !!dialog.active && /^ap-(ap|chk|iv)$/.test(dialog.active.kind); }
 function apxLeave(){ if(apxOn()){ APX.id=""; dialog.active.close(); } }
 /* a small window over their page, which stays in sight behind it: what a document can do, a call back day. A tap on the dimmed page, the x or Esc closes it, and so
    does anything picked in it; on a phone, a swipe down too */
@@ -19720,8 +19848,7 @@ function apCheck(id, k0){
 /* when to call them back */
 function apBackSheet(a){
   const on=parseISO(a.back);
-  apxSheet("Call "+nbFirst(a.name)+" back", on ? "Set for "+fmtDay(a.back) : "", '<div class="ix-cs">'+[["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"]].concat(on ? [["x", "No call back"]] : []).map(o=>'<button type="button" class="ix-cb" data-act="ap-setback" data-v="'+a.id+'" data-k="'+o[0]+'">'+o[1]+'</button>').join("")+'</div>'
-      +'<label class="fld" for="apBd" style="margin-top:16px"><span class="fl">Or pick a day</span><input id="apBd" class="inp" type="date" min="'+todayISO()+'" value="'+(on && a.back>=todayISO() ? a.back : "")+'"></label>', '#dlg [data-act="ap-backset"]',
+  apxSheet("Call "+nbFirst(a.name)+" back", on ? "Set for "+fmtDay(a.back) : "", vApBackPick(a, "apBd"), '#dlg [data-act="ap-backset"]',
     o=>o.addEventListener("change", ev=>{ if(ev.target.id==="apBd" && parseISO(ev.target.value)) apBackSet(apById(a.id), ev.target.value); }));
 }
 function apBackSet(a, iso){
@@ -19945,9 +20072,15 @@ function apAct(a, el, ev){
       break; }
     case "ap-edit": if(ap){ if(dialog.active) dialog.active.close(); apEditDialog(ap); } break;
     case "ap-note": { apNoteOpen(true); const t=$("#ap_nt"); if(t) t.focus(); break; }
-    /* (1.59) the call's window without calling (they called back), or to go on with their interview: back to them after */
-    case "ap-logcall": { if(!ap || !keepForm()) break; if(dialog.active) dialog.active.close(); const n=apLogCall(ap); render(); apAsk(ap, n, true); break; }
-    case "ap-ivedit": { if(!ap || !keepForm()) break; if(dialog.active) dialog.active.close(); const n=ap.calls.length || apLogCall(ap); apAsk(ap, n, true, true); break; }
+    /* (Dec 21) how a call went: in the small window, the page's top card, or a call's line in What happened */
+    case "ap-res": {
+      const n=+el.dataset.n, k=el.dataset.k; if(!ap || !ap.calls[n-1]) break; const before=snap(), win=!!dialog.active && dialog.active.kind==="ap-call"; apCallSet(ap, n, k);
+      if(win){ if(CQ) CQ("next"); break; }
+      apDqRedraw(ap); refocus("#dlg .apx-now .apx-big"); toast(AP_RES[k]+" saved", {undo:()=>{ restore(before); const x=apById(v); if(x) apDqRedraw(x); }}); break; }
+    case "ap-callset": { const n=+el.dataset.n, c=ap && ap.calls[n-1]; if(c) apxSheet("How did the call go?", "Called "+apAtSay(c.t), vApAsk(ap, n, c.res), '#dlg [data-act="ap-callset"][data-n="'+n+'"]'); break; }
+    /* a call that wasn't made here (they called back): the card asks how it went. The interview, on its own page */
+    case "ap-logcall": { if(!ap) break; if(!apNow(ap).ask) apLogCall(ap); render(); apCardAsks(ap); refocus("#dlg .cq-b"); break; }
+    case "ap-ivedit": if(ap){ if(dialog.active) dialog.active.close(); apInterview(ap.id); } break;
     case "ap-notecancel": { const t=$("#ap_nt"); if(t) t.value=""; APX.nt=null; apNoteOpen(false); refocus('[data-act="ap-note"]'); break; }
     case "ap-notesave": {
       const t=$("#ap_nt"), s=t ? t.value.trim() : ""; if(!ap) break;
@@ -19959,12 +20092,11 @@ function apAct(a, el, ev){
     case "ap-dqset": { if(ap && !keepForm()) break; const id=ap ? ap.id : ""; if(dialog.active) dialog.active.close(); save(); render(); apDqSettings(id ? ()=>setTimeout(()=>apShow(id), 0) : null); break; }
     case "ap-add": apAddDialog(); break;
     case "ap-open": APX.id=""; apShow(v); break;
-    /* (Dec 21) the page's own: a document opened (to check, or what can be done about it), the call back day, how the last call went, the link by the other way,
+    /* (Dec 21) the page's own: a document opened (to check, or what can be done about it), the call back day, the link by the other way,
        a box folded, every event shown */
     case "ap-doc": { const k=el.dataset.k, x=ap && k ? apDq(ap)[k] : null; if(!ap || !k) break; if(x && x.got && docById(x.doc)){ if(dialog.active) dialog.active.close(); apCheck(ap.id, k); } else apDocSheet(ap, k); break; }
     case "ap-backset": if(ap) apBackSheet(ap); break;
     case "ap-setback": if(ap) apBackSet(ap, el.dataset.k==="x" ? "" : addDays(todayISO(), +el.dataset.k||0)); break;
-    case "ap-asklast": if(ap && ap.calls.length){ if(dialog.active) dialog.active.close(); apAsk(ap, ap.calls.length, true); } break;
     case "ap-send": if(ap) apInvSend(ap, el.dataset.k, {btn:el, back:inDlg() ? ()=>apxBack(ap.id) : null}); break;
     case "ap-foldx": { const k=el.dataset.k, on=!apxOpen(k); S.ui.apx[k]=on ? 1 : 0; saveView(); if(ap) apDqRedraw(ap); refocus('#dlg [data-act="ap-foldx"][data-k="'+k+'"]'); break; }
     case "ap-foldxall": Object.keys(APX_OPEN).forEach(k=>{ apxOpen(k); S.ui.apx[k]=+el.dataset.v ? 1 : 0; }); saveView(); apDqRedraw(apById(APX.id)); break;
@@ -19992,8 +20124,8 @@ function apAct(a, el, ev){
       toast(d ? ap.name+" moved to Lead: on the Drivers list now" : a==="ap-no" ? ap.name+" marked Not hired" : ap.name+" is back on Recruitment", {undo:()=>restore(before)});
       break; }
     case "ap-nocall": {
-      const n=+el.dataset.n, c=ap && ap.calls[n-1]; if(dialog.active) dialog.active.close(); if(!c) break;
-      ap.calls.splice(n-1, 1); touch(ap); save(); render(); toast("Call "+n+" taken off "+ap.name+"’s calls"); break; }
+      const n=+el.dataset.n, c=ap && ap.calls[n-1]; if(dialog.active && dialog.active.kind==="ap-call") dialog.active.close(); if(!c) break;
+      const before=snap(); ap.calls.splice(n-1, 1); touch(ap); save(); render(); apDqRedraw(ap); toast("Call taken off "+ap.name+"’s calls", {undo:()=>{ restore(before); const x=apById(v); if(x) apDqRedraw(x); }}); break; }
     case "ap-del": {
       if(!ap) break; if(dialog.active) dialog.active.close();
       confirmBox("Delete "+ap.name+"?", "Their calls, notes and documents go too (the documents to the Trash). You can undo it right after.", "Delete", ()=>{ const before=snap(); apDqTrash([ap]); S.applicants=S.applicants.filter(x=>x!==ap); save(); render(); toast(ap.name+" deleted", {undo:()=>restore(before)}); }, true);
@@ -23770,6 +23902,13 @@ async function oaReadFile(file){
         r.say=q+": "+(r.label==="Text file" ? "a text file" : "a spreadsheet saved as CSV")+", "+plural(n, "line")+(words.length>60000 ? " (the first 60,000 letters)" : "")+". Its words are below."; return r; }
       r.label="Text file"; r.say=q+": an empty file."; return r;
     }
+    if(/^(xlsx|xlsm)$/.test(ext) || /spreadsheetml/.test(file.type||"")){
+      const tabs=await xlsxRead(file), sh=rkSheet(tabs);
+      if(sh.rows.filter(x=>x.st!=null).length>=3){ const W=rkSheetWords(sh); r.what="sheet"; r.label="Sheet of each day’s work"; r.data={drivers:W.n, stores:sh.stores.size}; r.text=W.words; r.say=q+": an Excel sheet of each day’s work, "+plural(W.n, "driver")+" and "+plural(sh.stores.size, "store")+". What’s in it is below."; return r; }
+      const words=oaRedact(tabs.map(x=>"Tab “"+x.name+"”:\n"+oaCsvSafe(x.rows.filter(z=>z.some(c=>String(c==null ? "" : c).trim())).map(z=>Array.from(z, c=>{ const v=String(c==null ? "" : c); return /[",\n]/.test(v) ? '"'+v.replace(/"/g, '""')+'"' : v; }).join(",")).join("\n"))).join("\n\n"));
+      r.label="Excel file"; if(words.replace(/\s+/g, "").length<10){ r.say=q+": an Excel file with nothing in it."; return r; }
+      r.text=words.slice(0, 60000); r.say=q+": an Excel file, "+plural(tabs.length, "tab")+(words.length>60000 ? " (the first 60,000 letters)" : "")+". Its words are below."; return r;
+    }
     if(pdf){
       const text=await pdfText(file), m=readRemit(text, name), st=readStatement(text, name);
       if(String(text||"").replace(/\s+/g, "").length>40) r.text=oaRedact(String(text).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim()).slice(0, 60000);
@@ -23782,6 +23921,8 @@ async function oaReadFile(file){
       if(T && T.tolls && T.tolls.length){ const amt=T.tolls.reduce((n, t)=>n+(+t.amt||0), 0), ds=T.tolls.map(t=>t.day).filter(d=>parseISO(d)).sort(), tags=[...new Set(T.tolls.map(t=>t.tag).filter(Boolean))];
         r.what="tolls"; r.label="E-ZPass statement"; r.data={n:T.tolls.length, amt:amt, from:ds[0]||"", to:ds[ds.length-1]||"", tags:tags.length};
         r.say=q+": an E-ZPass statement, "+plural(T.tolls.length, "toll")+", "+oaM(amt)+(tags.length ? " on "+plural(tags.length, "tag") : "")+(ds.length ? ", "+oaD(ds[0])+" to "+oaD(ds[ds.length-1]) : "")+"."; return r; }
+      /* a sheet printed to a PDF: its letters are only in its fonts' tables */
+      { const sh=rkSheet(rkPrinted(await pdfPlaced(file))); if(sh.rows.filter(x=>x.st!=null).length>=3){ const W=rkSheetWords(sh); r.what="sheet"; r.label="Sheet of each day’s work"; r.data={drivers:W.n, stores:sh.stores.size}; r.text=W.words; r.say=q+": a sheet of each day’s work, printed to a PDF, "+plural(W.n, "driver")+" and "+plural(sh.stores.size, "store")+". What’s in it is below."; return r; } }
       if(String(text||"").replace(/\s+/g, "").length>40) return oaPlace(r, q, text, "PDF");
       /* (Phase 3) a scanned PDF: read by the app's photo reader, and (unless it's an ID) given to Claude itself */
       if(file.size<=4400000 && docReadOn()){ const b64=await blobB64(file, true), j=b64 ? await docReadCall("med", b64, true) : null;
@@ -26563,6 +26704,439 @@ function stmtPick(){
   document.body.appendChild(inp); inp.click();
 }
 
+/* ---------- Reconcile (2026-12-21, the owner, of a friend whose company counts its stops in an Excel sheet: "I need him to have a reconciliation page
+   where he drops that excel file and drops the statement and we look for any indiscretions"). The two files are read on this device and compared
+   day by day, store by store; nothing is sent anywhere, and nothing in stores, days or money changes. First the readers ---------- */
+/* an Excel file's tabs: [{name, rows:[[cell, ...], ...]}], a date cell as "2026-12-21". Its numbers are the ones Excel last worked out */
+async function xlsxRead(file){
+  const b=new Uint8Array(await file.arrayBuffer()), dv=new DataView(b.buffer, b.byteOffset, b.byteLength), td=new TextDecoder(), Z=new Map(); let e=-1;
+  for(let i=b.length-22; i>=0 && i>b.length-65580; i--) if(dv.getUint32(i, true)===0x06054b50){ e=i; break; }
+  if(e<0) throw new Error("not a zip");
+  for(let i=0, n=dv.getUint16(e+10, true), p=dv.getUint32(e+16, true); i<n && p+46<=b.length && dv.getUint32(p, true)===0x02014b50; i++){
+    const nl=dv.getUint16(p+28, true); Z.set(td.decode(b.subarray(p+46, p+46+nl)), {how:dv.getUint16(p+10, true), len:dv.getUint32(p+20, true), at:dv.getUint32(p+42, true)}); p+=46+nl+dv.getUint16(p+30, true)+dv.getUint16(p+32, true); }
+  const part=async name=>{ const z=Z.get(name); if(!z) return ""; const s=z.at+30+dv.getUint16(z.at+26, true)+dv.getUint16(z.at+28, true), d=b.subarray(s, s+z.len);
+    return z.how===0 ? td.decode(d) : await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); };
+  const un=t=>String(t).replace(/&#x([0-9a-f]+);/gi, (z, h)=>String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (z, n)=>String.fromCodePoint(+n)).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  const attr=(t, k)=>{ const m=new RegExp("(?:^|\\s)"+k+"=\"([^\"]*)\"").exec(t); return m ? un(m[1]) : ""; }, words=t=>un([...String(t).replace(/<(?:\w+:)?rPh\b[\s\S]*?<\/(?:\w+:)?rPh>/g, "").matchAll(/<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g)].map(m=>m[1]).join(""));
+  const book=await part("xl/workbook.xml"); if(!book) throw new Error("not a workbook");
+  const rels=new Map([...(await part("xl/_rels/workbook.xml.rels")).matchAll(/<(?:\w+:)?Relationship\s([^>]*)>/g)].map(m=>[attr(m[1], "Id"), attr(m[1], "Target").replace(/^\/?(xl\/)?/, "xl/")])), old=/date1904="(1|true)"/.test(book);
+  const strs=[...(await part("xl/sharedStrings.xml")).matchAll(/<(?:\w+:)?si(?:\s[^>]*)?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?si>)/g)].map(m=>words(m[1]||""));
+  /* which cell styles show a date */
+  const sty=await part("xl/styles.xml"), fm=new Map([...sty.matchAll(/<(?:\w+:)?numFmt\s([^>]*)>/g)].map(m=>[+attr(m[1], "numFmtId"), attr(m[1], "formatCode")])), xfs=(sty.match(/<(?:\w+:)?cellXfs[\s\S]*?<\/(?:\w+:)?cellXfs>/)||[""])[0];
+  const isDate=id=>(id>=14 && id<=17) || id===22 || (id>=27 && id<=36) || (id>=50 && id<=58) || (fm.has(id) && /[dy]/i.test(fm.get(id).replace(/"[^"]*"|\[[^\]]*\]|\\./g, ""))), dates=[...xfs.matchAll(/<(?:\w+:)?xf\s([^>]*)>/g)].map(m=>isDate(+attr(m[1], "numFmtId")));
+  const day=v=>{ const d=new Date(Date.UTC(old ? 1904 : 1899, old ? 0 : 11, old ? 1 : 30)+Math.floor(v)*864e5); return isNaN(d) ? "" : d.toISOString().slice(0, 10); }, col=r=>{ let n=0; for(const c of r) n=n*26+c.charCodeAt(0)-64; return n-1; };
+  const out=[];
+  for(const m of book.matchAll(/<(?:\w+:)?sheet\s([^>]*)>/g)){
+    const xml=await part(rels.get(attr(m[1], "r:id") || attr(m[1], "\\w+:id")) || ""), rows=[]; let last=0; if(!xml) continue;
+    for(const r of xml.matchAll(/<(?:\w+:)?row(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)){
+      const at=+attr(r[1]||"", "r") || last+1, row=[]; last=at; let ci=-1;
+      for(const c of (r[2]||"").matchAll(/<(?:\w+:)?c(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)){
+        const a=c[1]||"", ref=/^[A-Z]+/.exec(attr(a, "r")), t=attr(a, "t"), body=c[2]||"", vm=/<(?:\w+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?v>/.exec(body); ci=ref ? col(ref[0]) : ci+1; if(!vm && t!=="inlineStr") continue;
+        const v=vm ? un(vm[1]) : ""; row[ci]=t==="s" ? strs[+v]||"" : t==="inlineStr" ? words(body) : t==="str" || t==="d" ? v : t==="b" ? (v==="1" ? "Y" : "N") : t==="e" ? "" : v==="" ? "" : dates[+attr(a, "s")||0] && +v>366 ? day(+v) : +v;
+      }
+      rows[at-1]=row;
+    }
+    out.push({name:attr(m[1], "name"), rows:Array.from(rows, r=>r||[])});
+  }
+  return out;
+}
+/* a PDF's words with where they sit, page by page: [[{x, y, w, t}, ...], ...] (y going down). A printed sheet's letters are numbers in its fonts'
+   own tables, and its columns are only told by where each word is */
+async function pdfPlaced(file){
+  const b=new Uint8Array(await file.arrayBuffer()), s=latin1(b), at=[], O=new Map(), re=/(\d+)\s+\d+\s+obj\b/g; let m; if(s.slice(0, 5)!=="%PDF-") return [];
+  while((m=re.exec(s))) at.push([+m[1], re.lastIndex, m.index]);
+  at.forEach((o, i)=>O.set(o[0], [o[1], i+1<at.length ? at[i+1][2] : s.length]));
+  const head=n=>{ const o=O.get(n); if(!o) return ""; const t=s.slice(o[0], o[1]), i=t.search(/\bstream\r?\n/); return i<0 ? t : t.slice(0, i); }, ref=(t, k)=>{ const x=new RegExp("/"+k+"\\s+(\\d+)\\s+\\d+\\s+R").exec(t); return x ? +x[1] : 0; };
+  const data=async n=>{ const o=O.get(n); if(!o) return ""; const i=s.slice(o[0], o[1]).search(/\bstream\r?\n/); if(i<0) return ""; const h=s.slice(o[0], o[0]+i), st=o[0]+i+(s[o[0]+i+6]==="\r" ? 8 : 7), li=ref(h, "Length"), ln=li ? parseInt((head(li).match(/\d+/)||[])[0], 10) : parseInt((h.match(/\/Length\s+(\d+)/)||[])[1], 10);
+    const end=ln>0 && st+ln<=b.length ? st+ln : s.indexOf("endstream", st); if(!/FlateDecode/.test(h)) return s.slice(st, end);
+    try{ return latin1(new Uint8Array(await new Response(new Blob([b.subarray(st, end)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer())); }catch(err){ return ""; } };
+  /* a font's table: the letter each number is */
+  const fonts=new Map(), cmap=async n=>{ if(fonts.has(n)) return fonts.get(n); const u=ref(head(n), "ToUnicode"), M=new Map(), t=u ? await data(u) : "", hx=h=>{ let o=""; for(let i=0; i+3<h.length; i+=4) o+=String.fromCharCode(parseInt(h.substr(i, 4), 16)); return o; };
+    for(const x of t.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) for(const y of x[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) M.set(parseInt(y[1], 16), hx(y[2]));
+    for(const x of t.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) for(const y of x[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(?:<([0-9a-fA-F]+)>|\[([^\]]*)\])/g)){ const a=parseInt(y[1], 16), z=parseInt(y[2], 16), l=y[4] ? [...y[4].matchAll(/<([0-9a-fA-F]+)>/g)].map(q=>hx(q[1])) : null;
+      for(let c=a; c<=z && c-a<65536; c++) M.set(c, l ? l[c-a]||"" : hx(y[3].slice(0, -4))+String.fromCharCode(parseInt(y[3].slice(-4), 16)+c-a)); }
+    const F={two:/Type0/.test(head(n)), map:M}; fonts.set(n, F); return F; };
+  const mul=(a, z)=>[a[0]*z[0]+a[1]*z[2], a[0]*z[1]+a[1]*z[3], a[2]*z[0]+a[3]*z[2], a[2]*z[1]+a[3]*z[3], a[4]*z[0]+a[5]*z[2]+z[4], a[4]*z[1]+a[5]*z[3]+z[5]], pages=[];
+  for(const [n] of at){ const H=head(n); if(!/\/Type\s*\/Page\b(?!s)/.test(H)) continue; const mb=(H.match(/\/MediaBox\s*\[([^\]]*)\]/)||[0, "0 0 612 792"])[1].trim().split(/\s+/).map(Number), pw=Math.abs((mb[2]||612)-(mb[0]||0));
+    let up=H, g=0; while(!/\/Resources\b/.test(up) && ref(up, "Parent") && g++<8) up=head(ref(up, "Parent")); const rr=ref(up, "Resources"), R=rr ? head(rr) : up, fr=ref(R, "Font"), FD=fr ? head(fr) : (R.match(/\/Font\s*<<([\s\S]*?)>>/)||[])[1]||"", FN=new Map();
+    for(const x of FD.matchAll(/\/([^\s\/<>\[\]()]+)\s+(\d+)\s+\d+\s+R/g)) FN.set(x[1], await cmap(+x[2]));
+    const cl=(H.match(/\/Contents\s*\[([^\]]*)\]/)||[])[1], cs=cl ? [...cl.matchAll(/(\d+)\s+\d+\s+R/g)].map(x=>+x[1]) : [ref(H, "Contents")]; let C=""; for(const c of cs) C+=(await data(c))+"\n";
+    const W=[], st=[]; let M=[1, 0, 0, 1, 0, 0], T=M, L=M, F=null, size=1, lead=0, ops=[], arr=null, i=0, clip=null, box=null, want=false;
+    const pt=(x, y)=>{ const X=x*M[0]+y*M[2]+M[4], Y=x*M[1]+y*M[3]+M[5]; box=box ? [Math.min(box[0], X), Math.min(box[1], Y), Math.max(box[2], X), Math.max(box[3], Y)] : [X, Y, X, Y]; };
+    const text=t=>{ if(!F || !F.map.size) return t; let o=""; if(F.two) for(let k=0; k+1<t.length; k+=2){ const c=t.charCodeAt(k)*256+t.charCodeAt(k+1); o+=F.map.has(c) ? F.map.get(c) : ""; } else for(const ch of t) o+=F.map.has(ch.charCodeAt(0)) ? F.map.get(ch.charCodeAt(0)) : ch; return o; };
+    const show=t=>{ const o=text(t); if(o.trim()){ const P=mul(T, M), k=Math.hypot(P[0], P[1])*size; const w=k*0.52*o.length, nar=!!clip && clip[2]-clip[0]<pw*0.6 && clip[2]-clip[0]>1, c=nar ? (clip[0]+clip[2])/2 : P[4]+w/2; W.push({x:P[4], y:P[5], w:w, cx:c, bx:nar ? [clip[0], clip[2]] : null, t:o.replace(/\s+/g, " ").trim()}); } }, move=(x, y)=>{ L=mul([1, 0, 0, 1, x, y], L); T=L; };
+    while(i<C.length){ const c=C[i];
+      if(c==="("){ let d=1, j=i+1, t=""; while(j<C.length){ const ch=C[j]; if(ch==="\\"){ const q=C[j+1]; if(q>="0" && q<="7"){ let k=j+1, o=""; while(k<j+4 && C[k]>="0" && C[k]<="7"){ o+=C[k]; k++; } t+=String.fromCharCode(parseInt(o, 8)&255); j=k; continue; }
+            t+=q==="n" ? "\n" : q==="r" ? "\r" : q==="t" ? "\t" : q==="b" ? "\b" : q==="f" ? "\f" : q==="\n" || q==="\r" ? "" : q; j+=2; continue; } if(ch==="(") d++; else if(ch===")" && !--d) break; t+=ch; j++; } (arr || ops).push(t); i=j+1; continue; }
+      if(c==="<" && C[i+1]!=="<"){ const j=C.indexOf(">", i); if(j<0) break; const h=C.slice(i+1, j).replace(/[^0-9a-fA-F]/g, ""); let t=""; for(let k=0; k<h.length; k+=2) t+=String.fromCharCode(parseInt((h.substr(k, 2)+"0").slice(0, 2), 16)); (arr || ops).push(t); i=j+1; continue; }
+      if(c==="["){ arr=[]; i++; continue; } if(c==="]"){ ops.push(arr || []); arr=null; i++; continue; } if(c==="%"){ while(i<C.length && C[i]!=="\n" && C[i]!=="\r") i++; continue; } if(/[\s<>{}]/.test(c)){ i++; continue; }
+      let j=i+1; while(j<C.length && !/[\s()<>\[\]\/%{}]/.test(C[j])) j++; const w=C.slice(i, j); i=j;
+      if(arr){ if(parseFloat(w)<-250) arr.push(" "); continue; } if(/^[-+.\d]/.test(w)){ ops.push(parseFloat(w)); continue; } if(w[0]==="/"){ ops.push(w); continue; }
+      const N=k=>+ops[ops.length-k]||0;
+      if(w==="q") st.push([M, F, size, lead, clip]); else if(w==="Q"){ const z=st.pop(); if(z){ M=z[0]; F=z[1]; size=z[2]; lead=z[3]; clip=z[4]; } }
+      else if(w==="m" || w==="l") pt(N(2), N(1)); else if(w==="c") pt(N(2), N(1)); else if(w==="v" || w==="y") pt(N(2), N(1)); else if(w==="re"){ const x=N(4), y=N(3), a=N(2), h=N(1); pt(x, y); pt(x+a, y+h); } else if(w==="W" || w==="W*") want=true;
+      else if(/^(n|f|F|f\*|S|s|B|B\*|b|b\*)$/.test(w)){ if(want && box) clip=clip ? [Math.max(clip[0], box[0]), Math.max(clip[1], box[1]), Math.min(clip[2], box[2]), Math.min(clip[3], box[3])] : box; want=false; box=null; } else if(w==="cm") M=mul([N(6), N(5), N(4), N(3), N(2), N(1)], M); else if(w==="BT") T=L=[1, 0, 0, 1, 0, 0];
+      else if(w==="Tf"){ F=FN.get(String(ops[ops.length-2]||"").slice(1))||null; size=N(1)||1; } else if(w==="Tm") T=L=[N(6), N(5), N(4), N(3), N(2), N(1)]; else if(w==="Td") move(N(2), N(1)); else if(w==="TD"){ lead=-N(1); move(N(2), N(1)); } else if(w==="TL") lead=N(1); else if(w==="T*") move(0, -lead);
+      else if(w==="Tj" || w==="'" || w==="\""){ if(w!=="Tj") move(0, -lead); if(typeof ops[ops.length-1]==="string") show(ops[ops.length-1]); } else if(w==="TJ"){ const v=ops[ops.length-1]; if(Array.isArray(v)) show(F && F.two ? v.filter(x=>x!==" ").join("") : v.join("")); }
+      ops=[];
+    }
+    W.forEach(z=>{ z.y=-z.y; }); pages.push(W);
+  }
+  return pages;
+}
+/* a printed sheet's pages as tabs, like an Excel file's: its rows by height, each word in the column whose heading it's under. A page with no
+   headings goes on from the one before it */
+function rkPrinted(pages){
+  let H=null, last=null; return pages.map((W, k)=>{
+    const G=[]; W.forEach(z=>{ if(z.bx && !G.some(g=>Math.abs(g[0]-z.bx[0])<1 && Math.abs(g[1]-z.bx[1])<1)) G.push(z.bx); }); G.sort((a, b)=>a[0]-b[0]);
+    const cellOf=z=>z.bx || G.find(g=>z.x>=g[0]-0.5 && z.x<g[1]) || null;
+    const R=[]; W.slice().sort((a, b)=>a.y-b.y || a.x-b.x).forEach(z=>{ const r=R[R.length-1]; if(r && Math.abs(r.y-z.y)<2.5) r.w.push(z); else R.push({y:z.y, w:[z]}); });
+    const rows=[]; let on=H, mine=false;
+    R.forEach(r=>{ const w=r.w.sort((a, b)=>a.x-b.x), t=w.map(z=>z.t); if(rkHead(t)){ on=H=w.map(z=>{ const g=cellOf(z); return g ? {a:g[0], c:(g[0]+g[1])/2} : {a:null, c:z.cx}; }); mine=true; rows.push(t); return; }
+      if(!on){ rows.push(t); return; } if(!mine && rows.length===0 && last) rows.push(last); const c=[]; w.forEach(z=>{ const g=cellOf(z); let j=g ? on.findIndex(h=>h.a!=null && Math.abs(h.a-g[0])<1.5) : -1; if(j<0){ const x=g ? (g[0]+g[1])/2 : z.cx-(/^[\d$.,\/()-]+$/.test(z.t) ? 3 : 0); j=0; on.forEach((h, i)=>{ if(Math.abs(h.c-x)<Math.abs(on[j].c-x)) j=i; }); } c[j]=c[j]==null ? z.t : c[j]+" "+z.t; }); rows.push(Array.from(c, v=>v==null ? "" : v)); });
+    const h=rows.filter(rkHead).pop(); if(h) last=h; return {name:"page "+(k+1), rows:rows}; });
+}
+/* ---------- the sheet: a row a driver a day, found by its headings on every tab ---------- */
+/* the headings on a row, by what they're for; null when it isn't the headings. A second table beside it (another Date or Store) is left alone */
+function rkHead(row){
+  const T=Array.from(row||[], v=>typeof v==="string" ? v.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() : ""), c0=T.findIndex(t=>/^(service |work )?date$/.test(t)); if(c0<0) return null;
+  const H={}, put=(k, i)=>{ if(H[k]==null) H[k]=i; };
+  for(let i=c0; i<T.length; i++){ const t=T[i]; if(!t) continue;
+    if(i>c0 && (/^(service |work )?date$/.test(t) || (/^store( no| num| number)?$/.test(t) && H.store!=null))) break;
+    if(/date$/.test(t)) put("date", i); else if(/^store( no| num| number)?$/.test(t)) put("store", i); else if(/^driver( name)?$/.test(t)) put("driver", i); else if(/owned/.test(t)) put("own", i);
+    else if(/unpaid/.test(t)) put("unpaid", i); else if(/^paid( by .*)?$/.test(t)){ put("paid", i); } else if(/dedicated/.test(t)) put(/^1 2|half/.test(t) ? "half" : "ded", i); else if(/reload/.test(t)) put("rl", i);
+    else if(/^min\b|minimum/.test(t)) put("min", i); else if(/^pay.*stop|per stop|rate.*stop/.test(t)) put("px", i); else if(/truck.*ded|truck charge/.test(t)) put("ch", i); else if(/^(comp(leted)?|total)? ?stops?( completed)?$/.test(t)) put("st", i); else if(/^total( pay)?$/.test(t)) put("total", i); else if(/^area$/.test(t)) put("area", i); }
+  return H.store!=null && H.st!=null ? H : null;
+}
+/* "$1,270.00", 1270: the number; null for an empty box or words */
+function rkNum(v){ if(typeof v==="number") return isFinite(v) ? v : null; const m=/^\(?\s*-?\s*\$?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*\)?$/.exec(String(v==null ? "" : v).trim()); return m ? (/^\(|-/.test(String(v).trim()) ? -1 : 1)*parseFloat(m[1].replace(/,/g, "")) : null; }
+function rkDay(v){ const t=String(v==null ? "" : v).trim(), a=/^(\d{4})-(\d{2})-(\d{2})/.exec(t), b=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/.exec(t), k=a ? a[0] : b ? (b[3].length===2 ? "20"+b[3] : b[3])+"-"+("0"+b[1]).slice(-2)+"-"+("0"+b[2]).slice(-2) : ""; return parseISO(k) ? k : ""; }
+const rkStore=v=>String(v==null ? "" : v).split(/[\/&,+\s]|\band\b/i).map(x=>x.replace(/[^0-9]/g, "").replace(/^0+/, "")).filter(Boolean);
+/* every row with a day and a store: st its stops and rl its reloads (null: not typed), min, px a stop, ch the truck charge, total, paid and unpaid as
+   he typed them. The same row on two tabs counts once */
+function rkSheet(tabs){
+  const rows=[], seen=new Map(), bad=[], o={rows:rows, bad:bad, twice:[], payer:"", from:"", to:"", tabs:0, cols:null, stores:new Set()};
+  (tabs||[]).forEach(tab=>{ let H=null, used=false; tab.rows.forEach((r, i)=>{ const h=rkHead(r); if(h){ H=h; const p=[h.paid, h.unpaid].map(c=>c==null ? "" : String(r[c])).map(t=>(/paid by\s+(.+)$/i.exec(t)||[])[1]).find(Boolean); if(p && !o.payer) o.payer=p.trim(); return; }
+    if(!H) return; const g=k=>H[k]==null ? null : r[H[k]], n=k=>rkNum(g(k)), stores=rkStore(g("store")), st=n("st"), rl=n("rl"); if(!stores.length) return;
+    const iso=rkDay(g("date")); if(!iso){ if(!String(g("date")==null ? "" : g("date")).trim() && ((st||0)>0 || (rl||0)>0) && /^\s*\d+(\s*\/\s*\d+)*\s*$/.test(String(g("store")))) bad.push({tab:tab.name, row:i+1, store:stores.join("/")}); return; }
+    const who=String(g("driver")==null ? "" : g("driver")).replace(/\s+/g, " ").trim(), ow=String(g("own")==null ? "" : g("own")).trim(), x={iso:iso, stores:stores, who:/^no driver$/i.test(who) ? "" : who, own:/^(y|yes|true)$/i.test(ow) ? true : /^(n|no|false)$/i.test(ow) ? false : null, st:st, rl:rl, min:n("min"), px:n("px"), ch:n("ch"), ded:/^(y|yes|true|1)$/i.test(String(g("ded")==null ? "" : g("ded")).trim()) || /^(y|yes|true|1)$/i.test(String(g("half")==null ? "" : g("half")).trim()), total:n("total"), paid:n("paid"), unpaid:n("unpaid"), area:String(g("area")==null ? "" : g("area")).replace(/[^A-Za-z .'’-]+/g, " ").replace(/\s+/g, " ").trim(), tab:tab.name, row:i+1};
+    if(x.st===0 && !x.rl && !(x.total>0)) x.st=null;   /* a row waiting for its stops */
+    if(!used){ used=true; o.tabs++; } if(!o.cols && H.total!=null) o.cols=H;
+    /* the same day on another tab: the first is kept (the newest tab is first), with what the other adds; different stops are said */
+    const k=iso+"|"+stores.join("/"), old=(seen.get(k)||[]).find(y=>!y.who || !x.who || y.who.toLowerCase()===x.who.toLowerCase());
+    if(old && old.tab!==x.tab){ ["who","own","min","px","ch","total","paid","unpaid"].forEach(f=>{ if(old[f]==null || old[f]==="") old[f]=x[f]; }); if(old.st==null && x.st!=null){ old.st=x.st; old.rl=x.rl; } else if(x.st!=null && (old.st!==x.st || (old.rl||0)!==(x.rl||0))) o.twice.push([old, x]); return; }
+    if(!seen.has(k)) seen.set(k, []); seen.get(k).push(x); rows.push(x); }); });
+  /* a year typed wrong (2006 for 2026): a day far from the rest of its tab's days. It's said, and left out */
+  const tb=new Map(); rows.forEach(x=>{ if(!tb.has(x.tab)) tb.set(x.tab, []); tb.get(x.tab).push(x.iso); }); o.odd=rows.filter(x=>{ const ds=tb.get(x.tab).slice().sort(), mid=ds[Math.floor(ds.length/2)]; return ds.length>2 && Math.abs(dayDiff(mid, x.iso))>60; });
+  if(o.odd.length){ const z=new Set(o.odd); for(let i=rows.length-1; i>=0; i--) if(z.has(rows[i])) rows.splice(i, 1); }
+  rows.sort((a, b)=>a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : natural(a.stores[0], b.stores[0])); const ran=rows.filter(x=>x.st!=null || x.rl); ran.forEach(x=>x.stores.forEach(s=>o.stores.add(s))); o.areas=new Set(rows.map(x=>x.area.toLowerCase()).filter(Boolean)); o.n=new Map(); ran.forEach(x=>x.stores.forEach(s=>o.n.set(s, (o.n.get(s)||0)+1))); if(ran.length){ o.from=ran[0].iso; o.to=ran[ran.length-1].iso; }
+  /* a reload's price isn't in a column: it's worked out from his own totals, the one most of them agree on */
+  const c=new Map(); rows.forEach(x=>{ if(!(x.rl>0) || x.st==null || !(x.px>0) || !(x.total>0) || x.ded) return; [0, x.ch||0].forEach(off=>{ const v=zp2((x.total+off-x.st*x.px)/x.rl); if(v>0 && x.total+off>(x.min||0)+0.5) c.set(v, (c.get(v)||0)+1); }); });
+  const top=[...c.entries()].sort((a, b)=>b[1]-a[1])[0]; o.reload=top && top[1]>1 ? top[0] : 0; return o;
+}
+/* ---------- the payment: what was paid, a line a store a day ("0199LFB01-111626-1", its date, 960.00) ---------- */
+function rkAdvice(text, fileName){
+  const L=String(text||"").split("\n").map(s=>s.replace(/\s+/g, " ").trim()).filter(Boolean), at=L.findIndex(s=>/^payment advice$/i.test(s)); if(at<0) return null;
+  const flat=L.join(" "), J=/\b(\d{2,6})([A-Z]{1,5}\d{0,3})-(\d{2})(\d{2})(\d{2})-(\d+)\b/, amt=t=>remitAmt(t), who=L[at+1]||"", lines=[], took=[], adds=[]; let words=[];
+  const h=L.findIndex((s, i)=>i>at && /^paid amount$/i.test(s)), hd=flat.match(/Payment Date\s+Payment Currency\s+Payment Amount\s+Payment Ref ID\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+[A-Z]{3}\s+([-(]?[\d,]+\.\d{2}\)?)\s+(\S+)/i), skip=/^(page|of|\d+|supplier invoice|invoice date|gross amount|discount|tax amount|paid amount)$/i;
+  /* one row at a time: its words, its date, then gross, discount, tax and what was paid (on one line or each on its own) */
+  const T=[].concat(...L.slice(h<0 ? at : h+1).map(s=>{ const m=/^(.*?)\s*(\d{1,2}\/\d{1,2}\/\d{4})((?:\s+\(?-?[\d,]+\.\d{2}\)?)+)$/.exec(s); return m ? [m[1], m[2]].concat(m[3].trim().split(/\s+/)).filter(Boolean) : [s]; }));
+  for(let i=0; i<T.length; i++){ const d=remitDay(T[i]); if(!d){ if(/\*\*please note|if you have any questions/i.test(T[i])) words=[]; else if(!/^payment advice$/i.test(T[i]) && !(skip.test(T[i]) && !words.length)) words.push(T[i]); continue; }
+    const a=[]; while(a.length<4 && i+1<T.length && amt(T[i+1])!=null && /\.\d{2}\)?$/.test(T[i+1])) a.push(amt(T[++i])); if(a.length<1){ words.push(T[i]); continue; }
+    const v=a.length===4 ? a[3] : a[a.length-1], w=words.join(" ").trim(), m=J.exec(w); words=[]; if(!v && !m) continue;
+    if(m) lines.push({iso:d, store:m[1].replace(/^0+/, ""), code:m[1]+m[2], ref:m[0], a:zp2(v)});
+    else{ const nm=who.toLowerCase().replace(/[^a-z0-9]/g, ""), t=w.replace(/\(([^)]*)\)/g, (z, q)=>nm && q.toLowerCase().replace(/[^a-z0-9]/g, "")===nm ? "" : z).replace(/\s+/g, " ").trim() || "Adjustment"; (v<0 ? took : adds).push({iso:d, t:t, a:zp2(Math.abs(v))}); } }
+  if(!lines.length) return null; const gross=zp2(lines.reduce((n, l)=>n+l.a, 0)), net=hd ? zp2(amt(hd[2])) : zp2(gross+sumA(adds)-sumA(took)), D=lines.map(l=>l.iso).sort();
+  /* the weeks it's for: the ones with a fair share of its lines. A line for an earlier day is one paid late */
+  const wk=new Map(); D.forEach(d=>{ const k=mondayOf(d); wk.set(k, (wk.get(k)||0)+1); }); const most=Math.max(...wk.values()), full=[...wk.keys()].filter(k=>wk.get(k)*4>=most).sort(); let a=full[full.length-1]; while(full.indexOf(addDays(a, -7))>=0) a=addDays(a, -7);
+  return {payer:/maersk/i.test(flat) ? "Maersk" : "", no:hd ? hd[3] : "", paid:hd ? remitDay(hd[1]) : "", from:a, to:addDays(full[full.length-1], 6), net:net, gross:gross, lines:lines, took:took, adds:adds, ok:Math.abs(gross+sumA(adds)-sumA(took)-net)<0.01};
+}
+/* ---------- the two side by side ---------- */
+/* what a row should have been paid. A truck charge only lowers the day's minimum (min "every": it comes off every day) */
+function rkDue(x, reload, every){
+  if(x.st==null && !x.rl) return null; if(x.ded || !(x.px>0)) return x.total;
+  const w=zp2((x.st||0)*x.px+(x.rl||0)*(reload>0 ? reload : x.px)), m=x.min||0, c=x.ch||0; return zp2(every ? Math.max(m, w)-c : Math.max(m-c, w));
+}
+function rkCompare(sh, pay, ok){
+  const said=ok||{}, D=new Map(), at=(s, iso)=>{ const k=iso+"|"+s; if(!D.has(k)) D.set(k, {k:k, iso:iso, store:s, rows:[], lines:[], paid:0, due:0}); return D.get(k); }, inside=iso=>iso>=pay.from && iso<=pay.to, late=[];
+  pay.lines.forEach(l=>{ if(!inside(l.iso)){ late.push(l); return; } const d=at(l.store, l.iso); d.lines.push(l); d.paid=zp2(d.paid+l.a); });
+  /* what later payments paid for these days */
+  (pay.later||[]).forEach(l=>{ if(!inside(l.iso)) return; const d=at(l.store, l.iso); d.lines.push(l); d.paid=zp2(d.paid+l.a); d.later=true; });
+  const area=pay.by==="area", keys=x=>area ? [cityWord(x.area||"")].filter(Boolean) : x.stores, mine=area ? new Set([...sh.areas].map(cityWord)) : sh.stores;
+  const R=sh.rows.filter(x=>inside(x.iso) && keys(x).length); R.filter(x=>keys(x).length===1).forEach(x=>at(keys(x)[0], x.iso).rows.push(x));
+  /* a day covering two stores is paid under one of them: the one with a line that day and no row of its own */
+  R.filter(x=>keys(x).length>1).forEach(x=>{ const c=keys(x).find(s=>{ const d=D.get(x.iso+"|"+s); return d && d.lines.length && !d.rows.length; }) || keys(x)[0]; at(c, x.iso).rows.push(x); });
+  /* does the truck charge come off big days too? The payment itself says: it's an amount one way or the other */
+  let off=0, on=0; D.forEach(d=>{ if(d.rows.length!==1 || !d.lines.length) return; const x=d.rows[0]; if(!(x.ch>0)) return; const a=rkDue(x, sh.reload, false), b=rkDue(x, sh.reload, true); if(a==null || Math.abs(a-b)<1) return;
+    const step=sh.reload>0 ? sh.reload : x.px, fits=v=>{ const g=(v-d.paid)/step; return Math.abs(g-Math.round(g))<0.005 && Math.abs(Math.round(g))<=(x.st||0)+(x.rl||0); }; if(fits(a) && !fits(b)) on++; else if(fits(b) && !fits(a)) off++; });
+  const every=off>on, sure=on+off>0, C={pay:pay, every:every, sure:sure, big:on, short:[], more:[], ok:[], said:[], none:[], away:new Map(), moved:[], late:late, later:[], less:[], old:[], typo:[], reload:sh.reload};
+  const open=[]; D.forEach(d=>{ const run=d.rows.filter(x=>x.st!=null || x.rl), use=x=>{ const v=sure || !(x.total>0) ? rkDue(x, sh.reload, every) : x.total; return v==null ? 0 : v; };
+    d.run=run; d.due=zp2(run.reduce((n, x)=>n+use(x), 0)); d.dues=run.map(use); d.gap=zp2(d.due-d.paid); d.here=zp2(d.lines.filter(l=>!l.on).reduce((n, l)=>n+l.a, 0));
+    run.forEach(x=>{ const v=use(x); if(sure && x.total>0 && Math.abs(v-x.total)>=1) C.less.push({d:d, x:x, due:v, total:x.total}); });
+    if(run.length && d.lines.length) (Math.abs(d.gap)<1 ? (d.later ? C.later : C.ok) : d.gap>0 ? C.short : C.more).push(d);
+    else if(run.length) open.push(d); else if(d.lines.length) C.none.push(d); });
+  /* a day that isn't on it, and one paid with nothing in the sheet: the same amount the same day under another store, or at the same store within three days, is that day */
+  open.forEach(d=>{ const near=C.none.filter(p=>!p.used && Math.abs(p.paid-d.due)<1 && (p.iso===d.iso || (p.store===d.store && Math.abs(dayDiff(p.iso, d.iso))<=3))).sort((a, b)=>(b.iso===d.iso)-(a.iso===d.iso) || (mine.has(b.store)-mine.has(a.store)) || Math.abs(dayDiff(a.iso, d.iso))-Math.abs(dayDiff(b.iso, d.iso)))[0];
+    if(near){ near.used=true; d.as=near; C.moved.push(d); } else C.short.push(d); });
+  C.none=C.none.filter(p=>{ if(p.used) return false; if(mine.has(p.store) || p.rows.length) return true; if(!C.away.has(p.store)) C.away.set(p.store, {store:p.store, days:[], paid:0}); const o=C.away.get(p.store); o.days.push(p); o.paid=zp2(o.paid+p.paid); return false; });
+  C.short=C.short.filter(d=>{ const s=said[d.k]; if(s && Math.abs((s.gap||0)-d.gap)<1){ C.said.push(d); return false; } return true; });
+  if(!area){ const paidAt=new Set(pay.lines.map(l=>l.store)), near=s=>[...paidAt].find(p=>p!==s && (p.indexOf(s)===0 || s.indexOf(p)===0 || (p.length===s.length && [...p].sort().join("")===[...s].sort().join("")) || (p.length===s.length && [...p].filter((c, i)=>c!==s[i]).length===1)))||"";
+    R.forEach(x=>x.stores.forEach(s=>{ if(!paidAt.has(s) && (sh.n.get(s)||0)<=3) C.typo.push({x:x, store:s, near:near(s)}); })); }
+  /* days before it he marked unpaid: on it, or still not paid */
+  sh.rows.forEach(x=>{ if(x.iso<pay.from && x.unpaid>=1){ const l=late.filter(z=>z.iso===x.iso && keys(x).indexOf(z.store)>=0); C.old.push({x:x, a:x.unpaid, got:zp2(l.reduce((n, z)=>n+z.a, 0))}); } }); C.old.sort((a, b)=>a.x.iso<b.x.iso ? -1 : 1);
+  const by=(a, b)=>a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : natural(a.store, b.store), sum=(xs, f)=>zp2(xs.reduce((n, x)=>n+f(x), 0)); ["short","more","ok","said","none","moved","later"].forEach(k=>C[k].sort(by)); C.away=[...C.away.values()].sort((a, b)=>natural(a.store, b.store)); C.away.forEach(o=>o.days.sort(by));
+  C.sum={short:sum(C.short, d=>d.gap), more:sum(C.more, d=>-d.gap), none:sum(C.none, d=>d.paid), away:sum(C.away, o=>o.paid), awayN:C.away.reduce((n, o)=>n+o.days.length, 0), less:sum(C.less, z=>z.due-z.total), old:sum(C.old.filter(z=>z.got<z.a), z=>z.a-z.got), said:sum(C.said, d=>d.gap), ok:sum(C.ok, d=>d.paid), late:sum(late, l=>l.a), sheet:sum([].concat(C.short, C.more, C.ok, C.said, C.later), d=>d.here)+sum(C.moved, d=>d.as.paid), later:sum(C.later, d=>d.paid-d.here)};
+  return C;
+}
+/* why a day is short, or over, in a few words: only what its amounts say */
+function rkWhy(d, C){
+  const run=d.run||[], x=run.length===1 ? run[0] : null, g=Math.abs(d.gap), up=d.gap<0, times=v=>{ const n=v>0 ? g/v : 0; return Math.abs(n-Math.round(n))<0.005 ? Math.round(n) : 0; };
+  if(!d.lines.length) return "The whole day is missing";
+  if(!x){ const i=d.dues ? d.dues.findIndex(v=>Math.abs(v-g)<1) : -1; return !up && i>=0 && run[i].who ? run[i].who+"’s day isn’t paid" : up ? "More than both drivers’ days" : "Less than both drivers’ days"; }
+  const r=times(C.reload>0 ? C.reload : x.px), s=times(x.px);
+  if(up && x.ch>0 && Math.abs(g-x.ch)<1) return "No truck charge taken off"; if(up && x.ch>0 && g>x.ch) return "No truck charge taken off, and "+money2(g-x.ch).replace(/\.00$/, "")+" more";
+  if(!up && r && r<=(x.rl||0)) return plural(r, "reload")+" not paid"; if(!up && s && s<=(x.st||0)) return plural(s, "stop")+" not paid"; if(up && (s || r)) return plural(s||r, "more stop")+" than you counted";
+  if(!up && Math.abs(d.paid-((x.min||0)-(x.ch||0)))<1) return "Only the day’s minimum was paid"; return up ? "More than your count comes to" : "Less than your count comes to";
+}
+/* a CSV saved from a tab: its rows */
+function rkCsv(text){
+  const t=String(text||"").replace(/^\uFEFF/, ""), l0=t.split(/\r?\n/)[0]||"", sep=l0.split("\t").length>l0.split(",").length ? "\t" : ",", rows=[]; let row=[], cur="", q=false;
+  for(let i=0; i<t.length; i++){ const ch=t[i]; if(q){ if(ch==='"'){ if(t[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=ch; continue; }
+    if(ch==='"') q=true; else if(ch===sep){ row.push(cur); cur=""; } else if(ch==="\n" || ch==="\r"){ if(ch==="\r" && t[i+1]==="\n") i++; row.push(cur); rows.push(row); row=[]; cur=""; } else cur+=ch; }
+  if(cur || row.length){ row.push(cur); rows.push(row); } return rows;
+}
+/* the payment, whichever of the company's layouts: Payment Advice (a line a store a day) or Payment Remittance (a line a place a day, checked
+   against the sheet's Area) */
+function rkPayOf(text, name){
+  const a=rkAdvice(text, name); if(a) return Object.assign(a, {by:"store"});
+  const m=readRemit(text, name); if(!m || !m.ok) return null;
+  return {payer:m.company, no:m.no, paid:m.paid, from:m.from, to:m.to, net:m.net, gross:m.gross, by:"area", took:m.took, adds:m.adds, ok:true,
+    lines:m.lines.map(l=>{ const p=placeOf(l.p); return {iso:l.d, store:cityWord(p.city || p.text), name:p.city || p.text, code:p.code, ref:p.code ? p.code+" "+p.text : p.text, a:zp2(l.a)}; })};
+}
+/* ---------- the page: Operations › Settlements › Reconcile. The files read but not checked yet are kept here (both are needed); once both are
+   in, the check is kept with the account (a setting a payment: its lines, and the sheet's rows from a week before to three weeks after) ---------- */
+let RK={sheet:null, pay:null, pays:[], busy:""};
+const RKW=matchMedia("(min-width:1240px)");
+function rkSaved(){ return S.settings.filter(x=>x && x.rk===1 && /^rk-/.test(x.id) && Array.isArray(x.lines)).sort((a, b)=>String(b.paid||b.to||"").localeCompare(String(a.paid||a.to||""))); }
+function rkCur(){ const id=OU().rk; return id ? rkSaved().find(x=>x.id===id) || null : null; }
+function rkSheetOf(x){ const s=x.sheet||{}; return {rows:s.rows||[], stores:new Set(s.stores||[]), areas:new Set(s.areas||[]), n:new Map(s.n||[]), reload:num(s.reload), odd:s.odd||[], twice:s.twice||[], bad:s.bad||[], cols:s.cols||null, payer:s.payer||""}; }
+function rkCheck(x){
+  if(!MNC) MNC=new Map(); const os=rkSaved().filter(y=>y.id!==x.id && payerKey(y.payer)===payerKey(x.payer)), k="rk|"+x.id+"|"+(x.updated||0)+"|"+os.map(y=>y.id+":"+(y.updated||0)).join(",");
+  if(!MNC.has(k)){ const later=[].concat(...os.map(y=>(y.lines||[]).filter(l=>l.iso>=x.from && l.iso<=x.to && !(l.iso>=y.from && l.iso<=y.to)).map(l=>Object.assign({}, l, {on:y.no ? "payment "+y.no : "another payment"}))));
+    MNC.set(k, rkCompare(rkSheetOf(x), Object.assign({}, x, {later:later}), x.said)); }
+  return MNC.get(k);
+}
+/* the check a day belongs to: the payment whose two weeks have it */
+function rkFor(x, iso){ const y=rkSaved().find(z=>z.id!==x.id && payerKey(z.payer)===payerKey(x.payer) && iso>=z.from && iso<=z.to); return y ? (y.no ? "payment "+y.no : "another payment") : ""; }
+function rkWho(x){ return String(x.payer || (x.sheet||{}).payer || "").trim() || "They"; }
+function rkPlace(x, s){ return x.by==="area" ? capFirst(String(s)) : "Store "+s; }
+const rkD=(iso, y)=>fmtDay(iso, Object.assign({weekday:"short", month:"short", day:"numeric"}, y ? {year:"numeric"} : {})), rkM=v=>money2(v).replace(/\.00$/, "");
+function rkSpan(x){ return fmtDay(x.from, {month:"short", day:"numeric"})+" – "+fmtDay(x.to, {month:"short", day:"numeric"}); }
+/* the files: a sheet (Excel, a CSV of a tab, or the sheet printed to a PDF) and a payment's PDF, in any order, one or both at once */
+async function rkFiles(list){
+  const fs=[...(list||[])].filter(f=>f && f.size); if(!fs.length) return;
+  for(const f of fs){ const name=f.name||"file", ext=(name.match(/\.([a-z0-9]{1,5})$/i)||[0, ""])[1].toLowerCase();
+    RK.busy=name; if(VIEW==="ops") renderPage();
+    try{
+      const h=new Uint8Array(await f.slice(0, 8).arrayBuffer()), zip=h[0]===0x50 && h[1]===0x4b, pdf=h[0]===0x25 && h[1]===0x50 && h[2]===0x44 && h[3]===0x46, ole=h[0]===0xd0 && h[1]===0xcf;
+      if(ole || ext==="xls"){ toast("“"+name+"” is the older kind of Excel file. Open it in Excel and save it as .xlsx, then drop that.", {long:true}); continue; }
+      if(zip){ const tabs=await xlsxRead(f), sh=rkSheet(tabs); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:true, data:sh}; continue; }
+        toast("No days found in “"+name+"”. It needs a row a day under headings like Date, Store # and Comp Stops.", {long:true}); continue; }
+      if(pdf){ const text=await pdfText(f), p=rkPayOf(text, name); if(p){ RK.pays=(RK.pays||[]).filter(z=>!p.no || z.data.no!==p.no).concat([{file:name, data:p}]); RK.pay=RK.pays[RK.pays.length-1]; continue; }
+        const sh=rkSheet(rkPrinted(await pdfPlaced(f))); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:false, data:sh}; continue; }
+        toast("“"+name+"” isn’t a payment or a sheet of days the app can read.", {long:true}); continue; }
+      if(/^(csv|tsv|txt)$/.test(ext) || /csv|text/.test(f.type||"")){ const sh=rkSheet([{name:baseName(name), rows:rkCsv(await f.text())}]); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:false, data:sh}; continue; }
+        toast("No days found in “"+name+"”.", {long:true}); continue; }
+      toast("“"+name+"” isn’t an Excel file or a PDF.", {long:true});
+    }catch(err){ oops("reconcile-read", "Couldn’t read “"+name+"”.", err); }
+  }
+  RK.busy="";
+  if(RK.sheet && RK.pay) rkMake(); else if(VIEW==="ops") renderPage();
+}
+/* both in: a check for each payment, made and kept (the same payment again keeps what was said about its days), the newest opened */
+function rkMake(){
+  const before=snap(), ps=(RK.pays && RK.pays.length ? RK.pays : [RK.pay]).filter(Boolean), done=ps.map(P=>rkKeep(RK.sheet, P)); RK={sheet:null, pay:null, pays:[], busy:""}; MNC=null;
+  const last=done.slice().sort((a, b)=>String(b.x.paid||b.x.to).localeCompare(String(a.x.paid||a.x.to)))[0], u=OU(); u.rk=last.x.id; u.rkd=""; save(); render(); window.scrollTo(0, 0);
+  const Cs=done.map(o=>rkCheck(o.x)), n=Cs.reduce((a, C)=>a+C.short.length, 0), v=zp2(Cs.reduce((a, C)=>a+C.sum.short, 0));
+  toast((done.length>1 ? "Checked "+done.length+" payments" : done[0].had ? "Checked again" : "Checked")+": "+(n ? plural(n, "day")+" short"+(done.length>1 ? " in all" : "")+", "+rkM(v) : "every day you ran was paid"), {undo:()=>restore(before)});
+}
+function rkKeep(SH, P){
+  const sh=SH.data, p=P.data, id="rk-"+(String(p.no||"").replace(/[^A-Za-z0-9]+/g, "") || (p.from+"-"+p.to)), had=!!setting(id), x=settingOf(id), inSpan=r=>r.iso>=p.from && r.iso<=p.to;
+  const keep=r=>(r.iso>=addDays(p.from, -7) && r.iso<=addDays(p.to, 21)) || (r.iso<p.from && r.unpaid>=1), lean=r=>{ const o={}; Object.keys(r).forEach(k=>{ if(r[k]!=null && r[k]!=="" && r[k]!==false) o[k]=r[k]; }); return o; };
+  Object.assign(x, {rk:1, payer:p.payer || sh.payer || "", no:p.no||"", paid:p.paid||"", from:p.from, to:p.to, net:p.net, gross:p.gross, by:p.by||"store", lines:p.lines, took:p.took||[], adds:p.adds||[], pfile:P.file,
+    sheet:{file:SH.file, xl:SH.xl, at:Date.now(), rows:sh.rows.filter(keep).map(lean), stores:[...sh.stores], areas:[...sh.areas], n:[...sh.n], reload:sh.reload, payer:sh.payer, cols:sh.cols, from:sh.from, to:sh.to,
+      odd:sh.odd.slice(0, 12).map(lean), twice:sh.twice.filter(z=>inSpan(z[0])).slice(0, 12).map(z=>z.map(lean)), bad:sh.bad.slice(0, 12)}});
+  if(!x.said || typeof x.said!=="object") x.said={}; touch(x); return {x:x, had:had};
+}
+/* ---------- drawn ---------- */
+function vRk(){
+  const x=rkCur(); if(x) return vRkRes(x);
+  const sl=(k, icon, t, s, f, said)=>'<button type="button" class="rk-slot'+(f ? " in" : "")+'" data-act="rk-pick" data-v="'+k+'"><i aria-hidden="true">'+ic(f ? "check" : icon)+'</i><span><b>'+esc(f ? f.file : t)+'</b><small>'+esc(f ? said : s)+'</small></span><em>'+(f ? "Change" : "Choose file")+'</em></button>';
+  const sh=RK.sheet && RK.sheet.data, p=RK.pay && RK.pay.data, L=rkSaved(), ps=(RK.pays||[]).map(z=>z.data), many=ps.length>1;
+  let h='<section class="rk-c rk-in" aria-labelledby="rkT"><div class="rk-hd"><h2 id="rkT">Reconcile payments</h2></div>'
+    +'<p class="rk-p">Drop the Excel sheet and the payment PDFs here'+(PHONE.matches ? ', or choose them' : '')+'. Every day is checked, store by store.</p>'
+    +'<div class="rk-slots">'+sl("sheet", "note", "Your Excel sheet", "Each day’s stores, stops and reloads", RK.sheet, sh ? plural(sh.rows.filter(z=>z.st!=null).length, "day")+" with stops · "+rkSpan({from:sh.from, to:sh.to}) : "")
+    +sl("pay", "receipt", "The payment PDF", "What they sent with each payment. One or several", many ? {file:plural(ps.length, "payment PDF")} : RK.pay, many ? rkSpan({from:ps.map(z=>z.from).sort()[0], to:ps.map(z=>z.to).sort().pop()})+" · "+rkM(zp2(ps.reduce((n, z)=>n+z.net, 0))) : p ? (p.no ? "Payment "+p.no+" · " : "")+rkM(p.net)+(p.paid ? " on "+fmtDay(p.paid, {month:"short", day:"numeric"}) : "")+" · "+rkSpan(p) : "")+'</div>'
+    +(RK.busy ? '<p class="rk-busy" role="status"><i aria-hidden="true"></i>'+esc("Reading “"+RK.busy+"”…")+'</p>' : '')
+    +'<p class="fhelp">Read here, on this device. It changes nothing in your stores, days or money. From Google Sheets: File › Download › Microsoft Excel, then drop that file.</p></section>';
+  if(L.length) h+='<section class="rk-c" aria-labelledby="rkL"><div class="rk-fh"><h3 id="rkL">Checked before</h3><em>'+L.length+'</em></div>'+rkAll(L)
+    +L.map(z=>{ const C=rkCheck(z); return '<button type="button" class="rk-row" data-act="rk-open" data-v="'+esc(z.id)+'"><span><b>'+esc((z.no ? "Payment "+z.no : rkWho(z)+"’s payment")+(z.paid ? " · "+fmtDay(z.paid, {month:"short", day:"numeric"}) : ""))+'</b><small>'+esc(rkSpan(z)+" · "+(C.short.length ? plural(C.short.length, "day")+" short" : "Nothing short"))+'</small></span>'
+      +'<strong class="'+(C.short.length ? "bad" : "ok")+'">'+esc(C.short.length ? rkM(C.sum.short) : "OK")+'</strong>'+ic("chevR")+'</button>'; }).join("")+'</section>';
+  return '<div class="rk">'+h+'</div>';
+}
+/* the payments checked, together: the days short in all; the stretches of the sheet no payment here is for yet; and its last days, not paid yet (they pay
+   about five weeks behind) */
+function rkAll(L){
+  const Cs=L.map(rkCheck), n=Cs.reduce((a, C)=>a+C.short.length, 0), v=zp2(Cs.reduce((a, C)=>a+C.sum.short, 0)), from=L.map(z=>(z.sheet||{}).from).filter(parseISO).sort()[0], to=L.map(z=>(z.sheet||{}).to).filter(parseISO).sort().pop();
+  const sp=L.map(z=>[z.from, z.to]).sort((a, b)=>a[0]<b[0] ? -1 : 1), gaps=[]; let cur=from;
+  if(cur) sp.forEach(([a, b])=>{ if(a>cur && dayDiff(cur, a)>1) gaps.push(rkSpan({from:cur, to:addDays(a, -1)})); if(b>=cur) cur=addDays(b, 1); });
+  const out=[(L.length>1 ? plural(L.length, "payment")+": " : "")+(n ? plural(n, "day")+" short"+(L.length>1 ? " in all" : "")+", "+rkM(v) : "nothing short")];
+  if(gaps.length) out.push("No payment here yet for "+niceList(gaps)+"."); if(cur && to && cur<=to) out.push("Not paid yet: "+rkSpan({from:cur, to:to})+".");
+  return '<div class="rk-all">'+out.map((t, i)=>'<p'+(i ? '' : ' class="b"')+'>'+esc(t)+'</p>').join("")+'</div>';
+}
+/* a box that folds: its title, how many, and the amount; folded, one line on what's in it */
+function rkOpen(k, def){ const f=S.ui.rkf && typeof S.ui.rkf==="object" ? S.ui.rkf : (S.ui.rkf={}); return f[k]===1 || f[k]===0 ? f[k]===1 : !!def; }
+function rkBox(k, t, n, amt, say, body, def, tone){
+  const open=rkOpen(k, def);
+  return '<section class="rk-c rk-f'+(tone ? " "+tone : "")+'" id="rkF_'+k+'"><h3 class="rk-ft"><button type="button" class="rk-fb" data-act="rk-fold" data-v="'+k+'" aria-expanded="'+open+'"><span>'+esc(t)+'</span>'+(n ? '<em>'+esc(n)+'</em>' : '')
+    +(amt ? '<strong>'+esc(amt)+'</strong>' : '')+ic(open ? "chevD" : "chevR")+'</button></h3>'+(open ? body : say ? '<p class="rk-s">'+esc(say)+'</p>' : '')+'</section>';
+}
+function rkDayRow(x, d, sub, amt, cls){ const on=RKW.matches && RK.sel===d.k;
+  return '<button type="button" class="rk-row'+(on ? " on" : "")+'" data-act="rk-day" data-v="'+esc(d.k)+'"'+(on ? ' aria-current="true"' : '')+'><span><b>'+esc(rkD(d.iso)+" · "+rkPlace(x, d.store))+'</b><small>'+esc(sub)+'</small></span><strong class="'+(cls||"")+'">'+esc(amt)+'</strong>'+ic("chevR")+'</button>'; }
+function vRkRes(x){
+  const C=rkCheck(x), who=rkWho(x), P=x.paid ? fmtDay(x.paid, {month:"short", day:"numeric"}) : "", all=[].concat(C.short, C.more, C.ok, C.said, C.none, C.moved, C.later), u=OU();
+  const pick=all.find(d=>d.k===u.rkd) || null; RK.sel=(pick || C.short[0] || C.none[0] || C.more[0] || {k:""}).k;
+  /* the files, and what's on them: each can be put in again */
+  let h='<section class="rk-c rk-files"><div class="rk-fl"><span><i aria-hidden="true">'+ic("check")+'</i><span><b>'+esc(x.sheet.file)+'</b><small>'+esc("Your sheet, read "+fmtWhen(x.sheet.at))+'</small></span></span><button type="button" class="hlink" data-act="rk-pick" data-v="sheet">Use a newer one</button></div>'
+    +'<div class="rk-fl"><span><i aria-hidden="true">'+ic("check")+'</i><span><b>'+esc(x.no ? "Payment "+x.no : x.pfile)+'</b><small>'+esc(rkM(x.net)+(P ? " paid "+P : "")+" for "+rkSpan(x))+'</small></span></span>'
+    +'<span class="pm"><button type="button" class="rk-more" data-act="pm" data-v="rk:'+esc(x.id)+'" aria-haspopup="menu" aria-expanded="false" aria-label="More for this check">'+ic("dots")+'</button></span></div></section>';
+  if(pick && !RKW.matches) return '<div class="rk"><button type="button" class="hlink rk-back" data-act="rk-day" data-v="">'+ic("chevL")+esc(x.no ? "Payment "+x.no : "The payment")+'</button>'+vRkDay(x, C, pick)+'</div>';
+  const next=rkNext(x, C), tone=C.short.length ? "am" : "ok";
+  let top='<section class="rk-c rk-now '+tone+'"><div class="rk-ev"><i aria-hidden="true">'+ic(C.short.length ? "alert" : "checkCircle")+'</i><div><h3>'+esc(C.short.length ? plural(C.short.length, "day")+(C.short.length===1 ? " is" : " are")+" short: "+rkM(C.sum.short) : "Every day you ran was paid")+'</h3>'
+    +'<p>'+esc(who+" paid "+rkM(x.net)+(P ? " on "+P : "")+" for "+rkSpan(x))+'</p>'+(x.mailed ? '<p>'+esc("Emailed "+fmtWhen(x.mailed))+'</p>' : '')+'</div></div>'
+    +(C.short.length ? '<button type="button" class="rk-big" data-act="rk-mail" data-v="all">'+ic("mail")+esc("Email "+(who==="They" ? "them" : who)+" about "+(C.short.length===1 ? "it" : "the "+C.short.length+" days"))+'</button>' : '')
+    +(next ? '<p class="rk-nx">'+esc(next)+'</p>' : '')+'</section>';
+  const B=[];
+  if(C.short.length) B.push(rkBox("short", "Short", plural(C.short.length, "day"), rkM(C.sum.short), "", C.short.map(d=>rkDayRow(x, d, rkWhy(d, C), rkM(d.gap), "bad")).join(""), true));
+  if(C.none.length) B.push(rkBox("none", "Paid, not in your sheet", plural(C.none.length, "day"), rkM(C.sum.none), niceList(C.none.map(d=>rkD(d.iso))),
+    C.none.map(d=>rkDayRow(x, d, d.rows.length ? "No stops typed" : "No row that day", rkM(d.paid))).join(""), true));
+  if(C.away.length) B.push(rkBox("away", x.by==="area" ? "Places not in your sheet" : "Stores not in your sheet", plural(C.away.length, x.by==="area" ? "place" : "store"), rkM(C.sum.away), (x.by==="area" ? "" : C.away.length===1 ? "Store " : "Stores ")+niceList(C.away.map(o=>x.by==="area" ? capFirst(o.store) : o.store)),
+    C.away.map(o=>'<div class="rk-row nb"><span><b>'+esc(rkPlace(x, o.store))+'</b><small>'+esc(plural(o.days.length, "day")+", "+rkSpan({from:o.days[0].iso, to:o.days[o.days.length-1].iso}))+'</small></span><strong>'+esc(rkM(o.paid))+'</strong></div>').join(""), false));
+  if(C.more.length) B.push(rkBox("more", "Paid more", plural(C.more.length, "day"), rkM(C.sum.more), rkM(C.sum.more)+" more than your sheet comes to", C.more.map(d=>rkDayRow(x, d, rkWhy(d, C), rkM(-d.gap), "ok")).join(""), false));
+  if(C.moved.length) B.push(rkBox("moved", "Paid under another store or day", plural(C.moved.length, "day"), "", "", C.moved.map(d=>rkDayRow(x, d, "Paid as "+rkPlace(x, d.as.store)+", "+rkD(d.as.iso), rkM(d.as.paid))).join(""), false));
+  if(C.later.length) B.push(rkBox("later", "Made up on a later payment", plural(C.later.length, "day"), rkM(C.sum.later), rkM(C.sum.later)+" of them paid later", C.later.map(d=>rkDayRow(x, d, rkM(zp2(d.paid-d.here))+" of it on "+niceList([...new Set(d.lines.filter(l=>l.on).map(l=>l.on))]), rkM(d.paid), "ok")).join(""), false));
+  if(C.late.length) B.push(rkBox("late", "Earlier days paid on it", plural(C.late.length, "line"), rkM(C.sum.late), niceList([...new Set(C.late.map(l=>rkD(l.iso)))]), C.late.map(l=>{ const on=rkFor(x, l.iso); return '<div class="rk-row nb"><span><b>'+esc(rkD(l.iso)+" · "+rkPlace(x, l.store))+'</b><small>'+esc(on ? "For a day on "+on : "For a day before "+fmtDay(x.from, {month:"short", day:"numeric"}))+'</small></span><strong>'+esc(rkM(l.a))+'</strong></div>'; }).join(""), true));
+  const sw=rkSheetSay(x, C); if(sw.length) B.push(rkBox("sheet", "Your sheet", plural(sw.length, "thing")+" to fix", "", sw.map(z=>z.t).join(" · "), '<ul class="rk-ul">'+sw.map(z=>'<li>'+z.h+'</li>').join("")+'</ul>', false));
+  if(C.old.length){ const open=C.old.filter(z=>z.got<z.a); B.push(rkBox("old", "Still unpaid from before", plural(open.length, "day"), rkM(C.sum.old), open.length ? "By your sheet’s Unpaid column. "+(open.length===C.old.length ? "None of them are on this payment." : plural(C.old.length-open.length, "is", "are")+" paid on it.") : "All of them are paid on this one",
+    '<p class="rk-nt">By your sheet’s Unpaid column.</p>'+C.old.map(z=>'<div class="rk-row nb"><span><b>'+esc(rkD(z.x.iso)+" · "+rkPlace(x, (x.by==="area" ? z.x.area : z.x.stores.join("/"))))+'</b><small>'+esc(z.got>=z.a-0.5 ? "Paid on this one" : z.got ? rkM(z.got)+" of it paid on this one" : "Not on this payment")+'</small></span><strong class="'+(z.got>=z.a-0.5 ? "ok" : "bad")+'">'+esc(rkM(z.a))+'</strong></div>').join(""), false)); }
+  if(x.took.length) B.push(rkBox("took", "Taken out", plural(x.took.length, "line"), rkM(sumA(x.took)), x.took.map(t=>t.t).join(" · "), x.took.map(t=>'<div class="rk-row nb"><span><b>'+esc(t.t)+'</b>'+(t.iso ? '<small>'+esc(rkD(t.iso))+'</small>' : '')+'</span><strong>'+esc(rkM(t.a))+'</strong></div>').join(""), false));
+  if(C.said.length) B.push(rkBox("said", "You said "+who+" is right", plural(C.said.length, "day"), rkM(C.sum.said), "", C.said.map(d=>rkDayRow(x, d, rkWhy(d, C), rkM(d.gap))).join(""), false));
+  if(C.ok.length) B.push(rkBox("ok", "Match", plural(C.ok.length, "day"), rkM(C.sum.ok), "", C.ok.map(d=>rkDayRow(x, d, rkRan(d), rkM(d.paid))).join(""), false));
+  B.push(rkBox("adds", "How the "+rkM(x.net)+" adds up", "", "", "", rkAdds(x, C), false));
+  const sel=all.find(d=>d.k===RK.sel) || null;
+  return '<div class="rk rk-res">'+h+(RKW.matches ? '<div class="rk-w"><div class="rk-c1">'+top+B.join("")+'</div><div class="rk-c2">'+(sel ? vRkDay(x, C, sel) : '<section class="rk-c rk-day"><p class="rk-p">Pick a day to see it beside the payment.</p></section>')+'</div></div>' : top+B.join(""))+'</div>';
+}
+/* a day's stops and reloads, said short: "8 stops, 3 reloads" */
+function rkRan(d){ return (d.run||[]).map(x=>(x.st!=null ? plural(x.st, "stop") : "No stops")+(x.rl ? ", "+plural(x.rl, "reload") : "")).join(" · ") || "Nothing in your sheet"; }
+/* the next payment, by how they pay: two weeks after this one, for the two weeks after these, at what the sheet says */
+function rkNext(x, C){
+  const sh=rkSheetOf(x), f=addDays(x.to, 1), t=addDays(x.to, 14), xs=sh.rows.filter(r=>r.iso>=f && r.iso<=t && (r.st!=null || r.rl)); if(!xs.length) return "";
+  const v=zp2(xs.reduce((n, r)=>{ const a=rkDue(r, C.reload, C.every); return n+(a==null ? 0 : a); }, 0)), on=parseISO(x.paid) ? addDays(x.paid, 14) : "";
+  return "Next: "+(on ? "about "+fmtDay(on, {month:"short", day:"numeric"})+", " : "")+"for "+rkSpan({from:f, to:t})+": "+rkM(v)+" by your sheet so far";
+}
+/* the things to put right in the sheet itself, each with what to do */
+function rkSheetSay(x, C){
+  const sh=rkSheetOf(x), out=[], cols=sh.cols, L="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if(C.less.length){ const r=C.less[0].x, ok=x.sheet.xl && cols && ["st","rl","min","px","ch"].every(k=>cols[k]!=null && cols[k]<26), c=k=>L[cols[k]]+r.row, rl=C.reload>0 ? C.reload : 0;
+    const f=ok ? "=MAX("+c("min")+"-"+c("ch")+", "+c("st")+"*"+c("px")+"+"+c("rl")+"*"+(rl || c("px"))+")" : "";
+    out.push({t:plural(C.less.length, "day")+" ask "+rkM(C.sum.less)+" too little", h:'<b>'+esc(plural(C.less.length, "day")+" ask "+rkM(C.sum.less)+" too little")+'</b> '+esc("Your total takes the truck charge off big days too. "+rkWho(x)+" only takes it off the day’s minimum: that’s how it paid "+(C.big===1 ? "1 big day" : C.big+" big days")+" on this payment.")
+      +(f ? '<span class="rk-fx"><code>'+esc(f)+'</code><button type="button" class="btn sm" data-act="rk-copy" data-v="'+esc(f)+'">'+ic("copy")+'Copy</button></span><small>'+esc("Put it in the Total box on row "+r.row+" of the "+r.tab+" tab, then copy it down.")+'</small>' : '')}); }
+  C.typo.forEach(z=>out.push({t:"Store "+z.store+" on "+rkD(z.x.iso), h:'<b>'+esc("Store "+z.store+" on "+rkD(z.x.iso))+'</b> '+esc("isn’t on the payment"+(z.near ? ". Did you mean "+z.near+"?" : ".")+" ("+z.x.tab+", row "+z.x.row+")")}));
+  sh.twice.forEach(z=>out.push({t:rkD(z[0].iso)+" twice", h:'<b>'+esc(rkD(z[0].iso)+", "+rkPlace(x, (z[0].stores||[]).join("/")))+'</b> '+esc("is on two tabs with different counts: "+rkRan({run:[z[0]]})+" on "+z[0].tab+", "+rkRan({run:[z[1]]})+" on "+z[1].tab+". The first is used.")}));
+  sh.odd.forEach(z=>out.push({t:"a year looks wrong", h:'<b>'+esc("A year looks wrong: "+fmtDay(z.iso, {month:"numeric", day:"numeric", year:"numeric"}))+'</b> '+esc("("+z.tab+", row "+z.row+"). That day isn’t counted.")}));
+  if(sh.bad.length) out.push({t:plural(sh.bad.length, "row")+" with no date", h:'<b>'+esc(plural(sh.bad.length, "row")+" with stops and no date")+'</b> '+esc("("+niceList(sh.bad.map(b=>b.tab+", row "+b.row))+"). They aren’t counted.")});
+  return out;
+}
+/* every line of the payment, accounted for */
+function rkAdds(x, C){
+  const r=(l, v, cls)=>'<div class="rk-ln'+(cls ? " "+cls : "")+'"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>', g=k=>C[k].reduce((n, d)=>n+d.here, 0);
+  return '<div class="rk-in2">'+r(plural(C.ok.length, "day")+" that match", rkM(C.sum.ok))+(C.short.length ? r(plural(C.short.length, "day")+" short", rkM(zp2(g("short")))) : '')+(C.more.length ? r(plural(C.more.length, "day")+" paid more", rkM(zp2(g("more")))) : '')
+    +(C.said.length ? r(plural(C.said.length, "day")+" you said are right", rkM(zp2(g("said")))) : '')+(C.later.length ? r(plural(C.later.length, "day")+" made up on a later payment", rkM(zp2(g("later")))) : '')+(C.moved.length ? r(plural(C.moved.length, "day")+" under another store or day", rkM(zp2(C.moved.reduce((n, d)=>n+d.as.paid, 0)))) : '')
+    +(C.none.length ? r("Paid, not in your sheet", rkM(C.sum.none)) : '')+(C.away.length ? r((x.by==="area" ? "Places" : "Stores")+" not in your sheet", rkM(C.sum.away)) : '')+(C.late.length ? r("Earlier days paid on it", rkM(C.sum.late)) : '')
+    +x.adds.map(t=>r(t.t, rkM(t.a))).join("")+x.took.map(t=>r(t.t+", taken out", rkM(t.a))).join("")+r("Paid", rkM(x.net), "t")+'</div>';
+}
+/* a day beside the payment: what the sheet says (each driver), what was paid (each line), and what to do */
+function vRkDay(x, C, d){
+  const who=rkWho(x), st=C.later.indexOf(d)>=0 ? "later" : C.short.indexOf(d)>=0 ? "short" : C.said.indexOf(d)>=0 ? "said" : C.more.indexOf(d)>=0 ? "more" : C.moved.indexOf(d)>=0 ? "moved" : C.none.indexOf(d)>=0 ? "none" : "ok";
+  const tone=st==="short" ? "am" : st==="ok" || st==="moved" || st==="later" ? "ok" : "", say=st==="later" ? ["Paid in full, with a later payment", rkM(zp2(d.paid-d.here))+" of it on "+niceList([...new Set(d.lines.filter(l=>l.on).map(l=>l.on))])] : st==="short" ? ["Short "+rkM(d.gap), rkWhy(d, C)] : st==="said" ? ["You said "+who+" is right", "Short "+rkM(d.gap)+": "+lowFirst(rkWhy(d, C))] : st==="more" ? ["Paid "+rkM(-d.gap)+" more", rkWhy(d, C)]
+    : st==="moved" ? ["Paid as "+rkPlace(x, d.as.store)+", "+rkD(d.as.iso), "The same amount, with nothing in your sheet there"] : st==="none" ? ["Paid "+rkM(d.paid), d.rows.length ? "No stops typed in your sheet" : "Nothing in your sheet that day"] : ["Matches", rkRan(d)];
+  const ln=(l, v, cls)=>'<div class="rk-ln'+(cls ? " "+cls : "")+'"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
+  let h='<section class="rk-c rk-day" aria-labelledby="rkDT"><div class="rk-dh"><h3 id="rkDT">'+esc(rkD(d.iso)+" · "+rkPlace(x, d.store))+'</h3></div>'
+    +'<div class="rk-band '+tone+'"><b>'+esc(say[0])+'</b><span>'+esc(say[1])+'</span></div>';
+  (d.run||[]).forEach(r=>{ const px=r.px||0, rl=C.reload>0 ? C.reload : px, work=zp2((r.st||0)*px+(r.rl||0)*rl), due=rkDue(r, C.reload, C.every), min=zp2((r.min||0)-(C.every ? 0 : (r.ch||0)));
+    h+='<div class="rk-box"><h4>'+esc("Your sheet"+(r.who ? " · "+r.who : ""))+'</h4>'+(px ? ln(plural(r.st||0, "stop")+" × "+rkM(px), rkM(zp2((r.st||0)*px)))+(r.rl ? ln(plural(r.rl, "reload")+" × "+rkM(rl), rkM(zp2(r.rl*rl))) : '')
+      +(r.min ? ln("Minimum a day"+(r.own===false || r.ch ? ", "+who+"’s truck" : r.own ? ", your truck" : ""), rkM(min), work>=min ? "dim" : "") : '') : '')
+      +ln("Should be paid", rkM(due==null ? 0 : due), "t")+(r.total>0 && due!=null && Math.abs(r.total-due)>=1 ? '<p class="rk-nt">'+esc("Your sheet’s total is "+rkM(r.total)+(Math.abs(due-r.total-(r.ch||0))<1 ? ": it takes the truck charge off." : "."))+'</p>' : '')+'</div>'; });
+  if(st==="none" && d.rows.length) h+='<div class="rk-box"><h4>Your sheet</h4><p class="rk-nt">'+esc("A row with no stops typed"+(d.rows[0].who ? " (for "+d.rows[0].who+")" : "")+".")+'</p></div>';
+  const ls=st==="moved" ? d.as.lines : d.lines, px=(d.run||[]).map(r=>r.px).find(v=>v>0)||0;
+  h+='<div class="rk-box"><h4>'+esc("What "+who+" paid"+(st==="moved" ? ", as "+rkPlace(x, d.as.store) : ""))+'</h4>'+(ls.length ? ls.map(l=>ln((l.ref || l.code || "Paid")+(l.on ? ", on "+l.on : ""), rkM(l.a))).join("") : '<p class="rk-nt">Not on this payment.</p>')
+    +(ls.length && px && st!=="ok" ? (n=>Math.abs(n-Math.round(n))<0.005 && n>0 ? '<p class="rk-nt">'+esc("That’s "+Math.round(n)+" × "+rkM(px)+".")+'</p>' : '')(ls.reduce((n, l)=>n+l.a, 0)/px) : '')+'</div>';
+  const acts=[]; if(st==="short") acts.push('<button type="button" class="rk-big" data-act="rk-mail" data-v="'+esc(d.k)+'">'+ic("mail")+esc("Email "+(who==="They" ? "them" : who)+" about this day")+'</button>');
+  if(st==="short") acts.push('<button type="button" class="rk-sm" data-act="rk-said" data-v="'+esc(d.k)+'">'+ic("check")+esc(who==="They" ? "They’re right" : who+" is right")+'</button>');
+  if(st==="said") acts.push('<button type="button" class="rk-sm" data-act="rk-said" data-v="'+esc(d.k)+'" data-k="0">'+ic("undo")+'Undo: it’s short</button>');
+  return h+(acts.length ? '<div class="rk-acts">'+acts.join("")+'</div>' : '')+'</section>';
+}
+/* ---------- the email: the short days, each with its line on the payment ---------- */
+function rkMail(x, k){
+  const C=rkCheck(x), who=rkWho(x), days=k==="all" ? C.short : C.short.filter(d=>d.k===k); if(!days.length) return;
+  const co=rxCo() || coName(), tot=zp2(days.reduce((n, d)=>n+d.gap, 0)), nm=x.no ? "payment "+x.no : "the payment"+(x.paid ? " of "+fmtDay(x.paid, {month:"short", day:"numeric", year:"numeric"}) : "");
+  const line=d=>"- "+fmtDay(d.iso, {weekday:"short", month:"short", day:"numeric"})+", "+rkPlace(x, d.store).toLowerCase().replace(/^store/, "store")+(d.lines.length ? " ("+d.lines.map(l=>l.ref||l.code).join(", ")+")" : "")+": "+rkRan(d).toLowerCase()+", "+money2(d.due)+". "+(d.lines.length ? "Paid "+money2(d.paid)+", "+money2(d.gap)+" short." : "Not on the payment.");
+  const subject=capFirst(nm)+(x.paid && x.no ? " ("+fmtDay(x.paid, {month:"short", day:"numeric"})+")" : "")+": "+(days.length===1 ? "1 day short, " : days.length+" days short, ")+money2(tot);
+  const body="Hello,\n\nWe checked "+nm+(x.paid && x.no ? ", paid "+fmtDay(x.paid, {month:"short", day:"numeric", year:"numeric"}) : "")+", for "+rkSpan(x)+", against our stop counts. "+(days.length===1 ? "This day came up short:" : "These days came up short:")+"\n\n"+days.map(line).join("\n")
+    +(days.length>1 ? "\n\nTotal: "+money2(tot)+"." : "")+"\n\nCould you check "+(days.length===1 ? "it" : "them")+" and add "+(days.length===1 ? "it" : "them")+" to the next payment?\n\nThank you,\n"+co;
+  const to=(payerRec(who)||{}).email||"";
+  if(MAILG && DESK && DESK.gmail){ mailOut({title:"Email "+who+" about "+nm, to:to, cc:(payerRec(who)||{}).emailCc || "", subject:subject, body:body, files:[], fromName:co, sent:r=>{ const y=setting(x.id); if(y){ y.mailed=Date.now(); touch(y); } const pm=payerMake(who); pm.email=r.to; pm.emailCc=r.cc; touch(pm); save(); render(); }}); return; }
+  window.open("mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body));
+  toast("Opening a new email to "+who+".", {long:true});
+}
+/* ---------- the taps ---------- */
+function rkPick(k){
+  const inp=document.createElement("input"); inp.type="file"; inp.multiple=true; inp.hidden=true;
+  inp.accept=k==="pay" ? "application/pdf,.pdf" : ".xlsx,.xlsm,.csv,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv";
+  inp.addEventListener("change", ()=>{ const fs=inp.files; inp.remove(); if(!fs || !fs.length) return; const x=rkCur();
+    /* on a check that's in: a newer sheet (or payment) is checked with the other one kept */
+    if(x && !RK.sheet && !RK.pay){ RK.pay={file:x.pfile, data:x}; RK.pays=[RK.pay]; RK.sheet={file:x.sheet.file, xl:x.sheet.xl, data:Object.assign(rkSheetOf(x), {from:x.sheet.from, to:x.sheet.to, rows:x.sheet.rows})}; if(k==="sheet") RK.sheet=null; else{ RK.pay=null; RK.pays=[]; } }
+    rkFiles(fs); });
+  document.body.appendChild(inp); inp.click();
+}
+function rkAct(a, el, v){
+  const u=OU(), x=rkCur();
+  switch(a){
+    case "rk-pick": rkPick(v==="pay" ? "pay" : "sheet"); break;
+    case "rk-open": u.rk=v; u.rkd=""; RK={sheet:null, pay:null, pays:[], busy:""}; save(); renderPage(); renderTop(); window.scrollTo(0, 0); break;
+    case "rk-new": u.rk=""; u.rkd=""; RK={sheet:null, pay:null, pays:[], busy:""}; save(); renderPage(); renderTop(); window.scrollTo(0, 0); refocus('[data-act="rk-pick"][data-v="sheet"]'); break;
+    case "rk-day": u.rkd=v||""; save(); renderPage(); if(!RKW.matches) window.scrollTo(0, 0); refocus(v ? (RKW.matches ? '[data-act="rk-day"][data-v="'+v+'"]' : ".rk-back") : '[data-act="rk-day"]'); break;
+    case "rk-fold": { const on=!rkOpen(v, v==="short" || v==="none" || v==="late"); S.ui.rkf[v]=on ? 1 : 0; saveView(); renderPage(); refocus('[data-act="rk-fold"][data-v="'+v+'"]'); break; }
+    case "rk-foldall": { const f=S.ui.rkf && typeof S.ui.rkf==="object" ? S.ui.rkf : (S.ui.rkf={}); ["short","none","away","more","moved","later","late","sheet","old","took","said","ok","adds"].forEach(k=>{ f[k]=+v ? 1 : 0; }); saveView(); renderPage(); break; }
+    case "rk-mail": if(x) rkMail(x, v); break;
+    case "rk-said": { if(!x) break; const C=rkCheck(x), d=[].concat(C.short, C.said).find(z=>z.k===v); if(!d) break; const before=snap(), y=setting(x.id);
+      if(el.dataset.k==="0") delete y.said[v]; else y.said[v]={gap:d.gap, at:Date.now(), by:rcWho()}; touch(y); MNC=null; save(); renderPage();
+      toast(el.dataset.k==="0" ? rkD(d.iso)+" is short again" : rkD(d.iso)+": taken off the short days", {undo:()=>restore(before)}); break; }
+    case "rk-copy": copyText(v, "the formula"); break;
+    case "rk-del": { if(!x) break; const before=snap(); S.settings=S.settings.filter(z=>z.id!==x.id); u.rk=""; u.rkd=""; save(); render(); toast("Check deleted. The files themselves weren’t kept.", {undo:()=>restore(before)}); break; }
+  }
+}
+/* (2026-12-21, the owner: "do you see the drivers from the excel sheet can I throw that in the AI and have it add all those drivers automatically?")
+   a sheet of each day's work, for Ops Assistant: each driver in it (the store they drove most, how many days, the first and the last) and its stores.
+   It has no phones, emails or pay */
+function rkSheetWords(sh){
+  const by=new Map(); sh.rows.forEach(x=>{ if(!x.who || (x.st==null && !x.rl)) return; const k=x.who.toLowerCase().replace(/\s+/g, " "); if(!by.has(k)) by.set(k, {who:x.who, n:0, st:new Map(), first:x.iso, last:x.iso}); const o=by.get(k); o.n++;
+    x.stores.forEach(s=>o.st.set(s, (o.st.get(s)||0)+1)); if(x.iso<o.first) o.first=x.iso; if(x.iso>o.last) o.last=x.iso; });
+  const L=[...by.values()].sort((a, b)=>b.last.localeCompare(a.last) || b.n-a.n), top=o=>[...o.st.entries()].sort((a, b)=>b[1]-a[1]);
+  return {n:L.length, words:"A sheet of each day's work: a row a driver a day, with the date, the store, stops and reloads. It has no phone numbers, emails or pay for the drivers, and some are first names only.\nDrivers ("+L.length+"), the latest first:\n"
+    +L.map(o=>{ const t=top(o); return "- "+o.who+": store "+t[0][0]+(t.length>1 ? " (also "+t.slice(1, 3).map(z=>z[0]).join(", ")+")" : "")+", "+o.n+" days, "+oaD(o.first)+" to "+oaD(o.last); }).join("\n")+"\nStores in it: "+[...sh.stores].sort(natural).join(", ")+"."};
+}
+
 /* ---------- the tab ---------- */
 function stPayers(){
   const run=runKey(), ks=new Set(S.settlements.map(x=>payerKey(x.payer)).filter(Boolean));
@@ -26898,6 +27472,8 @@ function stTermsHint(pk){
 function vOpsSettle(){
   const pk=stPayer(), u0=OU();
   if(u0.sid && !rcUnitByKey(u0.sid)) u0.sid=""; if(u0.did && !S.disputes.some(x=>x.id===u0.did)) u0.did="";
+  /* (2026-12-21) Reconcile: a sheet and a payment, side by side */
+  if(rxView()==="rec" && !u0.sid && !u0.did && !u0.xw) return rxHead(pk)+rxSeg()+vRk();
   if(u0.sid) return rxSeg()+vRxAudit(rcUnitByKey(u0.sid));
   if(u0.did) return rxSeg()+vRxDispute(S.disputes.find(x=>x.id===u0.did));
   if(u0.xw){ const p=u0.xw.split("|"); if(p.length===2 && parseISO(p[1]) && payerNames().some(x=>x[0]===p[0])) return rxSeg()+vRxExpected(p[0], p[1]); u0.xw=""; }
@@ -27955,7 +28531,7 @@ function rcFin(D){
 /* ---------- the Settlements tab (since 1.39): Overview (the figures that matter, what needs attention, and the differences by kind), Statements
    (each week's statement with its check), Disputes, and each company's Contract rules. A statement opens its check (sid), a dispute its page
    (did). Filters: the company ("*" all of them, on the Overview and Disputes), the period, a truck, a driver, and a status ---------- */
-const RX_VIEWS=[["over","Overview"],["list","Statements"],["disp","Disputes"],["esc","Escrow"],["terms","Contract rules"]];
+const RX_VIEWS=[["over","Overview"],["list","Statements"],["rec","Reconcile"],["disp","Disputes"],["esc","Escrow"],["terms","Contract rules"]];
 let RC_SEL=new Set();
 function rxView(){ const v=OU().sv; return RX_VIEWS.some(x=>x[0]===v) ? v : "over"; }
 function rxPk(){ const u=OU(), v=rxView(); return u.payer==="*" && (v==="over" || v==="disp") && stPayers().length>1 ? "*" : stPayer(); }
@@ -32345,7 +32921,7 @@ function onAct(el, ev){
       const before=snap(); o.e.log=o.e.log.filter(l=>l.id!==o.x.id); touch(o.e);
       save(); render(); refreshSheet(); toast("Entry deleted", {undo:()=>restore(before)}); break;
     }
-    default: if(/^rx-/.test(a)) rxAct(a, el, v);
+    default: if(/^rx-/.test(a)) rxAct(a, el, v); else if(/^rk-/.test(a)) rkAct(a, el, v);
   }
 }
 
@@ -32918,7 +33494,7 @@ document.addEventListener("drop", ev=>{
   $$("[data-drop-docs].drop").forEach(x=>x.classList.remove("drop"));
   $$("[data-fdrop].fdrop-on").forEach(x=>x.classList.remove("fdrop-on"));
   $("#page").classList.remove("st-drop");
-  if(stDrop()){ if(ev.dataTransfer.files.length){ if(VIEW==="assistant"){ OA.tab="chat"; oaAttach(ev.dataTransfer.files); } else if(VIEW==="money") bankFromFiles(ev.dataTransfer.files); else if(OU().tab==="tolls") tollFromFiles(ev.dataTransfer.files); else stmtFromFiles(ev.dataTransfer.files); } return; }
+  if(stDrop()){ if(ev.dataTransfer.files.length){ if(VIEW==="assistant"){ OA.tab="chat"; oaAttach(ev.dataTransfer.files); } else if(VIEW==="money") bankFromFiles(ev.dataTransfer.files); else if(OU().tab==="tolls") tollFromFiles(ev.dataTransfer.files); else if(OU().tab==="settle" && rxView()==="rec" && !OU().sid && !OU().did && !OU().xw) rkFiles(ev.dataTransfer.files); else stmtFromFiles(ev.dataTransfer.files); } return; }
   const fz=fileFolder(ev), z=ev.target.closest && !dialog.active ? ev.target.closest("[data-drop-docs]") : null;
   if(!ev.dataTransfer.files.length) return;
   if(fz) addDocsDialog(ev.dataTransfer.files, "", fz.dataset.fdrop==="root" ? "" : fz.dataset.fdrop);
