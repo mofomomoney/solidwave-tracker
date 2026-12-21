@@ -17,7 +17,20 @@
     if (r[0] === "workspace" || !SW.chosen()) return ["workspace", SW.pages.workspace];
     /* a dispatcher whose owner's tracker hasn't shared its drivers yet, or none of whose groups are set up */
     if (SW.memberWait && SW.memberWait(s.ws)) return ["memberwait", SW.pages.memberWait];
+    /* (the test copy's own sample pages, test/fixtures-kit.js; the app has none) */
+    if (SW.testView) { const v = SW.testView(r); if (v) return v; }
+    /* Drivers (Dec 20) is the tab that was Groups: #/drivers is its page (SW.driversView, once it's built; the groups list until
+       then), and the old #/groups address opens it too. The #/groups/… pages under it keep working */
+    if (r[0] === "drivers") { if (SW.driversView) return SW.driversView(r); if (SW.groupsView) return SW.groupsView(["groups"].concat(r.slice(1))); }
+    if (r[0] === "groups" && r.length === 1 && SW.driversView) return SW.driversView(["drivers"]);
     if (r[0] === "groups" && SW.groupsView) return SW.groupsView(r);
+    /* ===== v2 (Dec 20): More, Setup and the end of the day (app/js/more.js, app/js/endday.js). SW.moreView answers #/more, Texts,
+       Backup pay, Stores, Team, Setup and Review today, and sends the old Templates and Texting setup addresses to Texts and Setup;
+       it returns null for the pages that stay elsewhere (a person or an invite in Team, who signed up by text, Practice, Review the
+       day, Reliability). #/morning/day/<YYYY-MM-DD> is a past day on Morning, to fix (picture 56). ===== */
+    if (r[0] === "more" && SW.moreView) { const v = SW.moreView(r); if (v) return v; }
+    if (r[0] === "morning" && r[1] === "day" && SW.pastDayView) { const v = SW.pastDayView(r); if (v) return v; }
+    /* ===== end of More, Setup and the end of the day ===== */
     if (r[0] === "more" && r[1] === "templates" && SW.templatesView) return SW.templatesView(r);
     if (r[0] === "more" && r[1] === "practice" && SW.practiceView) return SW.practiceView(r);
     /* built side by side, each from its own file: Review the day (batch 7), Reliability and Team access (batch 8). Local loads
@@ -25,7 +38,7 @@
     if (r[0] === "more" && r[1] === "review" && SW.reviewView) return SW.reviewView(r);
     if (r[0] === "more" && (r[1] === "reliability" || r[1] === "team") && SW.peopleView) return SW.peopleView(r);
     /* the three places built side by side (batches 3, 5 and 6): each draws its own pages from its own file */
-    if (SW.morningView && (r[0] === "morning" || ["groups", "inbox", "schedule", "more", "workspace"].indexOf(r[0]) < 0)) return SW.morningView(r[0] === "morning" ? r : ["morning"]);
+    if (SW.morningView && (r[0] === "morning" || ["groups", "drivers", "inbox", "schedule", "more", "workspace"].indexOf(r[0]) < 0)) return SW.morningView(r[0] === "morning" ? r : ["morning"]);
     if (r[0] === "inbox" && SW.inboxView) return SW.inboxView(r);
     if (r[0] === "schedule" && SW.scheduleView) return SW.scheduleView(r);
     const page = { morning: "morning", schedule: "schedule", groups: "groups", inbox: "inbox", more: r[1] === "texting" ? (r[2] === "drivers" ? "consent" : "texting") : "more" }[r[0]] || "morning";
@@ -37,7 +50,8 @@
     let html;
     try { html = page(); }
     catch (e) { SW.fail("page " + key, e); html = `<div class="empty"><h2>This page couldn’t be drawn</h2><p>Go back and try again.</p></div>`; }
-    if (html === lastHtml) return;
+    const K = SW.kit;
+    if (html === lastHtml) { if (K) K.drawn(); return; }
     const moved = key !== lastKey;
     /* keep what's typed in the sign-in boxes when the page is drawn again */
     const typed = {}; root().querySelectorAll("input[data-keep]").forEach(i => { typed[i.id] = i.value; });
@@ -45,12 +59,15 @@
     const a = document.activeElement, focusId = !moved && a && a.id && root().contains(a) ? a.id : "";
     const sel = focusId && typeof a.selectionStart === "number" ? [a.selectionStart, a.selectionEnd] : null;
     const y = scrollY;
+    /* a different page: the one on screen is taken aside to slide away (the kit says which way, and where Back scrolls to) */
+    const tr = moved && K ? K.leave() : null;
     root().innerHTML = html; lastHtml = html; lastKey = key;
     Object.keys(typed).forEach(id => { const i = document.getElementById(id); if (i && i.type !== "password") i.value = typed[id]; else if (i && !moved) i.value = typed[id]; });
     document.title = SW.titleOf(key) + " · SolidWave Dispatch";
-    if (moved) { const m = document.getElementById("main"); if (m && SW._moved) m.focus({ preventScroll: true }); scrollTo(0, 0); return; }
+    if (moved) { const m = document.getElementById("main"); if (m && SW._moved) m.focus({ preventScroll: true }); scrollTo(0, tr ? tr.y : 0); if (K) { if (tr) K.enter(tr); K.drawn(); } return; }
     if (y) scrollTo(0, y);
     if (focusId) { const f = document.getElementById(focusId); if (f) { f.focus({ preventScroll: true }); if (sel) { try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {} } } }
+    if (K) K.drawn();
   }
   SW.titleOf = key => ({ signin: "Sign in", workspace: "Choose your workspace", texting: "Texting setup", consent: "Driver consent" })[key] || (SW.pageTitle && SW.pageTitle(key)) || key.charAt(0).toUpperCase() + key.slice(1);
   SW.watch(render);

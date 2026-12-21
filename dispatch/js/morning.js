@@ -1,1074 +1,1027 @@
-/* SolidWave Dispatch, batch 3: Morning coverage on the phone. Screens 01, 05 and 08 (one board at different moments), 02 (a truck's
-   "What happened", which is also 06 No reply and 65 Delivery issue), 03 (choose a backup), 04 and 54 (an offer waiting for a reply),
-   07 (no backup available), 09 (release standby) and 10 (a late reply). 46 is the computer layout: later.
-   Everything is read from the shared day model (day.js: SW.dayState), so the counts, the alert, the rows, the history and the action
-   change together. Texting isn't live yet (batch 9): until it is, anything that would text runs as practice on this page only, and a
-   decision that needs no text (a release, a call, a driver put on a truck by hand) is saved without one.
-   Addresses: #/morning (?day=YYYY-MM-DD), #/morning/truck/<slot key>, …/backup (03), …/cover (07), #/morning/release (09),
-   #/morning/late/<reply id> (10), #/morning/practice?g=&day=&scen= (starts a practice morning: out | quiet | delivery | late | none). */
+/* SolidWave Dispatch v2 (Dec 20, 2026): Morning (pictures 01–09) and one driver's morning (pictures 10–19), from the approved pictures
+   in "Mockups - full app (Dec 20)" and the owner's rules at the top of docs/solidwave/DESIGN.md (they win over everything else).
+   Built with the shared kit (kit.js: SW.statusBar, SW.fold, SW.needRow, SW.sheet, SW.kit.answer) on the data underneath (texting.js
+   and actions.js: SW.routesOn, SW.driverDay, SW.sendOffers, SW.handCheckIn, SW.giveBack …), so Morning, the texts bubble and the Inbox
+   count and word things the same way. Nothing here texts anyone: the texting helper sends every text, and only after a button that
+   names who gets it, with the words shown first. In practice (SW.inPractice) every save stays on this page: no texts, nothing saved.
+   Everything is read in the company's own time zone (More › Texting), and each driver's times in theirs.
+
+   Addresses (in the one routes block at the end):
+     #/morning                  the board: the status bar, Needs you, Coming up, the evening OK, then the routes by store. ?day=YYYY-MM-DD
+                                (the date at the top picks the day, "All stores" picks a store)
+     #/morning/driver/<id>      one driver's morning: what happened (oldest first), what the app does next (dashed), one main action and
+                                Other options. ?day=YYYY-MM-DD
+     #/morning/practice         practice this morning: pretend texts on this page only
+     #/morning/truck/<slot key>, #/morning/late/<id>, #/morning/release   the older addresses (other pages still link them): they open
+                                the new pages
+   For the other pages and the texts bubble (all on SW.am):
+     SW.am.driverHref(id, day)  the address of a driver's morning
+     SW.am.find(routeKeys)      the Find replacements window for routes with no driver today ("gid:sid#i", SW.routesOn's key; a list
+                                or a comma-separated string)
+     SW.am.tell(routeKey, { back })   the Won't run window with the text to the contractor (today, or every day of a Won't run made in
+                                the Schedule); back: it runs after all. Nothing is saved until "Did you send it? · Yes, I told them"
+     SW.am.open(kind, id)       a driver's window: "here" (check-in by hand), "notComing", "now" (morning text now), "again", "retry",
+                                "keep", "give", "fix", "cap" (the 10 texts a day)
+     SW.am.cameBack()           what the app does on coming back from Messages: asks "Did you send it?"
+     SW.itemActs findDriver, wontRun, here, notComing, sendAgain, tryAgain, keep, giveBack open these windows from the texts bubble and
+     the Inbox, unless another page registered them first. */
 "use strict";
 (function (SW) {
   const esc = SW.esc, I = SW.icon;
   const W = () => SW.state.ws || {};
   const T = s => String(s == null ? "" : s).trim();
+  const K = () => SW.kit || {};
+  const A = SW.am = SW.am || {};
   const query = () => new URLSearchParams(location.hash.split("?")[1] || "");
-  SW.addIcons({ pause: "M8 5v14 M16 5v14", skip: "M5 5l10 7-10 7z M19 5v14" });
+  const inApp = el => { const a = document.getElementById("app"), s = document.getElementById("sheet"); return !!el && ((a && a.contains(el)) || (s && s.contains(el))); };
+  SW.addIcons({ undo: "M9 14L4 9l5-5 M4 9h11a5 5 0 010 10h-3", out: "M10 4H5v16h5 M14 8l4 4-4 4 M9 12h10",
+    image: "M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M16 8a1.2 1.2 0 1 0 .01 0", chat: "M3 5h18v11H8l-5 4z" });
 
   /* ---------- people, stores, times ---------- */
-  const drv = id => (W().drivers || []).find(d => d.id === id) || null;
+  const drv = id => (W().drivers || []).find(d => d && d.id === id) || null;
   const nameOf = id => T((drv(id) || {}).name) || "A driver";
   const firstOf = id => SW.first(nameOf(id)) || "The driver";
-  const shortOf = id => { const w = nameOf(id).split(/\s+/).filter(Boolean); return w.length > 1 ? w[0] + " " + w[w.length - 1][0] + "." : w[0] || "A driver"; };
-  const storeOf = s => (s && s.store ? SW.storeShort(s.store.s, W().stores) : "A store");
-  const unit = s => (s && s.truck ? T(s.truck.unit) : "");
-  const truckWord = s => (unit(s) ? "Truck " + unit(s) : "The truck");
-  const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-  const num = n => (n >= 0 && n <= 10 ? NUM[n] : String(n));
-  const Num = n => { const x = num(n); return x.charAt(0).toUpperCase() + x.slice(1); };
-  const and = a => (a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
-  const dayText = day => SW.parseYmd(day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-  const pl = (n, one, many) => SW.plural(n, one, many);
   const telOf = id => { const e = SW.e164((drv(id) || {}).phone); return e ? "tel:" + e : ""; };
-  const phoneText = id => SW.phoneText((drv(id) || {}).phone);
-  const avatar = (id, size) => `<span class="av t${SW.tone(id)} a${size}" aria-hidden="true">${esc(SW.initials(nameOf(id)) || "?")}</span>`;
-  const pill = (tone, text) => `<span class="pill ${tone}"><span class="dot" aria-hidden="true"></span>${esc(text)}</span>`;
-  const lrowHtml = (o) => `<${o.href ? `a href="${esc(o.href)}"` : o.act ? `button type="button" data-m="${esc(o.act)}"${o.key ? ` data-key="${esc(o.key)}"` : ""}` : "div"} class="lrow ${o.cls || "l64"}">${o.lead}<span class="txt"><span class="t1" style="display:block">${esc(o.t1)}</span><span class="t2" style="display:block">${esc(o.t2)}</span></span>${o.state ? `<span class="state ${o.stateTone || ""}">${esc(o.state)}</span>` : ""}${o.href || o.act ? I("right", "go") : ""}</${o.href ? "a" : o.act ? "button" : "div"}>`;
-  const tileHtml = (tint, icon) => `<span class="itile tint-${tint}">${I(icon)}</span>`;
+  const straight = s => String(s || "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  const smsOf = (phone, body) => { const e = SW.e164(phone); return "sms:" + (e || "") + (body ? "?&body=" + encodeURIComponent(straight(body)) : ""); };
+  const storeRec = sid => (W().stores || []).find(s => s && s.id === sid) || null;
+  const storeName = sid => { const s = storeRec(sid); return s ? SW.storeShort(s, W().stores) : "A store"; };
+  const storeNum = sid => T((storeRec(sid) || {}).num);
+  const storeTitle = sid => [storeName(sid), storeNum(sid)].filter(Boolean).join(" · ");
+  const pl = (n, one, many) => SW.plural(n, one, many);
+  const and = a => (a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+  const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > (n || 160) ? s.slice(0, (n || 160) - 1).trimEnd() + "…" : s; };
+  const tzOf = () => SW.textingSettings(W()).tz;
+  const tm = (ms, tz) => SW.tm(ms, tz || tzOf());
+  const hmShort = hhmm => { const n = SW.mins(hhmm); return n == null ? "" : n < 720 ? SW.clockShort(n) : SW.clockOf(n); };
+  const todayOf = () => SW.todayIn(tzOf());
+  const dayOf = () => { const d = query().get("day"); return /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : todayOf(); };
+  const dq = day => (day === todayOf() ? "" : "?day=" + day);
+  const dayWords = day => SW.dateLong(SW.parseYmd(day));
+  const wd = day => SW.parseYmd(day).toLocaleDateString("en-US", { weekday: "short" });
+  const may = () => SW.can("morning") && !SW.preview.on;
+  const mayOk = () => SW.can("approve") && !SW.preview.on;
+  /* a dispatcher's account doesn't get the drivers' texted days yet: say so, never guess */
+  const noTexts = w => w.mode === "member" && w.textdays == null && !SW.inPractice();
+  const noTextsBox = () => `<div class="notice gray ro-note" role="note">${I("lock")}<div class="nt"><div class="n1">Texts don’t show on this account yet</div><div class="n2">Check-ins and replies show on the owner’s account for now. Call a driver to check.</div></div></div>`;
+  const money = () => SW.can("money");
+  const KIND = { morning: "Morning text", reminder: "Reminder", reply: "Answer", offer: "Route offer", tell: "Text", covered: "Text", "": "Text" };
+  A.driverHref = (id, day) => "#/morning/driver/" + encodeURIComponent(id) + (day ? dq(day) : "");
+  /* why a text can't go, short enough for one line */
+  const shortBlock = why => !why ? "" : /got \d+ texts/.test(why) ? "got " + SW.textingSettings(W()).limit + " texts today" : /STOP/.test(why) ? "texted STOP" : /no mobile/.test(why) ? "no mobile number"
+    : /signed up/.test(why) ? "hasn’t signed up for texts" : /Texting is off/.test(why) ? "texting is off" : why;
+  const capped = (w, id, day) => /got \d+ texts/.test(SW.textBlock(w, id, day));
 
-  /* the time things happened, on the group's clock: "4:28" on the morning itself, "6:04 PM" otherwise */
-  const Z = { tz: "America/Chicago", day: "" };
-  const at = ms => SW.clockAt(ms, Z.tz);
-  const tl = ms => { const m = SW.minsAt(ms, Z.tz); return SW.dayAt(ms, Z.tz) === Z.day && m < 720 ? SW.clockShort(m) : SW.clockOf(m); };
-  const minsTo = (ms, now) => Math.round((ms - now) / 60000);
-  const untilText = (ms, now) => { const m = minsTo(ms, now); return m > 0 ? pl(m, "minute") + " to start" : m === 0 ? "Starts now" : "Started " + pl(-m, "minute") + " ago"; };
+  /* ---------- the store picked at the top ("All stores ⌄"), kept while the app is open ---------- */
+  const PICK = "sw.am.store";
+  let picked = ""; try { picked = sessionStorage.getItem(PICK) || ""; } catch (e) { picked = ""; }
+  const storePick = () => (picked && storeRec(picked) && SW.groupOfStore(W(), picked) ? picked : "");
+  /* the stores Morning shows: every store with routes in Dispatch, by its number */
+  const boardStores = w => Object.keys(w.dstores || {}).filter(sid => SW.groupOfStore(w, sid) && storeRec(sid))
+    .sort((a, b) => storeNum(a).localeCompare(storeNum(b), undefined, { numeric: true }) || storeName(a).localeCompare(storeName(b)));
 
-  /* ---------- which group and day ---------- */
-  const todayOf = g => SW.todayIn(g.tz);
-  const simFor = g => !!g && SIM.on && SIM.gid === g.id && SW.practiceFor(g.id, SIM.day);
-  const dayFor = g => { if (simFor(g)) return SIM.day; const d = query().get("day"); return /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : todayOf(g); };
-  const dq = (g, day) => (simFor(g) || day === todayOf(g) ? "" : "?day=" + day);
-  const truckPath = (g, day, key, sub) => "morning/truck/" + encodeURIComponent(key) + (sub ? "/" + sub : "") + dq(g, day);
-  const truckHref = (g, day, key, sub) => "#/" + truckPath(g, day, key, sub);
-  const boardPath = (g, day) => "morning" + dq(g, day);
-  const boardHref = (g, day) => "#/" + boardPath(g, day);
-  const live = () => SW.textingLive(W());
-  const ready = () => { const w = W(); return !!w.dayready && !w.dayfail; };
-  /* the day as the board shows it. Until texting is live a driver can't text IN, so a start that passed without a check-in is no
-     evidence of anything and isn't raised as a problem (practice and a live morning raise it) */
-  const viewOf = (w, g, day) => {
-    const st = SW.dayState(w, g, day); st.texting = live() || st.practice;
-    if (!st.texting) {
-      st.problems = st.problems.filter(p => p.kind !== "missed");
-      st.slots.forEach(s => { if (s.state === "notext") Object.assign(s, { state: "scheduled", tone: SW.SLOT_LOOK.scheduled[0], label: SW.SLOT_LOOK.scheduled[1] }); });
+  /* ---------- practice: a Won't run decided while practice runs stays on this page (the day's records never change) ---------- */
+  const PRAC = { noRun: {} };
+  const pracRoute = r => { const x = SW.inPractice() ? PRAC.noRun[r.key] : null; return x && !r.noRun ? Object.assign({}, r, { noRun: x }) : r; };
+
+  /* ---------- the day's routes as Morning shows them, each with its pill and its line ---------- */
+  function routesFor(w, day, all) {
+    const rs = SW.routesOn(w, day).map(pracRoute);
+    rs.forEach(r => { r.look = lookOf(w, r); });
+    const pick = all ? "" : storePick();
+    return pick ? rs.filter(r => r.sid === pick) : rs;
+  }
+  /* why a route has no driver, in words: { who, words } */
+  function causeOf(r) {
+    const who = r.outBy || r.regularId, last = (r.offers || []).slice().reverse().find(x => x.state === "declined" || x.state === "expired");
+    if (last && !r.pending) return { who: last.driverId, words: last.state === "declined" ? "said no" : "didn’t answer the offer" };
+    if (r.why === "notWorking") return { who, words: r.dd && r.dd.notWorkingBy === "hand" ? "isn’t coming" : "texted NOT WORKING" };
+    if (r.why === "timeOff") return { who, words: "has time off" };
+    if (r.why === "off") return { who, words: "is off today" };
+    return { who: "", words: "no driver planned" };
+  }
+  /* why a route won't run, in words */
+  const noRunWhy = r => { const x = r.noRun || {}, who = r.outBy || r.regularId || x.was; return (r.why === "timeOff" || x.why === "away") && who ? firstOf(who) + " has time off" : "nobody can drive it"; };
+  function lookOf(w, r) {
+    const t = ms => tm(ms), dd = r.dd;
+    if (r.closed) return { k: "closed", tone: "grey", pill: "Store closed", line: "Closed today" };
+    if (r.noRun) { const x = r.noRun; return { k: "wontRun", tone: "grey", pill: "Won’t run", line: x.told && x.told.at ? "Contractor told " + t(x.told.at) : "Contractor not told yet" }; }
+    if (!r.driverId) {
+      const c = causeOf(r);
+      const line = r.pending ? "Offered to " + firstOf(r.pending.driverId) + " · ends " + t(r.pending.expiresAt) : c.who ? firstOf(c.who) + " " + (c.words === "texted NOT WORKING" ? "isn’t coming" : c.words) : "No driver planned";
+      return { k: "noDriver", tone: "red", pill: "No driver", line };
     }
-    return st;
-  };
-  /* why a driver gets no texts, in words */
-  const noTextWords = why => (why === "opted out" ? "opted out of texts" : why === "no mobile number" ? "has no mobile number in the tracker" : "hasn’t signed up for texts");
-
-  /* ---------- practice: a morning on a pretend clock, on this page only (SW.practice keeps its records) ----------
-     The clock runs one practice minute a second and stops by itself when something needs a decision; Next jumps to the next thing
-     that happens. The scheduled texts come from SW.dueTexts; the drivers answer the way the scenario says; an offer that runs out or
-     gets a NO goes to the next backup, and the owner is alerted when nobody is left, the way the texting helper will on a live
-     morning. The dispatcher's own buttons are the same as live ones and write practice records. Nothing is texted or saved. */
-  /* [id, title, line, can it run (it needs a driver on a route who can be texted)] */
-  const NOBODY = "Nobody on a route has signed up for texts";
-  const SCEN = [
-    ["out", c => (c.out ? firstOf(c.out.planned) + " replies OUT" : "A driver replies OUT"), c => (c.out ? storeOf(c.out) + " · " + SW.clock(c.out.start) : NOBODY), c => !!c.out],
-    ["quiet", c => (c.quiet ? firstOf(c.quiet.planned) + " goes quiet" : "A driver goes quiet"), c => (c.quiet ? storeOf(c.quiet) + " · " + SW.clock(c.quiet.start) : NOBODY), c => !!c.quiet],
-    ["delivery", c => (c.quiet ? firstOf(c.quiet.planned) + "’s text fails" : "A text fails"), c => (c.quiet ? "The phone company can’t deliver it" : NOBODY), c => !!c.quiet],
-    ["late", () => "A late YES arrives", c => (c.out ? "Keep the accepted driver" : NOBODY), c => !!c.out],
-    ["none", c => (c.backups.length > 1 ? "Both backups unavailable" : "No backup available"), c => (c.out ? "Escalate to dispatcher" : NOBODY), c => !!c.out]
-  ];
-  const SIM = { on: false, gid: "", day: "", scen: "", playing: false, queue: [], seen: new Set(), problems: new Set(), silent: new Set(), cast: null, offers: 0, seq: 0 };
-  SW.morningSim = SIM;   /* (the checks read it) */
-  function castFor(w, g, day) {
-    const st = SW.dayState(w, g, day, { now: 0 }), can = id => SW.canText(w, id).ok;
-    const filled = st.slots.filter(s => s.planned && s.startMs != null && can(s.planned));
-    const pick = i => filled[Math.min(i, filled.length - 1)] || null;
-    return { out: pick(1), quiet: pick(3), backups: st.plan.standby.slice(), filled,
-      notext: st.slots.filter(s => s.planned && !can(s.planned)).map(s => s.planned).concat(st.plan.standby.filter(id => !can(id))) };
+    if (r.comingBack) return { k: "comingBack", tone: "amber", pill: "Coming after all", line: firstOf(r.comingBack.driverId) + " texted WORKING · " + firstOf(r.driverId) + " has it" };
+    const by = r.cover ? firstOf(r.driverId) + " · " : "", s = dd ? dd.state : "scheduled";
+    if (noTexts(w) && s === "scheduled") return { k: "unknown", tone: "grey", pill: "Not known", line: by + firstOf(r.driverId) + " · check-in not shown here" };
+    if (s === "accident") return { k: "accident", tone: "red", pill: "Accident", line: by + "Texted “" + clip(dd.accident.text, 40) + "” · " + t(dd.accident.at) };
+    if (s === "checkedIn") return { k: "in", tone: "green", pill: "Checked in", line: by + [t(dd.inAt), dd.truckUnit ? "truck " + dd.truckUnit : "", dd.routes ? pl(dd.routes, "route") : ""].filter(Boolean).join(" · ") };
+    if (s === "failed") return { k: "failed", tone: "red", pill: "Text failed", line: by + (KIND[dd.failed.kind] || "Text") + " failed " + t(dd.failed.at) };
+    if (s === "late") return { k: "late", tone: "amber", pill: "Running late", line: by + "“" + clip(dd.lateText, 40) + "” · " + t(dd.lateAt) };
+    if (s === "noWord") return { k: "noWord", tone: "amber", pill: "No word yet", line: by + (dd.noCheckinAt ? "Alert sent to you " + t(dd.noCheckinAt) : dd.line) };
+    if (s === "texted") return { k: "texted", tone: "grey", pill: "Texted", line: by + "Texted " + t(dd.morningAt) + (dd.manual ? ", by you" : " · no picture yet") };
+    if (s === "scheduled") { const at = dd.texting.time, sn = dd.sendNow && !dd.sendNow.doneAt && !dd.sendNow.failed;
+      if (sn) return { k: "scheduled", tone: "grey", pill: "Sending", line: by + "Morning text asked " + t(dd.sendNow.at) };
+      return { k: "scheduled", tone: "grey", pill: at ? "Text at " + hmShort(at) : "No text time", line: by + (at ? "Morning text at " + SW.clock(at) : "No morning text time set") }; }
+    if (["notSignedUp", "textsOff", "noPhone", "optedOut"].indexOf(s) >= 0) return { k: "call", tone: "grey", pill: "Call to check in", line: by + dd.label };
+    return { k: s, tone: dd.tone === "violet" ? "grey" : dd.tone, pill: dd.label, line: by + dd.line };
   }
-  /* (each record gets its id here, so a later record can point at it) */
-  const pAdd = list => { const evs = (Array.isArray(list) ? list : [list]).filter(Boolean).map(e => Object.assign({ id: SW.newId("p"), by: "practice" }, e)); if (evs.length) SW.practiceAdd(evs); return evs; };
-  const sq = (t, run) => SIM.queue.push({ at: t, run, n: SIM.seq++ });
-  const problemDriver = id => { const c = SIM.cast; if (!c) return false; return (["out", "late", "none"].indexOf(SIM.scen) >= 0 && !!c.out && c.out.planned === id) || (["quiet", "delivery"].indexOf(SIM.scen) >= 0 && !!c.quiet && c.quiet.planned === id); };
-  const stAt = (g, t) => SW.dayState(W(), g, SIM.day, { now: t == null ? SW.practice.clock : t });
-  function simStart(g, day, scen) {
-    const w = W();
-    SW.practiceStart({ gid: g.id, day, clock: SW.msAt(day, -361, g.tz), scen });
-    Object.assign(SIM, { on: true, gid: g.id, day, scen, playing: false, queue: [], seen: new Set(), problems: new Set(), silent: new Set(), cast: castFor(w, g, day), offers: 0, seq: 0 });
-    /* drivers who show up text IN a while before their start */
-    SIM.cast.filled.forEach((s, i) => { if (!problemDriver(s.planned)) sq(s.startMs - (i % 3 === 0 ? 30 : 8) * 60000, t => checkIn(g, s.key, s.planned, t)); });
-    /* the evening before runs straight away; the clock then waits just before the first morning text */
-    const first = SW.nextTexts(w, g, day, SW.msAt(day, 0, g.tz)).filter(x => x.step !== "confirm")[0];
-    advance(g, first ? first.at - 60000 : SW.msAt(day, 240, g.tz), true);
-    SIM.problems = new Set(problemKeys(g)); SIM.playing = true; SW.set({});
-  }
-  function simStop() { Object.assign(SIM, { on: false, playing: false, queue: [], cast: null }); SW.practiceStop(); }
-  function checkIn(g, key, id, t) {
-    const s = stAt(g, t).slots.find(x => x.key === key);
-    return !s || s.driverId !== id || s.inAt ? [] : [{ kind: "reply", driverId: id, slotKey: key, word: "IN", body: "IN", dir: "in", step: "arrive", at: t }];
-  }
-  /* what each new record makes a simulated driver do */
-  function react(g) {
-    const c = SIM.cast; if (!c) return;
-    SW.practice.events.forEach(e => {
-      if (SIM.seen.has(e.id)) return; SIM.seen.add(e.id);
-      if (e.kind === "text" && e.dir === "out") {
-        const id = e.driverId, t = e.at;
-        if (e.step === "confirm") { sq(t + (2 + (SIM.seq % 7) * 2) * 60000, tt => [{ kind: "reply", driverId: id, slotKey: e.slotKey, word: "YES", body: "YES", dir: "in", step: "confirm", at: tt }]); return; }
-        if (e.step === "ready" || e.step === "remind") {
-          if (e.status !== "delivered") return;   /* (a text that didn't arrive gets no answer) */
-          if (problemDriver(id) && ["out", "late", "none"].indexOf(SIM.scen) >= 0) { if (e.step === "ready") sq(t + 3 * 60000, tt => [{ kind: "reply", driverId: id, slotKey: e.slotKey, word: "OUT", body: "OUT", dir: "in", step: "ready", at: tt }]); return; }
-          if (problemDriver(id) && (SIM.scen === "quiet" || (SIM.scen === "delivery" && !e.again))) return;
-          sq(t + (2 + (SIM.seq % 3)) * 60000, tt => { const s = stAt(g, tt).slots.find(x => x.key === e.slotKey); return s && s.driverId === id && !s.readyAt ? [{ kind: "reply", driverId: id, slotKey: e.slotKey, word: "READY", body: "READY", dir: "in", step: "ready", at: tt }] : []; });
-          return;
-        }
-        if (e.step === "standby") sq(t + (3 + Math.max(0, c.backups.indexOf(id)) * 3) * 60000, tt => [{ kind: "reply", driverId: id, word: "READY", body: "READY", dir: "in", step: "standby", at: tt }]);
-        return;
-      }
-      if (e.kind === "offer") {
-        SIM.offers++;
-        const says = SIM.scen === "none" ? (SIM.offers === 1 ? "NO" : "") : "YES";
-        if (says) sq(e.at + (says === "NO" ? 2 : 4) * 60000, tt => answer(g, e, says, tt));   /* (no answer: the offer runs out) */
-        return;
-      }
-      if (e.kind === "accept" || e.kind === "assign") {
-        const s = stAt(g, e.at).slots.find(x => x.key === e.slotKey);
-        if (s && s.startMs != null && SW.canText(W(), e.driverId).ok) sq(Math.min(e.at + 18 * 60000, s.startMs - 2 * 60000), tt => checkIn(g, e.slotKey, e.driverId, tt));
-        if (SIM.scen === "late" && c.out && s && s.planned === c.out.planned && e.driverId !== c.out.planned) sq(e.at + 9 * 60000, tt => [{ kind: "reply", driverId: c.out.planned, word: "other", body: "I can make it now.", dir: "in", at: tt }]);
-        return;
-      }
-      if (e.kind === "call" && (e.data || {}).outcome === "ready") {
-        const s = stAt(g, e.at).slots.find(x => x.key === e.slotKey);
-        if (s && s.startMs != null && SW.canText(W(), e.driverId).ok) sq(Math.max(e.at + 10 * 60000, s.startMs - 5 * 60000), tt => checkIn(g, e.slotKey, e.driverId, tt));
-      }
-    });
-  }
-  /* a simulated YES or NO to an offer that is still open */
-  function answer(g, offer, word, t) {
-    if (!offer || SIM.silent.has(offer.id)) return [];
-    const s = stAt(g, t).slots.find(x => x.key === offer.slotKey);
-    if (!s || !s.offer || s.offer.id !== offer.id) return [];
-    const reply = { kind: "reply", driverId: offer.driverId, word, body: word, dir: "in", step: "offer", at: t };
-    if (word === "NO") return [reply, { kind: "decline", driverId: offer.driverId, slotKey: s.key, ref: offer.id, at: t }];
-    return [reply, { kind: "accept", driverId: offer.driverId, slotKey: s.key, ref: offer.id, at: t },
-      { kind: "text", step: "accepted", driverId: offer.driverId, slotKey: s.key, dir: "out", auto: true, status: "delivered", at: t, body: SW.textFor(W(), g, SIM.day, "accepted", s, offer.driverId) }];
-  }
-  /* offers with no answer recorded yet (their own records, so one that ends on this very minute is still seen) */
-  const openOffers = () => { const ev = SW.practice.events, done = new Set(ev.filter(e => (e.kind === "accept" || e.kind === "decline" || e.kind === "expire") && e.ref).map(e => e.ref)); return ev.filter(e => e.kind === "offer" && !done.has(e.id)); };
-  /* an offer that ended without a YES: the next backup gets it, or the owner is alerted */
-  function moveOn(g, key, t) {
-    const st = stAt(g, t), s = st.slots.find(x => x.key === key);
-    if (!s || s.driverId || s.offer) return [];
-    const c = SW.candidatesFor(st, key);
-    if (c.ok.length) { const id = c.ok[0].driverId; return offerEvents(g, SIM.day, s, id, t, offerText(W(), g, SIM.day, s, id, t), true); }
-    if (c.phone.length || s.escalations.length) return [];   /* (a backup who isn't on texts is called by dispatch) */
-    return [{ kind: "escalate", slotKey: key, status: "sent", auto: true, at: t, note: "No backup took " + storeOf(s) + "." }];
-  }
-  /* the next thing that happens, from `from` to `to` (texts due, a simulated answer, an offer running out) */
-  function nextAt(g, from, to) {
-    let t = Infinity;
-    /* (texts overdue now, and those still to come, both read from how things stand now) */
-    SW.dueTexts(W(), g, SIM.day, from).forEach(x => { t = Math.min(t, from); });
-    SW.nextTexts(W(), g, SIM.day, from).forEach(x => { if (x.at <= to) t = Math.min(t, x.at); });
-    SIM.queue.forEach(x => { if (x.at <= to) t = Math.min(t, Math.max(x.at, from)); });
-    openOffers().forEach(e => { if (e.until && e.until <= to) t = Math.min(t, Math.max(e.until, from)); });
-    return t === Infinity ? null : t;
-  }
-  function runAt(g, t) {
-    const w = W(), c = SIM.cast;
-    SW.dueTexts(w, g, SIM.day, t).forEach(x => {
-      const fail = SIM.scen === "delivery" && c.quiet && x.driverId === c.quiet.planned && x.step === "ready" && !SW.practice.events.some(e => e.kind === "text" && e.step === "ready" && e.driverId === x.driverId);
-      const [ev] = pAdd({ kind: "text", step: x.step, driverId: x.driverId, slotKey: x.slotKey || undefined, at: x.at, body: x.body, dir: "out", auto: true, status: fail ? "queued" : "delivered" });
-      if (fail) sq(x.at + 60000, tt => [{ kind: "status", ref: ev.id, status: "failed", why: "No confirmation from carrier.", at: tt }]);
-    });
-    SIM.queue.sort((a, b) => a.at - b.at || a.n - b.n);
-    while (SIM.queue.length && SIM.queue[0].at <= t) { const x = SIM.queue.shift(); pAdd(x.run(x.at)); }
-    openOffers().forEach(e => { if (!e.until || e.until > t) return; pAdd({ kind: "expire", driverId: e.driverId, slotKey: e.slotKey, ref: e.id, at: e.until, auto: true }); pAdd(moveOn(g, e.slotKey, e.until)); });
-    /* a NO moves the offer on too */
-    SW.practice.events.filter(e => e.kind === "decline" && !SIM.seen.has("mv" + e.id)).forEach(e => { SIM.seen.add("mv" + e.id); pAdd(moveOn(g, e.slotKey, e.at)); });
-  }
-  function advance(g, to, quiet) {
-    if (!SIM.on) return;
-    for (let i = 0; i < 400; i++) {
-      react(g);
-      const t = nextAt(g, SW.practice.clock, to); if (t == null || t > to) break;
-      SW.practice.clock = Math.max(SW.practice.clock, t);
-      runAt(g, SW.practice.clock);
-    }
-    SW.practice.clock = Math.max(SW.practice.clock, to); react(g);
-    if (!quiet) pauseIfNeeded(g);
-    SW.set({});
-  }
-  const problemKeys = g => { const st = stAt(g); return st.problems.filter(p => p.kind !== "offer").map(p => p.kind + ":" + p.slotKey).concat(st.release.ready && st.release.waiting.length ? ["release"] : []); };
-  function pauseIfNeeded(g) {
-    const now = problemKeys(g), fresh = now.filter(k => !SIM.problems.has(k));
-    SIM.problems = new Set(now);
-    if (fresh.length && SIM.playing) { SIM.playing = false; SW.say("Practice paused: " + (fresh[0] === "release" ? "every truck is in" : "something needs you")); }
-    if (SIM.playing && nextAt(g, SW.practice.clock, Infinity) == null) { SIM.playing = false; SW.say("Practice morning finished"); }
-  }
-  /* one practice minute each second while it plays, on Morning's own pages */
-  const onMorning = () => SW.route()[0] === "morning";
-  let ticker = 0, lastMinute = 0;
-  function tick() {
-    const g = SIM.on ? SW.groupById(W(), SIM.gid) : null, cur = SW.currentGroup && SW.currentGroup();
-    try {
-      if (g && SIM.playing && onMorning() && cur && cur.id === g.id && !SW.sheet.isOpen()) advance(g, SW.practice.clock + 60000);
-      liveTick();
-    } catch (e) { SW.fail("morning clock", e); }
-    ticker = setTimeout(tick, 1000);
-  }
-  /* a live morning moves with the real clock: the countdown each second, the rest each minute */
-  function liveTick() {
-    const ring = document.getElementById("mring");
-    if (ring) {
-      const until = +ring.dataset.until, from = +ring.dataset.from, now = SW.nowFor(ring.dataset.g, ring.dataset.day);
-      const left = Math.max(0, until - now), frac = until > from ? left / (until - from) : 0;
-      const c = document.getElementById("mcount"); if (c) c.textContent = mmss(left);
-      const p = ring.querySelector(".rp"); if (p) p.setAttribute("stroke-dasharray", (frac * 376.991).toFixed(3) + " 376.992");
-      if (!left && !SIM.playing) { SW.set({}); return; }
-    }
-    const m = Math.floor(SW.now() / 60000);
-    if (m !== lastMinute) { lastMinute = m; if (onMorning() && !SIM.playing) SW.set({}); }
-  }
-  const mmss = ms => String(Math.floor(ms / 60000)).padStart(2, "0") + ":" + String(Math.floor(ms / 1000) % 60).padStart(2, "0");
-  ticker = setTimeout(tick, 1000);
-
-  /* ---------- saving: one tap, one save. The same records (ids and mark) go again on a retry, so a double tap or a lost answer
-     saves once; a failure says why and keeps the choice; another phone acting first asks to look again ---------- */
-  const WHY = { "permission-denied": "This account can’t save mornings.", unavailable: "No connection. Nothing was saved: try again.",
-    "deadline-exceeded": "The connection is slow. Nothing was saved: try again.", "failed-precondition": "No connection. Nothing was saved: try again.",
-    "signed-out": "You’re signed out. Sign in again, then try again." };
-  const ACT = {};
-  const busy = key => !!(ACT[key] && ACT[key].busy);
-  function save(key, g, day, build, done) {
-    const a = ACT[key] || (ACT[key] = {});
-    if (a.busy) return;
-    if (!SW.can("morning") && !SW.practiceFor(g.id, day)) { a.err = { msg: SW.blockedWhy("morning") }; SW.set({}); return; }
-    if (!a.mark || !a.events) { a.err = null; const evs = build(); if (!evs || !evs.length) { SW.set({}); return; } a.mark = SW.newId("m"); a.events = evs.map(e => (e.id && e.gid ? e : SW.newEvent(g.id, day, e))); }
-    a.busy = true; a.err = null; SW.set({});
-    const evs = a.events;
-    SW.dayWrite(W(), g.id, day, evs, a.mark).then(r => {
-      delete ACT[key];
-      if (SIM.on && r === "practice") react(g);
-      done(r, evs); SW.set({});
-    }, err => {
-      a.busy = false; SW.fail("morning " + key.split(":")[0], err);
-      a.err = err && err.code === "stale" ? { stale: true } : { msg: WHY[(err && err.code) || ""] || "Couldn’t save. Nothing was saved: try again." };
-      if (a.err.stale) { a.mark = ""; a.events = null; }
-      SW.set({});
-    });
-  }
-  const errOf = key => (ACT[key] && ACT[key].err) || null;
-  const errNote = key => { const e = errOf(key); if (!e) return ""; return e.stale ? SW.ui.notice("amber", "alert", "Another phone acted first", "The morning changed. Look again, then decide.", `<button class="textbtn left" type="button" data-m="m-look" data-key="${esc(key)}">Look again</button>`) : SW.ui.notice("red", "alert", "Not saved", e.msg); };
-  /* a text: queued for the texting helper on a live morning, delivered by pretend in practice */
-  const textEv = (g, day, step, s, id, body, extra) => Object.assign(SW.newEvent(g.id, day, { kind: "text", step, driverId: id, slotKey: s ? s.key : undefined, dir: "out", auto: false, status: SW.practiceFor(g.id, day) ? "delivered" : "queued", body }), extra || {});
-  const replyBy = (g, now) => now + ((g.backups || {}).reply || 5) * 60000;
-  function offerText(w, g, day, s, id, now) { return SW.textFor(w, g, day, "offer", s, id, { "{Reply By}": SW.clockAt(replyBy(g, now), g.tz) }); }
-  function offerEvents(g, day, s, id, now, body, auto) {
-    const extra = auto ? { auto: true, at: now, by: "auto" } : { at: now }, txt = textEv(g, day, "offer", s, id, body, extra);
-    return [txt, Object.assign(SW.newEvent(g.id, day, { kind: "offer", driverId: id, slotKey: s.key, until: replyBy(g, now), ref: txt.id }), extra)];
+  const TONE_RANK = { red: 0, amber: 1, green: 2, grey: 3 };
+  /* a folded box's chips: how many routes of each kind ("1 no driver", "2 checked in", "1 text at 5:30") */
+  function chipsOf(list) {
+    const by = {}; list.forEach(x => { const k = x.tone + "|" + x.pill; by[k] = (by[k] || 0) + 1; });
+    return Object.keys(by).map(k => { const [tone, pill] = k.split("|"); return { tone, text: by[k] + " " + pill.charAt(0).toLowerCase() + pill.slice(1), n: TONE_RANK[tone] }; })
+      .sort((a, b) => a.n - b.n);
   }
 
-  /* ---------- the frame, with the practice strip on every Morning page while practice runs ---------- */
-  /* (batch 8) without "Run morning dispatch" the board is a view: one plain reason at the end (where its button would be), and the buttons that would change the
-     morning are left out (calls, texts to read and practice still work); the rules refuse those saves too */
-  const mayRun = g => SW.can("morning") || simFor(g);
-  const CHANGE = /<button\b[^>]*\bdata-m="m-(?:offer|release|retext|resolve|alert|relief|edit)"[^>]*>[\s\S]*?<\/button>|<a\b[^>]*\bhref="[^"]*\/(?:backup|cover)(?:\?[^"]*)?"[^>]*>[\s\S]*?<\/a>/g;   /* (and the links into choosing a backup)*/
-  const viewOf2 = html => { const h = String(html || "").replace(CHANGE, ""); return /<(a|button)\b/.test(h) ? h.replace(/<div class="btn-row">\s*(<(?:a|button)\b[^>]*>[\s\S]*?<\/(?:a|button)>)\s*<\/div>/, "$1") : ""; };
-  function frame(g, o) {
-    const ro = !mayRun(g), body = ro ? String(o.body || "").replace(CHANGE, "") + `<div class="mro">${SW.viewOnly("morning")}</div>` : o.body;
-    return SW.frame({ active: "morning", top: o.top, body: `<div class="mp">${body}</div>` + (simFor(g) ? practiceStrip(g) : ""), action: ro ? viewOf2(o.action) : o.action || "" });
-  }
-  function practiceStrip() {
-    const clk = at(SW.practice.clock);
-    return `<div class="mprac" role="region" aria-label="Practice morning">
-  <button class="mp-lab" type="button" data-m="m-psheet" aria-label="${esc("Simulation at " + clk + ". Practice options")}"><span class="pill violet"><span class="dot" aria-hidden="true"></span>Simulation</span><span class="mp-clk">${esc(clk)}</span></button>
-  <button class="mp-ic" type="button" data-m="m-pplay" aria-label="${SIM.playing ? "Pause the practice clock" : "Run the practice clock"}">${I(SIM.playing ? "pause" : "play")}</button>
-  <button class="mp-next" type="button" data-m="m-pnext"><span>Next</span>${I("skip")}</button>
-</div>`;
-  }
-  const loadingBody = what => `<div class="empty" aria-busy="true"><div class="spinner" role="status" aria-label="${esc(what)}"></div></div>`;
-
-  /* ---------- problems in words (the alert, the bell's list, the rows' edges) ---------- */
-  function causeOf(s) { let e = null; s.events.forEach(x => { if (x.at === s.outAt && (x.kind === "reply" || x.kind === "call" || x.kind === "remove")) e = x; }); return e; }
-  function outLine(s) {
-    if (s.reason === "away") return firstOf(s.was) + " is away today";
-    if (s.reason === "nobody") return "No driver is planned for " + truckWord(s).toLowerCase();
-    if (s.reason === "removed") return firstOf(s.was) + " was taken off at " + at(s.outAt);
-    const e = causeOf(s);
-    return firstOf(s.was) + (e && e.kind === "call" ? " called out at " : " replied OUT at ") + at(s.outAt);
-  }
-  function problemWords(g, day, st, p) {
-    const s = st.slots.find(x => x.key === p.slotKey);
-    if (p.kind === "late") { const x = st.late.find(l => l.driverId === p.driverId && l.slotKey === p.slotKey && !l.resolved) || {};
-      return { tone: "amber", icon: "message", t1: "Late reply from " + firstOf(p.driverId), t2: (x.open ? storeOf(s) + " is still open" : s && s.driverId ? firstOf(s.driverId) + " keeps " + storeOf(s) : storeOf(s)) + " · " + at(x.at), href: "#/morning/late/" + encodeURIComponent(x.id || "") + dq(g, day) }; }
-    if (!s) return { tone: "gray", icon: "alert", t1: "A truck needs a look", t2: "", href: boardHref(g, day) };
-    const href = truckHref(g, day, s.key), lastEsc = s.escalations[s.escalations.length - 1];
-    if (p.kind === "out") return { tone: "red", icon: "warn", href, t1: storeOf(s) + " needs a driver", t2: p.noBackup ? "No backup is free" + (lastEsc && lastEsc.status !== "failed" ? " · Owner alerted at " + at(lastEsc.at) : "") : outLine(s) };
-    if (p.kind === "offer") return { tone: "amber", icon: "clock", href, t1: storeOf(s) + " is waiting for " + firstOf(s.offer.to), t2: "Offer sent at " + at(s.offer.at) + " · Reply by " + at(s.offer.until) };
-    if (p.kind === "delivery") return { tone: "red", icon: "warn", href, t1: storeOf(s) + " can’t reach " + firstOf(s.driverId), t2: (s.reminders.length && s.reminders[s.reminders.length - 1].status === "failed" ? "A reminder" : "The readiness text") + " didn’t go through" };
-    if (p.kind === "noreply") return { tone: "amber", icon: "clock", href, t1: storeOf(s) + " hasn’t heard from " + firstOf(s.driverId), t2: "Reply window closed at " + at(s.closesAt) };
-    if (p.kind === "missed") return { tone: "amber", icon: "pin", href, t1: storeOf(s) + " has no check-in", t2: firstOf(s.driverId) + " hasn’t texted IN · start was " + SW.clock(s.start) };
-    return { tone: "gray", icon: "alert", href, t1: storeOf(s), t2: "" };
-  }
-
-  /* ---------- Screens 01, 05 and 08: the board ---------- */
-  function freeLine(st) {
-    const sb = st.standby; if (!sb.length) return "No backups today";
-    const names = list => and(list.map(b => firstOf(b.driverId)));
-    const driving = sb.filter(b => b.state === "assigned"), waiting = sb.filter(b => b.state === "free" || b.state === "offered"), gone = sb.filter(b => b.state === "released");
-    if (st.release.ready) return [driving.length ? pl(driving.length, "backup") + " driving" : "", waiting.length ? waiting.length + " ready for release" : "", gone.length ? names(gone) + " released" : ""].filter(Boolean).join(" · ") || "No backups waiting";
-    const free = sb.filter(b => b.state === "free");
-    if (driving.length) return free.length ? names(free) + (free.length === 1 ? " is" : " are") + " still on standby" : "No other backup is free";
-    if (!free.length) return sb.some(b => b.state === "offered") ? "No other backup is free" : "No backups are free";
-    return names(free) + (free.length === 1 ? " is" : " are") + " available";
-  }
-  function boardAlert(g, day, st) {
-    const p = st.problems[0];
-    if (p) return problemWords(g, day, st, p);
-    if (st.release.ready) {
-      const waiting = st.standby.filter(b => b.state === "free" || b.state === "offered"), gone = st.standby.filter(b => b.state === "released");
-      return { tone: "green", icon: "check", t1: "All " + st.counts.slots + (st.counts.slots === 1 ? " driver" : " drivers") + " checked in", href: waiting.length ? "#/morning/release" + dq(g, day) : "",
-        t2: waiting.length ? and(waiting.map(b => firstOf(b.driverId))) + " can leave standby now." : gone.length ? and(gone.map(b => firstOf(b.driverId))) + (gone.length === 1 ? " was" : " were") + " released from standby." : "Every truck is covered." };
-    }
-    const calls = st.texting ? st.slots.filter(s => s.state === "notext") : [];
-    if (calls.length) return { tone: "gray", icon: "phone", t1: "Call to confirm " + pl(calls.length, "driver"), t2: and(calls.map(s => firstOf(s.driverId))) + (calls.length === 1 ? " isn’t" : " aren’t") + " on texts: confirm by phone.", href: truckHref(g, day, calls[0].key) };
-    const acc = st.slots.filter(s => s.state === "backup" && s.accepted).sort((a, b) => b.accepted.at - a.accepted.at)[0];
-    if (acc) { const m = acc.startMs == null ? null : minsTo(acc.startMs, st.now);
-      const yes = st.events.filter(e => e.kind === "reply" && e.driverId === acc.driverId && String(e.word).toUpperCase() === "YES" && e.at <= acc.accepted.at).pop();
-      return { tone: "green", icon: "check", t1: firstOf(acc.driverId) + " accepted " + storeOf(acc), t2: "Accepted at " + at(acc.accepted.at) + (m == null ? "" : m > 0 ? " · " + m + " min to start" : " · start time passed"),
-        href: yes ? "#/inbox/" + encodeURIComponent(acc.driverId) + "?at=" + encodeURIComponent(yes.id) : truckHref(g, day, acc.key) }; }
-    if (!st.events.length && !st.practice && !live()) return { tone: "violet", icon: "play", t1: "Texting isn’t live yet", t2: "Trucks show as Scheduled until drivers can text. Practice a morning meanwhile.", href: "" };
-    const next = st.texting ? SW.nextTexts(W(), g, day, st.now)[0] : null;
-    return { tone: "gray", icon: "check", t1: "Nothing needs you right now", t2: next ? "Next: " + ((SW.STEP[next.step] || {}).name || "a text") + " for " + firstOf(next.driverId) + " at " + at(next.at) : "Every truck has a driver.", href: "" };
-  }
-  function alertCard(a) {
-    const inner = `<span class="mic">${I(a.icon)}</span><span class="mtx"><span class="m1">${esc(a.t1)}</span>${a.t2 ? `<span class="m2">${esc(a.t2)}</span>` : ""}</span>${a.href ? I("right", "go") : ""}`;
-    return a.href ? `<a class="malert ${a.tone}" href="${esc(a.href)}">${inner}</a>` : `<div class="malert ${a.tone}"${a.tone === "red" ? ' role="alert"' : ""}>${inner}</div>`;
-  }
-  const hasCover = (st, key) => { const c = SW.candidatesFor(st, key); return c.ok.length + c.phone.length > 0; };
-  function boardAction(g, day, st) {
-    const p = st.problems[0], slot = k => st.slots.find(x => x.key === k);
-    if (p && p.kind === "out") return hasCover(st, p.slotKey) ? { cls: "primary", icon: "people", label: "Choose a backup", href: truckHref(g, day, p.slotKey, "backup") } : { cls: "primary", icon: "alert", label: "Review coverage", href: truckHref(g, day, p.slotKey, "cover") };
-    if (p && p.kind === "late") return { cls: "primary", icon: "shield", label: "Review late reply", href: problemWords(g, day, st, p).href };
-    if (p && p.kind === "offer") return { cls: "second", icon: "clock", label: "Check " + firstOf(slot(p.slotKey).offer.to) + "’s offer", href: truckHref(g, day, p.slotKey) };
-    if (p) return { cls: "primary", icon: "arrow", label: "Review " + storeOf(slot(p.slotKey)), href: truckHref(g, day, p.slotKey) };
-    if (st.release.ready && st.release.waiting.length) return { cls: "primary", icon: "check", label: "Review standby release", href: "#/morning/release" + dq(g, day) };
-    const acc = st.slots.filter(s => s.state === "backup").sort((a, b) => ((b.accepted || {}).at || 0) - ((a.accepted || {}).at || 0))[0];
-    if (acc) return { cls: "second", icon: "people", label: "Check on " + firstOf(acc.driverId), href: truckHref(g, day, acc.key) };
-    if (!st.events.length && !st.practice && !live()) return { cls: "primary", icon: "play", label: "Practice this morning", act: "m-practice" };
+  /* ---------- the next thing the app does on its own, for the grey bubble ("Alert to you 5:00") ---------- */
+  function nextOf(dd) {
+    const n = dd.next, t = ms => tm(ms, dd.tz);
+    if (!n) return dd.noCheckinAt && dd.state === "noWord" ? { words: "No more auto texts", at: 0 } : null;
+    const f = dd.name;
+    if (n.kind === "alert") return { words: "Alert to you " + t(n.at), at: n.at, sum: "alert to you about " + f };
+    if (n.kind === "reminder") return dd.state === "failed" ? { words: "Tries again " + t(n.at), at: n.at, sum: "trying " + f + " again" } : dd.lateAt ? { words: "Next text " + t(n.at), at: n.at, sum: "reminder to " + f } : { words: "Reminder " + t(n.at), at: n.at, sum: "reminder to " + f };
+    if (n.kind === "fuelReminder") return { words: "Reminder to you " + t(n.at), at: n.at, sum: "fuel reminder to you about " + f };
+    if (n.kind === "offerEnds") return { words: "Offer ends " + t(n.at), at: n.at, sum: f + "’s offer ends", notText: true };
+    if (n.kind === "morning") return { words: "Morning text " + t(n.at), at: n.at, sum: "morning text to " + f };
     return null;
   }
-  const actionHtml = a => !a ? "" : a.href ? `<a class="btn ${a.cls} mact" href="${esc(a.href)}">${I(a.icon)}<span>${esc(a.label)}</span></a>`
-    : `<button class="btn ${a.cls} mact" type="button" data-m="${esc(a.act)}">${I(a.icon)}<span>${esc(a.label)}</span></button>`;
-  const VIEW = { filter: "all", all: false };
-  function boardRow(g, day, s, hot, look) {
-    const t = SW.mins(s.start), who = s.driverId || s.was;
-    const line = (who ? shortOf(who) : "No driver set") + " · " + (unit(s) || "No truck set");
-    const tone = hot ? (hot.kind === "out" || hot.kind === "delivery" ? "red" : "amber") : "";
-    look = look || SW.SLOT_LOOK[s.state];
-    return `<a class="mrow${tone ? " edge " + tone : ""}" href="${esc(truckHref(g, day, s.key))}" aria-label="${esc((t == null ? "No start time" : SW.clock(s.start)) + ", " + storeOf(s) + ", " + line + ", " + look[1])}">
-  <span class="mt">${t == null ? `<span class="mh need">Set</span><span class="ma">start</span>` : `<span class="mh">${esc(SW.clockShort(t))}</span><span class="ma">${t < 720 ? "AM" : "PM"}</span>`}</span>
-  <span class="ms"><span class="mn">${esc(storeOf(s))}</span><span class="md">${esc(line)}</span></span>${pill(look[0], look[1])}${I("right", "go")}</a>`;
-  }
-  const strip = (a, b, c) => `<div class="mstrip"><div class="cells"><div class="cell"><div class="big">${esc(a)}</div><div class="lb">Covered</div></div><div class="cell"><div class="big">${esc(b)}</div><div class="lb">Checked in</div></div><div class="cell"><div class="big">${esc(c)}</div><div class="lb">Backups free</div></div></div></div>`;
-  function pageBoard(g) {
-    const w = W(), day = dayFor(g), info = SW.groupInfo(w, g), tid = SW.tplIdOn(g, day), off = !(tid && SW.tplById(w, tid));
-    Z.tz = g.tz; Z.day = day;
-    const stores = pl(info.stores.length, "store");
-    const top = { title: "Morning", sub: dayText(day) + " / " + g.name + " · " + stores, subHtml: esc(dayText(day)) + " / " + SW.groupPick(g, stores), tile: { act: "m-bell", icon: "bell", label: "Needs attention" } };
-    if (off && !simFor(g)) {
-      let next = ""; for (let i = 1; i < 14 && !next; i++) { const d = SW.addDays(day, i), x = SW.tplIdOn(g, d); if (x && SW.tplById(w, x)) next = d; }
-      top.tile.label = "Needs attention: nothing, " + g.name + " is off";
-      return frame(g, { top, body: `<div class="empty">${I("moon", "big")}<h2>${esc(g.name + " is off " + SW.parseYmd(day).toLocaleDateString("en-US", { weekday: "long" }))}</h2><p>${esc("No texts go out and no trucks are planned for " + dayText(day) + ".")}</p>
-${next ? `<a class="btn second h48" href="#/morning?day=${esc(next)}">${esc("See " + dayText(next))}</a>` : ""}<a class="textbtn" href="#/groups/${esc(g.id)}/edit" style="margin-top:12px">${esc("Change " + g.name + "’s days")}</a></div>` });
-    }
-    if (w.dayfail) {
-      const plan = SW.planFor(w, g, day);
-      top.tile.label = "Needs attention: this morning’s updates didn’t load";
-      const rows = plan.slots.map(s => boardRow(g, day, Object.assign({}, s, { truck: (w.trucks || []).find(x => x.id === s.truckId) || null, was: "" }), null, ["gray", "Unknown"])).join("");
-      return frame(g, { top, body: strip("– / " + plan.slots.length, "–", "–") + `<div class="mgap">${SW.ui.notice("red", "alert", "This morning’s updates couldn’t load", "The trucks below are the plan. Replies and check-ins are unknown until the updates load.", `<button class="textbtn left" type="button" data-act="retry">Retry</button>`)}</div>
-${SW.ui.sec("Store check-ins", "", "margin-top:16.69px")}<div class="mlist" style="margin-top:10.31px">${rows}</div>` });
-    }
-    if (!w.dayready) return frame(g, { top, body: strip("–", "–", "–") + `<div class="mgap">${SW.ui.notice("gray", "clock", "Getting this morning’s updates", "Replies and check-ins show in a moment.")}</div>` + loadingBody("Loading this morning") });
-    const st = viewOf(w, g, day), c = st.counts;
-    const n = st.problems.filter(p => p.kind !== "offer").length;
-    top.tile.label = n ? "Needs attention: " + pl(n, "problem") : st.problems.length ? "Needs attention: an offer is waiting" : "Needs attention: nothing right now";
-    const hotOf = s => st.problems.find(p => p.slotKey === s.key && p.kind !== "late") || null;
-    const rows = st.slots.slice().sort((a, b) => (hotOf(a) ? 0 : 1) - (hotOf(b) ? 0 : 1) || (a.startMs == null ? -1 : a.startMs) - (b.startMs == null ? -1 : b.startMs) || st.slots.indexOf(a) - st.slots.indexOf(b));
-    const many = rows.length > 8, attn = rows.filter(s => hotOf(s) || st.late.some(l => !l.resolved && l.slotKey === s.key));
-    const shown = many && VIEW.filter === "attn" ? attn : rows;
-    const open = st.problems.find(p => p.kind === "out");
-    const link = open ? `<a class="link" href="${esc(truckHref(g, day, open.slotKey, hasCover(st, open.slotKey) ? "backup" : "cover"))}">Find cover</a>` : `<a class="link" href="#/inbox">View texts</a>`;
-    const seg = many ? `<div class="seg mseg" role="radiogroup" aria-label="Show"><button type="button" role="radio" aria-checked="${VIEW.filter === "attn"}" data-m="m-filter" data-v="attn">${esc("Needs attention (" + attn.length + ")")}</button><button type="button" role="radio" aria-checked="${VIEW.filter !== "attn"}" data-m="m-filter" data-v="all">${esc("All (" + rows.length + ")")}</button></div>` : "";
-    const list = shown.length ? `<div class="mlist" style="margin-top:${many ? 12 : 10.31}px">${shown.map(s => boardRow(g, day, s, hotOf(s))).join("")}</div>`
-      : `<div class="card pad empty-card" style="margin-top:12px"><p>${esc(rows.length ? "Nothing needs attention. Every truck is on track." : "No trucks are planned for this day.")}</p></div>`;
-    const body = strip(c.covered + " / " + c.slots, String(c.checkedIn), String(c.backupsFree)) + `<div class="mgap">${alertCard(boardAlert(g, day, st))}</div>
-${SW.ui.sec("Store check-ins", link, "margin-top:16.69px")}${seg}${list}
-<p class="helper mfree">${esc(freeLine(st))}</p>`;
-    return frame(g, { top, body, action: actionHtml(boardAction(g, day, st)) });
-  }
 
-  /* ---------- Screen 02 (and the states 06 and 65 below): one truck ---------- */
-  function statusLine(s) {
-    const who = s.driverId || s.was;
-    if (!who) return { t: "Nobody is planned for this truck", tone: "" };
-    if (!s.driverId) { const e = causeOf(s); return { t: s.reason === "away" ? "Away today" : s.reason === "removed" ? "Taken off at " + at(s.outAt) : e && e.kind === "call" ? "Called out at " + at(s.outAt) : "Replied OUT at " + at(s.outAt), tone: "red" }; }
-    const byPhone = o => s.calls.some(c => c.outcome === o && c.driverId === s.driverId && c.at === (o === "in" ? s.inAt : s.readyAt));
-    if (s.state === "in") return { t: (byPhone("in") ? "Checked in by phone at " : "Checked in at ") + at(s.inAt), tone: "green" };
-    if (s.state === "backup") return { t: s.accepted && !s.accepted.manual ? "Accepted at " + at(s.accepted.at) : "Put on the truck at " + at((s.accepted || {}).at || s.since), tone: "violet" };
-    if (s.state === "ready") return { t: (byPhone("ready") ? "Coming, by phone at " : "Ready since ") + at(s.readyAt), tone: "blue" };
-    if (s.state === "confirmed") return { t: "Confirmed at " + at(s.confirmAt), tone: "" };
-    if (s.state === "notext") return { t: (s.noTexts === "opted out" ? "Opted out of texts" : s.noTexts === "no mobile number" ? "No mobile number in the tracker" : "Not signed up for texts"), tone: "" };
-    return { t: "Hasn’t confirmed yet", tone: "" };
-  }
-  /* what happened to a truck, in words, oldest first (CORE.md: What happened). o.late: the late-reply review's shorter history */
-  function historyRows(g, day, st, s, o) {
-    o = o || {};
-    const evs = s.events.slice();
-    st.late.filter(l => l.slotKey === s.key).forEach(l => { if (!evs.some(e => e.id === l.id)) { const e = st.events.find(x => x.id === l.id); if (e) evs.push(e); } });
-    const texts = new Set(evs.filter(e => e.kind === "text").map(e => e.id));
-    st.events.forEach(e => { if (e.kind === "status" && texts.has(e.ref) && e.status === "failed") evs.push(e); });
-    evs.sort(SW.eventOrder);
-    const hasYes = evs.some(e => e.kind === "reply" && String(e.word).toUpperCase() === "YES" && e.step === "confirm");
-    const rows = [], add = (e, k, icon, tint, t1, t2, x) => rows.push(Object.assign({ at: e.at, id: e.id, k, icon, tint, t1, t2 }, x || {}));
-    const startShort = SW.mins(s.start) == null ? "" : SW.clockShort(SW.mins(s.start)) + " ";
-    evs.forEach(e => {
-      const f = firstOf(e.driverId), w = String(e.word || "").toUpperCase();
-      if (e.kind === "text") {
-        if (e.step === "confirm") { if (!hasYes) add(e, "confirm", "calendar", "blue", "Confirmation sent", "No reply to it."); return; }
-        if (e.step === "ready") return add(e, "ready", "message", "blue", "Readiness text sent", "“Can you make your " + startShort + "start?”");
-        if (e.step === "remind") return add(e, "remind", "refresh", "amber", "Reminder sent", "No reply from " + f + " yet.");
-        if (e.step === "arrive") return add(e, "arrive", "pin", "blue", "Check-in text sent", "Text IN at the store.");
-        if (e.step === "accepted") return add(e, "details", "message", "green", "Truck details sent to " + f, "Text IN when you arrive.");
-        if (e.step === "manual") return add(e, "manual", "message", "blue", "Text sent to " + f, "“" + T(e.body) + "”");
-        return;
-      }
-      if (e.kind === "status") return add(e, "failed", "x", "red", "Delivery failed", e.why || "No confirmation from carrier.");
-      if (e.kind === "reply") {
-        if (w === "YES" && e.step === "confirm") return add(e, "yes", "check", "green", SW.dayAt(e.at, Z.tz) < day ? "Confirmed last night" : "Confirmed", f + " replied YES.");
-        if (w === "OUT") return o.late ? add(e, "out", "x", "red", f + " reported OUT", "The position reopened.") : add(e, "out", "x", "red", f + " replied OUT", "The route reopened immediately.");
-        if (w === "READY") return add(e, "readyR", "check", "blue", f + " replied READY", "Arrival is still pending.");
-        if (w === "IN" || w === "PICTURE") return add(e, "in", "okc", "green", f + " checked in", w === "PICTURE" ? "Sent the mileage picture." : "Texted IN at the store.");
-        const late = st.late.find(l => l.id === e.id);
-        if (late) return add(e, "late", "message", "amber", f + " replied again", "“" + T(e.body) + "”", o.late ? {} : { href: "#/morning/late/" + encodeURIComponent(e.id) + dq(g, day) });
-        if (w === "OTHER") return add(e, "other", "message", "violet", f + " replied", "“" + T(e.body) + "”");
-        return;
-      }
-      if (e.kind === "offer") return add(e, "offer", "send", "violet", "Offer sent to " + f, (e.auto ? "Automatic · " : "") + "Reply by " + at(e.until) + ".");
-      if (e.kind === "accept") return add(e, "accept", o.late ? "okc" : "okc", "green", f + " accepted", truckWord(s) + " assigned to " + f + ".");
-      if (e.kind === "decline") return add(e, "decline", "x", "red", f + " said NO", "The offer closed.");
-      if (e.kind === "expire") return add(e, "expire", "clock", "amber", f + "’s offer ran out", "No reply in " + pl((g.backups || {}).reply || 5, "minute") + ".");
-      if (e.kind === "assign") return add(e, "assign", "people", "green", f + " put on the truck", "By dispatch, after a call.");
-      if (e.kind === "remove") return add(e, "remove", "x", "red", f + " taken off the truck", e.note || "By dispatch.");
-      if (e.kind === "call") { const out = (e.data || {}).outcome; return add(e, out === "out" ? "callout" : "call", "phone", out === "ready" || out === "in" ? "green" : out === "out" ? "red" : "amber", "Called " + f, out === "ready" ? "Coming in." : out === "in" ? "At the store: checked in by phone." : out === "out" ? "Can’t make it." : "No answer."); }
-      if (e.kind === "escalate") return add(e, "escalate", "bell", e.status === "failed" ? "red" : "amber", e.status === "failed" ? "Owner alert didn’t go through" : "Owner alerted", e.note || "");
-      if (e.kind === "resolve") return add(e, "resolve", "shield", "blue", "Late reply answered", e.note || "");
-    });
-    if (o.late) return rows.filter(r => ["out", "callout", "remove", "accept", "assign", "late", "resolve"].indexOf(r.k) >= 0);
-    /* how things stand now, at the current time */
-    if (s.state === "out") {
-      const c = SW.candidatesFor(st, s.key), ready = c.ok.filter(x => x.readyAt), n = c.ok.length + c.phone.length;
-      const t2 = [ready.length ? and(ready.map(x => firstOf(x.driverId))) + " said READY" : "", c.phone.length ? and(c.phone.map(x => firstOf(x.driverId))) + (c.phone.length === 1 ? " isn’t" : " aren’t") + " on texts: call to offer" : ""].filter(Boolean).join(". ");
-      rows.push(n ? { at: st.now, icon: "people", tint: "blue", t1: Num(n) + (n === 1 ? " backup is eligible" : " backups are eligible"), t2: t2 ? t2 + "." : "Nobody has been offered it yet.", href: truckHref(g, day, s.key, "backup") }
-        : { at: st.now, icon: "people", tint: "red", t1: "No backup is free", t2: "See why, and the other options.", href: truckHref(g, day, s.key, "cover") });
+  /* ---------- Needs you: one person a row (pictures 01, 03, 05, 08) ---------- */
+  function callBtn(id, main) { const tel = telOf(id); return tel ? { label: main ? "Call " + firstOf(id) : "Call", icon: "phone", href: tel, aria: "Call " + firstOf(id), main: !!main, under: main ? true : undefined } : null; }
+  function needsOf(w, day, routes) {
+    const rows = [], t = ms => tm(ms), today = day === todayOf();
+    const add = o => { rows.push(o); return o; };
+    const onRoute = routes.filter(r => r.driverId && r.dd);
+    /* a possible accident goes on top (picture 05) */
+    onRoute.filter(r => r.dd.accident).forEach(r => { const dd = r.dd, rep = replyAfter(dd.log, +dd.accident.at);
+      add({ kind: "accident", tone: "red", id: dd.driverId, first: dd.name, problem: "May have had an accident", name: dd.name, facts: "Texted “" + clip(dd.accident.text, 60) + "” · " + t(dd.accident.at),
+        extra: rep ? `<div class="am-said"><p class="am-sl">The app replied</p><p class="am-st">${esc(rep)}</p></div>` : "", button: callBtn(dd.driverId, true) }); });
+    /* routes with no driver and no offer waiting: one row, one button (the owner's rule) */
+    const open = routes.filter(r => r.look.k === "noDriver" && !r.pending);
+    if (open.length) {
+      const causes = open.map(causeOf), same = causes.every(c => c.words === causes[0].words && c.who), n = open.length;
+      const facts = n === 1 ? (causes[0].who ? firstOf(causes[0].who) + " " + causes[0].words : "No driver planned") : same ? (n === 2 ? "Both " : "All " + n + " ") + causes[0].words : causes.map(c => (c.who ? firstOf(c.who) + " " : "") + c.words).join(" · ");
+      const names = open.map(r => r.name), shown = names.length > 3 ? names.slice(0, 3).join(" · ") + " · " + (names.length - 3) + " more" : names.join(" · ");
+      add({ kind: "noDriver", tone: "red", n, problem: "No driver · " + pl(n, "route"), name: shown, facts, keys: open.map(r => r.key),
+        button: today && may() ? { label: n === 1 ? "Find a driver for " + open[0].name : "Find replacements for " + n + " routes", data: { am: "find", keys: open.map(r => r.key).join(",") }, under: true } : null });
     }
+    /* Won't run today, the contractor not told yet: it stays red until they're told (picture 07) */
+    routes.filter(r => r.noRun && !(r.noRun.told && r.noRun.told.at)).forEach(r => add({ kind: "tell", tone: "red", problem: "Tell the contractor", name: r.name + " won’t run", facts: r.storeName + " · " + noRunWhy(r),
+      button: today && may() ? { label: "Text the contractor", data: { am: "tell", key: r.key }, under: true } : null }));
+    /* taken back after the contractor was told: tell them it runs after all */
+    SW.groupsOf(w).forEach(g => SW.tellItems(w, g).filter(x => x.kind === "back" && x.days.indexOf(day) >= 0).forEach(x => {
+      const r = routes.find(y => y.gid === g.id && y.slotKey === x.key); if (!r) return;
+      add({ kind: "tellBack", tone: "red", problem: "Tell the contractor it runs", name: r.name, facts: r.storeName + " · you took back Won’t run", button: today && may() ? { label: "Text the contractor", data: { am: "tellback", key: r.key }, under: true } : null });
+    }));
+    onRoute.filter(r => r.dd.state === "failed").forEach(r => { const dd = r.dd, nx = nextOf(dd);
+      add({ kind: "failed", tone: "red", id: dd.driverId, first: dd.name, problem: "Text didn’t go through", name: dd.name, next: nx, facts: (KIND[dd.failed.kind] || "Text") + " failed · " + t(dd.failed.at), button: callBtn(dd.driverId) }); });
+    routes.filter(r => r.comingBack).forEach(r => { const id = r.comingBack.driverId, cover = firstOf(r.driverId);
+      add({ kind: "comingBack", tone: "amber", id, first: firstOf(id), problem: "Coming after all", name: firstOf(id), facts: "WORKING at " + t(r.comingBack.at) + " · " + cover + " has " + r.name, button: today && may() ? { label: "Keep " + cover, data: { am: "keep", id } } : callBtn(id) }); });
+    const sids = new Set(routes.map(r => r.sid)), pick = storePick();
+    SW.offersList(w).filter(x => x.day === day && (x.state === "new" || x.state === "sent") && (!pick || sids.has(x.storeId))).forEach(x => {
+      const dd = SW.driverDay(w, x.driverId, day), nx = nextOf(dd);
+      add({ kind: "waiting", tone: "amber", id: x.driverId, first: firstOf(x.driverId), problem: "Waiting for an answer", name: firstOf(x.driverId), next: nx, facts: x.routeName + " · " + (x.storeName || storeName(x.storeId)), button: callBtn(x.driverId) });
+    });
+    onRoute.filter(r => r.dd.state === "noWord").forEach(r => { const dd = r.dd;
+      add({ kind: "noWord", tone: "amber", id: dd.driverId, first: dd.name, problem: "No word yet", name: dd.name, next: nextOf(dd), facts: dd.noCheckinAt ? "Alert sent to you " + t(dd.noCheckinAt) : dd.line, button: callBtn(dd.driverId) }); });
+    onRoute.filter(r => r.dd.state === "late").forEach(r => { const dd = r.dd;
+      add({ kind: "late", tone: "amber", id: dd.driverId, first: dd.name, problem: "Running late", name: dd.name, next: nextOf(dd), facts: "“" + clip(dd.lateText, 40) + "” · " + t(dd.lateAt), button: callBtn(dd.driverId) }); });
+    onRoute.filter(r => r.dd.needFuel && !r.dd.fuel.some(f => +f.at >= +r.dd.needFuel.at)).forEach(r => { const dd = r.dd, nf = dd.needFuel, seen = +nf.seenAt;
+      const facts = [+nf.amount > 0 && money() ? "About $" + Math.round(+nf.amount) : "", t(nf.at), dd.truckUnit ? "truck " + dd.truckUnit : "", seen ? "seen " + t(seen) : ""].filter(Boolean).join(" · ");
+      add({ kind: "needFuel", tone: "grey", id: dd.driverId, first: dd.name, problem: "Needs fuel", name: dd.name, next: seen ? null : nextOf(dd), facts,
+        button: seen || !may() ? callBtn(dd.driverId) : { label: "Seen", data: { am: "seen", id: dd.driverId }, aria: "Seen: " + dd.name + " needs fuel" } }); });
+    routes.filter(r => r.noRun && r.noRun.told && r.noRun.told.at).forEach(r => add({ kind: "wontRun", tone: "grey", problem: "Won’t run", name: r.name, facts: "Contractor told " + t(r.noRun.told.at),
+      button: today && may() && !SW.inPractice() ? { label: "Undo", icon: "undo", data: { am: "undo", key: r.key }, aria: "Undo: " + r.name + " runs after all" } : null }));
+    /* one main button on the page: the top row's, when it's the one to act on first */
+    if (rows[0] && rows[0].button && ["accident", "noDriver", "tell", "tellBack"].indexOf(rows[0].kind) >= 0) rows[0].button.main = true;
     return rows;
   }
-  function upNext(g, day, st, s) {
-    const id = s.driverId; if (!id || s.state === "in") return null;
-    const x = SW.nextTexts(W(), g, day, st.now).find(t => t.slotKey === s.key && t.driverId === id);
-    return x ? { at: x.at, icon: "clock", tint: "gray", t1: "Up next: " + ((SW.STEP[x.step] || {}).name || "a text"), t2: "Goes out automatically if still needed.", muted: true } : null;
+  /* the app's own answer to a text (the helper logs it right after) */
+  function replyAfter(log, at) { const e = (log || []).find(x => x.dir === "out" && x.kind === "reply" && +x.at >= at && +x.at - at < 180000 && T(x.body)); return e ? T(e.body) : ""; }
+  const NEED_CHIP = { accident: ["red", "accident"], noDriver: ["red", "no driver"], tell: ["red", "to tell the contractor"], tellBack: ["red", "to tell the contractor"], failed: ["red", "text failed"],
+    comingBack: ["amber", "coming after all"], waiting: ["amber", "waiting"], noWord: ["amber", "no word"], late: ["amber", "running late"], needFuel: ["grey", "needs fuel"], wontRun: ["grey", "won’t run"] };
+  function needRowHtml(x) {
+    const html = SW.needRow({ tone: x.tone, problem: x.problem, name: x.name, next: x.next ? x.next.words : "", facts: x.facts, button: x.button, id: x.id || x.kind, search: [x.problem, x.name].join(" ") });
+    /* the person's name opens their morning (the row reads first; the button acts) */
+    const linked = x.id ? html.replace(`<span class="k-nname">${esc(x.name)}</span>`, () => `<a class="k-nname am-nlink" href="${esc(A.driverHref(x.id, dayOf()))}">${esc(x.name)}</a>`) : html;
+    return x.extra ? linked.replace(/(<p class="k-nf">[\s\S]*?<\/p>)/, m => m + x.extra) : linked;
   }
-  function timeline(rows, cls) {
-    let shown = rows, hidden = 0;
-    if (rows.length > 7 && !VIEW.all) { shown = rows.slice(-6); hidden = rows.length - 6; }
-    return `<div class="card tl ${cls}">${hidden ? `<button class="tlmore" type="button" data-m="m-earlier">${esc("Show earlier events (" + hidden + ")")}</button>` : ""}${shown.map(x => SW.tlRow({ time: tl(x.at), icon: x.icon, tint: x.tint, t1: x.t1, t2: x.t2, href: x.href || "", act: x.act || "", muted: x.muted })).join("")}</div>`;
-  }
-  const historyFailed = () => `<div class="card pad mfail" role="alert"><p class="m1">History couldn’t load</p><p>The truck and driver above are from the plan. What happened is unknown until it loads.</p><button class="btn second h48" type="button" data-act="retry">Retry</button></div>`;
-  function pageTruck(g, key, sub) {
-    const w = W(), day = dayFor(g); Z.tz = g.tz; Z.day = day;
-    if (!w.dayready && !w.dayfail) return frame(g, { top: { title: "Morning", sub: dayText(day) + " / " + g.name, back: boardPath(g, day) }, body: loadingBody("Loading the truck") });
-    const st = viewOf(w, g, day), s = st.slots.find(x => x.key === key);
-    if (!s) return frame(g, { top: { title: "Morning", sub: dayText(day) + " / " + g.name, back: boardPath(g, day) },
-      body: `<div class="empty">${I("truck", "big")}<h2>${esc("This truck isn’t on " + dayText(day) + "’s plan")}</h2><p>Its store may be closed that day, or the plan changed on another phone.</p><a class="btn second h48" href="${esc(boardHref(g, day))}">Back to Morning</a></div>` });
-    if (!w.dayfail) {
-      if (sub === "backup") return pageBackup(g, day, st, s);
-      if (sub === "cover") return pageCover(g, day, st, s);
-      if (s.state === "offer") return pageOffer(g, day, st, s);
-      if (s.state === "noreply") return pageNoReply(g, day, st, s);
-      if (s.state === "delivery") return pageDelivery(g, day, st, s);
-    }
-    const who = s.driverId || s.was, line = w.dayfail ? { t: "Unknown until the updates load", tone: "" } : statusLine(s), look = w.dayfail ? ["gray", "Unknown"] : SW.SLOT_LOOK[s.state];
-    const what = [SW.truckWhat(s.truck || {}), SW.mins(s.start) == null ? "No start time" : "Start " + SW.clock(s.start)].filter(Boolean).join(" · ");
-    const thread = who ? "#/inbox/" + encodeURIComponent(who) : "";
-    const card = `<div class="card mtruck">
-  <div class="mth"><span class="mti">${I("truck")}</span><span class="mtx"><span class="m1">${esc(unit(s) ? "Truck " + unit(s) : "No truck set")}</span><span class="m2">${esc(what)}</span></span>${pill(look[0], look[1])}</div>
-  <div class="mtp">${who ? avatar(who, 40) : `<span class="av a40 none" aria-hidden="true">?</span>`}<span class="mtx"><span class="m1">${esc(who ? nameOf(who) : "No driver")}</span><span class="m2${line.tone ? " " + line.tone : ""}">${esc(line.t)}</span></span>${who ? `<a class="mchat" href="${esc(thread)}" tabindex="-1" aria-hidden="true">${I("message")}</a>` : ""}</div>
-</div>`;
-    let hist;
-    if (w.dayfail) hist = historyFailed();
-    else {
-      const rows = historyRows(g, day, st, s), nx = st.texting ? upNext(g, day, st, s) : null; if (nx) rows.push(nx);
-      hist = rows.length ? timeline(rows, "t63") : `<div class="card pad empty-card mnone"><p class="m1">No updates yet</p><p>Texts, replies and check-ins for this truck show here as they happen.</p></div>`;
-    }
-    /* time left, and the rule that matters now */
-    let note = "";
-    if (!w.dayfail && s.startMs != null) {
-      const left = untilText(s.startMs, st.now), f = firstOf(s.driverId);
-      if (s.state === "out") note = SW.ui.notice("amber", "clock", left, "The position stays open until a driver accepts.");
-      else if (s.state === "in") note = SW.ui.notice("green", "check", s.inAt <= s.startMs ? "In " + pl(minsTo(s.startMs, s.inAt), "minute") + " before start" : "In " + pl(-minsTo(s.startMs, s.inAt), "minute") + " after start", "The arrival counts once.");
-      else if (!st.texting) note = SW.ui.notice("blue", "clock", left, "Readiness checks and check-ins come by text once texting is live.");
-      else if (!s.canText && s.driverId) note = s.state === "ready"
-        ? SW.ui.notice("blue", "phone", left, f + " said by phone at " + at(s.readyAt) + " they’re coming. " + f + " isn’t on texts: log the arrival with a call.")
-        : SW.ui.notice("amber", "phone", "Call to confirm", f + " " + noTextWords(s.noTexts) + ", so no texts go to " + f + ". Confirm by phone: " + left.toLowerCase() + ".");
-      else if (s.missed) note = SW.ui.notice("amber", "clock", left, f + " hasn’t texted IN. Call before changing anything.");
-      else if (s.state === "backup") note = SW.ui.notice("blue", "clock", left, f + " has the truck. The arrival counts when " + f + " texts IN.");
-      else note = SW.ui.notice("blue", "clock", left, s.state === "ready" ? "Ready isn’t arrived: the arrival counts when IN comes." : "The readiness check asks before start.");
-    }
-    let action = "";
-    const backBtn = `<button class="btn second h48" type="button" data-back="${esc(boardPath(g, day))}">Back</button>`;
-    if (!w.dayfail) {
-      if (st.texting && s.driverId && !s.canText && s.state !== "in") action = `<div class="btn-row">${backBtn}<button class="btn primary h48" type="button" data-m="m-call" data-key="${esc(s.key)}">${esc("Call " + firstOf(s.driverId))}</button></div>`;
-      else if (s.state === "out") action = `<div class="btn-row">${backBtn}${hasCover(st, s.key) ? `<a class="btn primary h48" href="${esc(truckHref(g, day, s.key, "backup"))}">Choose a backup</a>` : `<a class="btn primary h48" href="${esc(truckHref(g, day, s.key, "cover"))}">Review coverage</a>`}</div>`;
-      else if (s.missed && st.texting) action = `<div class="btn-row">${backBtn}<button class="btn primary h48" type="button" data-m="m-call" data-key="${esc(s.key)}">${esc("Call " + firstOf(s.driverId))}</button></div>`;
-      else if (s.state === "backup") action = `<div class="btn-row">${backBtn}<a class="btn primary h48" href="${esc(thread)}">${esc("Open " + firstOf(s.driverId) + "’s texts")}</a></div>`;
-    }
-    const body = `${card}
-${SW.ui.sec("What happened", thread && !w.dayfail ? `<a class="link" href="${esc(thread)}">View texts</a>` : "", "margin-top:23.29px")}
-<div style="margin-top:12.31px">${hist}</div>
-${note ? `<div class="mnote">${note}</div>` : ""}`;
-    return frame(g, { top: { title: storeOf(s), sub: dayText(day) + " / " + g.name, back: boardPath(g, day), tile: who ? { href: thread, icon: "message", label: "Texts with " + nameOf(who) } : null }, body, action });
+  function needsFold(rows) {
+    if (!rows.length) return "";
+    const chips = {}; rows.forEach(x => { const c = NEED_CHIP[x.kind]; if (!c) return; const k = c[0] + "|" + c[1]; chips[k] = (chips[k] || 0) + (x.kind === "noDriver" ? x.n : 1); });
+    const nexts = rows.filter(x => x.next && x.next.at).sort((a, b) => a.next.at - b.next.at), nx = nexts[0];
+    return SW.fold({ id: "morning:needs", title: "Needs you", count: rows.length, countTone: rows.some(x => x.tone === "red") ? "red" : "", countLabel: pl(rows.length, "thing") + " need you",
+      chips: Object.keys(chips).map(k => { const [tone, words] = k.split("|"); return { tone, text: chips[k] + " " + words }; }),
+      next: nx ? (nx.next.notText ? "Next: " : "Next automatic text: ") + nx.next.sum + ", " + tm(nx.next.at) : "",
+      body: rows.map(needRowHtml).join("") });
   }
 
-  /* ---------- Screen 06: no reply from the driver ---------- */
-  function pageNoReply(g, day, st, s) {
-    const id = s.driverId, f = firstOf(id), r = (st.v && st.v.ready) || {}, nr = Math.max(s.reminders.length, r.reminders | 0);
-    const rows = [];
-    if (s.readyText) rows.push({ at: s.readyText.at, icon: "message", tint: "blue", t1: s.readyText.status === "delivered" ? "Ready text delivered" : "Ready text sent", t2: "Waiting for READY or OUT." });
-    s.reminders.forEach((x, i) => rows.push({ at: x.at, icon: "refresh", tint: "amber", t1: (nr <= 1 ? "One reminder" : "Reminder " + (i + 1) + " of " + nr) + (x.status === "delivered" ? " delivered" : " sent"), t2: pl(i + 1 < nr ? r.wait | 0 : r.escalate | 0, "more minute") + " to reply." }));
-    rows.push({ at: s.closesAt, icon: "flag", tint: "red", t1: "Reply window closed", t2: "Dispatcher follow-up required." });
-    s.calls.filter(x => x.at >= s.closesAt).forEach(x => rows.push({ at: x.at, icon: "phone", tint: "amber", t1: "Called " + f, t2: x.outcome === "none" ? "No answer." : x.outcome === "ready" ? "Coming in." : "Can’t make it." }));
-    const c = SW.candidatesFor(st, s.key), next = c.ok[0] || c.phone[0], tid = SW.tplIdOn(g, day);
-    const body = `<div class="card mperson">${avatar(id, 46)}<span class="mtx"><span class="m1">${esc(nameOf(id))}</span><span class="m2">${esc(truckWord(s) + " · " + SW.clock(s.start))}</span></span>${pill("amber", "No reply")}</div>
-${SW.ui.sec("Readiness check", tid ? `<a class="link" href="#/more/templates/${esc(tid)}/replies">Edit rule</a>` : "", "margin-top:21.69px")}
-<div style="margin-top:12.31px">${timeline(rows, "t74")}</div>
-<button class="notice amber mcall" type="button" data-m="m-call" data-key="${esc(s.key)}">${I("phone")}<span class="nt"><span class="n1">${esc("Call before replacing " + f)}</span><span class="n2">A missed reply can be a phone issue. Keep the original assignment until you review it.</span></span></button>
-<p class="helper mnxt">${esc(next ? "Next eligible backup · " + nameOf(next.driverId) + (c.ok[0] ? "" : " (by phone)") : "No backup is free for " + storeOf(s))}</p>`;
-    return frame(g, { top: { title: "No reply", sub: dayText(day) + " / " + storeOf(s), back: boardPath(g, day), tile: { href: "#/inbox/" + encodeURIComponent(id), icon: "message", label: "Texts with " + nameOf(id) } },
-      body, action: `<div class="btn-row"><a class="btn second h48" href="#/inbox/${esc(encodeURIComponent(id))}">Open inbox</a><a class="btn primary h48" href="${esc(truckHref(g, day, s.key, next ? "backup" : "cover"))}">Review coverage</a></div>` });
-  }
-
-  /* ---------- Screen 65: a text that didn't go through ---------- */
-  function pageDelivery(g, day, st, s) {
-    const id = s.driverId, f = firstOf(id), r = (st.v && st.v.ready) || {};
-    const texts = s.events.filter(e => e.kind === "text" && (e.step === "ready" || e.step === "remind"));
-    const rows = [];
-    texts.forEach((e, i) => {
-      rows.push({ at: e.at, icon: "send", tint: "blue", t1: e.step === "remind" ? "Reminder " + (e.status === "queued" ? "queued" : "sent") : i ? "Readiness text sent again" : "Readiness text " + (e.status === "queued" ? "queued" : "sent"), t2: e.auto ? "Scheduled " + pl(r.before | 0, "minute") + " before start." : "Sent by dispatch." });
-      st.events.filter(x => x.kind === "status" && x.ref === e.id && x.status === "failed").forEach(x => rows.push({ at: x.at, icon: "x", tint: "red", t1: "Delivery failed", t2: x.why || "No confirmation from carrier." }));
+  /* ---------- Coming up: the next 7 days' routes with no driver, and Won't run still to tell (pictures 01, 04) ---------- */
+  function comingRuns(w, from, to, pick) {
+    const runs = {}, out = [];
+    SW.groupsOf(w).forEach(g => {
+      const reg = SW.regulars(w, g);
+      for (let d = from; d <= to; d = SW.addDays(d, 1)) {
+        if (!SW.runsOn(w, g, d)) continue;
+        const p = SW.planFor(w, g, d);
+        p.slots.forEach(s => {
+          if (pick && s.sid !== pick) return;
+          const k = g.id + ":" + s.key;
+          if (s.driverId) { delete runs[k]; return; }
+          const was = s.awayWas || s.dayoffWas || reg[s.key] || "";
+          let r = runs[k];
+          if (!r) { r = runs[k] = { k, gid: g.id, key: s.key, sid: s.sid, was, why: s.awayWas ? "time off" : s.dayoffWas ? "day off" : "no driver planned", days: [] }; out.push(r); }
+          r.days.push(d);
+        });
+        p.noRun.forEach(s => { delete runs[g.id + ":" + s.key]; });
+      }
     });
-    s.calls.forEach(x => rows.push({ at: x.at, icon: "phone", tint: "amber", t1: "Called " + f, t2: x.outcome === "none" ? "No answer." : x.outcome === "ready" ? "Coming in." : "Can’t make it." }));
-    if (!s.calls.length) rows.push({ at: st.now, icon: "phone", tint: "amber", t1: "Call " + f + " directly", t2: "Verify the number before resending.", act: "m-call" });
-    rows.sort((a, b) => a.at - b.at);
-    const offered = s.offers.length > 0;
-    const what = s.reminders.length && s.reminders[s.reminders.length - 1].status === "failed" ? "Reminder failed" : "Readiness text failed";
-    const body = `<div class="mn10">${SW.ui.notice("red", "warn", what, f + " has no confirmed delivery. Keep this out of " + f + "’s no-reply count.")}</div>
-<a class="card mperson sm" href="#/inbox/${esc(encodeURIComponent(id))}">${avatar(id, 36)}<span class="mtx"><span class="m1">${esc(nameOf(id))}</span><span class="m2">${esc(storeOf(s) + " · " + truckWord(s) + " · " + SW.clock(s.start))}</span></span>${I("right", "go")}</a>
-${SW.ui.sec("Message history", "", "margin-top:22.69px")}
-<div style="margin-top:15.31px">${timeline(rows, "t69")}</div>
-<p class="helper mbold">${esc(offered ? "A backup offer has gone out for " + storeOf(s) + "." : "No automatic replacement has been sent.")}</p>`;
-    return frame(g, { top: { title: "Delivery issue", sub: dayText(day) + " / " + storeOf(s), back: boardPath(g, day), tile: { act: "m-call", icon: "phone", label: "Call " + nameOf(id) } },
-      body, action: `<div class="btn-row"><a class="btn second h48" href="${esc(SW.TRACKER_URL)}#drivers" target="_blank" rel="noopener">View driver</a><button class="btn primary h48" type="button" data-m="m-call" data-key="${esc(s.key)}">Open follow-up</button></div>` });
+    return out;
   }
-
-  /* ---------- Screen 03: choose a backup ---------- */
-  const DRAFT = {};
-  const draftOf = (g, day, key) => DRAFT[g.id + "|" + day + "|" + key] || (DRAFT[g.id + "|" + day + "|" + key] = { pick: "", text: "" });
-  function whyNot(st, x) {
-    const s = x.slotKey ? st.slots.find(y => y.key === x.slotKey) : null;
-    return { covering: "Covering " + storeOf(s), offered: "Offer waiting for " + storeOf(s), offeredHere: "Has this truck’s offer", declined: "Declined the " + storeOf(s) + " offer",
-      expired: "Didn’t answer the " + storeOf(s) + " offer", out: "Not available today", released: "Released" + (x.at ? " at " + at(x.at) : ""), silent: "Hasn’t answered the standby check" }[x.why] || "Not available";
-  }
-  function pageBackup(g, day, st, s) {
-    const w = W(), c = SW.candidatesFor(st, s.key), key = "offer:" + s.key, d = draftOf(g, day, s.key);
-    const holder = s.driverId && (s.state === "noreply" || s.state === "delivery") ? s.driverId : "";
-    const sub = storeOf(s) + " / " + truckWord(s) + " · " + SW.clock(s.start);
-    const top = { title: "Choose a backup", sub, back: truckPath(g, day, s.key), tile: { href: "#/groups/" + g.id + "/backups", icon: "sliders", label: "Standby rules for " + g.name } };
-    if (!(s.state === "out" || holder)) {
-      const why = s.state === "offer" ? "An offer to " + firstOf(s.offer.to) + " is waiting for a reply." : s.driverId ? firstOf(s.driverId) + " has this truck now." : "This truck doesn’t need cover.";
-      return frame(g, { top, body: `<div style="margin-top:19px">${SW.ui.notice("gray", "check", "No backup needed right now", why)}</div>`, action: `<a class="btn second" href="${esc(truckHref(g, day, s.key))}">${esc("See " + storeOf(s))}</a>` });
-    }
-    const all = c.ok.map(x => Object.assign({ byPhone: false }, x)).concat(c.phone.map(x => Object.assign({ byPhone: true, readyAt: 0 }, x)));
-    if (!all.length) { setTimeout(() => SW.go(truckPath(g, day, s.key, "cover"), "replace"), 0); return frame(g, { top, body: loadingBody("Checking the backups") }); }
-    if (!all.some(x => x.driverId === d.pick)) { d.pick = all[0].driverId; d.text = ""; }
-    const pick = d.pick, picked = all.find(x => x.driverId === pick);
-    const cards = all.map((x, i) => {
-      const on = x.driverId === pick, us = drv(x.driverId), home = us && us.storeId ? (w.stores || []).find(y => y.id === us.storeId) : null;
-      const why = x.byPhone ? (x.why === "opted out" ? "Opted out of texts" : x.why === "no mobile number" ? "No mobile number" : "Not on texts") + " · call to offer"
-        : i === 0 ? (x.readyAt ? "Ready first · " + at(x.readyAt) : "First on standby") : (x.readyAt ? "Also eligible · Ready " + at(x.readyAt) : "Also eligible");
-      return `<button class="mcand${on ? " on" : ""}" type="button" role="radio" aria-checked="${on}" data-m="m-pick" data-key="${esc(s.key)}" data-id="${esc(x.driverId)}">
-  <span class="mch">${avatar(x.driverId, 42)}<span class="mtx"><span class="m1">${esc(nameOf(x.driverId))}</span><span class="m2${x.byPhone ? " warn" : i === 0 ? " blue" : ""}">${esc(why)}</span></span><span class="radio" aria-hidden="true"></span></span>
-  <span class="mcf">${I("nav")}<span class="mv">${esc(home ? "Usually at " + SW.storeShort(home, w.stores) : "No usual store")}</span><span class="pill gray">Arrival needs location</span></span></button>`;
-    }).join("");
-    const outs = c.out.filter(x => x.why !== "offeredHere");
-    const excl = outs.length ? SW.ui.sec("Not available", "", "margin-top:22px") + `<div class="card" style="margin-top:12px">${outs.map(x => lrowHtml({ lead: avatar(x.driverId, 36), t1: nameOf(x.driverId), t2: whyNot(st, x) })).join("")}</div>` : "";
-    const text = d.text || offerText(w, g, day, s, pick, st.now);
-    const others = all.filter(x => x.driverId !== pick).map(x => firstOf(x.driverId));
-    const prac = st.practice, isLive = live(), blocked = !isLive && !prac;
-    const helper = blocked ? "Texting isn’t live yet, so offers can’t be texted. Tap to call or practice." : !st.synced ? "Catching up with another phone’s change. Wait a moment." : others.length ? and(others) + (others.length === 1 ? " stays" : " stay") + " available for other stores." : "No other backup is free.";
-    const body = `${holder ? `<div style="margin-top:19px">${SW.ui.notice("amber", "alert", firstOf(holder) + " still has " + truckWord(s).toLowerCase(), "Offering it takes " + firstOf(holder) + " off the truck. Later replies from " + firstOf(holder) + " go to review.")}</div>` : ""}
-${SW.ui.sec(pl(all.length, "available driver"), `<span class="mlab">By READY time</span>`, "margin-top:" + (holder ? 22 : 19.69) + "px")}
-<div class="mcands" role="radiogroup" aria-label="${esc("Backups who can take " + storeOf(s))}">${cards}</div>
-${excl}
-${picked.byPhone ? SW.ui.sec("Offer by phone", "", "margin-top:" + (outs.length ? 22 : 18.69) + "px") + `<div class="card mprev"><span class="mfrom">${esc("No text to " + firstOf(pick))}</span><span class="mbody">${esc(firstOf(pick) + " " + noTextWords(picked.why) + ", so the offer can’t be texted. Call " + firstOf(pick) + ", then put " + firstOf(pick) + " on " + truckWord(s).toLowerCase() + ".")}</span></div>`
-  : SW.ui.sec("Offer preview", `<button class="link" type="button" data-m="m-edit" data-key="${esc(s.key)}">Edit text</button>`, "margin-top:" + (outs.length ? 22 : 18.69) + "px") + `
-<div class="card mprev"><span class="mfrom">${esc((SW.first(w.company) || "Your company") + " · To " + firstOf(pick))}</span><span class="mbody">${esc(text)}</span>${d.text ? `<span class="medited">Changed for this offer only</span>` : ""}</div>`}
-${errNote(key) ? `<div style="margin-top:14px">${errNote(key)}</div>` : ""}
-<p class="helper moth${blocked ? " warn" : ""}">${esc(helper)}</p>`;
-    return frame(g, { top, body, action: `<button class="btn primary${busy(key) ? " busy" : ""}" type="button" data-m="m-offer" data-key="${esc(s.key)}"${st.synced ? "" : " disabled"}${busy(key) ? ' aria-busy="true"' : ""}>${I(picked.byPhone ? "phone" : "send")}<span>${esc((picked.byPhone ? "Call and assign " : "Offer route to ") + firstOf(pick))}</span></button>` });
-  }
-
-  /* ---------- Screens 04 and 54: an offer waiting for a reply ---------- */
-  const ordinal = n => ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth"][n] || "Next";
-  function pageOffer(g, day, st, s) {
-    const of = s.offer, to = of.to, f = firstOf(to), prev = s.offers.filter(x => x.id !== of.id && x.status !== "open" && x.status !== "accepted");
-    const others = SW.candidatesFor(st, s.key).ok.filter(x => x.driverId !== to), reply = (g.backups || {}).reply || 5;
-    const thread = "#/inbox/" + encodeURIComponent(to);
-    if (prev.length) {
-      /* 54: an earlier offer ended without a YES; this is the next one */
-      const last = prev[prev.length - 1], lf = firstOf(last.to), txt = st.events.find(e => e.id === of.ref), nxt = others[0];
-      const notice = last.status === "declined" ? SW.ui.notice("amber", "clock", lf + " said NO", "The offer moved to " + f + " at " + at(of.at) + ". A later YES from " + lf + " goes to review.")
-        : SW.ui.notice("amber", "clock", lf + "’s offer expired", "A late YES from " + lf + " goes to dispatch for review. It cannot assign " + lf + " this truck.");
-      const left = s.startMs == null ? null : minsTo(s.startMs, st.now);
-      const body = `<div class="mn54">${notice}</div>
-${SW.ui.sec("Next eligible driver", "", "margin-top:21.69px")}
-<div class="card mc54"><div class="mnh">${avatar(to, 48)}<span class="mtx"><span class="m1">${esc(nameOf(to))}</span><span class="m2">${esc("Standby · " + g.name)}</span></span>${pill("green", "Eligible")}</div>
-  <div class="mn3"><span><b>${esc(SW.clockShort(SW.minsAt(of.until, Z.tz)))}</b>Reply by</span><span><b>${esc(SW.mins(s.start) == null ? "—" : SW.clockShort(SW.mins(s.start)))}</b>Start</span><span><b>${esc(left == null ? "—" : left > 0 ? left + " min" : "Now")}</b>To start</span></div></div>
-${SW.ui.sec("Offer to " + f, "", "margin-top:26.39px")}
-<div class="bubble out mbub">${esc(txt ? txt.body : "")}</div>
-<p class="bmeta${of.delivery === "failed" ? " bad" : ""}">${esc((txt && txt.auto ? "Auto" : "Sent by dispatch") + " · " + at(of.at) + (of.delivery === "failed" ? " · Not delivered" : ""))}</p>
-<p class="helper m54">${esc(nxt ? "No reply moves the offer to " + firstOf(nxt.driverId) + " at " + at(of.until) + "." : "No reply triggers an owner alert.")}</p>`;
-      return frame(g, { top: { title: ordinal(s.offers.indexOf(of) + 1) + " offer", sub: storeOf(s) + " / " + truckWord(s), back: boardPath(g, day), tile: { href: "#/groups/" + g.id + "/backups", icon: "clock", label: "Time to accept: " + pl(reply, "minute") } },
-        body, action: `<a class="btn primary" href="${esc(thread)}/phone">${I("phone")}<span>Preview the driver’s text</span></a>` });
-    }
-    /* 04: the first offer */
-    const total = Math.max(1, of.until - of.at), left = Math.max(0, of.until - st.now), nxt = others[0], alertAt = nxt ? of.until + reply * 60000 : of.until;
-    const deliv = { delivered: "Delivered", sent: "Sent", queued: "Waiting to send", failed: "Not delivered" }[of.delivery] || "Sent";
-    const rows = (nxt ? lrowHtml({ href: "#/groups/" + g.id + "/backups", cls: "r69", lead: avatar(nxt.driverId, 36), t1: "Offer to " + nameOf(nxt.driverId), t2: "At " + at(of.until) + (nxt.readyAt ? " · Ready since " + at(nxt.readyAt) : " · Next on standby") }) : "")
-      + lrowHtml({ href: "#/more/templates/" + (SW.tplIdOn(g, day) || "") + "/replies/offer", cls: "r69", lead: tileHtml("amber", "bell"), t1: "Alert dispatcher", t2: "At " + at(alertAt) + (nxt ? " if nobody accepts" : " if " + f + " doesn’t accept") });
-    const prac = st.practice;
-    const body = `<div class="card mwait"><div class="mring"><svg id="mring" viewBox="0 0 134 134" aria-hidden="true" data-until="${of.until}" data-from="${of.at}" data-g="${esc(g.id)}" data-day="${esc(day)}"><circle class="rt" cx="67" cy="67" r="60"/><circle class="rp" cx="67" cy="67" r="60" stroke-dasharray="${(left / total * 376.991).toFixed(3)} 376.992" transform="rotate(-90 67 67)"/></svg><span class="mcnt" id="mcount" aria-hidden="true">${mmss(left)}</span></div>
-  <span class="sr-only">${esc(pl(Math.ceil(left / 60000), "minute") + " left for " + f + " to reply, until " + at(of.until))}</span>
-  <h2 class="mw1">${esc("Waiting for " + nameOf(to))}</h2><p class="mw2">${esc("Offer sent at " + at(of.at) + " · " + deliv)}</p>${pill("amber", "Still uncovered")}</div>
-${SW.ui.sec("If " + f + " does not reply", "", "margin-top:25.69px")}
-<div class="card m2rows" style="margin-top:11.31px">${rows}</div>
-<p class="helper m04h">${esc(prac ? "Practice the two possible outcomes" : f + " is held for " + storeOf(s) + " until " + at(of.until) + ".")}</p>`;
-    const action = prac ? `<div class="btn-row"><button class="btn second h48" type="button" data-m="m-pno" data-key="${esc(s.key)}">No reply</button><button class="btn primary h48" type="button" data-m="m-pyes" data-key="${esc(s.key)}">${esc(f + " replies YES")}</button></div>`
-      : `<a class="btn second" href="${esc(boardHref(g, day))}">${I("sunrise")}<span>Return to Morning</span></a>`;
-    return frame(g, { top: { title: "Backup offer", sub: storeOf(s) + " / " + truckWord(s), back: boardPath(g, day), tile: { href: thread, icon: "message", label: "Texts with " + nameOf(to) } }, body, action });
-  }
-
-  /* ---------- Screen 07: no backup available ---------- */
-  function pageCover(g, day, st, s) {
-    const c = SW.candidatesFor(st, s.key), who = s.driverId || s.was;
-    if (c.ok.length + c.phone.length && !s.driverId) { setTimeout(() => SW.go(truckPath(g, day, s.key, "backup"), "replace"), 0); return frame(g, { top: { title: "No backup available", sub: storeOf(s), back: boardPath(g, day) }, body: loadingBody("Checking the backups") }); }
-    const lastCall = s.calls.filter(x => x.driverId === who).pop();
-    const whoLine = !who ? "" : lastCall ? (lastCall.outcome === "none" ? "No reply after call" : lastCall.outcome === "out" ? "Can’t make it" : "Coming in") : s.reason === "away" ? "Away today" : !s.driverId && s.reason === "out" ? "Replied OUT" : s.state === "delivery" ? "Texts aren’t delivered" : "No reply";
-    const title = s.driverId ? truckWord(s) + " isn’t confirmed" : truckWord(s) + " is open";
-    const backups = st.standby.map(b => {
-      const x = c.out.find(o => o.driverId === b.driverId) || { why: "" }, cov = x.why === "covering" ? st.slots.find(y => y.key === x.slotKey) : null, ph = c.phone.find(o => o.driverId === b.driverId);
-      if (ph) return lrowHtml({ href: truckHref(g, day, s.key, "backup"), cls: "r67", lead: avatar(b.driverId, 36), t1: nameOf(b.driverId), t2: "Not on texts · call to offer", state: "Call", stateTone: "blue" });
-      return cov ? lrowHtml({ href: truckHref(g, day, cov.key), cls: "r67", lead: avatar(b.driverId, 36), t1: nameOf(b.driverId), t2: "Covering " + storeOf(cov), state: "Assigned", stateTone: "violet" })
-        : lrowHtml({ cls: "r67", lead: avatar(b.driverId, 36), t1: nameOf(b.driverId), t2: whyNot(st, x), state: "Unavailable", stateTone: "red" });
-    }).join("") || `<div class="pad empty-card"><p>${esc("Nobody is on standby for " + g.name + " today.")}</p></div>`;
-    const e1 = s.escalations[s.escalations.length - 1], prac = st.practice;
-    const owner = e1 ? (e1.status === "failed" ? "The owner alert didn’t go through at " + at(e1.at) + "." : "The owner was alerted at " + at(e1.at) + ".") : live() || prac ? "The owner hasn’t been alerted yet." : "Texting isn’t live yet, so the app can’t alert the owner.";
-    const retry = e1 && e1.status === "failed" && (live() || prac) ? `<button class="textbtn" type="button" data-m="m-alert" data-key="${esc(s.key)}">Try the alert again</button>` : "";
-    const body = `<div class="card mopen"><div class="mth"><span class="mwarn">${I("warn")}</span><span class="mtx"><span class="m1">${esc(title)}</span><span class="m2">${esc(s.startMs == null ? "No start time" : untilText(s.startMs, st.now).replace("to start", "until start"))}</span></span></div>
-  ${who ? `<div class="mow"><span class="n">${esc(nameOf(who))}</span><span class="o">${esc(whoLine)}</span></div>` : ""}</div>
-${SW.ui.sec("Shared backups", "", "margin-top:25.09px")}
-<div class="card m2rows" style="margin-top:11.31px">${backups}</div>
-${SW.ui.sec("Escalation options", "", "margin-top:23.09px")}
-<div class="card m2rows" style="margin-top:11.31px">${lrowHtml({ act: "m-relief", key: s.key, cls: "r69", lead: tileHtml("blue", "phone"), t1: "Call the relief list", t2: "Only cleared drivers can be assigned." })}${lrowHtml({ act: "m-lead", key: s.key, cls: "r69", lead: tileHtml("amber", "flag"), t1: "Notify the store lead", t2: "Send an updated arrival estimate." })}</div>
-${errNote("alert:" + s.key) ? `<div style="margin-top:12px">${errNote("alert:" + s.key)}</div>` : ""}
-<p class="helper m07h">${esc(owner)}</p>${retry}`;
-    return frame(g, { top: { title: "No backup available", sub: "Escalation / " + storeOf(s) + " · " + SW.clock(s.start), back: truckPath(g, day, s.key), tile: who ? { act: "m-call", icon: "phone", label: "Call " + nameOf(who) } : null },
-      body, action: `<a class="btn second" href="${esc(boardHref(g, day))}">${I("sunrise")}<span>Return to Morning</span></a>` });
-  }
-
-  /* ---------- Screen 09: release standby (the owner sees the pay, only from the group's own standby pay) ---------- */
-  const payOf = (w, g) => { const p = (w.pay || {})[g.id]; return p && p.standby != null && p.standby !== "" && isFinite(Number(p.standby)) ? { amount: Number(p.standby), keep: p.keep !== false } : null; };
-  function pageRelease(g) {
-    const w = W(), day = dayFor(g); Z.tz = g.tz; Z.day = day;
-    const top = { title: "Release standby", sub: dayText(day) + " / " + g.name, back: boardPath(g, day), tile: { href: "#/groups/" + g.id + "/backups", icon: "people", label: g.name + "’s shared backups" } };
-    if (!ready()) return frame(g, { top, body: w.dayfail ? `<div style="margin-top:19px">${SW.ui.notice("red", "alert", "This morning’s updates couldn’t load", "A release waits until every check-in is known.", `<button class="textbtn left" type="button" data-act="retry">Retry</button>`)}</div>` : loadingBody("Loading") });
-    const st = SW.dayState(w, g, day), pay = payOf(w, g), key = "release:" + day, n = st.counts.slots, prac = st.practice, isLive = live();
-    const driving = st.standby.filter(b => b.state === "assigned"), waiting = st.standby.filter(b => b.state === "free" || b.state === "offered"), gone = st.standby.filter(b => b.state === "released");
-    const names = and(waiting.map(b => firstOf(b.driverId)));
-    const head = st.release.ready ? `<span class="mbig">${I("check")}</span><h2 class="mr1">${esc("All " + num(n) + (n === 1 ? " driver is in" : " drivers are in"))}</h2>`
-      : `<span class="mbig amber">${I("clock")}</span><h2 class="mr1">${esc(st.counts.checkedIn + " of " + n + " drivers are in")}</h2>`;
-    const lines = [waiting.length ? names + " can leave once released." : gone.length ? and(gone.map(b => firstOf(b.driverId))) + (gone.length === 1 ? " was" : " were") + " released." : "Nobody is waiting on standby."]
-      .concat(driving.map(b => firstOf(b.driverId) + " is still driving for " + storeOf(st.slots.find(x => x.key === b.slotKey)) + "."));
-    const rows = st.standby.map(b => {
-      const t2 = b.state === "assigned" ? "Activated · " + (pay && !pay.keep ? "Route pay instead" : "Route pay also applies") : b.state === "released" ? "Released at " + at(b.releasedAt) : b.state === "out" ? "Not available today" : "Standby only · " + (st.release.ready ? "Ready to release" : "Waiting for check-ins");
-      const amt = pay && !(b.state === "assigned" && !pay.keep) ? SW.moneyShort(pay.amount) : "";
-      return lrowHtml({ cls: "r71", lead: avatar(b.driverId, 36), t1: nameOf(b.driverId), t2, state: amt, stateTone: "amt" });
-    }).join("") || `<div class="pad empty-card"><p>${esc("Nobody is on standby for " + g.name + " today.")}</p></div>`;
-    /* the release text goes only to backups who are on texts; the others are told by phone */
-    const onTexts = waiting.filter(b => b.canText), offTexts = waiting.filter(b => !b.canText);
-    const first = onTexts[0], text = first ? SW.textFor(w, g, day, "released", null, first.driverId) : "";
-    /* the result, read from the records: released, and whether each release text went through */
-    let note = errNote(key);
-    if (!note && gone.length) {
-      const sent = st.events.filter(e => e.kind === "text" && e.step === "released" && gone.some(b => b.driverId === e.driverId));
-      const failed = gone.filter(b => { const mine = sent.filter(e => e.driverId === b.driverId); return mine.length && SW.deliveryOf(st.events, mine[mine.length - 1].id) === "failed"; });
-      const none = gone.filter(b => !sent.some(e => e.driverId === b.driverId)), who = and(gone.map(b => firstOf(b.driverId)));
-      note = failed.length ? SW.ui.notice("amber", "alert", "Release saved, text failed", "The text to " + and(failed.map(b => firstOf(b.driverId))) + " didn’t go through.", isLive || prac ? `<button class="textbtn left" type="button" data-m="m-retext">Send the text again</button>` : "")
-        : none.length ? SW.ui.notice("amber", "alert", "Release saved, no text" + (isLive || prac ? "" : " yet"), (isLive || prac ? and(none.map(b => firstOf(b.driverId))) + (none.length === 1 ? " isn’t" : " aren’t") + " on texts. " : "Texting isn’t live yet. ") + "Tell " + and(none.map(b => firstOf(b.driverId))) + " by phone.")
-        : SW.ui.notice("green", "check", who + (gone.length === 1 ? " is" : " are") + " released", prac ? "Practice: nothing was texted." : "The release text is on its way.");
-    }
-    const can = st.release.ready && waiting.length && st.synced;
-    const label = !waiting.length ? "Nobody to release" : "Release " + (waiting.length > 2 ? waiting.length + " backups" : names) + ((isLive || prac) && onTexts.length ? " and text" : "");
-    const reason = !waiting.length ? "" : !st.release.ready ? "Release opens once every truck is in." : !st.synced ? "Catching up with another phone’s change. Wait a moment."
-      : !isLive && !prac ? "Texting isn’t live yet: the release is saved and you tell them by phone."
-      : offTexts.length ? and(offTexts.map(b => firstOf(b.driverId))) + (offTexts.length === 1 ? " isn’t" : " aren’t") + " on texts: tell " + and(offTexts.map(b => firstOf(b.driverId))) + " by phone." : "";
-    const body = `<div class="card mrel">${head}${lines.map(l => `<p class="mr2">${esc(l)}</p>`).join("")}</div>
-${SW.ui.sec("Standby record", pay ? `<button class="link" type="button" data-m="m-pay">Pay preview</button>` : "", "margin-top:22.09px")}
-<div class="card m2rows" style="margin-top:11.31px">${rows}</div>
-${text ? SW.ui.sec("Release text", "", "margin-top:22.09px") + `<div class="card mtext" style="margin-top:12.31px">${esc(text)}</div>` : ""}
-${note ? `<div style="margin-top:14px">${note}</div>` : ""}${reason ? `<p class="helper mwhy">${esc(reason)}</p>` : ""}`;
-    const action = !waiting.length && gone.length ? `<a class="btn second" href="${esc(boardHref(g, day))}">${I("sunrise")}<span>Return to Morning</span></a>`
-      : `<button class="btn primary${busy(key) ? " busy" : ""}" type="button" data-m="m-release"${can ? "" : " disabled"}${busy(key) ? ' aria-busy="true"' : ""}>${I("send")}<span>${esc(label)}</span></button>`;
-    return frame(g, { top, body, action });
-  }
-
-  /* ---------- Screen 10: a late reply ----------
-     Three cases. The truck has a driver now: the reply can't take it (screen 10). Another backup's offer is waiting: nothing changes
-     until it ends. The truck is still open with nothing waiting: the dispatcher may give it to the person who replied, or leave it. */
-  function lateCase(st, x, s) {
-    if (s.driverId && s.driverId !== x.driverId) return "kept";
-    if (!s.driverId && s.offer && s.offer.to !== x.driverId) return "pending";
-    if (!s.driverId) return "open";
-    return "kept";
-  }
-  function replyText(x, s, kind) {
-    const f = firstOf(x.driverId);
-    if (kind === "kept") return "Thanks for checking back, " + f + ". " + firstOf(s.driverId) + " has taken " + storeOf(s) + " today. Please do not report to the store.";
-    if (kind === "pending") return "Thanks, " + f + ". Another driver has the offer for " + storeOf(s) + " right now. We’ll text you if it still needs a driver.";
-    return "";
-  }
-  function pageLate(g, id) {
-    const w = W(), day = dayFor(g); Z.tz = g.tz; Z.day = day;
-    const top0 = { title: "Late reply", sub: dayText(day) + " / " + g.name, back: boardPath(g, day) };
-    if (!ready()) return frame(g, { top: top0, body: w.dayfail ? `<div style="margin-top:19px">${historyFailed()}</div>` : loadingBody("Loading") });
-    const st = SW.dayState(w, g, day), x = st.late.find(l => l.id === id), s = x ? st.slots.find(y => y.key === x.slotKey) : null;
-    if (!x || !s) return frame(g, { top: top0, body: `<div class="empty">${I("message", "big")}<h2>This reply isn’t here</h2><p>It may belong to another day, or the morning changed.</p><a class="btn second h48" href="${esc(boardHref(g, day))}">Back to Morning</a></div>` });
-    const key = "late:" + id, f = firstOf(x.driverId), prac = st.practice, texting = live() || prac, kind = lateCase(st, x, s);
-    const notice = kind === "kept" ? SW.ui.notice("blue", "shield", truckWord(s) + " stays with " + firstOf(s.driverId), "A late reply cannot replace an accepted backup or create a second assignment.")
-      : kind === "pending" ? SW.ui.notice("amber", "clock", truckWord(s) + " is still open", firstOf(s.offer.to) + " has the offer until " + at(s.offer.until) + ". " + f + "’s reply can’t take the truck while it waits.")
-      : SW.ui.notice("amber", "alert", truckWord(s) + " is still open", f + " replied after " + (s.was === x.driverId ? "the truck reopened" : "the offer ran out") + ". The reply doesn’t take the truck by itself: give it to " + f + ", or leave it open.");
-    const rows = historyRows(g, day, st, s, { late: true });
-    let note = errNote(key);
-    if (x.resolved && !note) { const r = st.events.find(e => e.kind === "resolve" && e.ref === id); note = SW.ui.notice("green", "check", "Answered at " + at(r ? r.at : st.now), r && r.note ? r.note : s.driverId ? firstOf(s.driverId) + " keeps " + storeOf(s) + "." : "The truck is still open."); }
-    const text = kind === "open" ? SW.textFor(w, g, day, "accepted", s, x.driverId) : replyText(x, s, kind);
-    const reason = !texting && !x.resolved ? "Texting isn’t live yet: the decision is saved and you tell " + f + " by phone." : "";
-    const body = `<div class="mn10">${notice}</div>
-${SW.ui.sec("Assignment history", "", "margin-top:22.69px")}
-<div style="margin-top:11.31px">${timeline(rows, "t70")}</div>
-${x.resolved ? "" : SW.ui.sec((kind === "open" ? "If you give " + f + " the truck" : "Reply to " + f), "", "margin-top:27.29px") + `<div class="card mtext m10" style="margin-top:11.31px">${esc(text)}</div>`}
-${note ? `<div style="margin-top:14px">${note}</div>` : ""}${reason ? `<p class="helper mwhy">${esc(reason)}</p>` : ""}`;
-    const btn = (mode, cls, icon, label) => `<button class="btn ${cls}${busy(key) ? " busy" : ""}" type="button" data-m="m-resolve" data-mode="${mode}" data-id="${esc(id)}"${st.synced ? "" : " disabled"}${busy(key) ? ' aria-busy="true"' : ""}>${icon ? I(icon) : ""}<span>${esc(label)}</span></button>`;
-    const action = x.resolved && !errOf(key) ? `<a class="btn second" href="${esc(boardHref(g, day))}">${I("sunrise")}<span>Return to Morning</span></a>`
-      : kind === "kept" ? btn("keep", "primary", "send", texting ? "Send reply and keep " + firstOf(s.driverId) : "Keep " + firstOf(s.driverId) + " on the truck")
-      : kind === "pending" ? btn("reply", "primary", "send", texting ? "Send reply" : "Mark as answered")
-      : `<div class="btn-row">${btn("leave", "second h48", "", "Not now")}${btn("give", "primary h48", "", "Give " + truckWord(s).toLowerCase() + " to " + f)}</div>`;
-    return frame(g, { top: { title: "Late reply", sub: storeOf(s) + " / " + truckWord(s), back: boardPath(g, day), tile: { href: "#/inbox/" + encodeURIComponent(x.driverId) + "?at=" + encodeURIComponent(id), icon: "message", label: "Texts with " + nameOf(x.driverId) } }, body, action });
-  }
-
-  /* ---------- a practice morning from an address (screen 32's Run practice morning can open it) ---------- */
-  let startedFor = "";
-  function pageStartPractice(g) {
-    const w = W(), qy = query(), gg = SW.groupById(w, qy.get("g")) || g;
-    const day = /^\d{4}-\d{2}-\d{2}$/.test(qy.get("day") || "") ? qy.get("day") : todayOf(gg), scen = SCEN.some(x => x[0] === qy.get("scen")) ? qy.get("scen") : "out";
-    if (ready() && startedFor !== location.hash) {
-      startedFor = location.hash;
-      setTimeout(() => { if (gg.id !== (SW.currentGroup() || {}).id) SW.setGroup(gg.id); simStart(gg, day, scen); SW.go("morning", "replace"); SW.say("Practice started"); }, 0);
-    }
-    return frame(gg, { top: { title: "Morning", sub: "Starting practice", back: "morning" }, body: loadingBody("Starting practice") });
-  }
-
-  /* ---------- sheets ---------- */
-  const closeBtn = first => `<button class="btn second h48" type="button" data-sheet="close"${first ? " data-first" : ""} style="flex:1 1 auto">Close</button>`;
-  const sheetRows = list => `<div class="card">${list.join("")}</div>`;
-  function bellSheet(g) {
-    const w = W(), day = dayFor(g);
-    if (!ready()) { SW.sheet.open({ title: "Needs attention", desc: w.dayfail ? "This morning’s updates didn’t load, so the problems can’t be listed. Retry from the board." : "Loading this morning’s updates.", actions: closeBtn(true) }); return; }
-    const st = viewOf(w, g, day);
-    const rows = st.problems.map(p => { const x = problemWords(g, day, st, p); return `<a class="lrow l64" href="${esc(x.href)}" data-sheet="close">${tileHtml(x.tone, x.icon)}<span class="txt"><span class="t1" style="display:block">${esc(x.t1)}</span><span class="t2" style="display:block">${esc(x.t2)}</span></span>${I("right", "go")}</a>`; })
-      .concat(st.texting ? st.slots.filter(x => x.state === "notext").map(x => `<a class="lrow l64" href="${esc(truckHref(g, day, x.key))}" data-sheet="close">${tileHtml("gray", "phone")}<span class="txt"><span class="t1" style="display:block">${esc("Call to confirm " + firstOf(x.driverId))}</span><span class="t2" style="display:block">${esc(storeOf(x) + " · " + SW.clock(x.start) + " · not on texts")}</span></span>${I("right", "go")}</a>`) : [])
-      .concat(st.others.map(o => `<a class="lrow l64" href="#/inbox/${esc(encodeURIComponent(o.driverId))}?at=${esc(encodeURIComponent(o.id))}" data-sheet="close">${tileHtml("violet", "message")}<span class="txt"><span class="t1" style="display:block">${esc(firstOf(o.driverId) + " needs an answer")}</span><span class="t2" style="display:block">${esc("“" + T(o.body).slice(0, 60) + "” · " + at(o.at))}</span></span>${I("right", "go")}</a>`));
-    SW.sheet.open({ title: "Needs attention", desc: g.name + " · " + dayText(day),
-      body: rows.length ? sheetRows(rows) : `<p class="fnote mshp">Nothing needs you right now. Problems show here as they happen.</p>`, actions: closeBtn(!rows.length) });
-  }
-  const P = { scen: "out", day: "" };
-  function practiceSheet(g) {
-    const w = W();
-    if (SIM.on) {
-      const gg = SW.groupById(w, SIM.gid) || g, name = (SCEN.find(x => x[0] === SIM.scen) || SCEN[0])[1](SIM.cast || { backups: [] });
-      SW.sheet.open({ title: "Practice morning", desc: name + " · " + gg.name + " · " + dayText(SIM.day),
-        body: `<p class="fnote mshp">${esc(pl(SW.practice.events.length, "simulated event") + " so far. No texts were sent and nothing was saved. The real morning is unchanged.")}</p>`,
-        actions: `<button class="btn second h48" type="button" data-sheet-act="restart">Restart</button><button class="btn primary h48" type="button" data-sheet-act="end" data-first>End practice</button>`,
-        onAct: act => {
-          if (act === "end") { SW.sheet.close(); simStop(); SW.say("Practice ended. The real morning is back."); }
-          if (act === "restart") { const sc = SIM.scen, dy = SIM.day; SW.sheet.close(); simStart(gg, dy, sc); SW.say("Practice restarted"); }
-        } });
-      return;
-    }
-    const today = todayOf(g), days = [];
-    for (let i = 0; i < 8; i++) { const d = SW.addDays(today, i), id = SW.tplIdOn(g, d); if (id && SW.tplById(w, id)) days.push(d); }
-    if (!days.length) { SW.sheet.open({ title: "Practice a morning", desc: g.name + " has no template on the days ahead, so there are no texts to practice.", actions: closeBtn(true) }); return; }
-    if (days.indexOf(P.day) < 0) P.day = days.indexOf(dayFor(g)) >= 0 ? dayFor(g) : days[0];
-    const draw = () => { const cast = castFor(W(), g, P.day);
-      return `<label class="fld"><span class="fl">Day</span>${SW.ui.select("mpday", 'data-mp="day"', "Practice day", (P.day === today ? "Today · " : "") + dayText(P.day), days.map(d => `<option value="${d}"${d === P.day ? " selected" : ""}>${esc((d === today ? "Today · " : "") + dayText(d))}</option>`).join(""))}</label>
-<div class="card radios" role="radiogroup" aria-label="What goes wrong" style="margin-top:14px">${SCEN.map(([id, t1, t2, can]) => `<button class="rrow${can(cast) ? "" : " dis"}" type="button" role="radio" aria-checked="${P.scen === id}" data-sheet-act="scen:${id}"${P.scen === id ? " data-first" : ""}${can(cast) ? "" : ' aria-disabled="true"'}><span>${esc(t1(cast))}<span class="rsub">${esc(t2(cast))}</span></span>${P.scen === id ? I("check") : ""}</button>`).join("")}</div>
-${cast.notext.length ? `<p class="fnote mshp" style="margin-top:12px">${esc(and(cast.notext.map(firstOf)) + (cast.notext.length === 1 ? " isn’t" : " aren’t") + " on texts: no practice texts go to them, and they show as Call to confirm.")}</p>` : ""}`; };
-    SW.sheet.open({ title: "Practice a morning", desc: "A simulation on " + g.name + "’s real plan. No texts go out and nothing is saved.", body: draw(),
-      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="start">${I("play")}<span>Start practice</span></button>`,
-      onAct: act => {
-        if (act.indexOf("scen:") === 0) { const sc = SCEN.find(x => x[0] === act.slice(5)); if (!sc || !sc[3](castFor(W(), g, P.day))) { SW.say("That scenario can’t run: " + NOBODY.toLowerCase()); return; } P.scen = act.slice(5); const b = document.querySelector("#sheet .shb"); if (b) { b.innerHTML = draw(); const f = b.querySelector("[aria-checked='true']"); if (f) f.focus(); } return; }
-        if (act === "start") { const sel = document.getElementById("mpday"); if (sel && sel.value) P.day = sel.value; const sc = SCEN.find(x => x[0] === P.scen) || SCEN[0];
-          if (!sc[3](castFor(W(), g, P.day))) { const b = document.querySelector("#sheet .shb"); if (b && !b.querySelector(".sherr")) b.insertAdjacentHTML("beforeend", `<p class="sherr" role="alert">${esc(NOBODY + ", so there are no texts to practice. Pick another day or sign drivers up first.")}</p>`); return; }
-          SW.sheet.close(true); simStart(g, P.day, P.scen); if (SW.route().length > 1) SW.go("morning", "replace"); SW.say("Practice started"); }
-      } });
-  }
-  document.addEventListener("change", e => {
-    const el = e.target; if (!el || !el.dataset || el.dataset.mp !== "day") return;
-    P.day = el.value; const g = SW.currentGroup(); const b = document.querySelector("#sheet .shb"); if (!g || !b) return;
-    const sv = el.closest(".ctl") && el.closest(".ctl").querySelector(".sv"); if (sv) sv.textContent = (P.day === todayOf(g) ? "Today · " : "") + dayText(P.day);
-  });
-  /* the offer can't be texted (texting isn't live, or the backup isn't on texts): call the backup and put them on the truck by
-     hand; before texting is live, practice is offered too */
-  function notLiveSheet(g, day, s, id, why) {
-    const tel = telOf(id), holder = s.driverId && s.driverId !== id ? s.driverId : "", f = firstOf(id), k = "assign:" + s.key;
-    const draw = msg => sheetRows([tel ? `<a class="lrow l64" href="${esc(tel)}">${tileHtml("blue", "phone")}<span class="txt"><span class="t1" style="display:block">${esc("Call " + f)}</span><span class="t2" style="display:block">${esc(phoneText(id))}</span></span>${I("right", "go")}</a>`
-      : `<div class="lrow l64">${tileHtml("gray", "phone")}<span class="txt"><span class="t1" style="display:block">${esc("No phone number for " + f)}</span><span class="t2" style="display:block">Add it to the driver in the tracker.</span></span></div>`,
-      `<button class="lrow l64" type="button" data-sheet-act="assign"${tel ? "" : " data-first"}>${tileHtml("violet", "people")}<span class="txt"><span class="t1" style="display:block">${esc("Put " + f + " on " + truckWord(s).toLowerCase())}</span><span class="t2" style="display:block">${esc("After " + f + " says yes on the phone" + (holder ? ". Takes " + firstOf(holder) + " off" : ""))}</span></span>${I("right", "go")}</button>`,
-      why ? "" : `<button class="lrow l64" type="button" data-sheet-act="practice">${tileHtml("violet", "play")}<span class="txt"><span class="t1" style="display:block">Practice this morning</span><span class="t2" style="display:block">Nothing is sent or saved</span></span>${I("right", "go")}</button>`].filter(Boolean)) + (msg ? `<p class="sherr" role="alert">${esc(msg)}</p>` : "");
-    SW.sheet.open({ title: why ? f + " isn’t on texts" : "Texting isn’t live yet", desc: why ? f + " " + noTextWords(why) + ", so the offer can’t be texted. Call " + f + " instead." : "The offer can’t be texted to " + f + " until the company’s texting number is approved.", body: draw(""), actions: closeBtn(false),
-      onAct: act => {
-        if (act === "practice") { SW.sheet.close(true); practiceSheet(g); return; }
-        if (act !== "assign") return;
-        save(k, g, day, () => {
-          const cur = SW.dayState(W(), g, day), x = cur.slots.find(y => y.key === s.key), now = cur.now;
-          const cc = SW.candidatesFor(cur, s.key);
-          if (!x || (x.driverId && x.driverId !== holder) || !cc.ok.concat(cc.phone).some(c => c.driverId === id)) { ACT[k].err = { stale: true }; return []; }
-          return (holder ? [{ kind: "remove", driverId: holder, slotKey: s.key, note: "Replaced by dispatch.", at: now }] : []).concat([{ kind: "assign", driverId: id, slotKey: s.key, at: now }]);
-        }, () => { SW.sheet.close(true); SW.toast(f + " has " + truckWord(s).toLowerCase()); SW.say(f + " put on " + truckWord(s).toLowerCase()); SW.backTo(truckPath(g, day, s.key)); });
-        const e = errOf(k); if (e) { const b = document.querySelector("#sheet .shb"); if (b) b.innerHTML = draw(e.stale ? "The morning changed. Close this and look again." : e.msg); }
-      } });
-  }
-  /* a call to the truck's driver, and what they said */
-  function callSheet(g, day, key) {
-    const st = SW.dayState(W(), g, day), s = st.slots.find(x => x.key === key); if (!s) return;
-    const id = s.driverId || s.was; if (!id) return;
-    const tel = telOf(id), prac = st.practice, f = firstOf(id), onTexts = SW.canText(W(), id).ok, again = s.state === "delivery" && (live() || prac) && onTexts, here = !onTexts && s.driverId === id && !s.inAt;
-    /* (batch 8) a view-only morning still calls the driver; logging what they said needs "Run morning dispatch" */
-    const ro = !SW.can("morning") && !prac;
-    const draw = msg => ro ? sheetRows([tel ? `<a class="lrow l64" href="${esc(tel)}">${tileHtml("blue", "phone")}<span class="txt"><span class="t1" style="display:block">${esc("Call " + nameOf(id))}</span><span class="t2" style="display:block">${esc(phoneText(id))}</span></span>${I("right", "go")}</a>`
-      : `<div class="lrow l64">${tileHtml("gray", "phone")}<span class="txt"><span class="t1" style="display:block">${esc("No phone number for " + f)}</span><span class="t2" style="display:block">It isn’t in the tracker.</span></span></div>`]) + `<p class="fnote mshp" style="margin-top:12px">${esc(SW.blockedWhy("morning"))}</p>` : sheetRows([prac ? `<div class="lrow l64">${tileHtml("gray", "phone")}<span class="txt"><span class="t1" style="display:block">Calls are off in practice</span><span class="t2" style="display:block">${esc("Pick what " + f + " would say")}</span></span></div>`
-      : tel ? `<a class="lrow l64" href="${esc(tel)}">${tileHtml("blue", "phone")}<span class="txt"><span class="t1" style="display:block">${esc("Call " + nameOf(id))}</span><span class="t2" style="display:block">${esc(phoneText(id))}</span></span>${I("right", "go")}</a>`
-      : `<div class="lrow l64">${tileHtml("gray", "phone")}<span class="txt"><span class="t1" style="display:block">${esc("No phone number for " + f)}</span><span class="t2" style="display:block">Add it to the driver in the tracker.</span></span></div>`])
-      + `<p class="fnote mhow">How did it go?</p><div class="card radios">
-  <button class="rrow" type="button" data-sheet-act="ready" data-first><span>${esc(f + " is coming")}<span class="rsub">Counts as READY, by phone</span></span></button>
-  <button class="rrow" type="button" data-sheet-act="none"><span>No answer<span class="rsub">${esc(f + " keeps the truck for now")}</span></span></button>
-  <button class="rrow" type="button" data-sheet-act="out"><span>${esc(f + " can’t make it")}<span class="rsub">The truck opens for a backup</span></span></button>
-  ${here ? `<button class="rrow" type="button" data-sheet-act="in"><span>${esc(f + " is at the store")}<span class="rsub">Counts as checked in, by phone</span></span></button>` : ""}
-  ${again ? `<button class="rrow" type="button" data-sheet-act="again"><span>Send the readiness text again<span class="rsub">After checking the number</span></span></button>` : ""}</div>${msg ? `<p class="sherr" role="alert">${esc(msg)}</p>` : ""}`;
-    SW.sheet.open({ title: (prac ? "Practice: call " : "Call ") + f, desc: storeOf(s) + " · " + truckWord(s) + " · " + SW.clock(s.start), body: draw(""), actions: closeBtn(false),
-      onAct: act => {
-        if (["ready", "none", "out", "in", "again"].indexOf(act) < 0) return;
-        const k = "call:" + key + ":" + act, words = { ready: f + " is coming", none: "Call logged: no answer", out: storeOf(s) + " is open: " + f + " can’t make it", in: f + " checked in by phone", again: "Readiness text sent again" };
-        save(k, g, day, () => {
-          const cur = SW.dayState(W(), g, day), x = cur.slots.find(y => y.key === key), now = cur.now;
-          if (!x || (x.driverId || x.was) !== id) { ACT[k].err = { stale: true }; return []; }
-          if (act === "again") return [textEv(g, day, "ready", x, id, SW.textFor(W(), g, day, "ready", x, id), { again: true, at: now })];
-          if (act === "in" && (x.driverId !== id || x.inAt)) { ACT[k].err = { stale: true }; return []; }
-          return [{ kind: "call", driverId: id, slotKey: key, note: act === "ready" ? "Coming in." : act === "in" ? "At the store." : act === "out" ? "Can’t make it." : "No answer.", data: { outcome: act }, at: now }];
-        }, () => { SW.sheet.close(true); SW.toast(words[act]); SW.say(words[act]); });
-        const e = errOf(k); if (e) { const b = document.querySelector("#sheet .shb"); if (b) b.innerHTML = draw(e.stale ? "The morning changed. Close this and look again." : e.msg); }
-      } });
-  }
-  /* the crew who are off today: call one, then put them on the truck */
-  function reliefSheet(g, day, key) {
-    const st = SW.dayState(W(), g, day), s = st.slots.find(x => x.key === key); if (!s) return;
-    const prac = st.practice, taken = new Set(st.slots.map(x => x.driverId).filter(Boolean).concat(st.standby.map(b => b.driverId)));
-    const ids = st.plan.off.filter(id => !taken.has(id) && SW.crewable(drv(id)) && st.plan.away.indexOf(id) < 0);
-    const draw = msg => ids.length ? sheetRows(ids.map((id, i) => `<div class="lrow l64 mrelief">${avatar(id, 36)}<span class="txt"><span class="t1" style="display:block">${esc(nameOf(id))}</span><span class="t2" style="display:block">${esc(prac ? "Off today · calls are off in practice" : telOf(id) ? "Off today · " + phoneText(id) : "Off today · no phone number")}</span></span>
-  ${!prac && telOf(id) ? `<a class="mmini" href="${esc(telOf(id))}" aria-label="${esc("Call " + nameOf(id))}">${I("phone")}</a>` : ""}<button class="mmini word" type="button" data-sheet-act="assign:${esc(id)}"${i ? "" : " data-first"} aria-label="${esc("Put " + nameOf(id) + " on " + truckWord(s).toLowerCase())}">Assign</button></div>`)) + (msg ? `<p class="sherr" role="alert">${esc(msg)}</p>` : "")
-      : `<p class="fnote mshp">${esc("Everyone in the " + g.name + " crew is already driving or on standby today.")}</p>`;
-    SW.sheet.open({ title: "Relief list", desc: "Drivers in the " + g.name + " crew who are off today. Assign one after they agree on the phone.", body: draw(""), actions: closeBtn(!ids.length),
-      onAct: act => {
-        if (act.indexOf("assign:") !== 0) return;
-        const id = act.slice(7), k = "relief:" + key + ":" + id;
-        save(k, g, day, () => { const cur = SW.dayState(W(), g, day), x = cur.slots.find(y => y.key === key), now = cur.now; if (!x || x.driverId === id) { ACT[k].err = { stale: true }; return []; }
-          return (x.driverId ? [{ kind: "remove", driverId: x.driverId, slotKey: key, note: "Replaced by dispatch.", at: now }] : []).concat([{ kind: "assign", driverId: id, slotKey: key, at: now }]); },
-        () => { SW.sheet.close(true); SW.toast(firstOf(id) + " has " + truckWord(s).toLowerCase()); SW.say(firstOf(id) + " put on " + truckWord(s).toLowerCase()); SW.backTo(boardPath(g, day)); });
-        const e = errOf(k); if (e) { const b = document.querySelector("#sheet .shb"); if (b) b.innerHTML = draw(e.stale ? "The morning changed. Close this and look again." : e.msg); }
-      } });
-  }
-  /* the store lead: a message to send from the dispatcher's own phone (the app has no store contacts, and texts no store) */
-  function leadSheet(g, day, key) {
-    const w = W(), st = SW.dayState(w, g, day), s = st.slots.find(x => x.key === key); if (!s) return;
-    const prac = st.practice, by = SW.clockAt(Math.ceil((st.now + 20 * 60000) / 300000) * 300000, g.tz);
-    const msg = (w.company ? w.company + ": " : "") + truckWord(s) + " for " + storeOf(s) + " (" + SW.clock(s.start) + " start) doesn’t have a driver yet. We’re working on it and will update you by " + by + ".";
-    SW.sheet.open({ title: "Notify the store lead", desc: "Telling the store doesn’t cover the truck. This opens your phone’s own messages: you pick the store lead and send it.",
-      body: `<div class="card mtext mlead">${esc(msg)}</div>${prac ? `<p class="fnote">Texts are off in practice.</p>` : ""}`,
-      actions: `<button class="btn second h48" type="button" data-sheet="close"${prac ? " data-first" : ""}>Close</button>${prac ? `<button class="btn primary h48" type="button" disabled>Text it from your phone</button>` : `<a class="btn primary h48" id="mleadgo" href="${esc("sms:?&body=" + encodeURIComponent(msg))}" data-first>Text it from your phone</a>`}` });
-  }
-  function editSheet(g, day, key) {
-    const w = W(), st = SW.dayState(w, g, day), s = st.slots.find(x => x.key === key); if (!s) return;
-    const d = draftOf(g, day, key), id = d.pick || (SW.candidatesFor(st, key).ok[0] || {}).driverId, tid = SW.tplIdOn(g, day), t = SW.tplById(w, tid);
-    if (!id) return;
-    const usual = offerText(w, g, day, s, id, st.now);
-    const draw = (val, msg) => `<label class="card tbox"><span class="sr-only">This offer’s text</span><textarea id="mofftx" rows="4" spellcheck="true" data-first>${esc(val)}</textarea></label>${msg ? `<p class="sherr" role="alert">${esc(msg)}</p>` : `<p class="fnote">Only this offer changes. It must still say YES and NO.</p>`}
-${t ? `<a class="textbtn" href="#/more/templates/${esc(tid)}/step/offer" data-sheet="close" style="margin-top:10px">${esc("Edit the " + t.name + " template instead")}</a>` : ""}`;
-    SW.sheet.open({ title: "Edit this offer", desc: "To " + nameOf(id) + " · " + storeOf(s), body: draw(d.text || usual, ""),
-      actions: `<button class="btn second h48" type="button" data-sheet-act="reset">Usual text</button><button class="btn primary h48" type="button" data-sheet-act="use">Use this text</button>`,
-      onAct: act => {
-        if (act === "reset") { d.text = ""; SW.sheet.close(); SW.set({}); SW.say("The usual text is back"); return; }
-        if (act !== "use") return;
-        const v = T((document.getElementById("mofftx") || {}).value), bad = SW.textProblems("offer", v, {});
-        if (bad.length) { const b = document.querySelector("#sheet .shb"); if (b) { b.innerHTML = draw(v, bad[0]); const x = document.getElementById("mofftx"); if (x) x.focus(); } return; }
-        d.text = v === usual ? "" : v; SW.sheet.close(); SW.set({}); SW.say(d.text ? "This offer’s text changed" : "The usual text is kept");
-      } });
-  }
-  function paySheet(g) {
-    const w = W(), day = dayFor(g), pay = payOf(w, g); if (!pay || !ready()) return;
-    const st = SW.dayState(w, g, day);
-    const rows = st.standby.map(b => { const paid = !(b.state === "assigned" && !pay.keep); return { id: b.driverId, why: b.state === "assigned" ? (pay.keep ? "Standby guarantee, plus route pay in the tracker" : "Route pay instead of standby") : "Standby guarantee", amt: paid ? pay.amount : 0 }; });
-    const total = rows.reduce((n, r) => n + r.amt, 0);
-    SW.sheet.open({ title: "Pay preview", desc: g.name + " · " + dayText(day) + ". Nothing is paid from here: driver pay is settled in the tracker.",
-      body: sheetRows(rows.map(r => lrowHtml({ lead: avatar(r.id, 36), t1: nameOf(r.id), t2: r.why, state: r.amt ? SW.moneyShort(r.amt) : "—", stateTone: "amt" }))
-        .concat([lrowHtml({ lead: tileHtml("green", "cash"), t1: "Standby today", t2: SW.moneyShort(pay.amount) + " each, from " + g.name + "’s backup settings", state: SW.moneyShort(total), stateTone: "amt" })])),
-      actions: closeBtn(true) });
-  }
-
-  /* ---------- addresses ---------- */
-  SW.morningView = r => {
-    const w = W();
-    if (w.dfail) return ["morning/failed", () => SW.frame({ active: "morning", top: { title: "Morning", sub: w.company || "" },
-      body: `<div class="empty"><h2>${w.dfail === "denied" ? "This account can’t open Dispatch’s settings" : "Groups couldn’t load"}</h2><p>${w.dfail === "denied" ? "Sign in with the account that owns the tracker." : "Check the internet connection, then try again. Nothing was changed."}</p><button class="btn second h48" type="button" data-act="retry">Try again</button></div>` })];
-    if (!w.dready) return ["morning/loading", () => SW.frame({ active: "morning", top: { title: "Morning", sub: w.company || "" }, body: loadingBody("Loading the morning") })];
-    const g = SW.currentGroup();
-    if (!g) return ["morning", SW.pages.morning];
-    const [, a, b, c] = r;
-    if (a === "truck" && b) return ["morning/truck/" + b + (c ? "/" + c : ""), () => pageTruck(g, b, c)];
-    if (a === "release") return ["morning/release", () => pageRelease(g)];
-    if (a === "late" && b) return ["morning/late/" + b, () => pageLate(g, b)];
-    if (a === "practice") return ["morning/practice", () => pageStartPractice(g)];
-    return ["morning", () => pageBoard(g)];
+  const daysText = days => {
+    if (days.length === 1) return wd(days[0]);
+    const next = days.every((d, i) => !i || SW.addDays(days[i - 1], 1) === d);
+    if (next && days.length <= 7) return wd(days[0]) + " – " + wd(days[days.length - 1]);
+    if (days.length <= 4) return days.map(wd).join(", ");
+    return dayWords(days[0]) + " – " + dayWords(days[days.length - 1]);
   };
-  const oldTitle = SW.pageTitle;
-  SW.pageTitle = key => (key.indexOf("morning/truck/") === 0 ? (/\/backup$/.test(key) ? "Choose a backup" : /\/cover$/.test(key) ? "No backup available" : "Truck") : key === "morning/release" ? "Release standby"
-    : key.indexOf("morning/late/") === 0 ? "Late reply" : key.indexOf("morning") === 0 ? "Morning" : oldTitle ? oldTitle(key) : "");
+  function comingRows(w, day) {
+    const from = SW.addDays(day, 1), to = SW.addDays(day, 7), pick = storePick(), rows = [];
+    comingRuns(w, from, to, pick).forEach(r => { const nm = SW.routeName(w, r.was, r.sid);
+      rows.push({ tone: "amber", problem: "No driver " + daysText(r.days), name: nm, facts: storeName(r.sid) + " · " + r.why,
+        button: may() ? { label: "Find a driver", href: "#/schedule?day=" + r.days[0] + "&find=" + encodeURIComponent(r.gid + ":" + r.key), aria: "Find a driver for " + nm } : null, first: r.days[0] }); });
+    SW.groupsOf(w).forEach(g => SW.tellItems(w, g).filter(x => x.first > day && x.first <= to && (!pick || x.sid === pick)).forEach(x => {
+      const nm = SW.routeName(w, x.was[0] || "", x.sid);
+      rows.push({ tone: "red", problem: (x.kind === "back" ? "Runs after all " : "Won’t run ") + daysText(x.days), name: nm, facts: storeName(x.sid) + " · tell the contractor",
+        button: may() ? { label: "Tell the contractor", href: "#/schedule?day=" + x.first, aria: "Tell the contractor about " + nm } : null, first: x.first });
+    }));
+    return rows.sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : 0));
+  }
+  function comingFold(rows) {
+    if (!rows.length) return "";
+    const chips = {}; rows.forEach(x => { const k = x.tone + "|" + (x.tone === "red" ? "to tell the contractor" : "no driver"); chips[k] = (chips[k] || 0) + 1; });
+    return SW.fold({ id: "morning:coming", title: "Coming up", count: rows.length, chips: Object.keys(chips).map(k => ({ tone: k.split("|")[0], text: chips[k] + " " + k.split("|")[1] })),
+      body: rows.map(x => SW.needRow({ tone: x.tone, problem: x.problem, name: x.name, facts: x.facts, button: x.button, search: x.problem + " " + x.name })).join("") });
+  }
+
+  /* ---------- the status bar (the owner's rule: red while something needs you, amber while waiting for answers, green when covered) ---------- */
+  let lastWs = null, lastAt = 0;
+  SW.watch(st => { if (st.ws && st.ws !== lastWs) { lastWs = st.ws; lastAt = SW.now(); } });
+  addEventListener("online", () => SW.set({})); addEventListener("offline", () => SW.set({}));
+  const onlineNow = () => navigator.onLine !== false;
+  function barOf(w, day, routes, needs, eve) {
+    const run = routes.filter(r => !r.closed && !r.noRun), total = run.length, covered = run.filter(r => r.driverId).length;
+    const inN = run.filter(r => r.driverId && r.dd && r.dd.state === "checkedIn").length, open = run.filter(r => !r.driverId && !r.pending).length;
+    const waiting = SW.offersList(w).filter(x => x.day === day && (x.state === "new" || x.state === "sent") && routes.some(r => r.sid === x.storeId));
+    const tell = needs.filter(x => x.kind === "tell" || x.kind === "tellBack").length, wont = routes.filter(r => r.noRun).length, acc = needs.filter(x => x.kind === "accident");
+    const cov = covered + " of " + total + " covered", wl = wont ? wont + " won’t run" : "", need = open + tell;
+    const needWords = pl(need, "route") + (need === 1 ? " needs you" : " need you"), inLine = [noTexts(w) ? cov : inN + " of " + total + " checked in", wl].filter(Boolean).join(" · ");
+    let o;
+    if (acc.length) o = { tone: "red", title: acc.length === 1 ? acc[0].first + " may have had an accident" : acc.length + " drivers may have had an accident", line: need ? needWords : cov };
+    else if (need) o = { tone: "red", title: needWords, line: [cov, wl].filter(Boolean).join(" · ") };
+    else if (waiting.length) o = { tone: "amber", title: waiting.length === 1 ? "Waiting for " + firstOf(waiting[0].driverId) : "Waiting for " + waiting.length + " answers", line: wl || cov };
+    else if (!total) o = { tone: "grey", title: wont ? "No routes run today" : "No routes today", line: wl || SW.parseYmd(day).toLocaleDateString("en-US", { weekday: "long" }) };
+    else if (eve && eve.okd && !eve.wait.length && !eve.items.length) o = { tone: "green", title: eve.applied ? "Today is in the tracker" : "Today is OK’d", line: inLine };
+    else o = { tone: "green", title: eve && !eve.items.length ? (total === 1 ? "The route looks right" : "All " + total + " routes look right") : (total === 1 ? "The route is covered" : "All " + total + " routes covered"), line: inLine };
+    if (day === todayOf()) { if (onlineNow()) o.live = tm(SW.now()); else o.line = [o.line, "No connection, showing " + tm(lastAt || SW.now())].filter(Boolean).join(" · "); }
+    return SW.statusBar(Object.assign({ id: "amBar" }, o));
+  }
+
+  /* ---------- the evening: put today in the tracker (picture 09) ---------- */
+  function eveningOf(w, day, routes) {
+    const S = SW.textingSettings(w), today = todayOf(), eve = SW.mins(S.eveningAt);
+    if (!(day < today || (day === today && eve != null && SW.minsAt(SW.now(), tzOf()) >= eve))) return null;
+    const ids = new Set(routes.map(r => r.driverId || r.outBy).filter(Boolean)), pick = storePick(), mine = D => !pick || ids.has(D.driverId);
+    const src = SW.textSrc(w), days = Object.keys(src.textdays).map(k => src.textdays[k]).filter(D => D && D.day === day && (D.firstAt || D.notWorking) && mine(D));
+    if (!days.length) return null;
+    const wait = days.filter(D => D.status !== "ok"), okd = days.filter(D => D.status === "ok");
+    const items = SW.actionItems(w, { day }).filter(x => (x.tone === "red" || x.tone === "amber") && (!pick || ids.has(x.driverId)));
+    const at = Math.max(0, ...okd.map(D => +D.okAt || 0)), applied = okd.length && okd.every(D => +D.applied) ? Math.max(...okd.map(D => +D.applied)) : 0;
+    return { wait, okd: okd.length, items, at, applied, ids: pick ? [...ids] : null, byText: !!(S.ownerPhone && (S.live || SW.inPractice())) };
+  }
+  function eveningCard(day, e) {
+    if (!e) return "";
+    if (e.items.length) {
+      const kinds = {}; e.items.forEach(x => { const k = String(x.label || "").toLowerCase(); kinds[k] = (kinds[k] || 0) + 1; });
+      const words = Object.keys(kinds).map(k => kinds[k] + " " + k).join(", ");
+      return `<section class="card am-eve" aria-labelledby="amEveT"><h2 id="amEveT">Look at today first</h2><p class="am-el">${esc(pl(e.items.length, "thing") + " to look at: " + words + ".")}</p>
+<a class="btn primary am-eb" href="${esc(typeof SW.moreView === "function" ? "#/more/today?day=" + day : "#/more/review?day=" + day)}">${I("check")}<span>Review today</span></a></section>`;
+    }
+    if (e.wait.length) return `<section class="card am-eve" aria-labelledby="amEveT"><h2 id="amEveT">Put today in the tracker</h2><p class="am-el">Miles, trucks, routes and fuel all came in by text.</p>
+${mayOk() ? `<button class="btn primary am-eb" type="button" data-am="ok">${I("check")}<span>OK today</span></button>${e.byText ? `<p class="am-eo">Or reply OK to the evening text.</p>` : ""}` : `<p class="am-eo">${esc(SW.blockedWhy("approve"))}</p>`}</section>`;
+    return `<section class="card am-eve" aria-labelledby="amEveT"><h2 id="amEveT">${e.applied ? "Today is in the tracker" : "Today is OK’d"}</h2><p class="am-el">${esc(e.applied ? "Put in at " + tm(e.applied) + "." : "OK’d at " + tm(e.at) + ". The tracker puts it in the next time it opens.")}</p></section>`;
+  }
+
+  /* ---------- the board (pictures 01, 03, 04, 05, 08, 09) ---------- */
+  function topOf(w, day, extra) {
+    const pick = storePick(), words = pick ? storeTitle(pick) : "All stores", n = SW.actionCount && w.status === "ready" ? SW.actionCount(w) : 0;
+    return Object.assign({ title: "Morning", sub: dayWords(day) + " · " + words,
+      subHtml: `<button class="sub-btn am-pick am-day" type="button" data-am="day" aria-haspopup="dialog" aria-label="${esc("Showing " + dayWords(day) + ". Pick a day")}"><span>${esc(dayWords(day))}</span></button> · <button class="sub-btn am-pick" type="button" data-am="stores" aria-haspopup="dialog" aria-label="${esc("Showing " + words + ". Pick a store")}"><span>${esc(words)}</span>${I("down")}</button>`,
+      tile: { href: "#/inbox", icon: "bell", label: n ? "Action items: " + pl(n, "text") + " need you" : "Action items: nothing to do" } }, extra || {});
+  }
+  const frame = (top, body, action) => SW.frame({ active: "morning", top, body: practiceBand() + body, action });
+  const loadingBody = words => `${SW.statusBar({ id: "amBar", tone: "grey", title: words, line: "This takes a moment" })}<div class="card am-wait" role="status" aria-busy="true"><div class="spinner"></div></div>`;
+  const failBody = (title, line) => `${SW.statusBar({ id: "amBar", tone: "grey", title, line: "Nothing was changed", icon: "alert" })}<div class="card am-fail"><p>${esc(line)}</p><button class="btn second h48" type="button" data-act="retry">${I("refresh")}<span>Try again</span></button></div>`;
+  function pageBoard() {
+    const w = W(), day = dayOf(), top = topOf(w, day);
+    if (!SW.groupsOf(w).length) return frame(top, `${SW.statusBar({ id: "amBar", tone: "grey", title: "No stores in Dispatch yet", line: "Set up your stores and drivers first" })}<div class="card am-fail"><p>Morning shows your routes once your stores are set up.</p>${SW.role() === "owner" ? `<a class="btn second h48" href="#/groups/new">Set up your stores</a>` : `<p>The owner sets up the stores.</p>`}</div>`);
+    if (w.dayfail) return frame(top, failBody("This morning couldn’t load", "Check the internet connection, then try again."));
+    if (!w.dayready || !SW.textReady(w)) {
+      const tf = Object.keys(w.tfail || {}).length || (w.xfail || {}).textdays || (w.xfail || {}).textlog;
+      return frame(top, tf ? failBody("The texts couldn’t load", "Morning can’t say who checked in until they load.") : loadingBody("Getting this morning’s texts"));
+    }
+    const routes = routesFor(w, day), needs = needsOf(w, day, routes), coming = day >= todayOf() ? comingRows(w, day) : [], eve = eveningOf(w, day, routes);
+    const pick = storePick(), stores = (pick ? [pick] : boardStores(w)).filter(sid => routes.some(r => r.sid === sid));
+    let firstOpen = true;
+    const storeBoxes = stores.map(sid => {
+      const rs = routes.filter(r => r.sid === sid).sort((a, b) => a.i - b.i), hot = rs.some(r => r.look.tone === "red" || r.look.tone === "amber");
+      const open = hot && firstOpen; if (open) firstOpen = false;
+      return SW.fold({ id: "morning:store:" + sid, title: storeTitle(sid), count: rs.length, countLabel: pl(rs.length, "route"), open: open || !!pick, chips: chipsOf(rs.map(r => r.look)), search: storeTitle(sid),
+        body: rs.map(r => routeRow(r, day)).join("") });
+    }).join("");
+    const empty = !routes.length ? `<div class="card am-fail"><p>${esc(pick ? storeName(pick) + " has no routes " + (day === todayOf() ? "today" : dayWords(day)) + "." : "No routes run " + (day === todayOf() ? "today" : dayWords(day)) + ".")}</p></div>` : "";
+    const body = barOf(w, day, routes, needs, eve) + (may() ? "" : SW.viewOnly("morning")) + (noTexts(w) ? noTextsBox() : "") + needsFold(needs) + comingFold(coming) + eveningCard(day, eve)
+      + (stores.length ? `<h2 class="am-sec">Routes</h2>${storeBoxes}` : empty);
+    return frame(top, body);
+  }
+  function routeRow(r, day) {
+    const x = r.look, id = r.driverId || r.outBy || r.regularId;
+    const inner = `<span class="am-rtx"><span class="am-rn">${esc(r.name)}</span><span class="am-rl">${esc(x.line)}</span></span><span class="am-pill ${esc(x.tone)}">${esc(x.pill)}</span>${I("right", "am-go")}`;
+    return id ? `<a class="am-route" href="${esc(A.driverHref(id, day))}" data-search="${esc(r.name + " " + nameOf(id))}" aria-label="${esc(r.name + ", " + x.pill + ". " + x.line)}">${inner}</a>`
+      : `<div class="am-route" data-search="${esc(r.name)}">${inner}</div>`;
+  }
+
+  /* ---------- practice: a band that stays on every Morning page while it runs ---------- */
+  function practiceBand() {
+    if (!SW.inPractice()) return "";
+    const w = W(), day = SW.practice.day || todayOf(), pend = SW.offersList(w).filter(x => x.day === day && (x.state === "new" || x.state === "sent"));
+    return `<div class="am-prac" role="note"><p class="am-pt"><b>Practice</b> · Nobody gets a text and nothing is saved.</p>
+${pend.map(x => `<div class="am-po"><p>${esc(firstOf(x.driverId) + " was offered " + x.routeName + ".")}</p><div class="am-pbs"><button class="btn second k-sm" type="button" data-am="ptake" data-id="${esc(x.id)}">${esc(firstOf(x.driverId))} texts TAKE</button><button class="btn second k-sm" type="button" data-am="pno" data-id="${esc(x.id)}">${esc(firstOf(x.driverId))} texts NO</button></div></div>`).join("")}
+<button class="btn second k-sm am-pend" type="button" data-am="pend">End practice</button></div>`;
+  }
+
+  /* ---------- one driver's morning (pictures 10–19) ---------- */
+  function routeOf(w, id, day) {
+    const rs = SW.routesOn(w, day).map(pracRoute);
+    return rs.find(r => r.driverId === id) || rs.find(r => r.outBy === id || (r.cover && r.cover.forId === id) || (!r.driverId && r.regularId === id)) || null;
+  }
+  function subOf(w, dd, r) {
+    const sid = (r && r.sid) || dd.storeId, tk = dd.truckUnit ? "truck " + dd.truckUnit : dd.texting && dd.texting.ask && dd.works ? "truck at check-in" : "";
+    return [sid ? storeName(sid) : "", sid ? storeNum(sid) : "", tk].filter(Boolean).join(" · ");
+  }
+  const NOT_WORKING = /\bNOT\s*WORKING\b|\bOFF\s*TODAY\b|CAN['’]?T\s*MAKE\s*IT|CALLING\s*OUT|\bCALL\s*OUT\b|\bSICK\b/i;
+  /* what happened, from the records (oldest first) */
+  function eventsOf(w, dd, r, day) {
+    const id = dd.driverId, f = dd.name, tz = dd.tz, S = SW.textingSettings(w), src = SW.textSrc(w), out = [];
+    const add = (type, at, icon, t1, t2) => out.push({ type, at: +at || 0, icon, t1, t2: t2 || "" });
+    const rn = (r && r.name) || (dd.role && dd.role.route) || SW.routeName(w, id, dd.storeId);
+    const coverId = r && r.driverId && r.driverId !== id ? r.driverId : (dd.coverBy || "");
+    (dd.log || []).forEach(e => {
+      const b = T(e.body);
+      if (e.dir === "out") {
+        if (e.kind === "morning") add("morning", e.at, "chat", dd.manual && dd.sendNow && Math.abs(+dd.sendNow.doneAt - e.at) < 120000 ? "Morning text sent by you" : "Morning text sent", "Asked for a picture of the mileage");
+        else if (e.kind === "reminder") add("reminder", e.at, "chat", "Reminder sent", /truck/i.test(b) ? "Asked again which truck" : /SCREENSHOT|NUMBER/.test(b) ? "Asked again for the route screenshots" : "Asked again for the mileage picture");
+        else if (e.kind === "fail") add("fail", e.at, "chat", (dd.failed && Math.abs(dd.failed.at - e.at) < 10000 ? (KIND[dd.failed.kind] || "Text") : "A text") + " didn’t go through", "It never reached " + f + "’s phone");
+        else if (e.kind === "capped") add("capped", e.at, "chat", "A text couldn’t go", f + " got " + S.limit + " texts today");
+        else if (e.kind === "reply" && b) add("reply", e.at, "chat", "The app replied", "“" + clip(b) + "”");
+        return;
+      }
+      if (/^\s*WORKING\s*$/i.test(b)) add("working", e.at, "chat", f + " texted WORKING", coverId ? firstOf(coverId) + " already has " + rn : "Back on " + rn);
+      else if (NOT_WORKING.test(b) && (dd.notWorkingAt || dd.comingBackAt || coverId)) add("notWorking", e.at, "chat", f + " texted " + (/NOT\s*WORKING/i.test(b) ? "NOT WORKING" : "“" + clip(b, 60) + "”"), coverId || dd.comingBackAt ? rn + " had no driver" : rn + " has no driver now");
+      else if (dd.lateAt && Math.abs(+e.at - dd.lateAt) < 120000) add("late", e.at, "chat", f + ": “" + clip(b, 60) + "”", dd.inAt ? "" : "Reminders wait until " + tm(dd.lateAt + S.lateWaitMin * 60000, tz));
+      else if (dd.accident && Math.abs(+e.at - +dd.accident.at) < 120000) add("accident", e.at, "chat", f + ": “" + clip(b, 60) + "”", "Maybe an accident");
+    });
+    /* the NOT WORKING without its text (marked by hand, or the text isn't here), and texts the app sent you about them */
+    if (dd.notWorkingAt && !out.some(x => x.type === "notWorking")) add("notWorking", dd.notWorkingAt, dd.notWorkingBy === "hand" ? "x" : "chat", dd.notWorkingBy === "hand" ? "You marked " + f + " not coming" : f + " texted NOT WORKING", coverId ? rn + " had no driver" : rn + " has no driver now");
+    alertsFor(w, dd).forEach(a => add("alert", a.at, "bell", "Alert to you", "“" + clip(a.body) + "”"));
+    if (+dd.noCheckinAt) add("alert", dd.noCheckinAt, "bell", "Alert to you", "“No check-in from " + f + " yet. Texted at " + tm(dd.morningAt, tz) + (dd.reminderAt ? " and " + tm(dd.reminderAt, tz) : "") + ".”");
+    /* the route offers: about their route (to cover it), and to them */
+    SW.offersList(w).filter(x => x.day === day && (x.forDriverId === id || x.driverId === id)).forEach(x => {
+      const mine = x.driverId === id, to = firstOf(x.driverId), at = +x.replyAt || +x.at;
+      if (x.state === "new" || x.state === "sent") add("offer", x.at, "chat", mine ? "Route offer to " + f : "Offered to " + to, x.routeName + " · ends " + tm(x.expiresAt, tz));
+      else if (x.state === "taken") add("take", at, "check", to + " replied TAKE", to + " is driving " + x.routeName);
+      else if (x.state === "declined") add("declined", at, "x", to + " said NO", x.routeName + " still needs a driver");
+      else if (x.state === "expired") add("expired", +x.expiresAt || at, "clock", "No answer from " + to, "The offer for " + x.routeName + " ended");
+      else if (x.state === "covered") add("covered", at, "chat", to + " answered after it was covered", "Told it’s covered already");
+    });
+    const X = dd.doc || {};
+    if (X.hand && +X.hand.at) add("hand", X.hand.at, "pencil", "You entered the check-in by hand", [tm(X.hand.time, tz), X.hand.unit ? "truck " + X.hand.unit : "", pl(+X.hand.routes || 1, "route")].join(" · "));
+    if (X.back && +X.back.at) add("back", X.back.at, X.back.decision === "keep" ? "check" : "undo", X.back.decision === "keep" ? "You kept " + firstOf(X.back.coverId) : "You gave " + rn + " back",
+      X.back.decision === "keep" ? firstOf(X.back.coverId) + " drives " + rn + " today" + ((SW.decisionOf(X.back, src) || {}).failed ? " · couldn’t text " + firstOf(id) + ": " + SW.decisionOf(X.back, src).failed : "")
+        : X.back.how === "call" ? "You call " + firstOf(X.back.coverId) : SW.giveBackTold(X.back, src) ? firstOf(X.back.coverId) + " was texted"
+        : (SW.decisionOf(X.back, src) || {}).failed ? "Couldn’t text " + firstOf(X.back.coverId) + ": " + SW.decisionOf(X.back, src).failed + ". Call " + firstOf(X.back.coverId) : "Texting " + firstOf(X.back.coverId));
+    if (r && r.noRun) { const x = r.noRun; add("wontRun", x.at, "x", "Won’t run", rn + " comes off today"); if (x.told && x.told.at) add("told", x.told.at, "check", "Contractor told", "You texted them"); }
+    const sn = dd.sendNow; if (sn && sn.failed) add("sendNow", +sn.failedAt || +sn.at, "x", "Your morning text didn’t go", SW.failedWhy(sn) || "Try again or call");
+    return out.sort((a, b) => a.at - b.at || ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
+  }
+  const ORDER = ["morning", "notWorking", "accident", "late", "reply", "alert", "offer", "take", "declined", "expired", "covered", "working", "reminder", "fail", "hand", "back", "wontRun", "told", "sendNow", "capped"];
+  /* the texts the app sent you about this driver that day (the helper logs them to your phone, starting with their name) */
+  function alertsFor(w, dd) {
+    const S = SW.textingSettings(w), own = SW.e164(S.ownerPhone), L = SW.textSrc(w).textlog || {}, f = dd.name.toLowerCase(), out = [];
+    Object.keys(L).forEach(k => { const e = L[k]; if (!e || e.dir !== "out" || !T(e.body) || SW.dayAt(+e.at, dd.tz) !== dd.day) return;
+      const toOwner = (own && SW.e164(e.phone) === own) || /^(owner|notworking|nocheckin|accident|alert)$/.test(e.kind || "");
+      if (!toOwner || (e.driverId && e.driverId !== dd.driverId)) return;
+      if (!e.driverId && T(e.body).toLowerCase().indexOf(f) !== 0) return;
+      if (/^no check-in from/i.test(T(e.body))) return;   /* (said from the day itself) */
+      out.push({ at: +e.at, body: T(e.body) }); });
+    return out;
+  }
+  /* "now", and the next things the app does on its own (dashed) */
+  function nowAndNext(w, dd, r, day) {
+    const S = SW.textingSettings(w), now = SW.now(), f = dd.name, tz = dd.tz, list = [];
+    if (day !== todayOf()) return list;
+    const NOW = { noWord: "No answer yet", late: "Not checked in yet", failed: "No word yet", texted: "No answer yet", comingBack: "You decide who drives" };
+    if (NOW[dd.state]) list.push({ type: "now", at: now, icon: "clock", t1: NOW[dd.state], t2: "Now" });
+    (dd.upcoming || []).filter(u => u.at >= now).forEach(u => {
+      if (u.kind === "morning") list.push({ type: "next", at: u.at, icon: "chat", t1: "Next: morning text", t2: "Asks for a picture of the mileage" });
+      else if (u.kind === "reminder") list.push(dd.state === "failed" ? { type: "next", at: u.at, icon: "chat", t1: "Next: tries again", t2: "The reminder, " + S.remindMin + " minutes after the first text" }
+        : dd.lateAt ? { type: "next", at: u.at, icon: "chat", t1: "Next: one reminder to " + f, t2: u.line } : { type: "next", at: u.at, icon: "chat", t1: "Next: reminder to " + f, t2: u.line });
+      else if (u.kind === "alert") list.push({ type: "next", at: u.at, icon: "bell", t1: "Next: alert to you", t2: dd.reminderAt && !dd.lateAt && dd.state !== "failed" ? "“No check-in from " + f + " yet. Texted at " + tm(dd.morningAt, tz) + " and " + tm(dd.reminderAt, tz) + ".”" : "If " + f + " still hasn’t checked in" });
+      else if (u.kind === "fuelReminder") list.push({ type: "next", at: u.at, icon: "bell", t1: "Next: fuel reminder to you", t2: "Unless you tap Seen" });
+      else if (u.kind === "offerEnds") list.push({ type: "next", at: u.at, icon: "clock", t1: "Next: the offer ends", t2: u.line });
+    });
+    /* their route has no driver yet: its start is the deadline (picture 10) */
+    if (r && !r.driverId && !r.noRun && r.startMs && r.startMs > now && (dd.state === "notWorking" || dd.state === "timeOff" || dd.state === "off")) list.push({ type: "next", at: r.startMs, icon: "clock", t1: "Next: " + r.name + " starts", t2: r.pending ? "Waiting for " + firstOf(r.pending.driverId) + "’s answer" : "Find a driver before then" });
+    return list.sort((a, b) => a.at - b.at);
+  }
+  function timelineHtml(w, dd, r, day, types) {
+    const past = eventsOf(w, dd, r, day).filter(e => !types || types.indexOf(e.type) >= 0), all = past.concat(nowAndNext(w, dd, r, day));
+    const rows = all.map(e => `<li class="am-ev${e.type === "next" ? " next" : e.type === "now" ? " now" : ""}"><span class="am-et">${esc(tm(e.at, dd.tz))}</span><span class="am-ei" aria-hidden="true">${I(e.icon)}</span><div class="am-ex"><p class="am-e1">${esc(e.t1)}</p>${e.t2 ? `<p class="am-e2">${esc(e.t2)}</p>` : ""}</div></li>`).join("");
+    return `<section class="card am-card" aria-labelledby="amWh"><div class="am-ch"><h2 id="amWh">What happened</h2><a class="am-link" href="#/inbox/${esc(encodeURIComponent(dd.driverId))}">View texts</a></div>
+${rows ? `<ol class="am-tl">${rows}</ol>` : `<p class="am-none">No texts yet today.</p>`}</section>`;
+  }
+  /* the texts that day, as a conversation (picture 18) */
+  function textsHtml(w, dd) {
+    const tz = dd.tz, X = dd.doc || {}, shots = (X.shots && X.shots.files) || [];
+    let shotN = 0;
+    const bubbles = (dd.log || []).filter(e => e.dir === "in" || (e.dir === "out" && e.kind !== "fail" && e.kind !== "capped" && T(e.body))).map(e => {
+      if (e.dir === "out") return `<div class="am-msg out"><p class="am-bub">${esc(T(e.body))}</p><p class="am-mt">${esc(tm(e.at, tz) + " · " + (dd.manual && e.kind === "morning" ? "By you" : "Automatic"))}</p></div>`;
+      const n = Math.max(0, +e.pics || 0), b = T(e.body);
+      const isOdo = n && dd.odo && Math.abs(+dd.odo.at - e.at) < 60000, rc = n && dd.fuel.some(f => Math.abs(+f.at - e.at) < 60000);
+      const tiles = []; for (let i = 0; i < n; i++) { const word = isOdo && i === 0 ? "Mileage picture" : rc ? "Receipt" : shots.length ? "Screenshot " + (++shotN) : "Picture"; tiles.push(`<span class="am-pic">${I("image")}<span>${esc(word)}</span></span>`); }
+      return `<div class="am-msg in">${tiles.length ? `<div class="am-pics">${tiles.join("")}</div>` : ""}${b ? `<p class="am-bub">${esc(b)}</p>` : ""}<p class="am-mt">${esc(tm(e.at, tz))}</p></div>`;
+    }).join("");
+    return `<section class="card am-card am-texts" aria-labelledby="amTx"><div class="am-ch"><h2 id="amTx">${esc(dd.name)}’s texts</h2><a class="am-link" href="#/inbox/${esc(encodeURIComponent(dd.driverId))}">View texts</a></div>
+${bubbles ? `<div class="am-conv">${bubbles}</div>` : `<p class="am-none">No texts yet today.</p>`}</section>`;
+  }
+  function todayHtml(w, dd) {
+    const X = dd.doc || {}, nf = dd.needFuel, fuel = dd.fuel || [], odo = dd.odo;
+    const mileage = odo ? Math.round(+odo.v).toLocaleString("en-US") + (odo.fixed ? " · you changed it " + tm(odo.fixed.at, dd.tz) : odo.typed ? " · typed by " + dd.name : odo.fid ? " · read from the picture" : "") : (dd.unread || []).length ? "Picture couldn’t be read" : "Not sent yet";
+    const fuelW = fuel.length ? (money() ? fuel.map(f => SW.money(+f.total || 0)).join(" · ") + " · receipt" : pl(fuel.length, "receipt")) : nf ? "Needs fuel" + (+nf.amount > 0 && money() ? ", about $" + Math.round(+nf.amount) : "") : X.fuelNo ? "Not needed" : "Not asked yet";
+    const row = (k, v) => `<div class="am-kv"><span class="am-k">${esc(k)}</span><span class="am-v">${esc(v)}</span></div>`;
+    return `<section class="card am-card am-today" aria-labelledby="amTd"><div class="am-ch am-chl"><h2 id="amTd">Today</h2></div>${row("Mileage", mileage)}${row("Truck", dd.truckUnit || (dd.texting.ask ? "Not sent yet" : "Not known"))}${row("Routes", dd.routes != null ? String(dd.routes) : "Not sent yet")}${row("Fuel", fuelW)}</section>`;
+  }
+  const optBtn = (icon, label, o) => `<${o.href ? `a href="${esc(o.href)}"` : `button type="button"`} class="btn second am-ob"${o.am ? ` data-am="${esc(o.am)}"` : ""}${o.id ? ` data-id="${esc(o.id)}"` : ""}${o.key ? ` data-key="${esc(o.key)}"` : ""}${o.out ? ` data-am-out="${esc(o.out)}"` : ""}${o.dis ? " disabled" : ""}>${I(icon)}<span>${esc(label)}</span></${o.href ? "a" : "button"}>`;
+  const optionsCard = list => (list.filter(Boolean).length ? `<section class="card am-card am-opts" aria-labelledby="amOo"><h2 id="amOo" class="am-ct">Other options</h2>${list.filter(Boolean).join("")}</section>` : "");
+  const mainBtn = (icon, label, o) => `<div class="am-abar">${o.href ? `<a class="btn primary" href="${esc(o.href)}"${o.out ? ` data-am-out="${esc(o.out)}"` : ""}${o.id ? ` data-id="${esc(o.id)}"` : ""}>` : `<button class="btn primary" type="button" data-am="${esc(o.am)}"${o.id ? ` data-id="${esc(o.id)}"` : ""}${o.key ? ` data-key="${esc(o.key)}"` : ""}${may() ? "" : " disabled"}>`}${icon ? I(icon) : ""}<span>${esc(label)}</span></${o.href ? "a" : "button"}></div>`;
+  function pageDriver(id) {
+    const w = W(), day = dayOf(), d = drv(id), back = "morning" + dq(day);
+    if (!d) return frame({ title: "Driver", sub: "Not in the tracker", back }, SW.statusBar({ tone: "grey", title: "This driver isn’t here", line: "They may have been removed in the tracker" }));
+    const base = { title: T(d.name) || "A driver", back, tile: telOf(id) ? { href: telOf(id), icon: "phone", label: "Call " + firstOf(id) } : null };
+    if (w.dayfail) return frame(Object.assign({ sub: "" }, base), failBody("This morning couldn’t load", "Check the internet connection, then try again."));
+    if (!w.dayready || !SW.textReady(w)) return frame(Object.assign({ sub: "" }, base), loadingBody("Getting " + firstOf(id) + "’s texts"));
+    const dd = SW.driverDay(w, id, day), r = routeOf(w, id, day), f = dd.name, t = ms => tm(ms, dd.tz);
+    const top = Object.assign({ sub: subOf(w, dd, r) }, base);
+    const rn = (r && r.name) || (dd.role && dd.role.route) || SW.routeName(w, id, dd.storeId);
+    const tel = telOf(id), today = day === todayOf();
+    let bar, main = "";
+    const cards = [], opts = [];
+    const callMain = () => (tel ? mainBtn("phone", "Call " + f, { href: tel, out: "call", id }) : "");
+    const here = () => optBtn("check", f + " is here", { am: "here", id, dis: !may() }), notComing = () => optBtn("x", f + " isn’t coming", { am: "notComing", id, dis: !may() });
+    switch (dd.state) {
+      case "accident":
+        bar = { tone: "red", title: "May have had an accident", line: "Texted “" + clip(dd.accident.text, 50) + "” · " + t(dd.accident.at) };
+        cards.push(timelineHtml(w, dd, r, day)); main = callMain(); if (today && r && r.driverId === id) opts.push(notComing()); break;
+      case "notWorking": {
+        const open = r && !r.driverId && !r.noRun;
+        bar = { tone: "red", title: "Not working today", line: (dd.notWorkingBy === "hand" ? "Marked not coming " : "Texted ") + t(dd.notWorkingAt) + (r && r.driverId && r.driverId !== id ? " · " + firstOf(r.driverId) + " drives " + rn : r && r.noRun ? " · " + rn + " won’t run" : r && r.pending ? " · waiting for " + firstOf(r.pending.driverId) + "’s answer" : open ? " · the route has no driver" : "") };
+        cards.push(timelineHtml(w, dd, r, day, ["notWorking", "reply", "alert", "offer", "take", "declined", "expired", "wontRun", "told", "morning"]));
+        if (open && today && !r.pending) { main = mainBtn("", "Find a driver for " + rn, { am: "find", key: r.key }); opts.push(optBtn("chat", "Won’t run · Text the contractor", { am: "tell", key: r.key, dis: !may() })); }
+        else if (open && today && r.pending) { const p = telOf(r.pending.driverId); if (p) main = mainBtn("phone", "Call " + firstOf(r.pending.driverId), { href: p, out: "call", id: r.pending.driverId }); opts.push(optBtn("chat", "Won’t run · Text the contractor", { am: "tell", key: r.key, dis: !may() })); }
+        break; }
+      case "comingBack": {
+        const cover = dd.coverBy, cf = firstOf(cover), cdd = SW.driverDay(w, cover, day), take = SW.offersList(w).filter(x => x.day === day && x.forDriverId === id && x.state === "taken").sort((a, b) => (+a.replyAt || 0) - (+b.replyAt || 0))[0];
+        bar = { tone: "amber", title: "Coming after all", line: "WORKING at " + t(dd.comingBackAt) + " · " + cf + " has the route", icon: "warn" };
+        cards.push(timelineHtml(w, dd, r, day, ["notWorking", "take", "working", "offer"]));
+        cards.push(`<section class="card am-card am-rt" aria-labelledby="amRt"><h2 id="amRt" class="am-ct">${esc(rn)} today</h2><p class="am-rtl"><b>${esc(cf)} is driving it.</b> ${esc(take ? cf + " said yes first, at " + t(+take.replyAt || +take.at) + (cdd.inAt ? ", and checked in at " + t(cdd.inAt) : "") + "." : cdd.inAt ? cf + " checked in at " + t(cdd.inAt) + "." : "")}</p>
+${today && may() ? optBtn("undo", "Give it back to " + f, { am: "give", id }) : ""}</section>`);
+        if (today && may()) main = mainBtn("", "Keep " + cf, { am: "keep", id }); break; }
+      case "checkedIn":
+        bar = { tone: "green", title: "Checked in " + t(dd.inAt), line: [dd.truckUnit ? "Truck " + dd.truckUnit : "", dd.routes != null ? pl(dd.routes, "route") : "", dd.hand ? "entered by you" : ""].filter(Boolean).join(" · ") || "Mileage picture in" };
+        cards.push(todayHtml(w, dd), textsHtml(w, dd));
+        if (dd.status !== "ok" && may()) cards.push(`<section class="card am-card am-note"><p><b>Fix</b> changes the mileage, truck or routes before tonight’s OK. A fix can be undone.</p></section>`);
+        main = may() ? `<div class="am-abar btn-row am-two"><button class="btn second" type="button" data-am="fix" data-id="${esc(id)}">${I("pencil")}<span>Fix</span></button><a class="btn primary" href="#/inbox/${esc(encodeURIComponent(id))}">${I("chat")}<span>View texts</span></a></div>`
+          : `<div class="am-abar"><a class="btn primary" href="#/inbox/${esc(encodeURIComponent(id))}">${I("chat")}<span>View texts</span></a></div>`;
+        break;
+      case "failed":
+        bar = { tone: "red", title: "Text didn’t go through", line: (KIND[dd.failed.kind] || "Text") + " at " + t(dd.failed.at) };
+        cards.push(timelineHtml(w, dd, r, day, ["morning", "fail", "reminder", "sendNow", "hand"])); main = callMain();
+        if (today) opts.push(optBtn("chat", "Text from my phone", { href: smsOf(d.phone), out: "sms", id }), optBtn("nav", "Try again", { am: "retry", id, dis: !may() }));
+        break;
+      case "late":
+        bar = { tone: "amber", title: "Running late", line: "Said “" + clip(dd.lateText, 40) + "” at " + t(dd.lateAt) + (r && r.start ? " · route starts " + hmShort(r.start) : "") };
+        cards.push(timelineHtml(w, dd, r, day, ["morning", "late", "reminder", "alert"])); main = callMain(); break;
+      case "noWord":
+        bar = { tone: "amber", title: "No word yet", line: dd.line + (dd.noCheckinAt ? " · alert sent " + t(dd.noCheckinAt) : "") };
+        cards.push(timelineHtml(w, dd, r, day, ["morning", "reminder", "alert", "sendNow", "fail"])); main = callMain();
+        if (today) opts.push(optBtn("nav", "Send the check-in again", { am: "again", id, dis: !may() }), here(), notComing());
+        break;
+      case "texted":
+        bar = { tone: "grey", title: "Texted " + t(dd.morningAt) + (dd.manual ? ", by you" : ""), line: "Waiting for the mileage picture" };
+        cards.push(timelineHtml(w, dd, r, day, ["morning", "reminder", "sendNow"])); if (today) opts.push(here(), notComing()); break;
+      case "scheduled": {
+        const sn = dd.sendNow && !dd.sendNow.doneAt && !dd.sendNow.failed, at = dd.texting.time;
+        bar = sn ? { tone: "grey", title: "Sending the morning text", line: "You asked at " + t(dd.sendNow.at) } : { tone: "grey", title: "Works today", line: at ? "Morning text goes at " + SW.clock(at) : "No morning text time set" };
+        cards.push(timelineHtml(w, dd, r, day, ["sendNow"]));
+        if (today && !sn) opts.push(optBtn("chat", "Send morning text now", { am: "sendNow", id, dis: !may() }), notComing());
+        break; }
+      case "covered":
+        bar = { tone: "grey", title: "Not driving today", line: firstOf(dd.coverBy) + " drives " + rn };
+        cards.push(timelineHtml(w, dd, r, day, ["notWorking", "take", "working", "back", "offer"])); break;
+      case "backup": {
+        const pend = SW.offersList(w).filter(x => x.driverId === id && x.day === day && (x.state === "new" || x.state === "sent")).pop();
+        bar = pend ? { tone: "amber", title: "Waiting for " + f + "’s answer", line: pend.routeName + " · offer ends " + t(pend.expiresAt) } : { tone: "grey", title: "Backup today", line: dd.line };
+        cards.push(timelineHtml(w, dd, r, day)); if (pend) main = callMain(); break; }
+      default: {
+        const L = SW.DRIVER_LOOK[dd.state] || ["grey", dd.label];
+        bar = { tone: L[0] === "violet" ? "grey" : L[0], title: dd.label, line: dd.line || "" };
+        cards.push(timelineHtml(w, dd, r, day));
+        if (["notSignedUp", "textsOff", "noPhone", "optedOut"].indexOf(dd.state) >= 0) { main = callMain(); if (today && dd.works) opts.push(here(), notComing()); }
+      }
+    }
+    /* without "Run morning dispatch" it is a view: calls and texts from your own phone stay, nothing that changes the day (never a dead button) */
+    const view = !may(), keep = view ? opts.filter(o => o.indexOf("<a ") === 0) : opts;
+    if (view && main && main.indexOf("href=") < 0) main = "";
+    return frame(top, SW.statusBar(Object.assign({ id: "amBar" }, bar)) + (view ? SW.viewOnly("morning") : "") + (noTexts(w) ? noTextsBox() : "") + cards.join("") + optionsCard(keep), main);
+  }
+
+  /* ---------- windows ---------- */
+  const sheetBody = () => document.querySelector("#sheet .shb"), sheetActs = () => document.querySelector("#sheet .sha");
+  const refresh = (body, acts) => { const b = sheetBody(), a = sheetActs(); if (b && body != null) b.innerHTML = body; if (a && acts != null) a.innerHTML = acts; };
+  const notice = (tone, icon, t1, t2) => `<div class="am-nt ${esc(tone)}" role="note">${I(icon)}<div><p class="am-n1">${esc(t1)}</p>${t2 ? `<p class="am-n2">${esc(t2)}</p>` : ""}</div></div>`;
+  const gets = (label, text) => `<div class="am-gets"><p class="am-gl">${esc(label)}</p><p class="am-gt">${esc(text)}</p></div>`;
+  const errBox = msg => (msg ? `<div class="am-err" role="alert">${I("alert")}<p>${esc(msg)}</p></div>` : "");
+  const WHY = { unavailable: "No connection. Nothing was sent: try again.", "deadline-exceeded": "The connection is slow. Nothing was sent: try again.", "permission-denied": "This account can’t do that.",
+    stale: "That changed on another phone. Look again, then try again.", "signed-out": "You’re signed out. Sign in, then try again." };
+  const whyOf = err => (err && err.code === "blocked" && err.why) || (err && WHY[err.code]) || "That didn’t go through. Try again.";
+  const blockIfNot = () => { if (may()) return false; SW.toast(SW.blockedWhy("morning")); return true; };
+  /* a button that does something answers where it was tapped, then the window closes */
+  function done(btn, words, then) { K().busy(btn, false); K().answer(btn, words); setTimeout(() => { SW.sheet.close(true); if (then) then(); }, 650); }
+  /* (joined, Dec 20) the Action item a driver's window was opened from (the bubble, the Inbox): marked done once that window saves */
+  let FROM = null, fromNext = null;
+  function markFrom(id, acts) {
+    const f = FROM; if (!f || f.item.driverId !== id || acts.indexOf(f.act) < 0) return;
+    FROM = null; SW.markDone(W(), f.item, f.where, f.act).catch(err => SW.fail("mark the item done", err));
+  }
+  function failed(btn, err, where) { K().busy(btn, false); K().answer(btn, "Didn’t go: try again", { tone: "fail" }); SW.fail(where, err); return whyOf(err); }
+
+  /* Find replacements (picture 02): one card per route, the approved drivers who are free today, the backup first */
+  let FIND = null;
+  function candidates(w, r, day) {
+    const g = SW.groupById(w, r.gid), crew = g ? SW.groupInfo(w, g).crew : [], roles = SW.dayRoles(w, day);
+    const pend = SW.offersList(w).filter(x => x.day === day && (x.state === "new" || x.state === "sent")), out = [];
+    crew.forEach(c => {
+      if (c.id === r.outBy || c.id === r.regularId) return;
+      const role = roles[c.id], dd = SW.driverDay(w, c.id, day);
+      if ((role && role.works) || dd.notWorkingAt || (role && role.why === "timeOff")) return;
+      const why = role ? role.why : "off";
+      const line = why === "backup" ? "Backup today" : why === "off" || why === "noRoutes" ? "Off today" : why === "covered" ? "Not driving today" : why === "closed" ? "Store closed today" : why === "wontRun" ? "Route won’t run today" : "Free today";
+      let block = shortBlock(SW.textBlock(w, c.id, day));
+      if (!block && !SW.driverTexting(w, c.id).on && !SW.inPractice()) block = "texts are off";
+      if (pend.some(x => x.driverId === c.id)) block = "offer waiting already";
+      /* their answers to offers today: a NO stands for the day; an offer that ran out can go again, after the others */
+      const said = SW.offersList(w).filter(x => x.day === day && x.driverId === c.id && (x.state === "declined" || x.state === "expired"));
+      const no = said.find(x => x.state === "declined"), ran = said.find(x => x.state === "expired");
+      if (no && !block) block = "said no " + tm(+no.replyAt || +no.at);
+      out.push({ id: c.id, name: nameOf(c.id), line: ran && !no ? line + " · didn’t answer by " + tm(ran.expiresAt) : line, backup: why === "backup", block, ran: !!ran && !no });
+    });
+    return out.sort((a, b) => (!!a.block - !!b.block) || (a.ran - b.ran) || (b.backup - a.backup) || a.name.localeCompare(b.name));
+  }
+  const findRoutes = () => { const w = W(), day = todayOf(), rs = SW.routesOn(w, day).map(pracRoute); return FIND ? FIND.keys.map(k => rs.find(r => r.key === k)).filter(Boolean) : []; };
+  function autoPick(F, routes) {
+    const w = W(), day = todayOf(), used = new Set();
+    /* the first free driver; nobody listed at all: Won't run; drivers listed but none can get a text: nothing picked, you choose */
+    routes.forEach(r => { const cs = candidates(w, r, day), c = cs.find(x => !x.block && !used.has(x.id)); F.picks[r.key] = c ? c.id : cs.length ? "" : "wontrun"; if (c) used.add(c.id); });
+  }
+  A.find = keys => {
+    if (blockIfNot()) return;
+    const w = W(), day = todayOf(), list = (Array.isArray(keys) ? keys : String(keys || "").split(",")).filter(Boolean);
+    const routes = SW.routesOn(w, day).map(pracRoute).filter(r => list.indexOf(r.key) >= 0 && !r.driverId && !r.noRun && !r.closed);
+    if (!routes.length) { SW.toast(list.length > 1 ? "Those routes have a driver now." : "That route has a driver now."); return; }
+    FIND = { keys: routes.map(r => r.key), picks: {}, mark: SW.newId("m"), err: "" };
+    autoPick(FIND, routes);
+    SW.sheet.open({ title: routes.length > 1 ? "Find replacements" : "Find a driver", cls: "am-sh am-find", body: findBody(), actions: findActs(),
+      onClose: () => { FIND = null; }, onAct: (act, b) => { if (act === "send") sendFind(b); } });
+  };
+  function findBody() {
+    const w = W(), day = todayOf(), routes = findRoutes(), n = routes.length, F = FIND, pickedFor = {};
+    routes.forEach(r => { const p = F.picks[r.key]; if (p && p !== "wontrun") pickedFor[p] = r; });
+    const cards = routes.map(r => {
+      const cs = candidates(w, r, day), mine = F.picks[r.key];
+      const opt = (val, t1, t2, dis) => `<button class="am-opt${mine === val ? " on" : ""}" type="button" role="radio" aria-checked="${mine === val}" data-am="pick" data-key="${esc(r.key)}" data-id="${esc(val)}"${dis ? ' disabled aria-disabled="true"' : ""}><span class="am-radio" aria-hidden="true"></span><span class="am-otx"><span class="am-o1">${esc(t1)}</span><span class="am-o2">${esc(t2)}</span></span></button>`;
+      const opts = cs.map(c => { const other = pickedFor[c.id] && pickedFor[c.id].key !== r.key ? pickedFor[c.id] : null;
+        return opt(c.id, c.name, [c.line, c.block, other ? "picked for " + other.storeName : ""].filter(Boolean).join(" · "), !!c.block || !!other); }).join("");
+      return `<section class="am-rc" aria-label="${esc(r.storeName + ", " + r.name)}"><div class="am-rch"><h3>${esc(r.storeName + " · " + r.name)}</h3>${r.start ? `<span>starts ${esc(SW.clock(r.start))}</span>` : ""}</div>
+<div class="am-ol" role="radiogroup" aria-label="${esc("Who drives " + r.name)}">${opts || `<p class="am-nobody">Nobody else can drive it today.</p>`}${opt("wontrun", "Won’t run", "Text the contractor")}</div></section>`;
+    }).join("");
+    const picks = routes.filter(r => F.picks[r.key] && F.picks[r.key] !== "wontrun"), first = picks[0];
+    let words = "";
+    if (first) words = SW.offerEntry(w, { driverId: F.picks[first.key], forDriverId: first.outBy || first.regularId, gid: first.gid, slotKey: first.slotKey, storeId: first.sid, day, start: first.start }).text;
+    const off = !SW.inPractice() && !SW.textingSettings(w).live;
+    return (off ? notice("amber", "warn", "Texting is off", "Nobody can get an offer by text. Call a driver, or turn texting on in More › Texting.") : "")
+      + notice("blue", "shield", pl(n, "route") + (n === 1 ? " needs a driver today" : " need a driver today"), "Only drivers the contractor approved are listed.")
+      + cards + (first ? gets(picks.length > 1 ? "Each one gets" : firstOf(F.picks[first.key]) + " gets", words) : "") + errBox(F.err)
+      + (SW.inPractice() ? `<p class="am-pnote">Practice: nobody gets these texts.</p>` : "");
+  }
+  function findActs() {
+    const routes = findRoutes(), ids = routes.map(r => FIND.picks[r.key]).filter(p => p && p !== "wontrun"), wont = routes.filter(r => FIND.picks[r.key] === "wontrun");
+    const label = ids.length ? "Text " + and(ids.map(firstOf)) : wont.length ? "Text the contractor" : "Text the drivers", none = !ids.length && !wont.length;
+    return (none ? `<p class="am-help am-wide" role="note">Pick a driver or Won’t run for each route.</p>` : "") + `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="send"${none ? " disabled" : ""}>${esc(label)}</button>`;
+  }
+  function sendFind(btn) {
+    if (!FIND || btn.classList.contains("busy") || btn.classList.contains("k-done") || blockIfNot()) return;
+    const w = W(), day = todayOf(), F = FIND, routes = findRoutes(), offers = [], wont = [];
+    const moved = [];   /* (changed on another phone while this was open: a driver, or an offer waiting) */
+    F.keys.forEach(k => { const r = SW.routesOn(w, day).map(pracRoute).find(x => x.key === k); if (!r || r.driverId || r.pending || r.noRun) moved.push(r ? r.name + (r.driverId ? " has a driver now" : r.pending ? " has an offer waiting" : " won’t run") : "A route changed"); });
+    routes.forEach(r => { if (r.driverId || r.pending) return; const p = F.picks[r.key]; if (p === "wontrun") wont.push(r.key); else if (p) offers.push({ driverId: p, forDriverId: r.outBy || r.regularId, gid: r.gid, slotKey: r.slotKey, storeId: r.sid, day, start: r.start, where: "Morning" }); });
+    if (moved.length) SW.toast("That changed on another phone: " + and(moved) + ". Nothing was sent for " + (moved.length === 1 ? "it." : "those."));
+    if (!offers.length) { SW.sheet.close(true); if (wont.length) A.tell(wont[0], { queue: wont.slice(1) }); return; }
+    const capped0 = offers.find(x => capped(w, x.driverId, day)); if (capped0) { capSheet(capped0.driverId); return; }
+    K().busy(btn);
+    SW.sendOffers(w, offers, F.mark).then(() => done(btn, "Texted " + and(offers.map(x => firstOf(x.driverId))), () => { if (wont.length) A.tell(wont[0], { queue: wont.slice(1) }); }),
+      err => { if (FIND !== F) return; F.err = failed(btn, err, "send the route offers"); refresh(findBody(), null); });
+  }
+
+  /* Won't run · the text to the contractor (picture 06), then "Did you send it?" when you come back (picture 07) */
+  const TELL = "sw.am.tell", loadedAt = Date.now();
+  const getTell = () => { try { const p = JSON.parse(sessionStorage.getItem(TELL) || "null"); return p && Date.now() - (p.t || 0) < 6 * 3600000 ? p : null; } catch (e) { return null; } };
+  const putTell = p => { try { if (p) sessionStorage.setItem(TELL, JSON.stringify(p)); else sessionStorage.removeItem(TELL); } catch (e) { SW.fail("remember the text to the contractor", e); } };
+  let TELLQ = [], away = 0;
+  /* the days one Won't run decision covers (from today on): a route the Schedule said won't run Wed – Sat is told about in one text */
+  const decisionDays = (w, gid, b, from) => Object.keys(w.days || {}).map(k => w.days[k]).filter(d => d && d.gid === gid && d.day >= from && SW.noRunList(d).some(x => x.b === b)).map(d => d.day).sort();
+  const tellDays = (w, r, day, back) => {
+    const x = back ? SW.noRunList(SW.dayDoc(w, r.gid, day)).find(y => SW.noRunKey(y) === r.slotKey && y.back) : r.noRun;
+    const days = x && x.b ? decisionDays(w, r.gid, x.b, day) : [];
+    return days.length ? days : [day];
+  };
+  const contractorText = (r, day, back) => {
+    const days = tellDays(W(), r, day, back), d1 = s => dayWords(s).replace(",", ""), one = days.length === 1 && days[0] === day;
+    const when = one ? "today, " + d1(day) : "on " + and(days.map(d1));
+    return r.name + " at " + r.storeName + (storeNum(r.sid) ? " (" + storeNum(r.sid) + ")" : "") + (back ? " will run after all " + when + ". Sorry for the change." : " won’t run " + when + ". No driver.");
+  };
+  const phoneLike = () => innerWidth < 1024;
+  A.tell = (key, o) => {
+    if (blockIfNot()) return;
+    o = o || {}; TELLQ = (o.queue || []).slice();
+    const w = W(), day = todayOf(), r = SW.routesOn(w, day).map(pracRoute).find(x => x.key === key);
+    if (!r) { SW.toast("That route isn’t on today’s plan."); return; }
+    const back = !!o.back, c = SW.storeContact(w, r.sid), text = contractorText(r, day, back), who = c && c.name ? c.name : "", prac = SW.inPractice();
+    const why = noRunWhy(r), nd = tellDays(w, r, day, back).length;
+    const head = back ? notice("blue", "undo", r.name + " runs after all", [r.storeName, storeNum(r.sid), "tell the contractor"].filter(Boolean).join(" · "))
+      : notice("red", "warn", r.name + (nd > 1 ? " won’t run on " + nd + " days" : " won’t run today"), [r.storeName, storeNum(r.sid), why].filter(Boolean).join(" · "));
+    const to = `<p class="am-lbl">To</p><div class="am-to">${I("people")}<span>${esc(who ? who + " · the contractor" : "Pick who in Messages")}</span></div>${who ? "" : `<p class="am-help">No contact is saved for ${esc(r.storeName)}. Pick one in More › Stores.</p>`}`;
+    const how = prac ? notice("violet", "play", "Practice", "Nothing opens and nothing is sent.") : phoneLike() ? `<div class="am-how">${I("out")}<p><b>This opens Messages on your phone.</b> You send it from there. Then come back here.</p></div>`
+      : `<div class="am-how">${I("copy")}<p><b>Copy the text, then send it from your phone or email.</b> Then come back here.</p></div>`;
+    const go = prac ? `<button class="btn primary h48" type="button" data-sheet-act="practice">Save it in practice</button>`
+      : phoneLike() ? `<a class="btn primary h48 am-msgs" href="${esc(smsOf(c && c.phone, text))}" data-am-out="tell" data-key="${esc(key)}"${back ? ' data-runs="1"' : ""}>${I("out")}<span>${esc("Open Messages" + (who ? " · " + SW.first(who) : ""))}</span></a>`
+        : `<button class="btn primary h48" type="button" data-sheet-act="copy">${I("copy")}<span>Copy the text</span></button>`;
+    SW.sheet.open({ title: "Tell the contractor", cls: "am-sh am-tell", body: head + to + gets("The text", text) + how,
+      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button>${go}`,
+      onAct: (act, b) => {
+        if (act === "copy") { startTell(r, day, back, text, c); Promise.resolve().then(() => SW.copyText(text)).then(() => { SW.say("Copied"); askSheet(); }, err => SW.fail("copy the text", err, "Couldn’t copy. Select the words and copy them.")); }
+        if (act === "practice") { PRAC.noRun[r.key] = { sid: r.sid, i: r.i, b: "p" + r.key, at: SW.now(), told: { at: SW.now(), how: "practice" } }; done(b, "Saved in practice", () => { if (K().setOpen) K().setOpen("morning:store:" + r.sid, true); SW.set({}); }); }
+      } });
+  };
+  SW.copyText = SW.copyText || (t => navigator.clipboard.writeText(t));
+  /* nothing is saved yet (picture 07: the route stays red until you answer); the app remembers to ask when you come back */
+  function startTell(r, day, back, text, c) {
+    const was = getTell();
+    const p = was && was.key === r.key && was.day === day && !!was.back === back ? was : { key: r.key, gid: r.gid, slotKey: r.slotKey, sid: r.sid, day, back, mark: SW.newId("m") };
+    Object.assign(p, { text, to: c && c.name ? c.name : "", t: Date.now(), why: r.why === "timeOff" ? "away" : "nobody", was: r.outBy || r.regularId || "" });
+    putTell(p); away = Date.now();
+  }
+  /* "Yes, I told them": the route comes off today (Won't run), then told; a route that found a driver meanwhile stays as it is */
+  function askSheet() {
+    const p = getTell(); if (!p) return;
+    const w = W(), r = SW.routesOn(w, p.day).find(x => x.key === p.key), rn = r ? r.name : "The route";
+    SW.sheet.open({ title: "Did you send it?", cls: "am-sh am-ask", body: gets(p.to ? "To " + p.to + " · the contractor" : "The text to the contractor", p.text)
+      + `<div class="am-how am-plain"><p><b>${esc(rn + (p.back ? " shows as told only once you answer." : " stays red until you answer."))}</b> Not yet keeps it on Needs you.</p></div>`,
+      actions: `<button class="btn second h48" type="button" data-sheet-act="not">Not yet</button><button class="btn primary h48" type="button" data-sheet-act="yes">Yes, I told them</button>`,
+      onAct: (act, b) => {
+        if (act === "not") { putTell(null); SW.sheet.close(true); SW.say("Not told yet. It stays on Needs you."); nextTell(); return; }
+        if (act !== "yes" || b.classList.contains("busy") || b.classList.contains("k-done") || blockIfNot()) return;
+        const now = SW.routesOn(W(), p.day).find(x => x.key === p.key);
+        if (!now) { putTell(null); SW.sheet.close(true); SW.toast("That route isn’t on today’s plan any more. Nothing was saved."); return; }
+        if (!p.back && now.driverId) { putTell(null); SW.sheet.close(true); SW.toast(now.name + " has a driver now: " + firstOf(now.driverId) + ". Nothing was saved. Tell the contractor it runs."); return; }
+        K().busy(b);
+        const off = !p.back && !now.noRun ? SW.data.commit(SW.wontRunWrites(W(), p.gid, p.slotKey, [p.day], p.why, p.was), p.mark) : Promise.resolve();
+        off.then(() => {
+          const w2 = W(), doc = SW.dayDoc(w2, p.gid, p.day), x = SW.noRunList(doc).find(y => SW.noRunKey(y) === p.slotKey && (p.back ? !!y.back : !y.back));
+          if (!x) throw Object.assign(new Error("not marked"), { code: "stale" });
+          return SW.data.commit(SW.wontRunToldWrites(w2, p.gid, x.b, "text", p.back), p.mark + "t");
+        }).then(() => { putTell(null); done(b, "Saved", () => { if (p.sid && K().setOpen) K().setOpen("morning:store:" + p.sid, true); nextTell(); }); },
+          err => SW.toast(failed(b, err, "save that the contractor was told")));
+      } });
+  }
+  const nextTell = () => { const k = TELLQ.shift(); if (k) setTimeout(() => A.tell(k, { queue: TELLQ }), 300); };
+  /* coming back from Messages: "Did you send it?" (once) */
+  const cameBack = () => { if (!getTell() || SW.sheet.isOpen() || Date.now() - away < 400) return; if (SW.route()[0] !== "morning") return; askSheet(); };
+  A.cameBack = () => { away = 0; cameBack(); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(cameBack, 250); });
+  /* (the phone reloaded the app while Messages was in front: ask once the morning is drawn) */
+  let askedOnce = false;
+  SW.watch(() => { if (askedOnce) return; const p = getTell(), w = W(); if (!p || !(p.t < loadedAt)) return;
+    if (w.status === "ready" && w.dayready && SW.route()[0] === "morning") { askedOnce = true; setTimeout(() => { away = 0; cameBack(); }, 600); } });
+
+  /* the store picked at the top */
+  /* the day Morning shows: today, a past day (to look again, fix and OK it), or a day ahead */
+  function daySheet() {
+    const day = dayOf(), today = todayOf(), max = SW.addDays(today, 14);
+    const go = d => { SW.sheet.close(true); SW.go("morning" + (d === today ? "" : "?day=" + d)); SW.say("Showing " + dayWords(d)); };
+    SW.sheet.open({ title: "Pick a day", cls: "am-sh am-days", body: `<label class="am-lbl" for="amDay">Day</label><input class="input am-in" id="amDay" type="date" value="${esc(day)}" max="${esc(max)}">${errBox("")}`,
+      actions: `<button class="btn second h48" type="button" data-sheet-act="today">Today</button><button class="btn primary h48" type="button" data-sheet-act="show">Show this day</button>`,
+      onAct: act => { if (act === "today") { go(today); return; } if (act !== "show") return; const v = (document.getElementById("amDay") || {}).value || "";
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { refresh(`<label class="am-lbl" for="amDay">Day</label><input class="input am-in" id="amDay" type="date" value="${esc(day)}" max="${esc(max)}">` + errBox("Pick a day on the calendar."), null); return; }
+        go(v > max ? max : v); } });
+  }
+  function storesSheet() {
+    const w = W(), cur = storePick(), rs = routesFor(w, dayOf(), true);
+    const row = (id, t1, t2) => `<button class="rrow am-srow" type="button" role="radio" aria-checked="${cur === id}" data-sheet-act="${esc(id || "all")}"${cur === id ? " data-first" : ""}><span>${esc(t1)}<span class="rsub">${esc(t2)}</span></span>${cur === id ? I("check") : ""}</button>`;
+    SW.sheet.open({ title: "Stores", cls: "am-sh am-stores", body: `<div class="card radios" role="radiogroup" aria-label="Stores">${row("", "All stores", pl(rs.length, "route"))}${boardStores(w).map(sid => row(sid, storeTitle(sid), pl(rs.filter(r => r.sid === sid).length, "route"))).join("")}</div>`,
+      onAct: id => { picked = id === "all" ? "" : id; try { sessionStorage.setItem(PICK, picked); } catch (e) { SW.fail("remember the store", e); } SW.sheet.close(true); SW.set({}); SW.say("Showing " + (picked ? storeTitle(picked) : "all stores")); } });
+  }
+
+  /* a driver's windows: here (12), the morning text now (13), 10 texts (14), keep the cover, give it back (17), not coming, Fix (18) */
+  function capSheet(id) {
+    const d = drv(id) || {}, f = firstOf(id), S = SW.textingSettings(W()), tel = telOf(id);
+    SW.sheet.open({ title: f + " got " + S.limit + " texts today", cls: "am-sh am-cap",
+      body: notice("amber", "warn", "Call " + f + " instead?", "An 11th text can’t go from the texting number. It was approved for up to " + S.limit + " a day.")
+        + `<p class="am-lbl am-big">Other options</p><a class="btn second am-ob" href="${esc(smsOf(d.phone))}" data-am-out="sms" data-id="${esc(id)}">${I("chat")}<span>Text from my phone</span></a><p class="am-help">Opens Messages on your phone with ${esc(f)}’s number. It doesn’t count toward the ${esc(S.limit)}.</p>`,
+      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button>${tel ? `<a class="btn primary h48" href="${esc(tel)}" data-am-out="call" data-id="${esc(id)}">Call ${esc(f)}</a>` : `<button class="btn primary h48" type="button" disabled>No phone number</button>`}` });
+  }
+  function sendSheet(id, kind) {
+    const w = W(), day = dayOf(), dd = SW.driverDay(w, id, day), f = dd.name, S = SW.textingSettings(w);
+    if (capped(w, id, day)) { capSheet(id); return; }
+    const block = SW.textBlock(w, id, day), at = dd.texting.time, text = SW.textWords(w, "askMiles", id);
+    const head = kind === "now" ? (at ? notice("blue", "clock", "It goes at " + SW.clock(at) + " by itself", "Sent now, it won’t go again at " + hmShort(at) + ".") : notice("blue", "clock", f + " has no morning text time", "Sent now, it goes once."))
+      : kind === "retry" ? notice("blue", "send", "It didn’t reach " + f + (dd.failed ? " at " + tm(dd.failed.at, dd.tz) : ""), "Sent again now, " + f + " gets it once.")
+      : notice("blue", "send", f + " got it at " + tm(dd.morningAt, dd.tz) + (dd.reminderAt ? " and " + tm(dd.reminderAt, dd.tz) : ""), "Sent again now, " + f + " gets it once more.");
+    const used = +((dd.doc || {}).out || 0);
+    const body = err => head + gets(f + " gets", text) + `<p class="am-help">Counts as ${esc(used + 1)} of ${esc(f)}’s ${esc(S.limit)} texts today. Morning will show <b>${esc("Texted " + tm(SW.now(), dd.tz) + ", by you")}</b>.</p>` + errBox(err)
+      + (SW.inPractice() ? `<p class="am-pnote">Practice: ${esc(f)} gets nothing.</p>` : "");
+    SW.sheet.open({ title: kind === "now" ? f + "’s morning text" : kind === "retry" ? "Try " + f + "’s text again" : "Send " + f + "’s check-in again", cls: "am-sh am-send", body: body(block),
+      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="send"${block ? " disabled" : ""}>Send to ${esc(f)}</button>`,
+      onAct: (act, b) => {
+        if (act !== "send" || b.classList.contains("busy") || b.classList.contains("k-done") || blockIfNot()) return;
+        K().busy(b);
+        SW.sendMorningNow(W(), id, day).then(() => { markFrom(id, ["sendAgain", "tryAgain"]); done(b, "Sent to " + f); }, err => refresh(body(failed(b, err, "send the morning text")), null));
+      } });
+  }
+  function hereSheet(id) {
+    const w = W(), day = dayOf(), dd = SW.driverDay(w, id, day), f = dd.name, tz = dd.tz, now = SW.now();
+    const own = SW.fixedTruck(w, id), st = dd.storeId ? SW.storeSet(w, dd.storeId) : null, ids = [];
+    [own && own.id].concat(st && st.truckIds ? st.truckIds : []).concat((w.trucks || []).map(x => x.id)).forEach(x => { if (x && ids.indexOf(x) < 0) ids.push(x); });
+    const tks = ids.map(x => (w.trucks || []).find(y => y.id === x)).filter(Boolean), five = tks.slice(0, 5), more = tks.length > 5;
+    const F = { truckId: own ? own.id : five[0] ? five[0].id : "other", unit: "", routes: 1, time: SW.hm(SW.minsAt(now, tz)), err: "" };
+    const nowHm = SW.hm(SW.minsAt(now, tz));
+    const body = () => notice("blue", "pencil", "You’re entering it by hand", "Texts to " + f + " stop for today once you save.")
+      + `<label class="am-lbl" for="amHt">Check-in time</label><span class="am-time">${I("clock")}<input class="am-tin" id="amHt" type="time" value="${esc(F.time)}" max="${esc(nowHm)}"></span>
+<p class="am-lbl" id="amHtk">Truck</p><div class="am-seg am-tks" role="radiogroup" aria-labelledby="amHtk">${five.map(x => `<button type="button" role="radio" class="am-sb${F.truckId === x.id ? " on" : ""}" aria-checked="${F.truckId === x.id}" data-sheet-act="tk:${esc(x.id)}">${esc(x.unit)}</button>`).join("")}</div>${(more || !five.length) && F.truckId !== "other" ? `<button class="am-tl2" type="button" data-sheet-act="tk:other">Another truck</button>` : ""}
+${F.truckId === "other" ? `<label class="am-lbl" for="amHu">Truck number</label><input class="input am-in" id="amHu" type="text" autocomplete="off" value="${esc(F.unit)}">` : ""}
+<p class="am-lbl" id="amHr">Routes today</p><div class="am-seg am-rts" role="radiogroup" aria-labelledby="amHr">${[1, 2, 3].map(n => `<button type="button" role="radio" class="am-sb${F.routes === n ? " on" : ""}" aria-checked="${F.routes === n}" data-sheet-act="rt:${n}">${n}</button>`).join("")}</div>${errBox(F.err)}`;
+    const keep = () => { const t = document.getElementById("amHt"), u = document.getElementById("amHu"); if (t) F.time = t.value; if (u) F.unit = u.value; };
+    SW.sheet.open({ title: f + "’s check-in", cls: "am-sh am-here", body: body(),
+      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="save">Save check-in</button>`,
+      onAct: (act, b) => {
+        if (act.indexOf("tk:") === 0) { keep(); F.truckId = act.slice(3); refresh(body(), null); return; }
+        if (act.indexOf("rt:") === 0) { keep(); F.routes = +act.slice(3); refresh(body(), null); return; }
+        if (act !== "save" || b.classList.contains("busy") || b.classList.contains("k-done") || blockIfNot()) return;
+        keep();
+        const m = SW.mins(F.time), at = m == null ? now : SW.msAt(day, m, tz);
+        if (m == null) { F.err = "Pick the time " + f + " got there."; refresh(body(), null); return; }
+        if (at > now + 60000) { F.err = "Pick a time up to now."; refresh(body(), null); return; }
+        if (F.truckId === "other" && !SW.typedUnit(F.unit)) { F.err = "Type the truck number, like 102."; refresh(body(), null); return; }
+        K().busy(b);
+        SW.handCheckIn(W(), id, day, F.truckId === "other" ? { at, unit: F.unit, routes: F.routes } : { at, truckId: F.truckId, routes: F.routes })
+          .then(() => { markFrom(id, ["here"]); done(b, "Saved"); }, err => { F.err = failed(b, err, "save the check-in"); refresh(body(), null); });
+      } });
+  }
+  function notComingSheet(id) {
+    const w = W(), day = dayOf(), r = routeOf(w, id, day), f = firstOf(id), rn = r ? r.name : f + "’s route";
+    SW.sheet.open({ title: f + " isn’t coming", cls: "am-sh am-not", body: notice("red", "x", rn + " will have no driver", "Texts to " + f + " stop for today. Then find a driver, or say it won’t run."),
+      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="save">Mark ${esc(f)} not coming</button>`,
+      onAct: (act, b) => { if (act !== "save" || b.classList.contains("busy") || b.classList.contains("k-done") || blockIfNot()) return; K().busy(b); SW.notComing(W(), id, day).then(() => { markFrom(id, ["notComing"]); done(b, "Saved"); }, err => SW.toast(failed(b, err, "mark not coming"))); } });
+  }
+  function keepSheet(id) {
+    const w = W(), day = dayOf(), c = SW.coverOf(w, id, day), f = firstOf(id);
+    if (!c) { SW.toast("Nobody else has " + f + "’s route today."); return; }
+    if (capped(w, id, day)) { capSheet(id); return; }
+    const cf = firstOf(c.takerId), block = SW.textBlock(w, id, day), text = SW.textWords(w, "keepCover", id, { "{Cover}": cf }), mark = SW.newId("m"), tel = telOf(id), r = routeOf(w, id, day);
+    SW.sheet.open({ title: "Keep " + cf + " on " + (r ? r.name : f + "’s route"), cls: "am-sh am-keepw",
+      body: notice("blue", "check", f + " stays off today", cf + " keeps driving " + (r ? r.name : f + "’s route") + ".") + (block ? errBox(f + " can’t get a text: " + shortBlock(block) + ". Call " + f + " to say so.") : gets(f + " gets", text))
+        + (block && tel ? `<a class="btn second am-ob" href="${esc(tel)}" data-am-out="call" data-id="${esc(id)}">${I("phone")}<span>Call ${esc(f)}</span></a>` : ""),
+      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="keep">${esc(block ? "Keep " + cf : "Send to " + f)}</button>`,
+      onAct: (act, b) => { if (act !== "keep" || b.classList.contains("busy") || b.classList.contains("k-done") || blockIfNot()) return; K().busy(b); SW.keepCover(W(), id, day, { mark }).then(() => { markFrom(id, ["keep"]); done(b, block ? "Kept " + cf : "Sent to " + f); }, err => SW.toast(failed(b, err, "keep the cover"))); } });
+  }
+  function giveSheet(id) {
+    const w = W(), day = dayOf(), c = SW.coverOf(w, id, day), f = firstOf(id);
+    if (!c) { SW.toast("Nobody else has " + f + "’s route today."); return; }
+    const cover = c.takerId, cf = firstOf(cover);
+    if (capped(w, cover, day)) { capSheet(cover); return; }
+    const block = SW.textBlock(w, cover, day), text = SW.textWords(w, "giveBack", cover, { "{Driver}": f }), tel = telOf(cover), F = { once: null, edit: false, mark: SW.newId("m"), err: "" };
+    const pay = () => {
+      const came = SW.checkInAt(SW.textDayDoc(W(), cover, day)); if (!money() || !came) return "";
+      const su = SW.showUpFor(W(), cover, day, F.edit ? F.once : null), set = SW.showUpPay(W()), typed = F.edit ? SW.typedAmount(F.once) : null;
+      const amt = su ? su.amount : typed, tag = typed != null && typed !== set.amount ? "just this once" : "your setting";
+      return `<section class="am-pay" aria-labelledby="amPay"><p class="am-pt1" id="amPay">Show-up pay for ${esc(cf)}</p><p class="am-pt2">${esc(amt != null ? SW.money(amt).replace(/\.00$/, "") : "None")} · ${esc(tag)}</p>
+${F.edit ? `<label class="am-lbl" for="amPu">Amount just this once</label><input class="input am-in" id="amPu" type="text" inputmode="decimal" autocomplete="off" value="${esc(F.once != null ? F.once : amt != null ? amt : "")}">` : `<button class="am-tl2" type="button" data-sheet-act="once">Change just this once</button>`}
+<p class="am-pt3">${esc(cf + " came in at " + tm(came) + ". Goes into Driver pay when you OK the day.")}</p></section>`; };
+    const body = () => notice("blue", "undo", f + " gets it back once " + cf + " is told", "Until then " + cf + " stays on " + f + "’s route.") + (block ? errBox(cf + " can’t get a text: " + shortBlock(block) + ". Call " + cf + " instead.") : gets(cf + " gets", text)) + pay()
+      + `<p class="am-lbl am-big">Other options</p>${tel ? `<a class="btn second am-ob" href="${esc(tel)}" data-am-out="givecall" data-id="${esc(id)}">${I("phone")}<span>I’ll call ${esc(cf)}</span></a>` : `<p class="am-help">${esc(cf)} has no phone number in the tracker.</p>`}` + errBox(F.err);
+    const keep = () => { const u = document.getElementById("amPu"); if (u) F.once = u.value; };
+    A._give = { id, day, F, keep };
+    SW.sheet.open({ title: "Give " + f + "’s route back", cls: "am-sh am-give", body: body(),
+      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="send"${block ? " disabled" : ""}>Send to ${esc(cf)}</button>`,
+      onClose: () => { A._give = null; },
+      onAct: (act, b) => {
+        if (act === "once") { F.edit = true; refresh(body(), null); const u = document.getElementById("amPu"); if (u) u.focus(); return; }
+        if (act !== "send" || b.classList.contains("busy") || b.classList.contains("k-done") || blockIfNot()) return;
+        keep();
+        if (F.edit && T(F.once) && SW.typedAmount(F.once) == null) { F.err = "Type the amount, like 50."; refresh(body(), null); return; }
+        K().busy(b);
+        SW.giveBack(W(), id, day, { how: "text", mark: F.mark, showUp: F.edit ? F.once : null }).then(() => { markFrom(id, ["giveBack"]); done(b, "Sent to " + cf); }, err => { F.err = failed(b, err, "give the route back"); refresh(body(), null); });
+      } });
+  }
+  /* Fix (picture 18): the mileage, the truck or the routes, before tonight's OK; Undo puts the old values back */
+  function fixSheet(id) {
+    const w = W(), day = dayOf(), dd = SW.driverDay(w, id, day), f = dd.name, ref = (dd.odo && dd.odo.fid) || "";
+    const was = { miles: dd.odo ? Math.round(+dd.odo.v) : null, unit: dd.truckUnit || "", routes: dd.routes };
+    const F = { miles: was.miles != null ? String(was.miles) : "", unit: was.unit, routes: was.routes || 1, err: "" };
+    const body = () => `<label class="am-lbl" for="amFm">Mileage</label><input class="input am-in" id="amFm" type="text" inputmode="numeric" autocomplete="off" value="${esc(F.miles)}">
+<label class="am-lbl" for="amFt">Truck</label><input class="input am-in" id="amFt" type="text" autocomplete="off" value="${esc(F.unit)}">
+<p class="am-lbl" id="amFr">Routes today</p><div class="am-seg am-rts" role="radiogroup" aria-labelledby="amFr">${[1, 2, 3].map(n => `<button type="button" role="radio" class="am-sb${F.routes === n ? " on" : ""}" aria-checked="${F.routes === n}" data-sheet-act="rt:${n}">${n}</button>`).join("")}</div>${errBox(F.err)}`;
+    const keep = () => { const m = document.getElementById("amFm"), t = document.getElementById("amFt"); if (m) F.miles = m.value; if (t) F.unit = t.value; };
+    SW.sheet.open({ title: "Fix " + f + "’s check-in", cls: "am-sh am-fix", body: body(),
+      actions: `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="save">Save fix</button>`,
+      onAct: (act, b) => {
+        if (act.indexOf("rt:") === 0) { keep(); F.routes = +act.slice(3); refresh(body(), null); SW.sheet.dirty(true); return; }
+        if (act !== "save" || b.classList.contains("busy") || b.classList.contains("k-done") || blockIfNot()) return;
+        keep();
+        const miles = SW.typedMiles(F.miles), unit = SW.typedUnit(F.unit);
+        if (T(F.miles) && !(miles >= 1)) { F.err = "Type the miles on the dashboard, like 123456."; refresh(body(), null); return; }
+        const patch = {};
+        if (miles != null && miles !== was.miles) patch.miles = miles;
+        if (unit && unit !== was.unit) patch.unit = unit;
+        if (F.routes !== was.routes) patch.routes = F.routes;
+        if (!Object.keys(patch).length) { SW.sheet.close(true); SW.toast("Nothing changed."); return; }
+        const undo = { miles: patch.miles != null && was.miles != null ? was.miles : undefined, unit: patch.unit ? was.unit : undefined, routes: patch.routes != null && was.routes != null ? was.routes : undefined };
+        K().busy(b);
+        fixDay(id, day, patch, ref).then(() => done(b, "Fixed", () => SW.toast("Fixed " + f + "’s check-in.", { label: "Undo", run: () => fixDay(id, day, undo, ref).then(() => SW.toast("Put back."), err => SW.fail("undo the fix", err, "Couldn’t put it back. Try again.")) })),
+          err => { F.err = failed(b, err, "fix the check-in"); refresh(body(), null); });
+      } });
+  }
+  /* a fix on the texted day (it waits for the OK again if it was OK'd): the miles through the data layer, the truck and routes here */
+  function fixDay(id, day, patch, ref) {
+    const steps = [];
+    if (patch.miles != null) steps.push(() => SW.fixMiles(W(), id, day, ref, patch.miles));
+    if (patch.unit != null || patch.routes != null) steps.push(() => {
+      const now = SW.now(), me = (SW.state.user || {}).uid || "";
+      const fn = cur => { if (!cur) return null; const data = {};
+        if (patch.unit != null) { const unit = SW.typedUnit(patch.unit), known = (W().trucks || []).some(t => T(t.unit) === unit); data.truck = unit ? { unit, known, at: now, fixed: { from: (cur.truck || {}).unit || "", at: now, by: me } } : null; }
+        if (patch.routes != null) { data.routes = patch.routes; data.routesGuess = false; data.routesFixed = { from: cur.routes == null ? null : cur.routes, at: now, by: me }; }
+        if (cur.status === "ok") Object.assign(data, { status: "waiting", reopened: now, applied: null, hist: (Array.isArray(cur.hist) ? cur.hist : []).concat([{ k: "reopen", at: now, by: "dispatch" }]) });
+        return { merge: true, data }; };
+      if (SW.inPractice()) { const D = SW.practiceData.textdays, k = day + "_" + id, out = fn(D[k] ? JSON.parse(JSON.stringify(D[k])) : null); if (out) { D[k] = Object.assign(SW.mergeDeep(D[k] || {}, out.data), { practice: true }); SW.set({}); } return Promise.resolve(); }
+      return SW.data.change([{ path: ["textdays", day + "_" + id], fn }]);
+    });
+    return steps.reduce((p, s) => p.then(s), Promise.resolve());
+  }
+  A.open = (kind, id) => {
+    FROM = fromNext; fromNext = null;   /* (joined, Dec 20) opened from an Action item, or straight from a page */
+    if (kind === "cap") { capSheet(id); return; }
+    if (blockIfNot()) return;
+    if (kind === "here") hereSheet(id);
+    else if (kind === "notComing") notComingSheet(id);
+    else if (kind === "sendNow" || kind === "now") sendSheet(id, "now");
+    else if (kind === "again") sendSheet(id, "again");
+    else if (kind === "retry") sendSheet(id, "retry");
+    else if (kind === "keep") keepSheet(id);
+    else if (kind === "give") giveSheet(id);
+    else if (kind === "fix") fixSheet(id);
+  };
+  /* the texts bubble and the Inbox's buttons that open these windows (unless another page answers them) */
+  const routeKeyOf = it => (it.route ? it.route.gid + ":" + it.route.slotKey : "");
+  SW.itemActs = SW.itemActs || {};
+  /* (joined, Dec 20) a window opened from an Action item marks that item done once it's saved, with where it was done ("the pop-up",
+     "Action items", "the conversation"), so it's done everywhere at once and its history line says where */
+  const WHERE_OF = cx => (!cx || !cx.where ? "Action items" : cx.where === "bubble" ? "the pop-up" : cx.where);
+  const DONE_ACTS = ["here", "notComing", "sendAgain", "tryAgain", "keep", "giveBack"];
+  /* (joined, Dec 20) the Inbox's Find a driver and Won't run for one route: this page's windows */
+  SW.findDriverFor = (route, o) => { const k = route && route.gid && route.slotKey ? route.gid + ":" + route.slotKey : ""; if (!k) { SW.go("morning"); return; } if (o && o.wontRun) A.tell(k); else A.find(k); };
+  [["findDriver", it => { const k = routeKeyOf(it); if (k) A.find(k); }], ["wontRun", it => { const k = routeKeyOf(it); if (k) A.tell(k); }], ["here", it => A.open("here", it.driverId)], ["notComing", it => A.open("notComing", it.driverId)],
+    ["sendAgain", it => A.open("again", it.driverId)], ["tryAgain", it => A.open("retry", it.driverId)], ["keep", it => A.open("keep", it.driverId)], ["giveBack", it => A.open("give", it.driverId)]]
+    .forEach(([act, fn]) => { if (!SW.itemActs[act]) SW.itemActs[act] = (it, cx) => { fromNext = DONE_ACTS.indexOf(act) >= 0 ? { item: it, act, where: WHERE_OF(cx) } : null; fn(it); fromNext = null; return { close: true }; }; });
 
   /* ---------- taps ---------- */
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-m], [data-g^='m-'], [data-t^='m-']"); if (!b || !document.getElementById("app").contains(b)) return;
-    const w = W(), g = SW.currentGroup(); if (!g || !w.dready) return;
-    const act = b.dataset.m || b.dataset.g || b.dataset.t, day = dayFor(g), r = SW.route();
-    const key = b.dataset.key || (r[1] === "truck" ? r[2] : "");
-    if (act === "m-bell") { bellSheet(g); return; }
-    if (act === "m-practice" || act === "m-psheet") { practiceSheet(g); return; }
-    if (act === "m-pplay") { if (!SIM.on) return; SIM.playing = !SIM.playing; SW.set({}); SW.say(SIM.playing ? "Practice clock running" : "Practice clock paused"); return; }
-    if (act === "m-pnext") { if (!simFor(g)) return; const t = nextAt(g, SW.practice.clock, Infinity); if (t == null) { SW.toast("Nothing else is scheduled this morning."); return; } advance(g, Math.max(t, SW.practice.clock)); SW.say("Practice clock " + at(SW.practice.clock)); return; }
-    if (act === "m-filter") { VIEW.filter = b.dataset.v === "attn" ? "attn" : "all"; SW.set({}); return; }
-    if (act === "m-earlier") { VIEW.all = true; SW.set({}); return; }
-    if (act === "m-look") { delete ACT[b.dataset.key]; SW.set({}); return; }
-    if (act === "m-pick") { const d = draftOf(g, day, key); d.pick = b.dataset.id; d.text = ""; SW.set({}); SW.say(nameOf(b.dataset.id) + " chosen. Nothing is sent yet."); return; }
-    if (act === "m-edit") { editSheet(g, day, key); return; }
-    if (act === "m-call") { callSheet(g, day, key); return; }
-    if (act === "m-relief") { reliefSheet(g, day, key); return; }
-    if (act === "m-lead") { leadSheet(g, day, key); return; }
-    if (act === "m-pay") { paySheet(g); return; }
-    if (act === "m-offer") { sendOffer(g, day, key); return; }
-    if (act === "m-pyes" || act === "m-pno") {   /* practice only: the simulated backup answers now, or never */
-      if (!simFor(g)) return;
-      const s = SW.dayState(w, g, day).slots.find(x => x.key === key), of = s && s.offer ? SW.practice.events.find(x => x.id === s.offer.id) : null; if (!of) return;
-      if (act === "m-pyes") { pAdd(answer(g, of, "YES", SW.practice.clock)); react(g); SIM.playing = true; SW.set({}); SW.say("Practice: " + firstOf(of.driverId) + " replied YES"); }
-      else { SIM.silent.add(of.id); advance(g, of.until); SW.say("Practice: no reply from " + firstOf(of.driverId)); }
+    /* links that leave the app (Messages, a call): what they save goes first, then the phone opens its app */
+    const out = e.target.closest && e.target.closest("[data-am-out]");
+    if (out && inApp(out)) {
+      const kind = out.dataset.amOut;
+      if (kind === "tell") { const w = W(), day = todayOf(), r = SW.routesOn(w, day).find(x => x.key === out.dataset.key); if (r) startTell(r, day, out.dataset.runs === "1", contractorText(r, day, out.dataset.runs === "1"), SW.storeContact(w, r.sid)); setTimeout(() => SW.sheet.close(true), 0); }
+      if (kind === "givecall" && A._give && may()) { const g = A._give; g.keep(); SW.giveBack(W(), g.id, g.day, { how: "call", mark: g.F.mark, showUp: g.F.edit ? g.F.once : null }).then(() => { markFrom(g.id, ["giveBack"]); SW.say("Saved: you call them"); }, err => SW.fail("give the route back", err, whyOf(err))); setTimeout(() => SW.sheet.close(true), 0); }
       return;
     }
-    if (act === "m-release") { release(g, day); return; }
-    if (act === "m-retext") { retext(g, day); return; }
-    if (act === "m-resolve") { resolve(g, day, b.dataset.id, b.dataset.mode || "keep"); return; }
-    if (act === "m-alert") { save("alert:" + key, g, day, () => [{ kind: "escalate", slotKey: key, status: SW.practiceFor(g.id, day) ? "sent" : "queued", note: "Tried the owner alert again." }], () => { SW.toast("Owner alert sent again"); SW.say("Owner alert sent again"); }); }
+    const b = e.target.closest && e.target.closest("[data-am]"); if (!b || !inApp(b) || b.disabled) return;
+    const act = b.dataset.am, id = b.dataset.id, w = W();
+    if (act === "stores") { storesSheet(); return; }
+    /* (joined, Dec 20) the date picks a day as on the end of the day's pages: today here, an earlier day on its own page (picture 56) */
+    if (act === "day") { if (typeof SW.pickDay === "function") SW.pickDay(); else daySheet(); return; }
+    if (act === "find") { A.find(b.dataset.keys || b.dataset.key); return; }
+    if (act === "tell") { A.tell(b.dataset.key); return; }
+    if (act === "tellback") { A.tell(b.dataset.key, { back: true }); return; }
+    if (act === "pick") {
+      if (!FIND || b.getAttribute("aria-disabled") === "true") return;
+      FIND.picks[b.dataset.key] = id; FIND.err = ""; refresh(findBody(), findActs());
+      const x = document.querySelector(`#sheet .am-opt[data-key="${CSS.escape(b.dataset.key)}"][data-id="${CSS.escape(id)}"]`); if (x) x.focus();
+      SW.say(id === "wontrun" ? "Won’t run picked. Nothing is sent yet." : nameOf(id) + " picked. Nothing is sent yet."); return;
+    }
+    if (["here", "notComing", "sendNow", "again", "retry", "keep", "give", "fix"].indexOf(act) >= 0) { A.open(act, id); return; }
+    if (act === "seen") {
+      if (blockIfNot() || b.classList.contains("busy") || b.classList.contains("k-done")) return;
+      const it = SW.actionItems(w).find(x => x.kind === "needFuel" && x.driverId === id);
+      K().busy(b);
+      (it ? SW.doAction(w, it, "seen", { where: "Morning" }) : SW.fuelSeen(w, id, dayOf())).then(() => { K().busy(b, false); K().answer(b, "Seen"); }, err => SW.toast(failed(b, err, "mark the fuel seen")));
+      return;
+    }
+    if (act === "undo") {
+      if (blockIfNot() || b.classList.contains("busy") || b.classList.contains("k-done")) return;
+      const r = SW.routesOn(w, dayOf()).find(x => x.key === b.dataset.key); if (!r || !r.noRun) return;
+      K().busy(b);
+      SW.data.commit(SW.wontRunUndoWrites(w, r.gid, r.slotKey, [dayOf()]), SW.newId("m")).then(() => { K().busy(b, false); SW.toast(r.name + " runs today after all. Tell the contractor."); SW.say(r.name + " runs today after all"); },
+        err => SW.toast(failed(b, err, "undo Won’t run")));
+      return;
+    }
+    if (act === "ok") {
+      if (b.classList.contains("busy") || b.classList.contains("k-done")) return;
+      if (!mayOk()) { SW.toast(SW.blockedWhy("approve")); return; }
+      const e2 = eveningOf(w, dayOf(), routesFor(w, dayOf()));
+      K().busy(b);
+      SW.okDay(w, dayOf(), e2 && e2.ids ? e2.ids : null).then(() => { K().busy(b, false); K().answer(b, "OK’d"); setTimeout(() => SW.set({}), 700); }, err => SW.toast(failed(b, err, "OK the day")));
+      return;
+    }
+    if (act === "pend") { SW.practiceStop(); PRAC.noRun = {}; SW.say("Practice ended"); SW.set({}); return; }
+    if (act === "ptake" || act === "pno") { const x = SW.practiceData.offers[id]; if (!x) return; SW.practiceOffer(id, { status: act === "ptake" ? "taken" : "declined", replyAt: SW.now() }); SW.practiceText(x.driverId, x.day, { body: act === "ptake" ? "TAKE" : "NO", at: SW.now() }); SW.say("Practice: " + firstOf(x.driverId) + (act === "ptake" ? " texted TAKE" : " texted NO")); return; }
+    if (act === "pstart") { startPractice(); return; }
   });
 
-  /* ---------- the dispatcher's actions ---------- */
-  function sendOffer(g, day, key) {
-    const w = W(), st = SW.dayState(w, g, day), s = st.slots.find(x => x.key === key); if (!s) return;
-    const c0 = SW.candidatesFor(st, key), d = draftOf(g, day, key), id = d.pick || ((c0.ok[0] || c0.phone[0]) || {}).driverId; if (!id) return;
-    const ph = c0.phone.find(x => x.driverId === id);
-    if (ph) { notLiveSheet(g, day, s, id, ph.why || "not signed up"); return; }
-    if (!live() && !st.practice) { notLiveSheet(g, day, s, id); return; }
-    const k = "offer:" + key;
-    save(k, g, day, () => {
-      /* checked again just before saving: the truck still needs cover, the backup is still free, this phone is up to date */
-      const cur = SW.dayState(W(), g, day), x = cur.slots.find(y => y.key === key), now = cur.now;
-      if (!cur.synced) { ACT[k].err = { msg: "This phone is still catching up with another phone’s change. Wait a moment, then try again." }; return []; }
-      if (!x || !(x.state === "out" || x.state === "noreply" || x.state === "delivery")) { ACT[k].err = { stale: true }; return []; }
-      if (!SW.candidatesFor(cur, key).ok.some(c => c.driverId === id)) { ACT[k].err = { msg: firstOf(id) + " can’t take it any more. Pick another backup." }; return []; }
-      const off = x.driverId ? [{ kind: "remove", driverId: x.driverId, slotKey: key, note: "Replaced after " + (x.state === "delivery" ? "a delivery problem" : "no reply") + ".", at: now }] : [];
-      return off.concat(offerEvents(g, day, x, id, now, d.text || offerText(W(), g, day, x, id, now), false));
-    }, () => {
-      delete DRAFT[g.id + "|" + day + "|" + key];
-      if (SIM.on) SIM.playing = true;
-      SW.toast((st.practice ? "Practice: offer sent to " : "Offer sent to ") + firstOf(id)); SW.say("Offer sent to " + firstOf(id));
-      SW.backTo(truckPath(g, day, key));
+  /* ---------- practice this morning (nothing texted, nothing saved): the app plays the texting helper on this page ---------- */
+  function startPractice() {
+    const w = W(), g = SW.groupsOf(w)[0]; if (!g) return;
+    const day = todayOf(), now = SW.now(), tz = tzOf();
+    SW.practiceStart({ gid: g.id, day, clock: now }); PRAC.noRun = {};
+    SW.routesOn(w, day).filter(r => r.driverId && !r.closed && !r.noRun).forEach((r, i) => {
+      const id = r.driverId, t = SW.driverTexting(w, id), go = SW.mins(t.time), at = go != null ? SW.msAt(day, go, tz) : now - 40 * 60000;
+      if (at > now) return;
+      SW.practiceText(id, day, { dir: "out", kind: "morning", body: SW.textWords(w, "askMiles", id), at, patch: { morningAt: at, step: "miles", stepAt: at, out: 1 } });
+      const k = i % 4, then = Math.min(now - 60000, at + 6 * 60000);
+      if (k === 0) { SW.practiceText(id, day, { body: "NOT WORKING", at: then, patch: { notWorking: { at: then }, firstAt: then } }); SW.practiceText(id, day, { dir: "out", kind: "reply", body: SW.textWords(w, "notWorking", id), at: then }); }
+      else if (k === 2 && now - at > 30 * 60000) SW.practiceText(id, day, { dir: "out", kind: "reminder", body: SW.textWords(w, "remind", id, { "{Missing}": "a PICTURE of your mileage" }), at: at + 30 * 60000, patch: { reminderAt: at + 30 * 60000, reminded: { miles: at + 30 * 60000 } } });
+      else if (k === 3) SW.practiceText(id, day, { body: "running late, be there in 10", at: then, patch: { late: { at: then, text: "running late, be there in 10" } } });
+      else SW.practiceText(id, day, { pics: 1, at: then, patch: { firstAt: then, odo: { v: 100000 + i * 1111, at: then, fit: true, fid: "" }, routes: 1, step: "done" } });
     });
+    SW.go("morning", "replace"); SW.say("Practice started. Nobody gets a text.");
   }
-  function release(g, day) {
-    const st = SW.dayState(W(), g, day), k = "release:" + day;
-    if (!st.release.ready || !st.synced || !st.standby.some(b => b.state === "free" || b.state === "offered")) return;
-    const texting = live() || st.practice;
-    save(k, g, day, () => {
-      const cur = SW.dayState(W(), g, day), now = cur.now; if (!cur.release.ready) return [];
-      const ids = cur.standby.filter(b => b.state === "free" || b.state === "offered").map(b => b.driverId);
-      return ids.map(id => ({ kind: "release", driverId: id, at: now })).concat(texting ? ids.filter(id => SW.canText(W(), id).ok).map(id => textEv(g, day, "released", null, id, SW.textFor(W(), g, day, "released", null, id), { at: now })) : []);
-    }, (res, evs) => { const who = and(evs.filter(e => e.kind === "release").map(e => firstOf(e.driverId))); SW.toast(who + " released"); SW.say(who + " released"); });
+  function pagePractice() {
+    const on = SW.inPractice();
+    return frame({ title: "Practice", sub: "This morning, with pretend texts", back: "morning" }, `${SW.statusBar({ tone: "grey", title: on ? "Practice is running" : "Practice this morning", line: "Nobody gets a text and nothing is saved", icon: "play" })}
+<section class="card am-card"><h2 class="am-ct">How it works</h2><p class="am-rtl">The app pretends to text your drivers this morning: one says NOT WORKING, one runs late, one doesn’t answer, the rest check in. Use Morning as you would. You answer for the backups.</p>
+${on ? `<button class="btn second am-ob" type="button" data-am="pend">End practice</button>` : `<button class="btn primary am-eb" type="button" data-am="pstart">${I("play")}<span>Start practice</span></button>`}</section>`);
   }
-  /* the release saved but its text failed: send the text again, and only the text */
-  function retext(g, day) {
-    const st = SW.dayState(W(), g, day);
-    const failed = st.standby.filter(b => b.state === "released" && b.canText).map(b => b.driverId).filter(id => { const mine = st.events.filter(e => e.kind === "text" && e.step === "released" && e.driverId === id); return mine.length && SW.deliveryOf(st.events, mine[mine.length - 1].id) === "failed"; });
-    if (!failed.length) return;
-    save("retext:" + day, g, day, () => failed.map(id => textEv(g, day, "released", null, id, SW.textFor(W(), g, day, "released", null, id), { at: SW.nowFor(g.id, day) })), () => { SW.toast("Release text sent again"); SW.say("Release text sent again"); });
-  }
-  function resolve(g, day, id, mode) {
-    const st = SW.dayState(W(), g, day), x = st.late.find(l => l.id === id); if (!x || x.resolved || !st.synced) return;
-    const texting = (live() || st.practice) && SW.canText(W(), x.driverId).ok, k = "late:" + id;
-    save(k, g, day, () => {
-      /* checked again just before saving: the same case still holds */
-      const cur = SW.dayState(W(), g, day), y = cur.late.find(l => l.id === id); if (!y || y.resolved) return [];
-      const now = cur.now;   /* (seq puts the decision after the reply when both carry the same time, so the reply stays a late one) */
-      const z = cur.slots.find(q => q.key === y.slotKey), kind = z ? lateCase(cur, y, z) : "";
-      if (!z || (mode === "keep" && kind !== "kept") || (mode === "reply" && kind !== "pending") || ((mode === "give" || mode === "leave") && kind !== "open")) { ACT[k].err = { stale: true }; return []; }
-      const f = firstOf(y.driverId);
-      const note = mode === "keep" ? firstOf(z.driverId) + " keeps the truck." : mode === "give" ? f + " got the truck." : mode === "leave" ? "Left open." : "Another offer was waiting.";
-      const out = [{ kind: "resolve", ref: id, slotKey: y.slotKey, driverId: y.driverId, note, at: now, seq: 1 }];
-      if (mode === "give") {
-        out.push({ kind: "assign", driverId: y.driverId, slotKey: y.slotKey, at: now, seq: 2 });
-        if (texting) out.push(textEv(g, day, "accepted", z, y.driverId, SW.textFor(W(), g, day, "accepted", z, y.driverId), { at: now, seq: 3 }));
-      } else if ((mode === "keep" || mode === "reply") && texting) out.push(textEv(g, day, "manual", z, y.driverId, replyText(y, z, kind), { at: now, seq: 2 }));
-      return out;
-    }, () => {
-      const f = firstOf(x.driverId), words = mode === "give" ? f + " has the truck" : mode === "leave" ? "Left open" : texting ? "Reply sent to " + f : "Saved. Tell " + f + " by phone.";
-      SW.toast(words); SW.say("Late reply answered. " + words);
-    });
-  }
+
+  /* ---------- a minute passing redraws the times ("Live 4:58", the next texts) ---------- */
+  let minute = 0;
+  setInterval(() => { const m = Math.floor(SW.now() / 60000); if (m !== minute) { minute = m; if (SW.route()[0] === "morning" && !SW.sheet.isOpen()) SW.set({}); } }, 15000);
+
+  /* ======================= ROUTES (Morning v2: #/morning …) ======================= */
+  SW.morningView = r => {
+    const w = W();
+    if (w.dfail) return ["morning/failed", () => frame({ title: "Morning", sub: w.company || "" }, failBody(w.dfail === "denied" ? "This account can’t open Dispatch" : "Morning couldn’t load", w.dfail === "denied" ? "Sign in with the account that owns the tracker." : "Check the internet connection, then try again."))];
+    if (!w.dready) return ["morning/loading", () => frame({ title: "Morning", sub: dayWords(dayOf()) }, loadingBody("Getting this morning"))];
+    const [, a, b] = r;
+    if (a === "driver" && b) return ["morning/driver/" + b, () => pageDriver(b)];
+    if (a === "practice") return ["morning/practice", pagePractice];
+    /* the older addresses */
+    if (a === "truck" && b) {
+      const rt = w.dayready ? SW.routesOn(w, dayOf()).find(x => x.slotKey === b || x.key === b) : null, id = rt ? rt.driverId || rt.outBy || rt.regularId : "";
+      if (id) { setTimeout(() => SW.go("morning/driver/" + encodeURIComponent(id) + dq(dayOf()), "replace"), 0); return ["morning/driver/" + id, () => pageDriver(id)]; }
+      if (w.dayready) setTimeout(() => SW.go("morning", "replace"), 0);
+    }
+    if (a === "late" || a === "release") setTimeout(() => SW.go("morning", "replace"), 0);
+    return ["morning", pageBoard];
+  };
+  const oldTitle = SW.pageTitle;
+  SW.pageTitle = key => (key.indexOf("morning/driver/") === 0 ? nameOf(decodeURIComponent(key.slice(15))) : key === "morning/practice" ? "Practice" : key.indexOf("morning") === 0 ? "Morning" : oldTitle ? oldTitle(key) : "");
+  /* ======================= end of the Morning routes ======================= */
 })(window.SW);

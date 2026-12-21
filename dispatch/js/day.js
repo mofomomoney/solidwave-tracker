@@ -3,13 +3,18 @@
    action change together"). Nothing here draws a page or texts anyone.
 
    A day has two parts:
-   1. Its PLAN: which driver has which truck at which store, who is on standby, who is off.
+   1. Its PLAN: who drives each route (a store's truck) that day, who is on standby, who is off.
       Saved by the Schedule in users/{uid}/dispatchDays/{gid}_{YYYY-MM-DD}:
-        { gid, day, slots: [{ sid, i, truckId, driverId }], standby: [driverId], off: [driverId], published (ms), pubBy,
-          closed: [sid] (stores closed that day, set by the Inbox's store closure), draft: { slots, standby, off } (the Schedule's
-          unpublished change), v, mark, by, updated }
-      With no saved slots, the plan comes from the tracker: each driver in their own truck at their store, the rest of the crew
-      on standby (as many as the group's backups a day), people away that day left out.
+        { gid, day, slots: [{ sid, i, truckId, driverId }], standby: [driverId], off: [driverId],
+          closed: [sid] (stores closed that day, set by the Inbox's store closure),
+          noRun: [{ sid, i, b, at, by, why, was, told, back, toldBack }] (routes that won't run that day: SW.noRunList), v, mark, by,
+          updated }
+      There are no drafts and nothing to publish (the owner, Dec 20): every Schedule change is saved straight into these, and counts
+      at once. A day saved before that may still carry published, pubBy and a draft: the draft is ignored, and dropped on the day's
+      next save.
+      With no saved slots, the plan comes from the tracker: each driver on their own route at their store on the days they work
+      (SW.worksDay), the rest of the crew on standby (as many as the group's backups a day), people away that day left out.
+      Approved time off is a layer over either: a driver away that day comes off their route and off standby until it ends.
    2. What HAPPENED: one record per event, never changed once written (a correction is a new record).
       Saved in users/{uid}/dispatchEvents/{id} (live texting, batch 9, and a person's actions on a live morning):
         { id, gid, day, at (ms), kind, driverId, slotKey ("storeId#n"), step, word, body, dir, auto, status, ref, until, by,
@@ -88,43 +93,158 @@
     .some(a => a && a.state === state && a.from <= day && day <= (a.to || a.from)));
   SW.awayOn = (ws, day) => awayList(ws, "approved", day);
   SW.awayPendingOn = (ws, day) => awayList(ws, "pending", day);
+  /* a driver's regular week, from the tracker (the owner, Dec 20: every driver is expected to work all 6 days, Monday to Saturday):
+     the tracker's days a week on the driver record ("days", counted from Monday, as the tracker counts a route's days); 6 when it
+     doesn't say (a dispatcher's copy of the tracker doesn't carry it yet, so 6 there) */
+  SW.weekDays = d => { const n = Math.round(Number((d || {}).days)); return n >= 1 && n <= 7 ? n : 6; };
+  /* (v2, Dec 20) Dispatch owns each driver's work days (dispatchPeople/{id}.week, Monday = 0): SW.workWeek (texting.js) reads them, and
+     the tracker's days a week only until they're set */
+  SW.worksDay = (d, day, ws) => (SW.workWeek ? SW.workWeek(ws || SW.state.ws, d && d.id, d).indexOf(SW.dow(day)) >= 0 : SW.dow(day) < SW.weekDays(d));
+  /* the group runs that day (a template on that weekday, or a date override that isn't a day off) */
+  SW.groupWorks = (ws, g, day) => { const id = SW.tplIdOn(g, day); return !!(id && SW.tplById(ws, id)); };
+
+  /* ---------- trucks aren't planned (the owner, Dec 20: a driver who swaps trucks is asked every morning which truck they're in) ----------
+     The tracker can ask a driver each morning (driver record ckAsk "1": the check-in text asks for a picture of the truck number). Their
+     route's truck is known at check-in, so the Schedule never ties them to one. A route shows a truck number only when its regular
+     driver has a fixed truck in the tracker (not asked, and a truck set). A dispatcher's copy of the tracker (dispatchDirectory) doesn't
+     say who is asked yet: there, every truck is known at check-in, unless the copy says it carries the flag (ws.dirAsks) */
+  SW.truckKnown = ws => !!ws && (ws.mode !== "member" || !!ws.dirAsks);
+  SW.routeTruck = (ws, s, regularId) => {
+    if (!SW.truckKnown(ws) || !s || !s.truckId) return null;
+    const t = (ws.trucks || []).find(x => x.id === s.truckId) || null; if (!t) return null;
+    /* (v2) Ask which truck is Dispatch's setting now (SW.asksTruck, texting.js), the tracker's ckAsk until it's set */
+    const asked = d => !!d && (SW.asksTruck ? SW.asksTruck(ws, d.id, d) : d.ckAsk === "1"), reg = regularId ? (ws.drivers || []).find(x => x.id === regularId) : null;
+    return asked(reg) || (ws.drivers || []).some(x => x.truckId === s.truckId && asked(x)) ? null : t;
+  };
+  /* each route's regular driver: the tracker's plan for the group, nobody away ({ "storeId#n": driverId or "" }) */
+  SW.regulars = (ws, g) => { const out = {}, n = {}; SW.dayPlan(ws, g).slots.forEach(s => { n[s.store.id] = n[s.store.id] == null ? 0 : n[s.store.id] + 1; out[s.store.id + "#" + n[s.store.id]] = s.driver ? s.driver.id : ""; }); return out; };
+
+  /* ---------- a route that won't run (the owner, Dec 20: "the route doesn't run and I have to tell the contractor ahead of time. The
+     sooner the better") ----------
+     A route-day nobody can drive can be marked Won't run from the Schedule. It comes off that day's plan: the Morning board doesn't
+     count it, and nobody is paid for it (Review the day shows it as not run). The contractor is to be told; until someone says they
+     did, the Schedule and the Morning board remind. Each entry of a day's noRun: { sid, i, b (the decision: shared by the days decided
+     together), at, by, why ("away" | "dayoff" | "nobody": why it had no driver), was (its regular driver), told: { at, by, how } | null,
+     back: { at, by } | null (undone: it runs after all), toldBack: { at, by, how } | null (the contractor was told it runs after all) } */
+  SW.noRunList = doc => (doc && Array.isArray(doc.noRun) ? doc.noRun.filter(x => x && x.sid) : []);
+  SW.noRunKey = x => x.sid + "#" + (x.i | 0);
+
   /* a slot: one truck a store needs that day. key "storeId#n" (n from 0, in the store's truck order) */
   const mkSlot = (x, i, truckId, driverId) => ({ key: x.id + "#" + i, sid: x.id, i, store: x, start: x.start, truckId: truckId || "", driverId: driverId || "" });
-  /* o.draft: the Schedule's unpublished version when there is one */
+  /* the day's plan: slots (the routes that run, in start order: what the Morning board, the Inbox and texting go by), all (every store
+     truck that day, closed: true for a closed store, noRun: its entry for a route that won't run), noRun (those routes), standby, off,
+     away, pending, closed, doc, source ("schedule": saved; "tracker": nothing saved yet) */
   SW.planFor = (ws, g, day, o) => {
     const doc = SW.dayDoc(ws, g.id, day), info = SW.groupInfo(ws, g), tid = SW.tplIdOn(g, day) || "";
     const away = SW.awayOn(ws, day), closed = doc && Array.isArray(doc.closed) ? doc.closed.slice() : [];
-    const src = o && o.draft && doc && doc.draft && Array.isArray(doc.draft.slots) ? doc.draft : doc && Array.isArray(doc.slots) ? doc : null;
-    let slots, standby, off, source;
+    const nr = {}; SW.noRunList(doc).forEach(x => { if (!x.back) nr[SW.noRunKey(x)] = x; });
+    /* (a day's old draft is never read: changes count the moment they're saved) */
+    const src = doc && Array.isArray(doc.slots) ? doc : null;
+    let all, standby, off, source;
     if (src) {
-      source = src === doc ? "schedule" : "draft";
-      /* each store's trucks as it has them now: a truck taken off drops out, a truck added comes in open (the Schedule does the same) */
+      source = "schedule";
+      /* each store's trucks as it has them now: a truck taken off drops out, a truck added comes in open */
       const saved = {}; src.slots.forEach(s => { saved[s.sid + "#" + (s.i | 0)] = s; });
-      slots = [];
-      info.stores.forEach(x => { for (let i = 0; i < x.trucks; i++) { const s = saved[x.id + "#" + i]; slots.push(mkSlot(x, i, s ? s.truckId : ((x.truckIds || [])[i] || ""), s ? s.driverId : "")); } });
-      /* time away approved after the day was saved: their truck opens and they're off standby, until the day is planned again */
-      /* (the Schedule asks for the draft view and shows this as a conflict to fix; the Morning board, and texting, never use them) */
-      if (!(o && o.draft)) slots.forEach(s => { if (s.driverId && away.indexOf(s.driverId) >= 0) { s.awayWas = s.driverId; s.driverId = ""; } });
-      standby = (src.standby || []).filter(id => info.crew.some(c => c.id === id) && (o && o.draft ? true : away.indexOf(id) < 0));
+      all = [];
+      info.stores.forEach(x => { for (let i = 0; i < x.trucks; i++) { const s = saved[x.id + "#" + i]; all.push(mkSlot(x, i, s ? s.truckId : ((x.truckIds || [])[i] || ""), s ? s.driverId : "")); } });
+      standby = (src.standby || []).filter(id => info.crew.some(c => c.id === id) && away.indexOf(id) < 0);
       off = (src.off || []).slice();
     } else {
       source = "tracker";
-      const auto = SW.dayPlan(ws, g), n = {};
-      slots = auto.slots.map(s => { n[s.store.id] = n[s.store.id] == null ? 0 : n[s.store.id] + 1; return mkSlot(s.store, n[s.store.id], s.truckId, s.driver && away.indexOf(s.driver.id) < 0 ? s.driver.id : ""); });
-      const used = new Set(slots.map(s => s.driverId).filter(Boolean));
-      const spare = info.crew.filter(c => !used.has(c.id) && away.indexOf(c.id) < 0);
+      const auto = SW.dayPlan(ws, g, day), n = {}, mine = new Set();
+      all = auto.slots.map(s => { n[s.store.id] = n[s.store.id] == null ? 0 : n[s.store.id] + 1; const sl = mkSlot(s.store, n[s.store.id], s.truckId, s.driver ? s.driver.id : "");
+        if (s.driver) mine.add(s.driver.id); if (s.dayoff) { mine.add(s.dayoff.id); sl.dayoffWas = s.dayoff.id; } return sl; });
+      const spare = info.crew.filter(c => !mine.has(c.id) && away.indexOf(c.id) < 0 && SW.worksDay(c, day, ws));
       standby = spare.slice(0, info.backups).map(c => c.id);
+      const used = new Set(all.map(s => s.driverId).filter(id => id && away.indexOf(id) < 0));
       off = info.crew.filter(c => !used.has(c.id) && standby.indexOf(c.id) < 0).map(c => c.id);
     }
-    slots = slots.filter(s => closed.indexOf(s.sid) < 0)
-      .sort((a, b) => (SW.mins(a.start) == null ? -1 : SW.mins(a.start)) - (SW.mins(b.start) == null ? -1 : SW.mins(b.start)) || SW.storeShort(a.store.s, ws.stores).localeCompare(SW.storeShort(b.store.s, ws.stores)) || a.i - b.i);
-    return { gid: g.id, day, tid, info, source, slots, standby, off, away, pending: SW.awayPendingOn(ws, day), closed, doc, published: (doc && doc.published) || 0 };
+    /* time off approved for the day: their route opens and they're off standby, until it ends (the saved plan keeps them on it) */
+    all.forEach(s => { if (s.driverId && away.indexOf(s.driverId) >= 0) { s.awayWas = s.driverId; s.driverId = ""; } });
+    /* (v2) a route offer the driver took by texting TAKE (texting/offers, status "taken": the first TAKE wins) covers that route that
+       day, unless the route was given back to its driver and the cover was told (SW.coversOn, texting.js). s.cover says who and why;
+       s.coverWas is who the plan had on it. o.real: never practice offers (the texting list is written from real records only) */
+    const covers = SW.coversOn ? SW.coversOn(ws, g.id, day, o) : [];
+    covers.forEach(c => {
+      const s = all.find(x => x.key === c.slotKey) || (c.forId ? all.find(x => x.driverId === c.forId || x.awayWas === c.forId || x.dayoffWas === c.forId) : null);
+      if (!s || (s.cover && s.cover.at <= c.at)) return;
+      if (s.driverId && s.driverId !== c.takerId) s.coverWas = s.driverId;
+      all.forEach(x => { if (x !== s && x.driverId === c.takerId) x.driverId = ""; });
+      s.driverId = c.takerId; s.cover = c;
+    });
+    if (covers.length) { const took = new Set(all.filter(s => s.cover).map(s => s.cover.takerId)); standby = standby.filter(id => !took.has(id)); off = off.filter(id => !took.has(id)); }
+    all.forEach(s => { s.closed = closed.indexOf(s.sid) >= 0; s.noRun = !s.closed && nr[s.key] || null; });
+    all.sort((a, b) => (SW.mins(a.start) == null ? -1 : SW.mins(a.start)) - (SW.mins(b.start) == null ? -1 : SW.mins(b.start)) || SW.storeShort(a.store.s, ws.stores).localeCompare(SW.storeShort(b.store.s, ws.stores)) || a.i - b.i);
+    const slots = all.filter(s => !s.closed && !s.noRun);
+    return { gid: g.id, day, tid, info, source, slots, all, noRun: all.filter(s => s.noRun), standby, off, away, pending: SW.awayPendingOn(ws, day), closed, doc, published: (doc && doc.published) || 0 };
+  };
+  /* a day that has started can't be planned any more: past days, and today once its texts or its first start have begun (the
+     Morning board runs it then, so an offer or a reply never loses its truck under it) */
+  SW.dayLock = (ws, g, day, all) => {
+    const t = SW.todayIn(g.tz);
+    if (day < t) return "past";
+    if (day > t) return "";
+    if (((ws || {}).events || []).some(e => e && e.gid === g.id && e.day === day)) return "running";
+    const first = Math.min(...(all || SW.planFor(ws, g, day).all).map(s => SW.mins(s.start)).filter(x => x != null));
+    return isFinite(first) && SW.nowMinsIn(g.tz) >= first ? "running" : "";
+  };
+
+  /* ---------- what the Schedule asks for: routes nobody drives, and the contractor still to be told ----------
+     SW.routeNeeds(ws, g, { from, to }) → {
+       open: [{ key, sid, slot, days: [{ day, why: "away" | "dayoff" | "nobody", was (the route's regular driver) }], first, last }]
+             each route's runs of days with no driver, from today on and not started yet, earliest first (a day the route doesn't run,
+             a closed store or a day off for the group, doesn't break a run; a day it has a driver or won't run does),
+       tell: SW.tellItems(ws, g) }
+     The days looked at: four weeks from today, or to the last day of anyone's time off when that's later (three months at most). */
+  SW.tellItems = (ws, g) => {
+    const today = SW.todayIn(g.tz), by = {};
+    Object.values((ws || {}).days || {}).forEach(doc => {
+      if (!doc || doc.gid !== g.id || !doc.day || doc.day < today) return;
+      SW.noRunList(doc).forEach(x => {
+        const kind = !x.back && !x.told ? "off" : x.back && x.told && !x.toldBack ? "back" : "";
+        if (!kind) return;
+        const key = SW.noRunKey(x), b = x.b || key + "|" + doc.day, id = kind + "|" + b;
+        const t = by[id] || (by[id] = { b, kind, key, sid: x.sid, i: x.i | 0, days: [], whys: [], was: [] });
+        t.days.push(doc.day); t.whys.push(x.why || ""); if (x.was && t.was.indexOf(x.was) < 0) t.was.push(x.was);
+      });
+    });
+    return Object.values(by).map(t => { t.days.sort(); t.first = t.days[0]; t.last = t.days[t.days.length - 1]; t.why = t.whys.every(w => w === t.whys[0]) ? t.whys[0] : ""; return t; })
+      .sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : a.kind < b.kind ? 1 : a.kind > b.kind ? -1 : String(a.b).localeCompare(String(b.b))));
+  };
+  SW.routeNeeds = (ws, g, o) => {
+    o = o || {};
+    const today = SW.todayIn(g.tz), from = o.from && o.from > today ? o.from : today;
+    let to = o.to;
+    if (!to) {
+      to = SW.addDays(today, 27);
+      SW.groupInfo(ws, g).crew.forEach(c => ((((ws.people || {})[c.id]) || {}).away || []).forEach(a => { if (a && a.state === "approved" && (a.to || a.from) > to) to = a.to || a.from; }));
+      const cap = SW.addDays(today, 91); if (to > cap) to = cap;
+    }
+    const reg = SW.regulars(ws, g), runs = {}, open = [], drivers = ws.drivers || [];
+    for (let d = from; d <= to; d = SW.addDays(d, 1)) {
+      if (!SW.groupWorks(ws, g, d)) continue;
+      const p = SW.planFor(ws, g, d);
+      if (SW.dayLock(ws, g, d, p.all)) continue;   /* (today once it's running: the Morning board has it) */
+      p.slots.forEach(s => {
+        if (s.driverId) { delete runs[s.key]; return; }
+        const was = s.awayWas || s.dayoffWas || reg[s.key] || "";
+        const why = s.awayWas ? "away" : s.dayoffWas || (was && !SW.worksDay(drivers.find(x => x.id === was), d, ws)) ? "dayoff" : "nobody";
+        let r = runs[s.key];
+        if (!r) { r = runs[s.key] = { key: s.key, sid: s.sid, slot: s, days: [] }; open.push(r); }
+        r.days.push({ day: d, why, was });
+      });
+      p.noRun.forEach(s => { delete runs[s.key]; });
+    }
+    open.forEach(r => { r.first = r.days[0].day; r.last = r.days[r.days.length - 1].day; });
+    open.sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : 0) || (SW.mins(a.slot.start) == null ? -1 : SW.mins(a.slot.start)) - (SW.mins(b.slot.start) == null ? -1 : SW.mins(b.slot.start)) || String(a.key).localeCompare(String(b.key)));
+    return { open, tell: SW.tellItems(ws, g), from, to };
   };
 
   /* ---------- saving (each returns one write for SW.data.commit; the doc's other fields are kept as they are) ---------- */
   const patchWrite = (coll, id, cur, patch, base) => ({ coll, id, v: cur ? cur.v | 0 : 0, data: clean(Object.assign(cur ? strip(cur) : (base || {}), patch)) });
-  /* a day's plan, draft or closed stores: SW.dayDocWrite(ws, gid, day, { draft: {...} }) */
-  SW.dayDocWrite = (ws, gid, day, patch) => patchWrite("dispatchDays", SW.dayKey(gid, day), SW.dayDoc(ws, gid, day), patch, { gid, day });
+  /* a day's plan, its closed stores or its routes that won't run: SW.dayDocWrite(ws, gid, day, { slots, standby, off }). A draft saved
+     before Dec 20 comes off with the day's next save, whatever it is */
+  SW.dayDocWrite = (ws, gid, day, patch) => patchWrite("dispatchDays", SW.dayKey(gid, day), SW.dayDoc(ws, gid, day), Object.assign({ draft: undefined }, patch), { gid, day });
   /* a person's time away: SW.personWrite(ws, driverId, { away: [...] }) */
   SW.personWrite = (ws, driverId, patch) => patchWrite("dispatchPeople", driverId, ((ws || {}).people || {})[driverId] || null, patch, {});
   /* a driver's conversation settings (the Inbox): users/{uid}/dispatchThreads/{driverId} { read (ms: read up to), paused: { at, by,

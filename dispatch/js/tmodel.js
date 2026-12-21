@@ -174,10 +174,13 @@
     return { driver, standby, worst, max: sum(worst.c) };
   };
 
-  /* ---------- a day's assignments, until the weekly schedule exists (batch 6): each tracker driver drives their own truck at their
-     store; the rest of the crew are the backups, in crew order ---------- */
-  SW.dayPlan = (ws, g) => {
+  /* ---------- a day's assignments from the tracker (what the Schedule starts every day from): each crew driver on their own route at
+     their store, by their truck, or on a route there without one (the tracker asks some drivers each morning which truck they're in, so
+     their truck may not be set); the rest of the crew are the backups, in crew order. With a day: a driver whose regular week (the
+     tracker's days a week, SW.worksDay) doesn't include it is off, and their route has no driver that day (slot.dayoff says who) ---------- */
+  SW.dayPlan = (ws, g, day) => {
     const info = SW.groupInfo(ws, g), used = new Set(), slots = [];
+    const on = c => !day || !SW.worksDay || SW.worksDay(c, day, ws);
     info.stores.forEach(x => {
       const ids = (x.truckIds || []).slice(0, x.trucks);
       for (let i = 0; i < x.trucks; i++) {
@@ -186,7 +189,9 @@
         slots.push({ store: x, truckId: tk, driver: d || null });
       }
     });
-    const spare = info.crew.filter(c => !used.has(c.id));
-    return { info, slots, standby: spare.slice(0, info.backups), off: spare.slice(info.backups) };
+    slots.forEach(s => { if (s.driver) return; const d = info.crew.find(c => !used.has(c.id) && c.storeId === s.store.id); if (d) { used.add(d.id); s.driver = d; } });
+    slots.forEach(s => { if (s.driver && !on(s.driver)) { s.dayoff = s.driver; s.driver = null; } });
+    const spare = info.crew.filter(c => !used.has(c.id) && on(c));
+    return { info, slots, standby: spare.slice(0, info.backups), off: info.crew.filter(c => !slots.some(s => s.driver === c) && spare.slice(0, info.backups).indexOf(c) < 0) };
   };
 })(window.SW);

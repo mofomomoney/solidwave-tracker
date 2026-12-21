@@ -14,15 +14,20 @@
 (function (SW) {
   const FIREBASE_CONFIG = { apiKey: "AIzaSyAvU18_iou84OFNlAnjkJRwn1Ni47uPJzM", authDomain: "project-tractor.firebaseapp.com",
     projectId: "project-tractor", storageBucket: "project-tractor.firebasestorage.app", messagingSenderId: "949162479161", appId: "1:949162479161:web:5c0dac9c6285a7f0b207e8" };
+  SW.FIREBASE_PROJECT = FIREBASE_CONFIG.projectId;   /* (v2) the texting list names the helper's address with it, as the tracker did */
   /* the company's own account in the tracker (made before this date) shows its company name when none is typed in, as the tracker does */
   const OWN_SINCE = Date.parse("2026-12-02T15:00:00Z");
   /* the tracker's record kinds Dispatch reads. A later batch that needs another kind (a day's runs, say) adds it from its own file
      before the app starts: SW.RECORD_TYPES.push("run"). Every kind read is in ws.byType (as the tracker saved it, closed ones too) */
   SW.RECORD_TYPES = SW.RECORD_TYPES || ["driver", "store", "truck", "route", "setting"];
   /* Dispatch collections the later batches add, each from its own file before the app starts: [collection, key, byDay].
-     byDay ones load from 8 days back (their documents carry "day"). ws[key] is null until it arrives (by id, like ws.days);
-     ws.xfail[key] says why it didn't ("denied" or "network") */
+     byDay ones load from 8 days back (their documents carry "day"); "at" ones (v2: the texting helper's textlog) from 8 days back by
+     their "at" (ms). ws[key] is null until it arrives (by id, like ws.days); ws.xfail[key] says why it didn't ("denied" or "network") */
   SW.EXTRA_COLLS = SW.EXTRA_COLLS || [];
+  /* (v2, Dec 20) the documents Dispatch and the texting helper both write, under users/{uid}/texting: route offers, send-now requests
+     and texts to tell a driver something (each one document holding one entry per offer, driver or text: see texting.js). The owner's
+     session listens to them (ws.tdocs[name], null until it arrives; ws.tfail[name] says why it didn't) */
+  SW.TEXT_DOCS = ["offers", "sendNow", "tell"];
   /* the later batches' collections a dispatcher may read, and the power each needs (firestore.rules says the same). A collection that
      isn't listed is never asked for in a dispatcher's session: it stays the owner's (ws[key] null, ws.xfail[key] "denied") */
   SW.MEMBER_COLLS = { dispatchReports: "approve", dispatchHandoffs: "approve", dispatchSynced: "approve" };
@@ -75,12 +80,27 @@
         /* Dispatch's own settings: its groups, each store's start time and trucks, and (owner only) the groups' standby pay */
         DISPATCH.forEach(([coll, key]) => un.push(FB.onSnapshot(FB.collection(db, "users", uid, coll), snap => on[key](docs(snap)), err => on.failed(key, err))));
         /* the days (plans, events and their counters) from a week ago on: older history loads when a page asks for it */
-        const since = SW.ymd(new Date(SW.now() - BACK * 86400000));
-        DAY.forEach(([coll, key, recent]) => un.push(FB.onSnapshot(recent ? FB.query(FB.collection(db, "users", uid, coll), FB.where("day", ">=", since)) : FB.collection(db, "users", uid, coll),
-          snap => on[key](docs(snap)), err => on.failed(key, err))));
-        SW.EXTRA_COLLS.forEach(([coll, key, recent]) => un.push(FB.onSnapshot(recent ? FB.query(FB.collection(db, "users", uid, coll), FB.where("day", ">=", since)) : FB.collection(db, "users", uid, coll),
-          snap => on.extra(key, docs(snap)), err => on.failed("x:" + key, err))));
+        const since = SW.ymd(new Date(SW.now() - BACK * 86400000)), sinceMs = SW.now() - BACK * 86400000;
+        const recentQ = (coll, recent) => recent === "at" ? FB.query(FB.collection(db, "users", uid, coll), FB.where("at", ">=", sinceMs))
+          : recent ? FB.query(FB.collection(db, "users", uid, coll), FB.where("day", ">=", since)) : FB.collection(db, "users", uid, coll);
+        DAY.forEach(([coll, key, recent]) => un.push(FB.onSnapshot(recentQ(coll, recent), snap => on[key](docs(snap)), err => on.failed(key, err))));
+        SW.EXTRA_COLLS.forEach(([coll, key, recent]) => un.push(FB.onSnapshot(recentQ(coll, recent), snap => on.extra(key, docs(snap)), err => on.failed("x:" + key, err))));
+        /* (v2) the offers, send-now requests and texts to tell, each one document the texting helper writes too */
+        SW.TEXT_DOCS.forEach(name => un.push(FB.onSnapshot(FB.doc(db, "users", uid, "texting", name), s => on.tdoc(name, s.exists() ? s.data() || {} : {}), err => on.failed("t:" + name, err))));
         return () => un.forEach(u => { try { u(); } catch (e) { SW.fail("stop listening", e); } });
+      },
+      /* (v2) documents the texting helper writes too (a texted day, the texting list, the offers): each is read and saved in one go, so a
+         change the helper made a moment before is never lost. list: [{ path: [coll, id], fn(current or null) → { data, merge } or null
+         (nothing to save) }]. All or nothing; answers [{ path, before, out }] */
+      change(owner, list) {
+        const refs = list.map(x => FB.doc(db, "users", owner, ...x.path));
+        return FB.runTransaction(db, async tx => {
+          const now = await Promise.all(refs.map(r => tx.get(r)));
+          const before = now.map(s => (s.exists() ? s.data() || {} : null));
+          const outs = list.map((x, i) => x.fn(before[i] == null ? null : JSON.parse(JSON.stringify(before[i]))));
+          outs.forEach((o, i) => { if (!o) return; if (o.merge) tx.set(refs[i], o.data, { merge: true }); else tx.set(refs[i], o.data); });
+          return list.map((x, i) => ({ path: x.path, before: before[i], out: outs[i] || null }));
+        });
       },
       /* one listener or one read, by spec (a dispatcher's session is made of these, each one the rules allow) */
       listen(spec, ok, bad) { return FB.onSnapshot(refOf(spec), s => ok(listOf(spec, s)), bad); },
@@ -102,8 +122,8 @@
       commit(owner, writes, mark, by) {
         const refs = writes.map(w => FB.doc(db, "users", owner, w.coll, w.id));
         return FB.runTransaction(db, async tx => {
-          const now = [];
-          for (const r of refs) now.push(await tx.get(r));
+          /* every document the save touches, looked up together (one after another, a group with its stores took a round trip each) */
+          const now = await Promise.all(refs.map(r => tx.get(r)));
           const state = checkWrites(writes, now.map(s => (s.exists() ? s.data() || {} : null)), mark);
           if (state === "stale") { const e = new Error("changed elsewhere"); e.code = "stale"; throw e; }
           if (state === "done") return "done";
@@ -161,7 +181,9 @@
   function dirRecs(d, rd) {
     const out = [];
     const take = (t, list, keys) => (Array.isArray(list) ? list : []).forEach(x => { if (!x || !x.id) return; const v = {}; keys.forEach(k => { if (x[k] != null) v[k] = x[k]; }); out.push({ t, v }); });
-    take("driver", d.drivers, ["id", "name", "phone", "stage", "storeId", "truckId"]);
+    /* (Dec 20: ckAsk and days come through once the tracker's copy carries them; until it says so with asks: true, a dispatcher's
+       Schedule treats every truck as known at check-in, see SW.truckKnown) */
+    take("driver", d.drivers, ["id", "name", "phone", "stage", "storeId", "truckId", "ckAsk", "days"]);
     take("store", d.stores, ["id", "retailer", "num", "city", "state"]);
     take("truck", d.trucks, ["id", "unit", "config", "configNote"]);
     out.push({ t: "setting", v: { id: "company", name: String(d.company || "") } });
@@ -176,33 +198,91 @@
   /* ---------- the app's side ---------- */
   let adapter = null, unwatch = null, unspaces = null;
   const fresh = () => ({ mode: "owner", owner: "", member: null, dir: undefined, dirRd: null, recs: null, meta: null, texting: null, roster: undefined, groups: null, dstores: null, pay: null, templates: null,
-    dsettings: null, dfail: "", days: null, events: null, live: null, people: null, threads: null, dayfail: "", extra: {}, xfail: {}, since: "", hist: null });
+    dsettings: null, dfail: "", days: null, events: null, live: null, people: null, threads: null, dayfail: "", extra: {}, xfail: {}, since: "", hist: null, pend: {},
+    tdocs: { offers: null, sendNow: null, tell: null }, tfail: {}, tlocal: {} });
   let W = fresh();
   const byId = list => { const o = {}; (list || []).forEach(x => { if (x && x.id) o[x.id] = x; }); return o; };
+  /* what this phone just saved, shown at once. A save is checked and made on the server (see the adapter's commit), and the pages are
+     drawn from what the server sends back, a moment later: until then a new group wasn't on the Groups page yet (the owner, Dec 20).
+     Each saved document stands in until the server sends that version or a newer one, a minute at most */
+  const collKey = coll => { const d = DISPATCH.concat(DAY).find(x => x[0] === coll); if (d) return d[1]; const x = SW.EXTRA_COLLS.find(e => e[0] === coll); return x ? "x:" + x[1] : ""; };
+  function pend(writes, mark, by) {
+    const at = Date.now();
+    writes.forEach(w => {
+      const k = collKey(w.coll); if (!k || !w.id) return;
+      const v = (w.v | 0) + 1;
+      (W.pend[k] = W.pend[k] || {})[w.id] = { v, at, data: w.data === null ? null : Object.assign({}, w.data, { v, mark, by }) };
+    });
+  }
+  function withPend(k, list) {
+    const P = W.pend[k];
+    if (!P || !Array.isArray(list)) return list;
+    const out = list.slice(), now = Date.now();
+    Object.keys(P).forEach(id => {
+      const p = P[id], i = out.findIndex(x => x && x.id === id), cur = i >= 0 ? out[i] : null;
+      /* the server has it (that version, a newer one, or the deletion), or it's been a minute: the server's copy is shown */
+      if (now - p.at > 60000 || (cur ? (cur.v | 0) >= p.v : p.data === null)) { delete P[id]; return; }
+      if (p.data === null) out.splice(i, 1);
+      else if (i >= 0) out[i] = Object.assign({}, p.data, { id });
+      else out.push(Object.assign({}, p.data, { id }));
+    });
+    return out;
+  }
   const merge = (a, b) => { const seen = new Set(), out = []; (a || []).concat(b || []).forEach(x => { if (x && x.id && !seen.has(x.id)) { seen.add(x.id); out.push(x); } }); return out; };
+  /* (v2) what this phone just saved into a document the texting helper writes too (SW.data.change), shown at once: it stands in only
+     while the server's copy is still the one it was changed from (any newer copy, the helper's or ours, wins), a minute at most */
+  const plainObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+  const mergeDeep = (a, b) => { const out = Object.assign({}, plainObj(a) ? a : {}); Object.keys(b || {}).forEach(k => { out[k] = plainObj(b[k]) && plainObj(out[k]) ? mergeDeep(out[k], b[k]) : b[k]; }); return out; };
+  SW.mergeDeep = mergeDeep;
+  const stable = x => JSON.stringify(x, (k, v) => (plainObj(v) ? Object.keys(v).sort().reduce((o, key) => { o[key] = v[key]; return o; }, {}) : v));
+  SW.stableJson = stable;
+  const bareDoc = d => { if (!plainObj(d)) return d == null ? null : d; const o = Object.assign({}, d); delete o.id; return o; };
+  function localOf(key, server) {
+    const L = W.tlocal[key]; if (!L) return server;
+    if (Date.now() - L.at > 60000 || stable(bareDoc(server)) !== L.base) { delete W.tlocal[key]; return server; }
+    return L.data;
+  }
+  function withLocal(coll, list) {
+    if (!Array.isArray(list)) return list;
+    const pre = coll + "/", keys = Object.keys(W.tlocal).filter(k => k.indexOf(pre) === 0 && k.split("/").length === 2);
+    if (!keys.length) return list;
+    const out = list.slice();
+    keys.forEach(k => { const id = k.slice(pre.length), i = out.findIndex(x => x && x.id === id), d = localOf(k, i >= 0 ? out[i] : null); if (d == null) return;
+      const v = Object.assign({}, d, { id }); if (i >= 0) out[i] = v; else out.push(v); });
+    return out;
+  }
   function publish(user) {
     const member = W.mode === "member";
     if (member ? W.dir === undefined || W.texting == null : W.recs == null || W.meta == null) return;
     const recs = member ? dirRecs(W.dir || {}, W.dirRd) : W.recs, meta = member ? {} : W.meta;
     /* older days a page asked for (SW.data.history), next to the ones listened to (a failed read keeps what was loaded before) */
     const H = W.hist || null;
-    const days = W.days ? merge(W.days, H ? H.days : []) : null, events = W.events ? merge(W.events, H ? H.events : []) : null;
+    const days = W.days ? merge(withPend("days", W.days), H ? H.days : []) : null, events = W.events ? merge(withPend("events", W.events), H ? H.events : []) : null;
+    const gs = withPend("groups", W.groups), dst = withPend("dstores", W.dstores), py = withPend("pay", W.pay), tp = withPend("templates", W.templates), dse = withPend("dsettings", W.dsettings);
     const ws = Object.assign(build(recs, meta, user, { member }), {
-      status: "ready", mode: W.mode, owner: W.owner || user.uid, member: member ? W.member : null, dirMissing: member && !W.dir,
+      status: "ready", mode: W.mode, owner: W.owner || user.uid, member: member ? W.member : null, dirMissing: member && !W.dir, dirAsks: member && !!(W.dir && W.dir.asks),
       consent: (W.texting || {}).consent || {}, stopped: (W.texting || {}).stopped || {},
       sender: (W.texting || {}).sender || null,   /* written by the texting helper once the number is verified (batch 9) */
-      roster: W.roster || null,
+      /* (v2) the texting helper's own notes (texting/state: lastTruck, the last 20 texts that couldn't go, numbers it doesn't know) */
+      textState: W.texting || null, fails: Array.isArray((W.texting || {}).fails) ? W.texting.fails.filter(Boolean) : [],
+      /* (v2) the texting list is Dispatch's to write now (texting.js); what this phone just wrote shows at once */
+      roster: localOf("texting/roster", W.roster || null) || null, rosterReady: W.roster !== undefined,
+      tdocs: SW.TEXT_DOCS.reduce((o, n) => { o[n] = W.tdocs[n] == null ? null : localOf("texting/" + n, W.tdocs[n]); return o; }, {}), tfail: Object.assign({}, W.tfail),
       /* Dispatch's own settings: null until they arrive; "dfail" says why they didn't. pay stays null when it isn't this person's to see */
-      groups: W.groups, dstores: W.dstores ? byId(W.dstores) : null, pay: W.pay && W.pay !== "none" ? byId(W.pay) : null, templates: W.templates,
-      dsettings: W.dsettings ? byId(W.dsettings) : null,   /* the owner's switches: live texting */
+      groups: gs, dstores: dst ? byId(dst) : null, pay: py && py !== "none" ? byId(py) : null, templates: tp,
+      dsettings: dse ? byId(dse) : null,   /* the owner's switches: live texting */
       dready: W.groups != null && W.dstores != null && W.pay != null && W.templates != null && W.dsettings != null, dfail: W.dfail,
       /* the days: null until they arrive; "dayfail" says why they didn't (the Groups and Templates pages don't wait for these) */
-      days: days ? byId(days) : null, events, live: W.live ? byId(W.live) : null, people: W.people ? byId(W.people) : null, threads: W.threads ? byId(W.threads) : null,
+      days: days ? byId(days) : null, events, live: W.live ? byId(withPend("live", W.live)) : null, people: W.people ? byId(withPend("people", W.people)) : null,
+      threads: W.threads ? byId(withPend("threads", W.threads)) : null,
       dayready: DAY_KEYS.every(k => W[k] != null), dayfail: W.dayfail,
       since: W.since, hist: W.hist ? { from: W.hist.got || "", asked: W.hist.from, to: W.hist.to, at: W.hist.at, state: W.hist.state, why: W.hist.why || "" } : null,
       xfail: Object.assign({}, W.xfail)
     });
-    SW.EXTRA_COLLS.forEach(([coll, key]) => { ws[key] = W.extra[key] ? byId(W.extra[key]) : null; });
+    SW.EXTRA_COLLS.forEach(([coll, key]) => { ws[key] = W.extra[key] ? byId(withLocal(coll, withPend("x:" + key, W.extra[key]))) : null; });
+    /* (v2) the texting number is Dispatch's once it has its own (Setup); until then the tracker's Driver texts number */
+    const dtx = (ws.dsettings || {}).texting;
+    if (dtx && SW.e164(dtx.number)) ws.textingNumber = SW.e164(dtx.number);
     lastWs = ws;
     SW.set({ ws: SW.preview.on && ws.mode === "owner" ? SW.previewView(ws, SW.preview.member) : ws });
   }
@@ -216,6 +296,7 @@
     else if (what === "groups" || what === "dstores" || what === "pay" || what === "templates" || what === "dsettings") { W.dfail = why(err); publish(user); }
     else if (DAY_KEYS.indexOf(what) >= 0) { W.dayfail = why(err); publish(user); }
     else if (String(what).indexOf("x:") === 0) { W.xfail[String(what).slice(2)] = why(err); publish(user); }
+    else if (String(what).indexOf("t:") === 0) { W.tfail[String(what).slice(2)] = why(err); publish(user); }
     else if (what === "texting" && W.mode === "member") { W.texting = {}; publish(user); }
   };
   function stop() { if (unwatch) { try { unwatch(); } catch (e) { SW.fail("stop listening", e); } unwatch = null; } }
@@ -239,6 +320,7 @@
       people: l => { W.people = l; publish(user); },
       threads: l => { W.threads = l; publish(user); },
       extra: (key, l) => { W.extra[key] = l; delete W.xfail[key]; publish(user); },
+      tdoc: (name, d) => { W.tdocs[name] = d || {}; delete W.tfail[name]; publish(user); },
       failed: (what, err) => failedOn(user, what, err)
     });
   }
@@ -280,8 +362,10 @@
   function memberSession(user, owner, m, again) {
     const base = ["users", owner], all = m.groups.indexOf("*") >= 0, can = p => m.powers.indexOf(p) >= 0;
     const window = daysFrom(W.since, BACK + 1 + AHEAD);
-    Object.assign(W, { dir: undefined, dirRd: null, recs: null, meta: null, texting: null, roster: null, groups: null, dstores: null, pay: can("money") ? null : "none", templates: null, dsettings: null,
-      dfail: "", days: null, events: null, live: null, people: null, threads: null, dayfail: "", extra: {}, xfail: {} });
+    Object.assign(W, { pend: {}, dir: undefined, dirRd: null, recs: null, meta: null, texting: null, roster: null, groups: null, dstores: null, pay: can("money") ? null : "none", templates: null, dsettings: null,
+      dfail: "", days: null, events: null, live: null, people: null, threads: null, dayfail: "", extra: {}, xfail: {},
+      /* (v2) the texting helper's documents stay the owner's until the rules give dispatchers theirs (docs/firestore-rules-v2.rules) */
+      tdocs: { offers: null, sendNow: null, tell: null }, tfail: { offers: "denied", sendNow: "denied", tell: "denied" }, tlocal: {} });
     /* (everything this session listens to, so it can all stop at once) */
     const subs = [], groupSubs = [], crewSubs = new Map(), crewGot = { people: {}, threads: {} };
     let gids = null, crewAll = false, over = false;
@@ -325,8 +409,9 @@
         const need = SW.MEMBER_COLLS[coll];
         if (!need || !can(need)) { W.extra[key] = null; W.xfail[key] = "denied"; return; }
         const set = l => { W.extra[key] = l; delete W.xfail[key]; publish(user); }, what = "x:" + key;
-        if (all) add(q(coll, recent ? [["day", ">=", W.since]] : []), what, set);
-        else { const g = gather(ids.length, set); ids.forEach((gid, i) => add(q(coll, [["gid", "==", gid]].concat(recent ? [["day", "in", window]] : [])), what, g(i))); }
+        const since = recent === "at" ? [["at", ">=", SW.now() - BACK * 86400000]] : recent ? [["day", ">=", W.since]] : [];
+        if (all) add(q(coll, since), what, set);
+        else { const g = gather(ids.length, set); ids.forEach((gid, i) => add(q(coll, [["gid", "==", gid]].concat(recent === "at" ? since : recent ? [["day", "in", window]] : [])), what, g(i))); }
       });
       publish(user);
     }
@@ -388,6 +473,8 @@
     const v = Object.assign({}, ws, {
       mode: "member", preview: true, member: { uid: SW.preview.uid, name: SW.preview.name, role: "dispatcher", groups: (m.groups || []).slice(), powers: (m.powers || []).slice(), company: ws.company },
       ownerName: "", textingNumber: "", hasTexting: false, textingOn: false, roster: null, routes: [],
+      /* (v2) the texting helper's offers, send-now requests and texts stay the owner's, as in a dispatcher's own session */
+      tdocs: { offers: null, sendNow: null, tell: null }, tfail: { offers: "denied", sendNow: "denied", tell: "denied" },
       textingMsgs: SW.textLimit ? { join: "Up to " + SW.textLimit(ws) + " msgs/day" } : {},
       drivers: (ws.drivers || []).filter(d => d.stage === "active" || d.stage === "hired").map(d => ({ id: d.id, name: d.name, phone: d.phone, stage: d.stage, storeId: d.storeId, truckId: d.truckId })),
       stores: (ws.stores || []).map(s => ({ id: s.id, retailer: s.retailer, num: s.num, city: s.city, state: s.state })),
@@ -470,7 +557,32 @@
     const u = SW.state.user;
     if (!u) return Promise.reject(Object.assign(new Error("signed out"), { code: "signed-out" }));
     if (SW.preview.on) { SW.toast("Preview: nothing is saved."); return Promise.reject(Object.assign(new Error("preview"), { code: "permission-denied", preview: true })); }
-    return adapter.commit(W.owner || u.uid, writes, mark, u.uid);
+    const W0 = W;
+    return adapter.commit(W.owner || u.uid, writes, mark, u.uid).then(r => {
+      /* still the same workspace (not signed out or switched while it saved): what was saved shows now */
+      if (W === W0 && SW.state.user === u) { pend(writes, mark, u.uid); publish(u); }
+      return r;
+    });
+  }
+
+  /* (v2) one save into documents the texting helper writes too (see the adapter's change), in the owner's account: what was saved
+     shows at once. A preview never saves; a dispatcher's session can't (those documents stay the owner's until the rules say so).
+     list: [{ path: ["textdays", id] | ["texting", "roster" | "offers" | "sendNow" | "tell"], fn }] */
+  function change(list) {
+    const u = SW.state.user;
+    if (!u) return Promise.reject(Object.assign(new Error("signed out"), { code: "signed-out" }));
+    if (SW.preview.on) { SW.toast("Preview: nothing is saved."); return Promise.reject(Object.assign(new Error("preview"), { code: "permission-denied", preview: true })); }
+    if (W.mode === "member") return Promise.reject(Object.assign(new Error("owner only"), { code: "permission-denied" }));
+    if (!adapter.change) return Promise.reject(Object.assign(new Error("Saving texts isn’t in this version of the app"), { code: "unsupported" }));
+    const W0 = W;
+    return adapter.change(W.owner || u.uid, list).then(res => {
+      if (W === W0 && SW.state.user === u) {
+        (res || []).forEach(r => { if (!r || !r.out) return; const key = r.path.join("/");
+          W.tlocal[key] = { data: r.out.merge ? mergeDeep(r.before || {}, r.out.data) : r.out.data, base: stable(bareDoc(r.before)), at: Date.now() }; });
+        publish(u);
+      }
+      return res;
+    });
   }
 
   function open(user) {
@@ -491,6 +603,7 @@
     },
     retry() { if (SW.state.user) open(SW.state.user); },
     commit,
+    change,
     history,
     /* open another workspace ("own", or the owner's uid of one this person joined): the last one's state is cleared first */
     openSpace(which) {
@@ -517,7 +630,32 @@
     /* an invite, as the invited person reads it (the rules let only that email, confirmed, read it) */
     readInvite: (owner, code) => adapter.fetch({ path: ["users", owner, "dispatchInvites", code], doc: true }).then(l => l[0] || null),
     accept: (owner, code, team, note) => { const u = SW.state.user; return u ? adapter.accept(owner, code, u.uid, team, note) : Promise.reject(Object.assign(new Error("signed out"), { code: "signed-out" })); },
-    forget: owner => { const u = SW.state.user; return u ? adapter.putNote(u.uid, owner, null) : Promise.resolve(); }
+    forget: owner => { const u = SW.state.user; return u ? adapter.putNote(u.uid, owner, null) : Promise.resolve(); },
+    /* (Inbox, Dec 20) a picture a driver texted, as the texting helper keeps it (users/{owner}/ckfiles/{fid}/parts, in pieces, like the
+       tracker's check-in photos): one read, put back together into a picture. Read only; the owner's own account */
+    picture: fid => {
+      const ws = SW.state.ws || {}, owner = ws.owner || (SW.state.user || {}).uid || "";
+      if (!owner || !adapter.fetch) return Promise.reject(Object.assign(new Error("no account"), { code: "unavailable" }));
+      return adapter.fetch({ path: ["users", owner, "ckfiles", String(fid), "parts"] }).then(list => {
+        if (!list.length) throw Object.assign(new Error("missing"), { code: "not-found" });
+        list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        return new Blob(list.map(p => (p.b && typeof p.b.toUint8Array === "function" ? p.b.toUint8Array() : p.b)), { type: "image/jpeg" });
+      });
+    }
+  };
+
+  /* ---------- (v2 Drivers, Dec 20) one driver's older texted days, for their history (picture 34) ----------
+     The listeners have the texted days from 8 days back. SW.data.textDays(driverId, days) reads the ones asked for, one document each
+     (textdays/{day}_{driverId}: no new database index), in the owner's account only (a dispatcher's rules don't allow textdays yet).
+     Answers { "YYYY-MM-DD": the day's document or null }. */
+  SW.data.textDays = (driverId, days) => {
+    const u = SW.state.user;
+    if (!u) return Promise.reject(Object.assign(new Error("signed out"), { code: "signed-out" }));
+    if (W.mode === "member" || !adapter.fetch) return Promise.reject(Object.assign(new Error("owner only"), { code: "permission-denied" }));
+    const base = ["users", W.owner || u.uid, "textdays"], list = (days || []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    return Promise.all(list.map(d => adapter.fetch({ path: base.concat([d + "_" + driverId]), doc: true }).then(l => [d, l[0] || null]))).then(pairs => {
+      const out = {}; pairs.forEach(([d, doc]) => { out[d] = doc; }); return out;
+    });
   };
 
   /* the workspace picked after signing in, remembered on this device for this account: "1" is their own, "m:<owner>" one they joined */

@@ -54,7 +54,8 @@
     week: SW.weekOf(g), overrides: SW.overridesOf(g).map(o => ({ id: o.id || SW.newId("o"), from: o.from, to: o.to, tid: o.tid || "" })),
     ...(Array.isArray(g.seen) ? { seen: g.seen.slice() } : {}) });
   SW.gFields = gFields;
-  const sFields = d => ({ group: (d && d.group) || "", start: (d && d.start) || "", trucks: Math.max(1, (d && d.trucks) | 0 || 1),
+  /* (v2) a store's other settings (its morning text time and the contractor's contact, texting.js) stay as they are */
+  const sFields = d => Object.assign(d ? (({ id, v, mark, by, updated, ...rest }) => JSON.parse(JSON.stringify(rest)))(d) : {}, { group: (d && d.group) || "", start: (d && d.start) || "", trucks: Math.max(1, (d && d.trucks) | 0 || 1),
     truckIds: d && Array.isArray(d.truckIds) ? d.truckIds.slice() : [] });
   const pFields = p => ({ standby: p && p.standby != null && p.standby !== "" && isFinite(Number(p.standby)) ? Number(p.standby) : null, keep: !p || p.keep !== false });
   const fill = (ids, n) => { const out = (ids || []).slice(0, n); while (out.length < n) out.push(""); return out; };

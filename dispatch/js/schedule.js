@@ -1,874 +1,1103 @@
-/* SolidWave Dispatch, batch 6: the weekly schedule on a phone. Screens 16 (the week), 17 (a day), 18 (swap two people), 19 (time off
-   and what it does to coverage) and 20 (the review before publishing); 47 is the computer layout (later).
-   A day's plan is kept the way day.js describes it, in users/{uid}/dispatchDays/{gid}_{day}: the published plan is what drivers and
-   the Morning board go by, and a change waits in the day's draft until the week is published, in one save. Time away is kept per
-   person (dispatchPeople). The tracker's records are only read. Nothing here texts anyone: texting isn't live yet, so publishing
-   saves the schedule and says plainly that the schedule texts are waiting. */
+/* SolidWave Dispatch v2 (Dec 20, 2026): the Schedule, one page (pictures 20–28). The owner's rules at the top of docs/solidwave/DESIGN.md
+   win over the rest of the guide. There are no Day or Time off tabs, no draft and no Publish: every change is saved at once.
+   - One fold box per store: its drivers by the week's route days, with a word in every cell (Works, Off, Backup, "Covers Sam", Closed),
+     and a route's own row when it needs something (No driver, Waiting, Won't run). Then the backups, the time off and the closed days.
+   - Tap a driver's day: Time off or Backup (21). Tap a red day: Find a driver or Won't run (22).
+   - Add time off: the days picked on a calendar, never typed (23); then what to do about those days (24): Find a driver (25),
+     Won't run · text the contractor (26), or Decide later.
+   - Add a closed day (27). Remove time off or a closed day with Undo; if the contractor was told a route won't run, the app reminds to
+     tell them it will run (28).
+   The data is texting.js and actions.js (v2) and day.js (each day's plan). Nothing here writes the tracker's records. A driver is texted
+   only through SW.sendOffers (the texting helper sends it); the contractor is texted from the owner's own phone.
+
+   ROUTES (this file answers them; main.js sends every #/schedule… address to SW.scheduleView)
+     #/schedule                          this week, all stores
+     #/schedule?day=YYYY-MM-DD           the week of that day; &store=<store id> one store
+     #/schedule/day/<d>, /availability, /review, /swap/<d>, /replace/<d>   older addresses: the week of that day
+
+   SHARED (for Morning, Inbox and Drivers; each opens a window over the page that asked)
+     SW.sched.daySheet(driverId, day)            picture 21: a driver's day
+     SW.sched.routeSheet(gid, slotKey, day)      picture 22: a route's day
+     SW.timeOffFor(driverId, { from, to, asked, why })   picture 23, then 24 (SW.timeOffCan(driverId) says whether it can open)
+     SW.findDriver(gid, slotKey, days)           picture 25
+     SW.wontRunSheet(gid, slotKey, days)         picture 26
+     SW.routeDecide(gid, slotKey, days)          picture 24 without time off: Find a driver / Won't run / Decide later
+     SW.tellContractor(gid, b, kind)             Tell the contractor and Did you send it? (pictures 06 and 07); kind "off" | "back"
+     SW.addClosedDay()                           picture 27
+     SW.schedCell(ws, day, driverId)             the word a driver's day has: { word, tone, kind, … }
+     SW.storeTitle(store)                        "Joplin · 3403" */
 "use strict";
 (function (SW) {
   const esc = SW.esc, I = SW.icon;
   const ws = () => SW.state.ws || {};
-  const ui = () => SW.ui;
   const T = s => String(s == null ? "" : s).trim();
-  const copy = o => JSON.parse(JSON.stringify(o == null ? null : o));
-  const query = () => new URLSearchParams(location.hash.split("?")[1] || "");
-  const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-  const word = n => (n >= 0 && n <= 10 ? WORDS[n] : String(n));
+  const enc = encodeURIComponent;
   const isDay = s => { const d = SW.parseYmd(s); return !!d && SW.ymd(d) === s; };
-  const uid = () => (SW.state.user || {}).uid || "";
+  const and = a => (a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+  const query = () => new URLSearchParams(location.hash.split("?")[1] || "");
+  const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
   /* (batch 8) changing the schedule needs "Edit the weekly schedule"; a preview never changes anything */
   const mayEdit = () => SW.can("schedule") && !SW.preview.on;
-  SW.addIcons({ list: "M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" });
+  SW.addIcons({ exitbox: "M14 4H5v16h9 M10 12h11 M17 8l4 4-4 4", undo: "M9 14L4 9l5-5 M4 9h11a5 5 0 010 10h-4" });
 
-  /* ---------- people, stores, trucks ---------- */
-  const driverOf = id => (ws().drivers || []).find(d => d.id === id) || null;
+  /* ---------- people, stores, days ---------- */
+  const driverOf = id => (ws().drivers || []).find(d => d && d.id === id) || null;
   const nameOf = id => T((driverOf(id) || {}).name) || "A driver no longer in the tracker";
-  const firstOf = id => SW.first(T((driverOf(id) || {}).name)) || "This driver";
-  const avOf = (id, cls) => ui().av({ id, name: T((driverOf(id) || {}).name) || "?" }, "a36" + (cls ? " " + cls : ""));
-  const truckOf = id => (ws().trucks || []).find(t => t.id === id) || null;
-  const unitOf = s => { const t = s && s.truckId ? truckOf(s.truckId) : null; return t ? T(t.unit) || "Truck" : ""; };
-  const truckText = s => (unitOf(s) ? "Truck " + unitOf(s) : "No truck set");
-  const storeOf = s => SW.storeShort(s.store.s, ws().stores);
-  const startText = s => (SW.mins(s.start) == null ? "No start time" : SW.clock(s.start));
-  const names = ids => ui().list3(ids.map(nameOf));
-
-  /* ---------- days ---------- */
+  const firstOf = id => SW.first(T((driverOf(id) || {}).name)) || "The driver";
+  const storeById = sid => (ws().stores || []).find(s => s && s.id === sid) || null;
+  /* a store as the pictures name it: "Joplin · 3403" */
+  SW.storeTitle = s => (s ? [T(s.city) || T(s.retailer) || "Store", T(s.num)].filter(Boolean).join(" · ") : "A store");
+  const storeTitle = sid => SW.storeTitle(storeById(sid));
+  /* (for a text: plain characters) "Joplin (3403)" */
+  const storeSms = sid => { const s = storeById(sid); if (!s) return "the store"; const c = T(s.city) || T(s.retailer) || "Store"; return T(s.num) ? c + " (" + T(s.num) + ")" : c; };
+  const straight = s => String(s || "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const md = d => { const x = SW.parseYmd(d); return x ? MON[x.getMonth()] + " " + x.getDate() : ""; };
+  const wd = d => SW.DAYS[SW.dow(d)];
+  const dShort = d => wd(d) + ", " + md(d);
   const monOf = d => SW.addDays(d, -SW.dow(d));
-  const week7 = m => [0, 1, 2, 3, 4, 5, 6].map(i => SW.addDays(m, i));
-  const md = d => { const x = SW.parseYmd(d); return x.toLocaleDateString("en-US", { month: "short" }) + " " + x.getDate(); };
-  const dLong = d => SW.DAYS_LONG[SW.dow(d)] + ", " + md(d);
-  const dShort = d => SW.DAYS[SW.dow(d)] + ", " + md(d);
-  const wdName = d => SW.DAYS_LONG[SW.dow(d)];
-  const LETTER = ["M", "T", "W", "Th", "F", "S", "Su"];
-  const works = (w, g, d) => { const id = SW.tplIdOn(g, d); return !!(id && SW.tplById(w, id)); };
-  const todayOf = g => SW.todayIn(g.tz);
-  /* the app loads the days from a week ago on (data.js); older plans aren't here to show */
-  const since = () => SW.ymd(new Date(SW.now() - 8 * 86400000));
-  const nextWork = (w, g, from) => { for (let i = 0; i < 28; i++) { const d = SW.addDays(from, i); if (works(w, g, d)) return d; } return from; };
-  /* "4:00 PM" at a moment on the group's clock (minutes always shown, as the rest of the schedule shows times) */
-  const clockAt = (ms, g) => SW.clock(SW.hm(SW.minsAt(ms, g.tz)));
-  const whenText = (ms, g) => (ms ? md(SW.dayAt(ms, g.tz)) + ", " + clockAt(ms, g) : "");
-  const spanDays = (a, b) => { const out = []; for (let d = a; d <= (b || a) && out.length < 92; d = SW.addDays(d, 1)) out.push(d); return out; };
-
-  /* the day being looked at: the address says it, else the last one looked at, else the group's next working day. Week, Day and
-     Availability keep it when switching */
-  let picked = { gid: "", day: "" };
-  function dayHere(w, g) {
-    const q = query().get("day");
-    if (isDay(q)) return q;
-    if (picked.gid === g.id && isDay(picked.day)) return picked.day;
-    return nextWork(w, g, todayOf(g));
-  }
-  const pick = (g, d) => { picked = { gid: g.id, day: d }; };
-
-  /* ---------- a day's plan ---------- */
-  const byStart = w => (a, b) => (SW.mins(a.start) == null ? -1 : SW.mins(a.start)) - (SW.mins(b.start) == null ? -1 : SW.mins(b.start))
-    || SW.storeShort(a.store.s, w.stores).localeCompare(SW.storeShort(b.store.s, w.stores)) || a.i - b.i;
-  /* the group's stores as they're set up now: a saved day keeps its people, and a store or truck added since shows as open */
-  function fit(w, g, slots, closed) {
-    const info = SW.groupInfo(w, g), seen = {}, out = [];
-    slots.forEach(s => { const x = info.stores.find(y => y.id === s.sid); if (!x || s.i >= x.trucks || seen[s.key]) return; seen[s.key] = 1; out.push(s); });
-    info.stores.forEach(x => {
-      if ((closed || []).indexOf(x.id) >= 0) return;
-      for (let i = 0; i < x.trucks; i++) { const key = x.id + "#" + i; if (!seen[key]) { seen[key] = 1; out.push({ key, sid: x.id, i, store: x, start: x.start, truckId: (x.truckIds || [])[i] || "", driverId: "" }); } }
-    });
-    return out.sort(byStart(w));
-  }
-  function rolesOf(p) {
-    const r = {};
-    p.slots.forEach(s => { if (s.driverId) (r[s.driverId] = r[s.driverId] || []).push({ kind: "route", slot: s }); });
-    p.standby.forEach(id => (r[id] = r[id] || []).push({ kind: "standby" }));
-    return r;
-  }
-  const VERSION = { draft: "Draft", published: "Published", tracker: "From the tracker" };
-  /* the plan the schedule shows for a day: its draft when there is one (o.live: only what's published, for a day under way),
-     with the published plan beside it to tell what the draft changes */
-  function planOf(w, g, day, o) {
-    const live = !!(o && o.live), p = SW.planFor(w, g, day, live ? undefined : { draft: true }), doc = p.doc;
-    const version = p.source === "draft" ? "draft" : p.source === "schedule" ? "published" : "tracker";
-    const slots = fit(w, g, p.slots, p.closed);
-    let pub = null;
-    if (doc && Array.isArray(doc.slots)) {
-      const q = version === "published" ? p : SW.planFor(w, g, day);
-      pub = Object.assign({}, q, { slots: version === "published" ? slots : fit(w, g, q.slots, q.closed) });
-      pub.R = rolesOf(pub);
+  const span = (a, b) => { const out = []; for (let d = a; d <= (b || a) && out.length < 400; d = SW.addDays(d, 1)) out.push(d); return out; };
+  /* "Dec 21 – 26", "Dec 28 – Jan 2" */
+  const weekText = (a, b) => { const x = SW.parseYmd(a), y = SW.parseYmd(b); return x.getMonth() === y.getMonth() ? md(a) + " – " + y.getDate() : md(a) + " – " + md(b); };
+  const tzOf = w => SW.textingSettings(w).tz;
+  const todayOf = w => SW.todayIn(tzOf(w));
+  /* days in words. Within one week: "Wed, Thu, Sat" and "Tue – Sat" (three or more in a row, by the week's route days); else dates */
+  function dayWords(days, cols) {
+    days = days.slice().sort();
+    if (!days.length) return "";
+    const inWeek = cols && days.every(d => cols.indexOf(d) >= 0);
+    if (!inWeek) {
+      if (days.length > 4) return dShort(days[0]) + " – " + dShort(days[days.length - 1]);
+      return and(days.map(dShort));
     }
-    const out = Object.assign({}, p, { slots, version, pub, pubAt: (doc && doc.published) || 0, crewIds: new Set(p.info.crew.map(c => c.id)) });
-    out.R = rolesOf(out);
-    return out;
+    const idx = days.map(d => cols.indexOf(d)).sort((a, b) => a - b), runs = [];
+    let a = idx[0], b = idx[0];
+    for (let k = 1; k <= idx.length; k++) { if (idx[k] === b + 1) { b = idx[k]; continue; } runs.push([a, b]); a = b = idx[k]; }
+    return runs.map(([x, y]) => (y - x >= 2 ? wd(cols[x]) + " – " + wd(cols[y]) : y === x ? wd(cols[x]) : wd(cols[x]) + ", " + wd(cols[y]))).join(", ");
   }
-  const roleIn = (p, id) => { const l = p.R[id] || []; return l.length ? l[0] : { kind: p.away.indexOf(id) >= 0 ? "away" : "off" }; };
-  const roleKey = r => (r.kind === "route" ? "r:" + r.slot.key : r.kind === "standby" ? "sb" : "-");
-  const changed = (p, id) => p.version === "draft" && !!p.pub && roleKey(roleIn(p, id)) !== roleKey(roleIn(p.pub, id));
-  const has = r => r.kind === "route" || r.kind === "standby";
-  const crewIds = (w, g) => SW.groupInfo(w, g).crew.map(c => c.id);
-  const inCrew = (w, g, id) => crewIds(w, g).indexOf(id) >= 0;
-  /* the people in a schedule: the crew, then anyone a saved day still has on a truck */
-  function peopleOf(w, g, plans) {
-    const ids = crewIds(w, g);
-    plans.forEach(p => p.slots.forEach(s => { if (s.driverId && ids.indexOf(s.driverId) < 0) ids.push(s.driverId); }));
-    return ids;
-  }
+  /* "Wed, Thu and Sat" (the days of one stretch), else dates */
+  const dayList = days => { days = days.slice().sort(); if (!days.length) return ""; const week = SW.parseYmd(days[days.length - 1]) - SW.parseYmd(days[0]) < 6 * 864e5; return days.length > 4 && !week ? dShort(days[0]) + " – " + dShort(days[days.length - 1]) : and(days.map(week ? wd : dShort)); };
+  /* for a text: "Wed, Dec 23, Thu, Dec 24 and Sat, Dec 26" */
+  const smsDays = days => { days = days.slice().sort(); return days.length > 4 ? dShort(days[0]) + " - " + dShort(days[days.length - 1]) : and(days.map(dShort)); };
+  /* a range of time off: "Wed, Dec 23 – Sat, Dec 26", "Thu, Dec 24" */
+  const rangeWords = (a, b) => (!b || a === b ? dShort(a) : dShort(a) + " – " + dShort(b));
 
-  /* a day that has started can't be changed here: past days, and today once its texts or first start have begun (the Morning board
-     runs it then, so an offer or a reply never loses its truck under it) */
-  const realEvents = (w, gid, day) => (w.events || []).filter(e => e && e.gid === gid && e.day === day);
-  function lockOf(w, g, day, slots) {
-    const t = todayOf(g);
-    if (day < t) return "past";
-    if (day > t) return "";
-    if (realEvents(w, g.id, day).length) return "running";
-    const first = Math.min(...(slots || []).map(s => SW.mins(s.start)).filter(x => x != null));
-    return isFinite(first) && SW.nowMinsIn(g.tz) >= first ? "running" : "";
-  }
-  function editPlan(w, g, day) { const base = planOf(w, g, day, { live: true }), lock = lockOf(w, g, day, base.slots); return { p: lock ? base : planOf(w, g, day), lock }; }
-  const lockNote = (lock, day) => lock === "past" ? ui().notice("gray", "clock", dLong(day) + " is over", "This is the plan it ran on. Past days can’t be changed.")
-    : `<a class="notice amber go-r" href="#/morning">${I("sunrise")}<div class="nt"><div class="n1">${esc(wdName(day) + "’s morning has started")}</div><div class="n2">Make today’s changes on the Morning board, so offers and replies stay with their trucks.</div></div>${I("right", "go")}</a>`;
+  /* ---------- worked out once per copy of the records (and once a minute: the clock moves offers on) ---------- */
+  const memo = new WeakMap();
+  const cached = (w, key, f) => { if (!w || typeof w !== "object") return f(); let m = memo.get(w); const k = key + "|" + Math.floor(SW.now() / 60000); if (!m) { m = {}; memo.set(w, m); } if (!(k in m)) m[k] = f(); return m[k]; };
+  const routesOn = (w, day) => cached(w, "routes|" + day, () => SW.routesOn(w, day));
+  const routeAt = (w, gid, day, key) => routesOn(w, day).find(r => r.gid === gid && r.slotKey === key) || null;
+  const roleOf = (w, day, id) => (SW.dayRoles(w, day) || {})[id] || null;
+  /* each driver's own route: { gid, key, sid } (a driver with none is one of the backups) */
+  const homes = w => cached(w, "homes", () => { const out = {}; SW.groupsOf(w).forEach(g => { const reg = SW.regulars(w, g); Object.keys(reg).forEach(k => { if (reg[k] && !out[reg[k]]) out[reg[k]] = { gid: g.id, key: k, sid: k.split("#")[0] }; }); }); return out; });
+  const homeOf = (w, id) => homes(w)[id] || null;
+  const groupOfDriver = (w, id) => { const h = homeOf(w, id); if (h) return SW.groupById(w, h.gid); return SW.groupsOf(w).find(g => SW.groupInfo(w, g).crew.some(c => c.id === id)) || null; };
+  const regularOf = (w, gid, key) => { const g = SW.groupById(w, gid); return g ? SW.regulars(w, g)[key] || "" : ""; };
+  const routeName = (w, gid, key) => SW.routeName(w, regularOf(w, gid, key), key.split("#")[0]);
+  /* "truck 102": the truck they drive every day, else theirs in the tracker (one asked each morning may change it) */
+  const truckWords = (w, id) => { const d = driverOf(id), t = SW.fixedTruck(w, id) || (d && d.truckId ? (w.trucks || []).find(x => x && x.id === d.truckId) : null);
+    return t ? "truck " + T(t.unit) : SW.asksTruck(w, id) ? "asked which truck" : "no truck set"; };
+  const startOf = (w, sid) => (SW.storeSet(w, sid) || {}).start || "";
+  /* a day that has started can't be planned here any more: past days, and today once its first start has come or its morning texts have
+     gone out (the Morning page has it then, so an offer or a reply never loses its route under it) */
+  const textStarted = (w, g, day) => {
+    if (day !== SW.todayIn(g.tz)) return false;
+    const crew = SW.groupInfo(w, g).crew;
+    if (crew.some(c => { const D = SW.textDayDoc(w, c.id, day, { real: true }); return !!D && (+D.morningAt > 0 || +D.firstAt > 0); })) return true;
+    const ts = crew.map(c => SW.mins(SW.driverTexting(w, c.id).time)).filter(x => x != null);
+    return SW.textingSettings(w).live && ts.length > 0 && SW.nowMinsIn(g.tz) >= Math.min(...ts);
+  };
+  const lockOf = (w, g, day) => (g ? SW.dayLock(w, g, day) || (textStarted(w, g, day) ? "running" : "") : "");
+  const pending = (w, gid, key, day) => { const reg = regularOf(w, gid, key);
+    return SW.offersList(w).filter(o => (o.state === "new" || o.state === "sent") && o.day === day && (!o.gid || o.gid === gid) && (o.slotKey ? o.slotKey === key : o.forDriverId === reg)); };
 
-  /* a standby's report time: the standby check, counted from the day's first start; and where they cover */
-  function sbWhen(w, g, day, slots) {
-    const t = SW.tplById(w, SW.tplIdOn(g, day)), v = t ? SW.tplVer(t, day) : null;
-    const starts = slots.map(s => SW.mins(s.start)).filter(x => x != null);
-    if (!starts.length) return "";
-    return SW.clock(SW.hm(Math.min(...starts) - (v && v.standby ? v.standby.before | 0 : 0)));
+  /* ---------- the word each day has ---------- */
+  const C = (tone, word, kind, extra) => Object.assign({ tone, word, kind }, extra || {});
+  function driverCell(w, g, day, id, key) {
+    if (!SW.runsOn(w, g, day)) return C("none", "No routes", "noRoutes");
+    const r = routeAt(w, g.id, day, key), role = roleOf(w, day, id);
+    if (r && r.closed) return C("closed", "Closed", "closed");
+    if (r && r.outBy === id) return C("off", "Off", "notWorking");
+    if (role && role.works) {
+      if (role.gid === g.id && role.slotKey === key) return C("works", "Works", "works");
+      return C("works", role.routeOf && role.routeOf !== id ? "Covers " + firstOf(role.routeOf) : "Works", "covers", { gid: role.gid, slotKey: role.slotKey, of: role.routeOf || "" });
+    }
+    if (role && role.why === "wontRun") return C("none", "Won’t run", "wontRun");
+    if (role && role.why === "backup") return C("backup", "Backup", "backup");
+    if (role && role.why === "timeOff") return C("off", "Off", "timeOff");
+    if (role && role.why === "closed") return C("closed", "Closed", "closed");
+    if (role && role.why === "covered") return C("off", "Off", "covered", { by: role.coverBy || (r && r.driverId) || "" });
+    if (r && r.driverId && r.driverId !== id) return C("off", "Off", "covered", { by: r.driverId });
+    return C("off", "Off", SW.worksDay(driverOf(id), day, w) ? "notPlanned" : "dayOff");
   }
-  function sbWhere(w, slots) {
-    const ids = [...new Set(slots.map(s => s.sid))];
-    if (!ids.length) return "No stores open";
-    if (ids.length === 1) return SW.storeShort(slots[0].store.s, w.stores);
-    return ids.length === 2 ? "Both stores" : "All " + word(ids.length) + " stores";
+  function routeCell(w, g, day, key) {
+    if (!SW.runsOn(w, g, day)) return C("blank", "", "noRoutes");
+    const r = routeAt(w, g.id, day, key);
+    if (!r) return C("blank", "", "none");
+    if (r.closed) return C("closed", "Closed", "closed");
+    if (r.noRun) return C("none", "Won’t run", "wontRun", { need: true, told: !!r.noRun.told, entry: r.noRun });
+    if (r.state === "waiting") return C("wait", "Waiting", "waiting", { need: true, offer: r.pending });
+    if (!r.driverId) return C("bad", "No driver", "noDriver", { need: true, out: r.outBy || "" });
+    if (r.regularId && r.driverId !== r.regularId) return C("works", firstOf(r.driverId), "covered", { by: r.driverId, cover: r.cover || null });
+    return C("blank", "", "regular");
   }
-  /* what a person does on a day, as a row says it */
-  function roleText(w, g, day, p, r) {
-    if (r.kind === "route") return { t2: storeOf(r.slot) + " · " + startText(r.slot), right: truckText(r.slot), tone: "" };
-    if (r.kind === "standby") { const at = sbWhen(w, g, day, p.slots); return { t2: sbWhere(w, p.slots) + (at ? " · " + at : ""), right: "Standby", tone: "violet" }; }
-    if (r.kind === "away") return { t2: "Time off approved", right: "Away", tone: "amber" };
-    return { t2: "Not scheduled that day", right: "Off", tone: "" };
+  function backupCell(w, g, day, id) {
+    if (!SW.runsOn(w, g, day)) return C("none", "No routes", "noRoutes");
+    const rs = routesOn(w, day).filter(x => x.gid === g.id), role = roleOf(w, day, id);
+    if (rs.length && rs.every(x => x.closed)) return C("closed", "Closed", "closed");
+    if (rs.some(x => x.outBy === id)) return C("off", "Off", "notWorking");
+    if (role && role.works) return C("works", role.routeOf && role.routeOf !== id ? "Covers " + firstOf(role.routeOf) : "Works", "covers", { gid: role.gid, slotKey: role.slotKey, of: role.routeOf || "" });
+    if (role && role.why === "backup") return C("backup", "Backup", "backup");
+    if (role && role.why === "timeOff") return C("off", "Off", "timeOff");
+    if (SW.worksDay(driverOf(id), day, w)) return C("free", "Free", "free");
+    return C("off", "Off", "dayOff");
   }
-
-  /* ---------- the plan in the shape it's saved in (day.js): closed stores keep their trucks, so reopening one brings them back ---------- */
-  function rawOf(w, g, day, live) {
-    const key = SW.dayKey(g.id, day), doc = SW.dayDoc(w, g.id, day);
-    const w2 = doc && Array.isArray(doc.closed) && doc.closed.length ? Object.assign({}, w, { days: Object.assign({}, w.days, { [key]: Object.assign({}, doc, { closed: [] }) }) }) : w;
-    const p = SW.planFor(w2, g, day, live ? undefined : { draft: true });
-    if (live && p.source !== "schedule") return null;
-    return withOff(w, g, { slots: fit(w, g, p.slots, []).map(s => ({ sid: s.sid, i: s.i, truckId: s.truckId || "", driverId: s.driverId || "" })), standby: p.standby.slice() });
-  }
-  function withOff(w, g, r) {
-    const on = new Set(r.slots.map(s => s.driverId).filter(Boolean).concat(r.standby));
-    r.off = crewIds(w, g).filter(id => !on.has(id));
-    return r;
-  }
-  const canon = r => !r ? "" : JSON.stringify([r.slots.map(s => s.sid + "#" + s.i + "=" + (s.driverId || "")).sort(), (r.standby || []).slice().sort()]);
-  const sameRaw = (a, b) => canon(a) === canon(b);
-  const draftOf = (w, g, day) => { const d = SW.dayDoc(w, g.id, day); return d && d.draft && Array.isArray(d.draft.slots) ? copy(d.draft) : null; };
-  const docV = (w, g, day) => (SW.dayDoc(w, g.id, day) || {}).v | 0;
-  /* a draft equal to what's published is no draft at all */
-  const draftWrite = (w, g, day, next) => { const pub = rawOf(w, g, day, true); return SW.dayDocWrite(w, g.id, day, { draft: pub && sameRaw(next, pub) ? null : next }); };
-  const swapRaw = (r, a, b) => { const f = id => (id === a ? b : id === b ? a : id), o = copy(r); o.slots.forEach(s => { s.driverId = f(s.driverId); }); o.standby = o.standby.map(f); return o; };
-  const dropRaw = (r, id) => { const o = copy(r); o.slots.forEach(s => { if (s.driverId === id) s.driverId = ""; }); o.standby = o.standby.filter(x => x !== id); return o; };
-  function coverRaw(r, target, who, q) {
-    const o = copy(r);
-    if (target.kind === "route") { const s = o.slots.find(x => x.sid === target.slot.sid && x.i === target.slot.i); if (s) s.driverId = q; o.standby = o.standby.filter(id => id !== q); }
-    else o.standby = o.standby.map(id => (id === who ? q : id)).filter((id, i, a) => a.indexOf(id) === i);
-    return o;
-  }
+  /* (for the Drivers pages) the word a driver's day has, wherever they are */
+  SW.schedCell = (w, day, id) => {
+    w = w || ws(); const h = homeOf(w, id), g = groupOfDriver(w, id);
+    if (!g) return C("none", "Not in your drivers", "notInCrew");
+    return h ? driverCell(w, SW.groupById(w, h.gid), day, id, h.key) : backupCell(w, g, day, id);
+  };
+  const SAY = { works: "works", covers: "drives another route", backup: "the backup", free: "free, not the backup", off: "off", closed: "the store is closed", none: "", wait: "waiting for an answer", bad: "no driver" };
+  const cellSays = c => ({ timeOff: "off, time off", dayOff: "off, not one of their work days", notWorking: "off, texted NOT WORKING", covered: "off, someone else drives the route", notPlanned: "off that day", noRoutes: "no routes that day",
+    wontRun: "won’t run", waiting: "waiting for an answer", noDriver: "no driver", regular: "the regular driver drives it" })[c.kind] || (c.word ? c.word.toLowerCase() : SAY[c.tone] || "");
 
   /* ---------- the week ---------- */
-  function weekModel(w, g, day) {
-    const mon = monOf(day), days = week7(mon), work = days.filter(d => works(w, g, d));
-    const ed = work.map(d => editPlan(w, g, d)), plans = ed.map(x => x.p), locks = ed.map(x => x.lock);
-    let routes = 0, gaps = 0, sb = 0; const used = new Set();
-    plans.forEach(p => {
-      p.slots.forEach(s => { routes++; if (!s.driverId || p.away.indexOf(s.driverId) >= 0) gaps++; if (s.driverId) used.add(s.driverId); });
-      sb += p.standby.length; p.standby.forEach(id => used.add(id));
+  const groupsCount = w => SW.groupsOf(w).length;
+  function weekModel(w, mon, sid) {
+    return cached(w, "week|" + mon + "|" + sid, () => {
+      const all7 = [0, 1, 2, 3, 4, 5, 6].map(i => SW.addDays(mon, i));
+      const groups = SW.groupsOf(w).filter(g => !sid || SW.groupOfStore(w, sid) === g.id);
+      let cols = all7.filter(d => groups.some(g => SW.runsOn(w, g, d)));
+      if (!cols.length) { const rd = SW.textingSettings(w).routeDays; cols = all7.filter(d => rd.indexOf(SW.dow(d)) >= 0); }
+      const boxes = [], backs = [];
+      groups.forEach(g => {
+        const info = SW.groupInfo(w, g), reg = SW.regulars(w, g), regs = new Set(Object.values(reg).filter(Boolean));
+        info.stores.forEach(x => {
+          if (sid && x.id !== sid) return;
+          const keys = []; for (let i = 0; i < x.trucks; i++) keys.push(x.id + "#" + i);
+          const rows = [];
+          keys.forEach(key => { const id = reg[key] || ""; if (id) rows.push({ kind: "driver", id, key, cells: cols.map(d => driverCell(w, g, d, id, key)) }); });
+          keys.forEach(key => { const id = reg[key] || "", cells = cols.map(d => routeCell(w, g, d, key));
+            if (!id || cells.some(c => c.need)) rows.push({ kind: "route", id, key, cells, label: SW.routeName(w, id, x.id) }); });
+          boxes.push({ g, sid: x.id, s: x.s, rows, n: keys.filter(k => reg[k]).length, num: T(x.s.num) });
+        });
+        const spare = info.crew.filter(c => !regs.has(c.id));
+        if (spare.length) backs.push({ g, info, rows: spare.map(c => ({ kind: "backup", id: c.id, cells: cols.map(d => backupCell(w, g, d, c.id)) })) });
+      });
+      /* (picture 20: a box opens by itself for a day with no driver or a route that won't run; one with only an offer waiting stays
+         folded, its chips say so) */
+      boxes.forEach(b => { b.chips = storeChips(w, b, cols); const rc = b.rows.filter(r => r.kind === "route").map(r => r.cells).flat();
+        b.hot = rc.some(c => c.kind === "noDriver" || c.kind === "wontRun"); b.rank = rc.some(c => c.kind === "noDriver") ? 0 : rc.some(c => c.kind === "wontRun") ? 1 : rc.some(c => c.kind === "waiting") ? 2 : 3; });
+      /* what needs something comes first, then the store numbers (kept in that order while the page is open: see orderOf) */
+      return { mon, cols, groups, boxes, backs };
     });
-    const v = plans.map(p => p.version);
-    const label = !v.length ? "" : v.every(x => x === "published") ? "published" : v.some(x => x === "draft") ? "draft" : v.every(x => x === "tracker") ? "tracker" : "partly";
-    return { mon, days, work, plans, locks, ids: peopleOf(w, g, plans), routes, gaps, sb, people: used.size, label,
-      range: work.length ? SW.rangeText(work[0], work[work.length - 1]) : SW.rangeText(mon, SW.addDays(mon, 6)) };
   }
-  const LABEL = { published: "Published", draft: "Draft", tracker: "From the tracker", partly: "Partly published" };
-  const tabs = (on, day) => `<div class="seg" role="tablist" aria-label="Schedule views" style="margin-top:15px">${[["week", "Week", "#/schedule?day=" + day], ["day", "Day", "#/schedule/day/" + day], ["availability", "Availability", "#/schedule/availability?day=" + day]]
-    .map(([k, l, h]) => `<a role="tab" href="${h}" aria-selected="${on === k}">${l}</a>`).join("")}</div>`;
-  /* "Eli D." in the narrow name column; two people with the same short name get their full names */
-  function shortNames(ids) {
-    const out = {}, n = {};
-    ids.forEach(id => { const p = T((driverOf(id) || {}).name).split(/\s+/).filter(Boolean); const s = !p.length ? "?" : p.length === 1 ? p[0] : p[0] + " " + p[p.length - 1][0].toUpperCase() + "."; out[id] = s; n[s] = (n[s] || 0) + 1; });
-    ids.forEach(id => { if (n[out[id]] > 1) out[id] = nameOf(id); });
+  function storeChips(w, box, cols) {
+    const chips = [], bad = new Set();
+    box.rows.filter(r => r.kind === "route").forEach(r => {
+      const by = { noDriver: [], waiting: [], wontRun: [] }, who = [];
+      r.cells.forEach((c, i) => { if (by[c.kind]) { by[c.kind].push(cols[i]); bad.add(cols[i]); } if (c.kind === "waiting" && c.offer && who.indexOf(c.offer.driverId) < 0) who.push(c.offer.driverId); });
+      if (by.noDriver.length) chips.push({ tone: "red", text: dayWords(by.noDriver, cols) + ": " + r.label + " has no driver" });
+      if (by.waiting.length) chips.push({ tone: "amber", text: dayWords(by.waiting, cols) + ": waiting for " + and(who.map(firstOf)) });
+      if (by.wontRun.length) chips.push({ tone: "grey", text: dayWords(by.wontRun, cols) + ": " + r.label + " won’t run" });
+    });
+    /* (a closed day counts as covered only inside a stretch of covered days: "Tue – Sat covered" with Friday closed, picture 28) */
+    const okAll = cols.filter(d => !bad.has(d)), shut = d => SW.closedOn(w, d, box.sid);
+    const near = (i, step) => { for (let j = i + step; j >= 0 && j < cols.length; j += step) { if (bad.has(cols[j])) return false; if (!shut(cols[j])) return true; } return false; };
+    const ok = okAll.filter(d => !shut(d) || (near(cols.indexOf(d), -1) && near(cols.indexOf(d), 1)));
+    if (okAll.length === cols.length) chips.push({ tone: "green", text: "All days covered" });
+    else if (ok.length) chips.push({ tone: "green", text: dayWords(ok, cols) + " covered" });
+    return chips;
+  }
+  function backupChips(w, bk, cols) {
+    const chips = [];
+    bk.rows.forEach(r => {
+      const f = firstOf(r.id), cov = {}, sb = [], free = [];
+      r.cells.forEach((c, i) => { if (c.kind === "covers") (cov[c.of || ""] = cov[c.of || ""] || []).push(cols[i]); if (c.kind === "backup") sb.push(cols[i]); if (c.kind === "free") free.push(cols[i]); });
+      const ks = Object.keys(cov);
+      if (ks.length) chips.push({ tone: "grey", text: f + ": covers " + ks.map(k => (k ? firstOf(k) : "a route") + " " + dayWords(cov[k], cols)).join(", ") });
+      else if (sb.length) chips.push({ tone: "green", text: f + ": backup " + (sb.length === cols.length ? "all week" : SW.plural(sb.length, "day")) });
+      else if (free.length) chips.push({ tone: "grey", text: f + ": free " + SW.plural(free.length, "day") });
+      else chips.push({ tone: "amber", text: f + ": off all week" });
+    });
+    return chips.length > 5 ? chips.slice(0, 4).concat([{ tone: "grey", text: (chips.length - 4) + " more" }]) : chips;
+  }
+  /* the order the boxes keep while the page is open (needs first, then store numbers), so nothing moves under a finger */
+  let order = { k: "", list: [] };
+  /* (worked out again until everything has loaded, the texted days and offers too; kept from then on) */
+  const allIn = w => !!w.dayready && SW.textReady(w);
+  function orderOf(wk, k, w) {
+    const ids = wk.boxes.map(b => b.sid), have = order.k === k && order.ready && ids.every(id => order.list.indexOf(id) >= 0) && order.list.length === ids.length;
+    if (!have) order = { k, ready: allIn(w), list: wk.boxes.slice().sort((a, b) => a.rank - b.rank || String(a.num).localeCompare(String(b.num), undefined, { numeric: true }) || SW.storeTitle(a.s).localeCompare(SW.storeTitle(b.s))).map(b => b.sid) };
+    return order.list.map(id => wk.boxes.find(b => b.sid === id));
+  }
+  const opened = new Set();
+  addEventListener("hashchange", () => { if (SW.route()[0] !== "schedule") { order = { k: "", list: [] }; opened.clear(); } });
+  const openOf = (id, now, w) => { if (now && allIn(w)) opened.add(id); return now || opened.has(id); };
+
+  /* ---------- what needs the owner (the bar at the top): routes with no driver from today on, offers waiting, the contractor to tell ---------- */
+  /* the week shown: each route once, with its days (today only until its morning starts) */
+  function needsOf(w, groups, sid, cols) {
+    const out = { need: [], wait: [], tell: [] }, today = todayOf(w), from = cols[0] > today ? cols[0] : today, to = cols[cols.length - 1];
+    groups.forEach(g => {
+      const rn = to >= from ? SW.routeNeeds(w, g, { from, to }) : { open: [], tell: SW.tellItems(w, g) }, by = {};
+      rn.open.forEach(run => { if (sid && run.sid !== sid) return; run.days.forEach(x => { if (lockOf(w, g, x.day) || cols.indexOf(x.day) < 0) return; const r = by[run.key] = by[run.key] || { key: run.key, sid: run.sid, days: [], why: x.why, was: x.was }; r.days.push(x.day); }); });
+      Object.values(by).forEach(run => {
+        const days = run.days.sort(), waits = days.filter(d => pending(w, g.id, run.key, d).length), need = days.filter(d => waits.indexOf(d) < 0);
+        const base = { g, key: run.key, sid: run.sid, name: routeName(w, g.id, run.key), why: run.why, was: run.was };
+        if (need.length) out.need.push(Object.assign({ days: need }, base));
+        if (waits.length) { const who = []; waits.forEach(d => pending(w, g.id, run.key, d).forEach(o => { if (who.indexOf(o.driverId) < 0) who.push(o.driverId); })); out.wait.push(Object.assign({ days: waits, who }, base)); }
+      });
+      rn.tell.forEach(t => { if (!sid || t.sid === sid) out.tell.push(Object.assign({ g }, t)); });
+    });
     return out;
   }
-  /* cells narrower than this are hard to tap: a list by day is offered instead */
-  function colWidth(n) {
-    const avail = innerWidth >= 1024 ? Math.min(innerWidth - 225 - 72, 1144) : innerWidth - 32;
-    return Math.min(42.5, (avail - 2 - 21 - 68) / Math.max(1, n));
-  }
-  let listMode = false;
-  function cellParts(p, id) {
-    const r = roleIn(p, id), multi = (p.R[id] || []).length > 1, awayOn = has(r) && p.away.indexOf(id) >= 0, gone = has(r) && !p.crewIds.has(id);
-    const pend = p.pending.indexOf(id) >= 0 && r.kind !== "away", ch = changed(p, id);
-    let cls, text, says;
-    if (r.kind === "route") { const u = unitOf(r.slot); cls = awayOn || multi || gone ? "x" : "t"; text = u ? esc(u) : I("truck"); says = (u ? "truck " + u : "a truck") + " at " + storeOf(r.slot) + (SW.mins(r.slot.start) != null ? ", " + SW.clock(r.slot.start) : ""); }
-    else if (r.kind === "standby") { cls = awayOn || multi ? "x" : "sb"; text = "SB"; says = "standby"; }
-    else if (r.kind === "away") { cls = "aw"; text = "Away"; says = "time off approved"; }
-    else { cls = "off"; text = "Off"; says = "off"; }
-    if (awayOn) says += ", but has approved time off";
-    if (multi) says += ", and booked twice";
-    if (gone) says += ", but isn’t in the crew";
-    if (pend) says += ", time off pending";
-    if (ch) says += ", changed in the draft";
-    return { r, cls, text, says, dot: pend ? "pd" : ch ? "ch" : "" };
-  }
-  const gapsOf = p => p.slots.filter(s => !s.driverId || p.away.indexOf(s.driverId) >= 0);
-  /* where a broken booking is fixed: the replacement page for the truck to hand over (someone booked twice keeps their first) */
-  const fixHref = (p, d, id, s) => { const l = (p.R[id] || []).filter(x => x.kind === "route"), slot = s || (l.length ? l[l.length - 1].slot : null);
-    return "#/schedule/replace/" + d + (slot ? "?slot=" + encodeURIComponent(slot.key) : "?for=" + encodeURIComponent(id)) + "&back=day"; };
-  function gridHtml(w, g, wk, sel) {
-    const nm = shortNames(wk.ids);
-    const head = `<div class="wr wh" role="row"><span class="wn" role="columnheader">Driver</span>${wk.work.map(d => `<span class="wx" role="columnheader"><button class="wd${d === sel ? " on" : ""}" type="button" data-s="pick" data-v="${d}" aria-pressed="${d === sel}" aria-label="${esc(dLong(d))}"><span class="l" aria-hidden="true">${LETTER[SW.dow(d)]}</span><span class="n" aria-hidden="true">${SW.parseYmd(d).getDate()}</span></button></span>`).join("")}</div>`;
-    const open = wk.gaps ? `<div class="wr wopen" role="row"><span class="wn" role="rowheader">Open</span>${wk.plans.map((p, k) => {
-      const o = gapsOf(p), d = wk.work[k];
-      if (!o.length) return `<span class="wx" role="cell"></span>`;
-      return `<span class="wx" role="cell"><a class="wc" href="#/schedule/day/${d}" aria-label="${esc(dLong(d) + ": " + SW.plural(o.length, "truck") + " without a driver: " + o.map(s => unitOf(s) || storeOf(s)).join(", "))}"><span class="wp x">${esc(o.length === 1 ? unitOf(o[0]) || "1" : String(o.length))}</span></a></span>`;
-    }).join("")}</div>` : "";
-    const rows = wk.ids.map(id => `<div class="wr" role="row"><span class="wn" role="rowheader" title="${esc(nameOf(id))}">${esc(nm[id])}</span>${wk.plans.map((p, k) => {
-      const c = cellParts(p, id), d = wk.work[k];
-      return `<span class="wx" role="cell"><button class="wc" type="button" data-s="cell" data-id="${esc(id)}" data-v="${d}" aria-label="${esc(nameOf(id) + ", " + dLong(d) + ": " + c.says)}"><span class="wp ${c.cls}">${c.text}${c.dot ? `<span class="dot ${c.dot}" aria-hidden="true"></span>` : ""}</span></button></span>`;
-    }).join("")}</div>`).join("");
-    return `<div class="card wk" role="table" aria-label="${esc("Weekly rotation, " + wk.range)}" style="margin-top:11.32px;--n:${wk.work.length}">${head}${open}${rows}</div>`;
-  }
-  function listHtml(w, g, wk, sel) {
-    return wk.work.map((d, k) => {
-      const p = wk.plans[k], ids = peopleOf(w, g, [p]);
-      const row = id => { const c = cellParts(p, id); return `<button class="dlr" type="button" data-s="cell" data-id="${esc(id)}" data-v="${d}" aria-label="${esc(nameOf(id) + ", " + dLong(d) + ": " + c.says)}"><span class="nm">${esc(nameOf(id))}</span><span class="wp ${c.cls}">${c.text}${c.dot ? `<span class="dot ${c.dot}" aria-hidden="true"></span>` : ""}</span></button>`; };
-      const open = gapsOf(p).filter(s => !s.driverId).map(s => `<a class="dlr" href="#/schedule/day/${d}"><span class="nm" style="color:var(--critical)">${esc("No driver · " + storeOf(s))}</span><span class="wp x">${esc(unitOf(s) || "!")}</span></a>`).join("");
-      const order = ids.slice().sort((a, b) => { const ra = roleIn(p, a), rb = roleIn(p, b), rank = r => (r.kind === "route" ? 0 : r.kind === "standby" ? 1 : r.kind === "off" ? 2 : 3);
-        return rank(ra) - rank(rb) || (ra.kind === "route" && rb.kind === "route" ? p.slots.indexOf(ra.slot) - p.slots.indexOf(rb.slot) : 0); });
-      return `<div class="card dl" style="margin-top:${k ? 12 : 11.32}px"><button class="dlh${d === sel ? " on" : ""}" type="button" data-s="pick" data-v="${d}" aria-pressed="${d === sel}"><span class="dn">${esc(dShort(d))}</span><span class="ds">${esc(SW.plural(p.slots.length, "route") + " · " + p.standby.length + " standby")}</span></button>${open}${order.map(row).join("")}</div>`;
-    }).join("");
-  }
-  function legendHtml(wk, offer, above) {
-    const pend = wk.plans.some(p => p.pending.some(id => roleIn(p, id).kind !== "away")), ch = wk.plans.some(p => wk.ids.some(id => changed(p, id)));
-    return `<div class="lgd${above ? " above" : ""}"><span class="li"><span class="ld t" aria-hidden="true"></span>Truck number</span><span class="li"><span class="ld sb" aria-hidden="true"></span>SB · Standby</span>${pend ? `<span class="li"><span class="ld pd" aria-hidden="true"></span>Time off asked</span>` : ""}${ch ? `<span class="li"><span class="ld ch" aria-hidden="true"></span>Changed since published</span>` : ""}${offer ? `<button class="lt" type="button" data-s="list" aria-pressed="${listMode}">${I(listMode ? "grid" : "list")}<span>${listMode ? "Show as a grid" : "List by day"}</span></button>` : ""}</div>`;
-  }
-  const totalHtml = wk => `<p class="tot">${esc([SW.plural(wk.routes, "route"), SW.plural(wk.sb, "standby shift"), SW.plural(wk.people, "driver")].join(" · "))}${wk.gaps ? ` · <span class="bad">${esc(wk.gaps + " open")}</span>` : ""}</p>`;
-  const emptyHtml = (icon, h, p, act) => `<div class="empty schempty">${I(icon, "big")}<h2>${esc(h)}</h2><p>${esc(p)}</p>${act || ""}</div>`;
-  /* a group that can't have a schedule yet says why, and where to fix it */
-  function notReady(w, g) {
-    const info = SW.groupInfo(w, g);
-    if (!info.stores.length) return emptyHtml("store", g.name + " has no stores yet", "Pick the tracker stores that share this crew.", `<a class="btn second h48" href="#/groups/${esc(g.id)}/edit">Edit ${esc(g.name)}</a>`);
-    if (!info.crew.length) return emptyHtml("people", g.name + " has no crew yet", "Pick the drivers who share " + g.name + "’s stores. Then each week’s schedule shows here.", `<a class="btn primary h48" href="#/groups/${esc(g.id)}/crew">${I("people")}<span>Choose drivers</span></a>`);
-    return "";
-  }
-
-  /* ---------- Screen 16: Crew rotation ---------- */
-  function pageWeek(w, g) {
-    const sel = dayHere(w, g); pick(g, sel);
-    if (!isDay(query().get("day"))) setTimeout(() => { if (SW.route()[0] === "schedule" && !SW.route()[1] && !isDay(query().get("day"))) SW.go("schedule?day=" + sel, "replace"); }, 0);
-    const wk = weekModel(w, g, sel), stop = notReady(w, g);
-    let body = tabs("week", sel);
-    if (stop) body += stop;
-    else if (!wk.work.length) body += emptyHtml("calendar", g.name + " doesn’t work " + wk.range, "No routes run this week. Pick the days it works in Edit group.", `<a class="btn second h48" href="#/groups/${esc(g.id)}/edit">Edit days</a>`);
-    else {
-      const narrow = colWidth(wk.work.length) < 40, asList = listMode && (narrow || listMode);
-      body += ui().sec("Weekly rotation", `<button class="link ver ${wk.label}" type="button" data-s="version" aria-haspopup="dialog">${esc(LABEL[wk.label])}</button>`, "margin-top:20.68px")
-        + (asList ? legendHtml(wk, true, true) + listHtml(w, g, wk, sel) : gridHtml(w, g, wk, sel) + legendHtml(wk, narrow || listMode)) + totalHtml(wk);
-    }
-    return SW.frame({ active: "schedule", top: { title: "Schedule", sub: g.name + " / " + wk.range, subHtml: SW.groupPick(g) + esc(" / " + wk.range), tile: { act: "s-cal", icon: "calendar", label: "Pick a week" } },
-      body, action: stop || !wk.work.length ? "" : `<a class="btn primary" href="#/schedule/review?day=${sel}">${I("check")}<span>Review schedule</span></a>` });
-  }
-  /* a person's day in a sheet: the full name and what they do (and from there, the day or a swap) */
-  function cellSheet(g, id, day) {
-    const w = ws(), { p, lock } = editPlan(w, g, day), r = roleIn(p, id), rt = roleText(w, g, day, p, r);
-    const look = { route: ["truck", "tint-blue"], standby: ["people", "tint-violet"], away: ["flag", "tint-amber"], off: ["moon", "tint-gray"] }[r.kind];
-    const t1 = r.kind === "route" ? truckText(r.slot) + " · " + storeOf(r.slot) : rt.right;
-    const t2 = r.kind === "route" ? (SW.mins(r.slot.start) == null ? "No start time set" : "Starts " + SW.clock(r.slot.start)) : rt.t2;
-    const notes = [];
-    if (p.pending.indexOf(id) >= 0 && r.kind !== "away") notes.push(["warn", firstOf(id) + " asked for this day off. It’s still pending."]);
-    if (has(r) && p.away.indexOf(id) >= 0) notes.push(["warn", firstOf(id) + " has approved time off this day. Pick who takes over."]);
-    if (changed(p, id)) { const was = roleIn(p.pub, id), wt = roleText(w, g, day, p.pub, was); notes.push(["", "Changed in the draft. Published: " + (was.kind === "route" ? truckText(was.slot).toLowerCase() + " at " + storeOf(was.slot) : wt.right.toLowerCase()) + "."]); }
-    if (!inCrew(w, g, id)) notes.push(["warn", firstOf(id) + " isn’t in " + g.name + "’s crew any more."]);
-    if (lock) notes.push(["", lock === "past" ? "This day is over." : "This morning has started: changes go through the Morning board."]);
-    SW.sheet.open({ title: nameOf(id), desc: dLong(day) + " · " + VERSION[p.version],
-      body: `<div class="card">${SW.lrow({ tint: look[1], icon: look[0], t1, t2, cls: "l64" })}</div>${notes.map(([c, t]) => `<p class="shnote ${c}">${esc(t)}</p>`).join("")}`,
-      actions: lock || !mayEdit() ? `<a class="btn primary h48" href="#/schedule/day/${day}" data-sheet="close" data-first style="flex:1 1 auto">Open ${esc(wdName(day))}</a>`
-        : `<a class="btn second h48" href="#/schedule/day/${day}" data-sheet="close">Open day</a><a class="btn primary h48" href="#/schedule/swap/${day}?a=${encodeURIComponent(id)}" data-sheet="close" data-first>${esc("Swap " + firstOf(id))}</a>` });
-  }
-  /* the week's version: which days are drafts, which are published, and a way to drop the draft */
-  function versionSheet(g, day) {
-    const w = ws(), wk = weekModel(w, g, day);
-    const look = { draft: ["pencil", "tint-blue", "link"], published: ["okc", "tint-green", "success"], tracker: ["link", "tint-gray", "ink-2"] };
-    const rows = wk.work.map((d, k) => {
-      const p = wk.plans[k], L = look[p.version];
-      const t2 = p.version === "published" ? "Published " + whenText(p.pubAt, g) : p.version === "draft" ? (p.pub ? "Changed since it was published" : "Not published yet") : "Each driver in their own truck. Nothing saved yet.";
-      return SW.lrow({ tint: L[1], icon: L[0], t1: dShort(d), t2, state: VERSION[p.version], stateTone: L[2], cls: "l64" });
-    }).join("");
-    const drafts = wk.work.filter((d, k) => wk.plans[k].version === "draft" && !wk.locks[k]);
-    const DESC = { draft: "Drivers don’t see a draft. Publish it to make it their schedule.", published: "This is the schedule drivers and the Morning board go by.",
-      tracker: "Nothing is planned for this week yet: each driver is in their own truck, and the rest of the crew are the backups.", partly: "Some days are published. The others follow the tracker until they’re published." };
-    const acts = (msg) => (drafts.length && mayEdit() ? `<button class="btn second h48" type="button" data-sheet-act="discard" style="flex:1 1 0">Discard draft</button>` : `<button class="btn second h48" type="button" data-sheet="close">Close</button>`)
-      + `<a class="btn primary h48" href="#/schedule/review?day=${day}" data-sheet="close" data-first>Review schedule</a>${msg ? `<p class="sherr" role="alert">${esc(msg)}</p>` : ""}`;
-    SW.sheet.open({ title: LABEL[wk.label] || "Schedule", desc: (DESC[wk.label] || "") + (SW.textingLive(w) ? "" : " Texting isn’t live yet: no schedule texts go out."), body: `<div class="card shrows">${rows}</div>`, actions: acts(""),
-      onAct: (act, el) => {
-        const box = document.querySelector("#sheet .sha"); if (!box) return;
-        if (act === "discard") {
-          box.innerHTML = `<p class="shnote" style="flex:1 0 100%;margin:0 7px 14px">${esc("Discard the draft for " + drafts.map(d => SW.DAYS[SW.dow(d)]).join(", ") + "? Those days go back to what was published, or to the tracker’s plan. Nothing is texted.")}</p><button class="btn second h48" type="button" data-sheet="close">Keep it</button><button class="btn danger h48" type="button" data-sheet-act="discard2" data-first>Discard draft</button>`;
-          const f = box.querySelector("[data-first]"); if (f) f.focus();
-          return;
-        }
-        if (act === "discard2") {
-          const prev = drafts.map(d => ({ day: d, draft: draftOf(ws(), g, d) }));
-          const key = ["discard", g.id, drafts.join(","), drafts.map(d => docV(ws(), g, d)).join(",")].join("|");
-          el.classList.add("busy"); el.setAttribute("aria-busy", "true");
-          save({ what: "discard", key, build: () => ({ writes: drafts.map(d => SW.dayDocWrite(ws(), g.id, d, { draft: null })) }),
-            done: () => { SW.sheet.close(); SW.toast("Draft discarded", { label: "Undo", run: () => undoDays(g.id, prev.map(x => ({ day: x.day, prev: x.draft, next: null }))) }); SW.say("Draft discarded"); },
-            fail: pr => { const b = document.querySelector("#sheet .sha"); if (b) b.innerHTML = acts(pr.stale ? "The week changed on another phone. Close this and look again." : pr.msg); } });
-        }
-      } });
-  }
-  /* the calendar behind the top tile: picking a day opens its week (nothing is published) */
-  let calMonth = "";
-  function calHtml(w, g, sel) {
-    const [y, m] = calMonth.split("-").map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7;
-    const min = since(), a = monOf(sel), b = SW.addDays(a, 6), t = todayOf(g), cells = [];
-    for (let i = 0; i < lead; i++) cells.push(`<span class="cd blank" aria-hidden="true"></span>`);
-    for (let k = 1; k <= n; k++) {
-      const d = calMonth + "-" + String(k).padStart(2, "0"), old = d < min, off = !works(w, g, d), inWk = d >= a && d <= b;
-      cells.push(`<button type="button" class="cd${d === sel ? " on" : inWk ? " wkon" : ""}${off ? " off" : ""}${old ? " past" : ""}${d === t ? " now" : ""}" data-sheet-act="d:${d}"${old ? ' disabled aria-disabled="true"' : ""} aria-pressed="${inWk}" aria-label="${esc(dLong(d) + (d === t ? ", today" : "") + (off ? ", " + g.name + " is off" : "") + (old ? ", not loaded" : ""))}">${k}</button>`);
-    }
-    const label = first.toLocaleDateString("en-US", { month: "long", year: "numeric" }), lastDay = calMonth + "-" + String(n).padStart(2, "0");
-    return `<div class="card cal"><div class="calh"><h2 id="scalT">${esc(label)}</h2><button class="cnav" type="button" data-sheet-act="prev" aria-label="Previous month"${lastDay.slice(0, 7) <= min.slice(0, 7) ? " disabled" : ""}>${I("back")}</button><button class="cnav" type="button" data-sheet-act="next" aria-label="Next month">${I("right")}</button></div>
-  <div class="cgrid" role="group" aria-labelledby="scalT">${SW.DAYS.map(x => `<span class="cw" aria-hidden="true">${x[0]}</span>`).join("")}${cells.join("")}</div></div>`;
-  }
-  function calSheet(g, sel) {
-    calMonth = sel.slice(0, 7);
-    SW.sheet.open({ title: "Pick a week", desc: "The schedule opens on the week of the day you tap. Nothing is published.", body: calHtml(ws(), g, sel),
-      actions: `<button class="btn second h48" type="button" data-sheet-act="this" style="flex:1 1 auto">This week</button>`,
-      onAct: act => {
-        if (act === "prev" || act === "next") {
-          const [y, m] = calMonth.split("-").map(Number), d = new Date(y, m - 1 + (act === "next" ? 1 : -1), 1);
-          calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-          const box = document.querySelector("#sheet .shb"); if (box) box.innerHTML = calHtml(ws(), g, sel);
-          const f = document.querySelector("#sheet [data-sheet-act='" + act + "']:not([disabled])") || document.querySelector("#sheet .cnav:not([disabled])"); if (f) f.focus();
-          return;
-        }
-        const d = act === "this" ? nextWork(ws(), g, todayOf(g)) : act.indexOf("d:") === 0 ? act.slice(2) : "";
-        if (!isDay(d)) return;
-        SW.sheet.close(); pick(g, d); SW.go("schedule?day=" + d); SW.say("Showing the week of " + dLong(monOf(d)));
-      } });
-  }
-
-  /* ---------- Screen 17: Daily assignments ---------- */
-  /* what happened to a truck that day, next to who was planned (so a planned driver is never taken for the one who drove) */
-  function happened(g, x, past) {
-    if (!x) return null;
-    const at = ms => clockAt(ms, g);
-    if (x.driverId !== x.planned) {
-      if (!x.driverId) return x.offer ? { tone: "amber", t: "Offer sent to " + firstOf(x.offer.to) + " · waiting for a reply" }
-        : { tone: "red", t: "No driver" + (x.reason === "out" && x.was ? " · " + firstOf(x.was) + " replied OUT at " + at(x.outAt) : x.reason === "away" ? " · time off" : "") };
-      return { tone: "violet", t: nameOf(x.driverId) + (x.inAt ? " drove instead · checked in " + at(x.inAt) : past ? " had the truck instead" : " has the truck now") + (x.backup ? " · backup" : "") };
-    }
-    if (!x.driverId) return x.offer ? { tone: "amber", t: "Offer sent to " + firstOf(x.offer.to) + " · waiting for a reply" } : null;
-    if (x.state === "in") return { tone: "green", t: "Checked in " + at(x.inAt) };
-    if (past) return null;
-    const L = { ready: ["blue", "Ready"], confirmed: ["slate", "Confirmed"], noreply: ["amber", "No reply"], delivery: ["amber", "Delivery issue"] }[x.state];
-    return L ? { tone: L[0], t: L[1] } : null;
-  }
-  function routeRow(w, g, day, p, s, lock, st) {
-    /* (a practice morning runs on the published plan: a draft that differs from it gets no practice line) */
-    const x = st ? st.slots.find(y => y.key === s.key) : null, id = s.driverId, h = st && (lock || !x || x.planned === id) ? happened(g, x, lock === "past") : null;
-    const href = lock === "running" ? "#/morning/truck/" + encodeURIComponent(s.key) : lock || !mayEdit() ? "" : !id ? "#/schedule/replace/" + day + "?slot=" + encodeURIComponent(s.key) + "&back=day"
-      : (p.R[id] || []).length > 1 || !inCrew(w, g, id) || p.away.indexOf(id) >= 0 ? fixHref(p, day, id, s) : "#/schedule/swap/" + day + "?a=" + encodeURIComponent(id);
-    const awayOn = id && p.away.indexOf(id) >= 0;
-    const inner = (id ? avOf(id) : `<span class="av a36 open" aria-hidden="true">${I("truck")}</span>`)
-      + `<span class="tx"><span class="t1${id ? "" : " bad"}">${esc(id ? nameOf(id) : "No driver yet")}</span><span class="t2">${esc(storeOf(s) + " · " + truckText(s))}</span>`
-      + (awayOn ? `<span class="t3 st3 red">Has approved time off</span>` : "") + (h ? `<span class="t3 st3 ${h.tone}">${esc(h.t)}</span>` : "") + `</span><span class="tm">${esc(startText(s))}</span>` + (href ? I("right", "go") : "");
-    return href ? `<a class="arow" href="${href}">${inner}</a>` : `<div class="arow">${inner}</div>`;
-  }
-  function pageDay(w, g, day) {
-    pick(g, day);
-    const back = "schedule?day=" + day, stop = notReady(w, g);
-    const top = t => ({ title: dLong(day), sub: g.name + " / " + t, subHtml: SW.groupPick(g) + esc(" / " + t), back, tile: t === "Off" || stop ? { href: "#/schedule?day=" + day, icon: "calendar", label: "See the week" } : null });
-    if (stop) return SW.frame({ active: "schedule", top: top("Day"), body: tabs("day", day) + stop });
-    if (!works(w, g, day)) {
-      const o = SW.overrideOn(g, day);
-      return SW.frame({ active: "schedule", top: top("Off"), body: tabs("day", day) + emptyHtml("moon", g.name + " is off " + (o ? dShort(day) : "on " + wdName(day) + "s"),
-        o ? "A date override makes it a day off. No routes run and no texts go out." : "No routes run that day and no texts go out. Pick the days it works in Edit group.", `<a class="btn second h48" href="#/groups/${esc(g.id)}/edit">Edit days</a>`) });
-    }
-    const { p, lock } = editPlan(w, g, day), sim = SW.practiceFor(g.id, day), t = todayOf(g);
-    const st = sim || (day <= t && realEvents(w, g.id, day).length) ? SW.dayState(w, g, day) : null;
-    const notes = [];
-    if (sim) notes.push(`<div class="notice violet">${I("play")}<div class="nt"><div class="n1"><span class="pill violet" style="height:22px;font-size:11.5px"><span class="dot" aria-hidden="true"></span>Simulation</span></div><div class="n2">A practice morning is running on this day. What it shows below is practice only: nothing was texted or saved.</div></div></div>`);
-    if (lock) notes.push(lockNote(lock, day));
-    p.pending.forEach(id => { const r = roleIn(p, id); if (!has(r) || lock) return;
-      notes.push(`<a class="notice amber go-r" href="#/schedule/availability?day=${day}">${I("warn")}<div class="nt"><div class="n1">${esc(firstOf(id) + " asked for " + wdName(day) + " off")}</div><div class="n2">${esc("Pending. If it’s approved, " + (r.kind === "route" ? truckText(r.slot).toLowerCase() + " at " + storeOf(r.slot) + " needs a driver." : "a standby spot opens."))}</div></div>${I("right", "go")}</a>`); });
-    Object.keys(p.R).forEach(id => { if (p.R[id].length > 1 && !lock) notes.push(`<a class="notice red go-r" href="${fixHref(p, day, id)}" role="alert">${I("alert")}<div class="nt"><div class="n1">${esc(nameOf(id) + " is booked twice")}</div><div class="n2">${esc(p.R[id].map(x => x.kind === "route" ? truckText(x.slot) + " at " + storeOf(x.slot) : "Standby").join(" and ") + ". Pick who takes the second one.")}</div></div>${I("right", "go")}</a>`); });
-    p.slots.forEach(s => { if (s.driverId && !inCrew(w, g, s.driverId) && !lock) notes.push(`<a class="notice red go-r" href="${fixHref(p, day, s.driverId, s)}">${I("alert")}<div class="nt"><div class="n1">${esc(nameOf(s.driverId) + " isn’t in " + g.name + "’s crew")}</div><div class="n2">${esc("They’re still on " + truckText(s).toLowerCase() + " in this plan. Pick who takes it.")}</div></div>${I("right", "go")}</a>`); });
-    const rows = p.slots.map(s => routeRow(w, g, day, p, s, lock, st)).join("");
-    const sbState = id => { const b = st ? st.standby.find(x => x.driverId === id) : null; if (!b) return ""; const L = { assigned: ["violet", "Took " + (st.slots.find(s => s.key === b.slotKey) ? truckText(st.slots.find(s => s.key === b.slotKey)).toLowerCase() : "a truck")], released: ["slate", "Released"], out: ["red", "Out"], offered: ["amber", "Offer sent"] }[b.state]; return L ? `<span class="st3 ${L[0]}" style="display:block;font-size:12px">${esc(L[1])}</span>` : ""; };
-    const sbHtml = p.standby.length ? p.standby.map(id => { const inner = avOf(id) + `<span class="nm">${esc(nameOf(id))}${sbState(id)}</span>`;
-      return lock || !mayEdit() ? `<span class="sbm">${inner}</span>` : `<a class="sbm" href="#/schedule/swap/${day}?a=${encodeURIComponent(id)}" aria-label="${esc(nameOf(id) + ", on standby. Swap " + firstOf(id))}">${inner}</a>`; }).join("")
-      : `<p class="none">${esc("No one is on standby " + wdName(day) + ".")}</p>`;
-    const others = peopleOf(w, g, [p]).filter(id => !has(roleIn(p, id))), off = others.filter(id => p.away.indexOf(id) < 0), away = others.filter(id => p.away.indexOf(id) >= 0);
-    const offLine = [off.length ? "Off: " + names(off) : "", away.length ? "Time off: " + names(away) : ""].filter(Boolean).join(" · ");
-    const body = tabs("day", day) + (notes.length ? `<div class="stack" style="margin-top:19px">${notes.join("")}</div>` : "")
-      + ui().sec(p.slots.length ? SW.plural(p.slots.length, "scheduled route") : "No routes", lock || !mayEdit() ? "" : `<a class="link" href="#/schedule/swap/${day}">Swap drivers</a>`, "margin-top:" + (notes.length ? 22.68 : 19.68) + "px")
-      + `<div class="card" style="margin-top:11.32px">${rows || `<p class="emptyrow">${esc(p.closed.length ? "Every store is closed " + wdName(day) + "." : "No trucks are set for this day.")}</p>`}</div>`
-      + ui().sec("Shared standby", `<a class="link" href="#/groups/${esc(g.id)}/backups">View rules</a>`, "margin-top:22.68px")
-      + `<div class="card sbp" style="margin-top:12.32px">${sbHtml}</div>` + (offLine ? `<p class="helper offl">${esc(offLine)}</p>` : "");
-    return SW.frame({ active: "schedule", top: Object.assign(top(VERSION[p.version]), { tile: lock || !mayEdit() ? { href: "#/schedule?day=" + day, icon: "calendar", label: "See the week" } : { href: "#/schedule/swap/" + day, icon: "swap", label: "Swap drivers on " + wdName(day) } }),
-      body, action: `<a class="btn primary" href="#/schedule/review?day=${day}">${I("calendar")}<span>Review schedule</span></a>` });
-  }
-
-  /* ---------- Screen 18: Swap drivers ---------- */
-  /* both people must be in the crew, free that day (approved time off isn't) and booked once; the exact conflict is named */
-  function swapCheck(w, g, day, p, a, b, lock) {
-    if (lock) return { block: lock === "past" ? dLong(day) + " is over. Past days can’t be changed." : wdName(day) + "’s morning has started. Make today’s changes on the Morning board.", warn: [] };
-    if (a === b) return { block: "Pick two different people.", warn: [] };
-    const ra = roleIn(p, a), rb = roleIn(p, b);
-    if (!has(ra) && !has(rb)) return { block: "Neither " + firstOf(a) + " nor " + firstOf(b) + " works " + wdName(day) + ". Pick someone with a truck or on standby.", warn: [] };
-    if (ra.kind === "standby" && rb.kind === "standby") return { block: firstOf(a) + " and " + firstOf(b) + " are both on standby " + wdName(day) + ". Swapping them changes nothing.", warn: [] };
-    for (const id of [a, b]) { const l = p.R[id] || []; if (l.length > 1) return { block: nameOf(id) + " is booked twice on " + wdName(day) + ": " + l.map(x => (x.kind === "route" ? truckText(x.slot).toLowerCase() : "standby")).join(" and ") + ". Fill one of those trucks first.", warn: [] }; }
-    const takers = [has(rb) ? a : "", has(ra) ? b : ""].filter(Boolean);
-    for (const id of takers) {
-      if (!inCrew(w, g, id)) return { block: nameOf(id) + " isn’t in " + g.name + "’s crew, so they can’t take " + (id === a ? (rb.kind === "route" ? truckText(rb.slot).toLowerCase() : "the standby spot") : (ra.kind === "route" ? truckText(ra.slot).toLowerCase() : "the standby spot")) + ".", warn: [] };
-      if (p.away.indexOf(id) >= 0) return { block: nameOf(id) + " has approved time off on " + dShort(day) + ".", warn: [] };
-    }
-    const warn = takers.filter(id => p.pending.indexOf(id) >= 0).map(id => nameOf(id) + " asked for " + wdName(day) + " off. It’s still pending.");
-    if (realEvents(w, g.id, day).length) warn.push(wdName(day) + "’s texts have started. Tell both drivers about the change.");
-    return { block: "", warn };
-  }
-  function personRow(w, g, day, p, id, r, act, label) {
-    const rt = roleText(w, g, day, p, r), inner = avOf(id) + `<span class="tx"><span class="t1">${esc(nameOf(id))}</span><span class="t2">${esc(rt.t2)}</span></span><span class="rt ${rt.tone}">${esc(rt.right)}</span>`;
-    return act ? `<button class="arow" type="button" data-s="${act}" aria-label="${esc(nameOf(id) + ", " + rt.right + ", " + rt.t2 + ". " + label)}">${inner}</button>` : `<div class="arow">${inner}</div>`;
-  }
-  const phRow = (act, t1, t2) => `<button class="arow ph" type="button" data-s="${act}"><span class="av a36 ph" aria-hidden="true">${I("plus")}</span><span class="tx"><span class="t1">${esc(t1)}</span><span class="t2">${esc(t2)}</span></span></button>`;
-  const saveNote = () => problem && problem.where === location.hash ? (problem.stale
-    ? ui().notice("amber", "alert", "Changed on another phone", "This day was changed while you were saving. Nothing was saved. Look again, then try once more.", `<button class="textbtn left" type="button" data-s="again">Look again</button>`)
-    : ui().notice("red", "alert", "Not saved", problem.msg)) : "";
-  function pageSwap(w, g, day) {
-    const q = query(), a = q.get("a") || "", b = q.get("b") || "", back = "schedule/day/" + day;
-    const top = { title: "Swap drivers", sub: "Draft / " + dShort(day), back, tile: { href: "#/schedule?day=" + day, icon: "calendar", label: "See the week" } };
-    if (!works(w, g, day)) return SW.frame({ active: "schedule", top, body: emptyHtml("moon", g.name + " is off " + dShort(day), "There’s nothing to swap that day.", `<a class="btn second h48" href="#/schedule?day=${day}">See the week</a>`) });
-    const { p, lock } = editPlan(w, g, day);
-    const ra = a ? roleIn(p, a) : null, rb = b ? roleIn(p, b) : null;
-    const chk = a && b ? swapCheck(w, g, day, p, a, b, lock) : null;
-    const now = `<div class="card pair now" style="margin-top:13.32px">${a ? personRow(w, g, day, p, a, ra, "pa", "Change the first person") : phRow("pa", "Choose a person", "A driver or a standby")}<div class="pdiv"><span class="sw" aria-hidden="true">${I("swap")}</span></div>${b ? personRow(w, g, day, p, b, rb, "pb", "Change who to swap with") : phRow("pb", "Choose who to swap with", "A driver, a standby or someone off")}</div>`;
-    const after = a && b && !chk.block ? ui().sec("After swap", "", "margin-top:25.52px") + `<div class="card pair after" style="margin-top:10.82px">${personRow(w, g, day, p, b, ra, "", "")}${personRow(w, g, day, p, a, rb, "", "")}</div>` : "";
-    const verdict = saveNote() || (!mayEdit() ? SW.viewOnly("schedule") : lock ? lockNote(lock, day) : !chk ? `<p class="helper" style="margin-top:4px">${esc(a ? "Now choose who " + firstOf(a) + " swaps with." : "Choose the two people to swap. Nothing is texted: the swap goes into the draft.")}</p>`
-      : chk.block ? ui().notice("red", "alert", "Can’t swap these two", chk.block)
-      : chk.warn.length ? `<div class="notice amber tall">${I("warn")}<div class="nt"><div class="n1">Both drivers can swap</div><div class="n2">${esc(chk.warn.join(" "))}</div></div></div>`
-      : `<div class="notice green tall">${I("okc")}<div class="nt"><div class="n1">Both drivers are eligible</div><div class="n2">No schedule conflicts. No change to the number of covered stores.</div></div></div>`);
-    const can = chk && !chk.block && !lock && mayEdit(), saving = busy === "swap";
-    const body = ui().sec("Current assignments", "", "margin-top:22.68px") + now + after + `<div style="margin-top:22px">${verdict}</div>`;
-    return SW.frame({ active: "schedule", top, body,
-      action: !mayEdit() ? `<button class="btn second" type="button" data-back="${esc(back)}">Back</button>` : `<div class="btn-row"><button class="btn second h48" type="button" data-back="${esc(back)}">Cancel</button><button class="btn primary h48${saving ? " busy" : ""}" type="button" data-s="apply"${can ? "" : " disabled"}${saving ? ' aria-busy="true"' : ""}>Apply to draft</button></div>` });
-  }
-  function pickSheet(g, day, which) {
-    const w = ws(), q = query(), { p } = editPlan(w, g, day), other = which === "pa" ? q.get("b") || "" : q.get("a") || "", cur = which === "pa" ? q.get("a") || "" : q.get("b") || "";
-    const ids = peopleOf(w, g, [p]).filter(id => id !== other);
-    const rank = id => { const r = roleIn(p, id); return r.kind === "route" ? p.slots.indexOf(r.slot) : r.kind === "standby" ? 1000 : r.kind === "off" ? 2000 : 3000; };
-    const rows = ids.sort((x, y) => rank(x) - rank(y)).map((id, i) => {
-      const r = roleIn(p, id), rt = roleText(w, g, day, p, r);
-      const line = r.kind === "route" ? storeOf(r.slot) + " · " + truckText(r.slot) + " · " + startText(r.slot) : r.kind === "standby" ? "Standby · " + rt.t2 : rt.t2;
-      return `<button class="rrow" type="button" role="radio" aria-checked="${id === cur}" data-sheet-act="${esc(id)}"${(cur ? id === cur : i === 0) ? " data-first" : ""}><span>${esc(nameOf(id))}<span class="rsub">${esc(line + (p.pending.indexOf(id) >= 0 ? " · time off pending" : ""))}</span></span>${id === cur ? I("check") : ""}</button>`;
-    }).join("");
-    SW.sheet.open({ title: which === "pa" ? "Choose a person" : "Swap with", desc: dLong(day) + " · " + g.name, body: `<div class="card radios" role="radiogroup" aria-label="People">${rows}</div>`,
-      onAct: id => { SW.sheet.close(); const n = new URLSearchParams(q); n.set(which === "pa" ? "a" : "b", id); problem = null; SW.go("schedule/swap/" + day + "?" + n.toString(), "replace"); SW.say(nameOf(id) + " chosen"); } });
-  }
-  function applySwap(g, day) {
-    const w = ws(), q = query(), a = q.get("a") || "", b = q.get("b") || "";
-    const { p, lock } = editPlan(w, g, day), c = a && b ? swapCheck(w, g, day, p, a, b, lock) : null;
-    if (!c || c.block) return;
-    const key = ["swap", g.id, day, a, b, docV(w, g, day)].join("|");
-    save({ what: "swap", key, hold: true, build: () => { const next = withOff(w, g, swapRaw(rawOf(w, g, day), a, b)), wr = draftWrite(w, g, day, next); return { writes: [wr], undo: [{ day, prev: draftOf(w, g, day), next: wr.data.draft }] }; },
-      done: (res, job, here) => {
-        const msg = "Swapped " + firstOf(a) + " and " + firstOf(b) + " in the draft";
-        SW.toast(msg, { label: "Undo", run: () => undoDays(g.id, job.undo) }); SW.say(msg + ". Nothing was texted.");
-        if (here) SW.back("schedule/day/" + day);
-      } });
-  }
-  /* undo puts the day's draft back as it was, if nobody changed it since */
-  function undoDays(gid, list) {
-    const w = ws(), g = SW.groupById(w, gid); if (!g || !list || !list.length) return;
-    if (list.some(u => canon(draftOf(w, g, u.day)) !== canon(u.next))) { SW.toast("It changed on another phone since. Look at it again before changing it back."); return; }
-    SW.data.commit(list.map(u => SW.dayDocWrite(w, gid, u.day, { draft: u.prev })), SW.newId("m"))
-      .then(() => { SW.toast("Undone"); SW.say("Undone"); }, err => SW.fail("undo", err, err && err.code === "stale" ? "It changed on another phone since. Nothing was undone." : "Couldn’t undo. Check the connection and try again."));
-  }
-
-  /* ---------- Screen 19: Crew availability ---------- */
-  /* each working day if the pending requests were approved: routes filled first, then the backups the group plans for */
-  function coverage(w, g, wk) {
-    const per = Math.max(0, (g.backups || {}).perDay | 0), crew = crewIds(w, g);
-    return wk.work.map((d, k) => {
-      const routes = wk.plans[k].slots.length, away = SW.awayOn(w, d).filter(id => crew.indexOf(id) >= 0), pend = SW.awayPendingOn(w, d).filter(id => crew.indexOf(id) >= 0 && away.indexOf(id) < 0);
-      const availNow = crew.length - away.length, avail = availNow - pend.length;
-      const r = Math.min(routes, avail), b = Math.min(per, Math.max(0, avail - routes));
-      return { d, routes, per, need: routes + per, r, b, gap: routes + per - r - b, avail, away, pend, crew: crew.length };
+  /* (the bar as picture 20 draws it, no arrow; a tap still opens what to do about those days) */
+  const barBtn = (tone, icon, title, line, data) => `<button class="k-sbar ${tone} sc-bar" type="button" data-sc="bar"${data || ""}><span class="k-si" aria-hidden="true">${I(icon)}</span><span class="k-stx"><span class="k-st">${esc(title)}</span>${line ? `<span class="k-sl">${esc(line)}</span>` : ""}</span></button>`;
+  function topHtml(w, wk, needs) {
+    const out = [];
+    needs.tell.forEach(t => {
+      const name = SW.routeName(w, t.was[0] || regularOf(w, t.g.id, t.key), t.sid), days = dayWords(t.days, wk.cols), act = `data-sc="tell" data-g="${esc(t.g.id)}" data-b="${esc(t.b)}" data-k="${esc(t.kind)}"`;
+      out.push(t.kind === "back"
+        ? `<div class="sc-tell amber"><span class="sc-ti" aria-hidden="true">${I("warn")}</span><div class="sc-tx"><p class="sc-t1">Contractor told: won’t run</p><p class="sc-t2">${esc(name + " · " + days)}</p></div>${mayEdit() ? `<button class="btn primary sc-tb" type="button" ${act}>${I("chat")}<span>Text the contractor it will run</span></button>` : ""}</div>`
+        : `<div class="sc-tell red"><span class="sc-ti" aria-hidden="true">${I("warn")}</span><div class="sc-tx"><p class="sc-t1">${esc(name)} won’t run</p><p class="sc-t2">${esc(days + " · " + storeTitle(t.sid) + " · the contractor isn’t told yet")}</p></div>${mayEdit() ? `<button class="btn primary sc-tb" type="button" ${act}>${I("chat")}<span>Text the contractor</span></button>` : ""}</div>`);
     });
+    const n = needs.need, wt = needs.wait;
+    if (n.length === 1) out.push(barBtn("red", "warn", n[0].name + " needs a driver", dayWords(n[0].days, wk.cols) + " · " + storeTitle(n[0].sid), ` data-g="${esc(n[0].g.id)}" data-k="${esc(n[0].key)}" data-v="${esc(n[0].days.join(","))}"`));
+    else if (n.length) out.push(barBtn("red", "warn", n.length + " routes need a driver", SW.ui.list3(n.map(x => x.name)), ""));
+    else if (wt.length === 1) out.push(barBtn("amber", "clock", "Waiting for " + and(wt[0].who.map(firstOf)) + (wt[0].who.length === 1 ? "’s answer" : "’s answers"), wt[0].name + " · " + dayWords(wt[0].days, wk.cols), ` data-g="${esc(wt[0].g.id)}" data-k="${esc(wt[0].key)}" data-v="${esc(wt[0].days.join(","))}" data-w="1"`));
+    else if (wt.length) out.push(barBtn("amber", "clock", "Waiting for " + wt.length + " answers", SW.ui.list3(wt.map(x => x.name)), ` data-w="1"`));
+    return out.length ? `<div class="sc-top">${out.join("")}</div>` : "";
   }
-  function shortText(g, c) {
-    const n1 = wdName(c.d) + " needs " + (c.gap === 1 ? "one more person" : word(c.gap) + " more people");
-    const what = c.avail >= c.routes ? word(c.routes) + " " + (c.routes === 1 ? "driver" : "drivers") + " and " + (c.avail - c.routes ? "only " + word(c.avail - c.routes) + " " + (c.avail - c.routes === 1 ? "backup" : "backups") : "no backup")
-      : word(Math.max(0, c.avail)) + " " + (c.avail === 1 ? "driver" : "drivers") + " for " + word(c.routes) + " " + (c.routes === 1 ? "route" : "routes");
-    const n2 = c.pend.length ? (c.pend.length === 1 ? "A time-off request" : "Time-off requests") + " would leave " + what + "."
-      : c.away.length ? "Time off leaves " + what + "." : g.name + " has " + word(c.crew) + " " + (c.crew === 1 ? "driver" : "drivers") + " for " + word(c.routes) + " routes and " + word(c.per) + " " + (c.per === 1 ? "backup" : "backups") + " a day.";
-    return [n1, n2];
-  }
-  function requestsOf(w, g, mon) {
-    const a = mon, b = SW.addDays(mon, 6), out = [];
-    crewIds(w, g).forEach(id => (((w.people || {})[id] || {}).away || []).forEach(x => { if (x && x.id && x.from && x.from <= b && (x.to || x.from) >= a) out.push(Object.assign({ driverId: id }, x)); }));
-    const rank = { pending: 0, approved: 1, declined: 2 };
-    return out.sort((x, y) => (rank[x.state] == null ? 3 : rank[x.state]) - (rank[y.state] == null ? 3 : rank[y.state]) || (x.from < y.from ? -1 : x.from > y.from ? 1 : 0));
-  }
-  const spanText = x => (x.from === (x.to || x.from) ? dShort(x.from) + " · Full day" : SW.rangeText(x.from, x.to) + " · " + SW.plural(spanDays(x.from, x.to).length, "day"));
-  const STATE = { pending: ["amber", "Review"], approved: ["green", "Approved"], declined: ["", "Declined"] };
-  function covHtml(w, g, cols) {
-    const maxN = Math.max(1, ...cols.map(c => c.need)), prop = maxN > 12, H = prop ? 120 : maxN * 13 - 3;
-    const says = cols.map(c => SW.DAYS_LONG[SW.dow(c.d)] + ": " + SW.plural(c.r, "route") + " of " + c.routes + ", " + c.b + " of " + SW.plural(c.per, "backup") + (c.gap ? ", " + c.gap + " short" : "")).join(". ");
-    return `<div class="card cov" style="margin-top:12.32px" role="img" aria-label="${esc("Coverage if approved. " + says + ".")}"><div class="cols" style="--n:${cols.length}">${cols.map(c => {
-      const seg = (n, cls) => prop ? (n ? `<span class="${cls}" style="height:${(n / maxN * H).toFixed(2)}px"></span>` : "") : `<span class="${cls}"></span>`.repeat(n);
-      return `<div class="col"><span class="cstk${prop ? " prop" : ""}" style="--h:${H}px" aria-hidden="true">${seg(c.r, "r")}${seg(c.b, "b")}${seg(c.gap, "")}</span><span class="dlab${c.gap ? " short" : ""}" aria-hidden="true">${SW.DAYS[SW.dow(c.d)]}</span></div>`;
-    }).join("")}</div></div>`;
-  }
-  /* the person and day "Review replacement options" opens: the first short day's pending request, else the first pending request */
-  function replTarget(w, g, wk, cols, reqs) {
-    const t = todayOf(g);
-    for (const c of cols) { if (!c.gap || c.d < t) continue; const k = wk.work.indexOf(c.d), p = wk.plans[k]; if (wk.locks[k]) continue; const id = c.pend.find(x => has(roleIn(p, x))); if (id) return { day: c.d, id }; }
-    for (const x of reqs) { if (x.state !== "pending") continue; for (const d of spanDays(x.from, x.to)) { const k = wk.work.indexOf(d); if (k < 0 || wk.locks[k] || d < t) continue; if (has(roleIn(wk.plans[k], x.driverId))) return { day: d, id: x.driverId }; } }
-    return null;
-  }
-  function pageAvail(w, g) {
-    const day = dayHere(w, g); pick(g, day);
-    if (!isDay(query().get("day"))) setTimeout(() => { if (SW.route()[1] === "availability" && !isDay(query().get("day"))) SW.go("schedule/availability?day=" + day, "replace"); }, 0);
-    const wk = weekModel(w, g, day), stop = notReady(w, g), t = todayOf(g);
-    const top = { title: "Availability", sub: g.name + " / " + wk.range, subHtml: SW.groupPick(g) + esc(" / " + wk.range), back: "schedule?day=" + day, tile: stop || !mayEdit() ? null : { act: "s-add", icon: "plus", label: "Add time off" } };
-    if (stop) return SW.frame({ active: "schedule", top, body: tabs("availability", day) + stop });
-    const cols = coverage(w, g, wk), shorts = cols.filter(c => c.gap && c.d >= t), reqs = requestsOf(w, g, wk.mon), pending = reqs.filter(x => x.state === "pending");
-    const warn = shorts.map(c => { const [n1, n2] = shortText(g, c); return `<a class="notice amber go-r tall pn" href="#/schedule/day/${c.d}">${I("warn")}<div class="nt"><div class="n1">${esc(n1)}</div><div class="n2">${esc(n2)}</div></div>${I("right", "go")}</a>`; }).join("");
-    const rows = reqs.map(x => { const s = STATE[x.state] || ["", x.state || "Unknown"];
-      return `<button class="arow r74" type="button" data-s="req" data-id="${esc(x.driverId)}" data-v="${esc(x.id)}" aria-label="${esc(nameOf(x.driverId) + ", " + spanText(x) + ", " + (x.state === "pending" ? "time off pending. Review" : s[1]))}">${avOf(x.driverId)}<span class="tx"><span class="t1">${esc(nameOf(x.driverId))}</span><span class="t2">${esc(spanText(x))}</span></span><span class="rt ${s[0]}">${esc(s[1])}</span>${I("right", "go")}</button>`; }).join("");
-    const target = replTarget(w, g, wk, cols, reqs);
-    const body = tabs("availability", day) + (warn ? `<div class="stack" style="margin-top:19px">${warn}</div>` : "")
-      + ui().sec("Time-off requests", pending.length ? `<span class="count" aria-live="polite">${esc(pending.length + " pending")}</span>` : "", "margin-top:" + (warn ? 23.68 : 19.68) + "px;font-variant-numeric:normal")
-      + `<div class="card" style="margin-top:12.32px">${rows || `<p class="emptyrow">${esc("No time off asked for " + wk.range + ".")}</p>`}</div>`
-      + (wk.work.length ? ui().sec(pending.length ? "Coverage if approved" : "Coverage this week", "", "margin-top:24.68px") + covHtml(w, g, cols) + `<p class="lg2"><span>Blue · Route</span><span>Purple · Standby</span></p>` : "");
-    return SW.frame({ active: "schedule", top, body, action: !mayEdit() ? "" : target ? `<a class="btn primary" href="#/schedule/replace/${target.day}?for=${encodeURIComponent(target.id)}">${I("people")}<span>Review replacement options</span></a>`
-      : `<button class="btn primary" type="button" data-g="s-add">${I("plus")}<span>Add time off</span></button>` });
-  }
-  /* one request: what it changes, and the decision (approving takes the person off the saved plans for those days, in the same save) */
-  function reqSheet(g, driverId, rid, msg) {
-    const w = ws(), doc = (w.people || {})[driverId] || null, x = doc && Array.isArray(doc.away) ? doc.away.find(a => a && a.id === rid) : null;
-    if (!x) { SW.toast("That request isn’t here any more. It may have been removed on another phone."); return; }
-    const days = spanDays(x.from, x.to).filter(d => works(w, g, d));
-    const rows = days.map(d => {
-      const { p, lock } = editPlan(w, g, d), r = roleIn(p, driverId), past = lock === "past";
-      const t2 = r.kind === "route" ? truckText(r.slot) + " at " + storeOf(r.slot) + (x.state === "approved" ? ": pick who takes it" : ": opens if approved") : r.kind === "standby" ? "On standby" + (x.state === "approved" ? ": pick who takes the spot" : ": the spot opens if approved") : r.kind === "away" ? "Off: time off approved" : "Not scheduled";
-      const href = has(r) && !lock ? "#/schedule/replace/" + d + "?for=" + encodeURIComponent(driverId) : "";
-      return SW.lrow(Object.assign({ tint: has(r) ? "tint-amber" : "tint-gray", icon: has(r) ? (r.kind === "route" ? "truck" : "people") : "moon", t1: dShort(d), t2: past ? "Over" : t2, cls: "l64" }, href ? { href } : {})).replace('<a href=', '<a data-sheet="close" href=');
+
+  /* ---------- the grid ---------- */
+  function gridHtml(w, box, cols, today, kind) {
+    const ttl = kind === "backups" ? box.title : SW.storeTitle(box.s);
+    const head = `<div class="sc-row sc-head" role="row"><span class="sc-nm" role="columnheader"><span class="sr-only">Driver</span></span>${cols.map(d => `<span class="sc-dh${d === today ? " now" : ""}" role="columnheader" aria-label="${esc(SW.DAYS_LONG[SW.dow(d)] + ", " + md(d) + (d === today ? ", today" : ""))}"><span class="sc-dw" aria-hidden="true">${esc(wd(d))}</span><span class="sc-dn" aria-hidden="true">${SW.parseYmd(d).getDate()}</span></span>`).join("")}</div>`;
+    const edit = mayEdit();
+    const rows = box.rows.map(r => {
+      const label = r.kind === "route" ? r.label : firstOf(r.id), bad = r.kind === "route" && r.cells.some(c => c.kind === "noDriver");
+      const cells = r.cells.map((c, i) => {
+        const d = cols[i], says = (r.kind === "route" ? r.label : nameOf(r.id)) + ", " + SW.DAYS_LONG[SW.dow(d)] + ", " + md(d) + ": " + cellSays(c);
+        if (c.tone === "blank") return `<span class="sc-x" role="cell"><span class="sc-c blank" aria-label="${esc(says)}"></span></span>`;
+        const data = r.kind === "route" ? `data-sc="rcell" data-g="${esc(box.g.id)}" data-k="${esc(r.key)}" data-d="${d}"` : `data-sc="cell" data-id="${esc(r.id)}" data-d="${d}"`;
+        return `<span class="sc-x" role="cell"><button class="sc-c ${c.tone}${c.word.length > 7 ? " two" : ""}" type="button" ${data} aria-label="${esc(says)}"${edit ? "" : ' aria-describedby="scView"'}>${esc(c.word)}</button></span>`;
+      }).join("");
+      return `<div class="sc-row${r.kind === "route" ? " sc-rt" : ""}" role="row" data-search="${esc(label)}"><span class="sc-nm${bad ? " bad" : ""}" role="rowheader" title="${esc(r.kind === "route" ? r.label : nameOf(r.id))}">${esc(label)}</span>${cells}</div>`;
     }).join("");
-    const cols = coverage(w, g, { work: days, plans: days.map(d => editPlan(w, g, d).p) }).filter(c => c.gap);
-    const capLine = x.state !== "declined" && cols.length ? shortText(g, cols[0])[1] : "";
-    const decided = x.state === "pending" ? "Asked " + (x.at ? whenText(x.at, g) : "") : (x.state === "approved" ? "Approved " : "Declined ") + (x.at ? whenText(x.at, g) : "");
-    const acts = m => (!mayEdit() ? `<button class="btn second h48" type="button" data-sheet="close" data-first style="flex:1 1 auto">Close</button><p class="sherr" style="color:var(--ink-2)">${esc(SW.blockedWhy("schedule"))}</p>` : x.state === "pending" ? `<button class="btn second h48" type="button" data-sheet-act="declined">Decline</button><button class="btn primary h48" type="button" data-sheet-act="approved" data-first>Approve</button>`
-      : x.state === "approved" ? `<button class="btn second h48" type="button" data-sheet="close">Close</button><button class="btn danger h48" type="button" data-sheet-act="declined">Decline instead</button>`
-      : `<button class="btn second h48" type="button" data-sheet="close">Close</button><button class="btn primary h48" type="button" data-sheet-act="approved">Approve instead</button>`) + (m ? `<p class="sherr" role="alert">${esc(m)}</p>` : "");
-    SW.sheet.open({ title: nameOf(driverId), desc: spanText(x) + " · " + (x.state === "pending" ? "Pending" : x.state === "approved" ? "Approved" : "Declined") + (x.why ? " · " + x.why : ""),
-      body: `${rows ? `<div class="card shrows">${rows}</div>` : `<p class="shnote">${esc(g.name + " doesn’t work those days.")}</p>`}${capLine ? `<p class="shnote warn pn">${esc(capLine)}</p>` : ""}<p class="shnote">${esc(decided.trim() + ". " + firstOf(driverId) + " isn’t texted about this: texting isn’t live yet.")}</p>`,
-      actions: acts(msg || ""),
-      onAct: (state, el) => { if (state !== "approved" && state !== "declined") return; el.classList.add("busy"); el.setAttribute("aria-busy", "true"); decide(g, driverId, rid, state, m => { const b = document.querySelector("#sheet .sha"); if (b) b.innerHTML = acts(m); }); } });
-  }
-  /* approving: the person record and, for each saved day they work in [from, to], the draft without them (a day still from the
-     tracker leaves them out by itself). All in one save */
-  function decide(g, driverId, rid, state, onFail) {
-    const w = ws(), doc = (w.people || {})[driverId] || null, list = doc && Array.isArray(doc.away) ? doc.away : [], x = list.find(a => a && a.id === rid);
-    if (!x) { onFail("That request isn’t here any more."); return; }
-    const key = ["away", driverId, rid, state, (doc && doc.v) | 0].join("|");
-    save({ what: "away", key, build: () => {
-      const next = list.map(a => (a && a.id === rid ? Object.assign({}, a, { state, by: uid(), at: SW.now() }) : a)), writes = [SW.personWrite(w, driverId, { away: next })];
-      if (state === "approved") SW.groupsOf(w).forEach(gx => spanDays(x.from, x.to).forEach(d => {
-        if (!works(w, gx, d)) return;
-        const base = planOf(w, gx, d, { live: true }); if (lockOf(w, gx, d, base.slots)) return;
-        const dd = SW.dayDoc(w, gx.id, d); if (!dd || (!Array.isArray(dd.slots) && !(dd.draft && Array.isArray(dd.draft.slots)))) return;
-        const r = rawOf(w, gx, d); if (!r.slots.some(s => s.driverId === driverId) && r.standby.indexOf(driverId) < 0) return;
-        writes.push(draftWrite(w, gx, d, withOff(w, gx, dropRaw(r, driverId))));
-      }));
-      return { writes };
-    }, done: () => {
-      SW.sheet.close();
-      const msg = state === "approved" ? "Approved: " + nameOf(driverId) + " is off " + spanText(x).replace(" · Full day", "") + ". Pick who covers in the draft." : "Declined: " + firstOf(driverId) + " stays on the schedule.";
-      SW.toast(msg); SW.say(msg);
-    }, fail: pr => onFail(pr.stale ? "This changed on another phone. Close this and look again." : pr.msg) });
-  }
-  /* adding a request: a person, the days and why; it waits as pending until someone decides */
-  let addForm = null;
-  function addSheet(g) {
-    const w = ws(), crew = SW.groupInfo(w, g).crew, t = todayOf(g);
-    if (!addForm || addForm.gid !== g.id) addForm = { gid: g.id, id: "", from: "", to: "", why: "", rid: SW.newId("a") };
-    const f = addForm;
-    const draw = err => `<div class="sform">
-  <label class="fld"><span class="fl">Who</span>${ui().select("aw_p", 'data-sa="p" data-first', "Who is taking time off", f.id ? nameOf(f.id) : "Choose a person", `<option value=""${f.id ? "" : " selected"}>Choose a person</option>` + ui().opts(crew.map(c => [c.id, T(c.name)]), f.id), { err: err.p })}</label>
-  <div class="fgrid"><label class="fld"><span class="fl">First day</span><span class="ctl sel${err.f ? " bad" : ""}"><span class="sv${f.from ? "" : " ph"}" aria-hidden="true">${esc(f.from ? dShort(f.from) : "Pick a day")}</span><input class="pick" type="date" id="aw_f" data-sa="f" value="${esc(f.from)}" min="${t}" aria-label="First day off">${I("calendar")}</span></label>
-  <label class="fld"><span class="fl">Last day</span><span class="ctl sel${err.t ? " bad" : ""}"><span class="sv${f.to ? "" : " ph"}" aria-hidden="true">${esc(f.to ? dShort(f.to) : "Same day")}</span><input class="pick" type="date" id="aw_t" data-sa="t" value="${esc(f.to)}" min="${esc(f.from || t)}" aria-label="Last day off">${I("calendar")}</span></label></div>
-  <label class="fld"><span class="fl">Why</span><span class="ctl txt"><input class="in" id="aw_w" data-sa="w" type="text" maxlength="60" value="${esc(f.why)}" placeholder="Like a family event" autocomplete="off"></span></label>
-  ${err.msg ? `<span class="ferr" role="alert">${I("alert")}<span>${esc(err.msg)}</span></span>` : `<p class="fnote">It stays pending until it’s approved or declined. Nothing is texted.</p>`}</div>`;
-    const acts = `<button class="btn second h48" type="button" data-sheet="close">Cancel</button><button class="btn primary h48" type="button" data-sheet-act="add">Add request</button>`;
-    SW.sheet.open({ title: "Add time off", desc: g.name + " · " + (crew.length ? SW.plural(crew.length, "driver") : "no drivers yet"), body: draw({}), actions: acts,
-      onAct: (act, el) => {
-        if (act !== "add") return;
-        const wf = document.getElementById("aw_w"); if (wf) f.why = wf.value;
-        const to = f.to || f.from, w2 = ws(), list = ((((w2.people || {})[f.id]) || {}).away || []).filter(Boolean);
-        const clash = list.find(a => a.state !== "declined" && a.from <= to && (a.to || a.from) >= f.from);
-        const err = !f.id ? { p: 1, msg: "Choose who is taking time off." } : !f.from ? { f: 1, msg: "Pick the first day off." } : f.from < t ? { f: 1, msg: "Pick days from today on." }
-          : to < f.from ? { t: 1, msg: "The last day can’t be before the first." } : spanDays(f.from, to).length > 62 ? { t: 1, msg: "Keep it to two months or less." }
-          : clash ? { f: 1, msg: firstOf(f.id) + " already has time off " + (clash.state === "pending" ? "asked for " : "") + "on " + SW.rangeText(clash.from, clash.to || clash.from) + "." } : null;
-        const box = document.querySelector("#sheet .shb");
-        if (err) { if (box) box.innerHTML = draw(err); const bad = document.querySelector(err.p ? "#aw_p" : err.t ? "#aw_t" : "#aw_f"); if (bad) bad.focus(); SW.say(err.msg); return; }
-        el.classList.add("busy"); el.setAttribute("aria-busy", "true");
-        const entry = { id: f.rid, from: f.from, to, why: T(f.why), state: "pending", by: uid(), at: SW.now() };
-        save({ what: "add", key: ["add", f.rid, f.id, f.from, to, entry.why].join("|"), build: () => ({ writes: [SW.personWrite(w2, f.id, { away: list.concat([entry]) })] }),
-          done: () => { const who = nameOf(f.id), msg = "Time off added for " + who + " · " + SW.rangeText(f.from, to) + " · pending"; addForm = null; SW.sheet.close(); SW.toast(msg); SW.say(msg); },
-          fail: pr => { el.classList.remove("busy"); el.removeAttribute("aria-busy"); if (box) box.innerHTML = draw({ msg: pr.stale ? "Their time off changed on another phone. Check it, then add this again." : pr.msg }); } });
-      } });
+    return `<div class="sc-grid n${cols.length}" role="table" aria-label="${esc(ttl + ", " + dShort(cols[0]) + " – " + dShort(cols[cols.length - 1]))}">${head}${rows}</div>`;
   }
 
-  /* ---------- the replacement options for one person's place (or an open truck) on one day ---------- */
-  function pageReplace(w, g, day) {
-    const q = query(), forId = q.get("for") || "", slotKey = q.get("slot") || "", withId = q.get("with") || "";
-    const back = q.get("back") === "day" ? "schedule/day/" + day : "schedule/availability?day=" + (picked.gid === g.id && isDay(picked.day) && monOf(picked.day) === monOf(day) ? picked.day : day);
-    const { p, lock } = editPlan(w, g, day);
-    let target = null;
-    if (slotKey) { const s = p.slots.find(x => x.key === slotKey); if (s) target = { kind: "route", slot: s }; }
-    else if (forId) { const r = roleIn(p, forId); if (has(r)) target = r; }
-    const who = slotKey ? (target && target.slot.driverId) || "" : forId;
-    const top = { title: "Replacement options", sub: dShort(day) + " / " + (who ? nameOf(who) : target ? truckText(target.slot) : "Draft"), back, tile: { href: "#/schedule/day/" + day, icon: "calendar", label: "See " + wdName(day) } };
-    if (!works(w, g, day)) return SW.frame({ active: "schedule", top, body: emptyHtml("moon", g.name + " is off " + dShort(day), "No one needs replacing that day.") });
-    if (!target) return SW.frame({ active: "schedule", top, body: emptyHtml("check", who ? firstOf(who) + " isn’t scheduled " + wdName(day) : "That truck isn’t in " + wdName(day) + "’s plan", "Nothing to replace. The schedule may have changed on another phone.", `<a class="btn second h48" href="#/schedule/day/${day}">See ${esc(wdName(day))}</a>`) });
-    const per = Math.max(0, (g.backups || {}).perDay | 0);
-    const cands = crewIds(w, g).filter(id => id !== who).map(id => {
-      const r = roleIn(p, id), pend = p.pending.indexOf(id) >= 0;
-      const why = r.kind === "away" ? "Time off approved" : r.kind === "route" ? "Driving " + truckText(r.slot).toLowerCase() : r.kind === "standby" && target.kind === "standby" ? "Already on standby" : "";
-      const left = target.kind === "route" && r.kind === "standby" ? p.standby.length - 1 : p.standby.length;
-      const line = why || (r.kind === "standby" ? "On standby · " + (left ? word(left) + " " + (left === 1 ? "backup" : "backups") + " left" : "no backup left") : "Off that day") + (pend ? " · time off pending" : "");
-      return { id, r, ok: !why, pend, line, left, rank: why ? 9 : r.kind === "off" ? 0 : 1 };
-    }).sort((x, y) => x.rank - y.rank);
-    const chosen = cands.find(c => c.id === withId && c.ok) || null;
-    const nowRow = who ? personRow(w, g, day, p, who, target, "", "") : `<div class="arow"><span class="av a36 open" aria-hidden="true">${I("truck")}</span><span class="tx"><span class="t1 bad">No driver yet</span><span class="t2">${esc(storeOf(target.slot) + " · " + startText(target.slot))}</span></span><span class="rt">${esc(truckText(target.slot))}</span></div>`;
-    const list = cands.map(c => `<label class="crow${chosen && chosen.id === c.id ? " on" : ""}${c.ok ? "" : " dis"}"><input class="ckin" type="radio" name="rep" value="${esc(c.id)}" data-s="rep"${chosen && chosen.id === c.id ? " checked" : ""}${c.ok && !lock ? "" : " disabled"}>${avOf(c.id)}<span class="tx"><span class="t1">${esc(nameOf(c.id))}</span><span class="t2${c.pend && c.ok ? " warn" : ""}">${esc(c.line)}</span></span><span class="radio" aria-hidden="true"></span></label>`).join("");
-    /* the person replaced, after: their other booking if they had two, else off that day */
-    const rest = who ? (p.R[who] || []).filter(x => !(target.kind === "route" && x.kind === "route" && x.slot.key === target.slot.key) && !(target.kind === "standby" && x.kind === "standby")) : [];
-    const whoAfter = !who ? "" : rest.length ? personRow(w, g, day, p, who, rest[0], "", "")
-      : `<div class="arow">${avOf(who)}<span class="tx"><span class="t1">${esc(nameOf(who))}</span><span class="t2">${esc(p.away.indexOf(who) >= 0 ? "Time off approved" : p.pending.indexOf(who) >= 0 ? "Time off pending" : "Not scheduled that day")}</span></span><span class="rt${p.away.indexOf(who) >= 0 || p.pending.indexOf(who) >= 0 ? " amber" : ""}">${p.away.indexOf(who) >= 0 ? "Away" : "Off"}</span></div>`;
-    const after = chosen ? ui().sec("After", "", "margin-top:22.68px") + `<div class="card pair after" style="margin-top:12.32px">${personRow(w, g, day, p, chosen.id, target, "", "")}${whoAfter}</div>` : "";
-    const sbAfter = chosen ? chosen.left : 0;
-    const verdict = saveNote() || (!mayEdit() ? SW.viewOnly("schedule") : lock ? lockNote(lock, day) : !chosen ? `<p class="helper" style="margin-top:4px">${esc(cands.some(c => c.ok) ? "Pick who fills in. Deciding the time-off request is separate." : "No one else is free " + wdName(day) + ". Approving the request would leave this open.")}</p>`
-      : chosen.pend ? ui().notice("amber", "warn", firstOf(chosen.id) + " asked for this day off too", "It’s still pending. Pick someone else, or decide that request first.")
-      : target.kind === "route" && chosen.r.kind === "standby" && sbAfter < per ? ui().notice("amber", "warn", wdName(day) + " keeps " + (sbAfter ? word(sbAfter) + " " + (sbAfter === 1 ? "backup" : "backups") : "no backup"), (sbAfter ? names(p.standby.filter(id => id !== chosen.id)) + " stays on standby. " : "") + g.name + " plans for " + word(per) + " a day.")
-      : ui().notice("green", "okc", firstOf(chosen.id) + " can fill in", "No schedule conflicts. It goes into the draft; nothing is texted."));
-    const saving = busy === "replace", can = !!chosen && !lock && mayEdit();
-    const body = ui().sec("Needs a replacement", "", "margin-top:22.68px") + `<div class="card" style="margin-top:12.32px">${nowRow}</div>`
-      + ui().sec("Who could fill in", "", "margin-top:22.68px") + `<div class="card cands" role="radiogroup" aria-label="Who could fill in" style="margin-top:12.32px">${list || `<p class="emptyrow">No one else is in the crew.</p>`}</div>`
-      + after + `<div style="margin-top:22px">${verdict}</div>`;
-    return SW.frame({ active: "schedule", top, body,
-      action: !mayEdit() ? `<button class="btn second" type="button" data-back="${esc(back)}">Back</button>` : `<div class="btn-row"><button class="btn second h48" type="button" data-back="${esc(back)}">Cancel</button><button class="btn primary h48${saving ? " busy" : ""}" type="button" data-s="rapply"${can ? "" : " disabled"}${saving ? ' aria-busy="true"' : ""}>Apply to draft</button></div>` });
+  /* ---------- the time off and the closed days, under the boxes ---------- */
+  function offEntries(w, ids, today) {
+    const out = [];
+    ids.forEach(id => SW.timeOffOf(w, id).forEach(a => { if (a.state === "approved" && (a.to || a.from) >= today) out.push(Object.assign({ driverId: id }, a)); }));
+    return out.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : nameOf(a.driverId).localeCompare(nameOf(b.driverId))));
   }
-  function applyReplace(g, day) {
-    const w = ws(), q = query(), forId = q.get("for") || "", slotKey = q.get("slot") || "", withId = q.get("with") || "";
-    const { p, lock } = editPlan(w, g, day); if (lock || !withId) return;
-    let target = null;
-    if (slotKey) { const s = p.slots.find(x => x.key === slotKey); if (s) target = { kind: "route", slot: s }; } else if (forId) { const r = roleIn(p, forId); if (has(r)) target = r; }
-    if (!target) return;
-    const who = slotKey ? target.slot.driverId || "" : forId, r = roleIn(p, withId);
-    if (!inCrew(w, g, withId) || r.kind === "away" || r.kind === "route" || (r.kind === "standby" && target.kind === "standby") || withId === who) return;
-    const back = q.get("back") === "day" ? "schedule/day/" + day : "schedule/availability?day=" + (picked.gid === g.id && isDay(picked.day) && monOf(picked.day) === monOf(day) ? picked.day : day);
-    const key = ["rep", g.id, day, slotKey || forId, withId, docV(w, g, day)].join("|");
-    save({ what: "replace", key, hold: true, build: () => { const next = withOff(w, g, coverRaw(rawOf(w, g, day), target, who, withId)), wr = draftWrite(w, g, day, next); return { writes: [wr], undo: [{ day, prev: draftOf(w, g, day), next: wr.data.draft }] }; },
-      done: (res, job, here) => {
-        const msg = firstOf(withId) + " covers " + (target.kind === "route" ? truckText(target.slot).toLowerCase() : "the standby spot") + " on " + wdName(day) + " in the draft" + (who && p.pending.indexOf(who) >= 0 ? ". " + firstOf(who) + "’s request is still pending" : "");
-        SW.toast(msg, { label: "Undo", run: () => undoDays(g.id, job.undo) }); SW.say(msg); if (here) SW.back(back);
-      } });
+  const whenWord = (w, a) => { const ms = +a.asked || +a.at; if (!ms) return ""; return (a.asked ? "asked " : "added ") + md(SW.dayAt(ms, tzOf(w))); };
+  /* who drives their route on their time off (only when someone does): "Ben covers", "Ben covers Thu" */
+  function coverWords(w, a) {
+    const h = homeOf(w, a.driverId); if (!h) return "";
+    const g = SW.groupById(w, h.gid); if (!g) return "";
+    const by = {}, days = span(a.from, a.to || a.from).filter(d => SW.runsOn(w, g, d)); let open = 0;
+    days.forEach(d => { const r = routeAt(w, g.id, d, h.key) || {}; const p = SW.planFor(w, g, d).all.find(s => s.key === h.key) || {};
+      const who = r.driverId && r.driverId !== a.driverId ? r.driverId : (!r.driverId && p.driverId && p.driverId !== a.driverId ? p.driverId : "");
+      if (who) (by[who] = by[who] || []).push(d); else if (!p.closed && !p.noRun) open++; });
+    const ks = Object.keys(by); if (!ks.length) return "";
+    return ks.map(k => firstOf(k) + " covers" + (open || ks.length > 1 ? " " + dayList(by[k]) : "")).join(", ");
+  }
+  function offCard(w, ids, today) {
+    const list = offEntries(w, ids, today), edit = mayEdit();
+    const rows = list.map(a => { const cov = coverWords(w, a);
+      return `<div class="sc-lr"><div class="sc-lt"><p class="sc-l1">${esc(nameOf(a.driverId))}</p><p class="sc-l2">${esc([rangeWords(a.from, a.to), whenWord(w, a), cov].filter(Boolean).join(" · "))}</p></div>${edit ? `<button class="btn second sc-sb" type="button" data-sc="offrm" data-id="${esc(a.driverId)}" data-r="${esc(a.id)}" aria-label="${esc("Remove " + firstOf(a.driverId) + "’s time off, " + rangeWords(a.from, a.to))}">Remove</button>` : ""}</div>`; }).join("");
+    return `<section class="card sc-card" aria-labelledby="scOffH"><div class="sc-ch"><h2 id="scOffH">Time off</h2>${edit ? `<button class="btn second sc-sb sc-add" type="button" data-sc="addoff">${I("plus")}<span>Add time off</span></button>` : ""}</div>${rows || `<p class="sc-none">No time off coming up.</p>`}</section>`;
+  }
+  function closedWords(w, x) {
+    const all = [].concat(...SW.groupsOf(w).map(g => SW.groupInfo(w, g).stores.map(s => s.id)));
+    if (x.sids.length > 1 && all.every(s => x.sids.indexOf(s) >= 0)) return "All " + x.sids.length + " stores";
+    return x.sids.length <= 2 ? and(x.sids.map(storeTitle)) : x.sids.length + " stores";
+  }
+  function closedCard(w, sid, today) {
+    const list = SW.closedDays(w, today).filter(x => !sid || x.sids.indexOf(sid) >= 0), edit = mayEdit();
+    const rows = list.map(x => `<div class="sc-lr"><div class="sc-lt"><p class="sc-l1">${esc(dShort(x.day) + (x.note ? " · " + x.note : ""))}</p><p class="sc-l2">${esc(closedWords(w, x) + " · no texts, no routes")}</p></div>${edit ? `<button class="btn second sc-sb" type="button" data-sc="closedrm" data-d="${x.day}" data-s="${esc((sid ? [sid] : x.sids).join(","))}" aria-label="${esc("Remove the closed day " + dShort(x.day))}">Remove</button>` : ""}</div>`).join("");
+    return `<section class="card sc-card" aria-labelledby="scClH"><div class="sc-ch"><h2 id="scClH">Closed days</h2>${edit ? `<button class="btn second sc-sb sc-add" type="button" data-sc="addclosed">${I("plus")}<span>Add closed day</span></button>` : ""}</div>${rows || `<p class="sc-none">No closed days coming up.</p>`}</section>`;
   }
 
-  /* ---------- Screen 20: Schedule review ---------- */
-  function reviewModel(w, g, day) {
-    const wk = weekModel(w, g, day), idx = wk.work.map((d, k) => k).filter(k => !wk.locks[k]);
-    const days = idx.map(k => wk.work[k]), plans = idx.map(k => wk.plans[k]);
-    let routes = 0, sb = 0; const open = [], block = [], per = {};
-    const add = (id, k) => { (per[id] = per[id] || { r: 0, b: 0 })[k]++; };
-    plans.forEach((p, k) => {
-      const d = days[k];
-      p.slots.forEach(s => { routes++; if (!s.driverId) open.push({ day: d, slot: s }); else { add(s.driverId, "r"); if (p.away.indexOf(s.driverId) >= 0) block.push({ day: d, t: nameOf(s.driverId) + " has approved time off on " + dShort(d) + " but is on " + truckText(s).toLowerCase() + ".", href: "#/schedule/replace/" + d + "?for=" + encodeURIComponent(s.driverId) }); else if (!inCrew(w, g, s.driverId)) block.push({ day: d, t: nameOf(s.driverId) + " isn’t in " + g.name + "’s crew but is on " + truckText(s).toLowerCase() + " on " + dShort(d) + ".", href: fixHref(p, d, s.driverId, s) }); } });
-      p.standby.forEach(id => { sb++; add(id, "b"); if (p.away.indexOf(id) >= 0) block.push({ day: d, t: nameOf(id) + " has approved time off on " + dShort(d) + " but is on standby.", href: "#/schedule/replace/" + d + "?for=" + encodeURIComponent(id) }); });
-      Object.keys(p.R).forEach(id => { if (p.R[id].length > 1) block.push({ day: d, t: nameOf(id) + " is booked twice on " + dShort(d) + ".", href: fixHref(p, d, id) }); });
-    });
-    /* who gets a new schedule text: everyone whose day changes from what was published (the first time, everyone on it) */
-    const changedIds = new Set();
-    plans.forEach(p => { if (p.version === "published") return; new Set(Object.keys(p.R).concat(p.pub ? Object.keys(p.pub.R) : [])).forEach(id => { if (!p.pub || roleKey(roleIn(p, id)) !== roleKey(roleIn(p.pub, id))) changedIds.add(id); }); });
-    const ids = wk.ids.filter(id => per[id]);
-    const notify = wk.ids.filter(id => changedIds.has(id)).concat([...changedIds].filter(id => wk.ids.indexOf(id) < 0));
-    const toWrite = days.filter((d, k) => plans[k].version !== "published");
-    const lastPub = Math.max(0, ...plans.map(p => p.pubAt || 0));
-    /* (the owner, Dec 19) only drivers who signed up by text can get their schedule by text; the rest are told in person */
-    const textable = notify.filter(id => SW.canText(w, id).ok), untextable = notify.filter(id => !SW.canText(w, id).ok);
-    return { wk, days, plans, routes, sb, open, block, per, ids, notify, textable, untextable, toWrite, lastPub, range: days.length ? SW.rangeText(days[0], days[days.length - 1]) : wk.range };
+  /* ---------- the page ---------- */
+  const empty = (icon, h, p, act) => `<div class="empty sc-empty">${I(icon, "big")}<h2>${esc(h)}</h2><p>${esc(p)}</p>${act || ""}</div>`;
+  const shell = (sub, body) => SW.frame({ active: "schedule", top: { title: "Schedule", sub }, body });
+  function weekPick(w) {
+    const q = query(), today = todayOf(w), d = q.get("day");
+    return monOf(isDay(d) ? d : today);
   }
-  function pageReview(w, g, day) {
-    const m = reviewModel(w, g, day), back = "schedule?day=" + day, live = SW.textingLive(w), N = m.textable.length, X = m.untextable.length;
-    const top = { title: "Review schedule", sub: (m.toWrite.length ? "Draft" : m.days.length ? "Published" : "Schedule") + " / " + m.range, back, tile: { href: "#/schedule?day=" + day, icon: "calendar", label: "See the week" } };
-    const stop = notReady(w, g);
-    if (stop) return SW.frame({ active: "schedule", top, body: stop });
-    if (!m.days.length) return SW.frame({ active: "schedule", top, body: emptyHtml("calendar", m.wk.work.length ? "Nothing left to publish this week" : g.name + " doesn’t work " + m.wk.range,
-      m.wk.work.length ? "Every working day of " + m.wk.range + " has started or is over." : "No routes run this week.", `<a class="btn second h48" href="#/schedule/review?day=${SW.addDays(monOf(day), 7)}">Review next week</a>`) });
-    const notes = [];
-    const sn = saveNote(); if (sn) notes.push(sn);
-    if (m.block.length) notes.push(`<div class="notice red" role="alert">${I("alert")}<div class="nt"><div class="n1">${esc(m.block.length === 1 ? "Fix this before publishing" : "Fix these before publishing")}</div><div class="n2">${m.block.slice(0, 4).map(b => `<a class="blink" href="${b.href}">${esc(b.t)}</a>`).join(" ")}</div></div></div>`);
-    if (m.open.length) notes.push(`<div class="notice amber">${I("warn")}<div class="nt"><div class="n1">${esc(m.open.length === 1 ? "1 truck has no driver" : m.open.length + " trucks have no driver")}</div><div class="n2">${m.open.slice(0, 5).map(o => `<a class="blink" href="#/schedule/replace/${o.day}?slot=${encodeURIComponent(o.slot.key)}&back=day">${esc(dShort(o.day) + " · " + storeOf(o.slot) + " · " + truckText(o.slot))}</a>`).join(" ")}${m.open.length > 5 ? esc(" and " + (m.open.length - 5) + " more.") : ""} ${esc("You can publish with it open: the Morning board shows it as open.")}</div></div></div>`);
-    if (!m.toWrite.length) notes.push(ui().notice("green", "okc", "Published", m.range + " was published " + whenText(m.lastPub, g) + "." + (live ? "" : " Texting isn’t live yet, so no schedule texts went out.")));
-    const maxU = Math.max(1, ...m.ids.map(id => m.per[id].r + m.per[id].b));
-    const content = (innerWidth >= 1024 ? Math.min(innerWidth - 225 - 72, 1144) : innerWidth - 32) - 34;
-    const bw = Math.max(60, Math.min(maxU <= 6 ? 158 : 158 + 0, content - 48 - 80)), u = Math.max(4, (bw - 4 * (maxU - 1)) / Math.max(6, maxU));
-    const dist = m.ids.map(id => { const x = m.per[id]; return `<div class="drow"><span class="dnm">${esc(nameOf(id))}</span><span class="bars" aria-hidden="true">${`<span class="r"></span>`.repeat(x.r)}${`<span class="b"></span>`.repeat(x.b)}</span><span class="split" aria-label="${esc(SW.plural(x.r, "route") + " and " + x.b + " standby")}">${x.r} / ${x.b}</span></div>`; }).join("");
-    const pay = w.pay ? (w.pay[g.id] || null) : undefined, rate = pay && pay.standby != null && pay.standby !== "" && isFinite(Number(pay.standby)) ? Number(pay.standby) : null;
-    const rows = [SW.lrow({ href: "#/schedule/review/people?day=" + day, tint: "tint-blue", icon: "message", t1: SW.plural(N, "private schedule"), t2: !m.notify.length ? "No one’s schedule changes" : [N ? (N < m.ids.length ? names(m.textable) : "Send once on publication") : "", X ? SW.plural(X, "driver") + " not on texts: tell them yourself" : ""].filter(Boolean).join(" · "), state: live || !N ? "" : "Not live yet", stateTone: "attention", cls: "l655" })];
-    if (w.pay) rows.push(SW.lrow({ href: "#/groups/" + g.id + "/backups", tint: "tint-green", icon: "cash", t1: "Standby budget", t2: rate == null ? SW.plural(m.sb, "standby shift") + " · Standby pay not set" : SW.plural(m.sb, "shift") + " at " + SW.moneyShort(rate) + " each",
-      state: rate == null ? "" : SW.moneyShort(Math.round(rate * m.sb * 100) / 100), stateTone: "success", cls: "l655" }));
-    const body = `<div style="margin-top:17px">${ui().strip([{ v: String(m.routes), l: m.routes === 1 ? "Route" : "Routes" }, { v: String(m.sb), l: m.sb === 1 ? "Standby" : "Standbys", tone: "violet" }, { v: String(m.open.length), l: m.open.length === 1 ? "Open slot" : "Open slots", tone: m.open.length ? "red" : "green" }])}</div>`
-      + (notes.length ? `<div class="stack" style="margin-top:14px">${notes.join("")}</div>` : "")
-      + ui().sec("Shift distribution", `<span class="count">${esc(SW.plural(m.ids.length, "driver"))}</span>`, "margin-top:23.51px")
-      + (m.ids.length ? `<div class="card dist" style="margin-top:12.49px;--bw:${bw.toFixed(2)}px;--u:${u.toFixed(2)}px" role="list" aria-label="Shifts per person: routes, then standby">${dist}</div><p class="helper dlg">Routes in blue · Standby in purple</p>` : `<div class="card" style="margin-top:13.32px"><p class="emptyrow">No one is scheduled.</p></div>`)
-      + `<div class="card" style="margin-top:18.17px">${rows.join("")}</div>`;
-    const can = m.toWrite.length && !m.block.length, saving = busy === "publish";
-    const label = !m.toWrite.length ? "Nothing new to publish" : N ? "Publish and notify " + N : "Publish schedule";
-    return SW.frame({ active: "schedule", top, body,
-      action: !mayEdit() ? `<p class="rl-why">${esc(SW.blockedWhy("schedule"))}</p>` : `<button class="btn primary${saving ? " busy" : ""}" type="button" data-s="publish"${can ? "" : " disabled"}${saving ? ' aria-busy="true"' : ""}>${I("send")}<span>${esc(label)}</span></button>` });
+  function storePick(w) { const s = query().get("store") || ""; return s && SW.groupOfStore(w, s) ? s : ""; }
+  function pageWeek() {
+    const w = ws();
+    if (w.dfail) return shell("Couldn’t load", empty("calendar", w.dfail === "denied" ? "This account can’t open Dispatch’s settings" : "Your stores couldn’t load", w.dfail === "denied" ? "Sign in with the account that owns the tracker." : "Check the internet connection, then try again. Nothing was changed.", `<button class="btn second h48" type="button" data-act="retry">Try again</button>`));
+    if (!w.dready) return shell("Loading", `<div class="empty sc-empty" aria-busy="true"><div class="spinner" role="status" aria-label="Loading the schedule"></div></div>`);
+    if (!groupsCount(w)) return shell((w.company || "Your company") + " · no stores yet", empty("store", "No stores in Dispatch yet", "Pick the tracker stores your drivers work at. Their weeks show here.", `<a class="btn primary h48" href="#/groups/new">${I("plus")}<span>Set up your stores</span></a>`));
+    if (w.dayfail) return shell("Couldn’t load", empty("calendar", w.dayfail === "denied" ? "This account can’t open the schedule" : "The schedule couldn’t load", w.dayfail === "denied" ? "Sign in with the account that owns the tracker." : "Check the internet connection, then try again. Nothing was changed.", `<button class="btn second h48" type="button" data-act="retry">Try again</button>`));
+    if (!w.dayready) return shell("Loading", `<div class="empty sc-empty" aria-busy="true"><div class="spinner" role="status" aria-label="Loading the schedule"></div></div>`);
+    const today = todayOf(w), mon = weekPick(w), sid = storePick(w), wk = weekModel(w, mon, sid), cols = wk.cols;
+    const weekWord = mon === monOf(today) ? "This week" : mon === SW.addDays(monOf(today), 7) ? "Next week" : mon < monOf(today) ? "Last week" : "Week";
+    const range = weekText(cols[0] || mon, cols[cols.length - 1] || SW.addDays(mon, 5)), storeWord = sid ? storeTitle(sid) : "All stores";
+    const sub = weekWord + " · " + range + " · " + storeWord;
+    const subHtml = `<button class="sc-pick" type="button" data-sc="pick" aria-haspopup="dialog" aria-label="${esc(sub + ". Pick the week or a store")}"><span>${esc(sub)}</span>${I("down", "gc")}</button>`;
+    const needs = needsOf(w, wk.groups, sid, cols);
+    const boxes = orderOf(wk, mon + "|" + sid, w);
+    const anyHot = boxes.some(b => b.hot);
+    const boxHtml = boxes.map(b => SW.fold({ id: "sched:store:" + b.sid, title: SW.storeTitle(b.s), count: b.n, countLabel: SW.plural(b.n, "driver"), open: !!sid || openOf("sched:store:" + b.sid, b.hot, w), chips: b.chips, cls: "sc-fold",
+      body: b.rows.length ? gridHtml(w, b, cols, today, "store") : `<p class="sc-none">No drivers at ${esc(SW.storeTitle(b.s))} yet.</p>` })).join("");
+    const backHtml = wk.backs.map(bk => { const many = groupsCount(w) > 1, title = "Backups · " + (many ? (bk.info.place || bk.g.name) + " stores" : "all stores");
+      return SW.fold({ id: "sched:backups:" + bk.g.id, title, count: bk.rows.length, countLabel: SW.plural(bk.rows.length, "backup"), open: !!sid || openOf("sched:backups:" + bk.g.id, anyHot, w), chips: backupChips(w, bk, cols), cls: "sc-fold",
+        body: gridHtml(w, Object.assign({ title }, bk), cols, today, "backups") }); }).join("");
+    const ids = [].concat(...wk.boxes.map(b => b.rows.filter(r => r.kind === "driver").map(r => r.id)), ...wk.backs.map(bk => bk.rows.map(r => r.id)));
+    const body = topHtml(w, wk, needs) + `<div class="sc-boxes">${boxHtml}${backHtml}</div>` + offCard(w, ids, today) + closedCard(w, sid, today)
+      + (mayEdit() ? "" : `<div class="sc-view" id="scView">${SW.viewOnly("schedule")}</div>`);
+    return SW.frame({ active: "schedule", top: { title: "Schedule", sub, subHtml, dsub: sub }, body });
   }
-  /* publishing: each changed day's draft (or the tracker's plan) becomes its published plan, in one save for the whole week */
-  function publish(g, day) {
-    const w = ws(), m = reviewModel(w, g, day);
-    if (!m.toWrite.length || m.block.length) return;
-    const key = ["pub", g.id, m.toWrite.join(","), m.toWrite.map(d => docV(w, g, d)).join(",")].join("|"), n = m.textable.length, x = m.untextable.length, range = m.range;
-    save({ what: "publish", key, hold: true, build: () => {
-      const at = SW.now(), by = uid();
-      return { writes: m.toWrite.map(d => { const r = rawOf(w, g, d); return SW.dayDocWrite(w, g.id, d, { slots: r.slots, standby: r.standby, off: r.off, published: at, pubBy: by, draft: null }); }) };
-    }, done: (res, job, here) => {
-      const msg = "Published " + range + "." + (n ? " " + SW.plural(n, "schedule text") + (n === 1 ? " is" : " are") + " waiting for live texting." : "") + (x ? " Tell " + SW.plural(x, "driver") + " not on texts yourself." : "");
-      SW.toast(msg); SW.say(msg); if (here) SW.back("schedule?day=" + day);
-    } });
+  SW.scheduleView = r => ["schedule/week", pageWeek];
+  const oldTitle = SW.pageTitle;
+  SW.pageTitle = key => (key.indexOf("schedule") === 0 ? "Schedule" : oldTitle ? oldTitle(key) : "");
+  /* (joined, Dec 20) Morning's Coming up › Find a driver: #/schedule?day=…&find=<gid>:<slotKey> opens Find a driver (picture 25) for the
+     days that route has no driver that week from that day on, once the week is drawn; then the address drops the find part */
+  let findDone = "";
+  function openFind() {
+    const r = SW.route(); if (r[0] !== "schedule" || r[1]) return;
+    const q = query(), f = q.get("find") || ""; if (!f || f === findDone) return;
+    const w = ws(); if (!w || !w.dready || !w.dayready || w.dayfail || !SW.textReady(w)) return;
+    findDone = f;
+    const i = f.indexOf(":"), gid = i > 0 ? f.slice(0, i) : "", key = i > 0 ? f.slice(i + 1) : "", g = SW.groupById(w, gid);
+    const day = isDay(q.get("day") || "") ? q.get("day") : todayOf(w), days = g ? openDaysOf(w, g, key, span(day, SW.addDays(monOf(day), 6))) : [];
+    q.delete("find"); SW.go("schedule" + (q.toString() ? "?" + q.toString() : ""), "replace");
+    if (!mayEdit()) { SW.toast(SW.blockedWhy("schedule")); return; }
+    if (!days.length) { SW.toast("That route has a driver now."); return; }
+    setTimeout(() => findSheet(gid, key, days), 0);
   }
-  /* who gets a schedule text, and what their week says */
-  function pagePeople(w, g, day) {
-    const m = reviewModel(w, g, day), live = SW.textingLive(w), N = m.notify.length;
-    const top = { title: "Private schedules", sub: (m.toWrite.length ? "Draft" : "Published") + " / " + m.range, back: "schedule/review?day=" + day };
-    const line = id => m.days.map((d, k) => { const r = roleIn(m.plans[k], id); return SW.DAYS[SW.dow(d)] + " " + (r.kind === "route" ? unitOf(r.slot) || storeOf(r.slot) : r.kind === "standby" ? "SB" : r.kind === "away" ? "away" : "off"); }).join(" · ");
-    const rows = m.notify.map(id => { const c = SW.canText(w, id); return `<div class="arow">${avOf(id)}<span class="tx"><span class="t1">${esc(nameOf(id))}</span><span class="t2">${esc(line(id) + (c.ok ? "" : " · " + (c.why === "opted out" ? "Opted out of texts" : c.why === "no mobile number" ? "No mobile number" : "Not signed up for texts") + ": tell them yourself"))}</span></span></div>`; }).join("");
-    const body = `<div style="margin-top:17px">${live ? ui().notice("blue", "message", "One text each", "Each person gets their own week in one text. No one sees anyone else’s.")
-      : ui().notice("amber", "phone", "Texting isn’t live yet", "Publishing saves the schedule. These " + SW.plural(N, "text") + " wait for live texting, so tell drivers yourself until then.")}</div>`
-      + ui().sec(N ? SW.plural(N, "person", "people") + " to tell" : "No one to tell", "", "margin-top:22.68px")
-      + `<div class="card" style="margin-top:12.32px">${rows || `<p class="emptyrow">No one’s schedule changes from what was published.</p>`}</div>`
-      + `<p class="helper" style="margin-top:18px">${esc("Truck numbers, SB for standby, off for a day off.")}</p>`;
-    return SW.frame({ active: "schedule", top, body });
+  addEventListener("hashchange", () => { findDone = ""; setTimeout(openFind, 0); });
+  SW.watch(() => setTimeout(openFind, 0));
+  /* an older address (a day, the time off tab, the review, a swap) opens the week of its day */
+  addEventListener("hashchange", fixOld); setTimeout(fixOld, 0);
+  function fixOld() {
+    const r = SW.route(); if (r[0] !== "schedule" || !r[1]) return;
+    const d = isDay(r[2]) ? r[2] : query().get("day");
+    SW.go("schedule" + (isDay(d) ? "?day=" + d : ""), "replace");
   }
 
-  /* ---------- saving: one tap, one save; a second tap or a retry sends the same save; a failure keeps the change and says why ---------- */
-  let busy = "", problem = null, held = null, lastHtml = "", heldTimer = 0;
+  /* ---------- windows: shared parts ---------- */
+  const fact = (tone, icon, t1, t2, extra) => `<div class="sc-fact ${tone}">${I(icon)}<div class="sc-ft"><p class="sc-f1">${esc(t1)}</p>${t2 ? `<p class="sc-f2">${esc(t2)}</p>` : ""}${extra || ""}</div></div>`;
+  const opt = o => `<button class="sc-opt${o.main ? " main" : ""}" type="button" data-sheet-act="${esc(o.act)}"${o.first ? " data-first" : ""}${o.disabled ? " disabled" : ""}>${I(o.icon)}<span class="sc-ot"><span class="sc-o1">${esc(o.t1)}</span>${o.t2 ? `<span class="sc-o2">${esc(o.t2)}</span>` : ""}</span>${I("right", "sc-ogo")}</button>`;
+  const cancelOnly = (label) => `<button class="btn second h48 sc-wide" type="button" data-sheet="close">${esc(label || "Cancel")}</button>`;
+  const pair = (main, label, o) => `<button class="btn second h48" type="button" data-sheet="close">${esc((o && o.cancel) || "Cancel")}</button>${main}`;
+  /* the window still open (a late answer never writes into another window, or closes it) */
+  function mine() {
+    const el = document.getElementById("sheet");
+    const S = sel => (el && el.isConnected ? (sel ? el.querySelector(sel) : el) : null);
+    S.close = q => { if (el && el.isConnected) SW.sheet.close(q); };
+    return S;
+  }
+  const open = (o) => { SW.sheet.open(Object.assign({ cls: "sc-sh" + (o.cls ? " " + o.cls : "") }, o, { cls: "sc-sh" + (o.cls ? " " + o.cls : "") })); return mine(); };
+  /* the phone's own Messages and calls; on a computer the words show with Copy instead (the walk-throughs set SW.isPhone) */
+  const onPhone = () => { if (typeof SW.isPhone === "function") return !!SW.isPhone(); try { return matchMedia("(pointer: coarse)").matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent); } catch (e) { return false; } };
+  SW.smsHref = (phone, text) => "sms:" + (SW.e164(phone) || "") + "?&body=" + enc(text || "");
+  /* (the checks put a stand-in here, so they never touch the computer's clipboard) */
+  SW.copyText = SW.copyText || (t => navigator.clipboard.writeText(t));
+
+  /* ---------- saving: one tap, one save; a retry sends the same save; a failure keeps what was picked and says why ---------- */
+  let busy = "";
   const pend = {};
-  const WHY = { "permission-denied": "This account can’t save the schedule.", unavailable: "No connection. Nothing was saved: try again.",
-    "deadline-exceeded": "The connection is slow. Nothing was saved: try again.", "failed-precondition": "No connection. Nothing was saved: try again.", "signed-out": "You’re signed out. Sign in, then try again." };
-  function save(o) {
-    if (busy) return false;
-    if (!mayEdit()) { problem = { what: o.what, where: location.hash, stale: false, msg: SW.blockedWhy("schedule") }; if (o.fail) o.fail(problem); SW.set({}); return false; }
-    let job = pend[o.key];
-    if (!job) { const b = o.build(); if (!b || !b.writes || !b.writes.length) return false; job = pend[o.key] = Object.assign({ mark: SW.newId("m") }, b); }
-    busy = o.what; problem = null; const from = location.hash;
-    SW.set({});
-    if (o.hold) { held = { hash: location.hash, html: lastHtml }; clearTimeout(heldTimer); heldTimer = setTimeout(() => { held = null; SW.set({}); }, 4000); }
-    SW.data.commit(job.writes, job.mark).then(res => {
-      busy = ""; delete pend[o.key];
-      if (!o.hold) held = null;
-      try { o.done(res, job, location.hash === from); } catch (e) { SW.fail("after saving", e); }
-      SW.set({});
-    }, err => {
-      busy = ""; held = null;
-      const code = (err && err.code) || "";
-      SW.fail("save " + o.what, err);
-      if (code === "stale") delete pend[o.key];
-      problem = { what: o.what, where: location.hash, stale: code === "stale", msg: WHY[code] || "Couldn’t save. Nothing changed: try again." };
-      if (o.fail) o.fail(problem);
-      SW.set({});
-    });
-    return true;
+  const WHY = { stale: "It changed on another phone. Look again, then try once more.", "permission-denied": "This account can’t save the schedule.", unavailable: "No connection. Nothing was saved: try again.",
+    "deadline-exceeded": "The connection is slow. Nothing was saved: try again.", "failed-precondition": "No connection. Nothing was saved: try again.", "signed-out": "You’re signed out. Sign in, then try again.", blocked: "" };
+  const whyOf = err => (err && err.code === "blocked" && err.why) || WHY[(err && err.code) || ""] || "Couldn’t save. Nothing changed: try again.";
+  const META = ["id", "v", "mark", "by", "updated"];
+  const bare = d => { const o = {}; Object.keys(d || {}).forEach(k => { if (META.indexOf(k) < 0) o[k] = d[k]; }); return o; };
+  const curDoc = (w, coll, id) => (coll === "dispatchDays" ? (w.days || {})[id] : coll === "dispatchPeople" ? (w.people || {})[id] : coll === "dispatchStores" ? (w.dstores || {})[id] : null);
+  /* what a save changed, put back as it was (a day saved for the first time goes back to an empty plan: nothing is ever deleted) */
+  const undoOf = (w, writes) => writes.map(x => { const cur = curDoc(w, x.coll, x.id), was = cur ? bare(cur) : x.coll === "dispatchDays" ? { gid: x.data.gid, day: x.data.day } : x.coll === "dispatchPeople" ? { away: [] } : bare(x.data);
+    delete was.draft; return { coll: x.coll, id: x.id, v: (x.v | 0) + 1, data: was }; });
+  function save(key, build) {
+    if (busy) return Promise.reject(Object.assign(new Error("busy"), { code: "busy" }));
+    if (!mayEdit()) return Promise.reject(Object.assign(new Error("view only"), { code: "blocked", why: SW.blockedWhy("schedule") }));
+    let job = pend[key];
+    if (!job) { const writes = build(); if (!writes || !writes.length) return Promise.reject(Object.assign(new Error("nothing"), { code: "blocked", why: "Nothing to change: it may have changed on another phone." })); job = pend[key] = { writes, mark: SW.newId("m"), undo: undoOf(ws(), writes) }; }
+    busy = key; SW.set({});
+    return SW.data.commit(job.writes, job.mark).then(r => { busy = ""; delete pend[key]; SW.set({}); return job; },
+      err => { busy = ""; if (err && err.code === "stale") delete pend[key]; SW.fail("save " + key.split("|")[0], err); SW.set({}); throw err; });
   }
   SW.scheduleSaving = () => busy;
-  function hold(fn) { if (held && held.hash === location.hash) return held.html; const h = fn(); lastHtml = h; return h; }
-  addEventListener("hashchange", () => { held = null; if (problem && problem.where !== location.hash) problem = null; });
-
-  /* ---------- where each Schedule address goes ---------- */
-  const shell = (title, body) => SW.frame({ active: "schedule", top: { title, sub: "Schedule" }, body });
-  function draw(r) {
-    const w = ws();
-    if (w.dfail) return shell("Schedule", `<div class="empty schempty"><h2>${w.dfail === "denied" ? "This account can’t open Dispatch’s settings" : "Groups couldn’t load"}</h2><p>${w.dfail === "denied" ? "Sign in with the account that owns the tracker." : "Check the internet connection, then try again. Nothing was changed."}</p><button class="btn second h48" type="button" data-act="retry">Try again</button></div>`);
-    if (!w.dready) return shell("Schedule", `<div class="empty schempty" aria-busy="true"><div class="spinner" role="status" aria-label="Loading the schedule"></div></div>`);
-    const g = SW.currentGroup();
-    if (!g) return SW.frame({ active: "schedule", top: { title: "Schedule", sub: (w.company || "Your company") + " / No groups yet" }, body: emptyHtml("calendar", "No groups yet", "A group is the tracker’s stores that share one crew. Its weekly schedule shows here.", `<a class="btn primary h48" href="#/groups/new">${I("plus")}<span>Set up a group</span></a>`) });
-    if (w.dayfail) return SW.frame({ active: "schedule", top: { title: "Schedule", sub: g.name + " / Couldn’t load" }, body: `<div class="empty schempty"><h2>${w.dayfail === "denied" ? "This account can’t open the schedule" : "The schedule couldn’t load"}</h2><p>${w.dayfail === "denied" ? "Sign in with the account that owns the tracker." : "Check the internet connection, then try again. Nothing was changed."}</p><button class="btn second h48" type="button" data-act="retry">Try again</button></div>` });
-    if (!w.dayready) return SW.frame({ active: "schedule", top: { title: "Schedule", sub: g.name + " / Loading" }, body: `<div class="empty schempty" aria-busy="true"><div class="spinner" role="status" aria-label="Loading the schedule"></div></div>` });
-    const [, a, b, c] = r;
-    if (a === "day" && isDay(b)) return pageDay(w, g, b);
-    if (a === "swap" && isDay(b)) return pageSwap(w, g, b);
-    if (a === "replace" && isDay(b)) return pageReplace(w, g, b);
-    if (a === "availability") return pageAvail(w, g);
-    if (a === "review" && b === "people") return pagePeople(w, g, dayHere(w, g));
-    if (a === "review") return pageReview(w, g, dayHere(w, g));
-    return pageWeek(w, g);
+  function undo(job, what) {
+    const w = ws(); if (!job || !job.undo.length) return;
+    if (job.undo.some(x => ((curDoc(w, x.coll, x.id) || {}).v | 0) !== x.v)) { SW.toast("It changed on another phone since. Look at it again before changing it back."); return; }
+    SW.data.commit(job.undo.map(x => ({ coll: x.coll, id: x.id, v: x.v, data: x.data })), SW.newId("m"))
+      .then(() => { SW.toast("Undone"); SW.say("Undone"); }, err => SW.fail("undo " + what, err, err && err.code === "stale" ? "It changed on another phone since. Nothing was undone." : "Couldn’t undo. Check the connection and try again."));
   }
-  SW.scheduleView = r => {
-    const [, a, b] = r;
-    const key = !a ? "schedule/week" : ["day", "swap", "replace"].indexOf(a) >= 0 ? "schedule/" + a + "/" + (b || "") : a === "availability" ? "schedule/availability" : a === "review" ? (b === "people" ? "schedule/review/people" : "schedule/review") : "schedule/week";
-    return [key, () => hold(() => draw(r))];
+  /* an Undo toast as picture 28 draws it (strong words, the undo arrow); every other toast keeps the app's own look */
+  const toast0 = SW.toast;
+  SW.toast = (msg, action, o) => {
+    toast0(msg, action);
+    const t = document.getElementById("toast"); if (!t) return;
+    const big = !!(o && o.undo && action); t.classList.toggle("sc-toast", big);
+    if (big) { const b = t.querySelector(".ta"); if (b) b.innerHTML = I("undo") + `<span>${esc(action.label)}</span>`; }
   };
-  const oldTitle = SW.pageTitle;
-  SW.pageTitle = key => {
-    if (key.indexOf("schedule") !== 0) return oldTitle ? oldTitle(key) : "";
-    if (key.indexOf("schedule/day/") === 0) { const d = key.slice(13); return isDay(d) ? dLong(d) : "Day"; }
-    return ({ "schedule/week": "Schedule", "schedule/availability": "Availability", "schedule/review": "Review schedule", "schedule/review/people": "Private schedules" })[key]
-      || (key.indexOf("schedule/swap") === 0 ? "Swap drivers" : key.indexOf("schedule/replace") === 0 ? "Replacement options" : "Schedule");
-  };
+  const toastUndo = (msg, job, what, more) => { SW.toast(msg, { label: "Undo", run: () => undo(job, what) }, { undo: true }); SW.say(msg + (more ? ". " + more : "")); };
+  /* a button waits for its save, then answers where it was tapped ("Saved"), or turns red to try again */
+  const busyBtn = (btn, on) => { if (btn && SW.kit) SW.kit.busy(btn, on); };
+  const failBtn = (btn, err) => { if (btn && SW.kit) { SW.kit.busy(btn, false); SW.kit.answer(btn, "Didn’t save: try again", { tone: "fail" }); } SW.say(whyOf(err)); };
 
-  /* ---------- taps ---------- */
+  /* ---------- the plan of a day, changed by hand (a backup, a driver back on their own route, a cover with no text) ---------- */
+  function planWrite(w, g, day, change) {
+    const r = SW.rawPlan(w, g, day); change(r);
+    const used = new Set(r.slots.map(s => s.driverId).filter(Boolean).concat(r.standby));
+    r.off = SW.groupInfo(w, g).crew.map(c => c.id).filter(id => !used.has(id));
+    return SW.dayDocWrite(w, g.id, day, { slots: r.slots, standby: r.standby, off: r.off });
+  }
+  const putOn = (id, key) => r => { r.slots.forEach(s => { if (s.driverId === id && s.sid + "#" + s.i !== key) s.driverId = ""; }); const s = r.slots.find(x => x.sid + "#" + x.i === key); if (s) s.driverId = id; r.standby = r.standby.filter(x => x !== id); };
+
+  /* ---------- picture 21: a driver's day ---------- */
+  function daySheet(id, day) {
+    const w = ws(), d = driverOf(id); if (!d) { SW.toast("That driver isn’t in the tracker any more."); return; }
+    const g = groupOfDriver(w, id); if (!g) { SW.toast(firstOf(id) + " isn’t in your drivers."); return; }
+    const f = firstOf(id), h = homeOf(w, id), c = SW.schedCell(w, day, id), lock = lockOf(w, g, day), when = dShort(day), edit = mayEdit();
+    const where = h ? storeTitle(h.sid) + " · " + truckWords(w, id) : "Backup · " + (groupsCount(w) > 1 ? "any " + (SW.groupInfo(w, g).place || g.name) + " store" : "any store");
+    const own = f + "’s route", opts = [];
+    let top;
+    const timeOff = c.kind === "timeOff" ? SW.timeOffOn(w, id, day) : null;
+    switch (c.kind) {
+      case "works": top = fact("blue", "calendar", f + " works " + when, where);
+        opts.push({ act: "off", icon: "calendar", t1: "Time off", t2: f + " is off that day and gets no texts. " + own + " needs a driver.", first: true });
+        opts.push({ act: "backup", icon: "people", t1: "Backup", t2: f + " waits as the backup that day. Someone else drives " + own + "." }); break;
+      case "covers": top = fact("green", "calendar", f + " covers " + (c.of ? firstOf(c.of) + "’s route" : "a route") + " " + when, c.slotKey ? storeTitle(c.slotKey.split("#")[0]) : where);
+        opts.push({ act: "off", icon: "calendar", t1: "Time off", t2: f + " is off that day and gets no texts. " + (c.of ? firstOf(c.of) + "’s route" : "That route") + " needs a driver again.", first: true }); break;
+      case "backup": top = fact("blue", "people", f + " is the backup " + when, "Waits in case a route needs a driver");
+        opts.push({ act: "off", icon: "calendar", t1: "Time off", t2: f + " is off that day and gets no texts.", first: true });
+        if (h) opts.push({ act: "home", icon: "truck", t1: "Drive " + own, t2: f + " drives " + own + " that day, not as the backup." }); break;
+      case "free": top = fact("blue", "people", f + " is free " + when, "Not the backup that day, and no route");
+        opts.push({ act: "backup", icon: "people", t1: "Backup", t2: f + " waits as the backup that day.", first: true });
+        opts.push({ act: "off", icon: "calendar", t1: "Time off", t2: f + " is off that day and gets no texts." }); break;
+      case "timeOff": top = fact("amber", "calendar", f + " has time off " + when, timeOff ? [rangeWords(timeOff.from, timeOff.to), whenWord(w, timeOff)].filter(Boolean).join(" · ") : "");
+        if (timeOff) opts.push({ act: "rmoff", icon: "calendar", t1: "Remove this time off", t2: f + " works again on " + (timeOff.to && timeOff.to !== timeOff.from ? "those days" : "that day") + ". " + (timeOff.to && timeOff.to !== timeOff.from ? "It comes off for all of " + rangeWords(timeOff.from, timeOff.to) + "." : ""), first: true }); break;
+      case "dayOff": case "notPlanned": top = fact("amber", "calendar", c.kind === "dayOff" ? SW.DAYS_LONG[SW.dow(day)] + " isn’t one of " + f + "’s work days" : f + " is off " + when, f + " gets no texts that day");
+        if (h) opts.push({ act: "home", icon: "truck", t1: "Drive " + own + " that day", t2: "Just " + when + ". " + f + "’s work days change on " + f + "’s page in Drivers.", first: true });
+        opts.push({ act: "backup", icon: "people", t1: "Backup", t2: f + " waits as the backup that day." }); break;
+      case "covered": { const by = c.by || "", plan = (SW.planFor(w, g, day).all.find(s => h && s.key === h.key) || {}), offered = !!plan.cover;
+        top = fact("amber", "calendar", (by ? firstOf(by) : "Someone else") + " drives " + own + " " + when, offered ? firstOf(by) + " took it by text." : f + " is off that day.");
+        if (h && !offered && by) opts.push({ act: "giveback", icon: "truck", t1: "Give " + own + " back", t2: f + " drives it again. " + firstOf(by) + " goes back to being free that day.", first: true });
+        break; }
+      case "notWorking": top = fact("red", "warn", f + " texted NOT WORKING", "Today · the Morning page has " + own);
+        opts.push({ act: "morning", icon: "sunrise", t1: "Open Morning", t2: "Find a driver for " + own + " there.", first: true }); break;
+      case "closed": top = fact("grey", "store", storeTitle(h ? h.sid : "") + " is closed " + when, "No texts and no routes that day");
+        if (h) opts.push({ act: "reopen", icon: "store", t1: "Open " + storeTitle(h.sid) + " that day", t2: "Its routes run and its drivers get their texts.", first: true }); break;
+      case "wontRun": top = fact("grey", "x", own + " won’t run " + when, "");
+        opts.push({ act: "route", icon: "truck", t1: "See " + own, t2: "Undo Won’t run, or text the contractor.", first: true }); break;
+      default: top = fact("grey", "calendar", f + " · " + when, c.word);
+    }
+    let note = "";
+    if (lock === "past") { note = `<p class="sc-shnote">${esc(when + " is over. Past days can’t be changed.")}</p>`; opts.length = 0; }
+    else if (lock === "running") { note = `<p class="sc-shnote">${esc("This morning has started: make today’s changes on the Morning page.")}</p>`; opts.length = 0; opts.push({ act: "morning", icon: "sunrise", t1: "Open Morning", t2: "", first: true }); }
+    else if (!edit) { note = `<p class="sc-shnote">${esc(SW.blockedWhy("schedule"))}</p>`; opts.length = 0; }
+    const S = open({ title: f + " · " + when, body: top + note + opts.map(opt).join(""), actions: cancelOnly(),
+      onAct: (act, el) => {
+        if (act === "off") { SW.sheet.close(true); offSheet(id, { from: day, to: day }); return; }
+        if (act === "rmoff" && timeOff) { removeTimeOff(id, timeOff.id, el, S); return; }
+        if (act === "morning") { SW.sheet.close(true); SW.go("morning"); return; }
+        if (act === "route" && h) { SW.sheet.close(true); routeSheet(h.gid, h.key, day); return; }
+        if (act === "reopen" && h) { reopenDay(day, [h.sid], el, S); return; }
+        if (act === "backup") { saveDay("backup|" + id + "|" + day, w2 => SW.backupWrites(w2, g.id, day, id, true), el, S, f + " is the backup " + when + (h ? ". " + own + " needs a driver." : "")); return; }
+        if (act === "home" && h) { saveDay("home|" + id + "|" + day, w2 => [planWrite(w2, g, day, putOn(id, h.key))], el, S, f + " drives " + own + " " + when); return; }
+        if (act === "giveback" && h) { saveDay("give|" + id + "|" + day, w2 => [planWrite(w2, g, day, r => { const by = c.by; putOn(id, h.key)(r); if (by) r.standby = r.standby.filter(x => x !== by); })], el, S, own + " is " + f + "’s again " + when); return; }
+      } });
+  }
+  function saveDay(key, build, el, S, msg) {
+    if (el.disabled) return;
+    busyBtn(el, true);
+    save(key, () => build(ws())).then(job => { S.close(); toastUndo(msg, job, key.split("|")[0]); }, err => { if (err && err.code === "busy") { busyBtn(el, false); return; } failBtn(el, err); const n = S(".sc-err"); if (n) n.remove(); const b = S(".shb"); if (b) b.insertAdjacentHTML("beforeend", `<p class="sc-err" role="alert">${esc(whyOf(err))}</p>`); });
+  }
+
+  /* ---------- picture 22: a route's day ---------- */
+  function routeSheet(gid, key, day) {
+    const w = ws(), g = SW.groupById(w, gid); if (!g) return;
+    const reg = regularOf(w, gid, key), name = routeName(w, gid, key), when = dShort(day), c = routeCell(w, g, day, key), lock = lockOf(w, g, day), edit = mayEdit(), sid = key.split("#")[0];
+    const r = routeAt(w, gid, day, key) || {}, f = reg ? firstOf(reg) : "", opts = [];
+    let top = "";
+    const run = runAt(w, g, key, day);
+    switch (c.kind) {
+      case "noDriver": { const why = noDriverWhy(w, g, key, day, reg, r), free = candidates(w, g, key, [day]).some(x => x.ok);
+        top = fact("red", "warn", "No driver", why);
+        opts.push({ act: "find", icon: "people", t1: "Find a driver", t2: free ? "Text a backup or a driver who’s free that day" : "Nobody else is free that day", main: free, first: free, disabled: !free });
+        opts.push({ act: "wont", icon: "chat", t1: "Won’t run · text the contractor", t2: "Tell the contractor before the day", main: !free, first: !free }); break; }
+      case "waiting": { const o = c.offer || {}, who = o.driverId || "";
+        top = fact("amber", "clock", "Waiting for " + firstOf(who) + "’s answer", [o.sentAt ? "Texted " + SW.tm(+o.sentAt, g.tz) : "Sending the text", +o.expiresAt ? "the offer ends " + dShort(SW.dayAt(+o.expiresAt, g.tz)) + ", " + SW.clockAt(+o.expiresAt, g.tz) : ""].filter(Boolean).join(" · "));
+        const ph = SW.e164((driverOf(who) || {}).phone);
+        if (ph) top += `<a class="btn second h48 sc-call" href="tel:${esc(ph)}">${I("phone")}<span>Call ${esc(firstOf(who))}</span></a>`;
+        opts.push({ act: "find", icon: "people", t1: "Find another driver", t2: "The first one to text TAKE gets it", first: !ph });
+        opts.push({ act: "wont", icon: "chat", t1: "Won’t run · text the contractor", t2: "Tell the contractor before the day" }); break; }
+      case "wontRun": { const e = c.entry || {}, told = e.told ? "Contractor told " + md(SW.dayAt(+e.told.at, g.tz)) + ", " + SW.clockAt(+e.told.at, g.tz) : "The contractor isn’t told yet";
+        top = fact("grey", "x", "Won’t run", told);
+        if (!e.told) opts.push({ act: "tell", icon: "chat", t1: "Text the contractor", t2: "From your phone", main: true, first: true });
+        opts.push({ act: "unwont", icon: "undo", t1: "Undo Won’t run", t2: (reg ? name : "The route") + " needs a driver again" + (e.told ? ". You tell the contractor it will run." : ".") }); break; }
+      case "covered": { const by = c.by, offered = !!(c.cover && c.cover.offerId);
+        top = fact("green", "check", firstOf(by) + " drives " + name + " " + when, offered ? firstOf(by) + " took it by text." : "Put on it by you. No text went.");
+        if (!offered && reg && (SW.schedCell(w, day, reg).kind !== "timeOff")) opts.push({ act: "giveback", icon: "truck", t1: "Give " + name + " back", t2: f + " drives it again. " + firstOf(by) + " goes back to being free.", first: true }); break; }
+      case "closed": top = fact("grey", "store", storeTitle(sid) + " is closed " + when, "No texts and no routes that day");
+        opts.push({ act: "reopen", icon: "store", t1: "Open " + storeTitle(sid) + " that day", t2: "Its routes run and its drivers get their texts.", first: true }); break;
+      default: { top = fact("green", "check", (reg ? f + " drives " + name : name) + " " + when, ""); }
+    }
+    let note = "";
+    if (lock === "past") { note = `<p class="sc-shnote">${esc(when + " is over. Past days can’t be changed.")}</p>`; opts.length = 0; }
+    else if (lock === "running") { note = `<p class="sc-shnote">${esc("This morning has started: make today’s changes on the Morning page.")}</p>`; opts.length = 0; opts.push({ act: "morning", icon: "sunrise", t1: "Open Morning", t2: "", first: true }); }
+    else if (!edit) { note = `<p class="sc-shnote">${esc(SW.blockedWhy("schedule"))}</p>`; opts.length = 0; }
+    const S = open({ title: name + " · " + when, body: top + note + opts.map(opt).join(""), actions: cancelOnly(),
+      onAct: (act, el) => {
+        const days = run.length ? run : [day];
+        if (act === "find") { SW.sheet.close(true); findSheet(gid, key, days); return; }
+        if (act === "wont") { SW.sheet.close(true); wontSheet(gid, key, days); return; }
+        if (act === "morning") { SW.sheet.close(true); SW.go("morning"); return; }
+        if (act === "tell") { const e = c.entry || {}; SW.sheet.close(true); tellSheet(gid, e.b || key + "|" + day, "off"); return; }
+        if (act === "unwont") { const e = c.entry || {}, list = e.b ? daysOfDecision(w, gid, e.b) : [day];
+          saveDay("unwont|" + gid + "|" + key + "|" + list.join(","), w2 => SW.wontRunUndoWrites(w2, gid, key, list.filter(d => d >= todayOf(w2) && !lockOf(w2, g, d))), el, S, name + " needs a driver again " + dayList(list) + (e.told ? ". Tell the contractor it will run." : ""));
+          return; }
+        if (act === "reopen") { reopenDay(day, [sid], el, S); return; }
+        if (act === "giveback" && reg) { saveDay("give|" + reg + "|" + day, w2 => [planWrite(w2, g, day, r2 => { const by = c.by; putOn(reg, key)(r2); r2.standby = r2.standby.filter(x => x !== by); })], el, S, name + " is " + f + "’s again " + when); return; }
+      } });
+  }
+  /* the days of one Won't run decision (b) */
+  const daysOfDecision = (w, gid, b) => Object.values(w.days || {}).filter(doc => doc && doc.gid === gid && SW.noRunList(doc).some(x => x.b === b && !x.back)).map(doc => doc.day).sort();
+  /* the stretch of days with no driver that a day belongs to (the route's open run), from routeNeeds */
+  function runAt(w, g, key, day) { const run = SW.routeNeeds(w, g).open.find(x => x.key === key && x.days.some(y => y.day === day)); return run ? run.days.map(x => x.day) : []; }
+  function noDriverWhy(w, g, key, day, reg, r) {
+    if (!reg) return "No regular driver for this route";
+    const f = firstOf(reg), a = SW.timeOffOn(w, reg, day), role = roleOf(w, day, reg);
+    if (r && r.outBy === reg) return f + " texted NOT WORKING";
+    if (a) return f + " is on time off " + (a.to && a.to !== a.from ? (SW.parseYmd(a.to) - SW.parseYmd(a.from) < 6 * 864e5 ? wd(a.from) + " – " + wd(a.to) : rangeWords(a.from, a.to)) : wd(day));
+    if (role && role.why === "backup") return f + " is the backup that day";
+    if (!SW.worksDay(driverOf(reg), day, w)) return SW.DAYS_LONG[SW.dow(day)] + " isn’t one of " + f + "’s work days";
+    return f + " isn’t on it that day";
+  }
+  function reopenDay(day, sids, el, S) {
+    if (el && el.disabled) return;
+    busyBtn(el, true);
+    save("reopen|" + day + "|" + sids.join(","), () => SW.reopenDayWrites(ws(), day, sids)).then(job => { if (S) S.close(); toastUndo(and(sids.map(storeTitle)) + " is open " + dShort(day), job, "reopen"); },
+      err => { if (err && err.code === "busy") { busyBtn(el, false); return; } if (el) failBtn(el, err); else SW.toast(whyOf(err)); });
+  }
+
+  /* ---------- picture 23: Add time off (who, then the days on a calendar) ---------- */
+  let off = null;
+  function offSheet(id, preset) {
+    const w = ws(); preset = preset || {};
+    const today = todayOf(w);
+    let from = isDay(preset.from) && preset.from >= today ? preset.from : "", to = isDay(preset.to) && preset.to >= (from || today) ? preset.to : from;
+    off = { id: id || "", from, to: from ? to || from : "", month: (from || today).slice(0, 7), rid: SW.newId("aw"), asked: +preset.asked || 0, why: T(preset.why), q: "" };
+    if (!off.id) return whoSheet();
+    drawOff(true);
+  }
+  /* the drivers to pick from (searchable: a company can have many) */
+  function whoSheet() {
+    const w = ws(), list = [].concat(...SW.groupsOf(w).map(g => SW.groupInfo(w, g).crew)).filter((d, i, a) => a.findIndex(x => x.id === d.id) === i).sort((a, b) => T(a.name).localeCompare(T(b.name)));
+    const row = d => { const h = homeOf(w, d.id); return `<button class="sc-who" type="button" data-sheet-act="who:${esc(d.id)}" data-search="${esc(T(d.name))}"><span class="av t${SW.tone(d.id)}" aria-hidden="true">${esc(SW.initials(d.name) || "?")}</span><span class="sc-wt"><span class="sc-w1">${esc(T(d.name))}</span><span class="sc-w2">${esc(h ? storeTitle(h.sid) : "Backup")}</span></span>${I("right", "sc-ogo")}</button>`; };
+    /* (the search words are nothing to lose: closing never asks "Discard changes?") */
+    open({ title: "Add time off", dirty: () => false, body: `<label class="k-search sc-wsearch" for="scWho"><span class="sr-only">Search drivers</span>${I("search")}<input class="k-sin" id="scWho" type="search" placeholder="Search drivers" autocomplete="off" autocapitalize="off" spellcheck="false" data-first></label><div class="sc-whos" role="list">${list.map(row).join("") || `<p class="sc-none">No drivers yet.</p>`}</div><p class="sc-none" id="scWhoNone" hidden></p>`,
+      actions: cancelOnly(), onAct: act => { if (act.indexOf("who:") === 0) { off.id = act.slice(4); SW.sheet.close(true); drawOff(true); } } });
+  }
+  document.addEventListener("input", e => {
+    if (e.target && e.target.id === "scWho") { const v = SW.kit.norm(e.target.value); let n = 0; document.querySelectorAll("#sheet .sc-who").forEach(b => { const hit = !v || SW.kit.norm(b.dataset.search).indexOf(v) >= 0; b.hidden = !hit; if (hit) n++; }); const none = document.getElementById("scWhoNone"); if (none) { none.hidden = !!n || !v; none.textContent = n ? "" : "No drivers match “" + e.target.value.trim() + "”"; } }
+  });
+  /* what the days off do, before saving: the days their route needs a driver, the backup days they won't be there */
+  function offEffect(w, id, from, to) {
+    const out = { route: [], closed: [], backup: [], none: true };
+    if (!from) return out;
+    span(from, to || from).forEach(d => { const c = SW.schedCell(w, d, id);
+      if (c.kind === "works" || c.kind === "covers") out.route.push(d); else if (c.kind === "closed") out.closed.push(d); else if (c.kind === "backup") out.backup.push(d); });
+    out.none = !out.route.length && !out.backup.length; return out;
+  }
+  function effectWords(w, id, e) {
+    const f = firstOf(id), list = [], h = homeOf(w, id);
+    const words = ds => dayWords(ds, weekDaysAround(ds));
+    if (e.route.length) list.push((h ? f + "’s route" : f + "’s routes") + " needs a driver " + words(e.route) + (e.closed.length ? " (" + words(e.closed) + " closed)" : ""));
+    if (e.backup.length) list.push(f + " won’t be the backup " + words(e.backup));
+    return list.length ? [list.join(". "), f + " gets no texts " + (e.route.length + e.backup.length + e.closed.length > 1 ? "those days." : "that day.")] : [f + " doesn’t work " + (span(off.from, off.to).length > 1 ? "those days" : "that day"), "No route needs a driver."];
+  }
+  function clashOf(w, id, from, to, rid) { return SW.timeOffOf(w, id).find(a => a.state !== "declined" && a.id !== rid && a.from <= to && (a.to || a.from) >= from) || null; }
+  function calHtml(o) {
+    const [y, m] = o.month.split("-").map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), lead = first.getDay();
+    const cells = [], ymd = (yy, mm, dd) => SW.ymd(new Date(yy, mm - 1, dd));
+    /* (this month: from the week before today's, as the pictures draw it; the days before can't be picked anyway) */
+    const cut = o.min.slice(0, 7) === o.month ? SW.addDays(o.min, -((SW.dow(o.min) + 1) % 7) - 7) : "";
+    const skip = cut > ymd(y, m, 1) ? Math.round((SW.parseYmd(cut) - SW.parseYmd(ymd(y, m, 1))) / 864e5) : 0;
+    if (!skip) for (let i = lead; i > 0; i--) { const d = ymd(y, m, 1 - i); cells.push(`<span class="sc-cd other" aria-hidden="true">${SW.parseYmd(d).getDate()}</span>`); }
+    for (let k = 1 + skip; k <= n; k++) {
+      const d = ymd(y, m, k), past = d < o.min, a = o.from === d, b = o.to === d, inR = o.from && o.to && d >= o.from && d <= o.to, closed = o.closed && o.closed(d);
+      const cls = ["sc-cd"]; if (past) cls.push("past"); if (d === o.today) cls.push("now"); if (inR) cls.push("in"); if (a) cls.push("a"); if (b) cls.push("b"); if (closed) cls.push("cl");
+      const lab = SW.DAYS_LONG[SW.dow(d)] + ", " + first.toLocaleDateString("en-US", { month: "long" }) + " " + k + (d === o.today ? ", today" : "") + (closed ? ", closed" : "") + (past ? ", past" : "");
+      cells.push(`<button class="${cls.join(" ")}" type="button" data-cal="${d}"${past ? " disabled" : ""} aria-pressed="${!!inR}" aria-label="${esc(lab)}"><span class="sc-cn">${k}</span>${closed ? `<span class="sc-cc" aria-hidden="true">Closed</span>` : ""}</button>`);
+    }
+    const tail = (7 - (cells.length % 7)) % 7; for (let k = 1; k <= tail; k++) cells.push(`<span class="sc-cd other" aria-hidden="true">${k}</span>`);
+    const label = first.toLocaleDateString("en-US", { month: "long", year: "numeric" }), minMonth = o.min.slice(0, 7);
+    return `<div class="sc-calh"><button class="sc-cnav" type="button" data-cal="prev" aria-label="Previous month"${o.month <= minMonth ? " disabled" : ""}>${I("back")}</button><h3 id="scCalT">${esc(label)}</h3><button class="sc-cnav" type="button" data-cal="next" aria-label="Next month">${I("right")}</button></div>
+<div class="sc-cgrid" role="group" aria-labelledby="scCalT">${["S", "M", "T", "W", "T", "F", "S"].map((x, i) => `<span class="sc-cw" aria-hidden="true" title="${SW.DAYS_LONG[(i + 6) % 7]}">${x}</span>`).join("")}${cells.join("")}</div>`;
+  }
+  const offDays = o => (o.from ? span(o.from, o.to || o.from).length : 0);
+  function offBody(w) {
+    const o = off, id = o.id, d = driverOf(id), h = homeOf(w, id), today = todayOf(w);
+    const who = `<div class="card sc-person"><span class="av t${SW.tone(id)}" aria-hidden="true">${esc(SW.initials((d || {}).name) || "?")}</span><div><p class="sc-p1">${esc(nameOf(id))}</p><p class="sc-p2">${esc(h ? storeTitle(h.sid) + " · " + truckWords(w, id) : "Backup")}</p></div></div>`;
+    const cal = calHtml({ month: o.month, from: o.from, to: o.to, min: today, today, closed: dd => !!h && SW.closedOn(w, dd, h.sid) });
+    const sum = o.from ? rangeWords(o.from, o.to) + " · " + SW.plural(offDays(o), "day") : "Tap the first day off, then the last";
+    const clash = o.from ? clashOf(w, id, o.from, o.to || o.from, o.rid) : null;
+    let eff = "";
+    if (clash) eff = fact("red", "warn", firstOf(id) + " already has time off " + rangeWords(clash.from, clash.to), "Pick other days, or remove that time off first.");
+    else if (o.from) { const e = offEffect(w, id, o.from, o.to), [a, b] = effectWords(w, id, e); eff = fact(e.route.length ? "amber" : "blue", "calendar", a, b); }
+    return `${who}<div class="card sc-cal">${cal}<p class="sc-csum" aria-live="polite">${esc(sum)}</p></div><div id="scEff" aria-live="polite">${eff}</div>`;
+  }
+  const offOk = w => !!off && !!off.from && !clashOf(w, off.id, off.from, off.to || off.from, off.rid);
+  const offActs = (w, m) => pair(`<button class="btn primary h48" type="button" data-sheet-act="save"${offOk(w) ? "" : " disabled"}>Save time off</button>`) + (m ? `<p class="sherr" role="alert">${esc(m)}</p>` : "");
+  function drawOff(fresh) {
+    const w = ws();
+    if (fresh) {
+      const S = open({ title: "Add time off", body: offBody(w), actions: offActs(w, ""), onAct: (act, el) => { if (act === "save") saveOff(el, S); } });
+      offUi = () => { const b = S(".shb"), a = S(".sha"); if (b) { const y = (S(".sh") || {}).scrollTop; b.innerHTML = offBody(ws()); const sh = S(".sh"); if (sh && y) sh.scrollTop = y; } if (a) a.innerHTML = offActs(ws(), ""); };
+    }
+  }
+  let offUi = () => {};
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-s], [data-g^='s-']"); if (!b) return;
-    const app = document.getElementById("app"); if (!app || !app.contains(b)) return;
-    const r = SW.route(); if (r[0] !== "schedule") return;
-    const w = ws(), g = SW.currentGroup(); if (!g || !w.dready || !w.dayready) return;
-    const act = b.dataset.s || b.dataset.g, day = isDay(r[2]) ? r[2] : dayHere(w, g);
-    if (act === "rep") return;   /* the replacement choice answers to its change, below */
-    if (act === "pick") { const d = b.dataset.v; if (!isDay(d)) return; pick(g, d); SW.go("schedule?day=" + d, "replace"); SW.say(dLong(d) + " chosen"); return; }
-    if (act === "cell") { cellSheet(g, b.dataset.id, b.dataset.v); return; }
-    if (act === "version") { versionSheet(g, day); return; }
-    if (act === "list") { listMode = !listMode; SW.set({}); SW.say(listMode ? "Showing the week as a list" : "Showing the week as a grid"); setTimeout(() => { const t = document.querySelector("[data-s='list']"); if (t) t.focus({ preventScroll: true }); }, 0); return; }
-    if (act === "s-cal") { calSheet(g, day); return; }
-    if (act === "s-add") { addSheet(g); return; }
-    if (act === "pa" || act === "pb") { if (!busy) pickSheet(g, day, act); return; }
-    if (act === "apply") { if (!b.disabled) applySwap(g, day); return; }
-    if (act === "rapply") { if (!b.disabled) applyReplace(g, day); return; }
-    if (act === "again") { problem = null; SW.set({}); SW.say("Showing the latest"); return; }
-    if (act === "req") { reqSheet(g, b.dataset.id, b.dataset.v); return; }
-    if (act === "publish") { if (!b.disabled) publish(g, day); return; }
+    const t = e.target.closest && e.target.closest("#sheet [data-cal]"); if (!t || t.disabled) return;
+    const v = t.dataset.cal, o = calState(); if (!o) return;
+    if (v === "prev" || v === "next") { const [y, m] = o.month.split("-").map(Number), d = new Date(y, m - 1 + (v === "next" ? 1 : -1), 1); o.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); calRedraw(); const f = document.querySelector("#sheet [data-cal='" + v + "']:not([disabled])") || document.querySelector("#sheet .sc-cnav:not([disabled])"); if (f) f.focus(); return; }
+    if (!isDay(v)) return;
+    if (o.single) { o.day = v; o.picking = false; calRedraw(); SW.say(dShort(v) + " picked"); return; }
+    if (!o.from || (o.to && o.to !== o.from) || v < o.from) { o.from = v; o.to = v; } else o.to = v;
+    calRedraw(); SW.say(rangeWords(o.from, o.to) + ", " + SW.plural(offDays(o), "day"));
+    const f = document.querySelector("#sheet [data-cal='" + v + "']"); if (f) f.focus({ preventScroll: true });
+  });
+  /* the calendar answers whichever window is open: Add time off (a range), or a closed day (one day) */
+  const calState = () => (document.querySelector("#sheet .sc-closedsh") ? closedForm : document.querySelector("#sheet .sc-cal") ? off : null);
+  const calRedraw = () => (document.querySelector("#sheet .sc-closedsh") ? closedUi() : offUi());
+  function saveOff(el, S) {
+    const w = ws(), o = off; if (!o || !offOk(w) || el.disabled) return;
+    const p = SW.timeOffProblems(w, { driverId: o.id, from: o.from, to: o.to }); if (Object.keys(p).length) { const a = S(".sha"); if (a) a.innerHTML = offActs(w, p.from || p.to); return; }
+    const e = offEffect(w, o.id, o.from, o.to), id = o.id, from = o.from, to = o.to || o.from;
+    busyBtn(el, true);
+    save("off|" + o.rid + "|" + from + "|" + to, () => [SW.timeOffAddWrite(ws(), id, { id: o.rid, from, to, why: o.why, asked: o.asked || undefined })]).then(job => {
+      if (off === o) off = null;
+      const g = groupOfDriver(ws(), id), h = homeOf(ws(), id);
+      const need = h && g ? openDaysOf(ws(), g, h.key, e.route) : [];
+      if (need.length) { decideSheet(h.gid, h.key, need, { saved: { id, from, to }, job }); return; }
+      S.close(); toastUndo("Time off saved: " + firstOf(id) + ", " + rangeWords(from, to), job, "time off");
+    }, err => { if (err && err.code === "busy") { busyBtn(el, false); return; } failBtn(el, err); const a = S(".sha"); if (a) a.insertAdjacentHTML("beforeend", `<p class="sherr" role="alert">${esc(whyOf(err))}</p>`); });
+  }
+  /* the days of a route still open and not started (another phone may have filled one meanwhile) */
+  function openDaysOf(w, g, key, days) { return days.filter(d => { if (!SW.runsOn(w, g, d) || lockOf(w, g, d)) return false; const r = routeAt(w, g.id, d, key); return !!r && !r.driverId && !r.closed && !r.noRun; }); }
+
+  /* ---------- picture 24: what to do about the days (after time off is saved, or from a route that needs a driver) ---------- */
+  function decideSheet(gid, key, days, o) {
+    o = o || {};
+    const w = ws(), name = routeName(w, gid, key), g = SW.groupById(w, gid);
+    const free = candidates(w, g, key, days).some(x => x.ok || x.some);
+    /* (picture 24 as drawn: who and the days; a mistake comes off with Remove in the Time off list, which has its own Undo) */
+    const saved = o.saved ? `<div class="sc-fact green">${I("check")}<div class="sc-ft"><p class="sc-f1">Time off saved</p><p class="sc-f2">${esc(firstOf(o.saved.id) + " · " + rangeWords(o.saved.from, o.saved.to))}</p></div></div>` : "";
+    const head = `<h3 class="sc-h3">${esc(cap(dayList(days)) + (days.length > 1 ? " have no driver" : " has no driver"))}</h3>`;
+    const opts = [{ act: "find", icon: "people", t1: "Find a driver", t2: free ? "Text a backup or a driver who’s free" : "Nobody else is free " + (days.length > 1 ? "those days" : "that day"), main: free, first: free, disabled: !free },
+      { act: "wont", icon: "chat", t1: "Won’t run · text the contractor", t2: "Tell the contractor before the " + (days.length > 1 ? "days" : "day"), main: !free, first: !free },
+      { act: "later", icon: "clock", t1: "Decide later", t2: "It stays in Coming up on Morning until you decide." }];
+    open({ title: name + " needs a driver", body: saved + head + opts.map(opt).join(""), actions: cancelOnly(),
+      onAct: act => {
+        if (act === "find") { SW.sheet.close(true); findSheet(gid, key, days); return; }
+        if (act === "wont") { SW.sheet.close(true); wontSheet(gid, key, days); return; }
+        if (act === "later") { SW.sheet.close(); SW.toast(name + " stays in Coming up until you decide"); return; }
+      } });
+  }
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  /* ---------- picture 25: Find a driver (one person for all the days, or day by day) ---------- */
+  /* (the owner, Dec 20: a cover must already be approved by the contractor, so only your drivers are offered, backups first) */
+  function candidates(w, g, key, days) {
+    if (!g) return [];
+    const reg = regularOf(w, g.id, key), offers = SW.offersList(w).filter(o => o.state === "new" || o.state === "sent");
+    return SW.groupInfo(w, g).crew.filter(c => c.id !== reg).map((c, ci) => {
+      const per = days.map(d => {
+        const role = roleOf(w, d, c.id), cell = SW.schedCell(w, d, c.id);
+        if (role && role.works) return { d, free: false, why: role.routeOf === c.id ? "own" : "covers", of: role.routeOf || "" };
+        if (role && role.why === "timeOff") return { d, free: false, why: "timeOff" };
+        if (offers.some(o => o.driverId === c.id && o.day === d)) return { d, free: false, why: "asked" };
+        if (cell.kind === "notWorking") return { d, free: false, why: "notWorking" };
+        return { d, free: true, backup: !!(role && role.why === "backup"), dayOff: !SW.worksDay(c, d, w) };
+      });
+      const free = per.filter(x => x.free).map(x => x.d), sb = per.filter(x => x.free && x.backup).length;
+      const h = homeOf(w, c.id), near = !!h && h.sid === key.split("#")[0];
+      return { id: c.id, per, free, ok: free.length === days.length, some: free.length > 0, backup: sb > 0, allBackup: sb === days.length, near, ci };
+    }).sort((a, b) => (b.ok ? 1 : 0) - (a.ok ? 1 : 0) || (b.backup ? 1 : 0) - (a.backup ? 1 : 0) || (b.near ? 1 : 0) - (a.near ? 1 : 0) || b.free.length - a.free.length || a.ci - b.ci);
+  }
+  function candLine(x, days) {
+    if (x.ok) return (x.allBackup ? "Backup · " : x.per.every(p => p.dayOff) ? "Day off · " : "") + "free " + dayList(days);
+    const busy = x.per.filter(p => !p.free);
+    if (busy.every(p => p.why === "own")) return "Drives their own route " + (days.length > 1 ? "those days" : "that day");
+    const why = p => (p.why === "covers" ? "covers " + (p.of ? firstOf(p.of) : "a route") : p.why === "timeOff" ? "time off" : p.why === "asked" ? "asked about another route" : p.why === "notWorking" ? "texted NOT WORKING" : "drives their own route");
+    const groups = {}; busy.forEach(p => { const k = why(p); (groups[k] = groups[k] || []).push(p.d); });
+    return (x.backup ? "Backup · " : "") + "not free " + Object.keys(groups).map(k => dayList(groups[k]) + ": " + k).join(" · ");
+  }
+  let find = null;
+  function findSheet(gid, key, days0) {
+    const w = ws(), g = SW.groupById(w, gid); if (!g) return;
+    const days = openDaysOf(w, g, key, days0);
+    if (!days.length) { SW.toast("That route has a driver now. It may have changed on another phone."); return; }
+    if (!find || find.gid !== gid || find.key !== key || find.days.join() !== days.join()) find = { gid, key, days, mode: "all", who: "", per: {}, mark: SW.newId("m"), bundle: SW.newId("b") };
+    const people = candidates(w, g, key, days);
+    if (!find.who) { const first = people.find(x => x.ok); find.who = first ? first.id : ""; }
+    days.forEach(d => { if (!find.per[d]) { const x = people.find(p => p.per.some(q => q.d === d && q.free)); if (x) find.per[d] = x.id; } });
+    const S = open({ title: "Find a driver", body: findBody(), actions: findActs(""), onAct: (act, el) => {
+      if (act === "mode:all" || act === "mode:day") { find.mode = act.slice(5); redraw(); return; }
+      if (act.indexOf("who:") === 0) { find.who = act.slice(4); redraw(); return; }
+      if (act.indexOf("per:") === 0) { const [, d, id] = act.split(":"); find.per[d] = id; redraw(); return; }
+      if (act === "send") { sendFind(el, S, false); return; }
+      if (act === "direct") { sendFind(el, S, true); return; }
+    } });
+    function redraw() { const b = S(".shb"), a = S(".sha"); if (b) { const y = (S(".sh") || {}).scrollTop; b.innerHTML = findBody(); const sh = S(".sh"); if (sh) sh.scrollTop = y; } if (a) a.innerHTML = findActs(""); }
+  }
+  /* who gets what: [{ day, id }] */
+  function picksOf(f, people) {
+    if (f.mode === "all") { const x = people.find(p => p.id === f.who && p.ok); return x ? f.days.map(day => ({ day, id: x.id })) : []; }
+    return f.days.filter(d => f.per[d] && people.some(p => p.id === f.per[d] && p.per.some(q => q.d === d && q.free))).map(day => ({ day, id: f.per[day] }));
+  }
+  const byPerson = picks => { const m = {}; picks.forEach(p => (m[p.id] = m[p.id] || []).push(p.day)); return m; };
+  /* the offer's words, exactly as the driver gets them (the owner's own words for days-ahead offers, More › Texts) */
+  function offerText(w, g, key, id, days) {
+    const sid = key.split("#")[0], start = startOf(w, sid), s = storeById(sid);
+    return SW.textWords(w, "offerLater", id, { "{Route}": straight(routeName(w, g.id, key)), "{Store}": s ? T(s.city) || storeSms(sid) : "the store", "{Days}": smsDays(days),
+      "{Start Time}": start ? SW.clock(start) : "on time", "{Take What}": days.length > 1 ? "all " + days.length + " days" : "it" });
+  }
+  /* why no text can go to someone now ("" when it can): texting off, not signed up, opted out, no number, their 10 used, or a dispatcher */
+  const sendBlock = (w, id, day) => ((ws().mode === "member") ? "Texting drivers from Dispatch is the owner’s for now." : SW.textBlock(w, id, day));
+  function findBody() {
+    const w = ws(), f = find, g = SW.groupById(w, f.gid), people = candidates(w, g, f.key, f.days), sid = f.key.split("#")[0], start = startOf(w, sid), name = routeName(w, f.gid, f.key);
+    const top = fact("blue", "people", name + " · " + dayWords(f.days, f.days.length <= 7 ? weekDaysAround(f.days) : null), storeTitle(sid) + " · " + (start ? "starts " + SW.clock(start) : "no start time set"));
+    const radio = (on, act, t1, t2, dis) => `<button class="sc-rad${on ? " on" : ""}${dis ? " dis" : ""}" type="button" role="radio" aria-checked="${on}" data-sheet-act="${esc(act)}"${dis ? ' aria-disabled="true" disabled' : ""}><span class="sc-rb" aria-hidden="true"></span><span class="sc-rt"><span class="sc-r1">${esc(t1)}</span><span class="sc-r2">${esc(t2)}</span></span></button>`;
+    const many = f.days.length > 1, picks = picksOf(f, people);
+    let list = "";
+    /* (picture 25) who can drive it, then the backups who can't (greyed, with why), then one more who can't; the rest are counted */
+    const okL = people.filter(x => x.ok), notB = people.filter(x => !x.ok && x.backup), notO = people.filter(x => !x.ok && !x.backup);
+    const shown = okL.concat(notB, notO.slice(0, Math.max(1, 3 - okL.length - notB.length))), hidden = people.length - shown.length;
+    if (f.mode === "all") {
+      list = `<div class="card sc-group" role="radiogroup" aria-labelledby="scAllH"><h3 class="sc-gh" id="scAllH">${esc(many ? "One driver for all " + f.days.length + " days" : "Who drives it")}</h3>${shown.map(x => radio(f.who === x.id && x.ok, "who:" + x.id, nameOf(x.id), candLine(x, f.days), !x.ok)).join("") || `<p class="sc-none">Nobody else is free ${many ? "those days" : "that day"}.</p>`}${hidden > 0 ? `<p class="sc-more">${esc(SW.plural(hidden, "more driver") + " aren’t free " + (many ? "those days" : "that day"))}</p>` : ""}</div>`;
+      if (many) list += `<div class="card sc-group">${radio(false, "mode:day", "Day by day instead", "Pick a different driver for each day")}</div>`;
+    } else {
+      list = `<div class="card sc-group">${radio(false, "mode:all", "One driver for all " + f.days.length + " days", "The same driver every day")}</div>` + f.days.map(d => {
+        const free = people.filter(x => x.per.some(q => q.d === d && q.free));
+        return `<div class="card sc-group" role="radiogroup" aria-label="${esc("Who drives " + dShort(d))}"><h3 class="sc-gh">${esc(dShort(d))}</h3>${free.map(x => radio(f.per[d] === x.id, "per:" + d + ":" + x.id, nameOf(x.id), x.per.find(q => q.d === d).backup ? "Backup" : "Free")).join("") || `<p class="sc-none">Nobody else is free that day.</p>`}</div>`;
+      }).join("");
+    }
+    const by = byPerson(picks), ids = Object.keys(by);
+    const blocked = ids.map(id => sendBlock(w, id, by[id][0])).find(Boolean) || "";
+    const prev = ids.map(id => `<div class="sc-prev"><p class="sc-pv1">${esc(firstOf(id) + (blocked ? " would get" : " gets"))}</p><p class="sc-pv2">${esc(offerText(w, g, f.key, id, by[id]))}</p></div>`).join("");
+    const note = blocked ? fact("amber", "alert", "No text can go now", blocked + " Put " + and(ids.map(firstOf)) + " on it here, then tell them yourself.") : "";
+    return top + list + note + prev;
+  }
+  function weekDaysAround(days) { const m = monOf(days[0]); return [0, 1, 2, 3, 4, 5, 6].map(i => SW.addDays(m, i)); }
+  function findActs(m) {
+    const w = ws(), f = find, g = SW.groupById(w, f.gid), people = candidates(w, g, f.key, f.days), picks = picksOf(f, people), by = byPerson(picks), ids = Object.keys(by);
+    const blocked = ids.map(id => sendBlock(w, id, by[id][0])).find(Boolean) || "";
+    const names = and(ids.map(firstOf)), left = f.days.filter(d => !picks.some(p => p.day === d));
+    const main = !ids.length ? `<button class="btn primary h48" type="button" disabled>Pick a driver</button>`
+      : blocked ? `<button class="btn primary h48" type="button" data-sheet-act="direct">${esc("Put " + names + " on it")}</button>`
+      : `<button class="btn primary h48" type="button" data-sheet-act="send">${esc("Text " + names)}</button>`;
+    /* (picture 25: Cancel and the one button that names who gets the text; when no text can go, it puts them on it instead) */
+    return pair(main) + (left.length && ids.length ? `<p class="sc-left">${esc(cap(dayList(left)) + (left.length > 1 ? " still need" : " still needs") + " a driver.")}</p>` : "") + (m ? `<p class="sherr" role="alert">${esc(m)}</p>` : "");
+  }
+  function sendFind(el, S, direct) {
+    const w = ws(), f = find; if (!f || el.disabled) return;
+    const g = SW.groupById(w, f.gid), days = openDaysOf(w, g, f.key, f.days), people = candidates(w, g, f.key, days), picks = picksOf(Object.assign({}, f, { days }), people);
+    if (!picks.length) { const a = S(".sha"); if (a) a.innerHTML = findActs("This changed on another phone. Close this and look again."); return; }
+    const by = byPerson(picks), ids = Object.keys(by), names = and(ids.map(firstOf)), name = routeName(w, f.gid, f.key), reg = regularOf(w, f.gid, f.key), sid = f.key.split("#")[0], start = startOf(w, sid);
+    const fail = err => { if (err && err.code === "busy") { busyBtn(el, false); return; } failBtn(el, err); const a = S(".sha"); if (a) { const p = a.querySelector(".sherr"); if (p) p.remove(); a.insertAdjacentHTML("beforeend", `<p class="sherr" role="alert">${esc(whyOf(err))}</p>`); } };
+    busyBtn(el, true);
+    if (direct) {
+      save("cover|" + f.mark + "|" + picks.map(p => p.day + "=" + p.id).join(","), () => picks.map(p => planWrite(ws(), g, p.day, putOn(p.id, f.key)))).then(job => {
+        if (find === f) find = null;
+        S.close(); toastUndo(ids.map(id => firstOf(id) + " covers " + name + " " + dayList(by[id])).join(". ") + ". Nothing was texted: tell " + names + " yourself.", job, "cover");
+      }, fail);
+      return;
+    }
+    if (!mayEdit()) { fail(Object.assign(new Error("view"), { code: "blocked", why: SW.blockedWhy("schedule") })); return; }
+    const list = [];
+    ids.forEach(id => { const ds = by[id], text = offerText(w, g, f.key, id, ds), exp = SW.msAt(ds[0], SW.mins(start) == null ? 23 * 60 + 59 : SW.mins(start), g.tz);
+      ds.forEach(day => list.push({ driverId: id, forDriverId: reg, gid: f.gid, slotKey: f.key, storeId: sid, day, start, where: "Schedule", expiresAt: exp, text, bundle: ds.length > 1 ? f.bundle + id : "", days: ds })); });
+    SW.sendOffers(w, list, f.mark).then(() => {
+      if (find === f) find = null;
+      busyBtn(el, false); if (SW.kit) SW.kit.answer(el, "Texted " + names + ", waiting");
+      setTimeout(() => S.close(), 700);
+      SW.say("Texted " + names + ". " + name + " shows Waiting until " + (ids.length > 1 ? "they answer" : firstOf(ids[0]) + " answers") + " TAKE or NO.");
+    }, fail);
+  }
+
+  /* ---------- picture 26: Won't run (pick the days, then text the contractor) ---------- */
+  let wont = null;
+  function wontSheet(gid, key, days0) {
+    const w = ws(), g = SW.groupById(w, gid); if (!g) return;
+    const today = todayOf(w), mon = monOf(days0[0] || today), rows = [], sid = key.split("#")[0];
+    const shown = [...new Set(weekDaysAround([mon]).filter(d => SW.runsOn(w, g, d)).concat(days0))].sort();
+    shown.forEach(d => {
+      const c = routeCell(w, g, d, key), lock = lockOf(w, g, d), r = routeAt(w, gid, d, key) || {};
+      if (d < today || lock === "past") rows.push({ d, ok: false, why: "Past · can’t pick" });
+      else if (c.kind === "closed") rows.push({ d, ok: false, why: "Closed · no routes that day" });
+      else if (c.kind === "wontRun") rows.push({ d, ok: false, why: "Won’t run already" });
+      else if (c.kind === "noDriver" || c.kind === "waiting") rows.push(lock === "running" ? { d, ok: false, why: "Today · on the Morning page" } : { d, ok: true, why: c.kind === "waiting" ? "Waiting for an answer" : "No driver" });
+      else rows.push({ d, ok: false, why: (r.driverId ? firstOf(r.driverId) : "Someone") + " drives it" });
+    });
+    wont = { gid, key, on: days0.filter(d => rows.some(x => x.d === d && x.ok)), saved: null, mark: SW.newId("m") };
+    wont.rows = rows;
+    const S = open({ title: "Won’t run", body: wontBody(), actions: wontActs(""), onAct: (act, el) => { if (act === "copy") wontGo(el, S, "copy"); } });
+    wontUi = () => { const b = S(".shb"), a = S(".sha"); if (b) { const y = (S(".sh") || {}).scrollTop; b.innerHTML = wontBody(); const sh = S(".sh"); if (sh) sh.scrollTop = y; } if (a) a.innerHTML = wontActs(""); };
+    wontSave = (el, how) => wontGo(el, S, how);
+  }
+  let wontUi = () => {}, wontSave = () => {};
+  const wontText = (w, gid, key, days) => straight(routeName(w, gid, key)) + " at " + storeSms(key.split("#")[0]) + " won't run " + smsDays(days) + ".";
+  function wontBody() {
+    const w = ws(), f = wont, name = routeName(w, f.gid, f.key), sid = f.key.split("#")[0];
+    const top = fact("red", "warn", "Pick the days " + name + " won’t run", "Then you text the contractor.");
+    const rows = f.rows.map(x => `<label class="sc-ck${x.ok ? "" : " dis"}${f.on.indexOf(x.d) >= 0 ? " on" : ""}"><input class="ckin" type="checkbox" data-sw="${x.d}"${f.on.indexOf(x.d) >= 0 ? " checked" : ""}${x.ok ? "" : " disabled"}><span class="sc-cb" aria-hidden="true">${I("check")}</span><span class="sc-ckt"><span class="sc-k1">${esc(dShort(x.d))}</span><span class="sc-k2">${esc(x.why)}</span></span></label>`).join("");
+    const c = SW.storeContact(w, sid), to = c ? (c.name || SW.phoneText(c.phone) || c.email) + " · the contractor" : "";
+    return top + `<div class="card sc-group" role="group" aria-labelledby="scWrH"><h3 class="sc-gh" id="scWrH">${esc(name + " · " + storeTitle(sid))}</h3>${rows}</div>`
+      + `<div class="sc-prev"><p class="sc-pv1">${esc(to ? "To " + to + ", from your phone" : "The contractor gets, from your phone")}</p><p class="sc-pv2">${esc(f.on.length ? wontText(w, f.gid, f.key, f.on) : "Pick the days first.")}</p></div>`;
+  }
+  function wontActs(m) {
+    const w = ws(), f = wont, sid = f.key.split("#")[0], c = SW.storeContact(w, sid), text = f.on.length ? wontText(w, f.gid, f.key, f.on) : "";
+    const main = !f.on.length ? `<button class="btn primary h48" type="button" disabled>Text the contractor</button>`
+      : onPhone() ? `<a class="btn primary h48" href="${esc(SW.smsHref(c && c.phone, text))}" data-scw="go">Text the contractor</a>`
+      : `<button class="btn primary h48" type="button" data-sheet-act="copy">Copy the text</button>`;
+    return pair(main) + (m ? `<p class="sherr" role="alert">${esc(m)}</p>` : "");
+  }
+  /* Text the contractor: the days are saved as Won't run, then Messages opens (or the words are copied on a computer), then "Did you send
+     it?" (the app can't see a text go from the owner's own phone) */
+  function wontGo(el, S, how) {
+    const w = ws(), f = wont; if (!f || !f.on.length) return;
+    const g = SW.groupById(w, f.gid), days = f.on.slice().sort(), text = wontText(w, f.gid, f.key, days), reg = regularOf(w, f.gid, f.key);
+    const first = routeAt(w, f.gid, days[0], f.key) || {}, plan = SW.planFor(w, g, days[0]).all.find(s => s.key === f.key) || {};
+    const why = plan.awayWas ? "away" : plan.dayoffWas ? "dayoff" : "nobody";
+    const after = b => { if (wont === f) wont = null; S.close(true); sentSheet({ gid: f.gid, b, kind: "off", key: f.key, sid: f.key.split("#")[0], days, text }); };
+    if (how === "copy") Promise.resolve().then(() => SW.copyText(text)).then(() => SW.toast("Copied. Paste it in a text to the contractor."), err => SW.fail("copy the text", err, "Couldn’t copy. Select the words and copy them."));
+    if (f.saved) { after(f.saved); return; }
+    save("wont|" + f.mark + "|" + days.join(","), () => SW.wontRunWrites(ws(), f.gid, f.key, days.filter(d => openDaysOf(ws(), g, f.key, [d]).length || (routeAt(ws(), f.gid, d, f.key) || {}).state === "waiting"), why, first.regularId || reg)).then(job => {
+      const e = ((job.writes[0] || {}).data || {}).noRun || [], mine = e.find(x => SW.noRunKey(x) === f.key && !x.told && !x.back);
+      f.saved = mine ? mine.b : ""; after(f.saved);
+    }, err => { if (err && err.code === "busy") return; SW.toast("Won’t run wasn’t saved: " + whyOf(err)); const a = S(".sha"); if (a) a.innerHTML = wontActs(whyOf(err)); });
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("#sheet [data-scw='go']"); if (!a || !wont) return;
+    wontSave(a, "text");   /* (the link itself opens Messages) */
   });
   document.addEventListener("change", e => {
-    const t = e.target;
-    if (t.dataset && t.dataset.s === "rep") { const r = SW.route(); if (r[0] !== "schedule" || r[1] !== "replace") return; const n = query(); n.set("with", t.value); problem = null; SW.go("schedule/replace/" + r[2] + "?" + n.toString(), "replace"); return; }
-    if (!t.dataset || !t.dataset.sa || !addForm) return;
-    const k = t.dataset.sa, box = t.closest(".ctl"), sv = box && box.querySelector(".sv");
-    if (k === "p") { addForm.id = t.value; if (sv) { sv.textContent = t.value ? nameOf(t.value) : "Choose a person"; } return; }
-    if (k === "f" || k === "t") {
-      const v = isDay(t.value) ? t.value : "";
-      if (k === "f") { addForm.from = v; if (addForm.to && v && addForm.to < v) addForm.to = ""; const to = document.getElementById("aw_t"); if (to) { to.min = v || to.min; if (!addForm.to) { to.value = ""; const s2 = to.closest(".ctl").querySelector(".sv"); s2.textContent = "Same day"; s2.classList.add("ph"); } } }
-      else addForm.to = v;
-      if (sv) { sv.textContent = v ? dShort(v) : k === "f" ? "Pick a day" : "Same day"; sv.classList.toggle("ph", !v); }
+    const t = e.target; if (!t || !t.dataset || !t.dataset.sw || !wont) return;
+    const d = t.dataset.sw; wont.on = wont.on.filter(x => x !== d).concat(t.checked ? [d] : []).sort(); wont.saved = null; wontUi();
+  });
+
+  /* ---------- Tell the contractor (picture 06), then Did you send it? (picture 07) ---------- */
+  function tellText(w, t) { const name = straight(SW.routeName(w, t.was && t.was[0] || regularOf(w, t.gid || (t.g && t.g.id), t.key), t.sid));
+    return t.kind === "back" ? name + " at " + storeSms(t.sid) + " will run after all on " + smsDays(t.days) + "." : name + " at " + storeSms(t.sid) + " won't run " + smsDays(t.days) + "."; }
+  function tellSheet(gid, b, kind) {
+    const w = ws(), g = SW.groupById(w, gid); if (!g) return;
+    const t = SW.tellItems(w, g).find(x => x.b === b && x.kind === kind); if (!t) { SW.toast("Nothing to tell: it was done already, maybe on another phone."); return; }
+    t.gid = gid;
+    const name = SW.routeName(w, t.was[0] || regularOf(w, gid, t.key), t.sid), text = tellText(w, t), c = SW.storeContact(w, t.sid), list = SW.storeContacts(w, t.sid);
+    const top = kind === "back" ? fact("amber", "warn", name + " will run after all", dayWords(t.days, weekDaysAround(t.days)) + " · " + storeTitle(t.sid)) : fact("red", "warn", name + " won’t run " + dayWords(t.days, weekDaysAround(t.days)), storeTitle(t.sid) + " · nobody can drive it");
+    const to = `<p class="sc-lab">To</p><div class="sc-to">${I("people")}<span>${esc(c ? [c.name || SW.phoneText(c.phone) || c.email, "the contractor"].join(" · ") : "Pick who in Messages")}</span>${list.length > 1 && mayEdit() ? `<button class="sc-change" type="button" data-sheet-act="who">Change</button>` : ""}</div>`;
+    const body = top + to + `<div class="sc-prev"><p class="sc-pv1">The text</p><p class="sc-pv2">${esc(text)}</p></div>` + `<div class="sc-howcard">${I("exitbox")}<div><p class="sc-f1">${esc(onPhone() ? "This opens Messages on your phone." : "Copy it, then send it from your phone.")}</p><p class="sc-f2">${esc(onPhone() ? "You send it from there. Then come back here." : "Then come back here and say you did.")}</p></div></div>`;
+    const first = c ? SW.first(c.name) || "the contractor" : "";
+    const main = onPhone() ? `<a class="btn primary h48" href="${esc(SW.smsHref(c && c.phone, text))}" data-sct="go">${I("exitbox")}<span>${esc("Open Messages" + (first ? " · " + first : ""))}</span></a>` : `<button class="btn primary h48" type="button" data-sheet-act="copy">${I("copy")}<span>Copy the text</span></button>`;
+    const item = { gid, b, kind, key: t.key, sid: t.sid, days: t.days, text };
+    open({ title: "Tell the contractor", body, actions: pair(main), onAct: act => {
+      if (act === "copy") { Promise.resolve().then(() => SW.copyText(text)).then(() => { SW.toast("Copied. Paste it in a text to the contractor."); SW.sheet.close(true); sentSheet(item); }, err => SW.fail("copy the text", err, "Couldn’t copy. Select the words and copy them.")); return; }
+      if (act === "who") { SW.sheet.close(true); contactSheet(t.sid, () => tellSheet(gid, b, kind)); }
+    } });
+    tellGo = () => { SW.sheet.close(true); setTimeout(() => sentSheet(item), 60); };
+  }
+  let tellGo = () => {};
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("#sheet [data-sct='go']"); if (a) tellGo(); });
+  /* the store's contacts in the tracker: pick the one who gets these (kept on the store, More › Stores shows it too) */
+  function contactSheet(sid, back) {
+    const w = ws(), list = SW.storeContacts(w, sid), cur = SW.storeContact(w, sid);
+    open({ title: "Who gets it", body: `<div class="card radios" role="radiogroup" aria-label="The contractor’s contact">${list.map(c => `<button class="rrow" type="button" role="radio" aria-checked="${!!cur && cur.id === c.id}" data-sheet-act="c:${esc(c.id)}"><span>${esc(c.name || SW.phoneText(c.phone) || c.email)}<span class="rsub">${esc([c.role, SW.phoneText(c.phone)].filter(Boolean).join(" · "))}</span></span>${cur && cur.id === c.id ? I("check") : ""}</button>`).join("")}</div>`,
+      actions: cancelOnly(), onAct: (act, el) => {
+        if (act.indexOf("c:") !== 0) return; const c = list.find(x => x.id === act.slice(2)); if (!c) return;
+        busyBtn(el, true);
+        save("contact|" + sid + "|" + c.id, () => [SW.storeContactWrite(ws(), sid, c)]).then(() => { SW.sheet.close(true); back(); }, err => { busyBtn(el, false); SW.toast(whyOf(err)); });
+      } });
+  }
+  function sentSheet(item) {
+    const w = ws(), g = SW.groupById(w, item.gid); if (!g) return;
+    const c = SW.storeContact(w, item.sid), name = SW.routeName(w, regularOf(w, item.gid, item.key), item.sid);
+    const body = `<div class="sc-prev"><p class="sc-pv1">${esc(c ? "To " + (c.name || SW.phoneText(c.phone)) + " · the contractor" : "To the contractor")}</p><p class="sc-pv2">${esc(item.text)}</p></div>`
+      + `<div class="sc-howcard plain"><p class="sc-f2"><b>${esc(name + (item.kind === "back" ? " stays amber" : " stays red") + " until you answer.")}</b> ${esc("Not yet keeps it at the top of the Schedule.")}</p></div>`;
+    const S = open({ title: "Did you send it?", body, actions: `<button class="btn second h48" type="button" data-sheet-act="notyet">Not yet</button><button class="btn primary h48" type="button" data-sheet-act="yes" data-first>Yes, I told them</button>`,
+      onAct: (act, el) => {
+        if (act === "notyet") { SW.sheet.close(); SW.toast(name + " stays at the top until you tell the contractor"); return; }
+        if (act !== "yes" || el.disabled) return;
+        if (!item.b) { SW.sheet.close(); return; }
+        busyBtn(el, true);
+        save("told|" + item.gid + "|" + item.b + "|" + item.kind, () => SW.wontRunToldWrites(ws(), item.gid, item.b, onPhone() ? "text" : "copy", item.kind === "back")).then(job => {
+          S.close(); toastUndo(item.kind === "back" ? "Saved: the contractor knows " + name + " will run" : "Saved: the contractor knows " + name + " won’t run", job, "told");
+        }, err => { if (err && err.code === "busy") { busyBtn(el, false); return; } failBtn(el, err); });
+      } });
+  }
+
+  /* ---------- picture 27: Add a closed day (the date, then the stores) ---------- */
+  let closedForm = null;
+  function closedSheet() {
+    const w = ws(), today = todayOf(w), all = [].concat(...SW.groupsOf(w).map(g => SW.groupInfo(w, g).stores)).sort((a, b) => String(T(a.s.num)).localeCompare(String(T(b.s.num)), undefined, { numeric: true }));
+    closedForm = { single: true, day: "", month: today.slice(0, 7), sids: all.map(x => x.id), all: all.map(x => x.id), picking: true, mark: SW.newId("m") };
+    const S = open({ title: "Add a closed day", cls: "sc-closedsh", body: closedBody(), actions: closedActs(""), onAct: (act, el) => {
+      if (act === "date") { closedForm.picking = !closedForm.picking; closedUi(); return; }
+      if (act === "save") saveClosed(el, S);
+    } });
+    closedUi = () => { const b = S(".shb"), a = S(".sha"); if (b) { const y = (S(".sh") || {}).scrollTop; b.innerHTML = closedBody(); const sh = S(".sh"); if (sh) sh.scrollTop = y; } if (a) a.innerHTML = closedActs(""); };
+  }
+  let closedUi = () => {};
+  function closedBody() {
+    const w = ws(), f = closedForm, today = todayOf(w);
+    const box = `<p class="sc-lab" id="scDateL">Date</p><button class="sc-datebox" type="button" data-sheet-act="date" aria-labelledby="scDateL" aria-expanded="${f.picking}">${I("calendar")}<span class="${f.day ? "" : "ph"}">${esc(f.day ? dShort(f.day) : "Pick a day")}</span></button>`;
+    const cal = f.picking ? `<div class="card sc-cal">${calHtml({ month: f.month, from: f.day, to: f.day, min: today, today, closed: d => f.sids.length > 0 && f.sids.every(s => SW.closedOn(w, d, s)) })}</div>` : "";
+    const allOn = f.sids.length === f.all.length;
+    const row = (sid, label, on) => `<label class="sc-ck${on ? " on" : ""}"><input class="ckin" type="checkbox" data-scl="${esc(sid)}"${on ? " checked" : ""}><span class="sc-cb" aria-hidden="true">${I("check")}</span><span class="sc-ckt"><span class="sc-k1">${esc(label)}</span></span></label>`;
+    const stores = `<div class="card sc-group" role="group" aria-labelledby="scStH"><h3 class="sc-gh" id="scStH">Stores</h3>${f.all.length > 1 ? row("*", "All stores", allOn) : ""}${f.all.map(sid => row(sid, storeTitle(sid), f.sids.indexOf(sid) >= 0)).join("")}</div>`;
+    const p = SW.closedDayProblems(w, f.day, f.sids), already = f.day && f.sids.length && f.sids.every(s => SW.closedOn(w, f.day, s));
+    const eff = !f.day || !f.sids.length ? "" : already ? fact("grey", "store", "Already closed that day", "Pick another day.") : p.day || p.stores ? fact("red", "warn", p.day || p.stores, "")
+      : fact("amber", "calendar", "No texts and no routes that day", (allOn && f.all.length > 1 ? "At all " + f.all.length + " stores" : "At " + (f.sids.length <= 2 ? and(f.sids.map(storeTitle)) : f.sids.length + " stores")) + ", " + dShort(f.day) + ".");
+    return box + cal + stores + eff;
+  }
+  const closedOk = w => { const f = closedForm; if (!f || !f.day || !f.sids.length) return false; const p = SW.closedDayProblems(w, f.day, f.sids); return !p.day && !p.stores && !f.sids.every(s => SW.closedOn(w, f.day, s)); };
+  const closedActs = m => pair(`<button class="btn primary h48" type="button" data-sheet-act="save"${closedOk(ws()) ? "" : " disabled"}>Save closed day</button>`) + (m ? `<p class="sherr" role="alert">${esc(m)}</p>` : "");
+  document.addEventListener("change", e => {
+    const t = e.target; if (!t || !t.dataset || t.dataset.scl == null || !closedForm) return;
+    const f = closedForm, s = t.dataset.scl;
+    if (s === "*") f.sids = t.checked ? f.all.slice() : [];
+    else f.sids = f.sids.filter(x => x !== s).concat(t.checked ? [s] : []);
+    closedUi();
+  });
+  function saveClosed(el, S) {
+    const w = ws(), f = closedForm; if (!closedOk(w) || el.disabled) return;
+    const day = f.day, sids = f.sids.slice();
+    busyBtn(el, true);
+    save("closed|" + f.mark + "|" + day + "|" + sids.join(","), () => SW.closedDayWrites(ws(), day, sids)).then(job => {
+      if (closedForm === f) closedForm = null; S.close();
+      toastUndo("Closed day saved: " + dShort(day) + (sids.length === f.all.length && f.all.length > 1 ? ", all stores" : ", " + (sids.length <= 2 ? and(sids.map(storeTitle)) : sids.length + " stores")), job, "closed day");
+    }, err => { if (err && err.code === "busy") { busyBtn(el, false); return; } failBtn(el, err); const a = S(".sha"); if (a) a.insertAdjacentHTML("beforeend", `<p class="sherr" role="alert">${esc(whyOf(err))}</p>`); });
+  }
+
+  /* ---------- picture 28: time off removed (with Undo); a route the contractor was told won't run comes back to tell them ---------- */
+  function removeTimeOff(id, rid, el, S) {
+    const w = ws(), a = SW.timeOffOf(w, id).find(x => x.id === rid); if (!a) { SW.toast("That time off isn’t here any more. It may have changed on another phone."); return; }
+    if (el && el.disabled) return;
+    const h = homeOf(w, id), g = groupOfDriver(w, id), today = todayOf(w);
+    busyBtn(el, true);
+    save("rmoff|" + id + "|" + rid, () => {
+      const w2 = ws(), writes = [SW.timeOffRemoveWrite(w2, id, rid)];
+      if (h && g) {
+        /* the days their route won't run because of it run again (one the contractor was told about stays, to tell them it will run) */
+        const days = span(a.from > today ? a.from : today, a.to || a.from).filter(d => SW.runsOn(w2, g, d) && !lockOf(w2, g, d) && SW.noRunList(SW.dayDoc(w2, g.id, d)).some(x => SW.noRunKey(x) === h.key && !x.back));
+        if (days.length) SW.wontRunUndoWrites(w2, g.id, h.key, days).forEach(x => writes.push(x));
+      }
+      return writes;
+    }).then(job => {
+      if (S) S.close();
+      const told = SW.tellItems(ws(), g || {}).some(t => t.kind === "back" && h && t.key === h.key);
+      toastUndo(firstOf(id) + "’s time off removed", job, "remove time off", told ? "Text the contractor it will run." : "");
+    }, err => { if (err && err.code === "busy") { busyBtn(el, false); return; } if (el) failBtn(el, err); SW.toast(whyOf(err)); });
+  }
+
+  /* ---------- the week and the store (This week · Dec 21 – 26 · All stores ⌄) ---------- */
+  function pickSheet() {
+    const w = ws(), today = todayOf(w), mon0 = monOf(today), cur = weekPick(w), sid = storePick(w);
+    const weeks = [0, 1, 2, 3].map(i => SW.addDays(mon0, 7 * i));
+    const wkLabel = m => (m === mon0 ? "This week" : m === SW.addDays(mon0, 7) ? "Next week" : "Week") + " · " + weekText(m, SW.addDays(m, 5));
+    const stores = [].concat(...SW.groupsOf(w).map(g => SW.groupInfo(w, g).stores)).sort((a, b) => String(T(a.s.num)).localeCompare(String(T(b.s.num)), undefined, { numeric: true }));
+    const rr = (on, act, t) => `<button class="rrow" type="button" role="radio" aria-checked="${on}" data-sheet-act="${esc(act)}">${esc(t)}${on ? I("check") : ""}</button>`;
+    open({ title: "Show", body: `<h3 class="sc-gh sc-pickh" id="scWkH">Week</h3><div class="card radios" role="radiogroup" aria-labelledby="scWkH">${weeks.map(m => rr(m === cur, "w:" + m, wkLabel(m))).join("")}</div>
+<h3 class="sc-gh sc-pickh" id="scStH2">Stores</h3><div class="card radios" role="radiogroup" aria-labelledby="scStH2">${rr(!sid, "s:", "All stores")}${stores.map(x => rr(sid === x.id, "s:" + x.id, SW.storeTitle(x.s))).join("")}</div>`,
+      actions: cancelOnly("Close"), onAct: act => {
+        const q = query(); let day = q.get("day") || "", s = q.get("store") || "";
+        if (act.indexOf("w:") === 0) day = act.slice(2); else if (act.indexOf("s:") === 0) s = act.slice(2); else return;
+        SW.sheet.close(true);
+        SW.go("schedule" + (day || s ? "?" + [day ? "day=" + day : "", s ? "store=" + enc(s) : ""].filter(Boolean).join("&") : ""), "replace");
+        SW.say("Showing " + (act.indexOf("w:") === 0 ? wkLabel(day) : s ? storeTitle(s) : "all stores"));
+      } });
+  }
+
+  /* ---------- taps on the page ---------- */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-sc]"); if (!b) return;
+    const app = document.getElementById("app"); if (!app || !app.contains(b)) return;
+    const w = ws(); if (!w.dready || !w.dayready) return;
+    const act = b.dataset.sc;
+    if (act === "pick") { pickSheet(); return; }
+    if (act === "cell") { daySheet(b.dataset.id, b.dataset.d); return; }
+    if (act === "rcell") { routeSheet(b.dataset.g, b.dataset.k, b.dataset.d); return; }
+    if (act === "addoff") { if (mayEdit()) offSheet("", {}); return; }
+    if (act === "addclosed") { if (mayEdit()) closedSheet(); return; }
+    if (act === "offrm") { removeTimeOff(b.dataset.id, b.dataset.r, b, null); return; }
+    if (act === "closedrm") { reopenDay(b.dataset.d, String(b.dataset.s || "").split(",").filter(Boolean), b, null); return; }
+    if (act === "tell") { tellSheet(b.dataset.g, b.dataset.b, b.dataset.k === "back" ? "back" : "off"); return; }
+    if (act === "bar") {
+      if (b.dataset.g && b.dataset.k) { const days = String(b.dataset.v || "").split(",").filter(isDay); if (b.dataset.w) routeSheet(b.dataset.g, b.dataset.k, days[0]); else routeDecideSheet(b.dataset.g, b.dataset.k, days); return; }
+      listSheet(!!b.dataset.w); return;
     }
   });
-  document.addEventListener("input", e => { const t = e.target; if (t && t.id === "aw_w" && addForm) addForm.why = t.value; });
-  /* a tap on a date box opens the phone's own date picker */
-  document.addEventListener("click", e => { const t = e.target.closest("#sheet .ctl.sel input[type=date]"); if (t && typeof t.showPicker === "function") { try { t.showPicker(); } catch (err) {} } });
+  /* several routes need something: one window with each, and its own buttons */
+  function listSheet(waiting) {
+    const w = ws(), wk = weekModel(w, weekPick(w), storePick(w)), n = needsOf(w, wk.groups, storePick(w), wk.cols), list = waiting ? n.wait : n.need;
+    open({ title: waiting ? "Waiting for answers" : "Routes that need a driver", body: list.map((x, i) => opt({ act: "r:" + i, icon: waiting ? "clock" : "warn", t1: x.name, t2: dayList(x.days) + " · " + storeTitle(x.sid) + (waiting ? " · waiting for " + and(x.who.map(firstOf)) : ""), first: !i })).join(""),
+      actions: cancelOnly(), onAct: act => { const x = list[+act.slice(2)]; if (!x) return; SW.sheet.close(true); if (waiting) routeSheet(x.g.id, x.key, x.days[0]); else routeDecideSheet(x.g.id, x.key, x.days); } });
+  }
+  function routeDecideSheet(gid, key, days) { const w = ws(), g = SW.groupById(w, gid); if (!g) return; const open1 = openDaysOf(w, g, key, days); if (!open1.length) { SW.toast("That route has a driver now. It may have changed on another phone."); return; } decideSheet(gid, key, open1, {}); }
+  /* the reminder to tell the contractor, from the older Morning board too */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-sb='tell']"); if (!b) return;
+    const app = document.getElementById("app"); if (!app || !app.contains(b)) return;
+    const g = SW.currentGroup(); if (!g) return;
+    tellSheet(g.id, b.dataset.v, b.dataset.k === "back" ? "back" : "off");
+  });
+
+  /* ---------- for the other pages ---------- */
+  SW.sched = { daySheet, routeSheet, cellOf: SW.schedCell, homeOf: id => homeOf(ws(), id), groupOf: id => groupOfDriver(ws(), id), dayWords, dayList, rangeWords, dShort, md, storeTitle, weekText, monOf, mayEdit, offEntries: (w, ids) => offEntries(w, ids, todayOf(w)), coverWords, whenWord, removeTimeOff };
+  SW.findDriver = (gid, key, days) => findSheet(gid, key, (days || []).filter(isDay));
+  SW.wontRunSheet = (gid, key, days) => wontSheet(gid, key, (days || []).filter(isDay));
+  SW.routeDecide = (gid, key, days) => routeDecideSheet(gid, key, (days || []).filter(isDay));
+  SW.tellContractor = (gid, b, kind) => tellSheet(gid, b, kind === "back" ? "back" : "off");
+  SW.addClosedDay = () => { if (mayEdit()) closedSheet(); };
+  /* (the Inbox) time off for one driver, from their conversation, with the days it read from their text when it could */
+  SW.timeOffCan = id => { const w = ws(); return mayEdit() && !!w.dayready && !w.dayfail && !!groupOfDriver(w, id); };
+  SW.timeOffFor = (id, preset) => { if (!SW.timeOffCan(id)) return false; offSheet(id, preset || {}); return true; };
+  /* (joined, Dec 20) after time off is saved from a driver's text (the Inbox, picture 42): picture 24 for the days it leaves their route
+     with no driver. Nothing opens when it leaves none (false) */
+  SW.timeOffNext = (id, awayId) => {
+    const w = ws(), a = SW.timeOffOf(w, id).find(x => x && x.id === awayId), g = groupOfDriver(w, id), h = homeOf(w, id);
+    if (!a || !g || !h || !mayEdit()) return false;
+    const need = openDaysOf(w, g, h.key, span(a.from, a.to || a.from));
+    if (!need.length) return false;
+    decideSheet(h.gid, h.key, need, { saved: { id, from: a.from, to: a.to || a.from } });
+    return true;
+  };
+  /* the dates a driver's text names ("Dec 23–26", "12/23 - 12/26", "the 24th"), or null; the Inbox can fill Add time off with them */
+  SW.offDatesIn = (text, today) => {
+    const s = String(text || ""), t = today || todayOf(ws()), y0 = +t.slice(0, 4), mon = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+    const mk = (m, d) => { let y = y0; let iso = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); if (!isDay(iso)) return ""; if (iso < t) { iso = (y + 1) + iso.slice(4); } return isDay(iso) ? iso : ""; };
+    let m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*(?:-|–|to|through|thru)\s*(?:(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+)?(\d{1,2})/i.exec(s);
+    if (m) { const a = mk(mon[m[1].toLowerCase()], +m[2]), b = mk(mon[(m[3] || m[1]).toLowerCase()], +m[4]); return a && b && b >= a ? { from: a, to: b } : a ? { from: a, to: a } : null; }
+    m = /\b(\d{1,2})\/(\d{1,2})\s*(?:-|–|to|through|thru)\s*(?:(\d{1,2})\/)?(\d{1,2})\b/.exec(s);
+    if (m) { const a = mk(+m[1], +m[2]), b = mk(m[3] ? +m[3] : +m[1], +m[4]); return a && b && b >= a ? { from: a, to: b } : a ? { from: a, to: a } : null; }
+    m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/i.exec(s);
+    if (m) { const a = mk(mon[m[1].toLowerCase()], +m[2]); return a ? { from: a, to: a } : null; }
+    m = /\b(\d{1,2})\/(\d{1,2})\b/.exec(s);
+    if (m) { const a = mk(+m[1], +m[2]); return a ? { from: a, to: a } : null; }
+    return null;
+  };
+
+  /* ---------- the older Morning board's lines (until the v2 Morning replaces them): the contractor to tell, today's and tomorrow's routes
+     with no driver ---------- */
+  SW.scheduleBoard = (w, g, day) => {
+    if (!w || !g || !w.dayready || w.dayfail || day !== SW.todayIn(g.tz)) return "";
+    const tell = SW.tellItems(w, g), next = SW.addDays(day, 1), open = SW.routeNeeds(w, g, { from: day, to: next }).open, out = [];
+    tell.forEach(t => out.push(`<button class="notice red go-r tellr" type="button" data-sb="tell" data-v="${esc(t.b)}" data-k="${t.kind}">${I("alert")}<div class="nt"><div class="n1">Tell the contractor</div><div class="n2">${esc(SW.routeName(w, t.was[0] || "", t.sid) + (t.kind === "back" ? " runs after all · " : " won’t run · ") + dayList(t.days))}</div></div>${I("right", "go")}</button>`));
+    open.forEach(r => { const days = r.days.map(x => x.day), when = days.indexOf(day) >= 0 ? (days.indexOf(next) >= 0 ? "Today and tomorrow" : "Today") : "Tomorrow";
+      out.push(`<a class="notice amber go-r needr" href="#/schedule?day=${days[0]}">${I("warn")}<div class="nt"><div class="n1">${esc(when + ": " + SW.routeName(w, r.days[0].was || "", r.sid) + " needs a driver")}</div><div class="n2">Find a driver or say it won’t run</div></div>${I("right", "go")}</a>`); });
+    const nr = SW.planFor(w, g, day).noRun;
+    if (nr.length) out.push(`<p class="helper norunl">${esc(and(nr.map(s => SW.routeName(w, (s.noRun && s.noRun.was) || SW.regulars(w, g)[s.key] || "", s.sid))) + " won’t run today. Nobody is paid for " + (nr.length === 1 ? "it" : "them") + ".")}</p>`);
+    return out.length ? `<div class="stack msched">${out.join("")}</div>` : "";
+  };
 })(window.SW);

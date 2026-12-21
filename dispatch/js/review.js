@@ -169,7 +169,8 @@
         return { driverId: b.driverId, state, slotKey: state === "activated" ? b.slotKey : "", truckId: state === "activated" && sl ? sl.truckId : "", unit: state === "activated" && sl && sl.truck ? T(sl.truck.unit) : "",
           store: state === "activated" && sl ? SW.storeShort(sl.store.s, w.stores) : "", at: state === "activated" && sl && sl.accepted ? sl.accepted.at : state === "released" ? b.releasedAt : 0 };
       });
-      return { g, day, st, trips, open, standby, prac: !!st.practice };
+      /* (Dec 20) a route the Schedule marked Won't run: not run, nothing to the tracker, nobody paid for it */
+      return { g, day, st, trips, open, noRun: (st.plan && st.plan.noRun) || [], standby, prac: !!st.practice };
     });
   }
   /* a trip's report problem, in words, for its row (null: nothing to flag) */
@@ -302,10 +303,11 @@
   }
   /* a day nobody worked, or one that hasn't come (the plan alone would still put drivers on trucks) */
   const closedDay = (w, g, day, m) => day > SW.todayIn(g.tz) || (!runs(w, g, day) && !m.prac) || !m.trips.length;
-  function offDay(w, g, day) {
+  function offDay(w, g, day, m) {
     const today = SW.todayIn(g.tz);
     if (day > today) return empty("calendar", dayLong(day) + " hasn’t come yet", "A day can be reviewed once its routes are done.", `<a class="btn second h48" href="#/more/review">Review the latest day</a>`);
     if (!runs(w, g, day)) return empty("moon", g.name + " was off " + weekday(day), "No routes ran, so there’s nothing to review.", `<a class="btn second h48" href="#/more/review">Review the latest day</a>`);
+    if (m && m.noRun && m.noRun.length) return empty("truck", "No routes ran on " + dayText(day), and(m.noRun.map(s => SW.storeShort(s.store.s, w.stores))) + (m.noRun.length === 1 ? "’s route" : "’s routes") + " didn’t run: the Schedule says Won’t run. Nothing goes to the tracker, and nobody is paid for it.", `<a class="btn second h48" href="#/more/review">Review the latest day</a>`);
     return empty("truck", "No trips on " + dayText(day), "No driver had a truck at " + g.name + "’s stores that day.", `<a class="btn second h48" href="#/more/review">Review the latest day</a>`);
   }
 
@@ -317,7 +319,7 @@
     if (!query().get("day") && !query().get("g")) setTimeout(() => SW.go("more/review" + dq(day), "replace"), 0);
     const m = dayModel(w, g, day), top = { title: "Review the day", sub: dayText(day) + " / " + g.name, subHtml: subHtml(g, day), back: "more",
       tile: { href: trackerAt("today", day), ext: true, icon: "link", label: "Open " + dayText(day) + " in SolidWave Tracker" } };
-    if (closedDay(w, g, day, m)) return frame(top, (m.prac ? simBand() : "") + offDay(w, g, day));
+    if (closedDay(w, g, day, m)) return frame(top, (m.prac ? simBand() : "") + offDay(w, g, day, m));
     const rows = m.trips.map(t => ({ t, p: problemOf(w, t) })).sort((a, b) => (a.p ? RANKP[a.p.k] : 9) - (b.p ? RANKP[b.p.k] : 9) || (a.t.startMs || 0) - (b.t.startMs || 0) || m.trips.indexOf(a.t) - m.trips.indexOf(b.t));
     const got = m.trips.filter(t => t.saved || t.rep).length, known = m.trips.filter(t => t.odo.miles != null), waiting = m.trips.length - known.length;
     const stopsKnown = m.trips.filter(t => t.vals.stops != null), stopsMiss = m.trips.length - stopsKnown.length;
@@ -326,7 +328,7 @@
       { v: stopsKnown.length ? String(stopsKnown.reduce((n, t) => n + +t.vals.stops, 0)) : "–", l: stopsMiss ? "Stops · " + stopsMiss + " missing" : "Stops" }]);
     const npics = m.trips.reduce((n, t) => n + t.pics.length, 0);
     const list = rows.map(({ t, p }) => rowHtml(w, g, t, p)).join("");
-    const open = m.open.length ? `<div class="card rvopen">${m.open.map(s => `<div class="lrow l64"><span class="itile tint-gray">${I("truck")}</span><span class="txt"><span class="t1" style="display:block">${esc(SW.storeShort(s.store.s, w.stores) + (s.truck ? " · " + T(s.truck.unit) : ""))}</span><span class="t2" style="display:block">No driver in Dispatch, so nothing goes to the tracker for it</span></span></div>`).join("")}</div>` : "";
+    const open = m.open.length || m.noRun.length ? `<div class="card rvopen">${m.open.map(s => `<div class="lrow l64"><span class="itile tint-gray">${I("truck")}</span><span class="txt"><span class="t1" style="display:block">${esc(SW.storeShort(s.store.s, w.stores) + (s.truck ? " · " + T(s.truck.unit) : ""))}</span><span class="t2" style="display:block">No driver in Dispatch, so nothing goes to the tracker for it</span></span></div>`).join("")}${m.noRun.map(s => `<div class="lrow l64 rvnr"><span class="itile tint-gray">${I("x")}</span><span class="txt"><span class="t1" style="display:block">${esc(SW.storeShort(s.store.s, w.stores) + " · Won’t run")}</span><span class="t2" style="display:block">Not run: nothing goes to the tracker, and nobody is paid for it</span></span></div>`).join("")}</div>` : "";
     const sb = m.standby, sbWords = sb.map(b => firstOf(b.driverId) + " " + ({ activated: "activated", released: "released", out: "not available", standby: "on standby" })[b.state]);
     const sbCard = `<div class="card rvsb"><a class="lrow" href="#/more/review/standby${dq(day)}"><span class="itile tint-violet">${I("people")}</span><span class="txt"><span class="t1" style="display:block">${esc(sb.length ? SW.plural(sb.length, "standby record") : "No standby today")}</span><span class="t2" style="display:block">${esc(sb.length ? sbWords.join(" · ") : "Nobody was on standby for " + g.name)}</span></span>${I("right", "go")}</a></div>`;
     const later = toApprove(w, g, day);
@@ -563,7 +565,7 @@ ${odoHtml}<div id="rvWhyBox">${P.why}</div><div class="rvnote" id="rvNote">${P.n
     const w = ws(), nr = notReady(w, "Approve update"); if (nr) return nr;
     const g = groupNow(), day = dayNow(w, g), A = approveModel(w, g, day), m = A.m, back = "more/review" + dq(day);
     const top = { title: "Approve update", sub: dayText(day) + " / " + (SW.role() === "owner" ? "Owner review" : "Review"), subHtml: subHtml(g, day, SW.role() === "owner" ? "Owner review" : "Review"), back, tile: { act: "rv-shield", icon: "shield", label: "Who can approve, and what approving changes" } };
-    if (closedDay(w, g, day, m)) return frame(top, (m.prac ? simBand() : "") + offDay(w, g, day));
+    if (closedDay(w, g, day, m)) return frame(top, (m.prac ? simBand() : "") + offDay(w, g, day, m));
     const n = m.trips.length, miles = m.trips.filter(t => t.odo.miles != null), waiting = n - miles.length;
     const fuel = m.trips.reduce((a, t) => a + (t.vals.fuel != null ? +t.vals.fuel : 0), 0), stops = m.trips.reduce((a, t) => a + (t.vals.stops != null ? +t.vals.stops : 0), 0);
     const pics = m.trips.reduce((a, t) => a + t.pics.length, 0), sbN = standbyPaid(w, m).length, xs = m.trips.reduce((a, t) => a + extraStops(w, t), 0);
