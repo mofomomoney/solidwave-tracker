@@ -4532,70 +4532,178 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 }
 /* (1.49) Recruitment: applicants in a plain list with a Call button each; an applicant opened; how a call went */
 .ap{max-width:1240px}
-.ap-f{display:flex}
-.ap-f .lq{flex:1 1 auto;max-width:520px}
-/* (2026-12-17, the owner's pictures: "Like this") the filters: under the search, a dark Filters button, the filters on (each takes itself off) and the
-   one-tap ones, in one line that slides on a phone; the All filters sheet: the kinds down the left, the picked kind's choices on the right with how many */
-.af-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.af-fbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--text);color:var(--surface);
-  font:700 15px var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
-.af-fbtn svg.i{width:18px;height:18px}
-.af-fbtn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.af-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--surface);color:var(--text);font:700 12px var(--sans)}
-.af-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);
-  color:var(--text-dim);font:500 15px var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
-@media (hover:hover){ .af-chip:hover{border-color:var(--accent);color:var(--text)} }
-.af-chip.on{padding:0 12px 0 16px;border-color:var(--accent-strong);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
-.af-chip svg.i{width:15px;height:15px}
-.af-chip:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.ap-clr{flex:0 0 auto;margin-left:auto;min-height:36px;padding:0 6px;font-size:14px;white-space:nowrap}
-.af-dlg{width:min(760px,100%);height:min(640px,calc(100vh - 32px))}
-.af-dlg > form{flex:1 1 auto;min-height:0}
-.af-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border-soft)}
-.af-x{justify-self:start;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--text-dim);cursor:pointer}
-.af-x svg.i{width:22px;height:22px}
-.af-ttl{margin:0;font:700 18px/1.3 var(--sans);color:var(--text)}
-.af-reset{justify-self:end;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;font:600 15px var(--sans);color:var(--accent-strong);cursor:pointer}
-.af-reset[aria-disabled="true"]{color:var(--text-muted);cursor:default}
-.af-dlg .dlg-b{padding:0;gap:0;flex:1 1 auto;min-height:0;overflow:hidden}
-.af{display:grid;grid-template-columns:minmax(118px,35%) minmax(0,1fr);height:100%;min-height:0}
-.af-nav{overflow-y:auto;overscroll-behavior:contain;background:var(--surface-2);border-right:1px solid var(--border-soft)}
-.af-cat{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;width:100%;min-height:56px;padding:8px 12px 8px 14px;border:0;border-left:3px solid transparent;
-  background:none;text-align:left;font:500 15px/1.3 var(--sans);color:var(--text-dim);cursor:pointer}
-.af-cat[aria-selected="true"]{background:var(--surface);border-left-color:var(--accent);color:var(--text);font-weight:700}
-.af-cat:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
-.af-cn{max-width:100%;overflow-wrap:anywhere}
-.af-cv{max-width:100%;font:600 12.5px/1.3 var(--sans);color:var(--accent-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.af-cv:empty{display:none}
-.af-ps{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.af-p{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 16px}
-.af-p[hidden]{display:none}
-.af-s{width:100%;margin:0 0 4px;border-radius:12px;border-color:transparent;background:var(--surface-2)}
-.af-opts{list-style:none;margin:0;padding:0}
-.af-opts li[hidden]{display:none}
-.af-o{position:relative;display:flex;align-items:center;gap:14px;min-height:56px;padding:4px 0;cursor:pointer}
-.af-o input{position:absolute;left:0;top:50%;width:22px;height:22px;margin:-11px 0 0;opacity:0;cursor:pointer}
-.af-mk{flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--on-accent)}
-.af-o input[type="radio"] + .af-mk{border-radius:50%}
-.af-mk svg.i{width:15px;height:15px;opacity:0;stroke-width:3}
-.af-o input:checked + .af-mk{border-color:var(--accent);background:var(--accent)}
-.af-o input:checked + .af-mk svg.i{opacity:1}
-.af-o input[type="radio"]:checked + .af-mk::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-accent)}
-.af-o input:focus-visible + .af-mk{box-shadow:var(--focus-ring)}
-.af-t{flex:1 1 auto;min-width:0;font:400 16px/1.35 var(--sans);color:var(--text)}
-.af-o input:checked ~ .af-t{font-weight:600}
-.af-c{flex:0 0 auto;font:400 15px var(--sans);color:var(--text-muted);font-variant-numeric:tabular-nums}
-.af-none{margin:6px 0 4px;color:var(--text-dim);font-size:15px}
-.af-jedit{margin-top:10px;min-height:42px}
-.af-dlg .dlg-f{padding:12px 16px}
-.af-dlg .dlg-f button[type="submit"]{flex:1 1 auto;min-height:52px;border-radius:12px;font-size:16px;border-color:var(--text);background:var(--text);color:var(--surface)}
-@media (hover:hover){ .af-dlg .dlg-f button[type="submit"]:hover{border-color:var(--text-dim);background:var(--text-dim);color:var(--surface)} }
+/* (Dec 21, 2026, the owner's three pictures of Indeed on a phone: "Do it exactly like indeed") top down: Status; Sort and Filters; the filters on; a tick
+   over the list, and once anyone is ticked how many, Clear and what to do with them; then a card each. Kept from before, as they asked: the forklift and
+   driving years as tags, and Call */
+.ix{overflow-anchor:none}
+.ix-top{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.ix-r2{display:flex;gap:8px}
+/* a box that opens its choices: Status on the page, and each kind in Filters */
+.ix-box{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:0;padding:0 13px 0 15px;border:1px solid var(--border);border-radius:11px;background:var(--surface);
+  color:var(--text);font:400 17px/1.3 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.ix-box > span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ix-box b{font-weight:700}
+.ix-box > svg.i{flex:0 0 auto;width:21px;height:21px;stroke-width:2.6;color:var(--accent-strong);transition:transform .15s}
+.ix-box[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--surface-2)}
+.ix-box[aria-expanded="true"] > svg.i{transform:rotate(180deg)}
+.pm.ix-st{display:block;min-width:min(286px,100%);max-width:100%}
+.ix-st .pm-menu{left:0;right:auto;min-width:100%;max-height:min(480px,70vh);padding:6px;overflow-y:auto;border-radius:13px}
+.ix-st .pm-i{justify-content:space-between;gap:22px;min-height:46px;padding:0 12px;font-size:17px;font-weight:500}
+.ix-st .pm-i[aria-current="true"]{font-weight:700;background:var(--surface-2)}
+.ix-b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;margin:0;padding:0 17px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--accent-strong);
+  font:700 17px var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.ix-b svg.i{flex:0 0 auto;width:21px;height:21px;stroke-width:2.2}
+.ap-bn{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--accent);color:var(--on-accent);font-size:13px}
+.ix-f{position:relative;display:flex;flex:1 1 260px;max-width:420px}
+.ix-f > svg.i{position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--text);pointer-events:none}
+.ix-find{width:100%;height:46px;padding:0 12px 0 44px;border:1px solid var(--border);border-radius:11px;background:var(--surface);font:400 17px var(--sans);color:var(--text)}
+.ix-find::placeholder{color:var(--text-muted);opacity:1}
+.ix-find:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#apCh:empty,#apSb:empty{display:none}
+.af-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.af-chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px 0 15px;border:1px solid transparent;border-radius:20px;background:var(--surface-3);
+  color:var(--text);font:700 15px var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.af-chip svg.i{width:15px;height:15px;stroke-width:2.4}
+/* the ticks: square, and dark once ticked */
+.ix-t{position:relative;display:inline-flex;align-items:center;gap:11px;min-height:44px;cursor:pointer;touch-action:manipulation}
+.ix-t input,.ix-o input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ix-k{flex:0 0 auto;display:grid;place-items:center;width:21px;height:21px;border:2px solid var(--text-dim);border-radius:6px;background:var(--surface);color:transparent}
+.ix-k svg.i{width:14px;height:14px;stroke-width:3.6}
+.ix-k.rd{border-radius:50%}
+.ix input:checked + .ix-k,.ix input:indeterminate + .ix-k,.ix-fd input:checked + .ix-k{border-color:var(--text);background:var(--text);color:var(--surface)}
+.ix input:indeterminate + .ix-k svg.i{display:none}
+.ix input:indeterminate + .ix-k::before{content:"";width:10px;height:3px;border-radius:2px;background:currentColor}
+.dlg.ix-fd input:checked + .ix-k.rd{background:var(--surface)}
+.dlg.ix-fd input:checked + .ix-k.rd::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--text)}
+.ix-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.ix-h b{font:700 17px/1.3 var(--sans);color:var(--text)}
+.ix-clr,.ap-clr{min-height:44px;margin:0;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--accent-strong);font:700 17px var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.ap-clr{font-size:15px}
+.ix-acts{display:flex;flex-direction:column;gap:10px;padding:6px 0 4px}
+.ix-acts:empty{display:none}
+.ix-w{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin:0;padding:0 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--accent-strong);
+  font:700 17px var(--sans);text-align:center;cursor:pointer;touch-action:manipulation}
+.ix-w.p{border-color:var(--accent-strong);background:var(--accent-strong);color:var(--on-accent)}
+.ix-w svg.i{flex:0 0 auto;width:20px;height:20px;stroke-width:2.8}
+/* a card: the tick and their name, their town, their work, their years, the last thing that happened, when they applied; Call at the top right; ✓ ? ✕ and ⋯
+   at the bottom right */
+#apBody{display:flex;flex-direction:column;gap:12px}
+.ix-l{list-style:none;display:flex;flex-direction:column;gap:10px;margin:0;padding:0}
+.ix-c{position:relative;border:2px solid var(--border-soft);border-radius:18px;background:var(--surface)}
+.ix-c > .ix-t{position:absolute;left:0;top:0;z-index:1;align-items:flex-start;width:56px;height:54px;padding:17px 0 0 16px}
+.ix-m{display:flex;flex-direction:column;gap:13px;width:100%;margin:0;padding:15px 16px 0;border:0;border-radius:16px;background:none;color:var(--text);font:400 16px/1.35 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.ix-who{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:0 54px 0 33px}
+.ix-c.tx .ix-who{padding-right:108px}
+.ix-nm{font:700 18px/1.3 var(--sans);overflow-wrap:anywhere}
+.ix-tw{color:var(--text)}
+.ix-ph{display:none;font-variant-numeric:tabular-nums}
+.ix-mid{display:flex;flex-direction:column;gap:11px}
+.ix-mid:empty{display:none}
+.ix-wk{position:relative;padding-left:15px;font-weight:600;overflow-wrap:anywhere}
+.ix-wk::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--border)}
+.ix-tgs{display:flex;flex-wrap:wrap;gap:7px}
+.ix-tag{display:inline-flex;align-items:center;min-height:29px;padding:3px 12px;border-radius:15px;background:var(--surface-3);color:var(--text);font:700 15px/1.3 var(--sans)}
+.ix-tag.miss{background:var(--amber-soft);color:var(--amber)}
+.ix-end{display:flex;flex-direction:column;gap:4px;color:var(--text-dim)}
+.ix-say{font-weight:600}
+.ix-say.due{color:var(--amber);font-weight:700}
+.ix-say.ready{color:var(--green);font-weight:700}
+/* (1.58) every document in: the whole card light green, to check them, then Move to Lead */
+.ix-c.ready{border-color:var(--green);background:var(--green-soft)}
+.ix-ca{position:absolute;right:13px;top:13px;z-index:1;display:flex;align-items:center;gap:8px}
+.ix-call{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:46px;height:46px;margin:0;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--accent-strong);
+  font:700 16px var(--sans);text-decoration:none;cursor:pointer;touch-action:manipulation}
+.ix-call svg.i{width:21px;height:21px}
+.ix-call span{display:none}
+.ix-noph{padding-top:4px;font:600 14px/1.3 var(--sans);color:var(--text-dim)}
+.ix-ft{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:8px 8px 11px 16px}
+.ix-op{min-height:44px;margin:0 auto 0 0}
+.ix-mk{display:inline-flex;border:1px solid var(--border);border-radius:13px;background:var(--surface);overflow:hidden}
+.ix-mk button{display:grid;place-items:center;width:45px;height:44px;margin:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;touch-action:manipulation}
+.ix-mk button + button{border-left:1px solid var(--border-soft)}
+.ix-mk svg.i{width:23px;height:23px;stroke-width:2.6}
+.ix-mk b{font:800 23px/1 var(--sans)}
+.ix-mk button[aria-pressed="true"]{background:var(--green-soft);color:var(--green)}
+.ix-mk .maybe[aria-pressed="true"]{background:var(--amber-soft);color:var(--amber)}
+.ix-mk .no[aria-pressed="true"]{background:var(--danger-soft);color:var(--danger)}
+.ix-dt{display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:12px;background:none;color:var(--text);cursor:pointer;touch-action:manipulation}
+.ix-dt svg.i{width:25px;height:25px;stroke-width:3}
+.ix-ft .pm-i{min-height:46px;font-size:16px} .ix-ft .pm-i svg.i{width:18px;height:18px}
+.ix-0{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px;border:2px solid var(--border-soft);border-radius:18px;background:var(--surface)}
+.ix-0 p{flex:1 1 100%;margin:0;font:700 18px/1.35 var(--sans);color:var(--text)}
+.ix-box:focus-visible,.ix-b:focus-visible,.ix-w:focus-visible,.ix-clr:focus-visible,.ap-clr:focus-visible,.af-chip:focus-visible,.ix-m:focus-visible,.ix-call:focus-visible,.ix-dt:focus-visible,
+.ix-t input:focus-visible + .ix-k,.ix-o input:focus-visible + .ix-k,.ix-a:focus-visible,.ix-cb:focus-visible,.ix-rw:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ix-mk button:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
+/* a finger leaves no ring behind (the owner, of a blue line on their phone); a real keyboard still shows where it is */
+@media (hover:none){ html:not(.kb) .ix,html:not(.kb) .ix-fd,html:not(.kb) .ix-sh{--focus-ring:0 0 0 0 transparent} }
+@media (hover:hover){ .ix-b:hover,.ix-call:hover,.af-chip:hover,.ix-w:not(.p):hover,.ix-cb:hover,.ix-box:hover{border-color:var(--accent)} .ix-mk button:hover,.ix-dt:hover,.ix-a:hover,.ix-rw:hover{background:var(--surface-2)} }
+/* a wide page: everything over the list on a line, and a card laid out as one row, with their number and the word Call */
+@container (min-width:900px){
+  .ix-top{flex-direction:row;align-items:center;gap:10px}
+  #apSb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+  .ix-h{padding-left:17px}
+  .ix-acts{flex-direction:row;padding:0}
+  .ix-w{width:auto}
+  .ix-l{gap:8px}
+  .ix-c{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 0;border-width:1px;border-radius:14px}
+  .ix-c > .ix-t{position:relative;flex:0 0 44px;align-items:center;width:auto;height:52px;padding:0 0 0 17px}
+  .ix-m{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(150px,1fr) minmax(200px,1.3fr) minmax(190px,1.2fr);align-items:center;gap:18px;padding:6px 8px;border-radius:10px;font-size:15px}
+  .ix-who,.ix-c.tx .ix-who{min-height:0;padding:0}
+  .ix-nm{font-size:17px}
+  .ix-ph,.ix-mid:empty{display:block}
+  .ix-ca{position:static}
+  .ix-call{width:auto;padding:0 17px;border-radius:12px}
+  .ix-call span{display:inline}
+  .ix-ft{padding:0}
+}
+/* Sort, and what to do with the ones selected: windows from the bottom of a phone */
+.dlg.ix-sh .dlg-b{padding:12px 20px calc(18px + env(safe-area-inset-bottom))}
+.ix-rw{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;margin:0;padding:0;border:0;border-radius:8px;background:none;color:var(--text);font:400 17px/1.3 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.ix-rw i{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--text-dim);border-radius:50%;background:var(--surface)}
+.ix-rw[aria-checked="true"] i::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--text)}
+.ix-as{display:flex;flex-direction:column;border:1px solid var(--border-soft);border-radius:14px;overflow:hidden}
+.ix-as:empty{display:none}
+.ix-a{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:54px;margin:0;padding:9px 16px;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;touch-action:manipulation}
+.ix-a + .ix-a{border-top:1px solid var(--border-soft)}
+.ix-a b{font:700 17px/1.3 var(--sans)}
+.ix-a span{font:500 15px/1.35 var(--sans);color:var(--text-dim)}
+.ix-a.danger b{color:var(--danger)}
+.ix-ah{margin:18px 0 9px;font:700 17px/1.3 var(--sans);color:var(--text)}
+.ix-cs{display:flex;flex-wrap:wrap;gap:8px}
+.ix-cb{min-height:46px;margin:0;padding:0 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--accent-strong);font:700 16px var(--sans);cursor:pointer;touch-action:manipulation}
+.ix-sh .ix-as + .fld{margin:14px 0 0}
+/* Filters, a page of its own: a search, a box a kind with its choices under it, View results at the bottom */
+.dlg.ix-fd{width:min(480px,100%);height:min(760px,calc(100vh - 32px))}
+.dlg.ix-fd > form{flex:1 1 auto;min-height:0}
+.dlg.ix-fd .dps-h{align-items:center;border-bottom:0;padding-bottom:8px}
+.dlg.ix-fd .dlg-b{flex:1 1 auto;display:flex;flex-direction:column;gap:14px;padding:6px 18px 18px;overflow-y:auto}
+.dlg.ix-fd .dlg-b > *{flex:0 0 auto}
+.dlg.ix-fd .ix-f{max-width:none}
+.dlg.ix-fd .ix-box > svg.i{color:var(--text)}
+.dlg.ix-fd .dlg-f{display:block;padding:12px 18px;border-top:1px solid var(--border-soft)}
+.dlg.ix-fd .dlg-f .btn{width:100%;min-height:50px;margin:0;justify-content:center;border-radius:12px;border-color:var(--accent-strong);background:var(--accent-strong);font:700 17px var(--sans)}
+.ix-p{margin-top:7px;padding:7px 0;border:1px solid var(--border-soft);border-radius:13px;background:var(--surface);box-shadow:var(--shadow-lift)}
+.ix-p[hidden]{display:none}
+.ix-p ul{list-style:none;margin:0;padding:0}
+.ix-p li[hidden]{display:none}
+.ix-o{position:relative;display:flex;align-items:center;gap:14px;min-height:46px;padding:4px 18px;font:400 17px/1.3 var(--sans);color:var(--text);cursor:pointer;touch-action:manipulation}
+.ix-q{display:flex;align-items:center;flex-wrap:wrap}
+.ix-q .ix-o{padding-right:0}
+.ix-sel{position:relative;display:inline-flex;align-items:center;padding-left:7px}
+.ix-sel select{-webkit-appearance:none;appearance:none;min-height:44px;margin:0;padding:0 26px 0 0;border:0;border-radius:8px;background:none;color:var(--accent-strong);font:700 17px var(--sans);cursor:pointer}
+.ix-sel select option{color:var(--text);background:var(--surface)}
+.ix-sel svg.i{position:absolute;right:3px;top:50%;width:18px;height:18px;margin-top:-9px;stroke-width:2.8;color:var(--accent-strong);pointer-events:none}
+.ix-sel select:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ix-ff{width:calc(100% - 28px);height:44px;margin:5px 14px 6px;padding:0 13px;border:1px solid var(--border);border-radius:11px;background:var(--surface);font:400 17px var(--sans);color:var(--text)}
+.ix-ff:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ix-jb{margin:6px 14px 8px;min-height:44px}
+.ix-no{margin:0;padding:8px 18px;font:500 16px/1.35 var(--sans);color:var(--text-dim)}
 @media (max-width:760px){
   .af-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0}
   .af-row::-webkit-scrollbar{display:none}
   .af-row > *{flex:0 0 auto}
-  .af-dlg{height:calc(var(--vvh,100dvh) - 8px - env(safe-area-inset-top, 0px))}
-  .af-dlg .dlg-f{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .dlg.ix-fd{height:calc(var(--vvh,100dvh) - 8px - env(safe-area-inset-top, 0px))}
+  .dlg.ix-fd .dlg-f{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 .jb-l{list-style:none;margin:0 0 12px;padding:0}
 .jb-l > li{border-bottom:1px solid var(--border-soft)}
@@ -4632,14 +4740,6 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
 .ind-job .fl{display:inline;margin:0 4px 0 0}
 .ind-sts{display:flex;flex-direction:column;gap:10px;border:0;margin:0;padding:0;min-width:0}
 .ind-sts legend{font-size:14px;font-weight:600;margin-bottom:8px;padding:0}
-.ap-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-soft)}
-.ap-r{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--border-soft)}
-.ap-r.on{background:var(--accent-soft)}
-/* (1.58) every document in: the whole row light green, to check them, then Move to Lead */
-.ap-r.ready{background:var(--green-soft);box-shadow:inset 4px 0 0 var(--green);padding-left:10px;padding-right:8px}
-.ap-r.ready.on{background:var(--accent-soft)}
-.ap-r.ready .ap-tag{background:var(--surface)}
-.ap-cl.ready{color:var(--green);font-weight:700}
 /* (1.60) Drivers › Contacts: a group a company, the column names inside it, a line a person with their email and phone a tap away */
 .cc-g{margin:6px 0 28px}
 .cc-gh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:0 0 10px;border-bottom:1px solid var(--border)}
@@ -4671,53 +4771,17 @@ body:has(.sl-up) .top .acts [data-act="st-add"]{display:none}
   .cc-pm{grid-column:2;grid-row:1}
   .cc-r .cc-lk{grid-column:1 / -1}
 }
-.ap-r .lr-ck,.ap-tb .lr-ck{width:36px}
-.ap-main{flex:1 1 auto;min-width:0;display:grid;gap:3px;justify-items:start;text-align:left;padding:6px 8px;margin:0;border:0;border-radius:9px;background:none;color:var(--text);font:inherit;cursor:pointer}
-/* the line over the list, and the filters on as tags that take them off */
-.ap-tb{display:flex;align-items:center;gap:6px;min-height:46px}
-.ap-tbt{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;column-gap:6px;font-size:14px;color:var(--text-muted)}
-.ap-so{color:var(--text-dim);font-weight:600}
-.ap-so::before{content:"· ";font-weight:400;color:var(--text-muted)}
-#apSb{display:contents}
 .ap-int{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font:600 12px var(--sans);vertical-align:2px;background:var(--surface-2);color:var(--text-muted)}
 .ap-int.yes{background:var(--green-soft);color:var(--green)}
 .ap-int.maybe{background:var(--amber-soft);color:var(--amber)}
-/* their answers as small tags; a requirement Indeed says they miss in amber */
-.ap-tags{display:flex;flex-wrap:wrap;gap:4px 6px;margin:1px 0 3px}
 .ap-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:11px;background:var(--surface-2);color:var(--text-dim);font:600 12.5px var(--sans);white-space:nowrap}
 .ap-tag.miss{background:var(--amber-soft);color:var(--amber)}
-.ap-md{display:block}
 .ap-iq{margin-top:16px}
-/* on a phone the Call button is a round phone, so the name and answers have the room */
 @media (max-width:760px){
-  .ap-f .lq{max-width:none}
-  .ap-tbt{flex-direction:column}
-  .ap-so::before{content:none}
-  .ap-call{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;color:var(--accent-strong)}
-  .ap-call span{display:none}
-  .ap-call svg.i{width:20px;height:20px}
   /* (2026-12-17) a job's city: its name, then its store across the row, then its buttons */
   .jb-cn{flex:1 0 100%}
   .jb-cs{flex:1 1 100%}
   .jb-addc .fld{flex:1 1 auto}
-}
-.ap-main:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.ap-nm{font:600 16px var(--sans);color:var(--text);overflow-wrap:anywhere}
-.ap-ph{display:none;font-size:14.5px;color:var(--text-dim);font-variant-numeric:tabular-nums}
-.ap-mt{font-size:14px;color:var(--text-muted)}
-.ap-cl{font-size:14px;color:var(--text-dim)}
-.ap-cl.new{color:var(--slate);font-weight:600}
-.ap-cl.due{color:var(--amber);font-weight:600}
-.ap-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.ap-call{min-height:42px;padding:0 16px;font-weight:600}
-.ap-noph{font-size:13px;color:var(--text-muted)}
-.ap-more{margin-top:12px}
-@media (hover:hover){ .ap-main:hover{background:var(--surface-2)} }
-@media (min-width:900px){
-  .ap-main{grid-template-columns:minmax(160px,1.1fr) 132px minmax(190px,1.3fr) minmax(230px,1.6fr);align-items:center;column-gap:18px}
-  .ap-ph{display:block}
-  .ap-acts{width:150px;justify-content:flex-end}
-  .ap-noph{display:none}
 }
 .ap-st{margin:0 0 10px;font-size:15px;color:var(--text-dim)}
 .ap-acts2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -5513,6 +5577,14 @@ button.o7-pr{cursor:pointer}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.89.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Recruitment works like Indeed now: Status, Sort and Filters at the top, and a box to tick on every applicant",
+      "Tick applicants to change their status, set a call back, email them or export them all at once"
+    ]
+  },
   {
     "version": "1.88.1",
     "date": "2026-12-21",
@@ -7178,6 +7250,8 @@ const ICON = {
   xCircle:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
   funnel:'<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
   filters:'<path d="M4 7h16M7 12h10M10 17h4"/>',
+  bars:'<path d="M4 6.5h16M4 12h11M4 17.5h6"/>', sliders:'<path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 2.6v4.8M8 9.6v4.8M16 16.6v4.8"/>',
+  sort:'<path d="M7 4v15M3.5 15.5 7 19l3.5-3.5M17 20V5M13.5 8.5 17 5l3.5 3.5"/>',
   arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   sparkle:'<path d="M12 3.5 13.9 9l5.6 2-5.6 2L12 18.5 10.1 13l-5.6-2 5.6-2z"/><path d="M19 3v3.5M17.25 4.75h3.5M5 17v3.5M3.25 18.75h3.5"/>'
@@ -12252,6 +12326,9 @@ function pmItems(v){
         +(list.filter(x=>!x.st).length>1 && !list.every(stopJob) ? it("ops-rest", 'data-v="'+day+'" data-s="'+esc(k)+'"', "check", "Mark the rest completed") : ""); }).join("")
       +(!one && CLOUD && !ckNoLink() ? it("ck-links", 'data-v="'+day+'"', "link", "Check-in links") : "");
   }
+  /* (Dec 21) Recruitment's Status, and a card's ⋯ */
+  if(p[0]==="apst") return vApStatusMenu();
+  if(p[0]==="apc"){ const a=apById(p[1]); return a ? vApCardMenu(a) : ""; }
   if(p[0]==="nav") return (oaAny() ? pmItem("nav-go", "assistant", "sparkle", "Ops Assistant") : "")+pmItem("nav-go", "routes", "store", "Stores")+pmItem("nav-go", "docs", "docs", "Documents")
     +pmItem("nav-go", "settings", "settings", "Settings")+pmItem("tutorial", "", "cap", TUT.on ? "Stop the tutorial" : "Tutorial");
   /* (1.52) an opened applicant's ⋯: what isn't on its band; and Send reminder's two ways (a phone with their number and email) */
@@ -16819,35 +16896,41 @@ function vDriversTabs(){
   return '<div class="ptabs" role="group" aria-label="Show drivers, recruitment or contacts">'+tab("", "Drivers", n, !on && !cc)+tab("hiring", "Recruitment", k, on)+tab("contacts", "Contacts", ccCount(), cc)+'</div>';
 }
 function apTop(){
-  const O=S.applicants.filter(apIsOpen), nc=O.filter(a=>!a.calls.length).length, due=O.filter(apDue).length;
+  const O=S.applicants.filter(apIsOpen), nc=O.filter(a=>apStage(a)==="new").length, due=O.filter(apDue).length;
   return [plural(O.length, "applicant")].concat(nc ? [nc+" not called yet"] : [], due ? [due+" to call back"] : []).join(" · ");
 }
 
 /* ---- the Recruitment list, like Indeed's (the owner, 2026-12-06: "Need the same features you see on indeed. Need to be able to mass
-   select multiple candidates. Also filter by newest oldest forklift years of experience etc."; then of filters stacked down a phone:
-   "This is terrible design"): its tabs and search; one short line with how many there are and one Sort and filter button; the filters
-   on, each a tag that takes it off; a row an applicant with their answers, and a tick box on each to act on many at once. The order and
-   the filters are picked in one sheet (when they applied, the interest mark, Indeed's requirements, each screener question) ---- */
-/* (2026-12-09, the owner: "I need a called no answer filter") No answer: called, and the last call wasn't answered (no answer, or a voicemail
-   left), still open */
-/* (2026-12-09, the owner: "Need a Awaiting Documents filter and a documents received filter") still in Recruitment: documents asked for and
-   not all in yet; and every one in (the green rows, to check, then Move to Lead) */
-const AP_TABS=[["", "All"], ["new", "Not called yet"], ["called", "Called"], ["noans", "No answer"], ["back", "Call back"], ["docs", "Awaiting documents"], ["docsin", "Documents received"], ["no", "Not hired"], ["lead", "Moved to Lead"]];
-const AP_TONE={new:"slate", called:"purple", noans:"red", back:"amber", docs:"blue", docsin:"green", no:"muted", lead:"green"};
-/* when they were last asked for documents, and when the last one came in */
-function apDqAsked(a){ const q=apDq(a); return Math.max(0, ...Object.keys(q).map(k=>+(q[k]||{}).req||0)); }
-function apDqLastIn(a){ const q=apDq(a); return Math.max(0, ...Object.keys(q).map(k=>+(q[k]||{}).got||0)); }
+   select multiple candidates. Also filter by newest oldest forklift years of experience etc.").
+   (Dec 21, 2026) First its stage pills over filter pills went ("There are too many conflicting filters and no sort by"), then the folding boxes and the
+   hidden Select several that replaced them ("How are you selecting the drivers? I don't see where that option is"): with three pictures of Indeed on their
+   phone, "Do it exactly like indeed". So, top down: Status, with how many; Sort and Filters; a tick over the list and one on every card; and once anyone
+   is ticked, how many, Clear, Select all, Change status and More actions. Kept from before: the years as tags ("I like that u have a forklift tag on the
+   candidate") and Call on every card ("Keep the call button there too") ---- */
+/* where someone stands: one place each, in Status and in Change status. (2026-12-09, the owner: "I need a called no answer filter"; "Need a Awaiting
+   Documents filter and a documents received filter") */
+const AP_STAT={"new":"Not called yet", noans:"No answer", back:"Call back", called:"Called", docs:"Awaiting documents", docsin:"Documents received", lead:"Moved to Lead", no:"Not hired"};
+function apStage(a){
+  if(a.st==="no" || a.st==="lead") return a.st;
+  const dq=apDqState(a);
+  return dq==="in" ? "docsin" : apDue(a) ? "back" : dq==="wait" ? "docs" : parseISO(a.back) ? "back" : !a.calls.length ? "new" : apNoAns(a) ? "noans" : "called";
+}
+/* how many stand in each, past the search and the filters; "" is everyone still open */
+function apCounts(){ const N={"":0}; apBase().forEach(a=>{ const k=apStage(a); N[k]=(N[k]||0)+1; if(apIsOpen(a)) N[""]++; }); return N; }
 function apNoAns(a){ const l=apLast(a); return !!l && (l.res==="noanswer" || l.res==="voicemail"); }
 const AP_INT={yes:"Interested", maybe:"Maybe", no:"Not interested"};
-let APMAX=200;   /* rows shown before "Show more" */
-let SELA=new Set(), APLAST="";   /* the ticked applicants; the last one ticked (shift ticks the ones between) */
+let APN=20;   /* the cards shown: 20, like Indeed, then 20 more a tap */
+let SELA=new Set(), APLAST="";   /* the ones ticked; the last one ticked (shift ticks the ones between) */
+function apFresh(){ APN=20; apSelEnd(); }
+function apSelEnd(){ SELA.clear(); APLAST=""; }
 function APU(){
   const u=S.ui.apl=S.ui.apl && typeof S.ui.apl==="object" ? S.ui.apl : {};
-  ["tab","q","store","sort","days","int","meets","dq","job","city"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  ["q","status","sort","town","int","src","days","job","city","store","meets"].forEach(k=>{ if(typeof u[k]!=="string") u[k]=""; });
+  if(u.status && !AP_STAT[u.status]) u.status="";
+  delete u.dq; delete u.fold;   /* (Dec 21) the documents are in Status, and nothing folds */
   if(!u.qf || typeof u.qf!=="object" || Array.isArray(u.qf)) u.qf={};
   if(u.job && apMulti(u.job).some(v=>v!=="__none" && !jobById(v))) u.job=apMulti(u.job).filter(v=>v==="__none" || jobById(v)).join(",");   /* (2026-12-17) a job taken off takes its pick with it */
   if(u.job && !jobsAll().length) u.job="";
-  if(!AP_TABS.some(t=>t[0]===u.tab)) u.tab="";
   return u;
 }
 /* ---- the screener questions: Indeed asks them when someone applies; the answers come with the file ---- */
@@ -16882,10 +16965,13 @@ function apInt(a){ const s=String(a.interest||"").trim().toLowerCase(); return s
 function apMeets(a){ const ms=a.qa.map(q=>apYN(q[2])).filter(Boolean); return !ms.length ? "" : ms.indexOf("no")>=0 ? "no" : "yes"; }
 function apMissed(a){ return a.qa.filter(q=>apYN(q[2])==="no").map(q=>apQShort(q[0])); }
 function apApplied(a){ return a.applied || isoOf(new Date(a.created||0)); }
-function apFiltersOn(){ const u=APU(); return (u.days ? 1 : 0)+(u.int ? 1 : 0)+(u.meets ? 1 : 0)+(u.dq ? 1 : 0)+(u.store ? 1 : 0)+(u.job ? 1 : 0)+(u.city ? 1 : 0)+Object.keys(u.qf).filter(k=>u.qf[k]).length; }
-/* (2026-12-17) the filters with tick boxes (job, city, store, interest, documents) can have several picks: kept joined by commas (no pick has one) */
+/* (2026-12-17) the filters with tick boxes (town, source, job, city, store, interest) can have several picks: kept joined by commas (no pick has one) */
 function apMulti(v){ return v ? String(v).split(",").filter(Boolean) : []; }
 function apOne(k){ const vs=apMulti(APU()[k]); return vs.length===1 && vs[0]!=="__none" ? vs[0] : ""; }
+/* a town or a source as a pick, with no comma in it: "newark|nj" */
+function apKeyOf(s){ return String(s||"").trim().toLowerCase().replace(/\s*,\s*/g, "|"); }
+/* every filter and the search off */
+function apNoFilters(){ const u=APU(); u.q=u.town=u.int=u.src=u.days=u.job=u.city=u.store=u.meets=""; u.qf={}; apFresh(); }
 /* the places someone applied in: Indeed's job location, and where else they applied */
 function apPlaceKeys(a){ return [a.jobLoc].concat((a.also||[]).map(o=>o.jobLoc)).map(s=>String(s||"").trim()).filter(Boolean).map(s=>jobLocKey(jobLocOf(s))); }
 function apPass(a){
@@ -16895,7 +16981,9 @@ function apPass(a){
   if(u.days && apApplied(a)<addDays(todayISO(), -(+u.days-1))) return false;
   if(!any("int", v=>v==="none" ? apInt(a)==="" : apInt(a)===v)) return false;
   if(u.meets && apMeets(a)!==u.meets) return false;
-  if(!any("dq", v=>apDqState(a)===v)) return false;
+  if(!any("town", v=>(apKeyOf(apTown(a)) || "__none")===v)) return false;
+  if(!any("src", v=>(apKeyOf(a.source) || "__none")===v)) return false;
+  if(!any("store", v=>v==="__none" ? !storeById(a.storeId) : a.storeId===v)) return false;
   for(const k of Object.keys(u.qf)){
     const v=u.qf[k]; if(!v) continue; const q=apAns(a, k); if(!q) return false;
     if(v.indexOf("min:")===0){ const n=apNum(q[1]); if(n==null || n<+v.slice(4)) return false; }
@@ -16906,54 +16994,29 @@ function apPass(a){
 }
 function apHit(k, a){ return k==="" ? apIsOpen(a) : k==="new" ? apIsOpen(a) && !a.calls.length : k==="called" ? apIsOpen(a) && a.calls.length>0 : k==="noans" ? apIsOpen(a) && apNoAns(a) : k==="back" ? apDue(a) : k==="docs" ? apIsOpen(a) && apDqState(a)==="wait" : k==="docsin" ? apIsOpen(a) && apDqState(a)==="in" : a.st===k; }
 function apFind(a){ const s=storeById(a.storeId), j=apJob(a); return [a.name, a.phone, fmtPhone(a.phone), phoneDigits(a.phone), a.email, a.city, a.state, a.job, j && j.name, a.jobLoc, (a.also||[]).map(o=>o.job+" "+o.jobLoc).join(" "), a.source, s && "#"+s.num, s && s.city].join(" "); }
-/* what gets past the search, the store picked and the filters (skip: leave the store out, to count each one's) */
-function apBase(skipStore){
-  const u=APU(), w=u.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return S.applicants.filter(a=>(skipStore || !u.store || apMulti(u.store).some(v=>v==="__none" ? !storeById(a.storeId) : a.storeId===v)) && (!w.length || qHit(w, apFind(a))) && apPass(a));
-}
-/* who to call first: the ones to call back, then the ones not called yet (newest first), then the rest (the longest since a call first) */
-function apCmp(k){
-  const last=a=>(apLast(a)||{t:0}).t, nm=(a, b)=>natural(a.name, b.name);
-  if(k==="back") return (a, b)=>a.back.localeCompare(b.back) || nm(a, b);
-  if(k==="new") return (a, b)=>apApplied(b).localeCompare(apApplied(a)) || nm(a, b);
-  if(k==="called") return (a, b)=>last(b)-last(a) || nm(a, b);
-  if(k==="noans") return (a, b)=>last(a)-last(b) || nm(a, b);   /* to try again: the longest since the last try first */
-  if(k==="docs") return (a, b)=>apDqAsked(a)-apDqAsked(b) || nm(a, b);   /* the longest waiting first */
-  if(k==="docsin") return (a, b)=>apDqLastIn(a)-apDqLastIn(b) || nm(a, b);   /* waiting longest to be checked first */
-  if(k==="no" || k==="lead") return (a, b)=>(b.updated||0)-(a.updated||0) || nm(a, b);
-  const g=a=>apDue(a) ? 0 : a.calls.length ? 2 : 1;
-  return (a, b)=>g(a)-g(b) || (g(a)===0 ? a.back.localeCompare(b.back) : g(a)===1 ? apApplied(b).localeCompare(apApplied(a)) : last(a)-last(b)) || nm(a, b);
-}
-/* the orders: [value, its name in the sheet, how the list line says it] */
+/* what gets past the search and the filters */
+function apBase(){ const w=APU().q.trim().toLowerCase().split(/\s+/).filter(Boolean); return S.applicants.filter(a=>(!w.length || qHit(w, apFind(a))) && apPass(a)); }
+/* a question said shorter still, for a row and the Sort button: "Commercial driving" is Driving */
+function apQName(q){ return /^commercial driving$/i.test(q.short) ? "Driving" : q.short; }
+/* the orders: Indeed's six in its own words, then the most years of each thing it asks about */
 function apSortOpts(){
-  return [["", "Who to call first", ""], ["new", "Newest", "Newest first"], ["old", "Oldest", "Oldest first"], ["name", "Name", "By name"]]
-    .concat(apQs().filter(q=>q.kind==="num").map(q=>["q:"+q.key, "Most "+q.short.toLowerCase(), "Most "+q.short.toLowerCase()+" first"]));
+  return [["new", "Apply date (newest first)"], ["old", "Apply date (oldest first)"], ["intd", "Interest (descending)"], ["inta", "Interest (ascending)"], ["name", "Name (A to Z)"], ["namez", "Name (Z to A)"]]
+    .concat(apQs().filter(q=>q.kind==="num").map(q=>["q:"+q.key, apQName(q)+(q.years ? " years" : "")+" (most first)"]));
 }
+function apSortOf(){ const so=APU().sort; return so.indexOf("q:")===0 || ["old", "intd", "inta", "name", "namez"].indexOf(so)>=0 ? so : "new"; }
 function apSortCmp(so){
-  const nm=(a, b)=>natural(a.name, b.name);
-  if(so==="new") return (a, b)=>apApplied(b).localeCompare(apApplied(a)) || (b.created||0)-(a.created||0) || nm(a, b);
+  const nm=(a, b)=>natural(a.name, b.name), nw=(a, b)=>apApplied(b).localeCompare(apApplied(a)) || (b.created||0)-(a.created||0) || nm(a, b), rk=a=>{ const k=apInt(a); return k==="yes" ? 3 : k==="maybe" ? 2 : k==="no" ? 0 : 1; };
   if(so==="old") return (a, b)=>apApplied(a).localeCompare(apApplied(b)) || (a.created||0)-(b.created||0) || nm(a, b);
+  if(so==="intd") return (a, b)=>rk(b)-rk(a) || nw(a, b);
+  if(so==="inta") return (a, b)=>rk(a)-rk(b) || nw(a, b);
   if(so==="name") return nm;
+  if(so==="namez") return (a, b)=>nm(b, a);
   if(so.indexOf("q:")===0){ const k=so.slice(2), v=a=>{ const q=apAns(a, k), n=q ? apNum(q[1]) : null; return n==null ? -1 : n; }; return (a, b)=>v(b)-v(a) || nm(a, b); }
-  return null;
+  return nw;
 }
-function apShown(){ const u=APU(), k=u.tab; return apBase().filter(a=>apHit(k, a)).sort(apSortCmp(u.sort) || apCmp(k)); }
-function apPicked(){ return apShown().filter(a=>SELA.has(a.id)); }
-function vApTabs(){
-  const base=apBase(), k=APU().tab;
-  return AP_TABS.map(([v, label])=>{
-    const n=base.filter(a=>apHit(v, a)).length;
-    if(!n && v!==k && (v==="noans" || v==="back" || v==="docs" || v==="docsin" || v==="no" || v==="lead")) return "";
-    return '<button type="button" class="ltab'+(v ? ' tone-'+AP_TONE[v] : ' all')+'" data-act="ap-tab" data-v="'+v+'" aria-pressed="'+(k===v)+'">'+esc(label)+' <b>'+n+'</b><span class="sr"> '+(n===1 ? "applicant" : "applicants")+'</span></button>';
-  }).join("");
-}
-function apStoreOpts(){
-  const u=APU(), k=u.tab, L=apBase(true).filter(a=>apHit(k, a)), m=new Map(), picked=apMulti(u.store); let none=0;
-  L.forEach(a=>{ const s=storeById(a.storeId); if(s) m.set(s.id, (m.get(s.id)||0)+1); else none++; });
-  picked.forEach(v=>{ if(v!=="__none" && !m.has(v) && storeById(v)) m.set(v, 0); });
-  return [{v:"", name:"All stores", n:L.length}].concat([...m.keys()].map(storeById).sort(cmpStores).map(s=>({v:s.id, name:storeLabel(s), n:m.get(s.id)})),
-    none || picked.indexOf("__none")>=0 ? [{v:"__none", name:"No store yet", n:none}] : []);
-}
+/* the list: in the status picked (none: everyone still open), in the order picked; and the ones ticked */
+function apShown(){ const k=APU().status; return apBase().filter(a=>k ? apStage(a)===k : apIsOpen(a)).sort(apSortCmp(apSortOf())); }
+function apPicked(){ return SELA.size ? apShown().filter(a=>SELA.has(a.id)) : []; }
 /* (2026-12-17) the places applicants applied in, and a kept job's cities, each named as it's written ("Edison, NJ") */
 function apPlaceNames(){
   const m=new Map(), put=L=>{ const k=jobLocKey(L); if(!m.has(k)) m.set(k, jobLocSay(L)); };
@@ -16963,186 +17026,205 @@ function apPlaceNames(){
 }
 /* the filters on, said short, each with what takes it off ("job:<id>" takes off one pick of several) */
 function apActive(){
-  const u=APU(), qs=apQs(), out=[], P=u.city ? apPlaceNames() : null;
+  const u=APU(), qs=apQs(), out=[], P=u.city ? apPlaceNames() : null, of=(v, get, no)=>{ if(v==="__none") return no; const a=S.applicants.find(x=>apKeyOf(get(x))===v); return a ? String(get(a)).trim() : capFirst(v.split("|")[0]); };
+  apMulti(u.town).forEach(v=>out.push(["town:"+v, of(v, apTown, "No town")]));
+  apMulti(u.src).forEach(v=>out.push(["src:"+v, "Source: "+of(v, a=>a.source, "not said")]));
   apMulti(u.job).forEach(v=>{ const j=jobById(v); out.push(["job:"+v, v==="__none" ? "No job" : j ? j.name : "Job"]); });
   apMulti(u.city).forEach(v=>out.push(["city:"+v, P.get(v) || v.split("|")[0]]));
   apMulti(u.store).forEach(v=>{ const s=storeById(v); out.push(["store:"+v, s ? storeLabel(s) : "No store yet"]); });
   if(u.days) out.push(["days", u.days==="1" ? "Applied today" : "Applied in the last "+u.days+" days"]);
   apMulti(u.int).forEach(v=>out.push(["int:"+v, v==="none" ? "Interest not marked" : AP_INT[v] || v]));
   if(u.meets) out.push(["meets", u.meets==="yes" ? "Meets Indeed’s requirements" : "Misses a requirement"]);
-  apMulti(u.dq).forEach(v=>out.push(["dq:"+v, v==="none" ? "Documents not asked for" : v==="wait" ? "Waiting on documents" : "All documents in"]));
   Object.keys(u.qf).forEach(k=>{ const v=u.qf[k], q=qs.find(x=>x.key===k), nm=q ? q.short : "Answer"; if(!v) return;
     out.push(["q:"+k, v.indexOf("min:")===0 ? nm+" "+v.slice(4)+"+"+(!q || q.years ? " yrs" : "") : v.indexOf("yn:")===0 ? nm+": "+(v==="yn:yes" ? "Yes" : "No") : nm+": "+v.slice(3)]); });
   return out;
 }
-/* (2026-12-17) the jobs, each with how many it would show (the stage, the search and the other filters as they are); and the ones no job kept has */
-function apJobCounts(){
-  const u=APU(), k=u.tab, L=apWith({job:""}, ()=>apBase().filter(a=>apHit(k, a))), m=new Map(), none=L.filter(a=>!apJob(a)).length;
-  L.forEach(a=>{ const j=apJob(a); if(j) m.set(j.id, (m.get(j.id)||0)+1); });
-  return jobsAll().map(j=>({v:j.id, name:j.name, n:m.get(j.id)||0})).concat(none || apMulti(u.job).indexOf("__none")>=0 ? [{v:"__none", name:"No job", n:none}] : []);
+/* what's on, for the tags under Sort and Filters: a phone types its search in Filters, so what was typed is one of them */
+function apOn(){ const q=APU().q.trim(); return (PHONE.matches && q ? [["find", "“"+q+"”"]] : []).concat(apActive()); }
+function vApStatus(){
+  const k=APU().status, n=apCounts()[k]||0, nm=k ? AP_STAT[k] : "All applicants";
+  return '<span class="pm ix-st"><button type="button" class="ix-box" data-act="pm" data-v="apst" aria-haspopup="menu" aria-expanded="false" aria-label="'+esc("Status: "+nm+", "+n+". Pick another")+'"><span>Status: <b>'+esc(nm)+'</b> '+n+'</span>'+ic("chevD")+'</button></span>';
 }
-/* the places, each with how many it would show (someone who applied in two is in both); the ones with no one in them left out unless picked */
-function apPlaces(){
-  const u=APU(), k=u.tab, L=apWith({city:""}, ()=>apBase().filter(a=>apHit(k, a))), P=apPlaceNames(), n=new Map(), picked=apMulti(u.city);
-  L.forEach(a=>new Set(apPlaceKeys(a)).forEach(key=>n.set(key, (n.get(key)||0)+1)));
-  return [...P.keys()].concat(picked.filter(v=>!P.has(v))).map(key=>({v:key, name:P.get(key) || key.split("|")[0], n:n.get(key)||0}))
-    .filter(o=>o.n>0 || picked.indexOf(o.v)>=0).sort((x, y)=>natural(x.name, y.name));
+/* its choices: each place with someone in it, and how many */
+function vApStatusMenu(){
+  const k=APU().status, N=apCounts();
+  return [["", "All applicants"]].concat(Object.keys(AP_STAT).map(s=>[s, AP_STAT[s]])).filter(o=>!o[0] || N[o[0]] || o[0]===k)
+    .map(o=>'<button type="button" role="menuitem" class="pm-i" data-act="ap-status" data-v="'+o[0]+'"'+(o[0]===k ? ' aria-current="true"' : '')+' tabindex="-1"><span>'+esc(o[1])+'</span><span>'+(N[o[0]]||0)+'</span></button>').join("");
 }
-/* the one-tap filters beside Filters: each job kept, each place when there are two or more, applied today, interested, meets the requirements */
-function apQuick(){
-  const out=jobsAll().map(j=>({k:"job:"+j.id, name:j.name})), P=apPlaces();
-  if(P.length>1) P.forEach(p=>out.push({k:"city:"+p.v, name:p.name}));
-  out.push({k:"days", name:"Applied today"});
-  if(S.applicants.some(a=>apInt(a))) out.push({k:"int:yes", name:"Interested"});
-  if(S.applicants.some(a=>apMeets(a))) out.push({k:"meets", name:"Meets requirements"});
-  return out;
+function vApBar(){
+  const n=apOn().length;
+  return '<button type="button" class="ix-b" data-act="ap-sort" aria-haspopup="dialog">'+ic("bars")+'Sort</button>'
+    +'<button type="button" class="ix-b" data-act="ap-filters" aria-haspopup="dialog">'+ic("sliders")+'Filters'+(n ? '<span class="ap-bn">'+n+'<span class="sr"> on</span></span>' : '')+'</button>';
 }
-/* (2026-12-17, the owner's pictures: "Like this") under the search: Filters, the filters on (each takes itself off), then the one-tap ones */
-function vApFRow(){
-  const act=apActive(), on=new Set(act.map(o=>o[0])), quick=apQuick().filter(o=>!on.has(o.k));
-  return '<div class="af-row" role="group" aria-label="Filters">'
-    +'<button type="button" class="af-fbtn" data-act="ap-filters" aria-haspopup="dialog">'+ic("filters")+'<span>Filters</span>'+(act.length ? '<span class="af-n">'+act.length+'<span class="sr"> on</span></span>' : '')+'</button>'
-    +act.map(o=>'<button type="button" class="af-chip on" data-act="ap-funset" data-v="'+esc(o[0])+'" aria-label="'+esc("Take off: "+o[1])+'"><span>'+esc(o[1])+'</span>'+ic("x")+'</button>').join("")
-    +quick.map(o=>'<button type="button" class="af-chip" data-act="ap-quick" data-v="'+esc(o.k)+'">'+esc(o.name)+'</button>').join("")
-    +'</div>';
+/* the filters on, each taking itself off, and Clear */
+function vApChips(){
+  const L=apOn(); if(!L.length) return "";
+  return '<div class="af-row" role="group" aria-label="Filters on">'+L.map(o=>'<button type="button" class="af-chip on" data-act="ap-funset" data-v="'+esc(o[0])+'" aria-label="'+esc("Take off: "+o[1])+'"><span>'+esc(o[1])+'</span>'+ic("x")+'</button>').join("")
+    +'<button type="button" class="ap-clr" data-act="ap-clear">Clear</button></div>';
 }
-/* (2026-12-17) a filter or a search on: how many are shown "of" all there are, so it lines up with the top's count (the open ones; Not hired and
-   Moved to Lead count their own); then Clear all at the right */
-function apNarrowed(){ const u=APU(); return apActive().length>0 || !!u.q.trim(); }
-function apOfAll(){ const k=APU().tab; return S.applicants.filter(a=>k==="no" || k==="lead" ? a.st===k : apIsOpen(a)).length; }
-function apCountSay(n, on){ return (apNarrowed() ? n+" of "+plural(apOfAll(), "applicant") : plural(n, "applicant"))+(on ? " · "+on+" ticked" : ""); }
-/* the line over the list: tick all, how many, the order if it isn't the usual one, and Clear all when something narrows it */
-function vApBar(L){
-  const u=APU(), on=L.filter(a=>SELA.has(a.id)).length, so=apSortOpts().find(o=>o[0]===u.sort);
-  return vApFRow()+'<div class="ap-tb">'+(L.length ? '<label class="lr-ck"><input type="checkbox" data-apsel-all="1"'+(on && on===L.length ? ' checked' : '')+(on && on<L.length ? ' data-mixed="1"' : '')
-      +' aria-label="'+esc("Tick all "+plural(L.length, "applicant")+" shown")+'"></label>' : '')
-    +'<span class="ap-tbt"><span class="ap-lhn">'+esc(apCountSay(L.length, on))+'</span>'+(u.sort && so ? '<span class="ap-so">'+esc(so[2])+'</span>' : '')+'</span>'
-    +(apNarrowed() ? '<button type="button" class="linkbtn ap-clr" data-act="ap-clear">Clear all</button>' : '')+'</div>';
+/* the tick over the list ticks the ones shown (20 at a time, like Indeed); Select all takes everyone the list has. Then what to do with them */
+function apPkSay(n){ return !n ? "Applicant" : n===1 ? "1 applicant is selected" : n+" applicants are selected"; }
+function vApActs(n, all){
+  return !n ? "" : (n<all ? '<button type="button" class="ix-w" data-act="ap-selall">'+esc("Select all "+plural(all, "applicant"))+'</button>' : '')
+    +'<button type="button" class="ix-w p" data-act="ap-bst" aria-haspopup="dialog">Change status'+ic("chevD")+'</button>'
+    +'<button type="button" class="ix-w p" data-act="ap-bmore" aria-haspopup="dialog">More actions'+ic("chevD")+'</button>';
 }
-/* the sheet (the owner's picture): the kinds of filter down the left, the picked kind's choices on the right with how many each would show;
-   tick boxes where several can be picked, round marks where it's one; Reset at the top, Show N applicants at the bottom */
-function apState(){ const u=APU(); return {sort:u.sort, days:u.days, int:u.int, meets:u.meets, dq:u.dq, store:u.store, job:u.job, city:u.city, qf:Object.assign({}, u.qf)}; }
-function apFormState(f){
-  const st={sort:"", days:"", int:"", meets:"", dq:"", store:"", job:"", city:"", qf:{}};
-  $$("input[data-k]", f).forEach(x=>{ if(!x.checked || !x.value) return; const k=x.dataset.k;
-    if(k.indexOf("q:")===0) st.qf[k.slice(2)]=x.value; else if(x.type==="checkbox") st[k]=st[k] ? st[k]+","+x.value : x.value; else st[k]=x.value; });
-  return st;
+function vApSel(){
+  const L=apShown(), P=L.slice(0, APN), n=L.filter(a=>SELA.has(a.id)).length, m=P.filter(a=>SELA.has(a.id)).length; if(!L.length) return "";
+  return '<div class="ix-h"><label class="ix-t"><input type="checkbox" data-apsel-all="1"'+(m && m===P.length ? ' checked' : '')+(n && m<P.length ? ' data-mixed="1"' : '')+' aria-label="'+esc("Select the "+plural(P.length, "applicant")+" shown")+'">'
+    +'<span class="ix-k" aria-hidden="true">'+ic("check")+'</span><b id="apPk" role="status">'+esc(apPkSay(n))+'</b></label><button type="button" class="ix-clr" id="apClr" data-act="ap-selclear"'+(n ? '' : ' hidden')+'>Clear</button></div>'
+    +'<div class="ix-acts" id="apAc">'+vApActs(n, L.length)+'</div>';
 }
-function apWith(st, fn){ const u=APU(), keep=apState(); Object.assign(u, st); try{ return fn(); } finally { Object.assign(u, keep); } }
-function apCount(st){ return apWith(st, ()=>{ const k=APU().tab; return apBase().filter(a=>apHit(k, a)).length; }); }
-function apFiltersDialog(){
-  const u=APU(), qs=apQs().filter(q=>q.kind==="num" || q.vary || u.qf[q.key]), st=apStoreOpts().filter(o=>o.v), J=jobsAll(), P=apPlaces();
-  /* each kind: its id, name, the key it sets, one pick or several, its choices [value, name] */
-  const C=[{id:"sort", name:"Sort by", k:"sort", one:true, noN:true, opts:apSortOpts().map(o=>[o[0], o[1]])}];
-  if(J.length || u.job || S.applicants.some(a=>a.job)) C.push({id:"job", name:"Job", k:"job", jobs:true, opts:J.length ? apJobCounts().map(o=>[o.v, o.name]) : []});
-  if(P.length>1 || u.city) C.push({id:"city", name:"City", k:"city", opts:P.map(o=>[o.v, o.name])});
-  if(st.length>1 || u.store) C.push({id:"store", name:"Store", k:"store", opts:st.map(o=>[o.v, o.name])});
-  C.push({id:"days", name:"Applied", k:"days", one:true, opts:[["", "Any time"], ["1", "Today"], ["3", "Last 3 days"], ["7", "Last 7 days"], ["14", "Last 14 days"], ["30", "Last 30 days"]]});
-  if(S.applicants.some(a=>apInt(a)) || u.int) C.push({id:"int", name:"Interest", k:"int", opts:[["yes", "Interested"], ["maybe", "Maybe"], ["no", "Not interested"], ["none", "Not marked"]]});
-  if(S.applicants.some(a=>apMeets(a)==="no") || u.meets) C.push({id:"meets", name:"Indeed’s requirements", k:"meets", one:true, opts:[["", "Any"], ["yes", "Meets them all"], ["no", "Misses one or more"]]});
-  qs.forEach((q, i)=>C.push({id:"q"+i, name:q.kind==="num" && /experience/i.test(q.text) ? q.short+" experience" : q.short, k:"q:"+q.key, one:true,
-    opts:[["", "Any"]].concat(q.kind==="num" ? [1, 2, 3, 5, 10].map(v=>["min:"+v, v+"+"+(q.years ? " yrs" : "")]) : q.kind==="yn" ? [["yn:yes", "Yes"], ["yn:no", "No"]] : q.picks.map(p=>["is:"+p.toLowerCase(), p]))}));
-  C.push({id:"dq", name:"Documents", k:"dq", opts:[["none", "Not asked for"], ["wait", "Waiting on some"], ["in", "All in"]]});
-  const cur=k=>k.indexOf("q:")===0 ? u.qf[k.slice(2)]||"" : u[k]||"", isOn=(c, v)=>c.one ? cur(c.k)===v : apMulti(cur(c.k)).indexOf(v)>=0;
-  const first=(C.find(c=>c.id!=="sort" && cur(c.k)) || C.find(c=>c.id==="job") || C[1] || C[0]).id;
-  const nav='<div class="af-nav" role="tablist" aria-label="Kinds of filter" aria-orientation="vertical">'+C.map(c=>'<button type="button" class="af-cat" role="tab" id="afc_'+c.id+'" data-cat="'+c.id+'" aria-controls="afp_'+c.id+'" aria-selected="'+(c.id===first)+'"'+(c.id===first ? '' : ' tabindex="-1"')+'>'
-    +'<span class="af-cn">'+esc(c.name)+'</span><span class="af-cv" id="afv_'+c.id+'"></span></button>').join("")+'</div>';
-  const pane=c=>'<section class="af-p" role="tabpanel" id="afp_'+c.id+'" data-cat="'+c.id+'" aria-labelledby="afc_'+c.id+'"'+(c.id===first ? '' : ' hidden')+'>'
-    +(c.opts.length>8 ? '<input type="search" class="inp af-s" data-for="'+c.id+'" placeholder="'+esc("Search "+c.name.toLowerCase()+"…")+'" aria-label="'+esc("Search "+c.name.toLowerCase())+'" autocomplete="off">' : '')
-    +(c.jobs && !J.length ? '<p class="af-none">No jobs saved yet.</p>' : '')
-    +'<ul class="af-opts">'+c.opts.map(o=>'<li data-name="'+esc(String(o[1]).toLowerCase())+'"><label class="af-o"><input type="'+(c.one ? "radio" : "checkbox")+'" name="af_'+c.id+'" data-k="'+esc(c.k)+'" value="'+esc(o[0])+'"'+(isOn(c, o[0]) ? ' checked' : '')+'>'
-      +'<span class="af-mk" aria-hidden="true">'+(c.one ? '' : ic("check"))+'</span><span class="af-t">'+esc(o[1])+'</span>'+(c.noN ? '' : '<span class="af-c"></span>')+'</label></li>').join("")+'</ul>'
-    +(c.jobs ? '<button type="button" class="btn af-jedit" id="apJEdit" aria-haspopup="dialog">'+ic(J.length ? "edit" : "plus")+'<span>'+(J.length ? "Edit jobs" : "Save a job")+'</span></button>' : '')
-    +'</section>';
-  const head='<div class="af-h"><button type="button" class="af-x" data-dlg="cancel" aria-label="Close">'+ic("x")+'</button><h2 class="af-ttl" id="dlgT">All filters</h2><button type="button" class="af-reset" id="afReset">Reset</button></div>';
-  dialog({title:"All filters", kind:"ap-filters", cls:"af-dlg", head:head, noCancel:true, ok:"Show "+plural(apShown().length, "applicant"), first:'.af-cat[aria-selected="true"]',
-    body:'<div class="af">'+nav+'<div class="af-ps">'+C.map(pane).join("")+'</div></div>',
-    init:f=>{
-      const ok=$('button[type="submit"]', f), reset=$("#afReset", f);
-      /* how many each choice of the kind shown would show, what each kind has picked (in words, on the left), the button's count, anything to reset */
-      const upd=()=>{
-        const s=apFormState(f), vis=$(".af-p:not([hidden])", f), c=vis && C.find(x=>x.id===vis.dataset.cat);
-        if(c && !c.noN) $$("input[data-k]", vis).forEach(x=>{ const t=Object.assign({}, s, {qf:Object.assign({}, s.qf)});
-          if(c.k.indexOf("q:")===0){ if(x.value) t.qf[c.k.slice(2)]=x.value; else delete t.qf[c.k.slice(2)]; } else t[c.k]=x.value;
-          const n=x.closest(".af-o").querySelector(".af-c"); if(n) n.textContent="("+apCount(t)+")"; });
-        C.forEach(k=>{ const on=$$("input[data-k]:checked", $("#afp_"+k.id, f)).filter(x=>x.value), v=$("#afv_"+k.id, f);
-          v.textContent=!on.length ? "" : on.length===1 ? on[0].closest(".af-o").querySelector(".af-t").textContent : on.length+" picked"; });
-        ok.textContent="Show "+plural(apCount(s), "applicant");
-        reset.setAttribute("aria-disabled", String(!(Object.keys(s).some(k=>k!=="sort" && k!=="qf" && s[k]) || Object.keys(s.qf).length)));
-      };
-      const show=id=>{ $$(".af-cat", f).forEach(b=>{ const on=b.dataset.cat===id; b.setAttribute("aria-selected", String(on)); b.tabIndex=on ? 0 : -1; });
-        $$(".af-p", f).forEach(p=>{ p.hidden=p.dataset.cat!==id; }); const p=$("#afp_"+id, f); if(p) p.scrollTop=0; upd(); };
-      f.addEventListener("click", ev=>{ const b=ev.target.closest && ev.target.closest(".af-cat"); if(b){ show(b.dataset.cat); b.focus(); } });
-      /* up and down move along the kinds */
-      f.addEventListener("keydown", ev=>{ const b=ev.target.closest && ev.target.closest(".af-cat"); if(!b || (ev.key!=="ArrowDown" && ev.key!=="ArrowUp")) return; ev.preventDefault();
-        const L=$$(".af-cat", f), i=L.indexOf(b), n=L[(i+(ev.key==="ArrowDown" ? 1 : L.length-1))%L.length]; show(n.dataset.cat); n.focus(); });
-      f.addEventListener("change", upd);
-      f.addEventListener("input", ev=>{ const s=ev.target; if(!s.classList || !s.classList.contains("af-s")) return; const w=s.value.trim().toLowerCase();
-        $$("li", $("#afp_"+s.dataset.for, f)).forEach(li=>{ li.hidden=!!w && li.dataset.name.indexOf(w)<0; }); });
-      reset.addEventListener("click", ()=>{ $$("input[data-k]", f).forEach(x=>{ if(x.dataset.k!=="sort") x.checked=x.type==="radio" ? !x.value : false; }); upd(); });
-      const je=$("#apJEdit", f); if(je) je.addEventListener("click", ()=>apJobsDialog());
-      upd();
-    },
-    onOk:f=>{ Object.assign(APU(), apFormState(f)); APMAX=200; SELA.clear(); save(); return ()=>{ renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); }; }});
-}
-/* a row: the tick box, then the rest opens them; the years they answered and a requirement Indeed says they miss, as tags; the interest mark */
-function vApRow(a, nums){
-  const s=storeById(a.storeId), last=apLast(a), tel=apTel(a), d=a.st==="lead" ? byId("driver", a.driverId) : null, on=SELA.has(a.id), it=apInt(a), miss=apMissed(a), dc=apDqCount(a);
-  const meta=[parseISO(a.applied) ? "Applied "+fmtDay(a.applied, {month:"short", day:"numeric"}) : "", apTown(a), s ? "#"+s.num : ""].filter(Boolean).join(" · ");
-  const tags=nums.map(q=>{ const x=apAns(a, q.key), n=x ? apNum(x[1]) : null; return n==null ? "" : '<span class="ap-tag">'+esc(q.short+" "+n+(q.years ? (n===1 ? " yr" : " yrs") : ""))+'</span>'; }).join("")
-    +(miss.length ? '<span class="ap-tag miss">'+esc("Misses: "+miss.join(", "))+'</span>' : '')
-    +(dc.asked ? '<span class="ap-tag'+(dc.got>=dc.n ? ' in' : '')+'">'+esc(dc.got>=dc.n ? "Documents all in" : "Documents "+dc.got+" of "+dc.n)+'</span>' : '');
-  let calls=a.st==="lead" ? "Moved to Lead" : a.st==="no" ? "Not hired" : !a.calls.length ? "Not called yet" : apCalled(a)+" · "+(last.res ? AP_RES[last.res]+" " : "")+apWhen(last.t)+(last && +a.naText>last.t ? " · Texted "+apWhen(a.naText) : ""), cls="";
+/* a card: tap it to open them. Their name (with the interest mark in words) and town; the job Indeed's file has for them (one title, no company or dates); their years as tags ("I like that u have a
+   forklift tag on the candidate") and a requirement Indeed says they miss; the last thing that happened; when they applied. Call at the top right
+   ("Keep the call button there too"), and Text beside it for someone who didn't answer; ✓ ? ✕ (Interested, Maybe, Not interested) and ⋯ at the bottom right */
+const AP_MK=[["yes", "check"], ["maybe", ""], ["no", "x"]];
+function vApCard(a, nums){
+  const s=storeById(a.storeId), last=apLast(a), tel=apTel(a), open=apIsOpen(a), on=SELA.has(a.id), it=apInt(a), miss=apMissed(a), dc=apDqCount(a), town=apTown(a);
+  const tags=nums.map(q=>{ const x=apAns(a, q.key), n=x ? apNum(x[1]) : null; return n==null ? "" : '<span class="ix-tag">'+esc(apQName(q)+" "+n+(q.years ? (n===1 ? " yr" : " yrs") : ""))+'</span>'; }).join("")
+    +(miss.length ? '<span class="ix-tag miss">'+esc("Misses: "+miss.join(", "))+'</span>' : '');
+  const back=!open || !parseISO(a.back) ? "" : "Call back "+(a.back===todayISO() ? "today" : a.back<todayISO() ? "was due "+fmtDay(a.back, {month:"short", day:"numeric"}) : a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back));
+  const calls=!a.calls.length ? "" : apCalled(a)+" · "+(last.res ? AP_RES[last.res]+" " : "")+apWhen(last.t)+(+a.naText>last.t ? " · Texted "+apWhen(a.naText) : "");
   /* (1.58, the owner: "highlight the whole block of the applicant in a nice light green letting us know to verify the documents ... then
      after verified we move them over to lead") every document in, still here: green, to check them, then Move to Lead */
-  const ready=apIsOpen(a) && dc.n>0 && dc.got>=dc.n;
-  if(ready){ calls="Documents all in: check them, then Move to Lead"; cls=" ready"; }
-  else if(apDue(a)){ calls+=" · Call back "+(a.back===todayISO() ? "today" : "(was due "+fmtDay(a.back, {month:"short", day:"numeric"})+")"); cls=" due"; }
-  else if(apIsOpen(a) && parseISO(a.back)) calls+=" · Call back "+(a.back===addDays(todayISO(), 1) ? "tomorrow" : fmtDay(a.back));
-  else if(apIsOpen(a) && !a.calls.length) cls=" new";
-  return '<li class="ap-r'+(on ? ' on' : '')+(ready ? ' ready' : '')+'"><label class="lr-ck"><input type="checkbox" data-apsel="'+a.id+'"'+(on ? ' checked' : '')+' aria-label="'+esc("Tick "+a.name)+'"></label>'
-    +'<button type="button" class="ap-main" data-act="ap-open" data-v="'+a.id+'">'
-    +'<span class="ap-nm">'+esc(a.name)+(it ? ' <span class="ap-int '+it+'">'+esc(AP_INT[it])+'</span>' : '')+'</span><span class="ap-ph">'+esc(fmtPhone(a.phone)||"No phone")+'</span>'
-    +'<span class="ap-mt">'+(tags ? '<span class="ap-tags">'+tags+'</span>' : '')+'<span class="ap-md">'+esc(meta||"No details yet")+'</span></span>'
-    +'<span class="ap-cl'+cls+'">'+esc(calls)+'</span></button>'
-    +'<span class="ap-acts">'+(a.st==="lead" ? (d ? '<button type="button" class="btn sm" data-act="ap-driver" data-v="'+a.id+'">Open their page</button>' : '')
-      : tel ? (apIsOpen(a) && apNoAns(a) ? '<button type="button" class="btn ap-call phone-only" data-act="ap-natext" data-v="'+a.id+'" aria-label="'+esc("Text "+a.name+": still interested?")+'">'+ic("chat")+'<span>Text</span></button>' : '')
-        +'<a class="btn ap-call" href="tel:'+esc(tel)+'" data-act="ap-call" data-v="'+a.id+'" aria-label="'+esc("Call "+a.name)+'">'+ic("phone")+'<span>Call</span></a>' : '<span class="ap-noph">No phone</span>')
-    +'</span></li>';
+  const ready=open && apDqState(a)==="in", say=ready ? "Documents all in: check them, then Move to Lead" : [back, dc.asked && open ? "Documents "+dc.got+" of "+dc.n : "", calls].filter(Boolean).join(" · ") || (open && !APU().status ? "Not called yet" : "");
+  const when=[parseISO(a.applied) ? "Applied "+(a.applied===todayISO() ? "today" : fmtDay(a.applied, {month:"short", day:"numeric"})) : "", s && S.stores.length>1 ? "#"+s.num : ""].filter(Boolean).join(" · "), text=open && !!tel && apNoAns(a);
+  return '<li class="ix-c'+(ready ? " ready" : "")+(text ? " tx" : "")+'" data-ap="'+a.id+'">'
+    +'<label class="ix-t"><input type="checkbox" data-apsel="'+a.id+'"'+(on ? ' checked' : '')+' aria-label="'+esc("Select "+a.name)+'"><span class="ix-k" aria-hidden="true">'+ic("check")+'</span></label>'
+    +'<button type="button" class="ix-m" data-act="ap-open" data-v="'+a.id+'"><span class="ix-who"><span class="ix-nm">'+esc(a.name)+(it ? ' <span class="ap-int '+it+'">'+esc(AP_INT[it])+'</span>' : '')+'</span>'
+      +(town ? '<span class="ix-tw">'+esc(town)+'</span>' : '')+(a.phone ? '<span class="ix-ph">'+esc(fmtPhone(a.phone))+'</span>' : '')+'</span>'
+    +'<span class="ix-mid">'+(a.exp ? '<span class="ix-wk">'+esc(a.exp)+'</span>' : '')+(tags ? '<span class="ix-tgs">'+tags+'</span>' : '')+'</span>'
+    +'<span class="ix-end">'+(say ? '<span class="ix-say'+(ready ? " ready" : apDue(a) ? " due" : "")+'">'+esc(say)+'</span>' : '')+(when ? '<span>'+esc(when)+'</span>' : '')+'</span></button>'
+    +'<div class="ix-ca">'+(text ? '<button type="button" class="ix-call phone-only" data-act="ap-natext" data-v="'+a.id+'" aria-label="'+esc("Text "+a.name+": still interested?")+'">'+ic("chat")+'<span>Text</span></button>' : '')
+      +(a.st==="lead" ? '' : tel ? '<a class="ix-call" href="tel:'+esc(tel)+'" data-act="ap-call" data-v="'+a.id+'" aria-label="'+esc("Call "+a.name)+'">'+ic("phone")+'<span>Call</span></a>' : '<span class="ix-noph">No phone</span>')+'</div>'
+    +'<div class="ix-ft">'+(a.st==="lead" && byId("driver", a.driverId) ? '<button type="button" class="btn ix-op" data-act="ap-driver" data-v="'+a.id+'">Open their page</button>' : '')
+      +'<span class="ix-mk" role="group" aria-label="'+esc("Interested in "+a.name+"?")+'">'+AP_MK.map(m=>'<button type="button" class="'+m[0]+'" data-act="ap-mark" data-v="'+a.id+'" data-k="'+m[0]+'" aria-pressed="'+(it===m[0])+'" aria-label="'+esc(AP_INT[m[0]]+": "+a.name)+'" title="'+AP_INT[m[0]]+'">'+(m[1] ? ic(m[1]) : '<b aria-hidden="true">?</b>')+'</button>').join("")+'</span>'
+      +'<span class="pm"><button type="button" class="ix-dt" data-act="pm" data-v="apc:'+a.id+'" aria-haspopup="menu" aria-expanded="false" aria-label="'+esc("More for "+a.name)+'">'+ic("dots")+'</button></span></div></li>';
 }
-/* the bar for the ticked ones: what's done to all of them at once */
-function vApSelBar(){
-  const L=apPicked(); if(!L.length) return "";
-  const open=L.filter(apIsOpen), no=L.filter(a=>a.st==="no"), mails=L.filter(a=>a.email), stores=S.stores.slice().sort(cmpStores);
-  const pick=(id, label, opts)=>'<select class="inp" id="'+id+'" aria-label="'+esc(label)+'">'+opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join("")+'</select>';
-  return '<div class="selbar ap-sb" role="region" aria-label="Ticked applicants"><span class="sb-n">'+esc(plural(L.length, "applicant")+" ticked")+'</span><button type="button" class="hlink" data-act="ap-selclear">Untick all</button>'
-    +(open.length ? '<button type="button" class="btn sm" data-act="ap-blead">Move to Lead</button><button type="button" class="btn sm" data-act="ap-bno">Not hired</button>' : '')
-    +(no.length ? '<button type="button" class="btn sm" data-act="ap-bopen">Back to Recruitment</button>' : '')
-    +(open.length ? pick("apbBack", "Call the ticked applicants back", [["", "Call back…"], ["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"], ["x", "No call back"]]) : '')
-    +pick("apbInt", "Mark the ticked applicants", [["", "Mark as…"], ["yes", "Interested"], ["maybe", "Maybe"], ["no", "Not interested"], ["x", "Not marked"]])
-    +(stores.length ? pick("apbStore", "Move the ticked applicants to a store", [["", "Move to store…"]].concat(stores.map(s=>[s.id, storeName(s)]), [["__none", "No store yet"]])) : '')
-    +(mails.length ? '<button type="button" class="btn sm" data-act="ap-bmail">'+ic("mail")+esc(mails.length===L.length ? "Email them" : "Email the "+mails.length+" with an email")+'</button>' : '')
-    +(mails.length ? '<button type="button" class="btn sm" data-act="ap-bdq">'+ic("mail")+'Ask for documents</button>' : '')
-    +(docReadOn() ? '<button type="button" class="btn sm" data-act="read-ap">'+ic("fileCheck")+'Read CDLs &amp; medical cards</button>' : '')
-    +'<button type="button" class="btn sm danger" data-act="ap-bdel">'+ic("trash")+'Delete</button></div>';
+/* a card's ⋯ */
+function vApCardMenu(a){
+  const open=apIsOpen(a), tel=!!apTel(a) && PHONE.matches, ask=open && apDqState(a)!=="in";
+  return (open ? pmItem("ap-lead", a.id, "arrowR", "Move to Lead") : "")+(ask && tel ? pmItem("ap-dqsms", a.id, "chat", "Ask for documents by text") : "")+(ask && a.email ? pmItem("ap-dqmail", a.id, "mail", "Ask for documents by email") : "")
+    +(tel ? pmItem("ap-text", a.id, "chat", "Send a text") : "")+pmItem("ap-edit", a.id, "edit", "Edit contact details")+(open ? pmItem("ap-no", a.id, "xCircle", "Not hired") : a.st==="no" ? pmItem("ap-reopen", a.id, "undo", "Back to Recruitment") : "")
+    +pmItem("ap-del", a.id, "trash", "Delete applicant", true);
+}
+/* no one to show: why, and the way back to someone */
+function vApNone(){
+  const u=APU(), N=apCounts(), on=apOn().length>0 || !!u.q.trim(), go=(k, t)=>'<button type="button" class="ix-b" data-act="ap-status" data-v="'+k+'">'+esc(t)+'</button>';
+  return '<div class="ix-0"><p>'+esc(on ? "No one matches"+(u.status ? " in "+AP_STAT[u.status] : "")+"." : u.status ? "No one in "+AP_STAT[u.status]+"." : "Everyone has been moved on.")+'</p>'
+    +(on ? '<button type="button" class="ix-b" data-act="ap-clear">'+(apActive().length ? 'Clear the filters' : 'Clear the search')+'</button>' : '')
+    +(u.status && N[""] ? go("", "Show all applicants") : "")+(u.status ? "" : ["lead", "no"].filter(k=>N[k]).map(k=>go(k, "Show "+N[k]+" "+AP_STAT[k])).join(""))+'</div>';
 }
 function vApBody(){
   if(!S.applicants.length) return '<div class="board-hint">'+ic("driver")+'<span><b>No applicants yet.</b> '
     +esc("Bring in a job’s candidates from Indeed, or add the people who call or walk in. Each one gets a Call button; when you’re back from a call, the app asks how it went, and every call is noted.")+'</span><span class="grow"></span>'
     +'<button type="button" class="btn sm" data-act="dr-indeed">'+ic("upload")+'Add from Indeed</button><button type="button" class="btn primary sm" data-act="ap-add">'+ic("plus")+'Add applicants</button></div>';
-  SELA.forEach(id=>{ if(!apById(id)) SELA.delete(id); });
-  const u=APU(), L=apShown(), more=L.length-APMAX, nums=apQs().filter(q=>q.kind==="num").slice(0, 2);
-  return vApBar(L)
-    +(!L.length ? '<div class="lk-empty">No applicants here.'+(u.q || apFiltersOn() ? ' <button type="button" class="linkbtn" data-act="ap-clear">Show them all</button>' : '')+'</div>'
-      : '<ul class="ap-l">'+L.slice(0, APMAX).map(a=>vApRow(a, nums)).join("")+'</ul>'
-        +(more>0 ? '<button type="button" class="btn ap-more" data-act="ap-more">'+esc("Show "+Math.min(more, 200)+" more of "+more)+'</button>' : ''))
-    +'<div id="apSb">'+vApSelBar()+'</div>';
+  const L=apShown(), nums=apQs().filter(q=>q.kind==="num").slice(0, 2), more=Math.min(L.length-APN, 20);
+  return !L.length ? vApNone() : '<ul class="ix-l">'+L.slice(0, APN).map(a=>vApCard(a, nums)).join("")+'</ul>'+(more>0 ? '<button type="button" class="ix-w" data-act="ap-more">Show '+more+' more</button>' : '');
 }
 function vRecruit(){
-  return '<div class="lpage ap">'
-    +'<div class="ltabs" id="apTabs" role="group" aria-label="Show applicants">'+vApTabs()+'</div>'
-    +'<div class="ap-f" role="search"><input id="apq" class="inp lq" type="search" value="'+esc(APU().q)+'" placeholder="Find an applicant: name, phone, town" aria-label="Find an applicant" autocomplete="off"></div>'
-    +'<div id="apBody">'+vApBody()+'</div></div>';
+  SELA.forEach(id=>{ if(!apById(id)) SELA.delete(id); });
+  if(!S.applicants.length) return '<div class="lpage ap ix"><div id="apBody">'+vApBody()+'</div></div>';
+  return '<div class="lpage ap ix"><div class="ix-top"><div id="apStB">'+vApStatus()+'</div>'
+      /* a wide screen has room for the search beside them; a phone's is in Filters, like Indeed's */
+      +(PHONE.matches ? '' : '<div class="ix-f" role="search">'+ic("search")+'<input id="apq" class="ix-find" type="search" value="'+esc(APU().q)+'" placeholder="Search applicants" aria-label="Find an applicant: name, phone, town" autocomplete="off" enterkeyhint="search"></div>')
+      +'<div class="ix-r2" id="apBar">'+vApBar()+'</div></div>'
+    +'<div id="apCh">'+vApChips()+'</div><div id="apSb">'+vApSel()+'</div><div id="apBody">'+vApBody()+'</div></div>';
+}
+const AP_X='<button type="button" class="dps-x" data-dlg="cancel" aria-label="Close">';
+/* Sort: Indeed's six in its words, then the most years of each kind it asks about */
+function apSortDialog(){
+  const cur=apSortOf();
+  dialog({title:"Sort", kind:"ap-sort", cls:"dps ix-sh", noFoot:true, first:'[aria-checked="true"]', head:dopSheetHead("Sort", "", AP_X+ic("x")+'</button>'),
+    body:'<div role="radiogroup" aria-labelledby="dlgT">'+apSortOpts().map(o=>'<button type="button" class="ix-rw" role="radio" aria-checked="'+(o[0]===cur)+'" data-aps="'+esc(o[0])+'"><i aria-hidden="true"></i><span>'+esc(o[1])+'</span></button>').join("")+'</div>',
+    init:(f, close)=>f.addEventListener("click", ev=>{ const b=ev.target.closest("[data-aps]"); if(!b) return; APU().sort=b.dataset.aps; APN=20; saveView(); close(); apRedraw(); refocus('[data-act="ap-sort"]'); })});
+}
+/* Filters, a page of its own like Indeed's: a search, then a box a kind that opens its choices under it (Location is the town they live in). View results
+   keeps what's ticked; the x leaves it as it was. Where they stand isn't here: Status has it */
+function apFormState(f){
+  const st={q:$("#ixq", f).value.trim(), town:"", int:"", src:"", days:"", job:"", city:"", store:"", meets:"", qf:{}};
+  $$("input[data-k]:checked", f).forEach(x=>{ if(!x.value) return; const k=x.dataset.k; st[k]=x.type==="checkbox" && st[k] ? st[k]+","+x.value : x.value; });
+  $$("input[data-sq]:checked", f).forEach(x=>{ const s=$('select[data-sqv="'+x.dataset.sq+'"]', f); if(s.dataset.key) st.qf[s.dataset.key]=s.value; else st.meets=s.value; });
+  return st;
+}
+function apFiltersDialog(){
+  const u=APU(), O=S.applicants.filter(apIsOpen), J=jobsAll(), PN=apPlaceNames(), C=[];
+  /* the choices of a kind: only the ones someone here has, and the ones ticked */
+  const has=(k, of, nm)=>{ const m=new Map(), put=(L, only)=>L.forEach(a=>[].concat(of(a)).forEach(v=>{ if(!m.has(v) && (!only || only.indexOf(v)>=0)) m.set(v, nm(a, v)); })), lost=()=>apMulti(u[k]).filter(v=>!m.has(v));
+    put(O); if(lost().length) put(S.applicants, lost()); lost().forEach(v=>m.set(v, capFirst(v.split("|")[0])));
+    return [...m].sort((x, y)=>(x[0]==="__none")-(y[0]==="__none") || natural(x[1], y[1])); };
+  C.push({id:"town", name:"Location", k:"town", find:"a town", opts:has("town", a=>apKeyOf(apTown(a)) || "__none", a=>apTown(a) || "No town")});
+  C.push({id:"int", name:"Interest marked", k:"int", opts:[["yes", "Interested"], ["maybe", "Maybe"], ["no", "Not interested"], ["none", "Not marked"]]});
+  C.push({id:"src", name:"Application source", k:"src", find:"a source", opts:has("src", a=>apKeyOf(a.source) || "__none", a=>String(a.source||"").trim() || "Not said")});
+  /* a question a line, like Indeed's "Forklift: 1 year": the tick turns it on, and how many years (or which answer) is its own pick */
+  const Q=(S.applicants.some(a=>apMeets(a)==="no") || u.meets ? [{key:"", name:"Indeed’s requirements", cur:u.meets, opts:[["yes", "Meets them all"], ["no", "Misses one or more"]]}] : [])
+    .concat(apQs().map(q=>({key:q.key, name:q.short, cur:u.qf[q.key]||"", opts:q.kind==="num" ? [1, 2, 3, 5, 10].map(n=>["min:"+n, n+"+"+(q.years ? " years" : "")]) : q.kind==="yn" ? [["yn:yes", "Yes"], ["yn:no", "No"]] : q.picks.map(p=>["is:"+p.toLowerCase(), p])})));
+  if(Q.length) C.push({id:"qs", name:"Screener questions", qs:Q});
+  C.push({id:"days", name:"When they applied", k:"days", one:true, opts:[["", "Any time"], ["1", "Today"], ["3", "In the last 3 days"], ["7", "In the last 7 days"], ["14", "In the last 14 days"], ["30", "In the last 30 days"]]});
+  if(J.length || u.job || S.applicants.some(a=>a.job)) C.push({id:"job", name:"Job", k:"job", jobs:true, opts:J.map(j=>[j.id, j.name]).concat(J.length && (O.some(a=>!apJob(a)) || apMulti(u.job).indexOf("__none")>=0) ? [["__none", "No job"]] : [])});
+  const pl=has("city", apPlaceKeys, (a, v)=>PN.get(v) || v.split("|")[0]); if(pl.length>1 || u.city) C.push({id:"city", name:"Job location", k:"city", find:"a place", opts:pl});
+  const st=has("store", a=>storeById(a.storeId) ? a.storeId : "__none", a=>{ const s=storeById(a.storeId); return s ? storeLabel(s) : "No store yet"; }); if(st.length>1 || u.store) C.push({id:"store", name:"Store", k:"store", find:"a store", opts:st});
+  const isOn=(c, v)=>c.one ? (u[c.k]||"")===v : apMulti(u[c.k]).indexOf(v)>=0, mk=c=>'<span class="ix-k'+(c.one ? " rd" : "")+'" aria-hidden="true">'+(c.one ? "" : ic("check"))+'</span>';
+  const list=c=>c.qs ? '<ul>'+c.qs.map((q, i)=>'<li class="ix-q"><label class="ix-o"><input type="checkbox" data-sq="'+i+'"'+(q.cur ? ' checked' : '')+'>'+mk(c)+'<span class="ix-qn">'+esc(q.name)+':</span></label>'
+        +'<span class="ix-sel"><select data-sqv="'+i+'" data-key="'+esc(q.key)+'" aria-label="'+esc(q.name)+'">'+q.opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===q.cur ? ' selected' : '')+'>'+esc(o[1])+'</option>').join("")+'</select>'+ic("chevD")+'</span></li>').join("")+'</ul>'
+    : (c.opts.length>8 ? '<input type="search" class="ix-ff" placeholder="'+esc("Find "+c.find)+'" aria-label="'+esc("Find "+c.find)+'" autocomplete="off">' : '')+(c.jobs && !J.length ? '<p class="ix-no">No jobs saved yet.</p>' : '')
+      +'<ul>'+c.opts.map(o=>'<li data-name="'+esc(String(o[1]).toLowerCase())+'"><label class="ix-o"><input type="'+(c.one ? "radio" : "checkbox")+'" name="ix_'+c.id+'" data-k="'+c.k+'" value="'+esc(o[0])+'"'+(isOn(c, o[0]) ? ' checked' : '')+'>'+mk(c)+'<span>'+esc(o[1])+'</span></label></li>').join("")+'</ul>'
+      +(c.jobs ? '<button type="button" class="btn ix-jb" id="apJEdit" aria-haspopup="dialog">'+ic(J.length ? "edit" : "plus")+(J.length ? "Edit jobs" : "Save a job")+'</button>' : '');
+  dialog({title:"Filters", kind:"ap-filters", cls:"dps ix-fd", noCancel:true, ok:"View results", first:PHONE.matches ? ".dps-x" : "#ixq",
+    head:dopSheetHead("Filters", "", '<button type="button" class="ix-clr" id="ixClr">Clear</button>'+AP_X+ic("x")+'</button>'),
+    body:'<div class="ix-f">'+ic("search")+'<input id="ixq" class="ix-find" type="search" value="'+esc(u.q)+'" placeholder="Search applicants" aria-label="Find an applicant: name, phone, town" autocomplete="off" enterkeyhint="search"></div>'
+      +C.map(c=>'<div class="ix-d" data-cat="'+c.id+'"><button type="button" class="ix-box" id="ixb_'+c.id+'" aria-expanded="false" aria-controls="ixp_'+c.id+'"><span></span>'+ic("chevD")+'</button><div class="ix-p" id="ixp_'+c.id+'" role="group" aria-label="'+esc(c.name)+'" hidden>'+list(c)+'</div></div>').join(""),
+    init:f=>{
+      const box=c=>$("#ixb_"+c.id, f), pane=c=>$("#ixp_"+c.id, f);
+      /* each box says what's ticked in it; Clear shows once there's something to clear */
+      const upd=()=>{
+        C.forEach(c=>{ const on=c.qs ? $$("input[data-sq]:checked", pane(c)).map(x=>{ const s=$('select[data-sqv="'+x.dataset.sq+'"]', f); return c.qs[+x.dataset.sq].name+" "+s.options[s.selectedIndex].text; }) : $$("input[data-k]:checked", pane(c)).filter(x=>x.value).map(x=>x.closest("label").textContent);
+          $("span", box(c)).innerHTML=esc(c.name)+(on.length ? ': <b>'+esc(on.join(", "))+'</b>' : ''); });
+        $("#ixClr", f).hidden=!$("#ixq", f).value.trim() && !$$("input[data-k]:checked,input[data-sq]:checked", f).some(x=>x.dataset.sq!=null || x.value);
+      };
+      const show=c=>{ const open=pane(c).hidden; C.forEach(x=>{ pane(x).hidden=!(x===c && open); box(x).setAttribute("aria-expanded", String(x===c && open)); }); if(open) pane(c).scrollIntoView({block:"nearest"}); };
+      f.addEventListener("click", ev=>{ const d=ev.target.closest && ev.target.closest(".ix-box"); if(d) show(C.find(c=>c.id===d.closest(".ix-d").dataset.cat)); });
+      f.addEventListener("change", ev=>{ const s=ev.target; if(s.dataset && s.dataset.sqv!=null) $('input[data-sq="'+s.dataset.sqv+'"]', f).checked=true; upd(); });
+      f.addEventListener("input", ev=>{ const s=ev.target; if(s.id==="ixq"){ upd(); return; } if(!s.classList || !s.classList.contains("ix-ff")) return; const w=s.value.trim().toLowerCase(); $$("li", s.parentNode).forEach(li=>{ li.hidden=!!w && li.dataset.name.indexOf(w)<0; }); });
+      $("#ixClr", f).addEventListener("click", ()=>{ $("#ixq", f).value=""; $$("input[data-k],input[data-sq]", f).forEach(x=>{ x.checked=x.type==="radio" ? !x.value : false; }); upd(); });
+      const je=$("#apJEdit", f); if(je) je.addEventListener("click", ()=>apJobsDialog());
+      upd();
+    },
+    onOk:f=>{ Object.assign(APU(), apFormState(f)); apFresh(); save(); return ()=>{ renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); }; }});
+}
+/* Change status: where they'd go, in Status's own words; a day to call them back; the interest mark */
+function apStatusSheet(){
+  const L=apPicked(); if(!L.length) return;
+  const open=L.filter(apIsOpen), no=L.some(a=>a.st==="no"), mails=open.filter(a=>a.email).length;
+  const row=(act, nm, say)=>'<button type="button" class="ix-a" data-act="'+act+'"><b>'+esc(nm)+'</b>'+(say ? '<span>'+esc(say)+'</span>' : '')+'</button>';
+  const set=(nm, act, O)=>'<h3 class="ix-ah">'+nm+'</h3><div class="ix-cs" role="group" aria-label="'+nm+'">'+O.map(o=>'<button type="button" class="ix-cb" data-act="'+act+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>').join("")+'</div>';
+  dialog({title:"Change status", kind:"ap-pick", cls:"dps ix-sh", noFoot:true, first:".ix-a, .ix-cb", head:dopSheetHead("Change status", plural(L.length, "applicant"), AP_X+ic("x")+'</button>'),
+    body:'<div class="ix-as">'+(mails ? row("ap-bdq", AP_STAT.docs, "Emails "+(mails===L.length ? "them" : "the "+mails+" with an email")+" to ask for their documents") : '')
+        +(open.length ? row("ap-blead", AP_STAT.lead, "Puts them on the Drivers list")+row("ap-bno", AP_STAT.no, "") : '')+(no ? row("ap-bopen", "Back to Recruitment", "For the ones marked Not hired") : '')+'</div>'
+      +(open.length ? set("Call back", "ap-bback", [["0", "Later today"], ["1", "Tomorrow"], ["2", "In 2 days"], ["7", "In a week"], ["x", "No call back"]]) : '')
+      +set("Interest", "ap-bint", [["yes", "Interested"], ["maybe", "Maybe"], ["no", "Not interested"], ["x", "Not marked"]])});
+}
+/* More actions: everything else that can be done to them at once (Indeed's Export candidates is in here) */
+function apMoreSheet(){
+  const L=apPicked(); if(!L.length) return;
+  const mails=L.filter(a=>a.email).length, stores=S.stores.slice().sort(cmpStores), row=(act, nm, say, cls)=>'<button type="button" class="ix-a'+(cls||"")+'" data-act="'+act+'"><b>'+esc(nm)+'</b>'+(say ? '<span>'+esc(say)+'</span>' : '')+'</button>';
+  dialog({title:"More actions", kind:"ap-pick", cls:"dps ix-sh", noFoot:true, first:".ix-a", head:dopSheetHead("More actions", plural(L.length, "applicant"), AP_X+ic("x")+'</button>'),
+    body:'<div class="ix-as">'+(mails ? row("ap-bmail", "Email them", mails===L.length ? "One email; they don’t see each other’s address" : "Only the "+mails+" with an email") : '')+row("ap-export", "Export to a spreadsheet", "Name, phone, email, town, years, status")
+        +(docReadOn() ? row("read-ap", "Read CDLs and medical cards", "Reads the ones they sent") : '')+row("ap-bdel", "Delete", "", " danger")+'</div>'
+      +(stores.length>1 ? '<div class="fld"><label for="apbStore">Move to a store</label><select class="inp" id="apbStore"><option value="">Pick a store</option>'+stores.map(s=>'<option value="'+esc(s.id)+'">'+esc(storeName(s))+'</option>').join("")+'<option value="__none">No store yet</option></select></div>' : '')});
+}
+/* the ones selected as an Excel file */
+async function apExport(){
+  const L=apPicked(); if(!L.length) return;
+  if(dialog.active) dialog.active.close();
+  const W=xlsxCells(), at=i=>String.fromCharCode(65+i), qs=apQs().filter(q=>q.kind==="num").slice(0, 4), H=["NAME", "PHONE", "EMAIL", "TOWN", "APPLIED", "JOB", "STATUS", "INTEREST"].concat(qs.map(q=>(apQName(q)+(q.years ? " years" : "")).toUpperCase()), ["LAST CALL"]);
+  W.str("A1", "Applicants", 1); W.str("A2", plural(L.length, "applicant")+" · "+fmtDay(todayISO(), {month:"long", day:"numeric", year:"numeric"}), 3); W.merges.push("A1:"+at(H.length-1)+"1", "A2:"+at(H.length-1)+"2");
+  H.forEach((h, i)=>W.str(at(i)+"4", h, 8));
+  L.forEach((a, j)=>{ const r=5+j, last=apLast(a), j0=apJob(a);
+    [a.name, a.phone ? fmtPhone(a.phone) : "", a.email, apTown(a), parseISO(a.applied) ? a.applied : "", j0 ? j0.name : a.job, AP_STAT[apStage(a)], AP_INT[apInt(a)]||""].forEach((v, i)=>{ if(i===4 && v) W.nm(at(i)+r, W.serial(v), 10); else W.str(at(i)+r, v||"", 9); });
+    qs.forEach((q, i)=>{ const x=apAns(a, q.key), n=x ? apNum(x[1]) : null; if(n!=null) W.nm(at(8+i)+r, n, 9); else W.str(at(8+i)+r, "", 9); });
+    W.str(at(H.length-1)+r, last ? (last.res ? AP_RES[last.res]+" " : "")+apWhen(last.t) : "", 9); });
+  await rxSaveBlob("Applicants "+todayISO()+".xlsx", xlsxBlob("Applicants", W.cells, W.merges, [24, 16, 30, 20, 13, 26, 20, 15].concat(qs.map(()=>17), [26]), [1]));
 }
 /* the jobs: each one opens; the jobs Indeed says applicants applied for that aren't kept, each to save as one; and a new one */
 function apJobsDialog(){
@@ -17236,16 +17318,25 @@ function jobDialog(j, preset){
       return ()=>toast((isNew ? "Saved the job " : "Saved the changes to ")+name, {undo:()=>restore(before)});
     }});
 }
-function apRedraw(){ const tb=$("#apTabs"), bd=$("#apBody"); if(tb) tb.innerHTML=vApTabs(); if(bd){ bd.innerHTML=vApBody(); markMixed(bd); } }
-/* a box ticked or unticked: the rows, the tick-all box and the bar follow, without drawing the list again */
-function apSelSync(){
-  const L=apShown(), on=L.filter(a=>SELA.has(a.id)).length;
-  $$('#apBody input[data-apsel]').forEach(x=>{ const v=SELA.has(x.dataset.apsel); x.checked=v; const li=x.closest("li"); if(li) li.classList.toggle("on", v); });
-  const all=$('#apBody input[data-apsel-all]'); if(all){ all.checked=!!on && on===L.length; all.indeterminate=!!on && on<L.length; }
-  const n=$("#apBody .ap-lhn"); if(n) n.textContent=apCountSay(L.length, on);
-  const sb=$("#apSb"); if(sb) sb.innerHTML=vApSelBar();
+function apRedraw(){ const put=(id, h)=>{ const e=document.getElementById(id); if(e){ e.innerHTML=h; markMixed(e); } }; put("apStB", vApStatus()); put("apBar", vApBar()); put("apCh", vApChips()); put("apSb", vApSel()); put("apBody", vApBody()); }
+/* one card drawn again where it is */
+function apCardRedraw(a){ const li=$('#apBody .ix-c[data-ap="'+a.id+'"]'); if(li) li.outerHTML=vApCard(a, apQs().filter(q=>q.kind==="num").slice(0, 2)); }
+/* someone ticked or not: every tick, how many and what to do with them follow, without drawing the list again. Far down the list, what that
+   adds over it must not push the card just ticked out from under the finger */
+function apSelSync(el){
+  const li=el && el.closest(".ix-c"), y=li ? li.getBoundingClientRect().top : 0, sb=$("#apSb"), off=!!sb && sb.getBoundingClientRect().bottom<=0, L=apShown(), P=L.slice(0, APN), n=L.filter(a=>SELA.has(a.id)).length, m=P.filter(a=>SELA.has(a.id)).length, all=$("#apSb input[data-apsel-all]");
+  $$("#apBody input[data-apsel]").forEach(x=>{ x.checked=SELA.has(x.dataset.apsel); }); if(!all) return;
+  all.checked=!!m && m===P.length; all.indeterminate=!!n && m<P.length;
+  $("#apPk").textContent=apPkSay(n); $("#apClr").hidden=!n; $("#apAc").innerHTML=vApActs(n, L.length);
+  if(li && off) scrollBy(0, li.getBoundingClientRect().top-y);
 }
-document.addEventListener("input", ev=>{ const el=ev.target; if(!el || el.id!=="apq") return; APU().q=el.value; APMAX=200; save(); apRedraw(); });
+/* another page or tab: no one's ticked any more. A window made phone size, or back: the search and the cards follow */
+addEventListener("hashchange", ()=>{ if(SELA.size && !hiringOn()) apSelEnd(); });
+PHONE.addEventListener("change", ()=>{ if(hiringOn()) renderPage(); });
+/* a key pressed: this phone or tablet has a keyboard, so what it's on is ringed (see .ix) */
+addEventListener("keydown", ev=>{ if(ev.key==="Tab") document.documentElement.classList.add("kb"); });
+addEventListener("pointerdown", ()=>document.documentElement.classList.remove("kb"));
+document.addEventListener("input", ev=>{ const el=ev.target; if(!el || el.id!=="apq") return; APU().q=el.value; APN=20; save(); apRedraw(); });
 
 /* ---------- (1.60, the owner, 2026-12-07: "we need a contact page for the contractors where I can save their information (email, phone #,
    job title etc) u can put this tab for now under drivers page next to recruitment"; the mockup, then "build it") Drivers › Contacts: the
@@ -17348,27 +17439,28 @@ function ccDelete(co, id){
 document.addEventListener("click", ev=>{
   const el=ev.target; if(!el || !el.dataset || el.dataset.apsel==null) return;
   const id=el.dataset.apsel;
-  if(ev.shiftKey && APLAST && APLAST!==id){ const L=apShown().map(a=>a.id), i=L.indexOf(APLAST), j=L.indexOf(id); if(i>=0 && j>=0) L.slice(Math.min(i, j), Math.max(i, j)+1).forEach(x=>{ if(el.checked) SELA.add(x); else SELA.delete(x); }); }
+  if(ev.shiftKey && APLAST && APLAST!==id){ const L=apShown().slice(0, APN).map(a=>a.id), i=L.indexOf(APLAST), j=L.indexOf(id); if(i>=0 && j>=0) L.slice(Math.min(i, j), Math.max(i, j)+1).forEach(x=>{ if(el.checked) SELA.add(x); else SELA.delete(x); }); }
 });
 document.addEventListener("change", ev=>{
   const el=ev.target; if(!el || !el.dataset) return;
-  if(el.dataset.apsel!=null){ if(el.checked) SELA.add(el.dataset.apsel); else SELA.delete(el.dataset.apsel); APLAST=el.dataset.apsel; apSelSync(); return; }
-  if(el.dataset.apselAll!=null){ apShown().forEach(a=>{ if(el.checked) SELA.add(a.id); else SELA.delete(a.id); }); apSelSync(); return; }
-  const b={apbBack:"back", apbInt:"int", apbStore:"store"}[el.id]; if(b && el.value) apBulk(b, el.value);
+  if(el.dataset.apsel!=null){ if(el.checked) SELA.add(el.dataset.apsel); else SELA.delete(el.dataset.apsel); APLAST=el.dataset.apsel; apSelSync(el); return; }
+  if(el.dataset.apselAll!=null){ if(el.checked) apShown().slice(0, APN).forEach(a=>SELA.add(a.id)); else apSelEnd(); apSelSync(); return; }
+  if(el.id==="apbStore" && el.value) apBulk("store", el.value);
 });
 /* what's done to all the ticked ones at once (Undo puts it back) */
 function apBulk(kind, v){
   const L=apPicked(); if(!L.length) return;
+  if(dialog.active && dialog.active.kind==="ap-pick") dialog.active.close();
   if(kind==="del"){
     confirmBox("Delete "+plural(L.length, "applicant")+"?", "Their calls, notes and documents go too (the documents to the Trash). You can undo it right after.", "Delete", ()=>{
-      const before=snap(), ids=new Set(L.map(a=>a.id)); apDqTrash(L); S.applicants=S.applicants.filter(a=>!ids.has(a.id)); SELA.clear(); save(); render();
+      const before=snap(), ids=new Set(L.map(a=>a.id)); apDqTrash(L); S.applicants=S.applicants.filter(a=>!ids.has(a.id)); apSelEnd(); save(); render();
       toast(plural(L.length, "applicant")+" deleted", {undo:()=>restore(before)}); }, true);
     return;
   }
   if(kind==="dq"){
     const M=L.filter(a=>a.email); if(!M.length) return;
     const m=apDqText(null), url="mailto:?bcc="+M.map(a=>encodeURIComponent(a.email)).join(",")+"&subject="+encodeURIComponent(m.subject)+"&body="+encodeURIComponent(m.body);
-    M.forEach(a=>apDqMark(a, "email")); SELA.clear(); save(); render();
+    M.forEach(a=>apDqMark(a, "email")); apSelEnd(); save(); render();
     mailtoGo(url, {title:"Ask "+plural(M.length, "applicant")+" for their documents"});
     toast("Asked "+plural(M.length, "applicant")+" for their documents, in one email as BCC"+(M.length<L.length ? "; "+(L.length-M.length)+" have no email" : ""), {long:true});
     return;
@@ -17392,7 +17484,7 @@ function apBulk(kind, v){
   else if(kind==="int"){ L.forEach(a=>{ a.interest=v==="x" ? "" : {yes:"Yes", maybe:"Maybe", no:"Reject"}[v]||""; touch(a); }); msg=plural(L.length, "applicant")+(v==="x" ? " no longer marked" : " marked "+AP_INT[v]); }
   else if(kind==="store"){ const s=storeById(v); L.forEach(a=>{ a.storeId=s ? s.id : ""; touch(a); }); msg=plural(L.length, "applicant")+(s ? " now for #"+s.num : " with no store now"); }
   else return;
-  SELA.clear(); save(); render(); toast(msg, {undo:()=>restore(before)});
+  apSelEnd(); save(); render(); toast(msg, {undo:()=>restore(before)});
 }
 
 /* ---- calling: the call is noted as it's made; coming back to the app asks how it went ---- */
@@ -19786,7 +19878,7 @@ function apAddDialog(){
       if(!people.length){ $('[name="name"]', f).focus(); return "A name is required."; }
       const before=snap(), sid=E.store ? E.store.value : "", src=E.source.value.trim();
       const made=people.map(p=>newApplicant({name:p.name, phone:p.phone, storeId:sid, source:src, applied:todayISO()}));
-      S.ui.driverTab="hiring"; APU().tab=""; save(); render();
+      S.ui.driverTab="hiring"; APU().status=""; save(); render();
       return ()=>toast(made.length===1 ? made[0].name+" added to Recruitment" : plural(made.length, "applicant")+" added to Recruitment", {undo:()=>restore(before)});
     }});
 }
@@ -19895,7 +19987,7 @@ function indeedDialog(text){
           if(have){ if(have.storeId!==sid){ have.storeId=sid; changed=true; } } else { j.cities.push({city:c.L.city, state:c.L.state, storeId:sid}); changed=true; } }); });
       if(changed) jobsPut(list);
       const sidOf=x=>{ const k=String(x.jobLoc||"").trim() ? jobLocKey(jobLocOf(x.jobLoc)) : "", v=k in ch ? ch[k] : ""; return v==="__none" ? "" : v||""; };
-      indeedApply(P, sidOf); S.ui.driverTab="hiring"; APU().tab=""; save(); render();
+      indeedApply(P, sidOf); S.ui.driverTab="hiring"; APU().status=""; save(); render();
       const by=new Map(); P.add.forEach(o=>{ const s=storeById(sidOf(o.x)), k=s ? "#"+s.num : ""; by.set(k, (by.get(k)||0)+1); });
       const where=by.size===1 ? ([...by.keys()][0] ? " for "+[...by.keys()][0] : "") : by.size>1 ? ": "+[...by].map(e=>e[1]+(e[0] ? " for "+e[0] : " with no store yet")).join(", ") : "";
       const msg=P.add.length ? plural(P.add.length, "applicant")+" added to Recruitment"+where+(P.keep.length ? ", "+P.keep.length+" updated" : "")
@@ -19911,20 +20003,25 @@ function apAct(a, el, ev){
   /* a change typed in the opened applicant is kept before anything else is done */
   const keepForm=()=>{ const f=inDlg(); if(f && ap){ const r=apSaveForm(f, ap); if(typeof r==="string"){ $("#dlgErr").textContent=r; return false; } } return true; };
   switch(a){
-    case "ap-tab": APU().tab=v||""; APMAX=200; SELA.clear(); save(); apRedraw(); refocus('[data-act="ap-tab"][data-v="'+(v||"")+'"]'); break;
-    case "ap-clear": { const u=APU(); u.q=u.store=u.days=u.int=u.meets=u.dq=u.job=u.city=""; u.qf={}; APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus("#apq"); break; }
+    case "ap-sort": apSortDialog(); break;
+    case "ap-status": APU().status=v||""; apFresh(); saveView(); apRedraw(); refocus('[data-act="pm"][data-v="apst"]'); break;
+    case "ap-selclear": apSelEnd(); apSelSync(); refocus('[data-apsel-all]'); break;
+    case "ap-selall": apShown().forEach(x=>SELA.add(x.id)); apSelSync(); refocus('[data-act="ap-bst"]'); break;
+    case "ap-bst": apStatusSheet(); break;
+    case "ap-bmore": apMoreSheet(); break;
+    case "ap-bback": apBulk("back", v); break;
+    case "ap-bint": apBulk("int", v); break;
+    case "ap-export": apExport(); break;
+    /* ✓ ? ✕ on a card: the mark, or off again; the card stays where it is, whatever the order */
+    case "ap-mark": { if(!ap) break; const k=el.dataset.k; ap.interest=apInt(ap)===k ? "" : {yes:"Yes", maybe:"Maybe", no:"Reject"}[k]||""; touch(ap); save(); apCardRedraw(ap); refocus('[data-act="ap-mark"][data-v="'+ap.id+'"][data-k="'+k+'"]'); break; }
+    case "ap-clear": apNoFilters(); save(); renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); break;
     case "ap-jobs": apJobsDialog(); break;
-    case "ap-more": APMAX+=200; apRedraw(); break;
+    case "ap-more": { const n=APN; APN+=20; apRedraw(); const b=$$("#apBody .ix-m")[n]; if(b) b.focus({preventScroll:true}); break; }
     case "ap-filters": apFiltersDialog(); break;
-    /* a one-tap filter beside Filters turned on: a job, a place or an interest added to what's picked; applied today; meets the requirements */
-    case "ap-quick": { const u=APU(), i=(v||"").indexOf(":"), k=i>0 ? v.slice(0, i) : v, x=i>0 ? v.slice(i+1) : "";
-      if(k==="days") u.days="1"; else if(k==="meets") u.meets="yes"; else if(["job","city","store","int","dq"].indexOf(k)>=0){ const vs=apMulti(u[k]); if(vs.indexOf(x)<0) vs.push(x); u[k]=vs.join(","); }
-      APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus('[data-act="ap-funset"][data-v="'+String(v||"").replace(/["\\]/g, "\\$&")+'"]'); break; }
-    case "ap-funset": { const u=APU(), i=v ? v.indexOf(":") : -1;
-      if(v && v.indexOf("q:")===0) delete u.qf[v.slice(2)];
-      else if(i>0 && ["job","city","store","int","dq"].indexOf(v.slice(0, i))>=0){ const k=v.slice(0, i), x=v.slice(i+1); u[k]=apMulti(u[k]).filter(y=>y!==x).join(","); }
-      else if(["days","int","meets","dq","store","job","city"].indexOf(v)>=0) u[v]=""; APMAX=200; SELA.clear(); save(); renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); break; }
-    case "ap-selclear": SELA.clear(); apSelSync(); refocus('#apBody input[data-apsel-all]'); break;
+    /* a filter's tag taken off */
+    case "ap-funset": { const u=APU(), i=v ? v.indexOf(":") : -1, k=i>0 ? v.slice(0, i) : v;
+      if(k==="find") u.q=""; else if(k==="q") delete u.qf[v.slice(2)]; else if(i>0) u[k]=apMulti(u[k]).filter(y=>y!==v.slice(i+1)).join(","); else u[k]="";
+      apFresh(); save(); renderPage(); renderTop(); refocus('[data-act="ap-filters"]'); break; }
     case "ap-blead": apBulk("lead"); break;
     case "ap-bno": apBulk("no"); break;
     case "ap-bopen": apBulk("open"); break;
@@ -31932,7 +32029,7 @@ function onAct(el, ev){
     case "doc-read": docReadThis(v, el); break;
     case "doc-read-as": { const q=String(v||"").split(":"); docReadThis(q[0], null, q[1]==="med" ? "med" : "cdl"); break; }
     case "bulk-read": docReadMany("driver", picked("driver").map(e=>e.id)); break;
-    case "read-ap": docReadMany("applicant", apPicked().map(a=>a.id)); break;
+    case "read-ap": { const ids=apPicked().map(a=>a.id); if(dialog.active) dialog.active.close(); docReadMany("applicant", ids); break; }
     case "vw-retry": { const d=docById(VW.id); if(d){ VW.id=null; openViewer(d); } break; }
     case "tutorial": tutStart(); break;
     case "sf-toggle": {
@@ -32083,7 +32180,7 @@ function onAct(el, ev){
     case "fc-copy": { const sc=fcById(v); if(sc) fcCopy(sc); break; }
     case "fc-del": { const sc=fcById(v); if(sc) fcDelete(sc); break; }
     /* the Trucks page's two tabs: its trucks, or the trailers */
-    case "driver-tab": S.ui.driverTab=v==="hiring" || v==="contacts" ? v : ""; lpClose(false); save(); renderTop(); renderPage(); refocus('[data-act="driver-tab"][data-v="'+S.ui.driverTab+'"]'); break;
+    case "driver-tab": apSelEnd(); S.ui.driverTab=v==="hiring" || v==="contacts" ? v : ""; lpClose(false); save(); renderTop(); renderPage(); refocus('[data-act="driver-tab"][data-v="'+S.ui.driverTab+'"]'); break;
     case "dr-indeed": indeedPick(); break;
     case "truck-tab": S.ui.truckTab=v||""; lpClose(false); save(); renderTop(); renderPage(); refocus('[data-act="truck-tab"][data-v="'+(v||"")+'"]'); break;
     case "load-example": loadExample(); break;
@@ -32154,7 +32251,7 @@ function onAct(el, ev){
     case "wk-pg": { const u=OU(); u.wpg=Math.max(1, +v||1); save(); wkRedraw(); refocus('#wkTb .wk-pg.on'); const t=$("#wkDrT"); if(t && t.getBoundingClientRect().top<0) t.scrollIntoView({block:"start"}); break; }
     case "ops-huoff": S.ui.opsHuOff=v||""; saveView(); renderPage(); toast("Heads-ups put away: the bell keeps them", {undo:()=>{ S.ui.opsHuOff=""; saveView(); renderPage(); }}); break;
     /* (2026-12-17) the bell's line for applicants who haven't sent their documents: Recruitment's Awaiting documents */
-    case "nb-apdocs": nbClose(); S.ui.driverTab="hiring"; APU().tab="docs"; APMAX=200; SELA.clear(); save(); go("drivers"); break;
+    case "nb-apdocs": nbClose(); S.ui.driverTab="hiring"; apNoFilters(); APU().status="docs"; save(); go("drivers"); break;
     case "nb-read-all": nbMark((NB.list||[]).filter(o=>o.unread).map(o=>o.id), "read", Date.now()); nbRefresh(); break;
     case "nb-later": nbLater(v); break;
     /* (1.66) a problem: tried again, or put away */
