@@ -5523,11 +5523,12 @@ button.o7-pr{cursor:pointer}
 .o7f.o7t .dlg-b,.o7f.o7d .dlg-b{padding:4px 16px 8px}
 .o7f.o7t .o7-fn{margin:14px 0 4px}
 .o7f .o7-list{margin-top:4px}
-/* ---------- (2026-12-21) Operations › Settlements › Reconcile: the sheet and the payment, day by day. Boxes like an applicant's page; on a wide
-   screen the lists on the left and the day picked beside them ---------- */
+/* ---------- (2026-12-21) Operations › Settlements › Reconcile: the payments first (the owner picked B, of "Too many boxes to go through"): the files,
+   a bar that says what's wrong, one statement that adds up, then the payments; one opens its days, a day opens what was paid. On a wide screen the
+   list on the left and the one picked beside it, lit ---------- */
 .rk{display:flex;flex-direction:column;gap:12px;max-width:760px;color:var(--text)}
 .rk *{box-sizing:border-box}
-.rk-c{border:2px solid var(--border-soft);border-radius:18px;background:var(--surface);color:var(--text)}
+.rk-c{border:1.5px solid var(--border-soft);border-radius:16px;background:var(--surface);color:var(--text);overflow:hidden}
 .rk-in{padding:16px 16px 10px}
 .rk-hd{display:flex;align-items:center;gap:10px}
 .rk-hd h2{margin:0;font:700 22px/1.25 var(--sans);color:var(--text)}
@@ -5537,102 +5538,112 @@ button.o7-pr{cursor:pointer}
 .rk-slot{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:76px;margin:0;padding:12px 14px;border:2px dashed var(--border);border-radius:16px;background:var(--surface-2);color:var(--text);text-align:left;cursor:pointer;touch-action:manipulation}
 .rk-slot > i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--accent-strong)}
 .rk-slot > i svg.i{width:22px;height:22px;stroke-width:2.2}
-.rk-slot b{display:block;font:700 17px/1.3 var(--sans);overflow-wrap:anywhere}
+.rk-slot b{display:block;font:700 17px/1.3 var(--sans);overflow-wrap:break-word}
 .rk-slot small{display:block;margin-top:2px;font:500 15px/1.4 var(--sans);color:var(--text-dim)}
 .rk-slot em{font:700 15.5px/1.2 var(--sans);font-style:normal;color:var(--accent-strong);white-space:nowrap}
 .rk-slot.in{border-style:solid;border-color:var(--green);background:var(--green-soft)}
 .rk-slot.in > i{color:var(--green)}
 #page.st-drop .rk-slot:not(.in){border-color:var(--accent-strong);background:var(--accent-soft)}
+#page.st-drop .rk-drop{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--text)}
 .rk-busy{display:flex;align-items:center;gap:9px;margin:12px 0 0;font:600 15px/1.4 var(--sans);color:var(--accent-strong)}
 .rk-busy i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:rkp 1s ease-in-out infinite}
 @keyframes rkp{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){ .rk-busy i{animation:none} }
-/* the files in, on one card */
-.rk-files{padding:4px 14px}
-.rk-fl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;min-height:58px;padding:6px 0}
-.rk-fl + .rk-fl{border-top:1px solid var(--border-soft)}
-.rk-fl > span{display:flex;align-items:center;gap:11px;flex:1 1 190px;min-width:0}
-.rk-fl > span > i{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green-soft);color:var(--green)}
-.rk-fl > span > i svg.i{width:17px;height:17px;stroke-width:2.8}
-.rk-fl b{display:block;font:700 16px/1.3 var(--sans);overflow-wrap:break-word}
-.rk-fl small{display:block;font:500 14.5px/1.35 var(--sans);color:var(--text-dim)}
-.rk-fl .hlink{flex:0 0 auto;min-height:44px;margin-left:auto;font-size:15px;white-space:nowrap}
-.rk-more{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--text);cursor:pointer}
-.rk-more svg.i{width:22px;height:22px}
-.rk-fl .pm{flex:0 0 auto;position:relative}
-.rk-fl .pm-menu{right:0;left:auto;min-width:230px}
-/* what was found: short (amber) or all paid (green), with the email */
-.rk-now{padding:15px}
-.rk-now.am{border-color:color-mix(in srgb, var(--amber) 45%, transparent);background:var(--amber-soft)}
-.rk-now.ok{border-color:var(--green);background:var(--green-soft)}
-.rk-ev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 12px;align-items:center}
-.rk-ev > i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--amber-soft);color:var(--amber)}
-.rk-now.ok .rk-ev > i{background:var(--surface);color:var(--green)}
-.rk-ev > i svg.i{width:23px;height:23px;stroke-width:2.2}
-.rk-ev h3{margin:0;font:700 21px/1.25 var(--sans);color:var(--text)}
-.rk-ev p{margin:2px 0 0;font:500 16px/1.4 var(--sans);color:var(--text-dim)}
+/* the files in, each with its own button */
+.rk-fs{padding:2px 0}
+.rk-fr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:68px;padding:8px 14px}
+.rk-fr + .rk-fr{border-top:1px solid var(--border-soft)}
+.rk-fr > i{display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--green-soft);color:var(--green)}
+.rk-fr > i svg.i{width:21px;height:21px;stroke-width:2.8}
+.rk-fr > span{flex:1 1 150px;min-width:0}
+.rk-fr b{display:block;font:700 16.5px/1.3 var(--sans);overflow-wrap:break-word}
+.rk-fr small{display:block;margin-top:2px;font:600 15px/1.35 var(--sans);color:var(--text-dim)}
+.rk-fbtn{flex:0 0 auto;margin-left:auto !important;display:grid;place-items:center;min-width:96px;min-height:46px;margin:0;padding:0 13px;border:1.5px solid var(--border);border-radius:13px;background:var(--surface);color:var(--accent-strong);font:700 15.5px/1.2 var(--sans);cursor:pointer;touch-action:manipulation}
+.rk-drop{display:flex;align-items:center;gap:9px;margin:0 14px 12px;padding:11px 13px;border:1.5px dashed var(--border);border-radius:13px;font:600 15px/1.35 var(--sans);color:var(--text-dim)}
+.rk-drop svg.i{flex:0 0 auto;width:20px;height:20px}
+/* the bar: what's wrong, in words, on a solid color */
+.rk-bar{display:flex;align-items:center;gap:12px;min-height:62px;padding:11px 16px;border-radius:16px;background:#B91C1C;color:#fff}
+.rk-bar.am{background:#8A5A12} .rk-bar.ok{background:#1F6B43} .rk-bar.gy{background:var(--surface-3);color:var(--text)}
+.rk-bar svg.i{flex:0 0 auto;width:25px;height:25px;stroke-width:2.6}
+.rk-bar b{display:block;font:700 19px/1.25 var(--sans)}
+.rk-bar small{display:block;margin-top:1px;font:600 15px/1.35 var(--sans);color:inherit}
+.rk-say{display:flex;align-items:center;gap:11px;min-height:56px;padding:10px 14px;border-radius:14px;background:var(--danger-soft);color:var(--danger)}
+.rk-say.am{background:var(--amber-soft);color:var(--amber)} .rk-say.ok{background:var(--green-soft);color:var(--green)} .rk-say.gy{background:var(--surface-2);color:var(--text)}
+.rk-say svg.i{flex:0 0 auto;width:23px;height:23px;stroke-width:2.4}
+.rk-say b{display:block;font:700 18px/1.25 var(--sans)} .rk-say small{display:block;margin-top:1px;font:600 15px/1.35 var(--sans);color:var(--text)}
+.rk-grp{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--border-soft);font:700 15px/1.3 var(--sans);color:var(--text)}
+.rk-grp + .rk-l{border-top:0}
+/* the statement: what it all comes to, a line for each thing that happened, adding up to what was paid */
+.rk-st{padding:4px 16px 16px}
+.rk-sh{display:flex;align-items:center;gap:8px;min-height:50px}
+.rk-sh h3{margin:0;font:700 18px/1.3 var(--sans);color:var(--text)}
+.rk-l{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--border-soft)}
+.rk-l > span{min-width:0;padding-top:1px;font:600 16px/1.35 var(--sans);overflow-wrap:break-word}
+.rk-l > b{flex:0 1 auto;max-width:56%;text-align:right;font:700 17px/1.3 var(--sans);white-space:nowrap}
+.rk-l > b small{display:block;margin-top:1px;font:600 14.5px/1.3 var(--sans);color:var(--text-dim);white-space:normal}
+.rk-l.bad > span,.rk-l.bad > b,.rk-l.bad > b small{color:var(--danger)}
+.rk-l.am > span,.rk-l.am > b,.rk-l.am > b small{color:var(--amber)}
+.rk-l.dim > span,.rk-l.dim > b{color:var(--text-dim)}
+.rk-l.t{border-top:2px solid var(--text)} .rk-l.t > span{font-weight:700;font-size:17px} .rk-l.t > b{font-size:18px}
+.rk-fact{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:13px;font:600 15.5px/1.4 var(--sans);color:var(--text)}
+.rk-fact svg.i{flex:0 0 auto;width:21px;height:21px;margin-top:1px}
+.rk-fact.am{background:var(--amber-soft)} .rk-fact.am svg.i{color:var(--amber)}
+.rk-fact.gy{background:var(--surface-2)}
+.rk-fact b{font-weight:700}
 .rk-big,.rk-sm{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:0;padding:6px 12px;border-radius:14px;font:700 17.5px/1.2 var(--sans);text-align:center;cursor:pointer;touch-action:manipulation}
 .rk-big svg.i,.rk-sm svg.i{flex:0 0 auto;width:21px;height:21px;stroke-width:2.2}
 .rk-big{min-height:53px;margin-top:15px;border:1px solid var(--accent-strong);background:var(--accent-strong);color:var(--on-accent)}
 .rk-sm{min-height:48px;border:1px solid var(--border);background:var(--surface);color:var(--accent-strong);font-size:16.5px}
-.rk-nx{margin:12px 0 0;padding-top:11px;border-top:1px solid color-mix(in srgb, var(--amber) 25%, transparent);font:600 15px/1.4 var(--sans);color:var(--text-dim)}
-/* a box that folds, as on an applicant's page: › folded, ⌄ open */
-.rk-ft{margin:0;font:inherit}
-.rk-fb{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:6px 13px 6px 16px;border:0;border-radius:16px;background:none;color:var(--text);font:700 19px/1.25 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
-.rk-fb em{padding:3px 11px;border-radius:13px;background:var(--surface-3);font:700 15px/1.3 var(--sans);font-style:normal;white-space:nowrap}
-.rk-fb strong{margin-left:auto;font:700 17px/1.3 var(--sans);white-space:nowrap}
-.rk-fb svg.i{flex:0 0 auto;width:22px;height:22px;margin-left:2px;stroke-width:2.8}
-.rk-fb > span{min-width:0}
-.rk-fb > em + svg.i,.rk-fb > span + svg.i{margin-left:auto}
-.rk-s{margin:-7px 0 0;padding:0 16px 15px;font:600 16px/1.4 var(--sans);color:var(--text-dim);overflow-wrap:anywhere}
-.rk-fh{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px}
-.rk-fh h3{margin:0;font:700 19px/1.25 var(--sans)}
-.rk-fh em{padding:3px 11px;border-radius:13px;background:var(--surface-3);font:700 15px/1.3 var(--sans);font-style:normal}
-.rk-all{padding:0 16px 12px}
-.rk-all p{margin:0 0 4px;font:500 15.5px/1.45 var(--sans);color:var(--text-dim)}
-.rk-all p.b{font:700 16.5px/1.4 var(--sans);color:var(--text)}
-.rk-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 10px;width:100%;min-height:64px;margin:0;padding:9px 12px 9px 16px;border:0;border-top:1px solid var(--border-soft);background:none;color:var(--text);text-align:left;cursor:pointer;touch-action:manipulation}
-.rk-row.nb{grid-template-columns:minmax(0,1fr) auto;cursor:default}
-.rk-row b{display:block;font:700 16.5px/1.3 var(--sans);overflow-wrap:anywhere}
-.rk-row small{display:block;margin-top:1px;font:500 15px/1.35 var(--sans);color:var(--text-dim)}
-.rk-row strong{font:700 17px/1.3 var(--sans);white-space:nowrap}
-.rk-row strong.bad{color:var(--amber)} .rk-row strong.ok{color:var(--green)}
-.rk-row > svg.i{width:19px;height:19px;stroke-width:2.6}
-.rk-c > .rk-row:last-child,.rk-c > .rk-in2:last-child{border-radius:0 0 16px 16px}
-.rk-row.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent-strong)}
-@media (hover:hover){ button.rk-row:hover{background:var(--surface-2)} button.rk-row.on:hover{background:var(--accent-soft)} .rk-slot:hover{border-color:var(--accent-strong)} }
-.rk-ul{margin:0;padding:2px 16px 12px 34px;font:500 15.5px/1.45 var(--sans);color:var(--text)}
-.rk-ul li{padding:7px 0;overflow-wrap:anywhere}
-.rk-ul li small{display:block;margin-top:4px;font-size:14.5px;color:var(--text-dim)}
+/* a list that folds (› folded, ⌄ open), its line of chips, its rows */
+.rk-lt{margin:0;font:inherit}
+.rk-lb{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:6px 13px 6px 16px;border:0;background:none;color:var(--text);font:700 18px/1.3 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.rk-lb em{padding:3px 11px;border-radius:13px;background:var(--surface-3);font:700 15px/1.3 var(--sans);font-style:normal;white-space:nowrap}
+.rk-lb svg.i{flex:0 0 auto;width:23px;height:23px;margin-left:auto;stroke-width:2.8}
+.rk-s{margin:-6px 0 0;padding:0 16px 15px;font:600 16px/1.4 var(--sans);color:var(--text-dim);overflow-wrap:anywhere}
+.rk-chips{display:flex;gap:8px;padding:2px 16px 12px;overflow-x:auto;scrollbar-width:none}
+.rk-chips::-webkit-scrollbar{display:none}
+.rk-chip{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;min-height:44px;margin:0;padding:0 14px;border:1.5px solid var(--border);border-radius:22px;background:var(--surface);color:var(--text);font:700 15.5px/1.2 var(--sans);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.rk-chip em{font-style:normal;color:var(--text-dim)}
+.rk-chip[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--surface)} .rk-chip[aria-pressed="true"] em{color:var(--surface)}
+.rk-r{display:flex;align-items:center;gap:10px;width:100%;min-height:66px;margin:0;padding:9px 8px 9px 16px;border:0;border-top:1px solid var(--border-soft);border-radius:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+.rk-r.nb{padding-right:16px;cursor:default}
+.rk-r > span:first-child{flex:1 1 auto;min-width:0;font:500 15px/1.4 var(--sans)}
+.rk-r > span:first-child > b{display:block;font:700 16px/1.3 var(--sans);overflow-wrap:break-word}
+.rk-r > span:first-child > small{display:block;margin-top:2px;font:500 15px/1.35 var(--sans);color:var(--text-dim);overflow-wrap:break-word}
+.rk-r .v{flex:0 0 auto;max-width:48%;text-align:right}
+.rk-r .v em{display:block;font:700 14.5px/1.25 var(--sans);font-style:normal;color:var(--text-dim)}
+.rk-r .v b{display:block;font:700 17px/1.3 var(--sans);white-space:nowrap}
+.rk-r .v.bad em,.rk-r .v.bad b{color:var(--danger)} .rk-r .v.am em,.rk-r .v.am b{color:var(--amber)} .rk-r .v.ok em{color:var(--green)}
+.rk-r > svg.i{flex:0 0 auto;width:20px;height:20px;stroke-width:2.6}
+.rk-r.on{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent-strong)}
+.rk-r.am{background:var(--amber-soft)}
+.rk-r.okr > span:first-child > b{color:var(--green)}
+.rk-r.fx > span:first-child{overflow-wrap:anywhere}
+.rk-r.fx > span:first-child > b{display:inline}
+@media (hover:hover){ button.rk-r:hover,.rk-lb:hover{background:var(--surface-2)} button.rk-r.on:hover{background:var(--accent-soft)} .rk-slot:hover{border-color:var(--accent-strong)} .rk-fbtn:hover,.rk-chip:hover{border-color:var(--accent-strong)} }
 .rk-fx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .rk-fx code{padding:6px 9px;border-radius:8px;background:var(--surface-2);font:600 14.5px/1.3 var(--mono);color:var(--text);overflow-wrap:anywhere}
-.rk-nt{margin:0;padding:10px 16px;font:500 15px/1.4 var(--sans);color:var(--text-dim)}
-.rk-in2{padding:4px 16px 12px}
-.rk-ln{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font:500 16px/1.4 var(--sans)}
-.rk-ln b{font-weight:600;white-space:nowrap}
-.rk-ln.t{margin-top:4px;padding-top:9px;border-top:1.5px solid var(--border);font:700 17.5px/1.3 var(--sans)}
-.rk-ln.t b{font-weight:700}
-.rk-ln.dim{color:var(--text-dim)}
-/* a day beside the payment */
-.rk-day{padding:14px 14px 15px}
-.rk-dh h3{margin:2px 2px 10px;font:700 20px/1.3 var(--sans)}
-.rk-band{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--surface-2)}
-.rk-band b{font:700 18px/1.3 var(--sans)} .rk-band span{font:500 15.5px/1.4 var(--sans);color:var(--text-dim)}
-.rk-band.am{background:var(--amber-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--amber) 45%, transparent)} .rk-band.am b{color:var(--amber)}
-.rk-band.ok{background:var(--green-soft)} .rk-band.ok b{color:var(--green)}
-.rk-box{margin:0 0 10px;padding:10px 14px 8px;border:1.5px solid var(--border-soft);border-radius:14px}
-.rk-box h4{margin:0 0 4px;font:700 16.5px/1.35 var(--sans)}
-.rk-box .rk-nt{padding:6px 0 2px}
-.rk-box .rk-ln span{overflow-wrap:anywhere}
-.rk-acts{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.rk-r.fx small{display:block;margin-top:4px;font-size:14.5px;color:var(--text-dim)}
+.rk-nt{margin:0;padding:8px 0 2px;font:500 15px/1.4 var(--sans);color:var(--text-dim)}
+/* a day: its bar, its title, one card */
+.rk-dy{padding:2px 16px 16px}
+.rk-sub{margin:14px 0 2px;font:700 16px/1.3 var(--sans);color:var(--text)}
+.rk-acts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
 .rk-acts .rk-big{margin-top:0}
 .rk-back{align-self:flex-start;min-height:44px;font-size:16px}
-/* a wide screen: the lists, and the day picked beside them */
+/* a day's window */
+.rk-dw .dlg-b{padding:4px 16px 18px}
+.rk-dw .rk-win{display:flex;flex-direction:column;gap:2px}
+.rk-dw .rk-dy{padding:0}
+.rk-dw .rk-acts{margin-top:16px}
+.rk-del{margin-top:2px}
+/* a wide screen: the list on the left, the one picked beside it */
 .rk-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
-.rk-c1{display:flex;flex-direction:column;gap:12px;min-width:0}
-.rk-c2{position:sticky;top:calc(var(--top-h, 64px) + 12px);min-width:0}
+.rk-c1,.rk-c2{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rk-c2{position:sticky;top:calc(var(--top-h, 64px) + 12px)}
 @media (min-width:761px){ .rk-slots{grid-template-columns:repeat(2,minmax(0,1fr))} .rk-slot{grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto} .rk-slot em{grid-column:2} }
-@media (min-width:1240px){ .rk.rk-res{max-width:1180px} .rk-files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px} .rk-fl + .rk-fl{border-top:0} }
+@media (min-width:1240px){ .rk.rk-wide{max-width:1180px} }
+@media (max-width:400px){ .rk-slot{grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto} .rk-slot em{grid-column:2} }
 @media (max-width:760px){
   .rk{gap:10px}
   .rk-in{padding:14px 14px 8px}
@@ -5684,6 +5695,15 @@ button.o7-pr{cursor:pointer}
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.92.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Reconcile shows the payments first: one statement of what they all come to, then each payment and its days, and a day opens in its own window",
+      "Reconcile reads older payments that leave the store off their lines, a day at a time, and counts an extra payment with the two weeks it pays",
+      "Reconcile says which days were paid that your sheet does not have, and which days in your sheet have no payment yet"
+    ]
+  },
   {
     "version": "1.91.0",
     "date": "2026-12-21",
@@ -12444,7 +12464,6 @@ function pmItems(v){
   /* (1.41) Financials is on the phone's bottom bar now; Stores is here */
   if(p[0]==="oac") return oaChatById(p[1]) ? pmItem("oa-del", p[1], "trash", "Delete conversation", true) : "";
   /* (2026-12-21) a payment's check: its boxes, another one, or this one deleted */
-  if(p[0]==="rk") return pmItem("rk-foldall", "0", "chevR", "Collapse all")+pmItem("rk-foldall", "1", "chevD", "Expand all")+pmItem("rk-new", "", "plus", "Check another payment")+pmItem("rk-del", p.slice(1).join(":"), "trash", "Delete this check", true);
   /* (2026-12-18, the owner: "Put that stupid swap driver in an ellipses") Today's ⋯ on a phone: Swap drivers and Mark the rest completed, and
      another company's Check-in links. Several stores showing: each store's ⋯ beside its name ("dops:day:store"), the top one for the day */
   if(p[0]==="dops"){
@@ -27054,7 +27073,7 @@ function rkSheet(tabs){
 /* ---------- the payment: what was paid, a line a store a day ("0199LFB01-111626-1", its date, 960.00) ---------- */
 function rkAdvice(text, fileName){
   const L=String(text||"").split("\n").map(s=>s.replace(/\s+/g, " ").trim()).filter(Boolean), at=L.findIndex(s=>/^payment advice$/i.test(s)); if(at<0) return null;
-  const flat=L.join(" "), J=/\b(\d{2,6})([A-Z]{1,5}\d{0,3})-(\d{2})(\d{2})(\d{2})-(\d+)\b/, amt=t=>remitAmt(t), who=L[at+1]||"", lines=[], took=[], adds=[]; let words=[];
+  const flat=L.join(" "), J=/\b(\d{2,6})([A-Z]{1,5}\d{0,3})-(\d{2})(\d{2})(\d{2})-(\d+)\b/, amt=t=>remitAmt(t), who=L[at+1]||"", lines=[], loose=[], took=[], adds=[]; let words=[];
   const h=L.findIndex((s, i)=>i>at && /^paid amount$/i.test(s)), hd=flat.match(/Payment Date\s+Payment Currency\s+Payment Amount\s+Payment Ref ID\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+[A-Z]{3}\s+([-(]?[\d,]+\.\d{2}\)?)\s+(\S+)/i), skip=/^(page|of|\d+|supplier invoice|invoice date|gross amount|discount|tax amount|paid amount)$/i;
   /* one row at a time: its words, its date, then gross, discount, tax and what was paid (on one line or each on its own) */
   const T=[].concat(...L.slice(h<0 ? at : h+1).map(s=>{ const m=/^(.*?)\s*(\d{1,2}\/\d{1,2}\/\d{4})((?:\s+\(?-?[\d,]+\.\d{2}\)?)+)$/.exec(s); return m ? [m[1], m[2]].concat(m[3].trim().split(/\s+/)).filter(Boolean) : [s]; }));
@@ -27062,11 +27081,14 @@ function rkAdvice(text, fileName){
     const a=[]; while(a.length<4 && i+1<T.length && amt(T[i+1])!=null && /\.\d{2}\)?$/.test(T[i+1])) a.push(amt(T[++i])); if(a.length<1){ words.push(T[i]); continue; }
     const v=a.length===4 ? a[3] : a[a.length-1], w=words.join(" ").trim(), m=J.exec(w); words=[]; if(!v && !m) continue;
     if(m) lines.push({iso:d, store:m[1].replace(/^0+/, ""), code:m[1]+m[2], ref:m[0], a:zp2(v)});
+    else if(!w && v>0) loose.push({iso:d, store:"*", code:"", ref:"", a:zp2(v)});
     else{ const nm=who.toLowerCase().replace(/[^a-z0-9]/g, ""), t=w.replace(/\(([^)]*)\)/g, (z, q)=>nm && q.toLowerCase().replace(/[^a-z0-9]/g, "")===nm ? "" : z).replace(/\s+/g, " ").trim() || "Adjustment"; (v<0 ? took : adds).push({iso:d, t:t, a:zp2(Math.abs(v))}); } }
-  if(!lines.length) return null; const gross=zp2(lines.reduce((n, l)=>n+l.a, 0)), net=hd ? zp2(amt(hd[2])) : zp2(gross+sumA(adds)-sumA(took)), D=lines.map(l=>l.iso).sort();
+  /* most of its lines with no store (the older payments): it's checked a day at a time, all stores together. A few without one are lines added */
+  const day=loose.length>lines.length, pay=day ? lines.map(l=>Object.assign({}, l, {store:"*"})).concat(loose) : lines; if(!day) loose.forEach(l=>adds.push({iso:l.iso, t:"Paid with no store", a:l.a}));
+  if(!pay.length) return null; const gross=zp2(pay.reduce((n, l)=>n+l.a, 0)), net=hd ? zp2(amt(hd[2])) : zp2(gross+sumA(adds)-sumA(took)), D=pay.map(l=>l.iso).sort(), few=new Set(D).size<=3;
   /* the weeks it's for: the ones with a fair share of its lines. A line for an earlier day is one paid late */
   const wk=new Map(); D.forEach(d=>{ const k=mondayOf(d); wk.set(k, (wk.get(k)||0)+1); }); const most=Math.max(...wk.values()), full=[...wk.keys()].filter(k=>wk.get(k)*4>=most).sort(); let a=full[full.length-1]; while(full.indexOf(addDays(a, -7))>=0) a=addDays(a, -7);
-  return {payer:/maersk/i.test(flat) ? "Maersk" : "", no:hd ? hd[3] : "", paid:hd ? remitDay(hd[1]) : "", from:a, to:addDays(full[full.length-1], 6), net:net, gross:gross, lines:lines, took:took, adds:adds, ok:Math.abs(gross+sumA(adds)-sumA(took)-net)<0.01};
+  return {payer:/maersk/i.test(flat) ? "Maersk" : "", no:hd ? hd[3] : "", paid:hd ? remitDay(hd[1]) : "", from:few ? D[0] : a, to:few ? D[D.length-1] : addDays(full[full.length-1], 6), net:net, gross:gross, lines:pay, took:took, adds:adds, by:day ? "day" : "store", extra:few, ok:Math.abs(gross+sumA(adds)-sumA(took)-net)<0.01};
 }
 /* ---------- the two side by side ---------- */
 /* what a row should have been paid. A truck charge only lowers the day's minimum (min "every": it comes off every day) */
@@ -27079,7 +27101,7 @@ function rkCompare(sh, pay, ok){
   pay.lines.forEach(l=>{ if(!inside(l.iso)){ late.push(l); return; } const d=at(l.store, l.iso); d.lines.push(l); d.paid=zp2(d.paid+l.a); });
   /* what later payments paid for these days */
   (pay.later||[]).forEach(l=>{ if(!inside(l.iso)) return; const d=at(l.store, l.iso); d.lines.push(l); d.paid=zp2(d.paid+l.a); d.later=true; });
-  const area=pay.by==="area", keys=x=>area ? [cityWord(x.area||"")].filter(Boolean) : x.stores, mine=area ? new Set([...sh.areas].map(cityWord)) : sh.stores;
+  const area=pay.by==="area", day=pay.by==="day", keys=x=>day ? ["*"] : area ? [cityWord(x.area||"")].filter(Boolean) : x.stores, mine=day ? new Set(["*"]) : area ? new Set([...sh.areas].map(cityWord)) : sh.stores;
   const R=sh.rows.filter(x=>inside(x.iso) && keys(x).length); R.filter(x=>keys(x).length===1).forEach(x=>at(keys(x)[0], x.iso).rows.push(x));
   /* a day covering two stores is paid under one of them: the one with a line that day and no row of its own */
   R.filter(x=>keys(x).length>1).forEach(x=>{ const c=keys(x).find(s=>{ const d=D.get(x.iso+"|"+s); return d && d.lines.length && !d.rows.length; }) || keys(x)[0]; at(c, x.iso).rows.push(x); });
@@ -27097,7 +27119,7 @@ function rkCompare(sh, pay, ok){
     if(near){ near.used=true; d.as=near; C.moved.push(d); } else C.short.push(d); });
   C.none=C.none.filter(p=>{ if(p.used) return false; if(mine.has(p.store) || p.rows.length) return true; if(!C.away.has(p.store)) C.away.set(p.store, {store:p.store, days:[], paid:0}); const o=C.away.get(p.store); o.days.push(p); o.paid=zp2(o.paid+p.paid); return false; });
   C.short=C.short.filter(d=>{ const s=said[d.k]; if(s && Math.abs((s.gap||0)-d.gap)<1){ C.said.push(d); return false; } return true; });
-  if(!area){ const paidAt=new Set(pay.lines.map(l=>l.store)), near=s=>[...paidAt].find(p=>p!==s && (p.indexOf(s)===0 || s.indexOf(p)===0 || (p.length===s.length && [...p].sort().join("")===[...s].sort().join("")) || (p.length===s.length && [...p].filter((c, i)=>c!==s[i]).length===1)))||"";
+  if(!area && !day){ const paidAt=new Set(pay.lines.map(l=>l.store)), near=s=>[...paidAt].find(p=>p!==s && (p.indexOf(s)===0 || s.indexOf(p)===0 || (p.length===s.length && [...p].sort().join("")===[...s].sort().join("")) || (p.length===s.length && [...p].filter((c, i)=>c!==s[i]).length===1)))||"";
     R.forEach(x=>x.stores.forEach(s=>{ if(!paidAt.has(s) && (sh.n.get(s)||0)<=3) C.typo.push({x:x, store:s, near:near(s)}); })); }
   /* days before it he marked unpaid: on it, or still not paid */
   sh.rows.forEach(x=>{ if(x.iso<pay.from && x.unpaid>=1){ const l=late.filter(z=>z.iso===x.iso && keys(x).indexOf(z.store)>=0); C.old.push({x:x, a:x.unpaid, got:zp2(l.reduce((n, z)=>n+z.a, 0))}); } }); C.old.sort((a, b)=>a.x.iso<b.x.iso ? -1 : 1);
@@ -27108,6 +27130,10 @@ function rkCompare(sh, pay, ok){
 /* why a day is short, or over, in a few words: only what its amounts say */
 function rkWhy(d, C){
   const run=d.run||[], x=run.length===1 ? run[0] : null, g=Math.abs(d.gap), up=d.gap<0, times=v=>{ const n=v>0 ? g/v : 0; return Math.abs(n-Math.round(n))<0.005 ? Math.round(n) : 0; };
+  /* by the day: one store's whole day, when the amount is the same; else more or less than the sheet */
+  if(d.store==="*"){ if(!d.lines.length) return "Nothing paid that day"; if(!run.length) return "Nothing in your sheet that day";
+    const i=!up && d.dues ? d.dues.findIndex(v=>Math.abs(v-g)<1) : -1; if(i>=0) return "The same as "+(run[i].who ? run[i].who+"’s" : "a")+" day at store "+run[i].stores.join("/");
+    return up ? "More than your sheet for the day" : "Less than your sheet for the day"; }
   if(!d.lines.length) return "The whole day is missing";
   if(!x){ const i=d.dues ? d.dues.findIndex(v=>Math.abs(v-g)<1) : -1; return !up && i>=0 && run[i].who ? run[i].who+"’s day isn’t paid" : up ? "More than both drivers’ days" : "Less than both drivers’ days"; }
   const r=times(C.reload>0 ? C.reload : x.px), s=times(x.px);
@@ -27125,133 +27151,250 @@ function rkCsv(text){
 /* the payment, whichever of the company's layouts: Payment Advice (a line a store a day) or Payment Remittance (a line a place a day, checked
    against the sheet's Area) */
 function rkPayOf(text, name){
-  const a=rkAdvice(text, name); if(a) return Object.assign(a, {by:"store"});
+  const a=rkAdvice(text, name); if(a) return Object.assign(a, {by:a.by || "store"});
   const m=readRemit(text, name); if(!m || !m.ok) return null;
   return {payer:m.company, no:m.no, paid:m.paid, from:m.from, to:m.to, net:m.net, gross:m.gross, by:"area", took:m.took, adds:m.adds, ok:true,
     lines:m.lines.map(l=>{ const p=placeOf(l.p); return {iso:l.d, store:cityWord(p.city || p.text), name:p.city || p.text, code:p.code, ref:p.code ? p.code+" "+p.text : p.text, a:zp2(l.a)}; })};
 }
-/* ---------- the page: Operations › Settlements › Reconcile. The files read but not checked yet are kept here (both are needed); once both are
-   in, the check is kept with the account (a setting a payment: its lines, and the sheet's rows from a week before to three weeks after) ---------- */
-let RK={sheet:null, pay:null, pays:[], busy:""};
+/* ---------- the page: Operations › Settlements › Reconcile (the owner, Dec 21: "Too many boxes to go through", then picked B, payments first).
+   One statement of what every payment comes to, then the payments; each opens its own days, and a day opens what its sheet says against what was
+   paid. The files read but not checked yet are kept here (both are needed); once both are in, each payment's check is kept with the account
+   (a setting a payment: its lines, and the sheet's rows from a week before to three weeks after) ---------- */
+let RK={sheet:null, pay:null, pays:[], busy:"", last:null};
 const RKW=matchMedia("(min-width:1240px)");
-function rkSaved(){ return S.settings.filter(x=>x && x.rk===1 && /^rk-/.test(x.id) && Array.isArray(x.lines)).sort((a, b)=>String(b.paid||b.to||"").localeCompare(String(a.paid||a.to||""))); }
+function rkSaved(){ return S.settings.filter(x=>x && x.rk===1 && /^rk-/.test(x.id) && Array.isArray(x.lines)).map(rkUp).sort((a, b)=>String(b.paid||b.to||"").localeCompare(String(a.paid||a.to||"")) || String(b.to||"").localeCompare(String(a.to||""))); }
+/* the weeks a payment is for: the ones with a fair share of its lines, Monday to Sunday (a line for an earlier day is one paid late) */
+function rkWeeks(D){ const wk=new Map(); D.forEach(d=>{ const k=mondayOf(d); wk.set(k, (wk.get(k)||0)+1); }); const most=Math.max(...wk.values()), full=[...wk.keys()].filter(k=>wk.get(k)*4>=most).sort(); let a=full[full.length-1]; while(full.indexOf(addDays(a, -7))>=0) a=addDays(a, -7); return {from:a, to:addDays(full[full.length-1], 6)}; }
+/* a check kept before Dec 21's fix (1.91.0): its lines with no store were kept as added lines ("Adjustment"), and an extra payment's days as a whole
+   week. Read again from what it kept, once: most lines with no store, it's by the day; three days or fewer, an extra payment for just those */
+function rkUp(x){
+  if(x.v>=2) return x; x.v=2;
+  const loose=(x.adds||[]).filter(z=>z && z.t==="Adjustment" && z.a>0 && parseISO(z.iso));
+  if((x.by||"store")==="store" && loose.length && loose.length>(x.lines||[]).length){ x.lines=x.lines.map(l=>Object.assign({}, l, {store:"*"})).concat(loose.map(z=>({iso:z.iso, store:"*", code:"", ref:"", a:z.a}))); x.adds=x.adds.filter(z=>loose.indexOf(z)<0); x.by="day"; MNC=null; }
+  const D=(x.lines||[]).map(l=>l.iso).filter(parseISO).sort(); if(!D.length) return x;
+  if(new Set(D).size<=3){ if(!x.extra || x.from!==D[0] || x.to!==D[D.length-1]){ x.extra=true; x.from=D[0]; x.to=D[D.length-1]; MNC=null; } }
+  else if(x.by==="day"){ const w=rkWeeks(D); if(w.from!==x.from || w.to!==x.to){ x.from=w.from; x.to=w.to; MNC=null; } }
+  return x;
+}
 function rkCur(){ const id=OU().rk; return id ? rkSaved().find(x=>x.id===id) || null : null; }
 function rkSheetOf(x){ const s=x.sheet||{}; return {rows:s.rows||[], stores:new Set(s.stores||[]), areas:new Set(s.areas||[]), n:new Map(s.n||[]), reload:num(s.reload), odd:s.odd||[], twice:s.twice||[], bad:s.bad||[], cols:s.cols||null, payer:s.payer||""}; }
+/* the other checks of the same company */
+function rkPeers(x){ return rkSaved().filter(y=>y.id!==x.id && payerKey(y.payer)===payerKey(x.payer)); }
+/* an extra payment (a few days only) whose every day another payment's two weeks cover: it's counted with that one */
+function rkWith(x, L){
+  if(!x || !x.extra) return null; const R=(L||rkPeers(x)).filter(y=>y.id!==x.id && !y.extra && payerKey(y.payer)===payerKey(x.payer)), days=[...new Set((x.lines||[]).map(l=>l.iso))];
+  if(!R.length || !days.length || !days.every(d=>R.some(y=>d>=y.from && d<=y.to))) return null; return R.find(y=>days.some(d=>d>=y.from && d<=y.to)) || null;
+}
+/* a payment's days, with what the other payments paid for them: a day made up on a later one, and an extra payment's days, count there */
 function rkCheck(x){
-  if(!MNC) MNC=new Map(); const os=rkSaved().filter(y=>y.id!==x.id && payerKey(y.payer)===payerKey(x.payer)), k="rk|"+x.id+"|"+(x.updated||0)+"|"+os.map(y=>y.id+":"+(y.updated||0)).join(",");
-  if(!MNC.has(k)){ const later=[].concat(...os.map(y=>(y.lines||[]).filter(l=>l.iso>=x.from && l.iso<=x.to && !(l.iso>=y.from && l.iso<=y.to)).map(l=>Object.assign({}, l, {on:y.no ? "payment "+y.no : "another payment"}))));
+  if(!MNC) MNC=new Map(); const os=rkPeers(x), k="rk|"+x.id+"|"+(x.updated||0)+"|"+os.map(y=>y.id+":"+(y.updated||0)).join(",");
+  if(!MNC.has(k)){ const all=os.concat([x]), mine=!!rkWith(x, all);
+    const later=[].concat(...os.map(y=>{ if(x.by!=="day" && (y.by||"store")!==(x.by||"store")) return []; const pool=mine || !!rkWith(y, all);
+      return (y.lines||[]).filter(l=>l.iso>=x.from && l.iso<=x.to && (pool || !(l.iso>=y.from && l.iso<=y.to))).map(l=>Object.assign({}, l, x.by==="day" ? {store:"*"} : {}, {on:y.no ? "payment "+y.no : "another payment", onPaid:y.paid||""})); }));
     MNC.set(k, rkCompare(rkSheetOf(x), Object.assign({}, x, {later:later}), x.said)); }
   return MNC.get(k);
 }
 /* the check a day belongs to: the payment whose two weeks have it */
-function rkFor(x, iso){ const y=rkSaved().find(z=>z.id!==x.id && payerKey(z.payer)===payerKey(x.payer) && iso>=z.from && iso<=z.to); return y ? (y.no ? "payment "+y.no : "another payment") : ""; }
+function rkFor(x, iso){ const y=rkSaved().find(z=>z.id!==x.id && !z.extra && payerKey(z.payer)===payerKey(x.payer) && iso>=z.from && iso<=z.to); return y ? (y.no ? "payment "+y.no : "another payment") : ""; }
 function rkWho(x){ return String(x.payer || (x.sheet||{}).payer || "").trim() || "They"; }
-function rkPlace(x, s){ return x.by==="area" ? capFirst(String(s)) : "Store "+s; }
+function rkPlace(x, s){ return s==="*" ? "All stores" : x.by==="area" ? capFirst(String(s)) : "Store "+s; }
 const rkD=(iso, y)=>fmtDay(iso, Object.assign({weekday:"short", month:"short", day:"numeric"}, y ? {year:"numeric"} : {})), rkM=v=>money2(v).replace(/\.00$/, "");
 function rkSpan(x){ return fmtDay(x.from, {month:"short", day:"numeric"})+" – "+fmtDay(x.to, {month:"short", day:"numeric"}); }
-/* the files: a sheet (Excel, a CSV of a tab, or the sheet printed to a PDF) and a payment's PDF, in any order, one or both at once */
+/* a payment by when it was paid ("Paid Dec 17"), and the days of an extra one ("Sat, Nov 7") */
+function rkT(x){ return x.paid ? "Paid "+fmtDay(x.paid, {month:"short", day:"numeric"}) : x.no ? "Payment "+x.no : "A payment"; }
+function rkDays(x){ return niceList([...new Set((x.lines||[]).map(l=>l.iso))].sort().map(d=>rkD(d))); }
+/* the files: a sheet (Excel, a CSV of a tab, or the sheet printed to a PDF) and the payment PDFs, in any order, one or many at once. What can't be read
+   is said once at the end */
 async function rkFiles(list){
-  const fs=[...(list||[])].filter(f=>f && f.size); if(!fs.length) return;
+  const fs=[...(list||[])].filter(f=>f && f.size); if(!fs.length) return; const miss=[], had=rkSaved().length; let fresh=false;
   for(const f of fs){ const name=f.name||"file", ext=(name.match(/\.([a-z0-9]{1,5})$/i)||[0, ""])[1].toLowerCase();
     RK.busy=name; if(VIEW==="ops") renderPage();
     try{
       const h=new Uint8Array(await f.slice(0, 8).arrayBuffer()), zip=h[0]===0x50 && h[1]===0x4b, pdf=h[0]===0x25 && h[1]===0x50 && h[2]===0x44 && h[3]===0x46, ole=h[0]===0xd0 && h[1]===0xcf;
-      if(ole || ext==="xls"){ toast("“"+name+"” is the older kind of Excel file. Open it in Excel and save it as .xlsx, then drop that.", {long:true}); continue; }
-      if(zip){ const tabs=await xlsxRead(f), sh=rkSheet(tabs); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:true, data:sh}; continue; }
-        toast("No days found in “"+name+"”. It needs a row a day under headings like Date, Store # and Comp Stops.", {long:true}); continue; }
+      if(ole || ext==="xls"){ miss.push("“"+name+"” is the older kind of Excel file. Open it in Excel and save it as .xlsx, then add that."); continue; }
+      if(zip){ const tabs=await xlsxRead(f), sh=rkSheet(tabs); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:true, data:sh}; fresh=true; continue; }
+        miss.push("No days found in “"+name+"”. It needs a row a day under headings like Date, Store # and Comp Stops."); continue; }
       if(pdf){ const text=await pdfText(f), p=rkPayOf(text, name); if(p){ RK.pays=(RK.pays||[]).filter(z=>!p.no || z.data.no!==p.no).concat([{file:name, data:p}]); RK.pay=RK.pays[RK.pays.length-1]; continue; }
-        const sh=rkSheet(rkPrinted(await pdfPlaced(f))); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:false, data:sh}; continue; }
-        toast("“"+name+"” isn’t a payment or a sheet of days the app can read.", {long:true}); continue; }
-      if(/^(csv|tsv|txt)$/.test(ext) || /csv|text/.test(f.type||"")){ const sh=rkSheet([{name:baseName(name), rows:rkCsv(await f.text())}]); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:false, data:sh}; continue; }
-        toast("No days found in “"+name+"”.", {long:true}); continue; }
-      toast("“"+name+"” isn’t an Excel file or a PDF.", {long:true});
+        const sh=rkSheet(rkPrinted(await pdfPlaced(f))); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:false, data:sh}; fresh=true; continue; }
+        miss.push("“"+name+"” isn’t a payment or a sheet of days the app can read."); continue; }
+      if(/^(csv|tsv|txt)$/.test(ext) || /csv|text/.test(f.type||"")){ const sh=rkSheet([{name:baseName(name), rows:rkCsv(await f.text())}]); if(sh.rows.some(x=>x.st!=null)){ RK.sheet={file:name, xl:false, data:sh}; fresh=true; continue; }
+        miss.push("No days found in “"+name+"”."); continue; }
+      miss.push("“"+name+"” isn’t an Excel file or a PDF.");
     }catch(err){ oops("reconcile-read", "Couldn’t read “"+name+"”.", err); }
   }
-  RK.busy="";
-  if(RK.sheet && RK.pay) rkMake(); else if(VIEW==="ops") renderPage();
+  RK.busy=""; if(fresh) RK.last=RK.sheet;
+  const pays=RK.pays && RK.pays.length ? RK.pays : RK.pay ? [RK.pay] : [];
+  /* a payment alone: the sheet read last is used. A newer sheet alone, with payments checked before: each of them is checked again with it */
+  if(!RK.sheet && pays.length && RK.last) RK.sheet=RK.last;
+  if(fresh && !pays.length && had){ const L=rkSaved(), x=rkCur() || L[0]; RK.pays=L.filter(z=>payerKey(z.payer)===payerKey(x.payer)).map(z=>({file:z.pfile, data:z})); RK.pay=RK.pays[0]||null; }
+  if(RK.sheet && (RK.pay || (RK.pays||[]).length)) rkMake(miss);
+  else{ if(VIEW==="ops") renderPage(); if(miss.length) toast(miss.length===1 ? miss[0] : plural(miss.length, "file")+" couldn’t be read: "+niceList(miss.map(t=>(t.match(/“[^”]+”/)||[t])[0]))+".", {long:true}); }
 }
-/* both in: a check for each payment, made and kept (the same payment again keeps what was said about its days), the newest opened */
-function rkMake(){
-  const before=snap(), ps=(RK.pays && RK.pays.length ? RK.pays : [RK.pay]).filter(Boolean), done=ps.map(P=>rkKeep(RK.sheet, P)); RK={sheet:null, pay:null, pays:[], busy:""}; MNC=null;
-  const last=done.slice().sort((a, b)=>String(b.x.paid||b.x.to).localeCompare(String(a.x.paid||a.x.to)))[0], u=OU(); u.rk=last.x.id; u.rkd=""; save(); render(); window.scrollTo(0, 0);
-  const Cs=done.map(o=>rkCheck(o.x)), n=Cs.reduce((a, C)=>a+C.short.length, 0), v=zp2(Cs.reduce((a, C)=>a+C.sum.short, 0));
-  toast((done.length>1 ? "Checked "+done.length+" payments" : done[0].had ? "Checked again" : "Checked")+": "+(n ? plural(n, "day")+" short"+(done.length>1 ? " in all" : "")+", "+rkM(v) : "every day you ran was paid"), {undo:()=>restore(before)});
+/* both in: a check for each payment, made and kept (the same payment again keeps what was said about its days); then the payments, all together */
+function rkMake(miss){
+  const before=snap(), ps=(RK.pays && RK.pays.length ? RK.pays : [RK.pay]).filter(Boolean), done=ps.map(P=>rkKeep(RK.sheet, P)); RK={sheet:null, pay:null, pays:[], busy:"", last:RK.last}; MNC=null;
+  const u=OU(); u.rk=""; u.rkd=""; save(); render(); window.scrollTo(0, 0);
+  const L=rkSaved().filter(z=>payerKey(z.payer)===payerKey(done[0].x.payer)), o=rkSum(L), m=(miss||[]).length;
+  toast((done.length>1 ? "Checked "+done.length+" payments" : done[0].had ? "Checked again" : "Checked")+": "+(o.nShort ? plural(o.nShort, "day")+" short"+(L.length>1 ? " in all" : "")+", "+rkM(o.short) : "every day you ran was paid")
+    +(m ? ". "+(m===1 ? miss[0] : plural(m, "file")+" couldn’t be read: "+niceList(miss.map(t=>(t.match(/“[^”]+”/)||[t])[0]))+".") : ""), {undo:()=>restore(before), long:!!m});
 }
 function rkKeep(SH, P){
   const sh=SH.data, p=P.data, id="rk-"+(String(p.no||"").replace(/[^A-Za-z0-9]+/g, "") || (p.from+"-"+p.to)), had=!!setting(id), x=settingOf(id), inSpan=r=>r.iso>=p.from && r.iso<=p.to;
   const keep=r=>(r.iso>=addDays(p.from, -7) && r.iso<=addDays(p.to, 21)) || (r.iso<p.from && r.unpaid>=1), lean=r=>{ const o={}; Object.keys(r).forEach(k=>{ if(r[k]!=null && r[k]!=="" && r[k]!==false) o[k]=r[k]; }); return o; };
-  Object.assign(x, {rk:1, payer:p.payer || sh.payer || "", no:p.no||"", paid:p.paid||"", from:p.from, to:p.to, net:p.net, gross:p.gross, by:p.by||"store", lines:p.lines, took:p.took||[], adds:p.adds||[], pfile:P.file,
+  Object.assign(x, {rk:1, v:2, payer:p.payer || sh.payer || "", no:p.no||"", paid:p.paid||"", from:p.from, to:p.to, net:p.net, gross:p.gross, by:p.by||"store", extra:!!p.extra, lines:p.lines, took:p.took||[], adds:p.adds||[], pfile:P.file,
     sheet:{file:SH.file, xl:SH.xl, at:Date.now(), rows:sh.rows.filter(keep).map(lean), stores:[...sh.stores], areas:[...sh.areas], n:[...sh.n], reload:sh.reload, payer:sh.payer, cols:sh.cols, from:sh.from, to:sh.to,
+      dates:Array.isArray(sh.dates) ? sh.dates : [...new Set(sh.rows.filter(r=>r.st!=null || r.rl).map(r=>r.iso))].sort(),
       odd:sh.odd.slice(0, 12).map(lean), twice:sh.twice.filter(z=>inSpan(z[0])).slice(0, 12).map(z=>z.map(lean)), bad:sh.bad.slice(0, 12)}});
   if(!x.said || typeof x.said!=="object") x.said={}; touch(x); return {x:x, had:had};
 }
+/* what a check's days come to, every line of the payment accounted for: its sheet, short, paid more, paid for days not in the sheet, paid on
+   other payments, paid for earlier days, added, taken off, and what was paid */
+function rkDueOf(C){ return zp2([].concat(C.short, C.more, C.ok, C.said, C.later, C.moved).reduce((n, d)=>n+d.due, 0)); }
+function rkStmt(x, C){
+  const on=ds=>ds.reduce((n, d)=>n+(d ? d.lines.filter(l=>l.on).reduce((m, l)=>m+l.a, 0) : 0), 0);
+  const o={nShort:C.short.length, short:C.sum.short, nSaid:C.said.length, said:C.sum.said, nMore:C.more.length, more:C.sum.more, nNone:C.none.length+C.sum.awayN, none:zp2(C.sum.none+C.sum.away),
+    pool:zp2(on([].concat(C.short, C.more, C.ok, C.said, C.later, C.none, C.moved.map(d=>d.as), ...C.away.map(a=>a.days)))), late:C.sum.late, adds:zp2(sumA(x.adds||[])), took:zp2(sumA(x.took||[])), nTook:(x.took||[]).length, paid:x.net, due:rkDueOf(C)};
+  o.r=zp2(o.paid-(o.due-o.short-o.said+o.more+o.none-o.pool+o.late+o.adds-o.took)); return o;
+}
+/* the payments of one company, together: an extra payment covered by another is counted with it; a day paid on two of them counts once */
+function rkSum(L){
+  const inc=L.filter(x=>!rkWith(x, L)), Cs=inc.map(rkCheck), f=g=>zp2(Cs.reduce((n, C, i)=>n+g(C, inc[i]), 0)), c=g=>Cs.reduce((n, C, i)=>n+g(C, inc[i]), 0), inSome=iso=>inc.some(y=>iso>=y.from && iso<=y.to);
+  const o={L:L, inc:inc, nShort:c(C=>C.short.length), short:f(C=>C.sum.short), nSaid:c(C=>C.said.length), said:f(C=>C.sum.said), nMore:c(C=>C.more.length), more:f(C=>C.sum.more), nNone:c(C=>C.none.length+C.sum.awayN), none:f(C=>C.sum.none+C.sum.away),
+    pool:0, late:f(C=>C.late.filter(l=>!inSome(l.iso)).reduce((m, l)=>m+l.a, 0)), adds:zp2(L.reduce((n, x)=>n+sumA(x.adds||[]), 0)), took:zp2(L.reduce((n, x)=>n+sumA(x.took||[]), 0)), nTook:L.reduce((n, x)=>n+(x.took||[]).length, 0),
+    paid:zp2(L.reduce((n, x)=>n+(x.net||0), 0)), due:f(C=>rkDueOf(C)), from:inc.map(x=>x.from).sort()[0], to:inc.map(x=>x.to).sort().pop()};
+  o.r=zp2(o.paid-(o.due-o.short-o.said+o.more+o.none+o.late+o.adds-o.took)); return o;
+}
+/* the stretches of the sheet no payment here is for yet, with how many days the sheet has in each */
+function rkGaps(L, o){
+  const s=(L[0]||{}).sheet||{}, ds=Array.isArray(s.dates) ? s.dates : null; if(!parseISO(s.from) || !o.inc.length) return [];
+  const sp=o.inc.map(z=>[z.from, z.to]).sort((a, b)=>a[0]<b[0] ? -1 : 1), out=[]; let cur=s.from;
+  sp.forEach(([a, b])=>{ if(a>cur && dayDiff(cur, a)>=1){ const g={from:cur, to:addDays(a, -1)}; g.n=ds ? ds.filter(d=>d>=g.from && d<=g.to).length : 0; if(!ds || g.n) out.push(g); } if(b>=cur) cur=addDays(b, 1); });
+  return out;
+}
 /* ---------- drawn ---------- */
-function vRk(){
-  const x=rkCur(); if(x) return vRkRes(x);
-  const sl=(k, icon, t, s, f, said)=>'<button type="button" class="rk-slot'+(f ? " in" : "")+'" data-act="rk-pick" data-v="'+k+'"><i aria-hidden="true">'+ic(f ? "check" : icon)+'</i><span><b>'+esc(f ? f.file : t)+'</b><small>'+esc(f ? said : s)+'</small></span><em>'+(f ? "Change" : "Choose file")+'</em></button>';
-  const sh=RK.sheet && RK.sheet.data, p=RK.pay && RK.pay.data, L=rkSaved(), ps=(RK.pays||[]).map(z=>z.data), many=ps.length>1;
-  let h='<section class="rk-c rk-in" aria-labelledby="rkT"><div class="rk-hd"><h2 id="rkT">Reconcile payments</h2></div>'
-    +'<p class="rk-p">Drop the Excel sheet and the payment PDFs here'+(PHONE.matches ? ', or choose them' : '')+'. Every day is checked, store by store.</p>'
-    +'<div class="rk-slots">'+sl("sheet", "note", "Your Excel sheet", "Each day’s stores, stops and reloads", RK.sheet, sh ? plural(sh.rows.filter(z=>z.st!=null).length, "day")+" with stops · "+rkSpan({from:sh.from, to:sh.to}) : "")
-    +sl("pay", "receipt", "The payment PDF", "What they sent with each payment. One or several", many ? {file:plural(ps.length, "payment PDF")} : RK.pay, many ? rkSpan({from:ps.map(z=>z.from).sort()[0], to:ps.map(z=>z.to).sort().pop()})+" · "+rkM(zp2(ps.reduce((n, z)=>n+z.net, 0))) : p ? (p.no ? "Payment "+p.no+" · " : "")+rkM(p.net)+(p.paid ? " on "+fmtDay(p.paid, {month:"short", day:"numeric"}) : "")+" · "+rkSpan(p) : "")+'</div>'
-    +(RK.busy ? '<p class="rk-busy" role="status"><i aria-hidden="true"></i>'+esc("Reading “"+RK.busy+"”…")+'</p>' : '')
-    +'<p class="fhelp">Read here, on this device. It changes nothing in your stores, days or money. From Google Sheets: File › Download › Microsoft Excel, then drop that file.</p></section>';
-  if(L.length) h+='<section class="rk-c" aria-labelledby="rkL"><div class="rk-fh"><h3 id="rkL">Checked before</h3><em>'+L.length+'</em></div>'+rkAll(L)
-    +L.map(z=>{ const C=rkCheck(z); return '<button type="button" class="rk-row" data-act="rk-open" data-v="'+esc(z.id)+'"><span><b>'+esc((z.no ? "Payment "+z.no : rkWho(z)+"’s payment")+(z.paid ? " · "+fmtDay(z.paid, {month:"short", day:"numeric"}) : ""))+'</b><small>'+esc(rkSpan(z)+" · "+(C.short.length ? plural(C.short.length, "day")+" short" : "Nothing short"))+'</small></span>'
-      +'<strong class="'+(C.short.length ? "bad" : "ok")+'">'+esc(C.short.length ? rkM(C.sum.short) : "OK")+'</strong>'+ic("chevR")+'</button>'; }).join("")+'</section>';
-  return '<div class="rk">'+h+'</div>';
+function rkBar(tone, b, s){ return '<div class="rk-bar '+tone+'" role="status">'+ic(tone==="ok" ? "checkCircle" : tone==="gy" ? "info" : "alert")+'<div><b>'+esc(b)+'</b>'+(s ? '<small>'+esc(s)+'</small>' : '')+'</div></div>'; }
+function rkSay(tone, b, s){ return '<div class="rk-say '+tone+'" role="status">'+ic(tone==="ok" ? "checkCircle" : tone==="gy" ? "info" : "alert")+'<div><b>'+esc(b)+'</b>'+(s ? '<small>'+esc(s)+'</small>' : '')+'</div></div>'; }
+function rkLn(t, a, s, c){ return '<div class="rk-l'+(c ? " "+c : "")+'"><span>'+esc(t)+'</span><b>'+esc(a)+(s ? '<small>'+esc(s)+'</small>' : '')+'</b></div>'; }
+function rkFact(tone, icon, html){ return '<div class="rk-fact '+tone+'">'+ic(icon)+'<span>'+html+'</span></div>'; }
+/* the statement: each line named for what happened, no minus signs; it adds up to what was paid */
+function rkLines(o, who, many){
+  const W=who==="They" ? "They" : who, less=[], more=[];
+  if(o.nShort) less.push(rkLn("Short", money2(o.short), plural(o.nShort, "day"), "bad"));
+  if(o.nSaid) less.push(rkLn("You said "+(who==="They" ? "they’re" : who+" is")+" right", money2(o.said), plural(o.nSaid, "day"), ""));
+  if(o.pool>=0.01) less.push(rkLn("Paid on other payments", money2(o.pool), "For days on this one", ""));
+  if(o.took>=0.01) less.push(rkLn("Taken off", money2(o.took), plural(o.nTook, "charge"), ""));
+  if(o.r<=-1) less.push(rkLn("Lines over what was paid", money2(-o.r), "", ""));
+  if(o.nMore) more.push(rkLn("More than your sheet", money2(o.more), plural(o.nMore, "day"), ""));
+  if(o.nNone) more.push(rkLn("Days not in your sheet", money2(o.none), plural(o.nNone, "day"), "am"));
+  if(o.late>=0.01) more.push(rkLn("For earlier days", money2(o.late), "", ""));
+  if(o.adds>=0.01) more.push(rkLn(W+" added", money2(o.adds), "", ""));
+  if(o.r>=1) more.push(rkLn("Paid, not on any line", money2(o.r), "", ""));
+  return rkLn("Your sheet comes to", money2(o.due), "", "")+(less.length ? '<div class="rk-grp">Paid less than your sheet</div>'+less.join("") : '')+(more.length ? '<div class="rk-grp">Paid more than your sheet</div>'+more.join("") : '')
+    +rkLn(W+" paid", money2(o.paid), many ? plural(many, "payment") : "", "t");
 }
-/* the payments checked, together: the days short in all; the stretches of the sheet no payment here is for yet; and its last days, not paid yet (they pay
-   about five weeks behind) */
-function rkAll(L){
-  const Cs=L.map(rkCheck), n=Cs.reduce((a, C)=>a+C.short.length, 0), v=zp2(Cs.reduce((a, C)=>a+C.sum.short, 0)), from=L.map(z=>(z.sheet||{}).from).filter(parseISO).sort()[0], to=L.map(z=>(z.sheet||{}).to).filter(parseISO).sort().pop();
-  const sp=L.map(z=>[z.from, z.to]).sort((a, b)=>a[0]<b[0] ? -1 : 1), gaps=[]; let cur=from;
-  if(cur) sp.forEach(([a, b])=>{ if(a>cur && dayDiff(cur, a)>1) gaps.push(rkSpan({from:cur, to:addDays(a, -1)})); if(b>=cur) cur=addDays(b, 1); });
-  const out=[(L.length>1 ? plural(L.length, "payment")+": " : "")+(n ? plural(n, "day")+" short"+(L.length>1 ? " in all" : "")+", "+rkM(v) : "nothing short")];
-  if(gaps.length) out.push("No payment here yet for "+niceList(gaps)+"."); if(cur && to && cur<=to) out.push("Not paid yet: "+rkSpan({from:cur, to:to})+".");
-  return '<div class="rk-all">'+out.map((t, i)=>'<p'+(i ? '' : ' class="b"')+'>'+esc(t)+'</p>').join("")+'</div>';
-}
-/* a box that folds: its title, how many, and the amount; folded, one line on what's in it */
+/* a box that folds: its title line (the whole line taps), how many, and Apple's arrow */
 function rkOpen(k, def){ const f=S.ui.rkf && typeof S.ui.rkf==="object" ? S.ui.rkf : (S.ui.rkf={}); return f[k]===1 || f[k]===0 ? f[k]===1 : !!def; }
-function rkBox(k, t, n, amt, say, body, def, tone){
-  const open=rkOpen(k, def);
-  return '<section class="rk-c rk-f'+(tone ? " "+tone : "")+'" id="rkF_'+k+'"><h3 class="rk-ft"><button type="button" class="rk-fb" data-act="rk-fold" data-v="'+k+'" aria-expanded="'+open+'"><span>'+esc(t)+'</span>'+(n ? '<em>'+esc(n)+'</em>' : '')
-    +(amt ? '<strong>'+esc(amt)+'</strong>' : '')+ic(open ? "chevD" : "chevR")+'</button></h3>'+(open ? body : say ? '<p class="rk-s">'+esc(say)+'</p>' : '')+'</section>';
+function rkFold(k, t, n, def){ const open=rkOpen(k, def); return '<h3 class="rk-lt"><button type="button" class="rk-lb" data-act="rk-fold" data-v="'+esc(k)+'" aria-expanded="'+open+'"><span>'+esc(t)+'</span>'+(n!=null ? '<em>'+esc(String(n))+'</em>' : '')+ic(open ? "chevD" : "chevR")+'</button></h3>'; }
+/* the start: a box for the sheet and one for the payment PDFs */
+function rkStart(L){
+  const sl=(k, icon, t, s, f, said)=>'<button type="button" class="rk-slot'+(f ? " in" : "")+'" data-act="rk-pick" data-v="'+k+'"><i aria-hidden="true">'+ic(f ? "check" : icon)+'</i><span><b>'+esc(f ? f.file : t)+'</b><small>'+esc(f ? said : s)+'</small></span><em>'+(f ? "Change" : k==="pay" ? "Choose files" : "Choose file")+'</em></button>';
+  const sh=RK.sheet && RK.sheet.data, p=RK.pay && RK.pay.data, ps=(RK.pays||[]).map(z=>z.data), many=ps.length>1;
+  return (L.length ? '<button type="button" class="hlink rk-back" data-act="rk-cancel">'+ic("chevL")+'All payments</button>' : '')
+    +'<section class="rk-c rk-in" aria-labelledby="rkT"><div class="rk-hd"><h2 id="rkT">Reconcile payments</h2></div>'
+    +'<p class="rk-p">'+esc("Add the Excel sheet and the payment PDFs"+(PHONE.matches ? "" : ", or drop them here")+". Every day gets checked.")+'</p>'
+    +'<div class="rk-slots">'+sl("sheet", "note", "The Excel sheet", "Each day’s stores, stops and reloads", RK.sheet, sh ? plural(sh.rows.filter(z=>z.st!=null).length, "day")+" with stops · "+rkSpan({from:sh.from, to:sh.to}) : "")
+    +sl("pay", "receipt", "The payment PDFs", "One or many at once", many ? {file:plural(ps.length, "payment PDF")} : RK.pay, many ? rkSpan({from:ps.map(z=>z.from).sort()[0], to:ps.map(z=>z.to).sort().pop()})+" · "+rkM(zp2(ps.reduce((n, z)=>n+z.net, 0))) : p ? (p.no ? "Payment "+p.no+" · " : "")+rkM(p.net)+(p.paid ? " on "+fmtDay(p.paid, {month:"short", day:"numeric"}) : "")+" · "+rkSpan(p) : "")+'</div>'
+    +(RK.busy ? '<p class="rk-busy" role="status"><i aria-hidden="true"></i>'+esc("Reading “"+RK.busy+"”…")+'</p>' : '')
+    +'<p class="fhelp">Read here, on this device. It changes nothing in your stores, days or money. From Google Sheets: File › Download › Microsoft Excel, then add that file.</p></section>';
 }
-function rkDayRow(x, d, sub, amt, cls){ const on=RKW.matches && RK.sel===d.k;
-  return '<button type="button" class="rk-row'+(on ? " on" : "")+'" data-act="rk-day" data-v="'+esc(d.k)+'"'+(on ? ' aria-current="true"' : '')+'><span><b>'+esc(rkD(d.iso)+" · "+rkPlace(x, d.store))+'</b><small>'+esc(sub)+'</small></span><strong class="'+(cls||"")+'">'+esc(amt)+'</strong>'+ic("chevR")+'</button>'; }
-function vRkRes(x){
-  const C=rkCheck(x), who=rkWho(x), P=x.paid ? fmtDay(x.paid, {month:"short", day:"numeric"}) : "", all=[].concat(C.short, C.more, C.ok, C.said, C.none, C.moved, C.later), u=OU();
-  const pick=all.find(d=>d.k===u.rkd) || null; RK.sel=(pick || C.short[0] || C.none[0] || C.more[0] || {k:""}).k;
-  /* the files, and what's on them: each can be put in again */
-  let h='<section class="rk-c rk-files"><div class="rk-fl"><span><i aria-hidden="true">'+ic("check")+'</i><span><b>'+esc(x.sheet.file)+'</b><small>'+esc("Your sheet, read "+fmtWhen(x.sheet.at))+'</small></span></span><button type="button" class="hlink" data-act="rk-pick" data-v="sheet">Use a newer one</button></div>'
-    +'<div class="rk-fl"><span><i aria-hidden="true">'+ic("check")+'</i><span><b>'+esc(x.no ? "Payment "+x.no : x.pfile)+'</b><small>'+esc(rkM(x.net)+(P ? " paid "+P : "")+" for "+rkSpan(x))+'</small></span></span>'
-    +'<span class="pm"><button type="button" class="rk-more" data-act="pm" data-v="rk:'+esc(x.id)+'" aria-haspopup="menu" aria-expanded="false" aria-label="More for this check">'+ic("dots")+'</button></span></div></section>';
-  if(pick && !RKW.matches) return '<div class="rk"><button type="button" class="hlink rk-back" data-act="rk-day" data-v="">'+ic("chevL")+esc(x.no ? "Payment "+x.no : "The payment")+'</button>'+vRkDay(x, C, pick)+'</div>';
-  const next=rkNext(x, C), tone=C.short.length ? "am" : "ok";
-  let top='<section class="rk-c rk-now '+tone+'"><div class="rk-ev"><i aria-hidden="true">'+ic(C.short.length ? "alert" : "checkCircle")+'</i><div><h3>'+esc(C.short.length ? plural(C.short.length, "day")+(C.short.length===1 ? " is" : " are")+" short: "+rkM(C.sum.short) : "Every day you ran was paid")+'</h3>'
-    +'<p>'+esc(who+" paid "+rkM(x.net)+(P ? " on "+P : "")+" for "+rkSpan(x))+'</p>'+(x.mailed ? '<p>'+esc("Emailed "+fmtWhen(x.mailed))+'</p>' : '')+'</div></div>'
-    +(C.short.length ? '<button type="button" class="rk-big" data-act="rk-mail" data-v="all">'+ic("mail")+esc("Email "+(who==="They" ? "them" : who)+" about "+(C.short.length===1 ? "it" : "the "+C.short.length+" days"))+'</button>' : '')
-    +(next ? '<p class="rk-nx">'+esc(next)+'</p>' : '')+'</section>';
-  const B=[];
-  if(C.short.length) B.push(rkBox("short", "Short", plural(C.short.length, "day"), rkM(C.sum.short), "", C.short.map(d=>rkDayRow(x, d, rkWhy(d, C), rkM(d.gap), "bad")).join(""), true));
-  if(C.none.length) B.push(rkBox("none", "Paid, not in your sheet", plural(C.none.length, "day"), rkM(C.sum.none), niceList(C.none.map(d=>rkD(d.iso))),
-    C.none.map(d=>rkDayRow(x, d, d.rows.length ? "No stops typed" : "No row that day", rkM(d.paid))).join(""), true));
-  if(C.away.length) B.push(rkBox("away", x.by==="area" ? "Places not in your sheet" : "Stores not in your sheet", plural(C.away.length, x.by==="area" ? "place" : "store"), rkM(C.sum.away), (x.by==="area" ? "" : C.away.length===1 ? "Store " : "Stores ")+niceList(C.away.map(o=>x.by==="area" ? capFirst(o.store) : o.store)),
-    C.away.map(o=>'<div class="rk-row nb"><span><b>'+esc(rkPlace(x, o.store))+'</b><small>'+esc(plural(o.days.length, "day")+", "+rkSpan({from:o.days[0].iso, to:o.days[o.days.length-1].iso}))+'</small></span><strong>'+esc(rkM(o.paid))+'</strong></div>').join(""), false));
-  if(C.more.length) B.push(rkBox("more", "Paid more", plural(C.more.length, "day"), rkM(C.sum.more), rkM(C.sum.more)+" more than your sheet comes to", C.more.map(d=>rkDayRow(x, d, rkWhy(d, C), rkM(-d.gap), "ok")).join(""), false));
-  if(C.moved.length) B.push(rkBox("moved", "Paid under another store or day", plural(C.moved.length, "day"), "", "", C.moved.map(d=>rkDayRow(x, d, "Paid as "+rkPlace(x, d.as.store)+", "+rkD(d.as.iso), rkM(d.as.paid))).join(""), false));
-  if(C.later.length) B.push(rkBox("later", "Made up on a later payment", plural(C.later.length, "day"), rkM(C.sum.later), rkM(C.sum.later)+" of them paid later", C.later.map(d=>rkDayRow(x, d, rkM(zp2(d.paid-d.here))+" of it on "+niceList([...new Set(d.lines.filter(l=>l.on).map(l=>l.on))]), rkM(d.paid), "ok")).join(""), false));
-  if(C.late.length) B.push(rkBox("late", "Earlier days paid on it", plural(C.late.length, "line"), rkM(C.sum.late), niceList([...new Set(C.late.map(l=>rkD(l.iso)))]), C.late.map(l=>{ const on=rkFor(x, l.iso); return '<div class="rk-row nb"><span><b>'+esc(rkD(l.iso)+" · "+rkPlace(x, l.store))+'</b><small>'+esc(on ? "For a day on "+on : "For a day before "+fmtDay(x.from, {month:"short", day:"numeric"}))+'</small></span><strong>'+esc(rkM(l.a))+'</strong></div>'; }).join(""), true));
-  const sw=rkSheetSay(x, C); if(sw.length) B.push(rkBox("sheet", "Your sheet", plural(sw.length, "thing")+" to fix", "", sw.map(z=>z.t).join(" · "), '<ul class="rk-ul">'+sw.map(z=>'<li>'+z.h+'</li>').join("")+'</ul>', false));
-  if(C.old.length){ const open=C.old.filter(z=>z.got<z.a); B.push(rkBox("old", "Still unpaid from before", plural(open.length, "day"), rkM(C.sum.old), open.length ? "By your sheet’s Unpaid column. "+(open.length===C.old.length ? "None of them are on this payment." : plural(C.old.length-open.length, "is", "are")+" paid on it.") : "All of them are paid on this one",
-    '<p class="rk-nt">By your sheet’s Unpaid column.</p>'+C.old.map(z=>'<div class="rk-row nb"><span><b>'+esc(rkD(z.x.iso)+" · "+rkPlace(x, (x.by==="area" ? z.x.area : z.x.stores.join("/"))))+'</b><small>'+esc(z.got>=z.a-0.5 ? "Paid on this one" : z.got ? rkM(z.got)+" of it paid on this one" : "Not on this payment")+'</small></span><strong class="'+(z.got>=z.a-0.5 ? "ok" : "bad")+'">'+esc(rkM(z.a))+'</strong></div>').join(""), false)); }
-  if(x.took.length) B.push(rkBox("took", "Taken out", plural(x.took.length, "line"), rkM(sumA(x.took)), x.took.map(t=>t.t).join(" · "), x.took.map(t=>'<div class="rk-row nb"><span><b>'+esc(t.t)+'</b>'+(t.iso ? '<small>'+esc(rkD(t.iso))+'</small>' : '')+'</span><strong>'+esc(rkM(t.a))+'</strong></div>').join(""), false));
-  if(C.said.length) B.push(rkBox("said", "You said "+who+" is right", plural(C.said.length, "day"), rkM(C.sum.said), "", C.said.map(d=>rkDayRow(x, d, rkWhy(d, C), rkM(d.gap))).join(""), false));
-  if(C.ok.length) B.push(rkBox("ok", "Match", plural(C.ok.length, "day"), rkM(C.sum.ok), "", C.ok.map(d=>rkDayRow(x, d, rkRan(d), rkM(d.paid))).join(""), false));
-  B.push(rkBox("adds", "How the "+rkM(x.net)+" adds up", "", "", "", rkAdds(x, C), false));
-  const sel=all.find(d=>d.k===RK.sel) || null;
-  return '<div class="rk rk-res">'+h+(RKW.matches ? '<div class="rk-w"><div class="rk-c1">'+top+B.join("")+'</div><div class="rk-c2">'+(sel ? vRkDay(x, C, sel) : '<section class="rk-c rk-day"><p class="rk-p">Pick a day to see it beside the payment.</p></section>')+'</div></div>' : top+B.join(""))+'</div>';
+/* the files in, each with its own button */
+function rkFilesBox(L){
+  const x=L[0], ps=L.map(z=>z.paid||z.to).filter(parseISO).sort(), fr=(t, s, k, b)=>'<div class="rk-fr"><i aria-hidden="true">'+ic("check")+'</i><span><b>'+esc(t)+'</b><small>'+esc(s)+'</small></span><button type="button" class="rk-fbtn" data-act="rk-pick" data-v="'+k+'">'+esc(b)+'</button></div>';
+  return '<section class="rk-c rk-fs" aria-label="Your files">'+fr(x.sheet.file, "Your Excel sheet · read "+fmtWhen(x.sheet.at), "sheet", "Use a newer one")
+    +fr(plural(L.length, "payment PDF"), ps.length ? (ps.length>1 ? "Paid "+rkSpan({from:ps[0], to:ps[ps.length-1]}) : "Paid "+fmtDay(ps[0], {month:"short", day:"numeric"})) : "", "pay", "Add more")
+    +(RKW.matches ? '<p class="rk-drop">'+ic("upload")+'Or drop files anywhere on this page</p>' : '')+'</section>';
+}
+/* one company's payments: the statement, then each payment */
+function rkOver(L, sel){
+  const o=rkSum(L), who=rkWho(L[0]), gaps=rkGaps(L, o), top=o.inc[0] || L[0], next=top && !top.extra ? rkNext(top, rkCheck(top)) : "", sp=rkSpan(o), n=L.length;
+  let h=o.nShort ? rkBar("bad", plural(o.nShort, "day")+" short: "+rkM(o.short), plural(n, "payment")+" · "+sp) : o.nNone || gaps.length ? rkBar("am", o.nNone ? plural(o.nNone, "day")+" not in your sheet" : "No payment yet for "+rkSpan(gaps[0]), plural(n, "payment")+" · "+sp) : rkBar("ok", "Every day you ran was paid", plural(n, "payment")+" · "+sp);
+  h+='<section class="rk-c rk-st"><header class="rk-sh"><h3>'+esc(plural(n, "payment")+" · "+sp)+'</h3></header><p class="fhelp">Every day in your sheet is checked against what was paid for it, store by store. A payment that doesn’t say the store is checked a day at a time. The lines add up to what was paid.</p>'
+    +rkLines(o, who, n)+gaps.map(g=>rkFact("am", "alert", '<b>'+esc("No payment yet for "+rkSpan(g)+".")+'</b>'+(g.n ? " "+esc("Your sheet has "+plural(g.n, "day")+" then.") : ""))).join("")
+    +rkSheetSay(L[0], rkCheck(L[0])).filter(z=>z.k==="odd" || z.k==="bad").map(z=>rkFact("am", "alert", z.h)).join("")
+    +(next ? rkFact("gy", "clock", esc(next)) : "")
+    +(o.nShort ? '<button type="button" class="rk-big" data-act="rk-mail" data-v="all:'+esc(payerKey(top.payer))+'">'+ic("mail")+esc("Email "+(who==="They" ? "them" : who)+" about "+(o.nShort===1 ? "the day" : "the "+o.nShort+" days"))+'</button>' : '')+'</section>';
+  const open=rkOpen("pays", true);
+  h+='<section class="rk-c rk-ls">'+rkFold("pays", "Payments", n, true)+(open ? L.map(z=>rkPayRow(z, L, sel)).join("")
+    +gaps.map(g=>'<div class="rk-r nb am"><span><b>'+esc("No payment yet for "+rkSpan(g))+'</b>'+(g.n ? '<small>'+esc("Your sheet has "+plural(g.n, "day")+" then")+'</small>' : '')+'</span></div>').join("") : '<p class="rk-s">'+esc(niceList(L.slice(0, 3).map(rkT))+(n>3 ? " and "+plural(n-3, "more") : ""))+'</p>')+'</section>';
+  return h;
+}
+function rkPayRow(z, L, sel){
+  const C=rkCheck(z), w=rkWith(z, L), on=sel===z.id, nn=C.none.length+C.sum.awayN;
+  const sub=(z.extra ? "Extra, for "+rkDays(z) : "For "+rkSpan(z))+(z.by==="day" ? " · no stores on it" : "");
+  const st=w ? ["", "Counted with "+rkSpan(w)] : C.short.length ? ["bad", plural(C.short.length, "day")+" short · "+rkM(C.sum.short)] : nn ? ["am", plural(nn, "day")+" not in your sheet"] : ["ok", "Every day paid"];
+  return '<button type="button" class="rk-r'+(on ? " on" : "")+'" data-act="rk-open" data-v="'+esc(z.id)+'"'+(on ? ' aria-current="true"' : '')+'><span><b>'+esc(rkT(z))+'</b><small>'+esc(sub)+'</small></span><span class="v '+st[0]+'"><b>'+esc(money2(z.net))+'</b><em>'+esc(st[1])+'</em></span>'+ic("chevR")+'</button>';
+}
+/* a day's second line: who and why; by the day (no stores on the payment): what the sheet says and what was paid */
+function rkSub(x, d, C){
+  const why=rkWhy(d, C);
+  if(d.store==="*") return (/^The same as /.test(why) ? why+" · " : "")+(d.run && d.run.length ? "Your sheet "+rkM(d.due)+" · paid "+rkM(d.paid) : rkWho(x)+" paid "+rkM(d.paid)+" · nothing in your sheet that day");
+  const who=[...new Set((d.run||[]).map(r=>r.who).filter(Boolean))].join(" and "); return (who ? who+" · " : "")+why;
+}
+/* where a day's later money came: "On the Dec 31 payment" */
+function rkOnPay(l){ return l.onPaid && parseISO(l.onPaid) ? "the "+fmtDay(l.onPaid, {month:"short", day:"numeric"})+" payment" : l.on; }
+function rkOnWhat(d){ return "On "+niceList([...new Set(d.lines.filter(l=>l.on).map(rkOnPay))]); }
+/* every day to look at on a payment, a row each, by date: what happened in a word, and how much */
+const RKK=[["short", "Short", "bad"], ["said", "You said right", ""], ["more", "Paid more", ""], ["none", "Not in your sheet", "am"], ["moved", "Under another store", "ok"], ["later", "Paid later", "ok"], ["late", "For an earlier day", ""], ["took", "Taken off", ""], ["adds", "Added", ""], ["fix", "Fix your sheet", "am"], ["old", "Unpaid in your sheet", "am"]];
+function rkRows(x, C){
+  const R=[], who=rkWho(x), day=(k, d, s, a)=>R.push({k:k, key:d.k, iso:d.iso, t:rkD(d.iso)+" · "+rkPlace(x, d.store), s:s, a:a});
+  C.short.forEach(d=>day("short", d, rkSub(x, d, C), rkM(d.gap))); C.said.forEach(d=>day("said", d, rkSub(x, d, C), rkM(d.gap))); C.more.forEach(d=>day("more", d, rkSub(x, d, C), rkM(-d.gap)));
+  C.none.forEach(d=>day("none", d, d.rows.length ? "No stops typed in your sheet" : d.store==="*" ? who+" paid a day your sheet has nothing for" : who+" paid a day you don’t have", rkM(d.paid)));
+  C.away.forEach(o=>R.push({k:"none", iso:o.days[0].iso, t:rkPlace(x, o.store), s:"Not in your sheet at all · "+plural(o.days.length, "day")+", "+rkSpan({from:o.days[0].iso, to:o.days[o.days.length-1].iso}), a:rkM(o.paid)}));
+  C.moved.forEach(d=>day("moved", d, "Paid as "+rkPlace(x, d.as.store)+", "+rkD(d.as.iso), rkM(d.as.paid)));
+  C.later.forEach(d=>day("later", d, rkOnWhat(d), rkM(zp2(d.paid-d.here))));
+  C.late.forEach(l=>{ const on=rkFor(x, l.iso); R.push({k:"late", iso:l.iso, t:rkD(l.iso)+" · "+rkPlace(x, l.store), s:on ? "For a day on "+on : "For a day before "+fmtDay(x.from, {month:"short", day:"numeric"}), a:rkM(l.a)}); });
+  (x.took||[]).forEach(t=>R.push({k:"took", iso:t.iso||"", t:t.iso ? rkD(t.iso) : "Taken off", s:t.t, a:rkM(t.a)})); (x.adds||[]).forEach(t=>R.push({k:"adds", iso:t.iso||"", t:t.iso ? rkD(t.iso) : who+" added", s:t.t, a:rkM(t.a)}));
+  rkSheetSay(x, C).filter(z=>z.k!=="odd" && z.k!=="bad").forEach(z=>R.push({k:"fix", iso:"~", h:z.h}));
+  C.old.filter(z=>z.got<z.a-0.5 && !rkFor(x, z.x.iso)).forEach(z=>R.push({k:"old", iso:z.x.iso, t:rkD(z.x.iso)+" · "+rkPlace(x, x.by==="area" ? z.x.area : z.x.stores.join("/")), s:"Your sheet says unpaid · "+(z.got ? rkM(z.got)+" of it on this one" : "not on this payment"), a:rkM(z.a)}));
+  const ord=RKK.map(k=>k[0]); return R.sort((a, b)=>(a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : 0) || ord.indexOf(a.k)-ord.indexOf(b.k));
+}
+function rkRow(x, r, lit){
+  const K=RKK.find(k=>k[0]===r.k)||["", "", ""], on=!!r.key && lit===r.key, v='<span class="v '+K[2]+'"><em>'+esc(K[1])+'</em>'+(r.a ? '<b>'+esc(r.a)+'</b>' : '')+'</span>';
+  if(r.h) return '<div class="rk-r nb fx"><span>'+r.h+'</span><span class="v am"><em>'+esc(K[1])+'</em></span></div>';
+  return r.key ? '<button type="button" class="rk-r'+(on ? " on" : "")+'" data-act="rk-day" data-v="'+esc(r.key)+'" data-x="'+esc(x.id)+'"'+(on ? ' aria-current="true"' : '')+'><span><b>'+esc(r.t)+'</b><small>'+esc(r.s)+'</small></span>'+v+ic("chevR")+'</button>'
+    : '<div class="rk-r nb"><span><b>'+esc(r.t)+'</b><small>'+esc(r.s)+'</small></span>'+v+'</div>';
+}
+/* a payment: its bar, its statement, then its days, narrowed by what happened */
+function vRkPay(x, back, lit, side){ const B=side ? rkSay : rkBar;
+  const C=rkCheck(x), o=rkStmt(x, C), who=rkWho(x), w=rkWith(x), P=rkT(x), say=P+" for "+(x.extra ? rkDays(x) : rkSpan(x));
+  let h=back ? '<button type="button" class="hlink rk-back" data-act="'+(back==="day" ? "rk-day" : "rk-open")+'" data-v="" data-x="'+esc(x.id)+'">'+ic("chevL")+'All payments</button>' : '';
+  if(w){ const ls=(x.lines||[]).slice().sort((a, b)=>a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : natural(a.store, b.store));
+    return h+B("gy", "An extra payment", "Counted with the payment for "+rkSpan(w))+'<section class="rk-c rk-st"><header class="rk-sh"><h3>'+esc(P+" · "+money2(x.net))+'</h3></header>'
+      +ls.map(l=>rkLn(rkD(l.iso)+" · "+rkPlace(x, l.store), rkM(l.a), "", "")).join("")+(x.took||[]).map(z=>rkLn("Taken off: "+z.t, rkM(z.a), "", "")).join("")+(x.adds||[]).map(z=>rkLn(z.t, rkM(z.a), "", "")).join("")
+      +rkLn((who==="They" ? "They" : who)+" paid", money2(x.net), "", "t")+rkFact("gy", "info", esc("It pays "+rkDays(x)+", days the payment for "+rkSpan(w)+" covers, so they’re counted there."))
+      +'<button type="button" class="rk-big" data-act="rk-open" data-v="'+esc(w.id)+'">'+esc("Open the payment for "+rkSpan(w))+'</button></section>'
+      +'<button type="button" class="rk-sm rk-del" data-act="rk-del" data-v="'+esc(x.id)+'">'+ic("trash")+'Delete this check</button>'; }
+  h+=C.short.length ? B("bad", plural(C.short.length, "day")+" short: "+rkM(C.sum.short), say) : o.nNone ? B("am", plural(o.nNone, "day")+" not in your sheet", say) : B("ok", "Every day you ran was paid", say);
+  h+='<section class="rk-c rk-st"><header class="rk-sh"><h3>'+esc(P+" · "+money2(x.net))+'</h3></header><p class="fhelp">Every day this payment is for, store by store: what your sheet comes to against what it paid. The lines add up to what was paid.</p>'+rkLines(o, who, 0)
+    +(x.by==="day" ? rkFact("gy", "info", esc(who+" didn’t put the store on this payment’s lines, so ")+"<b>each day is all your stores together.</b>") : "")
+    +(x.mailed ? rkFact("gy", "mail", esc("Emailed "+fmtWhen(x.mailed))) : "")
+    +(C.short.length ? '<button type="button" class="rk-big" data-act="rk-mail" data-v="all" data-x="'+esc(x.id)+'">'+ic("mail")+esc("Email "+(who==="They" ? "them" : who)+" about "+(C.short.length===1 ? "the day" : "the "+C.short.length+" days"))+'</button>' : '')+'</section>';
+  const R=rkRows(x, C), kinds=RKK.filter(k=>R.some(r=>r.k===k[0])), f=(S.ui.rkk && S.ui.rkk[x.id]) || "all", pick=kinds.some(k=>k[0]===f) ? f : "all", open=rkOpen("days", true), show=R.filter(r=>pick==="all" || r.k===pick);
+  h+='<section class="rk-c rk-ls">'+rkFold("days", "Days to look at", R.length, true)+(open ? (kinds.length>1 ? '<div class="rk-chips" role="group" aria-label="Show">'+[["all", "All", R.length]].concat(kinds.map(k=>[k[0], k[1], R.filter(r=>r.k===k[0]).length])).map(k=>'<button type="button" class="rk-chip" data-act="rk-kind" data-v="'+esc(x.id+":"+k[0])+'" aria-pressed="'+(pick===k[0])+'">'+esc(k[1])+' <em>'+k[2]+'</em></button>').join("")+'</div>' : '')
+    +show.map(r=>rkRow(x, r, lit)).join("")+(C.ok.length && pick==="all" ? '<div class="rk-r nb okr"><span><b>'+esc(plural(C.ok.length, "day")+" paid right")+'</b><small>'+esc(money2(C.sum.ok))+'</small></span></div>' : '')
+    : '<p class="rk-s">'+esc(R.length ? kinds.map(k=>R.filter(r=>r.k===k[0]).length+" "+k[1].toLowerCase()).join(", ") : "Nothing to look at")+'</p>')+'</section>';
+  return h+'<button type="button" class="rk-sm rk-del" data-act="rk-del" data-v="'+esc(x.id)+'">'+ic("trash")+'Delete this check</button>';
+}
+/* the day picked on a payment */
+function rkDayOf(x, k){ const C=rkCheck(x); return [].concat(C.short, C.more, C.ok, C.said, C.none, C.moved, C.later).find(d=>d.k===k) || null; }
+/* the page, by where you are: the payments; one payment; one day. A computer shows the list on the left and the one picked beside it, lit */
+function vRk(){
+  const L=rkSaved(); if(!L.length || RK.sheet || RK.pay || (RK.pays||[]).length) return '<div class="rk">'+rkStart(L)+'</div>';
+  const x=rkCur(), keys=[...new Set(L.map(z=>payerKey(z.payer)))], groups=keys.map(k=>L.filter(z=>payerKey(z.payer)===k));
+  if(!RKW.matches){ if(x) return '<div class="rk">'+vRkPay(x, "open", "")+'</div>';
+    return '<div class="rk">'+rkFilesBox(L)+groups.map(g=>rkOver(g, "")).join("")+'</div>'; }
+  const G=x ? groups.find(g=>g.indexOf(x)>=0) : groups[0], pick=x || (rkSum(G).inc[0] || G[0]);
+  return '<div class="rk rk-wide"><div class="rk-w"><div class="rk-c1">'+rkFilesBox(L)+groups.map(g=>rkOver(g, pick.id)).join("")+'</div><div class="rk-c2">'+vRkPay(pick, "", "", true)+'</div></div></div>';
 }
 /* a day's stops and reloads, said short: "8 stops, 3 reloads" */
 function rkRan(d){ return (d.run||[]).map(x=>(x.st!=null ? plural(x.st, "stop") : "No stops")+(x.rl ? ", "+plural(x.rl, "reload") : "")).join(" · ") || "Nothing in your sheet"; }
@@ -27259,88 +27402,109 @@ function rkRan(d){ return (d.run||[]).map(x=>(x.st!=null ? plural(x.st, "stop") 
 function rkNext(x, C){
   const sh=rkSheetOf(x), f=addDays(x.to, 1), t=addDays(x.to, 14), xs=sh.rows.filter(r=>r.iso>=f && r.iso<=t && (r.st!=null || r.rl)); if(!xs.length) return "";
   const v=zp2(xs.reduce((n, r)=>{ const a=rkDue(r, C.reload, C.every); return n+(a==null ? 0 : a); }, 0)), on=parseISO(x.paid) ? addDays(x.paid, 14) : "";
-  return "Next: "+(on ? "about "+fmtDay(on, {month:"short", day:"numeric"})+", " : "")+"for "+rkSpan({from:f, to:t})+": "+rkM(v)+" by your sheet so far";
+  return "Next payment "+(on ? "about "+fmtDay(on, {month:"short", day:"numeric"})+", " : "")+"for "+rkSpan({from:f, to:t})+": "+rkM(v)+" by your sheet so far.";
 }
 /* the things to put right in the sheet itself, each with what to do */
 function rkSheetSay(x, C){
   const sh=rkSheetOf(x), out=[], cols=sh.cols, L="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   if(C.less.length){ const r=C.less[0].x, ok=x.sheet.xl && cols && ["st","rl","min","px","ch"].every(k=>cols[k]!=null && cols[k]<26), c=k=>L[cols[k]]+r.row, rl=C.reload>0 ? C.reload : 0;
     const f=ok ? "=MAX("+c("min")+"-"+c("ch")+", "+c("st")+"*"+c("px")+"+"+c("rl")+"*"+(rl || c("px"))+")" : "";
-    out.push({t:plural(C.less.length, "day")+" ask "+rkM(C.sum.less)+" too little", h:'<b>'+esc(plural(C.less.length, "day")+" ask "+rkM(C.sum.less)+" too little")+'</b> '+esc("Your total takes the truck charge off big days too. "+rkWho(x)+" only takes it off the day’s minimum: that’s how it paid "+(C.big===1 ? "1 big day" : C.big+" big days")+" on this payment.")
+    out.push({k:"less", t:plural(C.less.length, "day")+" ask "+rkM(C.sum.less)+" too little", h:'<b>'+esc(plural(C.less.length, "day")+" ask "+rkM(C.sum.less)+" too little")+'</b> '+esc("Your total takes the truck charge off big days too. "+rkWho(x)+" only takes it off the day’s minimum: that’s how it paid "+(C.big===1 ? "1 big day" : C.big+" big days")+" on this payment.")
       +(f ? '<span class="rk-fx"><code>'+esc(f)+'</code><button type="button" class="btn sm" data-act="rk-copy" data-v="'+esc(f)+'">'+ic("copy")+'Copy</button></span><small>'+esc("Put it in the Total box on row "+r.row+" of the "+r.tab+" tab, then copy it down.")+'</small>' : '')}); }
-  C.typo.forEach(z=>out.push({t:"Store "+z.store+" on "+rkD(z.x.iso), h:'<b>'+esc("Store "+z.store+" on "+rkD(z.x.iso))+'</b> '+esc("isn’t on the payment"+(z.near ? ". Did you mean "+z.near+"?" : ".")+" ("+z.x.tab+", row "+z.x.row+")")}));
-  sh.twice.forEach(z=>out.push({t:rkD(z[0].iso)+" twice", h:'<b>'+esc(rkD(z[0].iso)+", "+rkPlace(x, (z[0].stores||[]).join("/")))+'</b> '+esc("is on two tabs with different counts: "+rkRan({run:[z[0]]})+" on "+z[0].tab+", "+rkRan({run:[z[1]]})+" on "+z[1].tab+". The first is used.")}));
-  sh.odd.forEach(z=>out.push({t:"a year looks wrong", h:'<b>'+esc("A year looks wrong: "+fmtDay(z.iso, {month:"numeric", day:"numeric", year:"numeric"}))+'</b> '+esc("("+z.tab+", row "+z.row+"). That day isn’t counted.")}));
-  if(sh.bad.length) out.push({t:plural(sh.bad.length, "row")+" with no date", h:'<b>'+esc(plural(sh.bad.length, "row")+" with stops and no date")+'</b> '+esc("("+niceList(sh.bad.map(b=>b.tab+", row "+b.row))+"). They aren’t counted.")});
+  C.typo.forEach(z=>out.push({k:"typo", t:"Store "+z.store+" on "+rkD(z.x.iso), h:'<b>'+esc("Store "+z.store+" on "+rkD(z.x.iso))+'</b> '+esc("isn’t on the payment"+(z.near ? ". Did you mean "+z.near+"?" : ".")+" ("+z.x.tab+", row "+z.x.row+")")}));
+  sh.twice.forEach(z=>out.push({k:"twice", t:rkD(z[0].iso)+" twice", h:'<b>'+esc(rkD(z[0].iso)+", "+rkPlace(x, (z[0].stores||[]).join("/")))+'</b> '+esc("is on two tabs with different counts: "+rkRan({run:[z[0]]})+" on "+z[0].tab+", "+rkRan({run:[z[1]]})+" on "+z[1].tab+". The first is used.")}));
+  sh.odd.forEach(z=>out.push({k:"odd", t:"a year looks wrong", h:'<b>'+esc("A year looks wrong: "+fmtDay(z.iso, {month:"numeric", day:"numeric", year:"numeric"}))+'</b> '+esc("("+z.tab+", row "+z.row+"). That day isn’t counted.")}));
+  if(sh.bad.length) out.push({k:"bad", t:plural(sh.bad.length, "row")+" with no date", h:'<b>'+esc(plural(sh.bad.length, "row")+" with stops and no date")+'</b> '+esc("("+niceList(sh.bad.map(b=>b.tab+", row "+b.row))+"). They aren’t counted.")});
   return out;
 }
-/* every line of the payment, accounted for */
-function rkAdds(x, C){
-  const r=(l, v, cls)=>'<div class="rk-ln'+(cls ? " "+cls : "")+'"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>', g=k=>C[k].reduce((n, d)=>n+d.here, 0);
-  return '<div class="rk-in2">'+r(plural(C.ok.length, "day")+" that match", rkM(C.sum.ok))+(C.short.length ? r(plural(C.short.length, "day")+" short", rkM(zp2(g("short")))) : '')+(C.more.length ? r(plural(C.more.length, "day")+" paid more", rkM(zp2(g("more")))) : '')
-    +(C.said.length ? r(plural(C.said.length, "day")+" you said are right", rkM(zp2(g("said")))) : '')+(C.later.length ? r(plural(C.later.length, "day")+" made up on a later payment", rkM(zp2(g("later")))) : '')+(C.moved.length ? r(plural(C.moved.length, "day")+" under another store or day", rkM(zp2(C.moved.reduce((n, d)=>n+d.as.paid, 0)))) : '')
-    +(C.none.length ? r("Paid, not in your sheet", rkM(C.sum.none)) : '')+(C.away.length ? r((x.by==="area" ? "Places" : "Stores")+" not in your sheet", rkM(C.sum.away)) : '')+(C.late.length ? r("Earlier days paid on it", rkM(C.sum.late)) : '')
-    +x.adds.map(t=>r(t.t, rkM(t.a))).join("")+x.took.map(t=>r(t.t+", taken out", rkM(t.a))).join("")+r("Paid", rkM(x.net), "t")+'</div>';
+/* a day, in its own window over the payment (the owner, Dec 21: "day opens up in its own window"): what's wrong in a word, what the sheet says (each
+   driver; by the day, each store), what was paid (each line; many alike, by amount), and what to do */
+function rkDayState(C, d){ return C.later.indexOf(d)>=0 ? "later" : C.short.indexOf(d)>=0 ? "short" : C.said.indexOf(d)>=0 ? "said" : C.more.indexOf(d)>=0 ? "more" : C.moved.indexOf(d)>=0 ? "moved" : C.none.indexOf(d)>=0 ? "none" : "ok"; }
+function rkDaySub(x, d){ const run=d.run||[], ws=[...new Set((run.length ? run : d.rows||[]).map(r=>r.who).filter(Boolean))]; return (ws.length && d.store!=="*" ? ws.join(" and ")+" · " : "")+(x.paid ? "on the "+fmtDay(x.paid, {month:"short", day:"numeric"})+" payment" : x.no ? "on payment "+x.no : ""); }
+function rkDayWin(x, k){
+  const d=rkDayOf(x, k); if(!d) return; const t=rkD(d.iso)+" · "+rkPlace(x, d.store);
+  dialog({title:t, kind:"rk-day", cls:"dps rk-dw", noFoot:true, head:dopSheetHead(t, rkDaySub(x, d), AP_X+ic("x")+'</button>'), body:'<div class="rk-win" data-x="'+esc(x.id)+'" data-k="'+esc(k)+'">'+vRkDay(x, rkCheck(x), d)+'</div>'});
 }
-/* a day beside the payment: what the sheet says (each driver), what was paid (each line), and what to do */
+function rkDayRefresh(){ const w=$("#dlg .rk-win"); if(!w) return; const x=rkSaved().find(z=>z.id===w.dataset.x), d=x ? rkDayOf(x, w.dataset.k) : null; if(x && d) w.innerHTML=vRkDay(x, rkCheck(x), d); }
 function vRkDay(x, C, d){
-  const who=rkWho(x), st=C.later.indexOf(d)>=0 ? "later" : C.short.indexOf(d)>=0 ? "short" : C.said.indexOf(d)>=0 ? "said" : C.more.indexOf(d)>=0 ? "more" : C.moved.indexOf(d)>=0 ? "moved" : C.none.indexOf(d)>=0 ? "none" : "ok";
-  const tone=st==="short" ? "am" : st==="ok" || st==="moved" || st==="later" ? "ok" : "", say=st==="later" ? ["Paid in full, with a later payment", rkM(zp2(d.paid-d.here))+" of it on "+niceList([...new Set(d.lines.filter(l=>l.on).map(l=>l.on))])] : st==="short" ? ["Short "+rkM(d.gap), rkWhy(d, C)] : st==="said" ? ["You said "+who+" is right", "Short "+rkM(d.gap)+": "+lowFirst(rkWhy(d, C))] : st==="more" ? ["Paid "+rkM(-d.gap)+" more", rkWhy(d, C)]
-    : st==="moved" ? ["Paid as "+rkPlace(x, d.as.store)+", "+rkD(d.as.iso), "The same amount, with nothing in your sheet there"] : st==="none" ? ["Paid "+rkM(d.paid), d.rows.length ? "No stops typed in your sheet" : "Nothing in your sheet that day"] : ["Matches", rkRan(d)];
-  const ln=(l, v, cls)=>'<div class="rk-ln'+(cls ? " "+cls : "")+'"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
-  let h='<section class="rk-c rk-day" aria-labelledby="rkDT"><div class="rk-dh"><h3 id="rkDT">'+esc(rkD(d.iso)+" · "+rkPlace(x, d.store))+'</h3></div>'
-    +'<div class="rk-band '+tone+'"><b>'+esc(say[0])+'</b><span>'+esc(say[1])+'</span></div>';
-  (d.run||[]).forEach(r=>{ const px=r.px||0, rl=C.reload>0 ? C.reload : px, work=zp2((r.st||0)*px+(r.rl||0)*rl), due=rkDue(r, C.reload, C.every), min=zp2((r.min||0)-(C.every ? 0 : (r.ch||0)));
-    h+='<div class="rk-box"><h4>'+esc("Your sheet"+(r.who ? " · "+r.who : ""))+'</h4>'+(px ? ln(plural(r.st||0, "stop")+" × "+rkM(px), rkM(zp2((r.st||0)*px)))+(r.rl ? ln(plural(r.rl, "reload")+" × "+rkM(rl), rkM(zp2(r.rl*rl))) : '')
-      +(r.min ? ln("Minimum a day"+(r.own===false || r.ch ? ", "+who+"’s truck" : r.own ? ", your truck" : ""), rkM(min), work>=min ? "dim" : "") : '') : '')
-      +ln("Should be paid", rkM(due==null ? 0 : due), "t")+(r.total>0 && due!=null && Math.abs(r.total-due)>=1 ? '<p class="rk-nt">'+esc("Your sheet’s total is "+rkM(r.total)+(Math.abs(due-r.total-(r.ch||0))<1 ? ": it takes the truck charge off." : "."))+'</p>' : '')+'</div>'; });
-  if(st==="none" && d.rows.length) h+='<div class="rk-box"><h4>Your sheet</h4><p class="rk-nt">'+esc("A row with no stops typed"+(d.rows[0].who ? " (for "+d.rows[0].who+")" : "")+".")+'</p></div>';
-  const ls=st==="moved" ? d.as.lines : d.lines, px=(d.run||[]).map(r=>r.px).find(v=>v>0)||0;
-  h+='<div class="rk-box"><h4>'+esc("What "+who+" paid"+(st==="moved" ? ", as "+rkPlace(x, d.as.store) : ""))+'</h4>'+(ls.length ? ls.map(l=>ln((l.ref || l.code || "Paid")+(l.on ? ", on "+l.on : ""), rkM(l.a))).join("") : '<p class="rk-nt">Not on this payment.</p>')
-    +(ls.length && px && st!=="ok" ? (n=>Math.abs(n-Math.round(n))<0.005 && n>0 ? '<p class="rk-nt">'+esc("That’s "+Math.round(n)+" × "+rkM(px)+".")+'</p>' : '')(ls.reduce((n, l)=>n+l.a, 0)/px) : '')+'</div>';
-  const acts=[]; if(st==="short") acts.push('<button type="button" class="rk-big" data-act="rk-mail" data-v="'+esc(d.k)+'">'+ic("mail")+esc("Email "+(who==="They" ? "them" : who)+" about this day")+'</button>');
-  if(st==="short") acts.push('<button type="button" class="rk-sm" data-act="rk-said" data-v="'+esc(d.k)+'">'+ic("check")+esc(who==="They" ? "They’re right" : who+" is right")+'</button>');
-  if(st==="said") acts.push('<button type="button" class="rk-sm" data-act="rk-said" data-v="'+esc(d.k)+'" data-k="0">'+ic("undo")+'Undo: it’s short</button>');
-  return h+(acts.length ? '<div class="rk-acts">'+acts.join("")+'</div>' : '')+'</section>';
+  const who=rkWho(x), Who=who==="They" ? "They" : who, st=rkDayState(C, d);
+  const bar=st==="short" ? ["bad", "Short "+rkM(d.gap), rkWhy(d, C)] : st==="said" ? ["gy", "You said "+(who==="They" ? "they’re" : who+" is")+" right", "Short "+rkM(d.gap)+": "+lowFirst(rkWhy(d, C))] : st==="more" ? ["gy", "Paid "+rkM(-d.gap)+" more", rkWhy(d, C)]
+    : st==="later" ? ["ok", "Paid in full, with a later payment", rkM(zp2(d.paid-d.here))+" of it came "+lowFirst(rkOnWhat(d))] : st==="moved" ? ["ok", "Paid as "+rkPlace(x, d.as.store)+", "+rkD(d.as.iso), "The same amount, with nothing in your sheet there"]
+    : st==="none" ? ["am", "Paid "+rkM(d.paid), d.rows.length ? "No stops typed in your sheet" : "Nothing in your sheet that day"] : ["ok", "Matches", rkRan(d)];
+  const ln=(l, v, c, s)=>rkLn(l, v, s||"", c||""), all=d.store==="*", run=d.run||[];
+  const h=rkSay(bar[0], bar[1], bar[2]);
+  let b='<section class="rk-dy" aria-label="'+esc(rkD(d.iso))+'">';
+  if(all){ b+='<div class="rk-sub">Your sheet, all stores</div>'+run.map(r=>{ const v=C.sure || !(r.total>0) ? rkDue(r, C.reload, C.every) : r.total; return ln("Store "+r.stores.join("/")+(r.who ? " · "+r.who : ""), rkM(v==null ? 0 : v), "", rkRan({run:[r]})); }).join("")+ln("Should be paid", rkM(d.due), "t"); }
+  else run.forEach(r=>{ const px=r.px||0, rl=C.reload>0 ? C.reload : px, work=zp2((r.st||0)*px+(r.rl||0)*rl), due=rkDue(r, C.reload, C.every), min=zp2((r.min||0)-(C.every ? 0 : (r.ch||0)));
+    b+='<div class="rk-sub">'+esc("Your sheet"+(r.who && run.length>1 ? " · "+r.who : ""))+'</div>'+(px ? ln(plural(r.st||0, "stop")+" at "+rkM(px), rkM(zp2((r.st||0)*px)))+(r.rl ? ln(plural(r.rl, "reload")+" at "+rkM(rl), rkM(zp2(r.rl*rl))) : '') : '')
+      +ln("Should be paid", rkM(due==null ? 0 : due), "t", !px || !r.min ? "" : C.every ? (work>=(r.min||0) ? "Stops and reloads" : "The day’s minimum")+(r.ch ? ", less the "+rkM(r.ch)+" truck charge" : "") : work>=min ? "More than the "+rkM(min)+" minimum" : "The day’s minimum"+(r.ch ? ", less the "+rkM(r.ch)+" truck charge" : ""))
+      +(r.total>0 && due!=null && Math.abs(r.total-due)>=1 ? rkFact("am", "alert", esc("Your sheet says "+rkM(r.total)+(Math.abs(due-r.total-(r.ch||0))<1 && !C.every && r.ch ? ": it takes the "+rkM(r.ch)+" truck charge off this day too, and "+who+" only takes it off the minimum." : "."))) : ''); });
+  if(st==="none" && d.rows.length) b+='<div class="rk-sub">Your sheet</div><p class="rk-nt">'+esc("A row with no stops typed"+(d.rows[0].who ? " (for "+d.rows[0].who+")" : "")+".")+'</p>';
+  const ls=st==="moved" ? d.as.lines : d.lines, px=run.map(r=>r.px).find(v=>v>0)||0;
+  b+='<div class="rk-sub">'+esc(Who+" paid"+(st==="moved" ? ", as "+rkPlace(x, d.as.store) : ""))+'</div>';
+  if(!ls.length) b+='<p class="rk-nt">Not on this payment.</p>';
+  else if(all && ls.length>6){ const by=new Map(); ls.forEach(l=>{ const k=l.a+"|"+(l.on||""); by.set(k, (by.get(k)||[]).concat([l])); });
+    b+=[...by.values()].sort((a, c)=>c[0].a-a[0].a).map(g=>ln((g.length>1 ? plural(g.length, "line")+" of "+rkM(g[0].a) : "A line of "+rkM(g[0].a))+(g[0].on ? ", on "+g[0].on : ""), rkM(zp2(g.length*g[0].a)))).join(""); }
+  else b+=ls.map(l=>ln((l.ref || l.code || "A line")+(l.on ? ", on "+rkOnPay(l) : ""), rkM(l.a))).join("");
+  if(ls.length && px && st!=="ok" && !all){ const n=ls.reduce((s, l)=>s+l.a, 0)/px; if(Math.abs(n-Math.round(n))<0.005 && n>0) b+='<p class="rk-nt">'+esc("That’s "+Math.round(n)+" × "+rkM(px)+".")+'</p>'; }
+  if(ls.length>1 || all) b+=ln("Paid in all", rkM(st==="moved" ? d.as.paid : d.paid), "t");
+  if(st==="short" || st==="said") b+=ln("Short"+(all ? "" : " · "+rkWhy(d, C)), rkM(d.gap), "bad t"); else if(st==="more") b+=ln("Paid more"+(all ? "" : " · "+rkWhy(d, C)), rkM(-d.gap), "t");
+  const acts=[], dx=' data-x="'+esc(x.id)+'"';
+  if(st==="short") acts.push('<button type="button" class="rk-big" data-act="rk-mail" data-v="'+esc(d.k)+'"'+dx+'>'+ic("mail")+esc("Email "+(who==="They" ? "them" : who)+" about this day")+'</button>', '<button type="button" class="rk-sm" data-act="rk-said" data-v="'+esc(d.k)+'"'+dx+'>'+ic("check")+esc(who==="They" ? "They’re right" : who+" is right")+'</button>');
+  if(st==="said") acts.push('<button type="button" class="rk-sm" data-act="rk-said" data-v="'+esc(d.k)+'"'+dx+' data-k="0">'+ic("undo")+'Undo: it’s short</button>');
+  return h+b+'</section>'+(acts.length ? '<div class="rk-acts">'+acts.join("")+'</div>' : '');
 }
-/* ---------- the email: the short days, each with its line on the payment ---------- */
+/* ---------- the emails: the short days, each with its line on the payment; for every payment, the days of each under its name ---------- */
+function rkMailLine(x, d){
+  if(d.store==="*") return "- "+fmtDay(d.iso, {weekday:"short", month:"short", day:"numeric"})+", all stores: our sheet comes to "+money2(d.due)+". "+(d.lines.length ? "Paid "+money2(d.paid)+", "+money2(d.gap)+" short." : "Not on the payment.");
+  return "- "+fmtDay(d.iso, {weekday:"short", month:"short", day:"numeric"})+", "+rkPlace(x, d.store).toLowerCase().replace(/^store/, "store")+(d.lines.length ? " ("+d.lines.map(l=>l.ref||l.code).join(", ")+")" : "")+": "+rkRan(d).toLowerCase()+", "+money2(d.due)+". "+(d.lines.length ? "Paid "+money2(d.paid)+", "+money2(d.gap)+" short." : "Not on the payment.");
+}
+function rkMailSend(who, title, subject, body, done){
+  const co=rxCo() || coName(), to=(payerRec(who)||{}).email||"";
+  if(MAILG && DESK && DESK.gmail){ mailOut({title:title, to:to, cc:(payerRec(who)||{}).emailCc || "", subject:subject, body:body, files:[], fromName:co, sent:r=>{ done(); const pm=payerMake(who); pm.email=r.to; pm.emailCc=r.cc; touch(pm); save(); render(); }}); return; }
+  window.open("mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body));
+  toast("Opening a new email to "+who+".", {long:true});
+}
 function rkMail(x, k){
   const C=rkCheck(x), who=rkWho(x), days=k==="all" ? C.short : C.short.filter(d=>d.k===k); if(!days.length) return;
   const co=rxCo() || coName(), tot=zp2(days.reduce((n, d)=>n+d.gap, 0)), nm=x.no ? "payment "+x.no : "the payment"+(x.paid ? " of "+fmtDay(x.paid, {month:"short", day:"numeric", year:"numeric"}) : "");
-  const line=d=>"- "+fmtDay(d.iso, {weekday:"short", month:"short", day:"numeric"})+", "+rkPlace(x, d.store).toLowerCase().replace(/^store/, "store")+(d.lines.length ? " ("+d.lines.map(l=>l.ref||l.code).join(", ")+")" : "")+": "+rkRan(d).toLowerCase()+", "+money2(d.due)+". "+(d.lines.length ? "Paid "+money2(d.paid)+", "+money2(d.gap)+" short." : "Not on the payment.");
   const subject=capFirst(nm)+(x.paid && x.no ? " ("+fmtDay(x.paid, {month:"short", day:"numeric"})+")" : "")+": "+(days.length===1 ? "1 day short, " : days.length+" days short, ")+money2(tot);
-  const body="Hello,\n\nWe checked "+nm+(x.paid && x.no ? ", paid "+fmtDay(x.paid, {month:"short", day:"numeric", year:"numeric"}) : "")+", for "+rkSpan(x)+", against our stop counts. "+(days.length===1 ? "This day came up short:" : "These days came up short:")+"\n\n"+days.map(line).join("\n")
+  const body="Hello,\n\nWe checked "+nm+(x.paid && x.no ? ", paid "+fmtDay(x.paid, {month:"short", day:"numeric", year:"numeric"}) : "")+", for "+rkSpan(x)+", against our stop counts. "+(days.length===1 ? "This day came up short:" : "These days came up short:")+"\n\n"+days.map(d=>rkMailLine(x, d)).join("\n")
     +(days.length>1 ? "\n\nTotal: "+money2(tot)+"." : "")+"\n\nCould you check "+(days.length===1 ? "it" : "them")+" and add "+(days.length===1 ? "it" : "them")+" to the next payment?\n\nThank you,\n"+co;
-  const to=(payerRec(who)||{}).email||"";
-  if(MAILG && DESK && DESK.gmail){ mailOut({title:"Email "+who+" about "+nm, to:to, cc:(payerRec(who)||{}).emailCc || "", subject:subject, body:body, files:[], fromName:co, sent:r=>{ const y=setting(x.id); if(y){ y.mailed=Date.now(); touch(y); } const pm=payerMake(who); pm.email=r.to; pm.emailCc=r.cc; touch(pm); save(); render(); }}); return; }
-  window.open("mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body));
-  toast("Opening a new email to "+who+".", {long:true});
+  rkMailSend(who, "Email "+who+" about "+nm, subject, body, ()=>{ const y=setting(x.id); if(y){ y.mailed=Date.now(); touch(y); } });
+}
+function rkMailAll(pk){
+  const L=rkSaved().filter(z=>payerKey(z.payer)===pk), parts=rkSum(L).inc.map(x=>({x:x, days:rkCheck(x).short})).filter(p=>p.days.length); if(!parts.length) return;
+  const who=rkWho(L[0]), co=rxCo() || coName(), n=parts.reduce((a, p)=>a+p.days.length, 0), tot=zp2(parts.reduce((a, p)=>a+p.days.reduce((m, d)=>m+d.gap, 0), 0));
+  const nm=x=>x.no ? "payment "+x.no : "the payment"+(x.paid ? " of "+fmtDay(x.paid, {month:"short", day:"numeric", year:"numeric"}) : "");
+  const subject=(parts.length===1 ? capFirst(nm(parts[0].x)) : plural(parts.length, "payment"))+": "+(n===1 ? "1 day short, " : n+" days short, ")+money2(tot);
+  const body="Hello,\n\nWe checked "+(parts.length===1 ? nm(parts[0].x) : "these payments")+" against our stop counts. "+(n===1 ? "This day came up short:" : "These days came up short:")+"\n\n"
+    +parts.map(p=>capFirst(nm(p.x))+(p.x.paid ? ", paid "+fmtDay(p.x.paid, {month:"short", day:"numeric", year:"numeric"}) : "")+", for "+rkSpan(p.x)+":\n"+p.days.map(d=>rkMailLine(p.x, d)).join("\n")).join("\n\n")
+    +"\n\nTotal: "+money2(tot)+".\n\nCould you check "+(n===1 ? "it" : "them")+" and add "+(n===1 ? "it" : "them")+" to the next payment?\n\nThank you,\n"+co;
+  rkMailSend(who, "Email "+who+" about "+plural(n, "short day"), subject, body, ()=>parts.forEach(p=>{ const y=setting(p.x.id); if(y){ y.mailed=Date.now(); touch(y); } }));
 }
 /* ---------- the taps ---------- */
 function rkPick(k){
   const inp=document.createElement("input"); inp.type="file"; inp.multiple=true; inp.hidden=true;
   inp.accept=k==="pay" ? "application/pdf,.pdf" : ".xlsx,.xlsm,.csv,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv";
-  inp.addEventListener("change", ()=>{ const fs=inp.files; inp.remove(); if(!fs || !fs.length) return; const x=rkCur();
-    /* on a check that's in: a newer sheet (or payment) is checked with the other one kept */
-    if(x && !RK.sheet && !RK.pay){ RK.pay={file:x.pfile, data:x}; RK.pays=[RK.pay]; RK.sheet={file:x.sheet.file, xl:x.sheet.xl, data:Object.assign(rkSheetOf(x), {from:x.sheet.from, to:x.sheet.to, rows:x.sheet.rows})}; if(k==="sheet") RK.sheet=null; else{ RK.pay=null; RK.pays=[]; } }
-    rkFiles(fs); });
+  inp.addEventListener("change", ()=>{ const fs=inp.files; inp.remove(); if(!fs || !fs.length) return; rkFiles(fs); });
   document.body.appendChild(inp); inp.click();
 }
 function rkAct(a, el, v){
-  const u=OU(), x=rkCur();
+  const u=OU(), xid=el && el.dataset ? el.dataset.x || "" : "", x=(xid ? rkSaved().find(z=>z.id===xid) : null) || rkCur();
   switch(a){
     case "rk-pick": rkPick(v==="pay" ? "pay" : "sheet"); break;
-    case "rk-open": u.rk=v; u.rkd=""; RK={sheet:null, pay:null, pays:[], busy:""}; save(); renderPage(); renderTop(); window.scrollTo(0, 0); break;
-    case "rk-new": u.rk=""; u.rkd=""; RK={sheet:null, pay:null, pays:[], busy:""}; save(); renderPage(); renderTop(); window.scrollTo(0, 0); refocus('[data-act="rk-pick"][data-v="sheet"]'); break;
-    case "rk-day": u.rkd=v||""; save(); renderPage(); if(!RKW.matches) window.scrollTo(0, 0); refocus(v ? (RKW.matches ? '[data-act="rk-day"][data-v="'+v+'"]' : ".rk-back") : '[data-act="rk-day"]'); break;
-    case "rk-fold": { const on=!rkOpen(v, v==="short" || v==="none" || v==="late"); S.ui.rkf[v]=on ? 1 : 0; saveView(); renderPage(); refocus('[data-act="rk-fold"][data-v="'+v+'"]'); break; }
-    case "rk-foldall": { const f=S.ui.rkf && typeof S.ui.rkf==="object" ? S.ui.rkf : (S.ui.rkf={}); ["short","none","away","more","moved","later","late","sheet","old","took","said","ok","adds"].forEach(k=>{ f[k]=+v ? 1 : 0; }); saveView(); renderPage(); break; }
-    case "rk-mail": if(x) rkMail(x, v); break;
+    case "rk-open": if(dialog.active && dialog.active.kind==="rk-day") dialog.active.close(); u.rk=v||""; u.rkd=""; save(); renderPage(); renderTop(); window.scrollTo(0, 0); refocus(v && !RKW.matches ? ".rk-back" : v ? '[data-act="rk-open"][data-v="'+v+'"]' : '[data-act="rk-open"]'); break;
+    case "rk-cancel": RK={sheet:null, pay:null, pays:[], busy:"", last:RK.last}; renderPage(); window.scrollTo(0, 0); break;
+    case "rk-day": if(v && x) rkDayWin(x, v); break;
+    case "rk-fold": { const on=!rkOpen(v, true); S.ui.rkf[v]=on ? 1 : 0; saveView(); renderPage(); refocus('[data-act="rk-fold"][data-v="'+v+'"]'); break; }
+    case "rk-kind": { const i=String(v).lastIndexOf(":"); if(!S.ui.rkk || typeof S.ui.rkk!=="object") S.ui.rkk={}; S.ui.rkk[v.slice(0, i)]=v.slice(i+1); saveView(); renderPage(); refocus('[data-act="rk-kind"][data-v="'+v+'"]'); break; }
+    case "rk-mail": if(/^all:/.test(v||"")) rkMailAll(v.slice(4)); else if(x) rkMail(x, v); break;
     case "rk-said": { if(!x) break; const C=rkCheck(x), d=[].concat(C.short, C.said).find(z=>z.k===v); if(!d) break; const before=snap(), y=setting(x.id);
-      if(el.dataset.k==="0") delete y.said[v]; else y.said[v]={gap:d.gap, at:Date.now(), by:rcWho()}; touch(y); MNC=null; save(); renderPage();
+      if(el.dataset.k==="0") delete y.said[v]; else y.said[v]={gap:d.gap, at:Date.now(), by:rcWho()}; touch(y); MNC=null; save(); renderPage(); rkDayRefresh();
       toast(el.dataset.k==="0" ? rkD(d.iso)+" is short again" : rkD(d.iso)+": taken off the short days", {undo:()=>restore(before)}); break; }
     case "rk-copy": copyText(v, "the formula"); break;
-    case "rk-del": { if(!x) break; const before=snap(); S.settings=S.settings.filter(z=>z.id!==x.id); u.rk=""; u.rkd=""; save(); render(); toast("Check deleted. The files themselves weren’t kept.", {undo:()=>restore(before)}); break; }
+    case "rk-del": { const y=rkSaved().find(z=>z.id===v) || x; if(!y) break; const before=snap(); S.settings=S.settings.filter(z=>z.id!==y.id); MNC=null; u.rk=""; u.rkd=""; save(); render(); toast("Check deleted. The files themselves weren’t kept.", {undo:()=>restore(before)}); break; }
   }
 }
 /* (2026-12-21, the owner: "do you see the drivers from the excel sheet can I throw that in the AI and have it add all those drivers automatically?")

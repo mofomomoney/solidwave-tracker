@@ -1,6 +1,6 @@
-/* SolidWave Tracker's offline helper (made by web.js; version 1.91.0, code 7c89d0f19f) */
+/* SolidWave Tracker's offline helper (made by web.js; version 1.92.0, code b21fcc82ed) */
 "use strict";
-const KEEP = "solidwave-7c89d0f19f";
+const KEEP = "solidwave-b21fcc82ed";
 const SHELL = ["./","index.html","vendor/firebase.js?v=0aa7a04974","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","brand/logo-dark.png","brand/logo-light.png"];
 self.addEventListener("install", ev => { ev.waitUntil(caches.open(KEEP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", ev => { ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== KEEP).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
