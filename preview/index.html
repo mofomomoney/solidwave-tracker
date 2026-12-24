@@ -1495,6 +1495,7 @@ button.dop-t{width:100%;text-align:left;touch-action:manipulation}
 .dp-w li.tk{color:var(--text-dim)}
 .dp-w .hlink{min-height:0;font-size:15px}
 .dp-x{font-size:14px;line-height:1.45;color:var(--text-dim)}
+.op-wk .ds,.op-wk .ts{display:contents}
 .op-wk .r .d{text-align:center}
 .op-wk .r.h .today{color:var(--accent-strong)}
 .op-c{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:66px;min-height:32px;padding:3px 10px;line-height:1.15;text-align:center;border-radius:16px;font:700 14px var(--sans);border:1.5px solid transparent;font-variant-numeric:tabular-nums}
@@ -3287,8 +3288,24 @@ body:has(.selbar) .toast{bottom:84px}
   .dop-s1 .dop-sr{width:auto;flex:1 1 auto}
   .dop-s1 .dop-m{order:0;flex:0 0 auto;width:auto;min-width:96px}
   .dop-sr em{margin-right:auto}
-  .op-wkw{overflow-x:auto;position:relative}
-  .op-wkw .mw-t{width:max-content;min-width:100%;--op-lw:150px}
+  /* each day, by driver: a driver's days as boxes that fit the screen's width (and go on to a next line when they don't), their totals under them */
+  .op-wkw .op-wk{overflow:hidden}
+  .op-wkw .op-wk .r{display:block;min-width:0;padding:14px}
+  .op-wkw .op-wk .r.h{display:none}
+  .op-wkw .op-wk .rt{display:block;margin-bottom:10px}
+  .op-wkw .op-wk .mw-route{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;text-align:left}
+  .op-wkw .op-wk .ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:8px 6px}
+  .op-wkw .op-wk .d{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:14px}
+  .op-wkw .op-wk .d::before{content:attr(data-l);font-size:12.5px;font-weight:500;color:var(--text-dim);white-space:nowrap}
+  .op-wkw .op-wk .d.today::before{color:var(--accent-strong);font-weight:700}
+  .op-wkw .op-wk .op-c{width:100%;min-width:0;min-height:44px;padding:2px;border-radius:12px;font-size:13px;gap:3px;flex-wrap:wrap}
+  .op-wkw .op-wk .ts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin-top:12px}
+  .op-wkw .op-wk .ts .c{flex:none;text-align:left;font-weight:700;white-space:nowrap}
+  .op-wkw .op-wk .ts .c::before{content:attr(data-l) " ";font-weight:400;color:var(--text-dim);font-size:14px}
+  .op-wkw .op-wk .sum .ds{display:flex;flex-wrap:wrap}
+  .op-wkw .op-wk .sum .d{flex:1 0 50px;min-width:min-content;color:var(--text);font-size:13px}
+  .op-wkw .op-wk .sum .d > span:first-child{font-size:15px;font-weight:700}
+  .op-wkw .op-wk .op-dot{display:none}
   /* the week's figures and Driver pay on a phone: four small figures to a row, then three; a driver's line wraps under their name */
   .wk-ns{gap:6px}
   .wk-ns + .wk-ns{margin-top:6px}
@@ -4088,9 +4105,6 @@ button.wk-r:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
   .wk-ivw h3{font-size:16px}
   .wk-iv .wv-ivb{min-height:40px;padding:0 14px;font-size:14px}
   .wk-drh{padding:12px 14px 8px} .wk-s{margin:0 14px 10px} .wk-fr{padding:0 14px 10px}
-  .wk-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
-  .wk-chips::-webkit-scrollbar{display:none}
-  .wk-chip{flex:0 0 auto}
   .wk-sortw{margin-left:0}
   .wk-r{grid-template-columns:minmax(0,1fr) 42px 36px 42px 62px 10px;column-gap:5px;padding:8px 12px}
   .wk-r.h{padding:9px 12px;font-size:10.5px;letter-spacing:.02em}
@@ -5952,6 +5966,15 @@ body:has(.rq-w) .toast{bottom:calc(var(--rq-bar,0px) + var(--rq-foot,0px) + 14px
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.94.2",
+    "date": "2026-12-24",
+    "notes": [
+      "Week: the invoice, settlement and payroll dates now come after your drivers",
+      "Week on a phone: Each day, by driver fits the screen, and the buttons above your drivers wrap instead of sliding",
+      "Reconcile: when you open a full day, the date is the title"
+    ]
+  },
   {
     "version": "1.94.1",
     "date": "2026-12-23",
@@ -22703,13 +22726,13 @@ function vOpsWeek(){
         +(early ? '<span class="wk-ivr">'+ic("calendar")+esc("Ready "+fmtDay(end, {weekday:"short", month:"short", day:"numeric"}))+'</span>'
           : '<button type="button" class="btn'+(x.rec ? "" : " primary")+' wv-ivb" data-act="ops-invoice" data-v="'+esc(x.p)+'" data-w="'+mon+'">'+(x.rec ? "Open invoice" : "Create invoice")+'</button>')+'</div>' : '')
       +(cells.length ? '<div class="wv-pays">'+cells.map(wvPayCell).join("")+'</div>' : '')+'</section>'; };
-  /* (Dec 21, 2026, the owner: "Bring back the previous stats and wheel") a phone has these too: 1.86 had three figures and a list of days */
-  h+=(invs.length ? invs.map(card).join("") : card(null, 0));
   /* the drivers: the search stays while typing (only the table under it is drawn again) */
   h+='<section class="wk-dr" aria-labelledby="wkDrT"><div class="wk-drh"><h3 id="wkDrT">'+esc("Drivers ("+W.rows.length+")")+'</h3><span class="wk-acts"><button type="button" class="hlink" data-act="ops-add" data-v="'+mon+'">'+ic("plus")+'Add driver days</button>'
     +'<button type="button" class="hlink" data-act="ops-who" data-v="'+mon+'">Swap driver</button></span></div>'
     +'<div class="wk-s">'+ic("search")+'<input id="wkq" class="inp" type="search" value="'+esc(u.wq||"")+'" placeholder="'+esc("Search "+plural(W.rows.length, "driver")+", trucks…")+'" aria-label="Find a driver or a truck" autocomplete="off"></div>'
     +'<div id="wkTb">'+vWkTable(mon, W, today)+'</div></section>';
+  /* (Dec 24, 2026, the owner: "each driver's week with missed drivers on top, then the invoice, settlement and payroll dates") after the drivers */
+  h+=(invs.length ? invs.map(card).join("") : card(null, 0));
   /* the rest of the week, a tap away */
   h+='<div class="wv-c wv-more"><button type="button" class="wv-tog" data-act="wv-tog" data-v="wd" aria-expanded="'+!!u.wd+'">Daily breakdown'+ic("chevD")+'</button>'
     +'<button type="button" class="wv-tog" data-act="wv-tog" data-v="wg" aria-expanded="'+!!u.wg+'">Each day, by driver'+ic("chevD")+'</button></div>';
@@ -22720,15 +22743,19 @@ function vOpsWeek(){
         +'<span class="wv-who"><b>'+esc(fmtDay(iso, {weekday:"short", month:"short", day:"numeric"}))+'</b>'+wvMarks(C, 24, "wv-ms")+'</span><span class="n">'+(C.plan ? s.routes+'/'+C.plan : 'Off')+'</span><span class="n'+(s.two ? "" : " dim")+'">'+(s.two || "–")+'</span>'
         +'<span class="n'+(s.miss ? " neg" : " dim")+'">'+(s.miss || "–")+'</span><span class="n rev">'+(s.billed ? usd(s.billed) : "–")+'</span>'+ic("chevR")+'</button>'; }).join("")+'</div></section></div>';
   const cols='grid-template-columns:var(--op-lw,230px) repeat('+W.days.length+',minmax(78px,1fr)) 70px 96px 90px 80px';
-  const cell=(x, main)=>{
-    if(!x) return '<span class="c d dim" aria-label="Not a work day">–</span>';
-    if(x.st==="off") return '<span class="c d"><span class="op-c off">'+(dayOff(mon, x.f.route, x.iso)==="closed" ? "Closed" : "Off")+'</span></span>';
+  /* (Dec 24, 2026, the owner: "nothing slides sideways on my phone") on a phone a driver's days are boxes under their name and their totals a
+     line under those (.ds and .ts), so each day says its date and each total its name (data-l); a computer keeps the table */
+  const dayAt=iso=>' class="c d'+(iso===today ? " today" : "")+'" data-l="'+esc(fmtDay(iso, {weekday:"short"})+" "+parseISO(iso).getDate())+'"';
+  const tots=s=>'<span class="ts"><span class="c" data-l="Routes">'+s.routes+'</span><span class="c wk" data-l="Billed">'+usd(s.billed)+'</span><span class="c" data-l="Pay">'+usd(s.pay)+'</span><span class="c" data-l="Gas">'+usd(s.gas)+'</span></span></div>';
+  const cell=(x, main, iso)=>{
+    if(!x) return '<span'+dayAt(iso)+'><span class="dim" role="img" aria-label="Not a work day">–</span></span>';
+    if(x.st==="off") return '<span'+dayAt(iso)+'><span class="op-c off">'+(dayOff(mon, x.f.route, x.iso)==="closed" ? "Closed" : "Off")+'</span></span>';
     if(x.st==="pre"){ const said=(x.f.driverName || "The driver")+" starts "+fmtDay(x.f.driverStart, {weekday:"long", month:"short", day:"numeric"})+", so this day isn’t counted.";
-      return '<span class="c d"><span class="op-c off" title="'+esc(said)+'">Not started<span class="sr">. '+esc(said)+'</span></span></span>'; }
+      return '<span'+dayAt(iso)+'><span class="op-c off" title="'+esc(said)+'">Not started<span class="sr">. '+esc(said)+'</span></span></span>'; }
     const d=opsDriver(x), cover=!!(x.rd.by && x.rd.by!==x.f.driver), other=dayDriverId(x.f, x.rd)!==(main || x.f.driver), fut=x.iso>today;
     const look=x.st==="done" ? ["done", ic("check")+"1"] : x.st==="two" ? ["two", ic("repeat")+tripsOf(x.rd)] : x.st==="miss" ? ["miss", ic("x")+"Missed"] : fut ? ["fut", "·"] : ["todo", "Not marked"];
     const said=(d ? d.name : "No driver")+", "+fmtDay(x.iso)+": "+(x.st ? markWord(x.rd) : fut ? "not yet" : "not marked")+(cover ? " (covering)" : "")+". Click for the next: done, second trip, third trip, missed, not marked.";
-    return '<span class="c d"><button type="button" class="op-c '+look[0]+'" data-act="ops-cell" data-r="'+x.f.route+'" data-d="'+x.iso+'" aria-label="'+esc(said)+'" title="'+esc(said)+'">'+look[1]
+    return '<span'+dayAt(iso)+'><button type="button" class="op-c '+look[0]+'" data-act="ops-cell" data-r="'+x.f.route+'" data-d="'+x.iso+'" aria-label="'+esc(said)+'" title="'+esc(said)+'">'+look[1]
       +(other && d ? '<span class="sw">'+esc(initials(d.name))+'</span>' : '')+'</button></span>';
   };
   let g='<div class="op-wkw"><div class="mw-t op-wk" role="table" aria-label="The week">'
@@ -22737,10 +22764,10 @@ function vOpsWeek(){
   W.rows.forEach(R=>{
     const s=opsSum(R.xs.filter(Boolean)), f=R.r.f, main=weekDriverOf(f, R.r.days), nm=weekDriverName(f, R.r.days);
     g+='<div class="r" style="'+cols+'"><span class="rt"><button type="button" class="mw-route" data-open="route:'+f.route+'" title="'+esc([nm, f.unit, f.driverName && main!==f.driver ? f.driverName+"’s days" : ""].filter(Boolean).join(" · "))+'"><b>'+esc(nm || "No driver")+'</b><span>'+esc(f.unit || "")+'</span></button></span>'
-      +R.xs.map(x=>cell(x, main)).join("")+'<span class="c">'+s.routes+'</span><span class="c wk">'+usd(s.billed)+'</span><span class="c">'+usd(s.pay)+'</span><span class="c">'+usd(s.gas)+'</span></div>';
+      +'<span class="ds">'+R.xs.map((x, i)=>cell(x, main, W.days[i])).join("")+'</span>'+tots(s);
   });
-  g+='<div class="r sum" style="'+cols+'"><span class="rt">Each day</span>'+W.days.map(iso=>{ const s=opsSum(W.all.filter(x=>x.iso===iso)); return '<span class="c d">'+(s.routes ? s.routes+" · "+usd(s.billed) : "–")+'</span>'; }).join("")
-    +'<span class="c">'+o.routes+'</span><span class="c wk">'+usd(o.billed)+'</span><span class="c">'+usd(o.pay)+'</span><span class="c">'+usd(o.gas)+'</span></div></div></div>';
+  g+='<div class="r sum" style="'+cols+'"><span class="rt">Each day</span><span class="ds">'+W.days.map(iso=>{ const s=opsSum(W.all.filter(x=>x.iso===iso)); return '<span'+dayAt(iso)+'>'+(s.routes ? '<span>'+s.routes+'</span><span class="op-dot"> · </span><span>'+usd(s.billed)+'</span>' : '–')+'</span>'; }).join("")
+    +'</span>'+tots(o)+'</div></div>';
   return h+'<div class="wv-grid"'+(u.wg ? '' : ' hidden')+'>'+g
     +'<p class="op-meta">Click a day to change it: done, second trip, third trip, missed, or not marked. Someone covered? Use Swap who drove at the top. A driver who’s left: their start date and last day on their page.</p></div>';
 }
@@ -28020,7 +28047,7 @@ function rkMenu(){
 /* on a phone, the four kinds to pick from, each with how many */
 function rkCats(){ requestAnimationFrame(rkMenuFit); const R=rkRowsAll(rkScope()); return rkTabs(R).map(t=>'<button type="button" role="menuitem" class="pm-i rq-mi" data-act="rk-tab" data-v="'+t[0]+'"'+(t[0]===RKP.tab ? ' aria-current="true"' : '')+' tabindex="-1"><span>'+t[1]+'</span><em>'+R.filter(r=>r.t===t[0]).length+'</em></button>').join(""); }
 /* ---------- a page opened from the list ---------- */
-function rkHeadBar(P){ const p=RKP.st[RKP.st.length-2], r=p && p.v==="item" ? rkRowsAll(P).find(z=>z.id===p.id) : null, to=!p ? "Payments" : r ? r.date : p.v==="cat" ? RKT.find(t=>t[0]===p.tab)[1] : {files:"Source files", alerts:"File alerts", sum:"Payment breakdown", drafts:"Drafts and emails"}[p.v];
+function rkHeadBar(P){ const p=RKP.st[RKP.st.length-2], r=p && p.v==="item" ? rkRowsAll(P).find(z=>z.id===p.id) : null, to=!p ? "Payments" : r ? (r.d && RKP.st[RKP.st.length-1].v==="full" ? "Back" : r.date) : p.v==="cat" ? RKT.find(t=>t[0]===p.tab)[1] : {files:"Source files", alerts:"File alerts", sum:"Payment breakdown", drafts:"Drafts and emails"}[p.v];
   return '<div class="rq-bar"><button type="button" class="rq-l rq-back" data-act="rk-back">'+ic("back")+esc(to)+'</button><span class="rq-ln">'+(P.who==="They" ? "" : '<span class="sec">'+esc(P.who)+'</span> ')+'<span>'+esc(P.all ? "All payments" : rkNm(P.x))+'</span></span></div>'; }
 function vRkItem(P, st){
   const T=RKT.find(t=>t[0]===rkCatNow()), all=rkRowsIn(P, T[0]), rows=rkSeen(P, all), r=all.find(z=>z.id===st.id), i=rows.indexOf(r), m=T[0]==="short" ? rkMailOn(P).get(st.id) : null; if(!r) return "";
@@ -28064,7 +28091,7 @@ function vRkExtra(P, w){
     +(x.adds||[]).map(z=>row(z.t, z.a, "+")).join("")+(x.took||[]).map(z=>row(z.t, z.a, "−")).join("")+'<div class="rq-br t"><span class="rq-kv"><span>'+esc((P.who==="They" ? "They" : P.who)+" paid")+'</span> <b>'+esc(money2(x.net))+'</b></span></div>'
     +'<div class="rq-if"><button type="button" class="rq-b" data-act="rk-pay" data-v="'+esc(w.id)+'">'+esc("Open the payment for "+rkSpan2(w.from, w.to))+'</button></div></section>';
 }
-/* a whole day, as a sum: each stop and reload in the sheet, each line on the payment; or, for a store that isn't in the sheet, each day it was paid for */
+/* a whole day, as a sum, with the day itself as the title: each stop and reload in the sheet, each line on the payment; or, for a store that isn't in the sheet, each day it was paid for */
 function vRkFull(P, st){
   const r=rkRowsAll(P).find(z=>z.id===st.id); if(!r || !(r.d || r.days)) return ""; const x=r.x, d=r.d, C=rkCheck(x), W=P.who==="They" ? "They" : P.who, T=RKT.find(t=>t[0]===r.t), gh=t=>'<h3 class="rq-gh">'+esc(t)+'</h3>', nt=t=>'<p class="rq-nt">'+esc(t)+'</p>';
   const row=(t, v, s, c)=>'<div class="rq-br'+(c ? " "+c : "")+'"><span class="rq-kv"><span>'+esc(t)+(s ? '<small>'+esc(s)+'</small>' : '')+'</span> <b'+(/bad/.test(c||"") ? ' class="bad"' : '')+'>'+esc(money2(v))+'</b></span></div>', out=(t, s, b)=>rkHeadBar(P)+'<section class="rq-c" aria-labelledby="rqK"><header class="rq-kh"><h2 id="rqK">'+t+'</h2><p>'+esc(s)+'</p></header>'+b+'</section>';
@@ -28075,7 +28102,7 @@ function vRkFull(P, st){
       return (run.length>1 && z.who ? gh("Your sheet · "+z.who) : "")+(px ? row(plural(z.st||0, "stop")+" × "+rkM(px), zp2((z.st||0)*px))+(z.rl ? row(plural(z.rl, "reload")+" × "+rkM(rl), zp2(z.rl*rl)) : "") : "")
         +row("Should be paid", due, !px || !z.min ? "" : C.every ? (work>=(z.min||0) ? "Stops and reloads" : "The day’s minimum")+ch : work>=min ? "More than the "+rkM(min)+" minimum" : "The day’s minimum"+ch, "t")
         +(z.total>0 && Math.abs(z.total-due)>=1 ? nt("Your sheet says "+rkM(z.total)+(Math.abs(due-z.total-(z.ch||0))<1 && !C.every && z.ch ? ": it takes the "+rkM(z.ch)+" truck charge off this day too, and "+(P.who==="They" ? "they only take" : P.who+" only takes")+" it off the minimum." : ".")) : ""); }).join("");
-  return out("Full day", [r.date, all ? "All stores" : rkPlace(x, d.store), r.many || r.who].filter(Boolean).join(" · "), (run.length>1 && !all ? "" : gh("Your sheet"))+(mine || nt(d.rows.length ? "A row with no stops typed"+(d.rows[0].who ? ", for "+d.rows[0].who : "")+"." : "Nothing in your sheet that day."))+(all && run.length ? row("Should be paid", d.due, "", "t") : "")
+  return out(esc(fmtDay(d.iso, {weekday:"long", month:"long", day:"numeric"})), [all ? "All stores" : rkPlace(x, d.store), r.many || r.who].filter(Boolean).join(" · "), (run.length>1 && !all ? "" : gh("Your sheet"))+(mine || nt(d.rows.length ? "A row with no stops typed"+(d.rows[0].who ? ", for "+d.rows[0].who : "")+"." : "Nothing in your sheet that day."))+(all && run.length ? row("Should be paid", d.due, "", "t") : "")
     +gh(W+" paid"+(d.as ? ", as "+lowFirst(rkPlace(x, d.as.store))+", "+rkD(d.as.iso) : ""))+([...by.values()].map(g=>{ const l=g[0], on=l.on ? "On "+rkOnPay(l) : ""; return row(g.length>1 ? g.length+" lines × "+rkM(l.a) : l.ref || l.code || "Payment line", zp2(g.length*l.a), on, g.length>1 ? "" : "id"); }).join("") || nt("Not on this payment."))
     +(ls.length ? row("Paid in all", d.as ? d.as.paid : d.paid, "", "t") : "")+(r.t==="done" && !r.said ? "" : r.t==="none" ? "" : row(T[0]==="done" ? "Shortfall" : T[2], Math.abs(d.gap), "", (r.t==="more" ? "" : "bad ")+"t"))+(all && x.by==="day" ? nt(W+" didn’t put the store on this payment’s lines, so each day is all your stores together.") : ""));
 }
