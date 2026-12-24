@@ -32,7 +32,7 @@
    its own parts — dropdown highlights, date pickers, scrollbars — in
    dark-mode colours over this light page: white text on a white row.
    ============================================================ */
-:root,:root[data-nl] .scrim,:root[data-nl="off"] :is(.dlg-scrim,.toast,.fp-pop,.ctx-menu,.viewer-scrim){
+:root,:root[data-nl] :is(.scrim,.top,.ptabs.op-tabs,.rail),:root[data-nl="off"] :is(.dlg-scrim,.toast,.fp-pop,.ctx-menu,.viewer-scrim){
   color-scheme:light;
   /* SolidWave (the owner's pick of three, 2026-10-19, "A"): the logo's navy (#001334) and blues (#0069EC,
      #0046C2, #0086FC). The left bar and the top bar are the navy "frame", with the logo in its corner */
@@ -68,7 +68,7 @@
   --mono:"JetBrains Mono",ui-monospace,Consolas,"SF Mono",Menlo,monospace;
   --rail:84px;
 }
-:root[data-theme="night"],:root[data-nl][data-theme="night"] .scrim,:root[data-nl="off"][data-theme="night"] :is(.dlg-scrim,.toast,.fp-pop,.ctx-menu,.viewer-scrim){
+:root[data-theme="night"],:root[data-nl][data-theme="night"] :is(.scrim,.top,.ptabs.op-tabs,.rail),:root[data-nl="off"][data-theme="night"] :is(.dlg-scrim,.toast,.fp-pop,.ctx-menu,.viewer-scrim){
   color-scheme:dark;
   --bg:#081631; --surface:#0E1F3F; --surface-2:#13284E; --surface-3:#1A335E;
   --border:#2A4370; --border-soft:#1D3561;
@@ -5649,6 +5649,9 @@ body:has(.rq-w) .toast{bottom:calc(var(--rq-bar,0px) + var(--rq-foot,0px) + 14px
 /* a record's own page opened from here, and a window over it, keep the look they have everywhere (their colors are put back beside the first ones, at the top) */
 :root[data-nl] .scrim,:root[data-nl="off"] :is(.dlg-scrim,.fp-pop,.ctx-menu,.viewer-scrim){font-family:var(--sans);color:var(--text)}
 :root[data-nl="off"] .toast{font-family:var(--sans)}
+/* the top bar, its tabs and the bar at the bottom are the same on every page, navy and all (the owner, Dec 23: "Don't change the navigation and header bar
+   at the top. Keep all that the same not white"): their colors and letters are put back here, and the new look has no rule of its own for them */
+:where(:root[data-nl] :is(.top,.ptabs.op-tabs,.rail)){font-family:var(--sans);color:var(--text)}
 /* a press answers at once: the button gives a little */
 :root[data-nl="on"] :is(.btn,.dn-b,.dn-pb,.dtp-more,.dps-b,.dps-mm,.dps-cl,.dfs-pill){transition:transform .16s var(--nl-out),background-color .16s,border-color .16s}
 :root[data-nl="on"] :is(.btn,.dn-b,.dn-pb,.dtp-more,.dps-b,.dps-mm,.dps-cl,.dfs-pill):active{transform:scale(.97)}
@@ -5670,37 +5673,20 @@ body:has(.rq-w) .toast{bottom:calc(var(--rq-bar,0px) + var(--rq-foot,0px) + 14px
 @keyframes nlUp{from{transform:translate3d(0,100%,0)}}
 @keyframes nlDim{from{background-color:rgba(0,0,0,0)}}
 @media (max-width:760px){
-  :root[data-nl]{--nl-rail:calc(56px + max(8px, calc(env(safe-area-inset-bottom,0px) - 6px)))}
-  /* the strip behind the phone's clock stays navy: the phone draws its clock and battery there in white */
+  :root[data-nl]{--nl-rail:calc(74px + env(safe-area-inset-bottom,0px))}
+  /* the strip behind the phone's clock is navy like the bar, and stays when the page scrolls: the phone draws its clock and battery there in white */
   :root[data-nl] body::before{content:"";position:fixed;z-index:35;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--frame);transition:background-color .3s}
-  :root[data-nl="on"] body::before{z-index:95}
-  :root[data-nl] .main{min-height:100dvh;padding-bottom:var(--nl-rail);background:var(--bg)}
-  :root[data-nl] .top{gap:0;padding:calc(env(safe-area-inset-top,0px) + 10px) var(--nl-g) 0;border-bottom:0;background:var(--bg)}
-  :root[data-nl] .ttl h1{letter-spacing:-.025em;color:var(--text)}
-  :root[data-nl] .ttl .sub{font-size:14px;color:var(--text-dim)}
-  :root[data-nl] .top .acts > .btn.icon{width:44px;min-height:44px;border:0;border-radius:8px;background:none;color:var(--text)}
-  :root[data-nl] .top .acts > .btn.icon svg.i{width:22px;height:22px}
-  :root[data-nl] .top .acts > .btn.icon:last-child{margin-right:-11px}
-  :root[data-nl] .top .acts > .btn.icon.nb-bell.on{background:var(--surface-2);color:var(--text)}
-  :root[data-nl] .nb-badge{top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font:700 12px/18px var(--sans);background:#CE2C31;box-shadow:0 0 0 2px var(--bg)}
-  :root[data-nl] .top .search{margin:4px 0 8px}
-  :root[data-nl] .top .search input{border:1px solid var(--field-border);border-radius:8px;background:var(--surface);color:var(--text)}
-  :root[data-nl] .top .search input::placeholder,:root[data-nl] .top .search > svg.i{color:var(--text-muted)}
+  :root[data-nl] .top{position:relative;z-index:36}
+  :root[data-nl] .main{min-height:100dvh;background:var(--bg)}
   :root[data-nl] .page{padding:10px var(--nl-g) 0}
-  :root[data-nl] .ptabs.op-tabs{gap:12px;margin:-10px calc(-1*var(--nl-g)) 14px;padding:0 var(--nl-g);border-bottom:1px solid var(--border-soft);background:var(--bg)}
-  :root[data-nl] .ptabs.op-tabs .ptab{min-height:44px;padding:0;border-bottom:2px solid transparent;font-size:15px;color:var(--text-dim)}
-  :root[data-nl] .ptabs.op-tabs .ptab[aria-pressed="true"]{border-bottom-color:var(--accent);color:var(--text);font-weight:600}
-  :root[data-nl] .ptabs.op-tabs .tcnt{margin-left:3px;font-size:13px;font-weight:600}
+  /* the tabs reach both edges, as everywhere: this page has its own side room */
+  :root[data-nl] .ptabs.op-tabs{margin-inline:calc(-1*var(--nl-g))}
   /* Today: one plain page from edge to edge of its room */
   :root[data-nl] .dop.dop-today{padding:0}
   :root[data-nl] .o7{padding:0}
   :root[data-nl] .o7.o7-today{padding-bottom:24px}
   :root[data-nl] .o7 .dtp-sum{margin:10px 0 0}
   :root[data-nl] .dop-hu{border-radius:8px}
-  :root[data-nl] .rail{left:0;right:0;bottom:0;padding:4px 4px max(8px, calc(env(safe-area-inset-bottom,0px) - 6px));border:0;border-radius:0;background:var(--bg);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  :root[data-nl] body .rail{box-shadow:inset 0 1px 0 var(--border-soft)}
-  :root[data-nl] .navbtn,:root[data-nl][data-theme="night"] .navbtn{min-height:52px;gap:2px;border-radius:8px;font-size:clamp(11.5px,3.2vw,13px);color:var(--text-dim)}
-  :root[data-nl] .navbtn[aria-current="page"],:root[data-nl][data-theme="night"] .navbtn[aria-current="page"]{background:none;color:var(--accent-strong)}
   :root[data-nl="on"] .toast{left:16px;right:16px;bottom:calc(var(--nl-rail) + 14px);width:auto}
   /* a window: up from the bottom in half a second, the page behind it pushed back; it follows a finger pulling it down (Vaul's movement, MIT, Copyright (c)
      2023 Emil Kowalski, written again here: nlPull). A copy of it (.nl-gone) slides away after it closes */
@@ -5770,13 +5756,8 @@ body:has(.rq-w) .toast{bottom:calc(var(--rq-bar,0px) + var(--rq-foot,0px) + 14px
   :root[data-nl] .dop.dop-today{--warn:var(--amber)}
   /* as wide as the tabs and the top bar, so every right edge lines up */
   :root[data-nl] .op{max-width:none}
-  /* the tabs: a thin line under them, 2px of blue under the open one */
-  :root[data-nl] .ptabs.op-tabs{gap:26px;margin-bottom:16px;border-bottom-color:var(--border-soft)}
-  :root[data-nl] .ptabs.op-tabs .ptab{padding:0;border-bottom-width:2px;font-weight:400}
-  :root[data-nl] .ptabs.op-tabs .ptab[aria-pressed="true"]{font-weight:600;color:var(--text)}
   /* the quiet buttons */
-  :root[data-nl] :is(.ptabs .op-hu,.dop-sa .btn,.dop-bar .btn){min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--surface-2);font:600 14px var(--sans)}
-  :root[data-nl] .ptabs .op-hu{margin-bottom:6px}
+  :root[data-nl] :is(.dop-sa .btn,.dop-bar .btn){min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--surface-2);font:600 14px var(--sans)}
   /* the heads-ups line: it takes a second line before it cuts an amount short */
   :root[data-nl] .dop-today .dop-hu{margin-bottom:16px;padding:5px 6px 5px 12px;border-color:transparent;border-radius:8px;background:color-mix(in srgb,var(--amber-soft) 60%,var(--bg));color:var(--text)}
   :root[data-nl] .dop-today .dop-hu > svg.i{color:var(--amber)}
@@ -5875,8 +5856,7 @@ body:has(.rq-w) .toast{bottom:calc(var(--rq-bar,0px) + var(--rq-foot,0px) + 14px
   /* the keyboard's outline goes inside a box that would cut it off */
   :root[data-nl] :is(.dop-step .dop-b,.dop-bar .dop-ar,.dop-bar .dop-tdy):focus-visible{outline-offset:-3px}
   @media (hover:hover){
-    :root[data-nl] .ptabs.op-tabs .ptab:hover{background:none}
-    :root[data-nl] :is(.ptabs .op-hu,.dop-sa .btn,.dop-bar .btn):hover{background:var(--surface-3);color:var(--text)}
+    :root[data-nl] :is(.dop-sa .btn,.dop-bar .btn):hover{background:var(--surface-3);color:var(--text)}
     :root[data-nl] .dop-kp button.dop-t.dop-tb:hover{background:none}
     :root[data-nl] .dop-kp .dop-tb:hover > span:first-child{text-decoration-color:currentColor}
     :root[data-nl] .dop-c.v2 .dop-cf .dop-m:not(.on):hover{background:var(--danger-soft)}
@@ -5972,6 +5952,14 @@ body:has(.rq-w) .toast{bottom:calc(var(--rq-bar,0px) + var(--rq-foot,0px) + 14px
 
 <!-- the parts of Firebase the app uses, packed by firebase-entry.js (window.FB) -->
 <script>window.__fakeStoreKey="pt-phone-preview/cloud";window.__fakeEasySignIn=true;window.__fakeConfirmed=true;window.__changelog=[
+  {
+    "version": "1.94.1",
+    "date": "2026-12-23",
+    "notes": [
+      "Today: the navy bar at the top, its tabs and the bar at the bottom are back to how they were",
+      "Today on a phone: opening another driver after you scroll down no longer makes the page jump to the top"
+    ]
+  },
   {
     "version": "1.94.0",
     "date": "2026-12-23",
@@ -22073,13 +22061,16 @@ function dnSay(e, v){ return e ? "Save"+(/\d/.test(DN.pad) ? " "+money2(v) : "")
    out first, and it goes there as far as the card has opened, so nothing moves one way and then back */
 function dnSize(key, fn){
   const c=dnCard(key), o=c && $(".dn-o", c); if(!o){ fn(); return; }
-  const h0=o.offsetHeight; o.getAnimations().forEach(a=>a.cancel()); fn(); const h1=o.offsetHeight, moves=nlMoves(); if(h1!==h0 && moves) o.animate([{height:h0+"px"}, {height:h1+"px"}], {duration:DN_MS, easing:"cubic-bezier(.32,.72,0,1)"});
+  /* y0 first, and room lent while it measures: a card closing makes the page shorter for that instant, and the page would jump to the top */
+  const L=$(".dn"), P=L.parentElement, y0=scrollY, my=dnSize.n=(dnSize.n||0)+1, h0=o.offsetHeight; P.style.paddingBottom=(y0+innerHeight)+"px";
+  o.getAnimations().forEach(a=>a.cancel()); fn(); const h1=o.offsetHeight, moves=nlMoves(); if(h1!==h0 && moves) o.animate([{height:h0+"px"}, {height:h1+"px"}], {duration:DN_MS, easing:"cubic-bezier(.32,.72,0,1)"}); P.style.paddingBottom="";
   if(!c.classList.contains("on") || h1===h0) return;
-  const L=$(".dn"), P=L.parentElement, y0=scrollY, top=parseFloat(getComputedStyle(document.body, "::before").height)||0, above=$$(".dn-c:not(.on) .dn-o", L).filter(q=>q.compareDocumentPosition(c)&4).reduce((n, q)=>n+q.offsetHeight, 0);
-  const at=c.getBoundingClientRect().top+y0-above, y1=Math.max(0, Math.min(at-top-6, Math.max(y0, at+$(".dn-r", c).offsetHeight+h1+10-rqFloor()))), my=dnSize.n=(dnSize.n||0)+1, t0=performance.now(); P.style.paddingBottom=""; if(Math.abs(y1-y0)<1) return;
+  const top=parseFloat(getComputedStyle(document.body, "::before").height)||0, above=$$(".dn-c:not(.on) .dn-o", L).filter(q=>q.compareDocumentPosition(c)&4).reduce((n, q)=>n+q.offsetHeight, 0);
+  const end=Math.max(0, document.documentElement.scrollHeight-innerHeight+h1-o.offsetHeight-$$(".dn-c:not(.on) .dn-o", L).reduce((n, q)=>n+q.offsetHeight, 0));   /* as far as the page goes once it's still */
+  const at=c.getBoundingClientRect().top+y0-above, y1=Math.max(0, Math.min(at-top-6, end, Math.max(y0, at+$(".dn-r", c).offsetHeight+h1+10-rqFloor()))), t0=performance.now(); if(Math.abs(y1-y0)<1) return;
   if(!moves){ scrollTo(0, y1); return; }
-  P.style.paddingBottom=(24+Math.ceil(y1))+"px";   /* the room it scrolls into, at the end of the page, lent for that moment */
-  const step=t=>{ if(my!==dnSize.n || !document.contains(c)){ P.style.paddingBottom=""; return; } scrollTo(0, y0+(y1-y0)*Math.max(0, Math.min(1, (o.offsetHeight-h0)/(h1-h0)))); if(t-t0<DN_MS+60) requestAnimationFrame(step); else { P.style.paddingBottom=""; scrollTo(0, y1); } };
+  P.style.paddingBottom=(24+Math.ceil(Math.max(y0, y1)))+"px";   /* the room it scrolls into, at the end of the page, lent for that moment */
+  const step=t=>{ if(my!==dnSize.n || !document.contains(c)) return; scrollTo(0, y0+(y1-y0)*Math.max(0, Math.min(1, (o.offsetHeight-h0)/(h1-h0)))); if(t-t0<DN_MS+60) requestAnimationFrame(step); else { P.style.paddingBottom=""; scrollTo(0, y1); } };
   step(t0);
 }
 /* the open driver's name goes to the middle of its line at its full size, as far as there's room; still: the page was just drawn, so nothing slides */
